@@ -1,4 +1,4 @@
-import type { PictureBox } from "@mark1russell7/layout-contract";
+import { pathBounds, type PictureBox, type PictureRoute } from "@mark1russell7/layout-contract";
 import { KEPT_GAP, type BoxImage, type BoxLook, type BoxMark, type LabelLook, type PictureLooks, type RouteLook } from "@mark1russell7/visuals/graph";
 import { choiceOf, edgeKind, edgeState, imageOf, isDone, isProposal, relationOf, waitsOf } from "./document.ts";
 import { isPanelLine, type ThreadPicture } from "./picture.ts";
@@ -90,6 +90,22 @@ export const PROPOSAL_OPACITY = 0.55;
 
 /** The share of its color that the line of a chosen topic keeps in a far view. A far view has many lines, so each line is light. */
 export const FAR_LINE_OPACITY = 0.6;
+
+/**
+ * The length on the screen, in CSS pixels, above which the line of a chosen topic is long in a near view.
+ * A long line goes to a topic far from its part, and many of them cross the picture. The value is about the width of two cards.
+ */
+export const LONG_LINE = 480;
+
+/** The share of its color that a long line of a chosen topic keeps in a near view. A selection or a pointer on its part lights it. */
+export const LONG_LINE_OPACITY = 0.22;
+
+/** This function gives the length of a route on the screen at a zoom, in CSS pixels. It is the longer side of the bounds of its path. */
+export function screenLength(route: PictureRoute, zoom: number): number {
+  if (route.path.length === 0) return 0;
+  const bounds = pathBounds(route.path);
+  return Math.max(bounds.w, bounds.h) * zoom;
+}
 
 /** The width of the border of an entry that waits. */
 export const WAITS_WIDTH = 2;
@@ -249,6 +265,8 @@ export function threadLooks(read: () => ThreadLookState): PictureLooks<ThreadThe
       if (kind === "reply") return { stroke: theme.edgeStrong, width: 1.5, ...line, end: { shape: "arrow", size: 7 } };
       if (kind === "relates") return { stroke: theme.edge, width: 1.5, ...line, dash: [1, 5], end: relationOf(route) === "sub" ? { shape: "arrow", size: 6 } : undefined };
       if (state.zoom < TEXT_ZOOM && !lit) return { stroke: theme.edge, width: 1, opacity: FAR_LINE_OPACITY };
+      // A long line in a near view crossed the cards of other threads. It keeps the dot at its part, and the accent when it is lit.
+      if (!lit && screenLength(route, state.zoom) > LONG_LINE) return { stroke: theme.edge, width: 1, opacity: LONG_LINE_OPACITY, start: { shape: "dot", size: 2.75 } };
       return { stroke: theme.edge, width: 1.25, ...line, start: { shape: "dot", size: 2.75 } };
     },
 

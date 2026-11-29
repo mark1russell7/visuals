@@ -2,7 +2,7 @@ import type { PictureBox, PictureLabel, PictureRoute } from "@mark1russell7/layo
 import { KEPT_GAP, type RecordState } from "@mark1russell7/visuals/graph";
 import { describe, expect, it } from "vitest";
 import { fakeAdvance } from "./advance.test-util.ts";
-import { DONE_OPACITY, FAR_LINE_OPACITY, FAR_RANK, farNameLine, GROUP_LIT_OPACITY, GROUP_NAME_LEAST, GROUP_NAME_LINE, GROUP_OPACITY, GROUP_RADIUS, groupNameLine, INNER_TOPIC_LINE, LIGHT_THREAD_THEME, PANEL_DASH, PANEL_NAME_LINE, PANEL_RADIUS, PROPOSAL_OPACITY, TEXT_ZOOM, threadLooks, TOPIC_NAME_PAD, WAITS_WIDTH, waitsColor, type ThreadLookState } from "./looks.ts";
+import { DONE_OPACITY, FAR_LINE_OPACITY, LONG_LINE, LONG_LINE_OPACITY, screenLength, FAR_RANK, farNameLine, GROUP_LIT_OPACITY, GROUP_NAME_LEAST, GROUP_NAME_LINE, GROUP_OPACITY, GROUP_RADIUS, groupNameLine, INNER_TOPIC_LINE, LIGHT_THREAD_THEME, PANEL_DASH, PANEL_NAME_LINE, PANEL_RADIUS, PROPOSAL_OPACITY, TEXT_ZOOM, threadLooks, TOPIC_NAME_PAD, WAITS_WIDTH, waitsColor, type ThreadLookState } from "./looks.ts";
 import { panelId, withPanels } from "./panel.test-util.ts";
 import { labelId, threadPicture } from "./picture.ts";
 import { sampleThread } from "./sample.ts";
@@ -162,6 +162,28 @@ describe("the look of a route", () => {
     expect(looks.route(chosen, far, theme)).toEqual({ stroke: theme.edge, width: 1, opacity: FAR_LINE_OPACITY });
     expect(looks.route(chosen, { ...far, highlight: 1 }, theme)).toEqual({ stroke: theme.accent, width: 2, start: { shape: "dot", size: 2.75 } });
     expect(looks.route(route("reply:m01:m02"), far, theme)).toEqual(looks.route(route("reply:m01:m02"), near, theme));
+  });
+
+  it("makes a long line of a chosen topic faint in a near view, until its part is lit", () => {
+    const chosen = route("touches:m01#0:water");
+    const span = screenLength(chosen, 1);
+    expect(span).toBeGreaterThan(0);
+    // A zoom that makes the line just longer than LONG_LINE on the screen, and one that keeps it just shorter. Both are near views.
+    const long = { ...near, zoom: Math.max(TEXT_ZOOM, (LONG_LINE * 1.1) / span) };
+    const short = { ...near, zoom: TEXT_ZOOM };
+    expect(screenLength(chosen, long.zoom)).toBeGreaterThan(LONG_LINE);
+    expect(looks.route(chosen, long, theme)).toEqual({ stroke: theme.edge, width: 1, opacity: LONG_LINE_OPACITY, start: { shape: "dot", size: 2.75 } });
+    if (screenLength(chosen, short.zoom) <= LONG_LINE) expect(looks.route(chosen, short, theme)?.opacity).toBeUndefined();
+    expect(looks.route(chosen, { ...long, highlight: 1 }, theme)).toMatchObject({ stroke: theme.accent, width: 2 });
+    expect(looks.route(chosen, { ...long, focus: "in" }, theme)).toMatchObject({ stroke: theme.accent, width: 2 });
+    // A reply keeps its look at each length.
+    expect(looks.route(route("reply:m01:m02"), long, theme)).toEqual(looks.route(route("reply:m01:m02"), near, theme));
+  });
+
+  it("measures a route on the screen by the longer side of its path", () => {
+    const flat: PictureRoute = { id: "flat", source: "a", target: "b", path: [{ kind: "move", to: { x: 0, y: 0 } }, { kind: "line", to: { x: 300, y: 40 } }] };
+    expect(screenLength(flat, 2)).toBe(600);
+    expect(screenLength({ ...flat, path: [] }, 2)).toBe(0);
   });
 
   it("hides a proposal until a person shows each proposal or selects its part", () => {
