@@ -11,8 +11,9 @@ import { edgeKind, edgeState, isMessageBox, isTopicBox, panelOf, relationOf, typ
  * - `legend-open`: the option `legendOpen` sets the start state of the legend.
  * - `hosts`: the options `tools` and `jumps` put the tools and the buttons of the walks into host elements of the page.
  * - `no-topic`: the card of an entry with `data.topics: false` shows no topics.
+ * - `frame-still`: the function `frame` takes `animate`. With `false`, the camera goes to the group at once.
  */
-export const THREAD_FEATURES: readonly string[] = ["nests", "covered", "images", "legend-open", "hosts", "no-topic", "wheel", "frame"];
+export const THREAD_FEATURES: readonly string[] = ["nests", "covered", "images", "legend-open", "hosts", "no-topic", "wheel", "frame", "frame-still"];
 
 /** How a view shows the containers of a document. */
 export interface NestState {

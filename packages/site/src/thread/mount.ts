@@ -106,8 +106,10 @@ export interface ThreadView {
    * Give the largest group first. The camera shows the first group that the free area holds at that zoom.
    * If no group fits, the camera shows the middle of the last group. The result is false when no group has a box with a place.
    * A build has this function when `THREAD_FEATURES` has `frame`.
+   * With `animate` false, the camera goes to the group at once. Use it for the first view, so the page does not zoom in after it shows.
+   * A build has `animate` when `THREAD_FEATURES` has `frame-still`. An older build ignores it and moves the camera in steps.
    */
-  frame(groups: readonly (readonly string[])[]): boolean;
+  frame(groups: readonly (readonly string[])[], animate?: boolean): boolean;
   /**
    * This function moves the camera until the free area shows a box. The camera stays when it shows the box.
    * `covered` has more parts of the view that the page covers at this time, for example a form at the bottom.
@@ -1107,10 +1109,10 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
     anchorOf(id) {
       return stage === undefined ? undefined : anchorAt(id, stage.view());
     },
-    frame(groups) {
+    frame(groups, animate = true) {
       const rects = groups.map(boundsOf).filter((rect): rect is Rect => rect !== undefined);
       if (stage === undefined || rects.length === 0) return false;
-      stage.setView(aimRects(rects, { least: TEXT_ZOOM, most: MOST_ZOOM }));
+      stage.setView(aimRects(rects, { least: TEXT_ZOOM, most: MOST_ZOOM }), animate);
       return true;
     },
     reveal(id, covered) {
