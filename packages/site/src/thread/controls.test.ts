@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { describe, expect, it } from "vitest";
 import { controlsTop, legendOpenAt, placeControls, type PartParent } from "./controls.ts";
 import { THREAD_FEATURES } from "./nest.ts";
@@ -62,5 +63,13 @@ describe("THREAD_FEATURES", () => {
     expect(THREAD_FEATURES).toContain("legend-open");
     expect(THREAD_FEATURES).toContain("hosts");
     expect(THREAD_FEATURES).toContain("no-topic");
+  });
+
+  it("tells a page that the build takes the option wheel, and the mount gives it to the stage", () => {
+    expect(THREAD_FEATURES).toContain("wheel");
+    // A page that fills the screen has no scroll, so a wheel that waits for a first use does nothing. The option must reach the stage.
+    const mount = fs.readFileSync(new URL("./mount.ts", import.meta.url), "utf8");
+    const stage = mount.slice(mount.indexOf("createPictureStage<"), mount.indexOf("onHover:", mount.indexOf("createPictureStage<")));
+    expect(stage).toContain("wheel: options.wheel,");
   });
 });
