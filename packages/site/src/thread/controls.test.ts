@@ -74,4 +74,13 @@ describe("THREAD_FEATURES", () => {
     const stage = mount.slice(mount.indexOf("createPictureStage<"), mount.indexOf("onHover:", mount.indexOf("createPictureStage<")));
     expect(stage).toContain("wheel: options.wheel,");
   });
+
+  it("tells a page that frame takes animate, and the mount gives it to the stage", () => {
+    // A first view that moves in steps shows the whole map first, then zooms in. The flag must reach setView of the stage.
+    expect(THREAD_FEATURES).toContain("frame-still");
+    const mount = fs.readFileSync(new URL("./mount.ts", import.meta.url), "utf8");
+    const body = mount.slice(mount.indexOf("frame(groups, animate = true) {"), mount.indexOf("reveal(id, covered) {"));
+    expect(body.length).toBeGreaterThan(0);
+    expect(body).toContain("MOST_ZOOM }), animate);");
+  });
 });
