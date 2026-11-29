@@ -182,16 +182,26 @@ file ./scrubber.css: styles/scrubber.css
 
 LABEL_GAP: build/labels.d.ts#LABEL_GAP
 LABEL_SIDES: build/labels.d.ts#LABEL_SIDES
+LEADER_GAP: build/labels.d.ts#LEADER_GAP
+LEADER_REACH: build/labels.d.ts#LEADER_REACH
+LEADER_SIDES: build/labels.d.ts#LEADER_SIDES
+LEADER_TRIES: build/labels.d.ts#LEADER_TRIES
 type LabelAnchor: build/labels.d.ts#LabelAnchor
 type LabelFrame: build/labels.d.ts#LabelFrame
 type LabelPlace: build/labels.d.ts#LabelPlace
 type LabelSide: build/labels.d.ts#LabelSide
 type LabelsContent: build/labels.d.ts#LabelsContent
 type LabelsOptions: build/labels.d.ts#LabelsOptions
+type LeaderOptions: build/labels.d.ts#LeaderOptions
+type LeaderPlace: build/labels.d.ts#LeaderPlace
+type LeaderSide: build/labels.d.ts#LeaderSide
 type StageLabel: build/labels.d.ts#StageLabel
 createLabels: build/labels.d.ts#createLabels
 labelBox: build/labels.d.ts#labelBox
+leaderLine: build/labels.d.ts#leaderLine
+leaderPlaces: build/labels.d.ts#leaderPlaces
 placeLabels: build/labels.d.ts#placeLabels
+placeLeader: build/labels.d.ts#placeLeader
 
 ## ./labels.css: no declaration file for ./styles/labels.css
 
@@ -225,6 +235,7 @@ type Insets: build/graph.d.ts#Insets
 KEEP_IN_VIEW: build/graph.d.ts#KEEP_IN_VIEW
 KEPT_GAP: build/graph.d.ts#KEPT_GAP
 LIGHT_PICTURE_THEME: build/graph.d.ts#LIGHT_PICTURE_THEME
+type LabelLeader: build/graph.d.ts#LabelLeader
 type LabelLook: build/graph.d.ts#LabelLook
 type LayoutPictureContent: build/graph.d.ts#LayoutPictureContent
 MOST_IMAGES: build/graph.d.ts#MOST_IMAGES
@@ -579,6 +590,13 @@ export declare const KEPT_GAP = 4;
 ### build/graph.d.ts#LIGHT_PICTURE_THEME
 export declare const LIGHT_PICTURE_THEME: PictureTheme;
 
+### build/graph.d.ts#LabelLeader
+interface LabelLeader {
+  readonly color: string;
+  readonly width?: number | undefined;
+  readonly reach?: number | undefined;
+}
+
 ### build/graph.d.ts#LabelLook
 interface LabelLook {
   readonly color: string;
@@ -592,6 +610,8 @@ interface LabelLook {
   } | undefined;
   readonly rank?: number | undefined;
   readonly clear?: boolean | undefined;
+  readonly leader?: LabelLeader | undefined;
+  readonly onTop?: boolean | undefined;
 }
 
 ### build/graph.d.ts#LayoutPictureContent
@@ -1206,6 +1226,18 @@ export declare const LABEL_GAP = 4;
 ### build/labels.d.ts#LABEL_SIDES
 export declare const LABEL_SIDES: readonly LabelSide[];
 
+### build/labels.d.ts#LEADER_GAP
+export declare const LEADER_GAP = 6;
+
+### build/labels.d.ts#LEADER_REACH
+export declare const LEADER_REACH = 96;
+
+### build/labels.d.ts#LEADER_SIDES
+export declare const LEADER_SIDES: readonly LeaderSide[];
+
+### build/labels.d.ts#LEADER_TRIES
+export declare const LEADER_TRIES = 64;
+
 ### build/labels.d.ts#LabelAnchor
 interface LabelAnchor {
   readonly x: number;
@@ -1247,6 +1279,25 @@ interface LabelsOptions {
   readonly edge?: number | undefined;
 }
 
+### build/labels.d.ts#LeaderOptions
+interface LeaderOptions {
+  readonly gap?: number | undefined;
+  readonly reach?: number | undefined;
+  readonly step?: number | undefined;
+  readonly sides?: readonly LeaderSide[] | undefined;
+  readonly tries?: number | undefined;
+}
+
+### build/labels.d.ts#LeaderPlace
+interface LeaderPlace {
+  readonly side: LeaderSide;
+  readonly box: Rect;
+  readonly line: readonly [Point, Point];
+}
+
+### build/labels.d.ts#LeaderSide
+type LeaderSide = Exclude<LabelSide, "center">;
+
 ### build/labels.d.ts#StageLabel
 interface StageLabel {
   readonly record: string;
@@ -1264,8 +1315,23 @@ export declare function createLabels(container: HTMLElement, options: LabelsOpti
 ### build/labels.d.ts#labelBox
 export declare function labelBox(label: LabelAnchor, side: LabelSide, gap?: number): Rect;
 
+### build/labels.d.ts#leaderLine
+export declare function leaderLine(box: Rect, label: Rect): [Point, Point];
+
+### build/labels.d.ts#leaderPlaces
+export declare function leaderPlaces(box: Rect, size: {
+  readonly width: number;
+  readonly height: number;
+}, options?: LeaderOptions): LeaderPlace[];
+
 ### build/labels.d.ts#placeLabels
 export declare function placeLabels(labels: readonly LabelAnchor[], frame: LabelFrame): (LabelPlace | undefined)[];
+
+### build/labels.d.ts#placeLeader
+export declare function placeLeader(box: Rect, size: {
+  readonly width: number;
+  readonly height: number;
+}, free: (place: LeaderPlace) => boolean, options?: LeaderOptions): LeaderPlace | undefined;
 
 ### build/mark.chunk.d.ts#FieldMark
 interface FieldMark extends MarkBase {

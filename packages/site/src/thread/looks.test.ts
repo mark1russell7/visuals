@@ -2,7 +2,7 @@ import type { PictureBox, PictureLabel, PictureRoute } from "@mark1russell7/layo
 import { KEPT_GAP, type RecordState } from "@mark1russell7/visuals/graph";
 import { describe, expect, it } from "vitest";
 import { fakeAdvance } from "./advance.test-util.ts";
-import { DONE_OPACITY, FAR_LINE_OPACITY, LONG_LINE, LONG_LINE_OPACITY, screenLength, FAR_RANK, farNameLine, GROUP_LIT_OPACITY, GROUP_NAME_LEAST, GROUP_NAME_LINE, GROUP_OPACITY, GROUP_RADIUS, groupNameLine, INNER_TOPIC_LINE, LIGHT_THREAD_THEME, PANEL_DASH, PANEL_NAME_LINE, PANEL_RADIUS, PROPOSAL_OPACITY, TEXT_ZOOM, threadLooks, TOPIC_NAME_PAD, WAITS_WIDTH, waitsColor, type ThreadLookState } from "./looks.ts";
+import { DONE_OPACITY, FAR_LINE_OPACITY, LONG_LINE, LONG_LINE_OPACITY, screenLength, FAR_RANK, farNameLine, GROUP_LIT_OPACITY, GROUP_NAME_LEAST, GROUP_NAME_LINE, GROUP_OPACITY, GROUP_RADIUS, groupNameLine, INNER_TOPIC_LINE, LIGHT_THREAD_THEME, PANEL_DASH, PANEL_NAME_LINE, PANEL_RADIUS, PROPOSAL_OPACITY, TEXT_ZOOM, threadLooks, TOPIC_LEADER_REACH, TOPIC_NAME_PAD, WAITS_WIDTH, waitsColor, type ThreadLookState } from "./looks.ts";
 import { panelId, withPanels } from "./panel.test-util.ts";
 import { labelId, threadPicture } from "./picture.ts";
 import { sampleThread } from "./sample.ts";
@@ -272,9 +272,13 @@ describe("the look of a label", () => {
     const size = thread.sizes.get("trench");
     const least = farNameLine(size !== undefined && isTopicLook(size.look) ? size.look.size : 0);
     // The pill becomes larger around the name, so the name has the color of the text of a topic.
-    expect(labelLook(labelId("text", "trench"), "trench", far)).toEqual({ color: theme.topicText, least, boxed: TOPIC_NAME_PAD, rank: FAR_RANK.topic, clear: true });
+    const leader = { color: theme.muted, reach: TOPIC_LEADER_REACH };
+    expect(labelLook(labelId("text", "trench"), "trench", far)).toEqual({ color: theme.topicText, least, boxed: TOPIC_NAME_PAD, rank: FAR_RANK.topic, clear: true, leader, onTop: false });
     // The ring of the pill shows a highlight, and the pill of a topic that is done has less color.
-    expect(labelLook(labelId("text", "trench"), "trench", { ...far, highlight: 1 })).toEqual(labelLook(labelId("text", "trench"), "trench", far));
+    // A name with no free place shows on top for a highlight, and for the row of the card that points at the topic.
+    expect(labelLook(labelId("text", "trench"), "trench", { ...far, highlight: 1 })).toEqual({ ...labelLook(labelId("text", "trench"), "trench", far), onTop: true });
+    expect(withState({ hint: { topic: "trench" } }, () => labelLook(labelId("text", "trench"), "trench", far))).toHaveProperty("onTop", true);
+    expect(withState({ hint: { topic: "fence" } }, () => labelLook(labelId("text", "trench"), "trench", far))).toHaveProperty("onTop", false);
     expect(labelLook(labelId("text", "fence"), "fence", far)).not.toHaveProperty("opacity");
     expect(labelLook(labelId("count", "trench"), "trench", far)).toBeUndefined();
     expect(farNameLine(24)).toBeGreaterThan(farNameLine(15));
@@ -316,7 +320,8 @@ describe("the look of a group", () => {
   });
 
   it("keeps a smaller name for a topic in a group, in a far view", () => {
-    expect(group.label("text", "rota", far)).toEqual({ color: theme.topicText, least: INNER_TOPIC_LINE, boxed: TOPIC_NAME_PAD, rank: FAR_RANK.topic, clear: true });
+    const leader = { color: theme.muted, reach: TOPIC_LEADER_REACH };
+    expect(group.label("text", "rota", far)).toEqual({ color: theme.topicText, least: INNER_TOPIC_LINE, boxed: TOPIC_NAME_PAD, rank: FAR_RANK.topic, clear: true, leader, onTop: false });
     expect(INNER_TOPIC_LINE).toBeLessThan(farNameLine(15));
   });
 

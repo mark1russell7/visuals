@@ -265,6 +265,21 @@ placeLabels([label, label], { width: 400, height: 300 });
 // => [{ side: "right", box: { x: 109, y: 92, w: 60, h: 16 } }, { side: "left", box: { x: 31, y: 92, w: 60, h: 16 } }]
 ```
 
+`placeLeader` gives a label a place near its box, with a thin line to the box. Use it when the box has no room for its label.
+
+```ts
+import { placeLeader } from "@mark1russell7/visuals/labels";
+
+// A label of 60 by 16 pixels for a box of 20 by 10 pixels. The function `free` refuses each place over a different box.
+const place = placeLeader({ x: 100, y: 100, w: 20, h: 10 }, { width: 60, height: 16 }, (one) => free(one.box, one.line));
+// => { side: "below", box: { x: 80, y: 116, w: 60, h: 16 }, line: [{ x: 110, y: 110 }, { x: 110, y: 116 }] }
+```
+
+- The nearest places come first: `leaderPlaces` gives each place, from the shortest line to the longest line.
+- `gap` is the shortest distance from the box. `reach` is the longest line.
+- In a picture of boxes, the label look `leader` gives each name with no room a place of this type.
+- The label look `onTop` shows a name with no place on top of each other shape. Set it for a highlighted record.
+
 The style sheet is plain CSS. A label takes its font from the page.
 
 | Variable | What it sets | Default |

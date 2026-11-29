@@ -1068,6 +1068,70 @@ describe("a label that keeps a height on the screen", () => {
         expect(texts(grown({}, pillLooks(pillLook, clearLook), pictureWith([{ ...pill, x: 450 }, { ...near, x: 530 }, { ...left, x: 436 }], [], [{ ...pillName, box: "pill", x: 455 }])))).toEqual(["Topic"]);
         expect(texts(grown({}, pillLooks(pillLook, clearLook), far))).toEqual([]);
       });
+
+      describe("and a leader", () => {
+        const leaderLook: LabelLook = { ...clearLook, leader: { color: "#888" } };
+        /** The plate of the name below the pill, at the gap of a leader from it: 6 pixels are 24 units at the zoom 0.25. */
+        const BELOW: PaintOutlined = { ...LARGER, outline: { kind: "rect", x: 192, y: 144, w: 76, h: 48, radius: 20 } };
+        /** The line from the bottom edge of the pill to the top edge of the plate. A line of 1 pixel is 4 units wide. */
+        const BELOW_LINE: PaintOutlined = { type: "shape", outline: { kind: "path", path: [{ kind: "move", to: { x: 230, y: 120 } }, { kind: "line", to: { x: 230, y: 144 } }] }, stroke: "#888", lineWidth: 4, opacity: 1 };
+
+        it("gives a name with no place at its box a plate near the box, with a line to the box", () => {
+          const shapes = grown({}, pillLooks(pillLook, leaderLook), crowded(near, left));
+          // The pill keeps its paint at its place. The plate has the look and the id of the pill, so a person points at the pill through it.
+          expect(shapes).toContainEqual(PILL);
+          expect(shapes.slice(-3)).toEqual([BELOW_LINE, BELOW, { ...TOPIC_TEXT, y: 168 }]);
+        });
+
+        it("puts the plate and the line on no box with no child", () => {
+          const under: PictureBox = { id: "under", x: 220, y: 160, w: 10, h: 10 };
+          const shapes = grown({}, pillLooks(pillLook, leaderLook), crowded(near, left, under));
+          // The box below the pill stops the plate below it, so the plate is above the pill.
+          expect(shapes).toContainEqual({ ...BELOW, outline: { ...BELOW.outline, y: 28 } });
+          expect(shapes).toContainEqual({ ...BELOW_LINE, outline: { kind: "path", path: [{ kind: "move", to: { x: 230, y: 100 } }, { kind: "line", to: { x: 230, y: 76 } }] } });
+          expect(texts(shapes)).toEqual(["Topic"]);
+        });
+
+        it("puts the plate on no other name, and the plate takes its place from the names after it", () => {
+          // The second pill is 200 units right of the first. Its larger pill has a place, so the plate of the first pill is not on it.
+          const second: PictureBox = { id: "second", x: 200, y: 200, w: 60, h: 20 };
+          const both = pictureWith([pill, near, left, second], [], [pillName, { ...pillName, id: "second-name", box: "second", y: 200, lines: ["Other"] }]);
+          const shapes = grown({}, pillLooks(pillLook, leaderLook), both);
+          const plates = shapes.flatMap((shape) => (shape.type === "shape" && shape.box !== undefined && shape.outline.kind === "rect" ? [shape.outline] : []));
+          expect(plates).toHaveLength(2);
+          const [a, b] = plates;
+          expect(a!.y + a!.h <= b!.y || b!.y + b!.h <= a!.y || a!.x + a!.w <= b!.x || b!.x + b!.w <= a!.x).toBe(true);
+          expect(texts(shapes).sort()).toEqual(["Other", "Topic"]);
+        });
+
+        it("has no plate when no place is near enough, and no paint for the name", () => {
+          const short: LabelLook = { ...leaderLook, leader: { color: "#888", reach: 1 } };
+          expect(texts(grown({}, pillLooks(pillLook, short), crowded(near, left)))).toEqual([]);
+        });
+
+        it("has no effect on a name with a place at its box", () => {
+          expect(grown({}, pillLooks(pillLook, leaderLook))).toEqual([LARGER, TOPIC_TEXT]);
+        });
+      });
+
+      describe("and on top", () => {
+        const onTopLook: LabelLook = { ...clearLook, onTop: true };
+
+        it("puts a name with no place at the middle of its box, on top of each other shape", () => {
+          // A box with no child on top of the larger pill comes before it in the list.
+          const shapes = grown({}, pillLooks(pillLook, onTopLook), crowded(near, left));
+          expect(shapes.slice(-2)).toEqual([LARGER, TOPIC_TEXT]);
+          expect(shapes).not.toContainEqual(PILL);
+        });
+
+        it("comes after a leader, and has no effect without a crowd", () => {
+          const both: LabelLook = { ...onTopLook, leader: { color: "#888" } };
+          expect(grown({}, pillLooks(pillLook, both), crowded(near, left))).toContainEqual({ ...TOPIC_TEXT, y: 168 });
+          expect(grown({}, pillLooks(pillLook, onTopLook))).toEqual([LARGER, TOPIC_TEXT]);
+          // With no leader and no top, the name has no paint, as before.
+          expect(texts(grown({}, pillLooks(pillLook, { ...onTopLook, onTop: false }), crowded(near, left)))).toEqual([]);
+        });
+      });
     });
 
     it("comes before a larger box with a higher rank", () => {

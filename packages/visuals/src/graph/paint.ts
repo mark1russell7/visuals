@@ -5,10 +5,12 @@ import {
   pathEnd,
   pathStart,
   rectCenter,
+  segmentThroughShape,
   translate,
   type LabelAlign,
   type PathSegment,
   type PathTangent,
+  type Point,
   type PictureBox,
   type PictureLabel,
   type PictureRoute,
@@ -17,8 +19,9 @@ import {
   type Ring,
 } from "@mark1russell7/layout-contract";
 import type { Highlight } from "../highlight.ts";
+import { LEADER_GAP, LEADER_REACH, placeLeader, type LeaderPlace } from "../labels/leader.ts";
 import { boxFocus, FOCUS_OPACITY, routeFocus, type FocusLevel, type PictureFocus } from "./focus.ts";
-import { lookUnit, MOST_KEPT_LINE, type BoxLook, type LabelLook, type PictureLooks, type RecordState, type RouteEnd, type RouteLook } from "./looks.ts";
+import { lookUnit, MOST_KEPT_LINE, type BoxLook, type LabelLeader, type LabelLook, type PictureLooks, type RecordState, type RouteEnd, type RouteLook } from "./looks.ts";
 import { routeLine, type PictureIndex, type PictureRecord } from "./records.ts";
 
 /** The outline of a shape of a paint list, in the unit of the picture. */
@@ -137,10 +140,16 @@ export const KEPT_GAP = 4;
 /** The side of a cell of the grid of the boxes with no child, in units of a look. A text that keeps a height finds the boxes near it in the grid. */
 const LEAF_CELL = 128;
 
-/** The boxes with no child in the view, in the cells of a grid. */
-interface LeafGrid {
+/** A rectangle in a grid: a box with no child, or the place of a text. A box has its id and its shape. */
+interface GridRect extends Rect {
+  readonly id?: string | undefined;
+  readonly shape?: Region | undefined;
+}
+
+/** Rectangles in the cells of a grid. A text that keeps a height finds the boxes and the texts near it in the grid. */
+interface RectGrid {
   readonly cell: number;
-  readonly cells: Map<string, PictureBox[]>;
+  readonly cells: Map<string, GridRect[]>;
 }
 
 /** This function gives the range of the cells of a grid that a rectangle touches, on one axis. */
@@ -148,38 +157,62 @@ function cellSpan(start: number, length: number, cell: number): [number, number]
   return [Math.floor(start / cell), Math.floor((start + Math.max(0, length)) / cell)];
 }
 
-/** This function puts each box into each cell of the grid that it touches. */
-function leafGrid(boxes: readonly PictureBox[], cell: number): LeafGrid {
-  const cells = new Map<string, PictureBox[]>();
-  for (const box of boxes) {
-    const [x0, x1] = cellSpan(box.x, box.w, cell);
-    const [y0, y1] = cellSpan(box.y, box.h, cell);
-    for (let i = x0; i <= x1; i++) {
-      for (let j = y0; j <= y1; j++) {
-        const key = `${String(i)},${String(j)}`;
-        const list = cells.get(key);
-        if (list === undefined) cells.set(key, [box]);
-        else list.push(box);
-      }
-    }
-  }
-  return { cell, cells };
-}
-
-/** This function tells if a rectangle covers a box of the grid that is not the box `own`. */
-function coversLeaf(grid: LeafGrid, rect: Rect, own: string | undefined): boolean {
+/** This function puts a rectangle into each cell of the grid that it touches. */
+function addToGrid(grid: RectGrid, rect: GridRect): void {
   const [x0, x1] = cellSpan(rect.x, rect.w, grid.cell);
   const [y0, y1] = cellSpan(rect.y, rect.h, grid.cell);
   for (let i = x0; i <= x1; i++) {
     for (let j = y0; j <= y1; j++) {
-      for (const box of grid.cells.get(`${String(i)},${String(j)}`) ?? []) {
-        if (box.id === own) continue;
-        const overlap = overlapOf(rect, box);
-        if (overlap.x > 0 && overlap.y > 0) return true;
+      const key = `${String(i)},${String(j)}`;
+      const list = grid.cells.get(key);
+      if (list === undefined) grid.cells.set(key, [rect]);
+      else list.push(rect);
+    }
+  }
+}
+
+/** This function puts each rectangle into each cell of a new grid that it touches. */
+function rectGrid(rects: readonly GridRect[], cell: number): RectGrid {
+  const grid: RectGrid = { cell, cells: new Map() };
+  for (const rect of rects) addToGrid(grid, rect);
+  return grid;
+}
+
+/** This function tells if a test is true for a rectangle of the grid in the cells that `near` touches, other than the box `own`. */
+function someNear(grid: RectGrid, near: Rect, own: string | undefined, test: (rect: GridRect) => boolean): boolean {
+  const [x0, x1] = cellSpan(near.x, near.w, grid.cell);
+  const [y0, y1] = cellSpan(near.y, near.h, grid.cell);
+  for (let i = x0; i <= x1; i++) {
+    for (let j = y0; j <= y1; j++) {
+      for (const rect of grid.cells.get(`${String(i)},${String(j)}`) ?? []) {
+        if (own !== undefined && rect.id === own) continue;
+        if (test(rect)) return true;
       }
     }
   }
   return false;
+}
+
+/** This function tells if a rectangle covers a rectangle of the grid that is not the box `own`. */
+function coversIn(grid: RectGrid, rect: Rect, own: string | undefined): boolean {
+  return someNear(grid, rect, own, (other) => {
+    const overlap = overlapOf(rect, other);
+    return overlap.x > 0 && overlap.y > 0;
+  });
+}
+
+/** This function tells if a line goes through a rectangle of the grid that is not the box `own`. A box with a circle shape gives its circle. */
+function lineThrough(grid: RectGrid, from: Point, to: Point, own: string | undefined): boolean {
+  const near: Rect = { x: Math.min(from.x, to.x), y: Math.min(from.y, to.y), w: Math.abs(to.x - from.x), h: Math.abs(to.y - from.y) };
+  return someNear(grid, near, own, (rect) => {
+    const { x, y, w, h, shape } = rect;
+    return segmentThroughShape(from, to, shape === undefined ? { id: "", x, y, w, h } : { id: "", x, y, w, h, shape }, 0);
+  });
+}
+
+/** This function tells if all of a rectangle is in an area, with the distance `pad` to each edge of the area. */
+function insideOf(rect: Rect, area: Rect, pad: number): boolean {
+  return rect.x >= area.x + pad && rect.y >= area.y + pad && rect.x + rect.w <= area.x + area.w - pad && rect.y + rect.h <= area.y + area.h - pad;
 }
 
 /** This function gives the key of a record for `fade`: its type, a colon and its id. A box and a route with the same id have different keys. */
@@ -387,6 +420,19 @@ function platesAround(plate: Rect, box: Rect): Rect[] {
   return all.sort((a, b) => distance(a) - distance(b));
 }
 
+/** This function gives the larger rectangle of a box that becomes larger: the smallest rectangle around the box and the plate. */
+function largerRect(box: Rect, plate: Rect): Rect {
+  return boundsOf({
+    kind: "polygon",
+    points: [
+      [box.x, box.y],
+      [box.x + box.w, box.y + box.h],
+      [plate.x, plate.y],
+      [plate.x + plate.w, plate.y + plate.h],
+    ],
+  });
+}
+
 /** This function adds the texts of a label that keeps a height on the screen. `rect` is the rectangle of its lines. */
 function addKept(shapes: PaintShape[], kept: KeptLabel, rect: Rect): void {
   const { label, look, scale, opacity } = kept;
@@ -472,6 +518,8 @@ function addRoute(shapes: PaintShape[], route: PictureRoute, look: RouteLook, un
  * - The labels of the routes, then the labels that name no record.
  * - The names of the boxes with no room to become larger around them (`boxed` of a label look).
  * - The labels that keep a height on the screen (`least` of a label look). A box that is larger around its name is below the name.
+ *   A name with no free place at its box can be near its box, with a line to the box (`leader` of a label look).
+ * - The names with no free place that show on top of each other shape (`onTop` of a label look).
  *
  * In a layer, the records are in the order of the picture. A label has the state of the record that it names.
  * The focus of the picture decreases the color of each record out of it (`FOCUS_OPACITY`).
@@ -558,6 +606,8 @@ export function paintPicture<T>(index: PictureIndex, looks: PictureLooks<T>, the
   }
 
   const top: PaintShape[] = [];
+  /** The texts with no free place that show on top of each other shape (`onTop` of a label look). */
+  const over: PaintShape[] = [];
   /** The names at their places of the boxes with no room for their larger size. */
   const small: PaintShape[] = [];
   /** The shapes at their places of the boxes that are larger around their names. The top layer has the paint of these boxes. */
@@ -589,9 +639,35 @@ export function paintPicture<T>(index: PictureIndex, looks: PictureLooks<T>, the
     }
     // The sort keeps the order of two labels of the same rank: the boxes, then the routes, then the labels that name no record.
     plans.sort((a, b) => b.item.highlight - a.item.highlight || (b.item.look.rank ?? 0) - (a.item.look.rank ?? 0) || b.size - a.size);
-    const taken: Rect[] = [];
-    let grid: LeafGrid | undefined;
-    const coversOther = (rect: Rect, own: string | undefined): boolean => coversLeaf((grid ??= leafGrid(shownLeaves, LEAF_CELL * unit)), rect, own);
+    /** The places of the texts that have a place. */
+    const taken = rectGrid([], LEAF_CELL * unit);
+    let grid: RectGrid | undefined;
+    const leafGridOf = (): RectGrid => (grid ??= rectGrid(shownLeaves, LEAF_CELL * unit));
+    const coversOther = (rect: Rect, own: string | undefined): boolean => coversIn(leafGridOf(), rect, own);
+    /** This function tells if a rectangle is nearer than `gap` to a text that has a place. */
+    const isTaken = (rect: Rect): boolean => coversIn(taken, grow(rect, gap), undefined);
+    /** The texts with no place at their boxes, in the order of the places. */
+    const rest: KeptPlan[] = [];
+    /**
+     * This function adds the shapes of a text at its place to a layer. A box that becomes larger gets its larger rectangle, and the box at its place has no paint.
+     * `plate` is the place that the plate tried, `placed` is that place after a move into the free area, and `rect` is the larger rectangle.
+     */
+    const addLarger = (layer: PaintShape[], plan: KeptPlan, found: { readonly placed: Rect; readonly rect: Rect; readonly plate: Rect }): void => {
+      const { item, of } = plan;
+      const { placed, rect, plate } = found;
+      const text = { ...plan.text, x: plan.text.x + plate.x - plan.plate.x, y: plan.text.y + plate.y - plan.plate.y };
+      if (of !== undefined) {
+        const opacity = boxOpacity(of.look, of.share);
+        if (opacity > 0) {
+          const radius = (of.look.radius ?? 0) * item.scale;
+          addFrame(layer, (more) => roundRect(rect, radius, more), of.look, unit, opacity, of.box.id);
+          addMarks(layer, of.box, of.look, unit, opacity);
+        }
+        // The larger box has the paint of the box, so the box at its place has none.
+        for (const shape of of.shapes) replaced.add(shape);
+      }
+      addKept(layer, item, { ...text, x: text.x + placed.x - plate.x, y: text.y + placed.y - plate.y });
+    };
     for (const plan of plans) {
       const { item, of } = plan;
       /** This function gives the place of the plate and the rectangle that it takes, or `undefined` when the place is not clear. */
@@ -600,25 +676,8 @@ export function paintPicture<T>(index: PictureIndex, looks: PictureLooks<T>, the
         const placed = area === undefined ? plate : placeIn(plate, area, visible ?? area, item.of?.box, gap);
         if (placed === undefined) return undefined;
         // The larger box is the smallest rectangle around its box and the plate. Thus a text that moved stays in its box.
-        const rect =
-          of === undefined
-            ? placed
-            : boundsOf({
-                kind: "polygon",
-                points: [
-                  [of.box.x, of.box.y],
-                  [of.box.x + of.box.w, of.box.y + of.box.h],
-                  [placed.x, placed.y],
-                  [placed.x + placed.w, placed.y + placed.h],
-                ],
-              });
-        const clear =
-          inView(rect) &&
-          taken.every((other) => {
-            const overlap = overlapOf(grow(rect, gap), other);
-            return !(overlap.x > 0 && overlap.y > 0);
-          }) &&
-          !(item.look.clear === true && coversOther(rect, item.of?.box.id));
+        const rect = of === undefined ? placed : largerRect(of.box, placed);
+        const clear = inView(rect) && !isTaken(rect) && !(item.look.clear === true && coversOther(rect, item.of?.box.id));
         return clear ? { placed, rect } : undefined;
       };
       // With `clear`, a box that becomes larger can grow to each side of its box: its plate tries the middle, then each edge and each corner.
@@ -632,27 +691,64 @@ export function paintPicture<T>(index: PictureIndex, looks: PictureLooks<T>, the
         }
       }
       if (found === undefined) {
-        // A box with no room for its larger size stays as it is, with its name at its place.
-        // With `clear`, the name at its place is too small to read, so it has no paint.
-        if (of !== undefined && item.look.clear !== true && inView(item.label)) addLabel(small, item.label, item.look, of.share, measure);
+        rest.push(plan);
         continue;
       }
-      const { placed, rect, plate } = found;
-      const text = { ...plan.text, x: plan.text.x + plate.x - plan.plate.x, y: plan.text.y + plate.y - plan.plate.y };
-      taken.push(rect);
+      addLarger(top, plan, found);
+      addToGrid(taken, found.rect);
+    }
+
+    /**
+     * This function gives the name of a box a place near its box, with a line to the box (`leader` of a label look).
+     * The name and the line cover no box with no child and no other text. The function tells if the name has a place.
+     */
+    const addLeader = (plan: KeptPlan, leader: LabelLeader, box: PictureBox): boolean => {
+      const { item } = plan;
+      const free = (place: LeaderPlace): boolean => {
+        const rect = place.box;
+        if (area === undefined ? !inView(rect) : !insideOf(rect, area, gap)) return false;
+        if (isTaken(rect) || coversOther(grow(rect, gap), undefined)) return false;
+        const [from, to] = place.line;
+        return !lineThrough(leafGridOf(), from, to, box.id) && !lineThrough(taken, from, to, undefined);
+      };
+      const size = { width: plan.plate.w, height: plan.plate.h };
+      const at = placeLeader(box, size, free, { gap: LEADER_GAP * unit, reach: (leader.reach ?? LEADER_REACH) * unit });
+      if (at === undefined) return false;
+      addToGrid(taken, at.box);
+      const [from, to] = at.line;
+      const path: PathSegment[] = [
+        { kind: "move", to: from },
+        { kind: "line", to },
+      ];
+      top.push({ type: "shape", outline: { kind: "path", path }, stroke: leader.color, lineWidth: (leader.width ?? 1) * unit, opacity: item.opacity });
+      const { of } = plan;
       if (of !== undefined) {
+        // The name is in a rectangle with the look of its box. A person points at the box through it.
         const opacity = boxOpacity(of.look, of.share);
-        if (opacity > 0) {
-          const radius = (of.look.radius ?? 0) * item.scale;
-          addFrame(top, (more) => roundRect(rect, radius, more), of.look, unit, opacity, of.box.id);
-          addMarks(top, of.box, of.look, unit, opacity);
-        }
-        // The larger box has the paint of the box, so the box at its place has none.
-        for (const shape of of.shapes) replaced.add(shape);
+        const radius = (of.look.radius ?? 0) * item.scale;
+        if (opacity > 0) addFrame(top, (more) => roundRect(at.box, radius, more), of.look, unit, opacity, of.box.id);
       }
-      addKept(top, item, { ...text, x: text.x + placed.x - plate.x, y: text.y + placed.y - plate.y });
+      addKept(top, item, { ...plan.text, x: at.box.x + plan.text.x - plan.plate.x, y: at.box.y + plan.text.y - plan.plate.y });
+      return true;
+    };
+
+    for (const plan of rest) {
+      const { item, of } = plan;
+      const box = item.of?.box;
+      if (box !== undefined && item.look.leader !== undefined && addLeader(plan, item.look.leader, box)) continue;
+      if (item.look.onTop === true) {
+        // The text has its first place, on top of each other shape. It takes no place from the other texts.
+        const plate = of === undefined ? plan.plate : (platesAround(plan.plate, of.box)[0] ?? plan.plate);
+        const placed = area === undefined ? plate : (placeIn(plate, area, visible ?? area, item.of?.box, gap) ?? plate);
+        const rect = of === undefined ? placed : largerRect(of.box, placed);
+        if (inView(rect)) addLarger(over, plan, { placed, rect, plate });
+        continue;
+      }
+      // A box with no room for its larger size stays as it is, with its name at its place.
+      // With `clear`, the name at its place is too small to read, so it has no paint.
+      if (of !== undefined && item.look.clear !== true && inView(item.label)) addLabel(small, item.label, item.look, of.share, measure);
     }
   }
-  const all = containers.concat(back, front, leaves, routeLabels, free, small, top);
+  const all = containers.concat(back, front, leaves, routeLabels, free, small, top, over);
   return replaced.size === 0 ? all : all.filter((shape) => !replaced.has(shape));
 }
