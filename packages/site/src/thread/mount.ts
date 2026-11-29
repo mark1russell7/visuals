@@ -50,6 +50,11 @@ export interface ThreadViewOptions extends Pick<ThreadPictureOptions, "router" |
   readonly tools?: HTMLElement | undefined;
   /** The host element of the buttons of the walks, for example "No topic yet". It works as `tools` does. */
   readonly jumps?: HTMLElement | undefined;
+  /**
+   * When the wheel changes the zoom. With `in-use`, the wheel scrolls the page until a person uses the picture. This is the default.
+   * Use `always` when the picture fills the page, so a page scroll is not possible. A build has this option when `THREAD_FEATURES` has `wheel`.
+   */
+  readonly wheel?: "always" | "in-use" | undefined;
   /** With `true`, each proposal has a line from the start. The default is `false`: only the proposals of the selected part have lines. */
   readonly proposals?: boolean | undefined;
   /** The view starts this function when a person selects a box, or selects no box. */
@@ -497,6 +502,7 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
     label: options.label ?? "The messages of a conversation and their topics",
     views: { all: aimAll({ most: 1 }) },
     insets: firstInsets,
+    wheel: options.wheel,
     onHover: (pick) => {
       hovered = pick?.type === "box" ? boxes.get(pick.id) : undefined;
       showTip();
