@@ -167,6 +167,31 @@ export interface LabelLook {
    * A box with no room for its larger size then keeps no name at its place, because the name is too small to read.
    */
   readonly clear?: boolean | undefined;
+  /**
+   * With this value, a name with no free place at its box goes near the box, with a thin line to the box.
+   * The name and the line cover no box with no child and no other name. The value has an effect only with `least`, and only on the label of a box.
+   *
+   * The names that keep a height take their places at their boxes first. Then each name with no place tries the places near its box.
+   * The nearest places come first.
+   * With `boxed`, the name is in a rectangle with the look of its box. A person points at the box through that rectangle.
+   */
+  readonly leader?: LabelLeader | undefined;
+  /**
+   * With `true`, a text that keeps a height and has no free place shows at its box, on top of each other shape. It can cover other boxes.
+   * Give it for a record below the pointer and for a selected record. Give it also for a record with the focus of the page.
+   * Thus a person reads each name on hover, with a tap or with the keyboard.
+   */
+  readonly onTop?: boolean | undefined;
+}
+
+/** The look of the line from a name to its box, for a name with no free place at its box (`leader` of a label look). */
+export interface LabelLeader {
+  /** The color of the line. */
+  readonly color: string;
+  /** The width of the line, in units of a look. The default is 1. */
+  readonly width?: number | undefined;
+  /** The longest line, in units of a look. The default is `LEADER_REACH` of `@mark1russell7/visuals/labels`. */
+  readonly reach?: number | undefined;
 }
 
 /** The largest height on the screen that a label keeps with `least`, in CSS pixels. A larger value of `least` becomes this value. */

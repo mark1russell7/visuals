@@ -55,6 +55,7 @@ export {
   type BoxLook,
   type BoxMark,
   type BoxRing,
+  type LabelLeader,
   type LabelLook,
   type PictureLooks,
   type PictureTheme,
