@@ -2,7 +2,7 @@ import { pictureBounds, type Rect } from "@mark1russell7/layout-contract";
 import { canvasAdvance } from "@mark1russell7/layout-contract/text";
 import { h, svg } from "@mark1russell7/site-pages/chrome";
 import { countOf } from "@mark1russell7/text";
-import { aimAll, aimReveal, createImageStore, createPictureContent, createPictureStage, freeArea, rectToScreen, revealRects, toPicture, type Insets, type PictureAim, type PictureContent, type PictureRecord, type PictureStage, type PictureView } from "@mark1russell7/visuals/graph";
+import { aimAll, aimRects, aimReveal, createImageStore, createPictureContent, createPictureStage, freeArea, rectToScreen, revealRects, toPicture, type Insets, type PictureAim, type PictureContent, type PictureRecord, type PictureStage, type PictureView } from "@mark1russell7/visuals/graph";
 import { anchorRect } from "./anchor.ts";
 import { controlsTop, legendOpenAt, placeControls } from "./controls.ts";
 import { cardOf, relationNames, type CardChoice, type CardModel, type CardName, type TopicChoiceEvent } from "./card.ts";
@@ -101,6 +101,13 @@ export interface ThreadView {
    * It gives `undefined` for an id that is not a box, and when no part of the box is in the picture.
    */
   anchorOf(id: string): DOMRect | undefined;
+  /**
+   * This function moves the camera to a group of boxes at a zoom that shows their text. It selects no box.
+   * Give the largest group first. The camera shows the first group that the free area holds at that zoom.
+   * If no group fits, the camera shows the middle of the last group. The result is false when no group has a box with a place.
+   * A build has this function when `THREAD_FEATURES` has `frame`.
+   */
+  frame(groups: readonly (readonly string[])[]): boolean;
   /**
    * This function moves the camera until the free area shows a box. The camera stays when it shows the box.
    * `covered` has more parts of the view that the page covers at this time, for example a form at the bottom.
@@ -1099,6 +1106,12 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
     },
     anchorOf(id) {
       return stage === undefined ? undefined : anchorAt(id, stage.view());
+    },
+    frame(groups) {
+      const rects = groups.map(boundsOf).filter((rect): rect is Rect => rect !== undefined);
+      if (stage === undefined || rects.length === 0) return false;
+      stage.setView(aimRects(rects, { least: TEXT_ZOOM, most: MOST_ZOOM }));
+      return true;
     },
     reveal(id, covered) {
       // The page can put the content of a panel in its slot and show the panel in one step. The observer of the slots tells the height later.

@@ -67,6 +67,8 @@ describe("THREAD_FEATURES", () => {
 
   it("tells a page that the build takes the option wheel, and the mount gives it to the stage", () => {
     expect(THREAD_FEATURES).toContain("wheel");
+    // The function frame moves the camera to a group of boxes at a zoom that shows their text, for the first view of a page.
+    expect(THREAD_FEATURES).toContain("frame");
     // A page that fills the screen has no scroll, so a wheel that waits for a first use does nothing. The option must reach the stage.
     const mount = fs.readFileSync(new URL("./mount.ts", import.meta.url), "utf8");
     const stage = mount.slice(mount.indexOf("createPictureStage<"), mount.indexOf("onHover:", mount.indexOf("createPictureStage<")));
