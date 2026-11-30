@@ -196,7 +196,7 @@ importers:
         version: 0.3.3(@swc/core@1.16.22)(dependency-cruiser@18.9.0)
       '@mark1russell7/conventions':
         specifier: ^0.57.0
-        version: 0.57.0
+        version: 0.57.5
       '@mark1russell7/cue':
         specifier: ^2.0.0
         version: 2.1.4
@@ -207,8 +207,8 @@ importers:
         specifier: ^0.1.8
         version: 0.1.13
       '@mark1russell7/text':
-        specifier: ^0.0.27
-        version: 0.0.27
+        specifier: ^0.0.28
+        version: 0.0.28
       '@swc/core':
         specifier: ^1.15.0
         version: 1.16.22
@@ -238,7 +238,7 @@ importers:
         version: 2.1.4
       '@mark1russell7/geo':
         specifier: ^0.5.0
-        version: 0.5.24
+        version: 0.5.25
       '@mark1russell7/highways':
         specifier: ^0.19.1
         version: 0.19.4
@@ -250,10 +250,10 @@ importers:
         version: 0.20.0
       '@mark1russell7/site-pages':
         specifier: ^0.8.0
-        version: 0.8.9
+        version: 0.8.10
       '@mark1russell7/text':
-        specifier: ^0.0.27
-        version: 0.0.27
+        specifier: ^0.0.28
+        version: 0.0.28
       '@mark1russell7/visuals':
         specifier: workspace:*
         version: link:../visuals
@@ -289,7 +289,7 @@ importers:
     dependencies:
       '@mark1russell7/geo':
         specifier: ^0.5.0
-        version: 0.5.24
+        version: 0.5.25
       '@mark1russell7/layout-contract':
         specifier: ^0.12.0
         version: 0.12.0
@@ -658,8 +658,8 @@ packages:
     resolution: {integrity: sha512-PlARqGiGhl3710Fz4UIlHcr9TDKBAiQn/3HrWhq++9bLR/jeOkxKYlxFULTyhBUy/7lOSxkYr2s222GRD9D2qg==}
     engines: {node: '>=22.12'}
 
-  '@mark1russell7/conventions@0.57.0':
-    resolution: {integrity: sha512-fhromWe1teUEXQLmWQzHFh4vDc5GgbrkkOW2J5z9OjmhoP7cZOYWawWnAValNLSHNVcqtO2rZ1WLbZiDQ8uiTg==}
+  '@mark1russell7/conventions@0.57.5':
+    resolution: {integrity: sha512-gM1fGPX9I2x1E92qmNSwtRQF50CQQIyVu38maXfH6FBQQWxAzKHyEVKQLhWvFSEsRrpywi777yw+UmFcKIpqYQ==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -672,8 +672,8 @@ packages:
     resolution: {integrity: sha512-oW5FtKnNhK9DrpraHSkeFr2XQkGFOihc2smAkoyrFbee8gJUgObmv6DxYSvq1fn8HRjFrbBQl710PrUWLdyojQ==}
     engines: {node: '>=22'}
 
-  '@mark1russell7/geo@0.5.24':
-    resolution: {integrity: sha512-TR3oVYrQtIKz/d2XgS/3RdwgXExYblXd8BsWgmVdlwiSKQPgYbw3LyutojvisscqScwvMIaxGY7wZZIlZvQ7Bg==}
+  '@mark1russell7/geo@0.5.25':
+    resolution: {integrity: sha512-TVtKQSZuYj956Xx1I9habtarI2kcwoE9mGDZaREIGqDaPl9rLj4iyyjLSLyYbz1h4zXy8/EA1XpyWm6b4PgN3Q==}
     engines: {node: '>=22.12'}
 
   '@mark1russell7/highways@0.19.4':
@@ -741,8 +741,8 @@ packages:
     resolution: {integrity: sha512-pvKplionAKEcCqI+3EgmVaqafrSMVO/TEv1ywnO4UkHsFBtBdSIuOzS3Lg29i2XLcHigyisS3UWy/gqA9VVHKw==}
     engines: {node: '>=22'}
 
-  '@mark1russell7/site-pages@0.8.9':
-    resolution: {integrity: sha512-QvZd4wAei5HzGOwQ2/NVC+COboucAdIqX5qx5q7hip3rlNt+ZP1hkKC1dlrAu4aLckZ6kEvv8aiABSWzTrxWsA==}
+  '@mark1russell7/site-pages@0.8.10':
+    resolution: {integrity: sha512-FWY5x3byJCL6JzvgWNtBfrIl0cYtGL0AszJeZ3FRGu4s9djx34+sHe6kjsdmYZ/6rdJugrUHVNhMoFhISPOKvQ==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -772,8 +772,8 @@ packages:
     resolution: {integrity: sha512-Y0ZNBrHHeIo9LPJc0dWJrhjQUoK+PQHgotitEaJo3J6xppYPIBqJ0AXQBHjzpdoL7xUWYCqriFNe+WA/4S15KQ==}
     engines: {node: '>=22.12'}
 
-  '@mark1russell7/text@0.0.27':
-    resolution: {integrity: sha512-eHG+8jEF0tIgmTtPSawLCLJJLwPOtaI+3g8FnTDTU0LITCfzl0fiDcqcmqDvvK4qVWZNkLrFosYc/w9TWTB6iA==}
+  '@mark1russell7/text@0.0.28':
+    resolution: {integrity: sha512-U8yHa7xHpvb//aLjTyowHF4hksms/VKGyDKsyj+2sQcmFZWEUfluUilbhVsj7TxruMb/yv8tp65TtU8ZFAWgbw==}
     engines: {node: '>=22.12'}
 
   '@mark1russell7/typeset@0.5.3':
@@ -2233,7 +2233,7 @@ snapshots:
 
   '@mark1russell7/api-report@0.5.26':
     dependencies:
-      '@mark1russell7/conventions': 0.57.0
+      '@mark1russell7/conventions': 0.57.5
 
   '@mark1russell7/boundaries@0.3.3(@swc/core@1.16.22)(dependency-cruiser@18.9.0)':
     optionalDependencies:
@@ -2266,7 +2266,7 @@ snapshots:
     transitivePeerDependencies:
       - zod
 
-  '@mark1russell7/conventions@0.57.0':
+  '@mark1russell7/conventions@0.57.5':
     dependencies:
       '@mark1russell7/code-shape': 0.0.2
       '@mark1russell7/text': 0.0.21
@@ -2276,7 +2276,7 @@ snapshots:
 
   '@mark1russell7/files@0.0.9': {}
 
-  '@mark1russell7/geo@0.5.24':
+  '@mark1russell7/geo@0.5.25':
     dependencies:
       '@mark1russell7/collections': 0.12.1
       '@mark1russell7/optional': 1.5.1
@@ -2351,7 +2351,7 @@ snapshots:
     dependencies:
       '@mark1russell7/rigor-generators': 0.2.7
 
-  '@mark1russell7/site-pages@0.8.9':
+  '@mark1russell7/site-pages@0.8.10':
     dependencies:
       '@mark1russell7/rigor-statistics': 0.2.33
 
@@ -2381,7 +2381,7 @@ snapshots:
 
   '@mark1russell7/text@0.0.21': {}
 
-  '@mark1russell7/text@0.0.27': {}
+  '@mark1russell7/text@0.0.28': {}
 
   '@mark1russell7/typeset@0.5.3':
     dependencies:
