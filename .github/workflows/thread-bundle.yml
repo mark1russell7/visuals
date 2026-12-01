@@ -1,0 +1,48 @@
+# The thread bundle: one ES module of the view of a conversation (packages/site/dist/thread/thread-view.js).
+# A page with no build step loads this module. The job builds it on each pull request and keeps it as an artifact,
+# so a page can take the build of a reviewed commit and not a local build.
+name: Thread bundle
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # A person starts a run on a branch: gh workflow run thread-bundle.yml --ref <branch>
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: thread-bundle-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @visuals/site build:thread
+      # The step writes the SHA-256 of the module, so a page can check the file that it takes.
+      - run: sha256sum packages/site/dist/thread/thread-view.js | tee packages/site/dist/thread/thread-view.js.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: thread-view
+          path: |
+            packages/site/dist/thread/thread-view.js
+            packages/site/dist/thread/thread-view.js.sha256
+          if-no-files-found: error
+          retention-days: 30

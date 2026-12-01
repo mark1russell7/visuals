@@ -4,6 +4,7 @@ import { h, svg } from "@mark1russell7/site-pages/chrome";
 import { countOf } from "@mark1russell7/text";
 import { aimAll, aimRects, aimReveal, createImageStore, createPictureContent, createPictureStage, freeArea, rectToScreen, revealRects, toPicture, type Insets, type PictureAim, type PictureContent, type PictureRecord, type PictureStage, type PictureView } from "@mark1russell7/visuals/graph";
 import { anchorRect } from "./anchor.ts";
+import { fillCard } from "./card-fill.ts";
 import { controlsTop, legendOpenAt, placeControls } from "./controls.ts";
 import { cardOf, relationNames, type CardChoice, type CardModel, type CardName, type TopicChoiceEvent } from "./card.ts";
 import { choiceOf, edgeKind, edgeState, isChosen, isProposal, labelOf, waitsOf, type ThreadBox, type ThreadDocument, type ThreadLegend } from "./document.ts";
@@ -71,6 +72,13 @@ export interface ThreadViewOptions extends Pick<ThreadPictureOptions, "router" |
    * The page does the action, for example with a form at the anchor of the event. With no function, a card has no buttons.
    */
   readonly onAction?: ((event: ThreadActionEvent) => void) | undefined;
+  /**
+   * The view starts this function when it draws the card of a box. The node that the function gives goes at the end of the card.
+   * Thus one card holds the rows of the view and the parts of the page, for example a form or a list of links.
+   * The page keeps the node. The view keeps the same node in the card when the card changes, so its focus and its typed text stay.
+   * With no node, the card has only the rows of the view. A build has this option when `THREAD_FEATURES` has `card-more`.
+   */
+  readonly cardMore?: ((box: ThreadBox) => Element | undefined) | undefined;
   /**
    * The view starts this function after each change of the camera, one time for each drawing at most.
    * A page that keeps a form at a box reads `anchorOf` again. A scroll of the page gives no event.
@@ -753,9 +761,12 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
   const drawCard = (): void => {
     const model = selected === undefined ? undefined : cardOf(thread, selected, { legend, locale: options.locale, timeZone: options.timeZone });
     const others = card.querySelector<HTMLDetailsElement>(".thread-others")?.open === true && card.dataset["box"] === model?.id;
+    // The node of the page goes at the end of the card. The card keeps the same node, so its focus stays.
+    const source = model === undefined ? undefined : boxes.get(model.id);
+    const extra = source === undefined ? undefined : options.cardMore?.(source);
     // The card makes its rows again. A person who uses the keys keeps the row, or goes to the first button of the new card.
     const active = page.activeElement;
-    const held = active !== null && card.contains(active);
+    const held = active !== null && card.contains(active) && extra?.contains(active) !== true;
     const key = held ? (active.getAttribute("data-key") ?? undefined) : undefined;
     card.hidden = model === undefined;
     if (model === undefined) {
@@ -804,7 +815,7 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
       // A message shows its text. A topic and a container show their name, then their text when it tells more.
       const named = model.kind !== "message";
       const about = named && model.text !== model.label && h("p", { class: "thread-about" }, model.text);
-      card.replaceChildren(
+      const rows: Element[] = [
         close,
         meta,
         h("p", { class: named ? "thread-text is-name" : "thread-text" }, named ? model.label : model.text),
@@ -824,7 +835,8 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
             ]
           : []),
         ...(model.topic || model.kind === "message" ? [h("h3", { class: "thread-heading" }, `Parts (${String(model.parts.length)})`), partList(model.parts)] : []),
-      );
+      ];
+      fillCard<ChildNode>(card, rows, extra);
       refocus();
       return;
     }
@@ -838,7 +850,7 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
         model.others.map((topic) => choiceRow(topic, model)),
       ),
     );
-    card.replaceChildren(
+    const rows: Element[] = [
       close,
       meta,
       h("p", { class: "thread-text" }, model.text),
@@ -855,7 +867,8 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
             ...(model.others.length === 0 ? [] : [more]),
           ]
         : []),
-    );
+    ];
+    fillCard<ChildNode>(card, rows, extra);
     refocus();
   };
 
