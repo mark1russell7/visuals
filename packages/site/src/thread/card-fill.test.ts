@@ -7,7 +7,10 @@ import { THREAD_FEATURES } from "./nest.ts";
 class FakeNode implements FillNode {
   parentNode: FakeCard | null = null;
   removed = 0;
-  constructor(readonly name: string) {}
+  readonly name: string;
+  constructor(name: string) {
+    this.name = name;
+  }
   remove(): void {
     if (this.parentNode === null) return;
     this.parentNode.list.splice(this.parentNode.list.indexOf(this), 1);
