@@ -12,8 +12,9 @@ import { edgeKind, edgeState, isMessageBox, isTopicBox, panelOf, relationOf, typ
  * - `hosts`: the options `tools` and `jumps` put the tools and the buttons of the walks into host elements of the page.
  * - `no-topic`: the card of an entry with `data.topics: false` shows no topics.
  * - `frame-still`: the function `frame` takes `animate`. With `false`, the camera goes to the group at once.
+ * - `card-more`: the option `cardMore` puts a node of the page at the end of the card, so one card holds the two.
  */
-export const THREAD_FEATURES: readonly string[] = ["nests", "covered", "images", "legend-open", "hosts", "no-topic", "wheel", "frame", "frame-still"];
+export const THREAD_FEATURES: readonly string[] = ["nests", "covered", "images", "legend-open", "hosts", "no-topic", "wheel", "frame", "frame-still", "card-more"];
 
 /** How a view shows the containers of a document. */
 export interface NestState {
