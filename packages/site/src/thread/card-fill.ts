@@ -2,7 +2,7 @@
 export interface FillNode {
   readonly parentNode: unknown;
   remove(): void;
-  before(...nodes: FillNode[]): void;
+  before(...nodes: this[]): void;
 }
 
 /** The parts of the card element that `fillCard` uses. */
