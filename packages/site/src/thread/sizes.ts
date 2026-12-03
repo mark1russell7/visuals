@@ -73,18 +73,22 @@ export const PANEL_LOOK: TextLook & { readonly width: number; readonly height: n
 /**
  * The measures of a group: the frame around the boxes in it. The text is the name of the group, on one line in its header.
  * `header` is the height of the header, `padding` is the space around the boxes and `gap` is the space between two boxes.
+ * The name is a heading: it is bold, and larger than the text of a part. These are the measures of the name of a group in a group.
  */
 export const GROUP_LOOK: TextLook & { readonly header: number; readonly padding: number; readonly gap: number } = {
-  font: `600 13px ${THREAD_FAMILY}`,
-  lineHeight: 18,
+  font: `700 15px ${THREAD_FAMILY}`,
+  lineHeight: 20,
   wrapWidth: 360,
   maxLines: 1,
   padX: 14,
-  padY: 8,
-  header: 34,
+  padY: 9,
+  header: 38,
   padding: 14,
   gap: 14,
 };
+
+/** The measures of a group at the top: a group with no box around it. Its name is larger, so the groups at the top are the main headings of the picture. */
+export const GROUP_TOP_LOOK: typeof GROUP_LOOK = { ...GROUP_LOOK, font: `700 17px ${THREAD_FAMILY}`, lineHeight: 22, padY: 8 };
 
 /** The measures of a topic. They add the count of the parts of the topic to the measures of a text. */
 export interface TopicLook extends TextLook {
@@ -155,6 +159,7 @@ export function widestLine(text: TextLayout): number {
  * This function measures each box of a document that has no box in it. It gives the lines and the size of the box, by its id.
  * `advance` gives the width of a text in a font: `canvasAdvance` of `@mark1russell7/layout-contract/text` gives it for a canvas.
  * A group gets the measure of its header: the name of the group on one line. A message gets no measure.
+ * The name of a group at the top has the look `GROUP_TOP_LOOK`, and the name of a group in a group has the look `GROUP_LOOK`.
  *
  * With `keep`, a box of that map keeps its lines, its look and its size. Only the count of a topic is new.
  * Thus a change of an edge does not change the size of a box.
@@ -191,7 +196,7 @@ export function threadSizes(document: ThreadDocument, advance: AdvanceFn, keep?:
       continue;
     }
     if (kind === "group") {
-      const look = GROUP_LOOK;
+      const look = box.parent === undefined ? GROUP_TOP_LOOK : GROUP_LOOK;
       const text = layoutText(label, { font: look.font, measurer, lineHeight: look.lineHeight, wrapWidth: look.wrapWidth, maxLines: look.maxLines, wordBreak: "anywhere" });
       out.set(box.id, { kind, label, text, look, count: 0, countWidth: 0, w: widestLine(text) + 2 * look.padX, h: look.header });
       continue;

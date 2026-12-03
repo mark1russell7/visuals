@@ -136,7 +136,7 @@ export const GROUP_OPACITY = 0.35;
 export const GROUP_LIT_OPACITY = 0.6;
 
 /** The largest height on the screen of the name of a group in a far view. `top` is for a group at the top, and `inner` for a group in a group. */
-export const GROUP_NAME_LINE = { top: 18, inner: 14 } as const;
+export const GROUP_NAME_LINE = { top: 20, inner: 16 } as const;
 
 /** The smallest height on the screen of the name of a group in a far view: a line with letters of 10 CSS pixels. */
 export const GROUP_NAME_LEAST = 14;
