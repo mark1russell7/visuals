@@ -107,6 +107,7 @@ describe("THREAD_FEATURES", () => {
     const mount = fs.readFileSync(new URL("./mount.ts", import.meta.url), "utf8");
     const body = mount.slice(mount.indexOf("frame(groups, animate = true) {"), mount.indexOf("reveal(id, covered) {"));
     expect(body.length).toBeGreaterThan(0);
-    expect(body).toContain("MOST_ZOOM }), animate);");
+    // The cards of the picture go to the aim too, so a group at the end of a column shows its neighbors.
+    expect(body).toContain("MOST_ZOOM, cover }), animate);");
   });
 });

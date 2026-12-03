@@ -1,5 +1,6 @@
-export { aimAll, aimRects, aimReveal, type AimFrame, type PictureAim } from "./graph/aim.ts";
+export { aimAll, aimRects, aimReveal, type AimFrame, type AimRectsOptions, type PictureAim } from "./graph/aim.ts";
 export {
+  COVER_GAIN,
   FIT_PADDING,
   KEEP_IN_VIEW,
   SMALLEST_AREA,
@@ -9,6 +10,7 @@ export {
   WHEEL_SPEED,
   ZOOM_LIMITS,
   clampZoom,
+  coverArea,
   fitRect,
   frameRects,
   freeArea,

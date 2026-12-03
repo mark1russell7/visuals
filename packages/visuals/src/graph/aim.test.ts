@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { aimAll, aimRects, aimReveal, type AimFrame } from "./aim.ts";
-import { UNIT_VIEW, ZOOM_LIMITS, fitRect, rectToScreen, showsRect, zoomLimitsFor } from "./camera.ts";
+import { FIT_PADDING, UNIT_VIEW, ZOOM_LIMITS, coverArea, fitRect, rectToScreen, showsRect, zoomLimitsFor } from "./camera.ts";
 
 const area = { x: 200, y: 50, w: 800, h: 600 };
 const frame: AimFrame = { bounds: { x: 0, y: 0, w: 1504, h: 100 }, area, view: UNIT_VIEW, limits: ZOOM_LIMITS };
@@ -44,6 +44,24 @@ describe("aimRects", () => {
 
   it("keeps the view for an empty list", () => {
     expect(aimRects([], { least: 0.5 })(frame)).toBe(frame.view);
+  });
+
+  it("slides the view with the option cover, so that the cards cover the area and the group stays in view", () => {
+    // The last card of a column of cards: the screen below it is empty.
+    const cards = Array.from({ length: 8 }, (_, i) => ({ x: 0, y: i * 320, w: 400, h: 300 }));
+    const end = { x: 0, y: 7 * 320, w: 400, h: 300 };
+    const plain = aimRects([end], { least: 0.5, most: 1 })(frame);
+    const covered = aimRects([end], { least: 0.5, most: 1, cover: cards })(frame);
+    expect(covered).toEqual(coverArea(plain, end, cards, area, FIT_PADDING));
+    expect(covered).not.toEqual(plain);
+    expect(rectToScreen(covered, end).y + end.h).toBe(area.y + area.h - FIT_PADDING);
+    expect(showsRect(covered, end, area)).toBe(true);
+    expect(aimRects([], { least: 0.5, cover: cards })(frame)).toBe(frame.view);
+  });
+
+  it("does not slide a view of the last group when no group is small enough", () => {
+    const view = aimRects([large], { least: 1, cover: [large] })(frame);
+    expect(view).toEqual(aimRects([large], { least: 1 })(frame));
   });
 
   it("uses the limits of the frame", () => {
