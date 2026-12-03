@@ -149,10 +149,8 @@ describe("ballView", () => {
 
   it("shows each point of a ball", () => {
     const anyAngle = fc.record({ polar: fc.double({ min: 0.2, max: 2.9, noNaN: true }), azimuth: fc.double({ min: -3, max: 3, noNaN: true }) });
-    // The test finds the angle of the cap with acos. Near a cosine of 1, acos loses about 1e-8 radians, so the cap has an error of about 1e-7 in its distance.
-    // Thus each comparison has an absolute margin of 1e-7, and a relative margin of 1e-9.
-    const near = (limit: number): number => limit * (1 + 1e-9) + 1e-7;
-    const notFarther = fc.property(fc.array(anyAngle, { minLength: 1, maxLength: 12 }), fc.double({ min: 0.4, max: 2.5, noNaN: true }), (angles, aspect) => {
+    fc.assert(
+      fc.property(fc.array(anyAngle, { minLength: 1, maxLength: 12 }), fc.double({ min: 0.4, max: 2.5, noNaN: true }), (angles, aspect) => {
         const points = angles.map((angle) => cameraPosition(origin, angle, 5));
         const frame = frameOf(ball, aspect);
         const place = ballView(points, 1)(frame);
@@ -165,8 +163,10 @@ describe("ballView", () => {
 
   it("is not farther than the view of the cap of the points, and not farther than a view of all of the ball", () => {
     const anyAngle = fc.record({ polar: fc.double({ min: 0.2, max: 2.9, noNaN: true }), azimuth: fc.double({ min: -3, max: 3, noNaN: true }) });
-    fc.assert(
-      fc.property(fc.array(anyAngle, { minLength: 1, maxLength: 12 }), fc.double({ min: 0.4, max: 2.5, noNaN: true }), (angles, aspect) => {
+    // The test finds the angle of the cap with acos. Near a cosine of 1, acos loses about 1e-8 radians.
+    // Thus the cap has an error of about 1e-7 in its distance, and each comparison has an absolute margin of 1e-7.
+    const near = (limit: number): number => limit * (1 + 1e-9) + 1e-7;
+    const notFarther = fc.property(fc.array(anyAngle, { minLength: 1, maxLength: 12 }), fc.double({ min: 0.4, max: 2.5, noNaN: true }), (angles, aspect) => {
         const points = angles.map((angle) => cameraPosition(origin, angle, 5));
         const frame = frameOf(ball, aspect);
         const place = ballView(points, 1)(frame);
