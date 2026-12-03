@@ -98,11 +98,13 @@ export interface LayoutRule {
 
 /**
  * The layout of a group that names none, by the number of the boxes in it. The first rule with room for the boxes is the rule of a group.
- * A few boxes are one column. More boxes are a grid with approximately as many columns as rows.
+ * A few boxes are one column. More boxes are balanced columns (the strategy `columns` of `ireko`): each box goes to the shortest column.
+ * The strategy picks the count of the columns that gives a group of approximately square shape, from the sizes of the boxes.
+ * Thus a group of tall cards and a group of wide cards both come near a square. A short card leaves no gap below it.
  */
 export const GROUP_RULES: readonly LayoutRule[] = [
   { most: 3, layout: { type: "grid", columns: 1, justify: "start", align: "start" } },
-  { most: Number.POSITIVE_INFINITY, layout: { type: "grid", columns: 0, justify: "start", align: "start" } },
+  { most: Number.POSITIVE_INFINITY, layout: { type: "columns", columns: 0, shape: 1, justify: "start" } },
 ];
 
 /** This function makes the layout engine of a thread picture: the strategies of `ireko`, and its strategy `force`. */
