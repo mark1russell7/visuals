@@ -99,13 +99,19 @@ export interface LayoutRule {
 /**
  * The layout of a group that names none, by the number of the boxes in it. The first rule with room for the boxes is the rule of a group.
  * A few boxes are one column. More boxes are balanced columns (the strategy `columns` of `ireko`): each box goes to the shortest column.
- * The strategy picks the count of the columns that gives a group of approximately square shape, from the sizes of the boxes.
- * Thus a group of tall cards and a group of wide cards both come near a square. A short card leaves no gap below it.
+ * The strategy picks the count of the columns from the sizes of the boxes. The group then has approximately the shape of the area.
+ * With no area, the target is a square. Thus a group of tall cards and a group of wide cards both get the same shape.
+ * A short card leaves no gap below it.
  */
 export const GROUP_RULES: readonly LayoutRule[] = [
   { most: 3, layout: { type: "grid", columns: 1, justify: "start", align: "start" } },
-  { most: Number.POSITIVE_INFINITY, layout: { type: "columns", columns: 0, shape: 1, justify: "start" } },
+  { most: Number.POSITIVE_INFINITY, layout: { type: "columns", columns: 0, justify: "start" } },
 ];
+
+/** This function gives the shape of the area in the limits of `ASPECT_RANGE`, or `undefined` when the options give no shape. */
+export function aimOf(options: Pick<PlaceOptions, "aspect">): number | undefined {
+  return options.aspect !== undefined && Number.isFinite(options.aspect) ? Math.min(ASPECT_RANGE.most, Math.max(ASPECT_RANGE.least, options.aspect)) : undefined;
+}
 
 /** This function makes the layout engine of a thread picture: the strategies of `ireko`, and its strategy `force`. */
 export function threadEngine(): Engine {
@@ -117,15 +123,18 @@ export function threadEngine(): Engine {
  *
  * - `data.layout` of the box is the name of a strategy of the engine, or an object with the name `type` and the options.
  * - A group with no `data.layout` gets the layout of the first rule with room for its boxes.
+ * - `shape` is the shape of the area. A rule of the strategy `columns` with no shape of its own gets it as its target.
  * - The padding and the gap of `GROUP_LOOK` are the defaults. The header is always the header of `GROUP_LOOK`, because the picture draws the name there.
  *
  * The engine examines the name and the options. A `data.layout` of a different type goes to the engine as a layout with no name.
  * Thus a layout that is not good is a finding of the engine, and it is not a different layout with no sign.
  */
-export function groupLayout(box: Pick<ThreadBox, "data">, count: number, rules: readonly LayoutRule[] = GROUP_RULES): LayoutRef {
+export function groupLayout(box: Pick<ThreadBox, "data">, count: number, rules: readonly LayoutRule[] = GROUP_RULES, shape?: number): LayoutRef {
   const own: unknown = box.data?.["layout"];
+  const rule = own === undefined || own === null ? rules.find((one) => count <= one.most)?.layout : undefined;
+  const aims = rule?.type === "columns" && rule["shape"] === undefined && shape !== undefined;
   const named: Readonly<Record<string, unknown>> =
-    own === undefined || own === null ? { ...rules.find((rule) => count <= rule.most)?.layout } : typeof own === "string" ? { type: own } : typeof own === "object" && !Array.isArray(own) ? { ...own } : {};
+    own === undefined || own === null ? { ...rule, ...(aims ? { shape } : {}) } : typeof own === "string" ? { type: own } : typeof own === "object" && !Array.isArray(own) ? { ...own } : {};
   // A layout with no name has no `type`. The type of the engine does not have that form, and the engine gives a finding for it.
   return { padding: GROUP_LOOK.padding, gap: GROUP_LOOK.gap, ...named, header: GROUP_LOOK.header } as unknown as LayoutRef;
 }
@@ -404,6 +413,7 @@ export function placeThread(document: ThreadDocument, sizes: ReadonlyMap<string,
 export function layoutThread(document: ThreadDocument, sizes: ReadonlyMap<string, LeafSize>, options: PlaceOptions = {}): ThreadPlaces {
   const out = new Map<string, Rect>();
   if (document.boxes.length === 0) return { places: out, issues: [] };
+  const aim = aimOf(options);
   const kinds = threadKinds(document);
   const boxes = sizedBoxes(document, sizes);
   const leaf = (id: string, of: string): NodeSpec => ({ id, size: { width: sizes.get(of)?.w ?? 0, height: sizes.get(of)?.h ?? 0 } });
@@ -412,7 +422,7 @@ export function layoutThread(document: ThreadDocument, sizes: ReadonlyMap<string
     if (kinds.get(id) === "group") {
       // The size is the least size of the frame: the header with the name of the group.
       const size = { width: Math.max(1, sizes.get(id)?.w ?? 0), height: GROUP_LOOK.header };
-      return { id, mode: "nested", layout: groupLayout(node.box, node.children.length), size, children: node.children.map(specOf) };
+      return { id, mode: "nested", layout: groupLayout(node.box, node.children.length, GROUP_RULES, aim), size, children: node.children.map(specOf) };
     }
     if (node.children.length > 0) return { id, mode: "nested", layout: CARD, children: node.children.map(specOf) };
     if (kinds.get(id) === "entry") return { id, mode: "nested", layout: CARD, children: [leaf(id + TEXT, id)] };
@@ -456,7 +466,6 @@ export function layoutThread(document: ThreadDocument, sizes: ReadonlyMap<string
 
   /** This function gives new corners to each card and each topic: the search of the shape of the area. */
   const search = (): Arrangement["corners"] => {
-    const aim = options.aspect !== undefined && Number.isFinite(options.aspect) ? Math.min(ASPECT_RANGE.most, Math.max(ASPECT_RANGE.least, options.aspect)) : undefined;
     let scale = firstScale(aim);
     let best = arrange(scale);
     if (aim === undefined) return best.corners;
