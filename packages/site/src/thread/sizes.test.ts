@@ -3,7 +3,7 @@ import { fakeAdvance } from "./advance.test-util.ts";
 import { chooseTopic } from "./card.ts";
 import { flatSample } from "./sample.test-util.ts";
 import { panelBox, panelId, withPanels } from "./panel.test-util.ts";
-import { IMAGE_LOOK, isTopicLook, PANEL_LOOK, PART_LOOK, threadSizes, topicLook } from "./sizes.ts";
+import { GROUP_LOOK, GROUP_TOP_LOOK, IMAGE_LOOK, isTopicLook, PANEL_LOOK, PART_LOOK, threadSizes, topicLook } from "./sizes.ts";
 
 const sample = flatSample();
 const sizes = threadSizes(sample, fakeAdvance);
@@ -90,6 +90,29 @@ describe("threadSizes", () => {
     const next = threadSizes({ ...sample, boxes }, fakeAdvance, sizes);
     expect(next.get("north")?.label).toBe("North and east beds");
     expect(next.get("north")?.w).toBeGreaterThan(sizes.get("north")?.w ?? 0);
+  });
+});
+
+describe("the name of a group", () => {
+  const nested = threadSizes({ id: "d", boxes: [{ id: "top", data: { kinds: ["group"], label: "Releases" } }, { id: "inner", parent: "top", data: { kinds: ["group"], label: "Releases" } }, { id: "t", parent: "inner", data: { kinds: ["topic"] } }] }, fakeAdvance);
+  const px = (font: string | undefined): number => Number.parseFloat(/(\d+)px/.exec(font ?? "")?.[1] ?? "0");
+  const weight = (font: string | undefined): number => Number.parseFloat(/^(\d+) /.exec(font ?? "")?.[1] ?? "400");
+
+  // On 12-03 the names of the groups had the size of the text of a part, so they looked like the background (TK-206).
+  it("is a bold heading, larger than the text of a part, and a group at the top has the larger name", () => {
+    const top = nested.get("top");
+    const inner = nested.get("inner");
+    expect(top?.kind).toBe("group");
+    expect(inner?.kind).toBe("group");
+    expect(top?.look).toBe(GROUP_TOP_LOOK);
+    expect(inner?.look).toBe(GROUP_LOOK);
+    expect(px(inner?.look.font)).toBeGreaterThan(px(PART_LOOK.font));
+    expect(px(top?.look.font)).toBeGreaterThan(px(inner?.look.font));
+    for (const look of [GROUP_LOOK, GROUP_TOP_LOOK]) {
+      expect(weight(look.font)).toBeGreaterThanOrEqual(700);
+      expect(look.lineHeight).toBeLessThanOrEqual(GROUP_LOOK.header);
+    }
+    expect(top?.w ?? 0).toBeGreaterThan(inner?.w ?? 0);
   });
 });
 
