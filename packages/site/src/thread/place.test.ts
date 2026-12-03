@@ -344,8 +344,8 @@ describe("groupLayout", () => {
   it("gives a group with no layout the first rule with room for its boxes", () => {
     expect(groupLayout({}, 1)).toEqual({ ...frame, type: "grid", columns: 1, justify: "start", align: "start" });
     expect(groupLayout({}, 3)).toMatchObject({ type: "grid", columns: 1 });
-    expect(groupLayout({}, 4)).toMatchObject({ type: "grid", columns: 0 });
-    expect(groupLayout({ data: { layout: null } }, 150)).toMatchObject({ type: "grid", columns: 0 });
+    expect(groupLayout({}, 4)).toEqual({ ...frame, type: "columns", columns: 0, shape: 1, justify: "start" });
+    expect(groupLayout({ data: { layout: null } }, 150)).toMatchObject({ type: "columns", columns: 0 });
     const rules = [{ most: 9, layout: { type: "force" } }];
     expect(groupLayout({}, 9, rules)).toEqual({ ...frame, type: "force" });
     // No rule has room for the boxes: the layout has no name, and the engine gives a finding.
