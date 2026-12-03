@@ -270,8 +270,8 @@ importers:
         specifier: ^4.10.2
         version: 4.11.0
       ireko:
-        specifier: ^0.2.10
-        version: 0.2.10
+        specifier: ^0.2.11
+        version: 0.2.11
       three:
         specifier: ^0.187.0
         version: 0.187.0
@@ -1356,8 +1356,8 @@ packages:
     resolution: {integrity: sha512-6xwYfHbajpoF0xLW+iwLkhwgvLoZDfjYfoFNu8ftMoXINzwuymNLd9u/KmwtdT2GbR+/Cz66otEGEVVUHX9QLQ==}
     engines: {node: '>=10.13.0'}
 
-  ireko@0.2.10:
-    resolution: {integrity: sha512-A95IAUOqrn8TsmGIfLEpd/Guy9Y8d5MpqjcumHYrp/P/rRmSvaBzdB+vx3f9qBDzL8RZijLgr5qOB/qO08mNBg==}
+  ireko@0.2.11:
+    resolution: {integrity: sha512-hNk8zUB0myS5UKXi9Pdg7TcPfpflBnKjde6BhOxdScF/f388cmBFWzwJ6g1IJnVTZ0s5rlHuy27eQeWI4r/V2g==}
     engines: {node: '>=22.12'}
     peerDependencies:
       '@xyflow/react': ^12.0.0
@@ -2655,7 +2655,7 @@ snapshots:
 
   interpret@3.1.1: {}
 
-  ireko@0.2.10: {}
+  ireko@0.2.11: {}
 
   is-core-module@2.18.0:
     dependencies:
