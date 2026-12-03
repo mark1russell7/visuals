@@ -14,7 +14,7 @@ import { edgeKind, edgeState, isMessageBox, isTopicBox, panelOf, relationOf, typ
  * - `frame-still`: the function `frame` takes `animate`. With `false`, the camera goes to the group at once.
  * - `card-more`: the option `cardMore` puts a node of the page at the end of the card, so one card holds the two.
  */
-export const THREAD_FEATURES: readonly string[] = ["nests", "covered", "images", "legend-open", "hosts", "no-topic", "wheel", "frame", "frame-still", "card-more"];
+export const THREAD_FEATURES: readonly string[] = ["nests", "covered", "images", "legend-open", "hosts", "no-topic", "wheel", "frame", "frame-still", "card-more", "shape"];
 
 /** How a view shows the containers of a document. */
 export interface NestState {

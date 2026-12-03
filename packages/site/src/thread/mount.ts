@@ -5,7 +5,7 @@ import { countOf } from "@mark1russell7/text";
 import { aimAll, aimRects, aimReveal, createImageStore, createPictureContent, createPictureStage, freeArea, rectToScreen, revealRects, toPicture, type Insets, type PictureAim, type PictureContent, type PictureRecord, type PictureStage, type PictureView } from "@mark1russell7/visuals/graph";
 import { anchorRect } from "./anchor.ts";
 import { fillCard } from "./card-fill.ts";
-import { controlsTop, legendOpenAt, placeControls } from "./controls.ts";
+import { controlsTop, legendOpenAt, placeControls, shapeIn, type ShapeLimits } from "./controls.ts";
 import { cardOf, relationNames, type CardChoice, type CardModel, type CardName, type TopicChoiceEvent } from "./card.ts";
 import { choiceOf, edgeKind, edgeState, isChosen, isProposal, labelOf, waitsOf, type ThreadBox, type ThreadDocument, type ThreadLegend } from "./document.ts";
 import { TEXT_ZOOM, threadLooks, type ThreadLookState, type ThreadTheme } from "./looks.ts";
@@ -56,6 +56,12 @@ export interface ThreadViewOptions extends Pick<ThreadPictureOptions, "router" |
    * Use `always` when the picture fills the page, so a page scroll is not possible. A build has this option when `THREAD_FEATURES` has `wheel`.
    */
   readonly wheel?: "always" | "in-use" | undefined;
+  /**
+   * The limits of the shape of the picture: its width divided by its height. With no limits, the picture gets the shape of the area.
+   * A page on a phone gives `{ least: 0.8 }`: the picture stays near a square, and a person pans to the rest of it.
+   * A build has this option when `THREAD_FEATURES` has `shape`.
+   */
+  readonly shape?: ShapeLimits | undefined;
   /** With `true`, each proposal has a line from the start. The default is `false`: only the proposals of the selected part have lines. */
   readonly proposals?: boolean | undefined;
   /** The view starts this function when a person selects a box, or selects no box. */
@@ -325,14 +331,14 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
   };
 
   /**
-   * This function gives the shape of the area that shows the picture: its width divided by its height, to one decimal place.
+   * This function gives the shape of the picture: the shape of the area that shows it, to one decimal place, in the limits of the option `shape`.
    * It gives `undefined` for a view with no size.
    */
   const shapeNow = (): number | undefined => {
     const insets = insetsNow();
     const width = root.clientWidth - insets.left - insets.right;
     const height = root.clientHeight - insets.top - insets.bottom;
-    return width > 0 && height > 0 ? Math.round((width / height) * 10) / 10 : undefined;
+    return shapeIn(width > 0 && height > 0 ? Math.round((width / height) * 10) / 10 : undefined, options.shape);
   };
 
   const measure = page.createElement("canvas").getContext("2d");

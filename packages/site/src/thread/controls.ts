@@ -47,6 +47,27 @@ export function placeControls<T>(parts: ControlParts<T>, hosts: ControlHosts<T>,
   return { wrappers, inRow };
 }
 
+/** The limits of the shape of a picture: its width divided by its height. A limit with no value does not apply. */
+export interface ShapeLimits {
+  readonly least?: number | undefined;
+  readonly most?: number | undefined;
+}
+
+/**
+ * This function gives the shape of the picture from the shape of the area and the limits of the page.
+ * A shape below `least` becomes `least`, and a shape above `most` becomes `most`. The camera pans to the rest of the picture.
+ * With no area shape, the result is `undefined`.
+ */
+export function shapeIn(area: number | undefined, limits: ShapeLimits | undefined): number | undefined {
+  if (area === undefined) return undefined;
+  const least = limits?.least;
+  const most = limits?.most;
+  let shape = area;
+  if (least !== undefined && Number.isFinite(least)) shape = Math.max(least, shape);
+  if (most !== undefined && Number.isFinite(most)) shape = Math.min(most, shape);
+  return shape;
+}
+
 /** This function gives the start state of the legend: the option of the page, or open on a view wider than `narrow`. */
 export function legendOpenAt(option: boolean | undefined, width: number, narrow: number): boolean {
   return option ?? width > narrow;
