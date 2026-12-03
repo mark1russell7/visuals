@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { fakeAdvance } from "./advance.test-util.ts";
 import type { ThreadDocument } from "./document.ts";
 import { aimOf, ASPECT_RANGE, entryImage, entryRow, EXACT_MOST, FAR_THETA, farTheta, firstScale, GROUP_RULES, groupLayout, KEEP_SHARE, keepsPlaces, layoutThread, mostLayouts, placeThread, sizedBoxes, THREAD_FORCE, threadEngine } from "./place.ts";
+import { THREAD_FEATURES } from "./nest.ts";
 import { sampleThread } from "./sample.ts";
 import { flatSample } from "./sample.test-util.ts";
 import { GROUP_LOOK, IMAGE_LOOK, MESSAGE_LOOK, threadSizes } from "./sizes.ts";
@@ -179,6 +180,22 @@ describe("the search of placeThread", () => {
     expect([...placeThread(many, manySizes, { force: { theta: FAR_THETA } })]).toEqual([...far]);
     // The sample is a small picture, so the option changes nothing there.
     expect([...placeThread(sample, sizes, { force: { theta: 0 } })]).toEqual([...places]);
+  });
+
+  it("with the option start order, the first top boxes of the document go nearer the top left", () => {
+    // The ids go down while the document goes on, so the order of the ids is the reverse of the order of the document.
+    const reversed: ThreadDocument = { id: "reversed", boxes: Array.from({ length: 40 }, (_, at) => ({ id: `entry-${String(99 - at)}`, data: { kinds: ["entry", "ask"], text: `The entry ${String(at)} of a test` } })), edges: [] };
+    const reversedSizes = threadSizes(reversed, fakeAdvance);
+    const ids = reversed.boxes.map((box) => box.id);
+    const corner = (places: ReadonlyMap<string, Rect>, part: readonly string[]): number => part.reduce((sum, id) => sum + (places.get(id)?.x ?? 0) + (places.get(id)?.y ?? 0), 0) / part.length;
+    const first = ids.slice(0, 10), last = ids.slice(-10);
+    const byOrder = placeThread(reversed, reversedSizes, { start: "order" });
+    const byId = placeThread(reversed, reversedSizes, { start: "id" });
+    expect(corner(byOrder, first)).toBeLessThan(corner(byOrder, last));
+    expect(corner(byId, last)).toBeLessThan(corner(byId, first));
+    // With no value, the strategy keeps its default, the order of the ids.
+    expect([...placeThread(reversed, reversedSizes)]).toEqual([...byId]);
+    expect(THREAD_FEATURES).toContain("force-start");
   });
 
   it("gives a picture of many cards a wider shape for a wide area, with no card on a different one", () => {

@@ -30,7 +30,7 @@ export interface ThreadActionEvent {
 }
 
 /** The options of `mountThreadView`. */
-export interface ThreadViewOptions extends Pick<ThreadPictureOptions, "router" | "proposalRouter" | "curve" | "force" | "locale" | "timeZone"> {
+export interface ThreadViewOptions extends Pick<ThreadPictureOptions, "router" | "proposalRouter" | "curve" | "force" | "start" | "locale" | "timeZone"> {
   readonly document: ThreadDocument;
   /** The names of the kinds and of the relations. With no legend, the view shows the ids. */
   readonly legend?: ThreadLegend | undefined;
@@ -360,6 +360,7 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
     proposalRouter: options.proposalRouter,
     curve: options.curve,
     force: options.force,
+    start: options.start,
     aspect,
     locale: options.locale,
     timeZone: options.timeZone,

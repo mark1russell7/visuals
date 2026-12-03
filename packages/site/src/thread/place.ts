@@ -15,6 +15,12 @@ export interface PlaceOptions {
   /** More options of the strategy `force` of `ireko`. Each option replaces the option of `THREAD_FORCE` with the same name. */
   readonly force?: Readonly<Record<string, number>> | undefined;
   /**
+   * The order of the top boxes in the start grid of the forces. `id` follows the ids, and `order` follows the document.
+   * With `order`, the first top boxes of the document start near the top left. With no value, the strategy gives its default `id`.
+   * A build has this option when `THREAD_FEATURES` has `force-start`.
+   */
+  readonly start?: "id" | "order" | undefined;
+  /**
    * The shape of the area that shows the picture: its width divided by its height. The picture gets about this shape.
    * A value out of `ASPECT_RANGE` becomes the nearest limit. With no value, the forces give the shape.
    */
@@ -448,7 +454,7 @@ export function layoutThread(document: ThreadDocument, sizes: ReadonlyMap<string
   const springs = lifted.filter((edge) => top.has(edge.source) && top.has(edge.target)).map(specOfEdge);
   const arrange = (scale: number): Arrangement => {
     const children = tree.map((node): NodeSpec => ({ id: node.box.id, size: { width: cards.get(node.box.id)?.w ?? 0, height: (cards.get(node.box.id)?.h ?? 0) * scale } }));
-    const root: NodeSpec = { id: ROOT, mode: "nested", layout: { type: "force", ...THREAD_FORCE, theta: farTheta(tree.length), header: 0, ...options.force }, children };
+    const root: NodeSpec = { id: ROOT, mode: "nested", layout: { type: "force", ...THREAD_FORCE, theta: farTheta(tree.length), header: 0, ...options.force, ...(options.start === undefined ? {} : { start: options.start }) }, children };
     const corners = new Map<string, { x: number; y: number }>();
     const bounds = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity };
     for (const node of engine.layout({ root, edges: springs }, SETTINGS).nodes) {
