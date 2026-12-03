@@ -15,7 +15,7 @@ export interface PlaceOptions {
   /** More options of the strategy `force` of `ireko`. Each option replaces the option of `THREAD_FORCE` with the same name. */
   readonly force?: Readonly<Record<string, number>> | undefined;
   /**
-   * The order of the top boxes in the start grid of the forces: `id` for the order of the ids, `order` for the order of the document.
+   * The order of the top boxes in the start grid of the forces. `id` follows the ids, and `order` follows the document.
    * With `order`, the first top boxes of the document start near the top left. With no value, the strategy gives its default `id`.
    * A build has this option when `THREAD_FEATURES` has `force-start`.
    */
