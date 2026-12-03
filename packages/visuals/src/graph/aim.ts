@@ -19,6 +19,15 @@ export interface AimFrame {
  */
 export type PictureAim = (frame: AimFrame) => PictureView;
 
+/**
+ * This function makes an aim that makes its aim again at each use. The stage uses an aim again after each change of the content.
+ * An aim of fixed rectangles then shows the old places of its boxes after a new picture. A live aim reads the new places.
+ * When `make` gives `undefined`, the view stays.
+ */
+export function aimLive(make: () => PictureAim | undefined): PictureAim {
+  return (frame) => make()?.(frame) ?? frame.view;
+}
+
 /** This function makes the aim that shows all of the picture, as large as the free area permits. */
 export function aimAll(options: FitOptions = {}): PictureAim {
   return (frame) => fitRect(frame.bounds, frame.area, { ...options, limits: options.limits ?? frame.limits });

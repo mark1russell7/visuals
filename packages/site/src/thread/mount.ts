@@ -2,7 +2,7 @@ import { pictureBounds, type Rect } from "@mark1russell7/layout-contract";
 import { canvasAdvance } from "@mark1russell7/layout-contract/text";
 import { h, svg } from "@mark1russell7/site-pages/chrome";
 import { countOf } from "@mark1russell7/text";
-import { aimAll, aimRects, aimReveal, createImageStore, createPictureContent, createPictureStage, freeArea, rectToScreen, revealRects, toPicture, type Insets, type PictureAim, type PictureContent, type PictureRecord, type PictureStage, type PictureView } from "@mark1russell7/visuals/graph";
+import { aimAll, aimLive, aimRects, aimReveal, createImageStore, createPictureContent, createPictureStage, freeArea, rectToScreen, revealRects, toPicture, type Insets, type PictureAim, type PictureContent, type PictureRecord, type PictureStage, type PictureView } from "@mark1russell7/visuals/graph";
 import { anchorRect } from "./anchor.ts";
 import { fillCard } from "./card-fill.ts";
 import { controlsTop, legendOpenAt, placeControls, shapeIn, type ShapeLimits } from "./controls.ts";
@@ -624,7 +624,7 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
    * This function gives the aim of the camera for a selected box. The camera tries the largest group of boxes first.
    * A part needs text that a person reads. A topic shows where its parts are, and a group shows its frame.
    */
-  const aimOf = (id: string): PictureAim => {
+  const revealOf = (id: string): PictureAim => {
     const edges = thread.document.edges ?? [];
     const kind = thread.kinds.get(id);
     // The card of a part is its message. A box in a group is its own card.
@@ -647,6 +647,8 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
     const rects = groups.map(boundsOf).filter((rect): rect is Rect => rect !== undefined);
     return aimReveal(rects, { least: leastZoom(id), most: MOST_ZOOM, margin: 24 });
   };
+  /** This aim reads the places of the boxes at each use, so a new picture keeps the selected box in view. */
+  const aimOf = (id: string): PictureAim => aimLive(() => revealOf(id));
 
   /**
    * This function gives the view that shows a box in the free area, or `undefined` for an id with no place.
@@ -1130,14 +1132,19 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
       return stage === undefined ? undefined : anchorAt(id, stage.view());
     },
     frame(groups, animate = true) {
-      const rects = groups.map(boundsOf).filter((rect): rect is Rect => rect !== undefined);
-      if (stage === undefined || rects.length === 0) return false;
-      // The cards are the boxes with no box in it. A group at the end of a column then shows the cards next to it, not empty screen.
-      const cover = [...thread.sizes.keys()].filter((id) => thread.kinds.get(id) !== "panel").flatMap((id): Rect[] => {
-        const place = thread.places.get(id);
-        return place === undefined ? [] : [place];
-      });
-      stage.setView(aimRects(rects, { least: TEXT_ZOOM, most: MOST_ZOOM, cover }), animate);
+      // The aim reads the places of the groups at each use. A new picture with other places then keeps the groups in view.
+      const aimNow = (): PictureAim | undefined => {
+        const rects = groups.map(boundsOf).filter((rect): rect is Rect => rect !== undefined);
+        if (rects.length === 0) return undefined;
+        // The cards are the boxes with no box in it. A group at the end of a column then shows the cards next to it, not empty screen.
+        const cover = [...thread.sizes.keys()].filter((id) => thread.kinds.get(id) !== "panel").flatMap((id): Rect[] => {
+          const place = thread.places.get(id);
+          return place === undefined ? [] : [place];
+        });
+        return aimRects(rects, { least: TEXT_ZOOM, most: MOST_ZOOM, cover });
+      };
+      if (stage === undefined || aimNow() === undefined) return false;
+      stage.setView(aimLive(aimNow), animate);
       return true;
     },
     reveal(id, covered) {

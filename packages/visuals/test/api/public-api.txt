@@ -295,6 +295,7 @@ WHEEL_SPEED: build/graph.d.ts#WHEEL_SPEED
 ZOOM_LIMITS: build/graph.d.ts#ZOOM_LIMITS
 type ZoomLimits: build/graph.d.ts#ZoomLimits
 aimAll: build/graph.d.ts#aimAll
+aimLive: build/graph.d.ts#aimLive
 aimRects: build/graph.d.ts#aimRects
 aimReveal: build/graph.d.ts#aimReveal
 boxDistance: build/graph.d.ts#boxDistance
@@ -1006,6 +1007,9 @@ interface ZoomLimits {
 
 ### build/graph.d.ts#aimAll
 export declare function aimAll(options?: FitOptions): PictureAim;
+
+### build/graph.d.ts#aimLive
+export declare function aimLive(make: () => PictureAim | undefined): PictureAim;
 
 ### build/graph.d.ts#aimRects
 export declare function aimRects(rects: readonly Rect[], options: AimRectsOptions): PictureAim;
