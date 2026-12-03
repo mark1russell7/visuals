@@ -331,7 +331,8 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
   };
 
   /**
-   * This function gives the shape of the picture: the shape of the area that shows it, to one decimal place, in the limits of the option `shape`.
+   * This function gives the shape of the picture in the limits of the option `shape`.
+   * The shape is the shape of the area that shows the picture, to one decimal place.
    * It gives `undefined` for a view with no size.
    */
   const shapeNow = (): number | undefined => {

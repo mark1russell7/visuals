@@ -149,8 +149,10 @@ describe("ballView", () => {
 
   it("shows each point of a ball", () => {
     const anyAngle = fc.record({ polar: fc.double({ min: 0.2, max: 2.9, noNaN: true }), azimuth: fc.double({ min: -3, max: 3, noNaN: true }) });
-    fc.assert(
-      fc.property(fc.array(anyAngle, { minLength: 1, maxLength: 12 }), fc.double({ min: 0.4, max: 2.5, noNaN: true }), (angles, aspect) => {
+    // The test finds the angle of the cap with acos. Near a cosine of 1, acos loses about 1e-8 radians, so the cap has an error of about 1e-7 in its distance.
+    // Thus each comparison has an absolute margin of 1e-7, and a relative margin of 1e-9.
+    const near = (limit: number): number => limit * (1 + 1e-9) + 1e-7;
+    const notFarther = fc.property(fc.array(anyAngle, { minLength: 1, maxLength: 12 }), fc.double({ min: 0.4, max: 2.5, noNaN: true }), (angles, aspect) => {
         const points = angles.map((angle) => cameraPosition(origin, angle, 5));
         const frame = frameOf(ball, aspect);
         const place = ballView(points, 1)(frame);
@@ -173,10 +175,12 @@ describe("ballView", () => {
         const cosines = points.map((point) => (point.x * toward.x + point.y * toward.y + point.z * toward.z) / 5);
         const angle = Math.max(...cosines.map((cosine) => Math.acos(Math.min(Math.max(cosine, -1), 1))));
         const cap = capView(place, Math.min(angle, Math.PI / 2), 1)(frame);
-        expect(place.distance).toBeLessThanOrEqual(cap.distance * (1 + 1e-9));
-        expect(place.distance).toBeLessThanOrEqual(capView(place, Math.PI / 2, 1)(frame).distance * (1 + 1e-9));
-      }),
-    );
+        expect(place.distance).toBeLessThanOrEqual(near(cap.distance));
+        expect(place.distance).toBeLessThanOrEqual(near(capView(place, Math.PI / 2, 1)(frame).distance));
+      });
+    // This run failed with the old margin of 1e-9 only: points close together gave a cap with the angle error of acos.
+    fc.assert(notFarther, { seed: 1737396020, path: "12:1:1:1:1:12:1:3:4:1:1:2:1:1:3:2:1:2:1:1:4:1:2:2:1:2:5:1:3:1:1:2:1:1:2:1:10:3:2:3:5:3:1:5:3:1:1:1:2:2:1:2:1:1:8:7", endOnFailure: true });
+    fc.assert(notFarther);
   });
 });
 
