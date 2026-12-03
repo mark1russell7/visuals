@@ -418,15 +418,21 @@ describe("layoutThread", () => {
     expect([...layoutThread(nested, nestedSizes).places]).toEqual([...laid.places]);
   });
 
-  it("puts a few boxes of a group in one column, and more boxes in a grid", () => {
+  it("puts a few boxes of a group in one column, and more boxes in balanced columns near a square", () => {
     const columns = (count: number): number => {
       const { places, issues } = layoutOf(group(count));
       expect(issues).toEqual([]);
       return new Set(Array.from({ length: count }, (_unused, place) => places.get(`x${String(place)}`)?.x)).size;
     };
+    // The shape of the frame of the group: its width divided by its height, as a ratio of 1 or more.
+    const off = (count: number): number => {
+      const frame = layoutOf(group(count)).places.get("g");
+      if (frame === undefined) throw new Error("the group has no place");
+      return Math.max(frame.w / frame.h, frame.h / frame.w);
+    };
     expect(columns(3)).toBe(1);
-    expect(columns(4)).toBe(2);
-    expect(columns(9)).toBe(3);
+    expect(columns(30)).toBeGreaterThan(1);
+    for (const count of [9, 30, 80]) expect(off(count), `${String(count)} boxes`).toBeLessThan(2);
   });
 
   it("gives a finding for a layout that the engine does not have, and places the boxes", () => {
