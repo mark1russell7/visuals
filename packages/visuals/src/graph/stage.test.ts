@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Highlight } from "../highlight.ts";
 import { KEY_ZOOM } from "../keys.ts";
 import { MOVE_TIME } from "../motion.ts";
-import { aimRects } from "./aim.ts";
+import { aimLive, aimRects } from "./aim.ts";
 import { fitRect, pictureMoveAt, pinchView, showsRect, toPicture, wheelFactor, ZOOM_LIMITS, zoomView, type PictureView } from "./camera.ts";
 import { createPictureStage, DOUBLE_CLICK_ZOOM, PICK_SLACK, TOUCH_PICK_SLACK, type PickAt, type PictureContent, type PictureFrame, type PictureStage, type PictureStageOptions } from "./stage.ts";
 
@@ -981,6 +981,26 @@ describe("createPictureStage", () => {
       paint(1000 + MOVE_TIME);
       expect(stage.view()).toEqual(fitRect(bounds, AREA));
       expect(frames.size).toBe(0);
+    });
+
+    it("keeps a live aim on its boxes after a refresh of a content with new places, and a fixed aim shows the old places", () => {
+      // A frame of fixed rectangles showed empty space after a new picture with other places. A live aim reads the places at each use.
+      const moved = { x: 5100, y: 5100, w: 200, h: 100 };
+      const bounds = { x: 5000, y: 5000, w: 400, h: 300 };
+      for (const live of [true, false]) {
+        const { stage, content } = start();
+        const at = live ? 1000 : 20000;
+        paint(at);
+        let rect = B.rect;
+        stage.setView(live ? aimLive(() => aimRects([rect], { least: 0.5 })) : aimRects([rect], { least: 0.5 }), false);
+        expect(showsRect(stage.view(), B.rect, AREA)).toBe(true);
+        rect = moved;
+        content.bounds = bounds;
+        stage.refresh();
+        paint(at + MOVE_TIME);
+        expect(showsRect(stage.view(), moved, AREA)).toBe(live);
+        stage.dispose();
+      }
     });
 
     it("keeps the camera after a refresh of a content with equal bounds", () => {

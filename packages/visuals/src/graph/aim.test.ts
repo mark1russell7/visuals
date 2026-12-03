@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aimAll, aimRects, aimReveal, type AimFrame } from "./aim.ts";
+import { aimAll, aimLive, aimRects, aimReveal, type AimFrame } from "./aim.ts";
 import { FIT_PADDING, UNIT_VIEW, ZOOM_LIMITS, coverArea, fitRect, rectToScreen, showsRect, zoomLimitsFor } from "./camera.ts";
 
 const area = { x: 200, y: 50, w: 800, h: 600 };
@@ -8,6 +8,21 @@ const frame: AimFrame = { bounds: { x: 0, y: 0, w: 1504, h: 100 }, area, view: U
 /** The bounds of a large group, then of a small group in it. */
 const large = { x: 0, y: 0, w: 4000, h: 3000 };
 const small = { x: 100, y: 100, w: 400, h: 300 };
+
+describe("aimLive", () => {
+  it("makes its aim again at each use, so it reads the places of its boxes at that time", () => {
+    let rect = small;
+    const aim = aimLive(() => aimRects([rect], { least: 0.1 }));
+    expect(aim(frame)).toEqual(aimRects([small], { least: 0.1 })(frame));
+    rect = { x: 9000, y: 9000, w: 400, h: 300 };
+    expect(aim(frame)).toEqual(aimRects([rect], { least: 0.1 })(frame));
+    expect(aim(frame)).not.toEqual(aimRects([small], { least: 0.1 })(frame));
+  });
+
+  it("keeps the view when it has no aim", () => {
+    expect(aimLive(() => undefined)(frame)).toEqual(frame.view);
+  });
+});
 
 describe("aimAll", () => {
   it("shows all of the picture in the free area", () => {

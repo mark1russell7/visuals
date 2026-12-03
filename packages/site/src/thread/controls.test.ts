@@ -108,6 +108,8 @@ describe("THREAD_FEATURES", () => {
     const body = mount.slice(mount.indexOf("frame(groups, animate = true) {"), mount.indexOf("reveal(id, covered) {"));
     expect(body.length).toBeGreaterThan(0);
     // The cards of the picture go to the aim too, so a group at the end of a column shows its neighbors.
-    expect(body).toContain("MOST_ZOOM, cover }), animate);");
+    expect(body).toContain("MOST_ZOOM, cover });");
+    // The aim reads the places of the groups at each use, so a new picture keeps them in view.
+    expect(body).toContain("stage.setView(aimLive(aimNow), animate);");
   });
 });

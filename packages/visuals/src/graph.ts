@@ -1,4 +1,4 @@
-export { aimAll, aimRects, aimReveal, type AimFrame, type AimRectsOptions, type PictureAim } from "./graph/aim.ts";
+export { aimAll, aimLive, aimRects, aimReveal, type AimFrame, type AimRectsOptions, type PictureAim } from "./graph/aim.ts";
 export {
   COVER_GAIN,
   FIT_PADDING,
