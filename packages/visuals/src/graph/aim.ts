@@ -1,5 +1,5 @@
 import type { Rect } from "@mark1russell7/layout-contract";
-import { fitRect, frameRects, revealRects, type FitOptions, type FrameOptions, type PictureView, type RevealOptions, type ZoomLimits } from "./camera.ts";
+import { FIT_PADDING, coverArea, fitRect, frameRects, revealRects, type FitOptions, type FrameOptions, type PictureView, type RevealOptions, type ZoomLimits } from "./camera.ts";
 
 /** What an aim gets: the picture and the screen at the time of the aim. */
 export interface AimFrame {
@@ -24,12 +24,29 @@ export function aimAll(options: FitOptions = {}): PictureAim {
   return (frame) => fitRect(frame.bounds, frame.area, { ...options, limits: options.limits ?? frame.limits });
 }
 
+/** The options of `aimRects`. */
+export interface AimRectsOptions extends FrameOptions {
+  /**
+   * With `cover`, the view slides at its zoom so that these rectangles cover the most of the free area, with `coverArea`.
+   * The selected group stays in view, at the padding from each edge. Give the cards of the picture.
+   * Thus a group at the end of a column shows its neighbors, not empty screen. With no `cover`, the view does not slide.
+   */
+  readonly cover?: readonly Rect[] | undefined;
+}
+
 /**
  * This function makes the aim that shows a group of boxes at a zoom that a person reads.
  * The rectangles are the bounds of the groups, the largest group first: `frameRects` selects one. An empty list keeps the view.
  */
-export function aimRects(rects: readonly Rect[], options: FrameOptions): PictureAim {
-  return (frame) => frameRects(rects, frame.area, { ...options, limits: options.limits ?? frame.limits }) ?? frame.view;
+export function aimRects(rects: readonly Rect[], options: AimRectsOptions): PictureAim {
+  return (frame) => {
+    const fit = { ...options, limits: options.limits ?? frame.limits };
+    const view = frameRects(rects, frame.area, fit);
+    if (view === undefined) return frame.view;
+    const kept = rects.find((rect) => fitRect(rect, frame.area, fit).k >= options.least);
+    if (options.cover === undefined || kept === undefined) return view;
+    return coverArea(view, kept, options.cover, frame.area, options.padding ?? FIT_PADDING);
+  };
 }
 
 /**

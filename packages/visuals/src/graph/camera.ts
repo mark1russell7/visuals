@@ -198,6 +198,47 @@ export function keepRect(view: PictureView, rect: Rect, area: Rect, least: numbe
   return x === shown.x && y === shown.y ? view : { x: view.x + x - shown.x, y: view.y + y - shown.y, k: view.k };
 }
 
+/** This function gives the three moves of a cover on one axis: none, to the start edge and to the end edge. */
+function coverSlides(start: number, length: number, areaStart: number, areaLength: number, margin: number): readonly number[] {
+  return [0, Math.min(0, areaStart + margin - start), Math.max(0, areaStart + areaLength - margin - start - length)];
+}
+
+/** This function gives the length of the part of a span that is in a second span. */
+function overlapOf(start: number, length: number, areaStart: number, areaLength: number): number {
+  return Math.max(0, Math.min(start + length, areaStart + areaLength) - Math.max(start, areaStart));
+}
+
+/** The smallest gain of a move of `coverArea`, as a part of the area. A smaller gain keeps the view, so a camera does not move for a small gain. */
+export const COVER_GAIN = 0.01;
+
+/**
+ * This function moves the view so that rectangles of the picture cover the most of an area of the screen. The rectangle `keep` stays in view.
+ *
+ * The zoom does not change. On each axis, the view tries no move, `keep` at the start edge and `keep` at the end edge.
+ * `margin` is the distance between `keep` and an edge, in CSS pixels.
+ *
+ * The move with the most cover wins. A move wins only with a gain of `COVER_GAIN` of the area or more.
+ * Give rectangles that do not overlap, for example the cards of a picture.
+ * Thus a group at the end of a column of cards shows the cards above it, not empty screen.
+ * The result is `view` itself when no move wins, or when the view does not show all of `keep`.
+ */
+export function coverArea(view: PictureView, keep: Rect, rects: readonly Rect[], area: Rect, margin: number = 0): PictureView {
+  if (!showsRect(view, keep, area)) return view;
+  const shown = rectToScreen(view, keep);
+  const screens = rects.map((rect) => rectToScreen(view, rect));
+  const cover = (dx: number, dy: number): number =>
+    screens.reduce((sum, r) => sum + overlapOf(r.x + dx, r.w, area.x, area.w) * overlapOf(r.y + dy, r.h, area.y, area.h), 0);
+  let best = { dx: 0, dy: 0, cover: cover(0, 0) };
+  const least = best.cover + COVER_GAIN * area.w * area.h;
+  for (const dx of coverSlides(shown.x, shown.w, area.x, area.w, margin)) {
+    for (const dy of coverSlides(shown.y, shown.h, area.y, area.h, margin)) {
+      const next = cover(dx, dy);
+      if (next >= least && next > best.cover) best = { dx, dy, cover: next };
+    }
+  }
+  return best.dx === 0 && best.dy === 0 ? view : panView(view, best.dx, best.dy);
+}
+
 /** This function tells if two views are equal. */
 export function sameView(a: PictureView, b: PictureView): boolean {
   return a.x === b.x && a.y === b.y && a.k === b.k;

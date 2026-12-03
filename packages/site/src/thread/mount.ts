@@ -1132,7 +1132,12 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
     frame(groups, animate = true) {
       const rects = groups.map(boundsOf).filter((rect): rect is Rect => rect !== undefined);
       if (stage === undefined || rects.length === 0) return false;
-      stage.setView(aimRects(rects, { least: TEXT_ZOOM, most: MOST_ZOOM }), animate);
+      // The cards are the boxes with no box in it. A group at the end of a column then shows the cards next to it, not empty screen.
+      const cover = [...thread.sizes.keys()].filter((id) => thread.kinds.get(id) !== "panel").flatMap((id): Rect[] => {
+        const place = thread.places.get(id);
+        return place === undefined ? [] : [place];
+      });
+      stage.setView(aimRects(rects, { least: TEXT_ZOOM, most: MOST_ZOOM, cover }), animate);
       return true;
     },
     reveal(id, covered) {

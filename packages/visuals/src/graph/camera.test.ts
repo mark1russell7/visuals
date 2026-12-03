@@ -9,6 +9,7 @@ import {
   WHEEL_PINCH,
   ZOOM_LIMITS,
   clampZoom,
+  coverArea,
   fitRect,
   frameRects,
   freeArea,
@@ -356,6 +357,67 @@ describe("sameView", () => {
     expect(sameView(UNIT_VIEW, { x: 0, y: 0, k: 1.5 })).toBe(false);
     expect(sameView(UNIT_VIEW, { x: 0, y: 1, k: 1 })).toBe(false);
     expect(sameView(UNIT_VIEW, { x: 1, y: 0, k: 1 })).toBe(false);
+  });
+});
+
+describe("coverArea", () => {
+  const area = { x: 0, y: 100, w: 400, h: 800 };
+  /** A column of cards of 300 by 200 with a gap of 20, from the picture y 0 to 2180. */
+  const column = Array.from({ length: 10 }, (_, i) => ({ x: 50, y: i * 220, w: 300, h: 200 }));
+  const card = (i: number) => ({ x: 50, y: i * 220, w: 300, h: 200 });
+  const last = card(9);
+
+  it("moves a group at the end of a column to the bottom edge, so that the cards above it cover the screen", () => {
+    // The view shows the last card in the middle of the area: the screen below it is empty.
+    const view = viewAt({ x: 200, y: last.y + 100 }, { x: 200, y: 500 }, 1);
+    const moved = coverArea(view, last, column, area, 24);
+    expect(moved.k).toBe(1);
+    expect(moved.x).toBe(view.x);
+    expect(rectToScreen(moved, last).y + last.h).toBe(area.y + area.h - 24);
+    expect(showsRect(moved, last, area)).toBe(true);
+  });
+
+  it("moves a group at the start of a column to the top edge", () => {
+    const first = card(0);
+    const view = viewAt({ x: 200, y: 100 }, { x: 200, y: 500 }, 1);
+    expect(rectToScreen(coverArea(view, first, column, area, 24), first).y).toBe(area.y + 24);
+  });
+
+  it("keeps the view for a group in the middle of a column, and for a small gain", () => {
+    const middle = card(4);
+    const view = viewAt({ x: 200, y: middle.y + 100 }, { x: 200, y: 500 }, 1);
+    expect(coverArea(view, middle, column, area, 24)).toBe(view);
+    // A move of 2 px gains less than the least gain.
+    const near = viewAt({ x: 200, y: last.y + 100 }, { x: 200, y: area.y + area.h - 24 - 102 }, 1);
+    expect(coverArea(near, last, column, area, 24)).toBe(near);
+  });
+
+  it("keeps the view when the view does not show all of the group", () => {
+    const view = viewAt({ x: 200, y: last.y }, { x: 200, y: 950 }, 1);
+    expect(coverArea(view, last, column, area, 24)).toBe(view);
+  });
+
+  it("keeps the group in view and gives no less cover", () => {
+    const span = fc.double({ min: 0, max: 1, noNaN: true });
+    const screenCover = (view: PictureView): number =>
+      column.reduce((sum, rect) => {
+        const r = rectToScreen(view, rect);
+        const w = Math.max(0, Math.min(r.x + r.w, area.x + area.w) - Math.max(r.x, area.x));
+        const h = Math.max(0, Math.min(r.y + r.h, area.y + area.h) - Math.max(r.y, area.y));
+        return sum + w * h;
+      }, 0);
+    fc.assert(
+      fc.property(fc.double({ min: 0.3, max: 1.3, noNaN: true }), fc.integer({ min: 0, max: 9 }), span, span, (k, index, c, d) => {
+        const group = card(index);
+        const shown = { w: group.w * k, h: group.h * k };
+        const at = { x: area.x + c * (area.w - shown.w), y: area.y + d * (area.h - shown.h) };
+        const view = viewAt({ x: group.x, y: group.y }, at, k);
+        const moved = coverArea(view, group, column, area, 8);
+        expect(moved.k).toBe(k);
+        expect(showsRect(moved, group, area, -1e-6)).toBe(true);
+        expect(screenCover(moved)).toBeGreaterThanOrEqual(screenCover(view) - 1e-6);
+      }),
+    );
   });
 });
 
