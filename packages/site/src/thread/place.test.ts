@@ -3,7 +3,7 @@ import { MAX_THETA } from "ireko/strategies/force";
 import { describe, expect, it } from "vitest";
 import { fakeAdvance } from "./advance.test-util.ts";
 import type { ThreadDocument } from "./document.ts";
-import { ASPECT_RANGE, entryImage, entryRow, EXACT_MOST, FAR_THETA, farTheta, firstScale, GROUP_RULES, groupLayout, KEEP_SHARE, keepsPlaces, layoutThread, mostLayouts, placeThread, sizedBoxes, THREAD_FORCE, threadEngine } from "./place.ts";
+import { aimOf, ASPECT_RANGE, entryImage, entryRow, EXACT_MOST, FAR_THETA, farTheta, firstScale, GROUP_RULES, groupLayout, KEEP_SHARE, keepsPlaces, layoutThread, mostLayouts, placeThread, sizedBoxes, THREAD_FORCE, threadEngine } from "./place.ts";
 import { sampleThread } from "./sample.ts";
 import { flatSample } from "./sample.test-util.ts";
 import { GROUP_LOOK, IMAGE_LOOK, MESSAGE_LOOK, threadSizes } from "./sizes.ts";
@@ -344,7 +344,12 @@ describe("groupLayout", () => {
   it("gives a group with no layout the first rule with room for its boxes", () => {
     expect(groupLayout({}, 1)).toEqual({ ...frame, type: "grid", columns: 1, justify: "start", align: "start" });
     expect(groupLayout({}, 3)).toMatchObject({ type: "grid", columns: 1 });
-    expect(groupLayout({}, 4)).toEqual({ ...frame, type: "columns", columns: 0, shape: 1, justify: "start" });
+    expect(groupLayout({}, 4)).toEqual({ ...frame, type: "columns", columns: 0, justify: "start" });
+    expect(groupLayout({}, 4, GROUP_RULES, 1.7)).toEqual({ ...frame, type: "columns", columns: 0, justify: "start", shape: 1.7 });
+    // A layout of the data, and a rule with a shape of its own, keep their shape.
+    expect(groupLayout({ data: { layout: { type: "columns", shape: 0.5 } } }, 9, GROUP_RULES, 1.7)).toEqual({ ...frame, type: "columns", shape: 0.5 });
+    expect(groupLayout({}, 9, [{ most: 9, layout: { type: "columns", shape: 2 } }], 0.8)).toEqual({ ...frame, type: "columns", shape: 2 });
+    expect(groupLayout({}, 2, GROUP_RULES, 1.7)).toEqual({ ...frame, type: "grid", columns: 1, justify: "start", align: "start" });
     expect(groupLayout({ data: { layout: null } }, 150)).toMatchObject({ type: "columns", columns: 0 });
     const rules = [{ most: 9, layout: { type: "force" } }];
     expect(groupLayout({}, 9, rules)).toEqual({ ...frame, type: "force" });
@@ -433,6 +438,21 @@ describe("layoutThread", () => {
     expect(columns(3)).toBe(1);
     expect(columns(30)).toBeGreaterThan(1);
     for (const count of [9, 30, 80]) expect(off(count), `${String(count)} boxes`).toBeLessThan(2);
+  });
+
+  it("gives a group of many boxes approximately the shape of the area", () => {
+    const shape = (aspect: number): number => {
+      const frame = layoutThread(group(30), threadSizes(group(30), fakeAdvance), { aspect }).places.get("g");
+      if (frame === undefined) throw new Error("the group has no place");
+      return frame.w / frame.h;
+    };
+    expect(aimOf({ aspect: 9 })).toBe(ASPECT_RANGE.most);
+    expect(aimOf({})).toBeUndefined();
+    const wide = shape(2);
+    const tall = shape(0.5);
+    expect(wide).toBeGreaterThan(tall);
+    expect(Math.max(wide / 2, 2 / wide), `wide ${wide.toFixed(2)}`).toBeLessThan(1.6);
+    expect(Math.max(tall / 0.5, 0.5 / tall), `tall ${tall.toFixed(2)}`).toBeLessThan(1.6);
   });
 
   it("gives a finding for a layout that the engine does not have, and places the boxes", () => {
