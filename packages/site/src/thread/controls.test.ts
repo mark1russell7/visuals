@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
-import { controlsTop, legendOpenAt, placeControls, type PartParent } from "./controls.ts";
+import { controlsTop, legendOpenAt, placeControls, shapeIn, type PartParent } from "./controls.ts";
 import { THREAD_FEATURES } from "./nest.ts";
 
 /** A parent that keeps its children in a list. */
@@ -35,6 +35,32 @@ describe("placeControls", () => {
     expect(row.kids).toEqual([]);
     expect([jumpsHost.kids, toolsHost.kids]).toEqual([["wrapper(jumps)"], ["wrapper(tools)"]]);
     expect(controlsTop(places.inRow, false, 40)).toBe(0);
+  });
+});
+
+describe("shapeIn", () => {
+  it("keeps the shape of the area with no limits", () => {
+    expect(shapeIn(0.5, undefined)).toBe(0.5);
+    expect(shapeIn(1.6, {})).toBe(1.6);
+  });
+
+  it("lifts a tall phone area to the least shape, and keeps a wide area", () => {
+    expect(shapeIn(0.5, { least: 0.8 })).toBe(0.8);
+    expect(shapeIn(1.6, { least: 0.8 })).toBe(1.6);
+  });
+
+  it("lowers a wide area to the most shape", () => {
+    expect(shapeIn(2.4, { most: 1.5 })).toBe(1.5);
+    expect(shapeIn(0.5, { least: 0.8, most: 1.5 })).toBe(0.8);
+  });
+
+  it("ignores a limit that is not finite, and gives no shape for no area", () => {
+    expect(shapeIn(0.5, { least: Number.NaN, most: Number.POSITIVE_INFINITY })).toBe(0.5);
+    expect(shapeIn(undefined, { least: 0.8 })).toBeUndefined();
+  });
+
+  it("is a feature of the build", () => {
+    expect(THREAD_FEATURES).toContain("shape");
   });
 });
 
