@@ -42,9 +42,9 @@ describe("the content of a board on a stage", () => {
     const content = slabContent(board, { height: () => 800 });
     const pick = content.pick(down(374, 12));
     expect(pick?.record).toBe("root");
-    expect(pick?.value.items).toEqual(["r1", "r2", "r3"]);
+    expect(pick?.value).toMatchObject({ items: ["r1", "r2", "r3"], stack: true });
     expect(pick?.distance).toBeGreaterThan(900);
-    expect(content.pick(down(300, 100))?.record).toBe("b");
+    expect(content.pick(down(300, 100))?.value).toMatchObject({ box: { id: "b" }, items: [], stack: false });
     expect(content.pick(down(-50, -50))).toBeUndefined();
   });
 
@@ -52,9 +52,11 @@ describe("the content of a board on a stage", () => {
   it("picks a stack within the pick radius before the slab below the ray", () => {
     const near = slabContent(board, { height: () => 200 }).pick(down(178, 11));
     expect(near?.record).toBe("a");
-    expect(near?.value.items).toEqual(["a1", "a2"]);
+    expect(near?.value).toMatchObject({ items: ["a1", "a2"], stack: true });
     const far = slabContent(board, { height: () => 2000 }).pick(down(178, 11));
-    expect(far?.record).toBe("root");
+    expect(far?.value).toMatchObject({ box: { id: "root" }, stack: false });
+    // A narrow picture of 4 degrees makes the same ray far from the stack
+    expect(slabContent(board, { height: () => 200, fieldOfView: 4 }).pick(down(178, 11))?.value.stack).toBe(false);
   });
 
   it("paints the selected box, its plinth and its stack in the color of the pick", () => {

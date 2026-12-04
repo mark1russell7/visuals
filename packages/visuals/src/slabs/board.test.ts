@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { drawnCorners, placedStacks, SLAB_ANGLES, slabViews, stackBase, stackFootprint, stackOrder, stackOverlaps, type SlabBoard, type SlabBox } from "./board.ts";
+import { drawnCorners, itemsUnder, placedStacks, SLAB_ANGLES, slabViews, stackBase, stackFootprint, stackOrder, stackOverlaps, type SlabBoard, type SlabBox } from "./board.ts";
 
 interface Named extends SlabBox {
   readonly name: string;
@@ -56,6 +56,14 @@ describe("a board of slabs", () => {
     const tie: SlabBoard<Named, string> = { ...board, stacks: { a: ["1", "2"], b: ["1", "2"], ghost: ["1", "2", "3"] } };
     expect(stackOrder(tie)).toEqual(["a", "b"]);
     expect(stackOrder(tie, (box) => box.name)).toEqual(["b", "a"]);
+  });
+
+  it("gives the items of a box and of each box that it holds, in the order of the stacks", () => {
+    const [root, a, b, a1] = boxes as [Named, Named, Named, Named];
+    expect(itemsUnder(board, root)).toEqual(["r1", "r2", "r3", "a1", "a2", "x"]);
+    expect(itemsUnder(board, a)).toEqual(["a1", "a2", "x"]);
+    expect(itemsUnder(board, a1)).toEqual(["x"]);
+    expect(itemsUnder(board, b)).toEqual([]);
   });
 
   it("gives the tilt view of a wide screen and the upright view of a tall screen", () => {

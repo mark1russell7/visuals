@@ -14,16 +14,19 @@ export interface SlabTheme extends StageTheme {
   readonly pick: string;
 }
 
-/** The value of a pick: the box, and the items of its stack. */
+/** The value of a pick: the box and the items of its stack. The field `stack` is true for a pick on the stack, not on the slab. */
 export interface SlabPick<B extends SlabBox = SlabBox, I = unknown> {
   readonly box: B;
   readonly items: readonly I[];
+  readonly stack: boolean;
 }
 
 /** The options of the content of a board. */
 export interface SlabContentOptions<B extends SlabBox> {
   /** This function gives the height of the picture in CSS pixels, for the pick radius of a thin stack. */
   readonly height: () => number;
+  /** The vertical angle of the picture in degrees, for the pick radius. The default is `FIELD_OF_VIEW`, the angle of the stage. */
+  readonly fieldOfView?: number;
   readonly metrics?: SlabMetrics;
   /** This function gives the tone of a box: an index of the levels of the theme. The default is the depth of the box. */
   readonly toneOf?: (box: B) => number;
@@ -81,7 +84,7 @@ export function slabContent<B extends SlabBox, I>(board: SlabBoard<B, I>, option
     const x = s.footprint.x + s.footprint.w / 2;
     const z = s.footprint.z + s.footprint.d / 2;
     s.items.forEach((_, k) => cubes.push({ box: s.box.id, x, y: s.base + k * metrics.step + metrics.step / 2, z }));
-    columns.push({ pick: { box: s.box, items: s.items }, bottom: new Vector3(x, s.base, z), top: new Vector3(x, s.top, z) });
+    columns.push({ pick: { box: s.box, items: s.items, stack: true }, bottom: new Vector3(x, s.base, z), top: new Vector3(x, s.top, z) });
   }
   const stackMaterial = new MeshStandardMaterial({ roughness: 0.55, metalness: 0 });
   const cubeMesh = new InstancedMesh(geometry, stackMaterial, cubes.length);
@@ -90,7 +93,7 @@ export function slabContent<B extends SlabBox, I>(board: SlabBoard<B, I>, option
     cubeMesh.setMatrixAt(i, matrix);
   });
 
-  const pickOf = (box: B): SlabPick<B, I> => ({ box, items: board.stacks[box.id] ?? [] });
+  const pickOf = (box: B, stack: boolean): SlabPick<B, I> => ({ box, items: board.stacks[box.id] ?? [], stack });
   const last = (theme: SlabTheme): number => theme.levels.length - 1;
   const toneOf = (box: B, theme: SlabTheme): string => {
     const tone = Math.max(0, Math.min(last(theme), Math.round(options.toneOf?.(box) ?? box.depth)));
@@ -107,9 +110,9 @@ export function slabContent<B extends SlabBox, I>(board: SlabBoard<B, I>, option
       const cube = ray.intersectObject(cubeMesh)[0];
       const hit = cube?.instanceId === undefined ? undefined : cubes[cube.instanceId];
       const hitBox = hit === undefined ? undefined : byId.get(hit.box);
-      if (cube !== undefined && hitBox !== undefined) return { record: hitBox.id, value: pickOf(hitBox), distance: cube.distance };
+      if (cube !== undefined && hitBox !== undefined) return { record: hitBox.id, value: pickOf(hitBox, true), distance: cube.distance };
       // A thin stack is hard to hit. Each stack whose axis passes within the pick radius of the ray wins over a slab.
-      const perPixel = (FIELD_OF_VIEW * DEG) / Math.max(1, options.height());
+      const perPixel = ((options.fieldOfView ?? FIELD_OF_VIEW) * DEG) / Math.max(1, options.height());
       let best: { column: Column<B, I>; angle: number; along: number } | undefined;
       for (const column of columns) {
         const squared = ray.ray.distanceSqToSegment(column.bottom, column.top, undefined, near);
@@ -122,7 +125,7 @@ export function slabContent<B extends SlabBox, I>(board: SlabBoard<B, I>, option
       const slab = ray.intersectObject(slabs)[0];
       if (slab?.instanceId === undefined) return undefined;
       const box = slab.instanceId < board.boxes.length ? board.boxes[slab.instanceId] : plinths[slab.instanceId - board.boxes.length]?.box;
-      return box === undefined ? undefined : { record: box.id, value: pickOf(box), distance: slab.distance };
+      return box === undefined ? undefined : { record: box.id, value: pickOf(box, false), distance: slab.distance };
     },
     paint(theme: SlabTheme, highlight: (record: string) => Highlight) {
       const tone = (record: string, rest: string): Color => {

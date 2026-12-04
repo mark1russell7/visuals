@@ -367,6 +367,7 @@ type StillOptions: build/slabs.d.ts#StillOptions
 type StillStroke: build/slabs.d.ts#StillStroke
 drawStill: build/slabs.d.ts#drawStill
 drawnCorners: build/board.chunk.d.ts#drawnCorners
+itemsUnder: build/board.chunk.d.ts#itemsUnder
 placedStacks: build/board.chunk.d.ts#placedStacks
 slabViews: build/board.chunk.d.ts#slabViews
 stackBase: build/board.chunk.d.ts#stackBase
@@ -453,6 +454,9 @@ interface StackPlace {
 
 ### build/board.chunk.d.ts#drawnCorners
 declare function drawnCorners(board: SlabBoard, metrics?: SlabMetrics): Point3[];
+
+### build/board.chunk.d.ts#itemsUnder
+declare function itemsUnder<B extends SlabBox, I>(board: SlabBoard<B, I>, box: B, labelOf?: (box: B) => string): I[];
 
 ### build/board.chunk.d.ts#placedStacks
 declare function placedStacks<B extends SlabBox, I>(board: SlabBoard<B, I>, metrics?: SlabMetrics): PlacedStack<B, I>[];
@@ -2050,6 +2054,7 @@ export declare const STACK_PICK_RADIUS = 22;
 ### build/three.d.ts#SlabContentOptions
 interface SlabContentOptions<B extends SlabBox> {
   readonly height: () => number;
+  readonly fieldOfView?: number;
   readonly metrics?: SlabMetrics;
   readonly toneOf?: (box: B) => number;
 }
@@ -2058,6 +2063,7 @@ interface SlabContentOptions<B extends SlabBox> {
 interface SlabPick<B extends SlabBox = SlabBox, I = unknown> {
   readonly box: B;
   readonly items: readonly I[];
+  readonly stack: boolean;
 }
 
 ### build/three.d.ts#SlabTheme

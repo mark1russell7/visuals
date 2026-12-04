@@ -1,4 +1,4 @@
-import type { Point3 } from "@mark1russell7/layout-contract";
+import { rectInRegion, regionHitsRect, type Point3 } from "@mark1russell7/layout-contract";
 import { fitView, type StageView } from "../extent.ts";
 import type { ViewAngles } from "../view.ts";
 
@@ -127,11 +127,10 @@ export function stackOverlaps(board: SlabBoard, metrics: SlabMetrics = SLAB_METR
       continue;
     }
     const f = stackFootprint(box, metrics);
+    const band = { kind: "rect", x: f.x, y: f.z, w: f.w, h: f.d } as const;
     for (const other of board.boxes) {
       if (other === box || other.depth <= box.depth) continue;
-      const inside = other.x >= box.x && other.y >= box.y && other.x + other.w <= box.x + box.w && other.y + other.h <= box.y + box.h;
-      const cuts = f.x < other.x + other.w && other.x < f.x + f.w && f.z < other.y + other.h && other.y < f.z + f.d;
-      if (inside && cuts) out.push({ spot, count: items.length, child: other.id });
+      if (holds(box, other) && regionHitsRect(band, other)) out.push({ spot, count: items.length, child: other.id });
     }
   }
   return out;
@@ -147,6 +146,23 @@ export function stackOrder<B extends SlabBox>(board: SlabBoard<B>, labelOf: (box
     .filter(([spot]) => labels.has(spot))
     .sort(([a, x], [b, y]) => y.length - x.length || compare(labels.get(a) ?? "", labels.get(b) ?? "") || compare(a, b))
     .map(([spot]) => spot);
+}
+
+/**
+ * This function gives the items of the box `box`. These are the items of its own stack and of each stack on a box that
+ * it holds, in the order of `stackOrder`. The root box gives each item of the board.
+ */
+export function itemsUnder<B extends SlabBox, I>(board: SlabBoard<B, I>, box: B, labelOf: (box: B) => string = (b) => b.id): I[] {
+  const byId = new Map(board.boxes.map((b) => [b.id, b]));
+  return stackOrder(board, labelOf).flatMap((spot) => {
+    const other = byId.get(spot);
+    return other !== undefined && other.depth >= box.depth && holds(box, other) ? (board.stacks[spot] ?? []) : [];
+  });
+}
+
+/** This function tells if the box `outer` holds the box `inner` on the ground. A box holds itself. */
+function holds(outer: SlabBox, inner: SlabBox): boolean {
+  return rectInRegion({ kind: "rect", x: outer.x, y: outer.y, w: outer.w, h: outer.h }, inner);
 }
 
 /** This function compares two texts by their code units, so the order is the same in each locale. */

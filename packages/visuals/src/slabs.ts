@@ -4,6 +4,7 @@ export {
   SLAB_MARGIN,
   SLAB_METRICS,
   drawnCorners,
+  itemsUnder,
   placedStacks,
   slabViews,
   stackBase,
