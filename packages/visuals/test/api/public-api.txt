@@ -376,6 +376,31 @@ stackOrder: build/board.chunk.d.ts#stackOrder
 stackOverlaps: build/board.chunk.d.ts#stackOverlaps
 stillStyle: build/slabs.d.ts#stillStyle
 
+## ./orbits (build/orbits.d.ts): names
+
+type CometContent: build/orbits.d.ts#CometContent
+type CometOptions: build/orbits.d.ts#CometOptions
+type CupContent: build/orbits.d.ts#CupContent
+type CupOptions: build/orbits.d.ts#CupOptions
+DRAG_STEP: build/orbits.d.ts#DRAG_STEP
+type OrbitAnchor: build/orbits.d.ts#OrbitAnchor
+type OrbitTheme: build/orbits.d.ts#OrbitTheme
+ROLL_TIME: build/orbits.d.ts#ROLL_TIME
+SAY_HOLD: build/orbits.d.ts#SAY_HOLD
+SAY_TIME: build/orbits.d.ts#SAY_TIME
+type SatelliteContent: build/orbits.d.ts#SatelliteContent
+type SatelliteOptions: build/orbits.d.ts#SatelliteOptions
+type Title: build/orbits.d.ts#Title
+type TitleOptions: build/orbits.d.ts#TitleOptions
+type TitleTheme: build/orbits.d.ts#TitleTheme
+cometPath: build/orbits.d.ts#cometPath
+createComets: build/orbits.d.ts#createComets
+createCups: build/orbits.d.ts#createCups
+createSatellites: build/orbits.d.ts#createSatellites
+rollAngle: build/orbits.d.ts#rollAngle
+rollSteps: build/orbits.d.ts#rollSteps
+startTitle: build/orbits.d.ts#startTitle
+
 ## Declarations
 
 ### build/board.chunk.d.ts#Footprint
@@ -1771,6 +1796,124 @@ type MarkFaultCode = (typeof MARK_FAULT_CODES)[number];
 
 ### build/marks.d.ts#checkMarks
 export declare function checkMarks(marks: readonly Mark[]): readonly MarkFault[];
+
+### build/orbits.d.ts#CometContent
+interface CometContent extends StageContent<never, OrbitTheme> {
+  setTails(tails: readonly number[]): void;
+  show(on: boolean): void;
+}
+
+### build/orbits.d.ts#CometOptions
+interface CometOptions {
+  readonly radius: number;
+  readonly tails: readonly number[];
+  readonly size?: number;
+}
+
+### build/orbits.d.ts#CupContent
+interface CupContent<P> extends StageContent<P, OrbitTheme> {
+  setAnchors(anchors: readonly OrbitAnchor<P>[]): void;
+  show(on: boolean): void;
+}
+
+### build/orbits.d.ts#CupOptions
+interface CupOptions<P> {
+  readonly anchors: readonly OrbitAnchor<P>[];
+  readonly radius: number;
+  readonly size?: number;
+}
+
+### build/orbits.d.ts#DRAG_STEP
+export declare const DRAG_STEP = 24;
+
+### build/orbits.d.ts#OrbitAnchor
+interface OrbitAnchor<P> {
+  readonly record: string;
+  readonly at: Point3;
+  readonly count: number;
+  readonly value: P;
+}
+
+### build/orbits.d.ts#OrbitTheme
+interface OrbitTheme extends StageTheme {
+  readonly satellite: string;
+  readonly landed: string;
+  readonly trail: readonly string[];
+  readonly cup: string;
+  readonly hovered: string;
+  readonly selected: string;
+}
+
+### build/orbits.d.ts#ROLL_TIME
+export declare const ROLL_TIME = 900;
+
+### build/orbits.d.ts#SAY_HOLD
+export declare const SAY_HOLD = 1300;
+
+### build/orbits.d.ts#SAY_TIME
+export declare const SAY_TIME = 500;
+
+### build/orbits.d.ts#SatelliteContent
+interface SatelliteContent<P> extends StageContent<P, OrbitTheme> {
+  land(record: string): boolean;
+  show(on: boolean): void;
+}
+
+### build/orbits.d.ts#SatelliteOptions
+interface SatelliteOptions<P> {
+  readonly anchors: readonly OrbitAnchor<P>[];
+  readonly radius: number;
+  readonly size?: number;
+  readonly perRing?: number;
+}
+
+### build/orbits.d.ts#Title
+interface Title {
+  readonly canvas: HTMLCanvasElement;
+  readonly index: number;
+  roll(index: number, animate?: boolean): void;
+  say(word: string): void;
+  setTheme(theme: TitleTheme): void;
+  dispose(): void;
+}
+
+### build/orbits.d.ts#TitleOptions
+interface TitleOptions {
+  readonly words: readonly string[];
+  readonly theme: TitleTheme;
+  readonly font?: string;
+  readonly surface?: HTMLElement;
+  readonly onRoll?: (index: number) => void;
+}
+
+### build/orbits.d.ts#TitleTheme
+interface TitleTheme {
+  readonly face: string;
+  readonly ink: string;
+  readonly rim: string;
+  readonly cap: string;
+}
+
+### build/orbits.d.ts#cometPath
+export declare function cometPath(index: number, seconds: number, radius: number): Point3;
+
+### build/orbits.d.ts#createComets
+export declare function createComets(options: CometOptions): CometContent;
+
+### build/orbits.d.ts#createCups
+export declare function createCups<P>(options: CupOptions<P>): CupContent<P>;
+
+### build/orbits.d.ts#createSatellites
+export declare function createSatellites<P>(options: SatelliteOptions<P>): SatelliteContent<P>;
+
+### build/orbits.d.ts#rollAngle
+export declare function rollAngle(fromIndex: number, toIndex: number, progress: number, count: number): number;
+
+### build/orbits.d.ts#rollSteps
+export declare function rollSteps(fromIndex: number, toIndex: number, count: number): number;
+
+### build/orbits.d.ts#startTitle
+export declare function startTitle(container: HTMLElement, options: TitleOptions): Title | undefined;
 
 ### build/replay.chunk.d.ts#Lifetime
 interface Lifetime {

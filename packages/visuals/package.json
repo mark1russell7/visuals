@@ -42,6 +42,7 @@
     "./labels.css": "./styles/labels.css",
     "./graph": "./src/graph.ts",
     "./slabs": "./src/slabs.ts",
+    "./orbits": "./src/orbits.ts",
     "./package.json": "./package.json"
   },
   "files": [
@@ -131,6 +132,11 @@
         "types": "./build/slabs.d.ts",
         "import": "./build/slabs.js",
         "default": "./build/slabs.js"
+      },
+      "./orbits": {
+        "types": "./build/orbits.d.ts",
+        "import": "./build/orbits.js",
+        "default": "./build/orbits.js"
       },
       "./package.json": "./package.json"
     }

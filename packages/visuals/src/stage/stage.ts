@@ -6,6 +6,7 @@ import { isClick, highlightOf, NO_HIGHLIGHTS, type Highlight, type Highlights } 
 import { lessMotion, moveAt, MOVE_TIME, type Move } from "../motion.ts";
 import type { StageTheme } from "../theme.ts";
 import { cameraPosition, clampPlace, FIELD_OF_VIEW, speedAt, turnAcross, viewOf, type Place } from "../view.ts";
+import { frameLoop, watchOnScreen } from "./loop.ts";
 
 export { FIELD_OF_VIEW };
 
@@ -141,6 +142,7 @@ const LARGEST_POLAR = Math.PI / 2 - 0.05;
  * A person turns the content with a drag, and moves nearer with the wheel after a click in the picture.
  * A click selects the record under the pointer. With the keyboard, the arrow keys turn the content, `+` and `-` change the distance,
  * and `Home` shows the first view. The stage makes a picture only after a change.
+ * While the container is off the screen, the stage makes no picture, also for a content that continues to move.
  *
  * The function gives `undefined` when the browser has no WebGL 2. It does not throw, and it writes no error to the console.
  * The page then shows a different picture of the same data.
@@ -190,13 +192,10 @@ export function createStage<P, T extends StageTheme = StageTheme>(container: HTM
   let settle = true;
   /** The height of the picture, in CSS pixels. */
   let height = 1;
-  let frame = 0;
-  let lastTime = 0;
   let disposed = false;
 
-  const invalidate = (): void => {
-    if (frame === 0 && !disposed) frame = requestAnimationFrame(tick);
-  };
+  const loop = frameLoop(draw);
+  const invalidate = loop.invalidate;
 
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = !lessMotion();
@@ -315,10 +314,8 @@ export function createStage<P, T extends StageTheme = StageTheme>(container: HTM
     return true;
   };
 
-  function tick(now: number): void {
-    frame = 0;
-    if (disposed) return;
-    const seconds = lastTime === 0 ? 1 / 60 : Math.min((now - lastTime) / 1000, 0.1);
+  /** This function makes one picture. It gives true while the camera or the content continues to change. */
+  function draw(now: number, seconds: number): boolean {
     let active = stepMove(now);
     setSpeed();
     active = controls.update() || active;
@@ -326,9 +323,7 @@ export function createStage<P, T extends StageTheme = StageTheme>(container: HTM
     const stepped = content.step?.({ camera, seconds, settle: settle || lessMotion(), height, fieldOfView }) ?? false;
     settle = false;
     renderer.render(world, camera);
-    active = stepped || active;
-    lastTime = active ? now : 0;
-    if (active) invalidate();
+    return stepped || active;
   }
 
   const raycaster = new Raycaster();
@@ -455,6 +450,8 @@ export function createStage<P, T extends StageTheme = StageTheme>(container: HTM
   goTo(options.home, false);
   applyTheme();
   observer.observe(container);
+  // The first picture comes before the first report, so a stage that starts off the screen is not empty when it comes into view.
+  const stopWatch = watchOnScreen(container, loop.setOnScreen);
 
   return {
     canvas,
@@ -491,7 +488,8 @@ export function createStage<P, T extends StageTheme = StageTheme>(container: HTM
     dispose(): void {
       if (disposed) return;
       disposed = true;
-      cancelAnimationFrame(frame);
+      loop.dispose();
+      stopWatch();
       observer.disconnect();
       listeners.abort();
       controls.dispose();
