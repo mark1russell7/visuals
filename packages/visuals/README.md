@@ -2,7 +2,7 @@
 
 3D stages for data. A stage is one canvas of three.js with a camera that a person moves. The content of the stage is your data.
 
-The package has nine entries and two style sheets:
+The package has ten entries and two style sheets:
 
 - The entry `.` has the camera maths and the model of a replay. It needs no browser, and it does not need `three`.
 - The entry `/marks` has the marks that a viewer draws, as plain data. It needs no browser, and it does not need `three`.
@@ -15,6 +15,7 @@ The package has nine entries and two style sheets:
 - The file `/labels.css` is the style sheet of the labels.
 - The entry `/graph` has the stage of a flat picture, for example a graph of boxes and edges. It does not need `three`.
 - The entry `/slabs` has a board of slabs as data, its probe, its views and its still picture as SVG. It does not need `three`.
+- The entry `/orbits` has the marks that move around a ball, and a title that rolls. It also needs `three`.
 
 ## Install
 
@@ -71,6 +72,7 @@ const stage = createStage(document.body, {
 - A click selects the record under the pointer. The stage tells the page with `onSelect` and `onHover`.
 - A view has a name. `setView` moves the camera to a view, with a short move.
 - The stage makes a picture only after a change. A page with no motion uses no processor time.
+- The stage makes no picture while its container is off the screen, also for a content that continues to move.
 - A new size of the container keeps the view, until a person moves the camera.
 - The stage makes no move for a person who asks for less motion.
 
@@ -220,6 +222,120 @@ globePoint({ lat: 0, lon: 0 }); // => { x: 0, y: 0, z: 1 }: the axis z goes to l
 const surface = regionSurface(storm.region, 2);
 surface.corners.length / 2; // => 43: the corners of the outline with a step of 2 degrees, and the corners in the surface
 surface.triangles.length / 3; // => 70
+```
+
+## Marks around a ball
+
+The entry `/orbits` has three contents for a stage with a ball, and a title that rolls. Each content works alone. Each content also works in `stackContents` after a globe of the same radius.
+
+- `createSatellites` shows small cubes that go around the anchors of a ball. An anchor has a count, and each count is one cube.
+- `createComets` shows comets on tilted circles around the ball. Each comet has a tail with a length from 0 to 1.
+- `createCups` shows small cups that stand on the ball, in rings around their anchors.
+
+```ts
+import { GLOBE_POLAR, createGlobe, globePoint, globeView, type GlobeTheme } from "@mark1russell7/visuals/globe";
+import { createComets, createCups, createSatellites, type OrbitAnchor, type OrbitTheme } from "@mark1russell7/visuals/orbits";
+import { createStage, stackContents } from "@mark1russell7/visuals/three";
+
+const north = globePoint({ lat: 48, lon: 11 });
+const anchors: OrbitAnchor<string>[] = [
+  { record: "north", at: north, count: 5, value: "Five items in the north" },
+  { record: "south", at: globePoint({ lat: -34, lon: 18 }), count: 9, value: "Nine items in the south" },
+];
+
+const theme: GlobeTheme & OrbitTheme = {
+  sky: "#ffffff",
+  ground: "#8a8f98",
+  ball: "#0d2236",
+  grid: "#24415c",
+  shade: "#02060a",
+  styles: {},
+  other: { fill: "#6b7785", opacity: 0.5 },
+  satellite: "#8ab4f8",
+  landed: "#7bd88f",
+  trail: ["#ffd866", "#ff6188", "#78dce8"],
+  cup: "#e6b422",
+  hovered: "#ffd866",
+  selected: "#ffffff",
+};
+
+const satellites = createSatellites({ anchors, radius: 1 });
+const comets = createComets({ radius: 1, tails: [0.2, 0.6, 1] });
+const cups = createCups({ anchors: [{ record: "north", at: north, count: 2, value: "Two cups in the north" }], radius: 1 });
+
+const stage = createStage(document.body, {
+  content: stackContents<string, GlobeTheme & OrbitTheme>([createGlobe<string>(), satellites, comets, cups]),
+  theme,
+  label: "A globe with satellites, comets and cups",
+  views: { front: globeView({ lat: 20, lon: 10 }) },
+  home: "front",
+  polar: GLOBE_POLAR,
+  pan: false,
+  onSelect: (value) => console.log(value), // => "Five items in the north" after a click on a satellite of the anchor `north`
+});
+
+satellites.land("north"); // => true: one satellite of the anchor goes down to it
+stage?.refresh();
+```
+
+- An anchor is a point with a record, a count and a value. Only the direction of the point from the center of the ball counts.
+- The pick of a satellite or of a cup gives the record and the value of its anchor, with a distance. Thus a stack finds the nearest record.
+- The ball hides the marks behind it: they give no pick. A small mark has a pick radius of 12 CSS pixels or more.
+- A comet has no record, and it gives no pick.
+- `land` brings one satellite of a record down to its anchor, with a flash ring. It gives false when no satellite of the record is in orbit.
+- `show(false)` hides the marks of a content with a short shrink. Hidden marks give no pick.
+- `show(true)` shows the marks again. The cups drop onto the ball one after the other.
+- `setTails` changes the comets, and `setAnchors` changes the cups.
+- A content does not start a picture. Start `refresh` of the stage after `land`, `show`, `setTails` and `setAnchors`.
+- The satellites and the comets move in each picture. The stage makes no picture while its container is off the screen.
+- For a person who asks for less motion, the satellites and the comets show one picture with no motion.
+- `cometPath` gives the place of a comet at a time. It has no state, so a test in Node.js uses it.
+
+```ts
+import { cometPath } from "@mark1russell7/visuals/orbits";
+
+cometPath(0, 0, 1); // => { x: 1.38, y: 0, z: 0 }: comet 0 at the time 0, around a ball of the radius 1
+```
+
+### A title that rolls
+
+`startTitle` shows a tube with one word on it. The tube rolls to show the next word.
+
+```ts
+import { startTitle } from "@mark1russell7/visuals/orbits";
+
+const box = document.querySelector<HTMLElement>("#title");
+if (box === null) throw new Error("The page has no title box.");
+
+const title = startTitle(box, {
+  words: ["build", "test", "ship"],
+  theme: { face: "#101820", ink: "#ffffff", rim: "#c9a227", cap: "#1c2b3a" },
+  onRoll: (index) => console.log(index), // => 1 after a drag up on the title
+});
+
+title?.roll(2); // The tube rolls to the word "ship".
+title?.say("copied"); // The tube shows "copied" for a short time. Then the word "ship" comes back.
+```
+
+- `startTitle` adds a canvas to the container. The canvas follows the size of the container, and the tube fills its width.
+- A drag up or a turn of the wheel down rolls the tube to the next word. The other direction rolls it to the word before.
+- A drag shorter than 24 CSS pixels is no roll. `onRoll` gets the new index when a drag or the wheel changes it.
+- `surface` is the element that gets the drags and the wheel. The default is the canvas.
+- A drag that rolled the tube stops the click at its end. Thus a button can be the surface.
+- `roll` rolls the tube to a word of the list, the short way. `roll(index, false)` shows the word with no roll.
+- `say` shows a word that is not in the list. After a short time, the word of the list comes back, and `index` does not change.
+- The title makes a picture only while the tube rolls. For a person who asks for less motion, the word changes with no roll.
+- `startTitle` gives `undefined` for a browser with no WebGL 2, and it adds nothing. Then show the words as text.
+- The canvas has the attribute `aria-hidden`. Give the word to assistive technology with an element of the page.
+- `dispose` removes the canvas and the listeners.
+
+The maths of a roll has no state. `rollSteps` gives the short way between two words in a ring. `rollAngle` gives the turn of the tube at a part of a roll.
+
+```ts
+import { rollAngle, rollSteps } from "@mark1russell7/visuals/orbits";
+
+rollSteps(0, 2, 3); // => -1: from word 0 to word 2 of 3 words, the short way goes back
+rollAngle(0, 1, 1, 3); // => -3.14: a roll forward ends after a half turn
 ```
 
 ## Labels
