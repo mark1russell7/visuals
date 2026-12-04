@@ -5,7 +5,7 @@ import type { ViewAngles } from "../view.ts";
 
 /**
  * The polar limits of the camera of a globe: the camera goes above each pole.
- * Give this value to the option `polar` of a stage. Set the option `pan` to false, so the camera turns around the center of the Earth.
+ * The content of `createGlobe` asks for these limits and no pan, so the camera turns around the center of the Earth.
  */
 export const GLOBE_POLAR: { readonly min: number; readonly max: number } = { min: 0.01, max: Math.PI - 0.01 };
 

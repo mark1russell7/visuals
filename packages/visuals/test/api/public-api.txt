@@ -87,11 +87,13 @@ type SlabContentOptions: build/three.d.ts#SlabContentOptions
 type SlabPick: build/three.d.ts#SlabPick
 type SlabTheme: build/three.d.ts#SlabTheme
 type Stage: build/stage.chunk.d.ts#Stage
+type StageCamera: build/stage.chunk.d.ts#StageCamera
 type StageContent: build/stage.chunk.d.ts#StageContent
 type StageFrame: build/stage.chunk.d.ts#StageFrame
 type StageLights: build/stage.chunk.d.ts#StageLights
 type StageOptions: build/stage.chunk.d.ts#StageOptions
 type StagePick: build/stage.chunk.d.ts#StagePick
+type StagePolar: build/stage.chunk.d.ts#StagePolar
 createStage: build/stage.chunk.d.ts#createStage
 slabContent: build/three.d.ts#slabContent
 stackContents: build/three.d.ts#stackContents
@@ -2125,10 +2127,17 @@ interface Stage<P, T extends StageTheme = StageTheme> {
   dispose(): void;
 }
 
+### build/stage.chunk.d.ts#StageCamera
+interface StageCamera {
+  readonly polar?: StagePolar | undefined;
+  readonly pan?: boolean | undefined;
+}
+
 ### build/stage.chunk.d.ts#StageContent
 interface StageContent<P, T extends StageTheme = StageTheme> {
   readonly objects: readonly Object3D[];
   readonly extent: StageExtent;
+  readonly camera?: StageCamera | undefined;
   has(record: string): boolean;
   pick(ray: Raycaster): StagePick<P> | undefined;
   paint(theme: T, highlight: (record: string) => Highlight): void;
@@ -2165,10 +2174,7 @@ interface StageOptions<P, T extends StageTheme = StageTheme> {
   readonly home: string;
   readonly keys?: Readonly<Record<string, string>> | undefined;
   readonly fieldOfView?: number | undefined;
-  readonly polar?: {
-    readonly min?: number | undefined;
-    readonly max?: number | undefined;
-  } | undefined;
+  readonly polar?: StagePolar | undefined;
   readonly pan?: boolean | undefined;
   readonly lights?: StageLights | undefined;
   readonly onHover?: ((pick: P | undefined) => void) | undefined;
@@ -2180,6 +2186,12 @@ interface StagePick<P> {
   readonly record: string;
   readonly value: P;
   readonly distance?: number | undefined;
+}
+
+### build/stage.chunk.d.ts#StagePolar
+interface StagePolar {
+  readonly min?: number | undefined;
+  readonly max?: number | undefined;
 }
 
 ### build/stage.chunk.d.ts#createStage

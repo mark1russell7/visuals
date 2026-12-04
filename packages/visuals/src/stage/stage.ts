@@ -39,6 +39,23 @@ export interface StageFrame {
   readonly fieldOfView: number;
 }
 
+/** The polar limits of a camera, in radians. A limit that is not set keeps the default. */
+export interface StagePolar {
+  readonly min?: number | undefined;
+  readonly max?: number | undefined;
+}
+
+/**
+ * The camera that a content asks for. An example is a globe: the camera goes around the ball and does not pan.
+ * The options `polar` and `pan` of the stage replace these values.
+ */
+export interface StageCamera {
+  /** The smallest and the largest polar angle of the camera, in radians. */
+  readonly polar?: StagePolar | undefined;
+  /** This value is true if a person can move the target with a drag of the second button. */
+  readonly pan?: boolean | undefined;
+}
+
 /**
  * The content of a stage: the three.js objects of one scene, and what the stage asks of them.
  * `P` is the type of the value of a pick, and `T` is the type of the theme.
@@ -48,6 +65,8 @@ export interface StageContent<P, T extends StageTheme = StageTheme> {
   readonly objects: readonly Object3D[];
   /** The space that the content fills. */
   readonly extent: StageExtent;
+  /** The camera that the content asks for. With no value, the stage uses its options and its defaults. */
+  readonly camera?: StageCamera | undefined;
   /** This function tells if the content has a record with a name. */
   has(record: string): boolean;
   /** This function gives the record that a ray from the camera finds first, or `undefined` for no record. */
@@ -88,9 +107,16 @@ export interface StageOptions<P, T extends StageTheme = StageTheme> {
   readonly keys?: Readonly<Record<string, string>> | undefined;
   /** The vertical angle of the picture, in degrees. A small angle gives the look of a drawing. The default is 32. */
   readonly fieldOfView?: number | undefined;
-  /** The smallest and the largest polar angle of the camera, in radians. The default keeps the camera above the plane of the target. */
-  readonly polar?: { readonly min?: number | undefined; readonly max?: number | undefined } | undefined;
-  /** This value is true if a person can move the target with a drag of the second button. The default is true. */
+  /**
+   * The smallest and the largest polar angle of the camera, in radians, for each content.
+   * With no value, the stage uses the camera of each content. The default keeps the camera above the plane of the target.
+   * Leave it out for a stage that shows contents of different shapes, for example a globe and a flat map.
+   */
+  readonly polar?: StagePolar | undefined;
+  /**
+   * This value is true if a person can move the target with a drag of the second button, for each content.
+   * With no value, the stage uses the camera of each content. The default is true.
+   */
   readonly pan?: boolean | undefined;
   readonly lights?: StageLights | undefined;
   /** The stage starts this function when the pointer goes to a different record, or to no record. */
@@ -103,7 +129,10 @@ export interface StageOptions<P, T extends StageTheme = StageTheme> {
 export interface Stage<P, T extends StageTheme = StageTheme> {
   /** The canvas of the stage. It is in the container. */
   readonly canvas: HTMLCanvasElement;
-  /** This function shows a different content, and disposes the old content. The view stays if a person moved it. */
+  /**
+   * This function shows a different content, and disposes the old content.
+   * The view stays if a person moved it and the new content asks for the same camera.
+   */
   setContent(content: StageContent<P, T>): void;
   /** This function changes the colors. */
   setTheme(theme: T): void;
@@ -135,6 +164,31 @@ const SMALLEST_POLAR = 0.0005;
 
 /** The default largest polar angle: the camera stays above the plane of the target. */
 const LARGEST_POLAR = Math.PI / 2 - 0.05;
+
+/** The camera of a stage for one content: its polar limits and the pan. */
+export interface CameraLimits {
+  readonly polar: { readonly min: number; readonly max: number };
+  readonly pan: boolean;
+}
+
+/**
+ * This function gives the camera of a stage for a content. Each value comes from the options of the stage first,
+ * then from the camera of the content, then from the default.
+ */
+export function cameraLimits(options: StageCamera, content: StageCamera | undefined): CameraLimits {
+  return {
+    polar: {
+      min: options.polar?.min ?? content?.polar?.min ?? SMALLEST_POLAR,
+      max: options.polar?.max ?? content?.polar?.max ?? LARGEST_POLAR,
+    },
+    pan: options.pan ?? content?.pan ?? true,
+  };
+}
+
+/** This function tells if two cameras have the same limits. */
+function sameLimits(a: CameraLimits, b: CameraLimits): boolean {
+  return a.pan === b.pan && a.polar.min === b.polar.min && a.polar.max === b.polar.max;
+}
 
 /**
  * This function makes a stage in a container of a page. The stage fills the container, so give the container a size.
@@ -170,7 +224,6 @@ export function createStage<P, T extends StageTheme = StageTheme>(container: HTM
   container.append(canvas);
 
   const fieldOfView = options.fieldOfView ?? FIELD_OF_VIEW;
-  const polar = { min: options.polar?.min ?? SMALLEST_POLAR, max: options.polar?.max ?? LARGEST_POLAR };
   const lights = options.lights ?? STAGE_LIGHTS;
   const world = new World();
   const sky = new HemisphereLight("#ffffff", "#ffffff", lights.sky);
@@ -182,6 +235,8 @@ export function createStage<P, T extends StageTheme = StageTheme>(container: HTM
   let content = options.content;
   let theme = options.theme;
   for (const object of content.objects) world.add(object);
+  /** The polar limits and the pan of the camera for the content. */
+  let reach = cameraLimits(options, content.camera);
 
   let highlights: Highlights = NO_HIGHLIGHTS;
   let view: string | StageView = options.home;
@@ -200,16 +255,20 @@ export function createStage<P, T extends StageTheme = StageTheme>(container: HTM
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = !lessMotion();
   controls.dampingFactor = 0.14;
-  controls.minPolarAngle = polar.min;
-  controls.maxPolarAngle = polar.max;
   controls.rotateSpeed = TURN_SPEED;
   controls.screenSpacePanning = true;
-  controls.enablePan = options.pan ?? true;
   // The wheel moves the page until a person uses the picture. Thus the picture does not stop a person who reads down the page.
   controls.enableZoom = false;
+  /** This function gives the controls the polar limits and the pan of the content. */
+  const setReach = (): void => {
+    controls.minPolarAngle = reach.polar.min;
+    controls.maxPolarAngle = reach.polar.max;
+    controls.enablePan = reach.pan;
+  };
+  setReach();
 
   const viewFrame = (): ViewFrame => ({ extent: content.extent, fieldOfView, aspect: camera.aspect });
-  let limits: StageLimits = stageLimits(viewFrame(), Object.values(options.views), polar);
+  let limits: StageLimits = stageLimits(viewFrame(), Object.values(options.views), reach.polar);
 
   const paint = (): void => {
     const now = highlights;
@@ -258,7 +317,7 @@ export function createStage<P, T extends StageTheme = StageTheme>(container: HTM
   };
   /** This function sets the limits of the camera from the content and the shape of the picture. */
   const setLimits = (): void => {
-    limits = stageLimits(viewFrame(), Object.values(options.views), polar);
+    limits = stageLimits(viewFrame(), Object.values(options.views), reach.polar);
     controls.minDistance = limits.minDistance;
     controls.maxDistance = limits.maxDistance;
     setDepth();
@@ -464,8 +523,12 @@ export function createStage<P, T extends StageTheme = StageTheme>(container: HTM
       const selected = highlights.selected !== undefined && content.has(highlights.selected) ? highlights.selected : undefined;
       highlights = { ...highlights, hovered: undefined, selected };
       settle = true;
+      const before = reach;
+      reach = cameraLimits(options, content.camera);
+      setReach();
       setLimits();
-      if (!moved) goTo(view, false);
+      // A place of the camera in different limits has no meaning for the new content, so the camera goes back to the view.
+      if (!moved || !sameLimits(before, reach)) goTo(view, false);
       paint();
     },
     setTheme(next: T): void {

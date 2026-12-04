@@ -57,6 +57,13 @@ describe("stackContents", () => {
     expect(stack.extent).toBe(first.extent);
   });
 
+  it("has the camera of the first content, and no camera when the first content has none", () => {
+    const calls: string[] = [];
+    const camera = { polar: { min: 0.01, max: 3 }, pan: false };
+    expect(stackContents([{ ...fake("first", calls), camera }, fake("second", calls)]).camera).toBe(camera);
+    expect(stackContents([fake("first", calls), { ...fake("second", calls), camera }]).camera).toBeUndefined();
+  });
+
   it("has a record that one of its contents has", () => {
     const calls: string[] = [];
     const stack = stackContents([fake("first", calls, { records: ["a"] }), fake("second", calls, { records: ["b"] })]);
