@@ -6,7 +6,7 @@ import type { Highlight } from "../highlight.ts";
 import type { StageFrame } from "../stage/stage.ts";
 import { createGlobe, pointRadius, type GlobeArea, type GlobeContent, type GlobePoint, type GlobeTheme } from "./content.ts";
 import { surfaceSag } from "./mesh.ts";
-import { globePoint } from "./space.ts";
+import { GLOBE_POLAR, globePoint } from "./space.ts";
 
 const theme: GlobeTheme = {
   sky: "#ffffff",
@@ -152,6 +152,10 @@ describe("createGlobe", () => {
     expect(large.surface).toBe(3);
     expect(large.minDistance).toBeCloseTo(3.3, 12);
     expect(createGlobe<string>({ nearest: -1 }).extent.minDistance).toBeGreaterThan(1);
+  });
+
+  it("asks for a camera that goes around the ball and does not pan", () => {
+    expect(createGlobe<string>().camera).toEqual({ polar: GLOBE_POLAR, pan: false });
   });
 
   it("has each record of its areas and its points", () => {

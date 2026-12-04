@@ -1,6 +1,6 @@
 import { h } from "@mark1russell7/site-pages/chrome";
 import { changeIndex, isLive, replayOf } from "@mark1russell7/visuals";
-import { GLOBE_POLAR, createGlobe, globePoint, globeView, inSight, pointRadius, regionView, type GlobeArea, type GlobePoint, type GlobeTheme } from "@mark1russell7/visuals/globe";
+import { createGlobe, globePoint, globeView, inSight, pointRadius, regionView, type GlobeArea, type GlobePoint, type GlobeTheme } from "@mark1russell7/visuals/globe";
 import { createLabels, type StageLabel } from "@mark1russell7/visuals/labels";
 import { createScrubber } from "@mark1russell7/visuals/scrubber";
 import { createStage, stackContents } from "@mark1russell7/visuals/three";
@@ -113,8 +113,6 @@ export function startDemo(elements: DemoElements): void {
       pacific: globeView({ lat: 6, lon: 158 }, 78),
     },
     home: "atlantic",
-    polar: GLOBE_POLAR,
-    pan: false,
     onHover: (pick) => {
       hover(pick?.record);
     },

@@ -25,7 +25,7 @@ import type { Highlight } from "../highlight.ts";
 import type { StageContent, StageFrame, StagePick } from "../stage/stage.ts";
 import type { StageTheme } from "../theme.ts";
 import { gridLines, regionEdges, regionSurface, surfaceSag } from "./mesh.ts";
-import { globePlace, globePoint, inSight, rayBall } from "./space.ts";
+import { GLOBE_POLAR, globePlace, globePoint, inSight, rayBall } from "./space.ts";
 
 /** The look of the areas and the points of one kind. Each color is a CSS hex color. */
 export interface GlobeStyle {
@@ -310,7 +310,8 @@ function segmentGeometry(positions: InstancedInterleavedBuffer, colors: Instance
 /**
  * This function makes the content of a stage that shows the Earth as a globe. The center of the globe is the origin of the stage.
  *
- * The materials use no light, so each color in the picture is the color of the theme. Use `GLOBE_POLAR` and no pan in the options of the stage.
+ * The materials use no light, so each color in the picture is the color of the theme.
+ * The content asks for the camera `GLOBE_POLAR` with no pan, so leave out the options `polar` and `pan` of the stage.
  * The function throws an `Error` with the name of the record for an area that is not correct. Its cause is the error of `@mark1russell7/geo`.
  */
 export function createGlobe<P>(options: GlobeOptions<P> = {}): GlobeContent<P> {
@@ -647,6 +648,7 @@ export function createGlobe<P>(options: GlobeOptions<P> = {}): GlobeContent<P> {
   return {
     objects: [ball, grid, fills, edges, dashed, shade, highlighted, dots] satisfies Object3D[],
     extent: { center: { x: 0, y: 0, z: 0 }, corners: [], surface: radius, minDistance: radius * (1 + Math.max(options.nearest ?? 0.005, 1e-6)) },
+    camera: { polar: GLOBE_POLAR, pan: false },
     has: (record) => records.has(record),
     pick(ray): StagePick<P> | undefined {
       const { origin, direction } = ray.ray;

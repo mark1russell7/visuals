@@ -5,7 +5,7 @@ import type { StageContent, StagePick } from "./stage.ts";
  * This function makes one content from a list of contents, for a stage that shows them together.
  * An example is a globe with a layer of labels, or a room with its marks.
  *
- * - The first content gives the extent: the views and the limits of the camera come from it.
+ * - The first content gives the extent and the camera: the views and the limits of the camera come from it.
  * - The last content is on top. A pick asks the last content first.
  * - A pick with no distance ends the search, if no earlier pick has a distance. That pick is the record.
  * - A pick with a distance does not end the search. The record is then the pick with the smallest distance.
@@ -18,6 +18,9 @@ export function stackContents<P, T extends StageTheme = StageTheme>(contents: re
     objects: contents.flatMap((content) => content.objects),
     get extent() {
       return first.extent;
+    },
+    get camera() {
+      return first.camera;
     },
     has: (record) => contents.some((content) => content.has(record)),
     pick(ray): StagePick<P> | undefined {
