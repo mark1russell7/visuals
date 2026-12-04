@@ -7,8 +7,8 @@
 ## . (build/index.d.ts): names
 
 CLICK_DISTANCE: build/highlight.chunk.d.ts#CLICK_DISTANCE
-FIELD_OF_VIEW: build/theme.chunk.d.ts#FIELD_OF_VIEW
-FIT_MARGIN: build/theme.chunk.d.ts#FIT_MARGIN
+FIELD_OF_VIEW: build/extent.chunk.d.ts#FIELD_OF_VIEW
+FIT_MARGIN: build/extent.chunk.d.ts#FIT_MARGIN
 type Highlight: build/highlight.chunk.d.ts#Highlight
 type Highlights: build/highlight.chunk.d.ts#Highlights
 KEY_PART: build/index.d.ts#KEY_PART
@@ -20,42 +20,42 @@ type Lifetime: build/replay.chunk.d.ts#Lifetime
 type Move: build/index.d.ts#Move
 type MoveStep: build/index.d.ts#MoveStep
 NO_HIGHLIGHTS: build/highlight.chunk.d.ts#NO_HIGHLIGHTS
-type Place: build/theme.chunk.d.ts#Place
-type PlaceLimits: build/theme.chunk.d.ts#PlaceLimits
+type Place: build/extent.chunk.d.ts#Place
+type PlaceLimits: build/extent.chunk.d.ts#PlaceLimits
 REPLAY_DURATION: build/replay.chunk.d.ts#REPLAY_DURATION
 REPLAY_PAGE: build/replay.chunk.d.ts#REPLAY_PAGE
 REPLAY_SPEEDS: build/replay.chunk.d.ts#REPLAY_SPEEDS
 REPLAY_STEP: build/replay.chunk.d.ts#REPLAY_STEP
 type Replay: build/replay.chunk.d.ts#Replay
-type StageExtent: build/theme.chunk.d.ts#StageExtent
-type StageLimits: build/theme.chunk.d.ts#StageLimits
+type StageExtent: build/extent.chunk.d.ts#StageExtent
+type StageLimits: build/extent.chunk.d.ts#StageLimits
 type StageTheme: build/theme.chunk.d.ts#StageTheme
-type StageView: build/theme.chunk.d.ts#StageView
+type StageView: build/extent.chunk.d.ts#StageView
 type TimeSpan: build/replay.chunk.d.ts#TimeSpan
-type ViewAngles: build/theme.chunk.d.ts#ViewAngles
-type ViewAxes: build/theme.chunk.d.ts#ViewAxes
-type ViewFrame: build/theme.chunk.d.ts#ViewFrame
+type ViewAngles: build/extent.chunk.d.ts#ViewAngles
+type ViewAxes: build/extent.chunk.d.ts#ViewAxes
+type ViewFrame: build/extent.chunk.d.ts#ViewFrame
 approach: build/index.d.ts#approach
-ballView: build/theme.chunk.d.ts#ballView
-cameraPosition: build/theme.chunk.d.ts#cameraPosition
-capDistance: build/theme.chunk.d.ts#capDistance
-capView: build/theme.chunk.d.ts#capView
+ballView: build/extent.chunk.d.ts#ballView
+cameraPosition: build/extent.chunk.d.ts#cameraPosition
+capDistance: build/extent.chunk.d.ts#capDistance
+capView: build/extent.chunk.d.ts#capView
 changeAfter: build/replay.chunk.d.ts#changeAfter
 changeBefore: build/replay.chunk.d.ts#changeBefore
 changeIndex: build/replay.chunk.d.ts#changeIndex
 changeTimes: build/replay.chunk.d.ts#changeTimes
-clampPlace: build/theme.chunk.d.ts#clampPlace
+clampPlace: build/extent.chunk.d.ts#clampPlace
 easeInOut: build/index.d.ts#easeInOut
-fitDistance: build/theme.chunk.d.ts#fitDistance
-fitView: build/theme.chunk.d.ts#fitView
+fitDistance: build/extent.chunk.d.ts#fitDistance
+fitView: build/extent.chunk.d.ts#fitView
 highlightOf: build/highlight.chunk.d.ts#highlightOf
 isClick: build/highlight.chunk.d.ts#isClick
 isLive: build/replay.chunk.d.ts#isLive
 keyAction: build/index.d.ts#keyAction
 moveAt: build/index.d.ts#moveAt
-nearDepth: build/theme.chunk.d.ts#nearDepth
-placeBetween: build/theme.chunk.d.ts#placeBetween
-reachOf: build/theme.chunk.d.ts#reachOf
+nearDepth: build/extent.chunk.d.ts#nearDepth
+placeBetween: build/extent.chunk.d.ts#placeBetween
+reachOf: build/extent.chunk.d.ts#reachOf
 replayAdvance: build/replay.chunk.d.ts#replayAdvance
 replayKey: build/replay.chunk.d.ts#replayKey
 replayNextSpeed: build/replay.chunk.d.ts#replayNextSpeed
@@ -69,19 +69,23 @@ screenPoint: build/index.d.ts#screenPoint
 spanOfTimes: build/replay.chunk.d.ts#spanOfTimes
 spanPart: build/replay.chunk.d.ts#spanPart
 spanTime: build/replay.chunk.d.ts#spanTime
-speedAt: build/theme.chunk.d.ts#speedAt
-stageLimits: build/theme.chunk.d.ts#stageLimits
+speedAt: build/extent.chunk.d.ts#speedAt
+stageLimits: build/extent.chunk.d.ts#stageLimits
 stageSupported: build/index.d.ts#stageSupported
-surfaceOf: build/theme.chunk.d.ts#surfaceOf
-turnAcross: build/theme.chunk.d.ts#turnAcross
-turnBetween: build/theme.chunk.d.ts#turnBetween
-viewAxes: build/theme.chunk.d.ts#viewAxes
-viewOf: build/theme.chunk.d.ts#viewOf
+surfaceOf: build/extent.chunk.d.ts#surfaceOf
+turnAcross: build/extent.chunk.d.ts#turnAcross
+turnBetween: build/extent.chunk.d.ts#turnBetween
+viewAxes: build/extent.chunk.d.ts#viewAxes
+viewOf: build/extent.chunk.d.ts#viewOf
 
 ## ./three (build/three.d.ts): names
 
-FIELD_OF_VIEW: build/theme.chunk.d.ts#FIELD_OF_VIEW
+FIELD_OF_VIEW: build/extent.chunk.d.ts#FIELD_OF_VIEW
+STACK_PICK_RADIUS: build/three.d.ts#STACK_PICK_RADIUS
 STAGE_LIGHTS: build/stage.chunk.d.ts#STAGE_LIGHTS
+type SlabContentOptions: build/three.d.ts#SlabContentOptions
+type SlabPick: build/three.d.ts#SlabPick
+type SlabTheme: build/three.d.ts#SlabTheme
 type Stage: build/stage.chunk.d.ts#Stage
 type StageContent: build/stage.chunk.d.ts#StageContent
 type StageFrame: build/stage.chunk.d.ts#StageFrame
@@ -89,6 +93,7 @@ type StageLights: build/stage.chunk.d.ts#StageLights
 type StageOptions: build/stage.chunk.d.ts#StageOptions
 type StagePick: build/stage.chunk.d.ts#StagePick
 createStage: build/stage.chunk.d.ts#createStage
+slabContent: build/three.d.ts#slabContent
 stackContents: build/three.d.ts#stackContents
 
 ## ./globe (build/globe.d.ts): names
@@ -343,7 +348,250 @@ wheelFactor: build/graph.d.ts#wheelFactor
 zoomLimitsFor: build/graph.d.ts#zoomLimitsFor
 zoomView: build/graph.d.ts#zoomView
 
+## ./slabs (build/slabs.d.ts): names
+
+type FaceColors: build/slabs.d.ts#FaceColors
+type Footprint: build/board.chunk.d.ts#Footprint
+type PlacedStack: build/board.chunk.d.ts#PlacedStack
+SLAB_ANGLES: build/board.chunk.d.ts#SLAB_ANGLES
+SLAB_MARGIN: build/board.chunk.d.ts#SLAB_MARGIN
+SLAB_METRICS: build/board.chunk.d.ts#SLAB_METRICS
+type SlabBoard: build/board.chunk.d.ts#SlabBoard
+type SlabBox: build/board.chunk.d.ts#SlabBox
+type SlabMetrics: build/board.chunk.d.ts#SlabMetrics
+type StackOverlap: build/board.chunk.d.ts#StackOverlap
+type StackPlace: build/board.chunk.d.ts#StackPlace
+type Still: build/slabs.d.ts#Still
+type StillColors: build/slabs.d.ts#StillColors
+type StillOptions: build/slabs.d.ts#StillOptions
+type StillStroke: build/slabs.d.ts#StillStroke
+drawStill: build/slabs.d.ts#drawStill
+drawnCorners: build/board.chunk.d.ts#drawnCorners
+itemsUnder: build/board.chunk.d.ts#itemsUnder
+placedStacks: build/board.chunk.d.ts#placedStacks
+slabViews: build/board.chunk.d.ts#slabViews
+stackBase: build/board.chunk.d.ts#stackBase
+stackFootprint: build/board.chunk.d.ts#stackFootprint
+stackOrder: build/board.chunk.d.ts#stackOrder
+stackOverlaps: build/board.chunk.d.ts#stackOverlaps
+stillStyle: build/slabs.d.ts#stillStyle
+
 ## Declarations
+
+### build/board.chunk.d.ts#Footprint
+interface Footprint {
+  readonly x: number;
+  readonly z: number;
+  readonly w: number;
+  readonly d: number;
+}
+
+### build/board.chunk.d.ts#PlacedStack
+interface PlacedStack<B extends SlabBox = SlabBox, I = unknown> {
+  readonly box: B;
+  readonly items: readonly I[];
+  readonly footprint: Footprint;
+  readonly from: number;
+  readonly base: number;
+  readonly top: number;
+}
+
+### build/board.chunk.d.ts#SLAB_ANGLES
+declare const SLAB_ANGLES: {
+  readonly wide: ViewAngles;
+  readonly tall: ViewAngles;
+  readonly flat: ViewAngles;
+};
+
+### build/board.chunk.d.ts#SLAB_MARGIN
+declare const SLAB_MARGIN = 1.02;
+
+### build/board.chunk.d.ts#SLAB_METRICS
+declare const SLAB_METRICS: SlabMetrics;
+
+### build/board.chunk.d.ts#SlabBoard
+interface SlabBoard<B extends SlabBox = SlabBox, I = unknown> {
+  readonly bounds: {
+    readonly width: number;
+    readonly height: number;
+  };
+  readonly boxes: readonly B[];
+  readonly stacks: Readonly<Record<string, readonly I[]>>;
+}
+
+### build/board.chunk.d.ts#SlabBox
+interface SlabBox {
+  readonly id: string;
+  readonly depth: number;
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
+}
+
+### build/board.chunk.d.ts#SlabMetrics
+interface SlabMetrics {
+  readonly level: number;
+  readonly step: number;
+  readonly gap: number;
+  readonly stack: StackPlace;
+}
+
+### build/board.chunk.d.ts#StackOverlap
+interface StackOverlap {
+  readonly spot: string;
+  readonly count: number;
+  readonly child: string;
+}
+
+### build/board.chunk.d.ts#StackPlace
+interface StackPlace {
+  readonly dx: number;
+  readonly dz: number;
+  readonly w: number;
+  readonly d: number;
+}
+
+### build/board.chunk.d.ts#drawnCorners
+declare function drawnCorners(board: SlabBoard, metrics?: SlabMetrics): Point3[];
+
+### build/board.chunk.d.ts#itemsUnder
+declare function itemsUnder<B extends SlabBox, I>(board: SlabBoard<B, I>, box: B, labelOf?: (box: B) => string): I[];
+
+### build/board.chunk.d.ts#placedStacks
+declare function placedStacks<B extends SlabBox, I>(board: SlabBoard<B, I>, metrics?: SlabMetrics): PlacedStack<B, I>[];
+
+### build/board.chunk.d.ts#slabViews
+declare function slabViews(tall: boolean, margin?: number): {
+  readonly tilt: StageView;
+  readonly flat: StageView;
+};
+
+### build/board.chunk.d.ts#stackBase
+declare function stackBase(board: SlabBoard, metrics?: SlabMetrics): number;
+
+### build/board.chunk.d.ts#stackFootprint
+declare function stackFootprint(box: SlabBox, metrics?: SlabMetrics): Footprint;
+
+### build/board.chunk.d.ts#stackOrder
+declare function stackOrder<B extends SlabBox>(board: SlabBoard<B>, labelOf?: (box: B) => string): string[];
+
+### build/board.chunk.d.ts#stackOverlaps
+declare function stackOverlaps(board: SlabBoard, metrics?: SlabMetrics): StackOverlap[];
+
+### build/extent.chunk.d.ts#FIELD_OF_VIEW
+declare const FIELD_OF_VIEW = 32;
+
+### build/extent.chunk.d.ts#FIT_MARGIN
+declare const FIT_MARGIN = 1.06;
+
+### build/extent.chunk.d.ts#Place
+interface Place extends ViewAngles {
+  readonly target: Point3;
+  readonly distance: number;
+}
+
+### build/extent.chunk.d.ts#PlaceLimits
+interface PlaceLimits {
+  readonly minPolar: number;
+  readonly maxPolar: number;
+  readonly minDistance: number;
+  readonly maxDistance: number;
+}
+
+### build/extent.chunk.d.ts#StageExtent
+interface StageExtent {
+  readonly corners: readonly Point3[];
+  readonly center: Point3;
+  readonly surface?: number | undefined;
+  readonly minDistance?: number | undefined;
+  readonly maxDistance?: number | undefined;
+}
+
+### build/extent.chunk.d.ts#StageLimits
+interface StageLimits extends PlaceLimits {
+  readonly near: number;
+  readonly far: number;
+}
+
+### build/extent.chunk.d.ts#StageView
+type StageView = (frame: ViewFrame) => Place;
+
+### build/extent.chunk.d.ts#ViewAngles
+interface ViewAngles {
+  readonly polar: number;
+  readonly azimuth: number;
+}
+
+### build/extent.chunk.d.ts#ViewAxes
+interface ViewAxes {
+  readonly back: Point3;
+  readonly right: Point3;
+  readonly up: Point3;
+}
+
+### build/extent.chunk.d.ts#ViewFrame
+interface ViewFrame {
+  readonly extent: StageExtent;
+  readonly fieldOfView: number;
+  readonly aspect: number;
+}
+
+### build/extent.chunk.d.ts#ballView
+declare function ballView(points: readonly Point3[], margin?: number): StageView;
+
+### build/extent.chunk.d.ts#cameraPosition
+declare function cameraPosition(target: Point3, view: ViewAngles, distance: number): Point3;
+
+### build/extent.chunk.d.ts#capDistance
+declare function capDistance(radius: number, angle: number, fov: number, aspect: number): number;
+
+### build/extent.chunk.d.ts#capView
+declare function capView(angles: ViewAngles, angle: number, margin?: number): StageView;
+
+### build/extent.chunk.d.ts#clampPlace
+declare function clampPlace(place: Place, limits: PlaceLimits): Place;
+
+### build/extent.chunk.d.ts#fitDistance
+declare function fitDistance(points: readonly Point3[], target: Point3, view: ViewAngles, fov: number, aspect: number): number;
+
+### build/extent.chunk.d.ts#fitView
+declare function fitView(angles: ViewAngles, margin?: number): StageView;
+
+### build/extent.chunk.d.ts#nearDepth
+declare function nearDepth(limits: StageLimits, extent: StageExtent, distance: number): number;
+
+### build/extent.chunk.d.ts#placeBetween
+declare function placeBetween(from: Place, to: Place, part: number, surface?: number): Place;
+
+### build/extent.chunk.d.ts#reachOf
+declare function reachOf(extent: StageExtent): number;
+
+### build/extent.chunk.d.ts#speedAt
+declare function speedAt(distance: number, surface: number): number;
+
+### build/extent.chunk.d.ts#stageLimits
+declare function stageLimits(frame: ViewFrame, views: readonly StageView[], polar: {
+  readonly min: number;
+  readonly max: number;
+}): StageLimits;
+
+### build/extent.chunk.d.ts#surfaceOf
+declare function surfaceOf(extent: StageExtent): number;
+
+### build/extent.chunk.d.ts#turnAcross
+declare function turnAcross(distance: number, surface: number, fieldOfView: number): number;
+
+### build/extent.chunk.d.ts#turnBetween
+declare function turnBetween(from: number, to: number): number;
+
+### build/extent.chunk.d.ts#viewAxes
+declare function viewAxes(view: ViewAngles): ViewAxes;
+
+### build/extent.chunk.d.ts#viewOf
+declare function viewOf(camera: Point3, target: Point3): ViewAngles & {
+  readonly distance: number;
+};
 
 ### build/globe.d.ts#GLOBE_POLAR
 export declare const GLOBE_POLAR: {
@@ -1675,6 +1923,49 @@ export declare function tickPath(places: readonly number[], top: number, bottom:
 ### build/scrubber.d.ts#tickPlaces
 export declare function tickPlaces(span: TimeSpan, times: readonly number[]): readonly number[];
 
+### build/slabs.d.ts#FaceColors
+interface FaceColors {
+  readonly top: string;
+  readonly south: string;
+  readonly side: string;
+}
+
+### build/slabs.d.ts#Still
+interface Still {
+  readonly svg: string;
+  readonly viewBox: readonly [number, number, number, number];
+  readonly stacks: number;
+  readonly paths: number;
+}
+
+### build/slabs.d.ts#StillColors
+interface StillColors {
+  readonly levels: readonly [FaceColors, ...FaceColors[]];
+  readonly stack: FaceColors;
+  readonly line: StillStroke;
+  readonly edge?: StillStroke;
+}
+
+### build/slabs.d.ts#StillOptions
+interface StillOptions<B extends SlabBox> {
+  readonly metrics?: SlabMetrics;
+  readonly toneOf?: (box: B) => number;
+  readonly motion?: boolean;
+  readonly pad?: number;
+}
+
+### build/slabs.d.ts#StillStroke
+interface StillStroke {
+  readonly color: string;
+  readonly opacity: number;
+}
+
+### build/slabs.d.ts#drawStill
+export declare function drawStill<B extends SlabBox>(board: SlabBoard<B>, angles: ViewAngles, colors: StillColors, options?: StillOptions<B>): Still;
+
+### build/slabs.d.ts#stillStyle
+export declare function stillStyle(colors: StillColors, motion?: boolean): string;
+
 ### build/stage.chunk.d.ts#STAGE_LIGHTS
 declare const STAGE_LIGHTS: StageLights;
 
@@ -1751,125 +2042,40 @@ interface StagePick<P> {
 ### build/stage.chunk.d.ts#createStage
 declare function createStage<P, T extends StageTheme = StageTheme>(container: HTMLElement, options: StageOptions<P, T>): Stage<P, T> | undefined;
 
-### build/theme.chunk.d.ts#FIELD_OF_VIEW
-declare const FIELD_OF_VIEW = 32;
-
-### build/theme.chunk.d.ts#FIT_MARGIN
-declare const FIT_MARGIN = 1.06;
-
-### build/theme.chunk.d.ts#Place
-interface Place extends ViewAngles {
-  readonly target: Point3;
-  readonly distance: number;
-}
-
-### build/theme.chunk.d.ts#PlaceLimits
-interface PlaceLimits {
-  readonly minPolar: number;
-  readonly maxPolar: number;
-  readonly minDistance: number;
-  readonly maxDistance: number;
-}
-
-### build/theme.chunk.d.ts#StageExtent
-interface StageExtent {
-  readonly corners: readonly Point3[];
-  readonly center: Point3;
-  readonly surface?: number | undefined;
-  readonly minDistance?: number | undefined;
-  readonly maxDistance?: number | undefined;
-}
-
-### build/theme.chunk.d.ts#StageLimits
-interface StageLimits extends PlaceLimits {
-  readonly near: number;
-  readonly far: number;
-}
-
 ### build/theme.chunk.d.ts#StageTheme
 interface StageTheme {
   readonly sky: string;
   readonly ground: string;
 }
 
-### build/theme.chunk.d.ts#StageView
-type StageView = (frame: ViewFrame) => Place;
+### build/three.d.ts#STACK_PICK_RADIUS
+export declare const STACK_PICK_RADIUS = 22;
 
-### build/theme.chunk.d.ts#ViewAngles
-interface ViewAngles {
-  readonly polar: number;
-  readonly azimuth: number;
+### build/three.d.ts#SlabContentOptions
+interface SlabContentOptions<B extends SlabBox> {
+  readonly height: () => number;
+  readonly fieldOfView?: number;
+  readonly metrics?: SlabMetrics;
+  readonly toneOf?: (box: B) => number;
 }
 
-### build/theme.chunk.d.ts#ViewAxes
-interface ViewAxes {
-  readonly back: Point3;
-  readonly right: Point3;
-  readonly up: Point3;
+### build/three.d.ts#SlabPick
+interface SlabPick<B extends SlabBox = SlabBox, I = unknown> {
+  readonly box: B;
+  readonly items: readonly I[];
+  readonly stack: boolean;
 }
 
-### build/theme.chunk.d.ts#ViewFrame
-interface ViewFrame {
-  readonly extent: StageExtent;
-  readonly fieldOfView: number;
-  readonly aspect: number;
+### build/three.d.ts#SlabTheme
+interface SlabTheme extends StageTheme {
+  readonly levels: readonly [string, ...string[]];
+  readonly stack: string;
+  readonly hover: string;
+  readonly pick: string;
 }
 
-### build/theme.chunk.d.ts#ballView
-declare function ballView(points: readonly Point3[], margin?: number): StageView;
-
-### build/theme.chunk.d.ts#cameraPosition
-declare function cameraPosition(target: Point3, view: ViewAngles, distance: number): Point3;
-
-### build/theme.chunk.d.ts#capDistance
-declare function capDistance(radius: number, angle: number, fov: number, aspect: number): number;
-
-### build/theme.chunk.d.ts#capView
-declare function capView(angles: ViewAngles, angle: number, margin?: number): StageView;
-
-### build/theme.chunk.d.ts#clampPlace
-declare function clampPlace(place: Place, limits: PlaceLimits): Place;
-
-### build/theme.chunk.d.ts#fitDistance
-declare function fitDistance(points: readonly Point3[], target: Point3, view: ViewAngles, fov: number, aspect: number): number;
-
-### build/theme.chunk.d.ts#fitView
-declare function fitView(angles: ViewAngles, margin?: number): StageView;
-
-### build/theme.chunk.d.ts#nearDepth
-declare function nearDepth(limits: StageLimits, extent: StageExtent, distance: number): number;
-
-### build/theme.chunk.d.ts#placeBetween
-declare function placeBetween(from: Place, to: Place, part: number, surface?: number): Place;
-
-### build/theme.chunk.d.ts#reachOf
-declare function reachOf(extent: StageExtent): number;
-
-### build/theme.chunk.d.ts#speedAt
-declare function speedAt(distance: number, surface: number): number;
-
-### build/theme.chunk.d.ts#stageLimits
-declare function stageLimits(frame: ViewFrame, views: readonly StageView[], polar: {
-  readonly min: number;
-  readonly max: number;
-}): StageLimits;
-
-### build/theme.chunk.d.ts#surfaceOf
-declare function surfaceOf(extent: StageExtent): number;
-
-### build/theme.chunk.d.ts#turnAcross
-declare function turnAcross(distance: number, surface: number, fieldOfView: number): number;
-
-### build/theme.chunk.d.ts#turnBetween
-declare function turnBetween(from: number, to: number): number;
-
-### build/theme.chunk.d.ts#viewAxes
-declare function viewAxes(view: ViewAngles): ViewAxes;
-
-### build/theme.chunk.d.ts#viewOf
-declare function viewOf(camera: Point3, target: Point3): ViewAngles & {
-  readonly distance: number;
-};
+### build/three.d.ts#slabContent
+export declare function slabContent<B extends SlabBox, I>(board: SlabBoard<B, I>, options: SlabContentOptions<B>): StageContent<SlabPick<B, I>, SlabTheme>;
 
 ### build/three.d.ts#stackContents
 export declare function stackContents<P, T extends StageTheme = StageTheme>(contents: readonly [StageContent<P, T>, ...StageContent<P, T>[]]): StageContent<P, T>;

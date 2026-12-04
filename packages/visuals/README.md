@@ -2,7 +2,7 @@
 
 3D stages for data. A stage is one canvas of three.js with a camera that a person moves. The content of the stage is your data.
 
-The package has eight entries and two style sheets:
+The package has nine entries and two style sheets:
 
 - The entry `.` has the camera maths and the model of a replay. It needs no browser, and it does not need `three`.
 - The entry `/marks` has the marks that a viewer draws, as plain data. It needs no browser, and it does not need `three`.
@@ -14,6 +14,7 @@ The package has eight entries and two style sheets:
 - The entry `/labels` has the labels of a stage: a short text next to a point, as an element of the page. It needs a browser.
 - The file `/labels.css` is the style sheet of the labels.
 - The entry `/graph` has the stage of a flat picture, for example a graph of boxes and edges. It does not need `three`.
+- The entry `/slabs` has a board of slabs as data, its probe, its views and its still picture as SVG. It does not need `three`.
 
 ## Install
 
@@ -21,7 +22,7 @@ The package has eight entries and two style sheets:
 npm install @mark1russell7/visuals three
 ```
 
-A package that uses only the entries `.`, `/marks`, `/scrubber` and `/graph` does not install `three`.
+A package that uses only the entries `.`, `/marks`, `/scrubber`, `/graph` and `/slabs` does not install `three`.
 
 ## A stage
 
@@ -485,6 +486,51 @@ stage?.refresh();
 - `signReach` gives the radius of a sign with its line. Give it to the field `clear` of a label.
 - The pick of a field gives the mark. `fieldValue` reads the value of a cell.
 - The content draws the marks in the space of the stage. `transformMarks` moves the marks of a different space into it.
+
+## A board of slabs
+
+A board shows the boxes of a nested layout as slabs. Each box is one level above its parent. A stack of cubes on a box shows a count of items: one cube for each item.
+
+```ts
+import { SLAB_ANGLES, drawStill, slabViews, stackOverlaps, type SlabBoard } from "@mark1russell7/visuals/slabs";
+import { createStage, slabContent } from "@mark1russell7/visuals/three";
+
+const board: SlabBoard = {
+  bounds: { width: 400, height: 300 },
+  boxes: [
+    { id: "root", depth: 0, x: 0, y: 0, w: 400, h: 300 },
+    { id: "a", depth: 1, x: 24, y: 24, w: 180, h: 120 },
+  ],
+  stacks: { root: ["one", "two"], a: ["three"] },
+};
+
+// The probe: an empty list tells that no stack cuts into a child box.
+console.log(stackOverlaps(board));
+
+const tall = box.clientWidth < box.clientHeight;
+const stage = createStage(box, {
+  content: slabContent(board, { height: () => box.clientHeight }),
+  theme: { sky: "#ffffff", ground: "#808080", levels: ["#ecece8", "#e0e0db", "#d2d2cc"], stack: "#2346c4", hover: "#c9740a", pick: "#b81d3a" },
+  label: "A board with a stack of cubes on each box",
+  views: slabViews(tall),
+  home: "tilt",
+  onSelect: (pick) => console.log(pick?.box.id, pick?.items.length),
+});
+
+// A page with no WebGL 2 shows the still. The still needs no browser, so a build can write it to a file.
+const still = drawStill(board, tall ? SLAB_ANGLES.tall : SLAB_ANGLES.wide, colors);
+```
+
+- The layout holds the children of a box in from its top-left corner. So the band at the north edge of each box stays free.
+- Each stack stands at the east end of that band. `stackOverlaps` is the probe: it gives each stack that cuts into a child box.
+- All stacks start on the top of the deepest slab, so their tops compare. A plinth in the tone of its box lifts each stack.
+- `SLAB_METRICS` gives the heights and the footprint of a stack. Give other `metrics` for a layout with a different band.
+- The tone of a slab is its depth. `toneOf` gives a different tone, for example by the kind of the box. Use the same `toneOf` in the still and on the stage.
+- A ray within `STACK_PICK_RADIUS` pixels of the axis of a stack picks the stack, because a thin stack is hard to hit. The record of a pick is the id of the box.
+- On a tall screen, `slabViews` turns the board upright, so its long side goes down the screen. The stills use the same angles.
+- A still has the colors of one theme, because a picture of a page cannot see the theme of the page. Draw one still for each theme.
+- In a still, each stack rises from its plinth one time when the picture loads. With reduced motion, the stacks do not move.
+- `stackOrder` gives the order of the stacks for the keys of a page: the tallest stack first, then by the label of its box.
 
 ## A flat picture
 

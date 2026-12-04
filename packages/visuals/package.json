@@ -41,6 +41,7 @@
     "./labels": "./src/labels.ts",
     "./labels.css": "./styles/labels.css",
     "./graph": "./src/graph.ts",
+    "./slabs": "./src/slabs.ts",
     "./package.json": "./package.json"
   },
   "files": [
@@ -125,6 +126,11 @@
         "types": "./build/graph.d.ts",
         "import": "./build/graph.js",
         "default": "./build/graph.js"
+      },
+      "./slabs": {
+        "types": "./build/slabs.d.ts",
+        "import": "./build/slabs.js",
+        "default": "./build/slabs.js"
       },
       "./package.json": "./package.json"
     }
