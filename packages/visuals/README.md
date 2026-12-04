@@ -236,7 +236,8 @@ still.viewBox; // => [0, 0, 1778, 1000]: the width is a whole number, and the st
 ```
 
 - The camera of the still is the camera of a stage with the same view, angle and aspect. A box with the shape of the still shows the first picture of the stage.
-- The still has the defaults of `createGlobe`. Give the same `grid`, `step` and widths to the two.
+- The still has the defaults of `createGlobe`. Give the same `grid` and widths to the two.
+- The step of the lines comes from the size of the ball in the picture. Each line stays within 1/2000 of the height of the picture from its curve.
 - A width stays in CSS pixels at each size of the picture.
 - A still has the colors of one theme. Draw one still for each theme, and give each still in one page a different `id`.
 - The still has no points, no highlight and no motion.

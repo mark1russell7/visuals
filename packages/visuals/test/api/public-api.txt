@@ -655,7 +655,8 @@ interface GlobeStillArea {
 type GlobeStillColors = Pick<GlobeTheme, "ball" | "grid" | "shade" | "styles" | "other">;
 
 ### build/globe-still.d.ts#GlobeStillOptions
-interface GlobeStillOptions extends Pick<GlobeOptions<unknown>, "radius" | "step" | "grid" | "nearest" | "lineWidth" | "gridWidth" | "shade"> {
+interface GlobeStillOptions extends Pick<GlobeOptions<unknown>, "radius" | "grid" | "nearest" | "lineWidth" | "gridWidth" | "shade"> {
+  readonly step?: number | undefined;
   readonly fieldOfView: number;
   readonly aspect: number;
   readonly height?: number | undefined;

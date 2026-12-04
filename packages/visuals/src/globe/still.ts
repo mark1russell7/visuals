@@ -23,7 +23,12 @@ export interface GlobeStillArea {
 export type GlobeStillColors = Pick<GlobeTheme, "ball" | "grid" | "shade" | "styles" | "other">;
 
 /** The options of a still of a globe. The options of the globe have the defaults of `createGlobe`, so a still agrees with the first picture of a stage. */
-export interface GlobeStillOptions extends Pick<GlobeOptions<unknown>, "radius" | "step" | "grid" | "nearest" | "lineWidth" | "gridWidth" | "shade"> {
+export interface GlobeStillOptions extends Pick<GlobeOptions<unknown>, "radius" | "grid" | "nearest" | "lineWidth" | "gridWidth" | "shade"> {
+  /**
+   * The largest step of a line in longitude or latitude, in degrees. The default comes from the size of the ball in the picture.
+   * It is the largest step that keeps each line within 1/2000 of the height of the picture from its curve.
+   */
+  readonly step?: number | undefined;
   /** The vertical angle of the picture, in degrees, as the option `fieldOfView` of the stage. */
   readonly fieldOfView: number;
   /** The width of the picture divided by its height. The width of the picture is a whole number, so the still uses the nearest aspect. */
@@ -70,6 +75,28 @@ const ON_CENTER = 1e-9;
 const ID = /^[A-Za-z][\w-]*$/u;
 
 const TURN = 2 * Math.PI;
+
+/** The largest distance of a line of a still from its curve, as a part of the height of the picture. */
+const STEP_ERROR = 1 / 2000;
+
+/** The largest default step of a line, in degrees. */
+const MAX_STEP = 10;
+
+/**
+ * The largest curvature of a line that is straight in longitude and latitude, on a ball with a radius of 1.
+ * Take a step of 1 in each angle. The second derivative of a point of the ball is then at most cos φ + 2 sin φ + 1, so 1 + √5.
+ */
+const LINE_CURVE = 1 + Math.sqrt(5);
+
+/**
+ * This function gives the default step of the lines of a still, in degrees.
+ * `near` is the length of one radian of the ball in the picture, at the point nearest to the camera. One degree is longest there.
+ * The chord of a step s is at most near · LINE_CURVE · s² / 8 from its line, in the units of the picture.
+ */
+function stillStep(near: number, height: number): number {
+  const step = Math.sqrt((8 * STEP_ERROR * height) / (near * LINE_CURVE));
+  return Math.min(MAX_STEP, (step * 180) / Math.PI);
+}
 
 /** This function gives the text of a coordinate of the picture, with one decimal and with no zeros at its end. */
 function fmt(value: number): string {
@@ -124,7 +151,6 @@ export function drawGlobeStill(areas: readonly GlobeStillArea[], view: StageView
   const width = Math.max(Math.round(height * options.aspect), 1);
   const aspect = width / height;
   const radius = options.radius ?? GLOBE_DEFAULTS.radius;
-  const step = options.step ?? GLOBE_DEFAULTS.step;
   const place = view({ extent: globeExtent(radius, options.nearest), fieldOfView, aspect });
   const { target } = place;
   if (Math.hypot(target.x, target.y, target.z) > radius * ON_CENTER) throw new RangeError("The view of a still of a globe must look at the center of the ball.");
@@ -139,6 +165,8 @@ export function drawGlobeStill(areas: readonly GlobeStillArea[], view: StageView
   const cy = height / 2;
   // The outline of the ball is a circle around the middle of the picture. Each line to the camera that touches the ball has the angle asin(horizon) to the axis.
   const rim = (horizon / Math.sqrt(1 - horizon * horizon)) * scale;
+  // The point of the ball nearest to the camera is at the distance `place.distance - radius`.
+  const step = options.step ?? stillStep((radius * scale) / (place.distance - radius), height);
 
   /** This function gives the point of the picture of a point of the stage. The y of the picture goes down. */
   const project = (point: Point3): Point => {
