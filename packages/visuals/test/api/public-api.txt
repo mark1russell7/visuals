@@ -100,28 +100,46 @@ stackContents: build/three.d.ts#stackContents
 
 ## ./globe (build/globe.d.ts): names
 
-GLOBE_POLAR: build/globe.d.ts#GLOBE_POLAR
-type GlobeArea: build/globe.d.ts#GlobeArea
+GLOBE_POLAR: build/space.chunk.d.ts#GLOBE_POLAR
+type GlobeArea: build/space.chunk.d.ts#GlobeArea
 type GlobeContent: build/globe.d.ts#GlobeContent
-type GlobeOptions: build/globe.d.ts#GlobeOptions
-type GlobePoint: build/globe.d.ts#GlobePoint
-type GlobeStyle: build/globe.d.ts#GlobeStyle
-type GlobeTheme: build/globe.d.ts#GlobeTheme
+type GlobeOptions: build/space.chunk.d.ts#GlobeOptions
+type GlobePoint: build/space.chunk.d.ts#GlobePoint
+type GlobeStyle: build/space.chunk.d.ts#GlobeStyle
+type GlobeTheme: build/space.chunk.d.ts#GlobeTheme
 MAX_SURFACE_CORNERS: build/globe.d.ts#MAX_SURFACE_CORNERS
 type RegionSurface: build/globe.d.ts#RegionSurface
 createGlobe: build/globe.d.ts#createGlobe
-globeAngles: build/globe.d.ts#globeAngles
-globePlace: build/globe.d.ts#globePlace
-globePoint: build/globe.d.ts#globePoint
-globeView: build/globe.d.ts#globeView
+globeAngles: build/space.chunk.d.ts#globeAngles
+globeExtent: build/space.chunk.d.ts#globeExtent
+globePlace: build/space.chunk.d.ts#globePlace
+globePoint: build/space.chunk.d.ts#globePoint
+globeView: build/space.chunk.d.ts#globeView
 gridLines: build/globe.d.ts#gridLines
-inSight: build/globe.d.ts#inSight
+inSight: build/space.chunk.d.ts#inSight
 pointRadius: build/globe.d.ts#pointRadius
-rayBall: build/globe.d.ts#rayBall
+rayBall: build/space.chunk.d.ts#rayBall
 regionEdges: build/globe.d.ts#regionEdges
 regionSurface: build/globe.d.ts#regionSurface
-regionView: build/globe.d.ts#regionView
+regionView: build/space.chunk.d.ts#regionView
 surfaceSag: build/globe.d.ts#surfaceSag
+
+## ./globe-still (build/globe-still.d.ts): names
+
+GLOBE_POLAR: build/space.chunk.d.ts#GLOBE_POLAR
+type GlobeStill: build/globe-still.d.ts#GlobeStill
+type GlobeStillArea: build/globe-still.d.ts#GlobeStillArea
+type GlobeStillColors: build/globe-still.d.ts#GlobeStillColors
+type GlobeStillOptions: build/globe-still.d.ts#GlobeStillOptions
+type GlobeStyle: build/space.chunk.d.ts#GlobeStyle
+type GlobeTheme: build/space.chunk.d.ts#GlobeTheme
+drawGlobeStill: build/globe-still.d.ts#drawGlobeStill
+globeAngles: build/space.chunk.d.ts#globeAngles
+globeExtent: build/space.chunk.d.ts#globeExtent
+globePlace: build/space.chunk.d.ts#globePlace
+globePoint: build/space.chunk.d.ts#globePoint
+globeView: build/space.chunk.d.ts#globeView
+regionView: build/space.chunk.d.ts#regionView
 
 ## ./marks (build/marks.d.ts): names
 
@@ -620,69 +638,37 @@ declare function viewOf(camera: Point3, target: Point3): ViewAngles & {
   readonly distance: number;
 };
 
-### build/globe.d.ts#GLOBE_POLAR
-export declare const GLOBE_POLAR: {
-  readonly min: number;
-  readonly max: number;
-};
+### build/globe-still.d.ts#GlobeStill
+interface GlobeStill {
+  readonly svg: string;
+  readonly viewBox: readonly [number, number, number, number];
+  readonly paths: number;
+}
 
-### build/globe.d.ts#GlobeArea
-interface GlobeArea<P> {
-  readonly record: string;
+### build/globe-still.d.ts#GlobeStillArea
+interface GlobeStillArea {
   readonly region: Region;
   readonly kind: string;
-  readonly value: P;
-  readonly pick?: boolean | undefined;
 }
+
+### build/globe-still.d.ts#GlobeStillColors
+type GlobeStillColors = Pick<GlobeTheme, "ball" | "grid" | "shade" | "styles" | "other">;
+
+### build/globe-still.d.ts#GlobeStillOptions
+interface GlobeStillOptions extends Pick<GlobeOptions<unknown>, "radius" | "step" | "grid" | "nearest" | "lineWidth" | "gridWidth" | "shade"> {
+  readonly fieldOfView: number;
+  readonly aspect: number;
+  readonly height?: number | undefined;
+  readonly id?: string | undefined;
+}
+
+### build/globe-still.d.ts#drawGlobeStill
+export declare function drawGlobeStill(areas: readonly GlobeStillArea[], view: StageView, colors: GlobeStillColors, options: GlobeStillOptions): GlobeStill;
 
 ### build/globe.d.ts#GlobeContent
 interface GlobeContent<P> extends StageContent<P, GlobeTheme> {
   show(test: (part: GlobeArea<P> | GlobePoint<P>) => boolean): void;
   placeAt(ray: Raycaster): LatLon | undefined;
-}
-
-### build/globe.d.ts#GlobeOptions
-interface GlobeOptions<P> {
-  readonly areas?: readonly GlobeArea<P>[] | undefined;
-  readonly points?: readonly GlobePoint<P>[] | undefined;
-  readonly radius?: number | undefined;
-  readonly step?: number | undefined;
-  readonly grid?: number | undefined;
-  readonly nearest?: number | undefined;
-  readonly lineWidth?: number | undefined;
-  readonly highlightWidth?: number | undefined;
-  readonly gridWidth?: number | undefined;
-  readonly pointSize?: number | undefined;
-  readonly shade?: number | undefined;
-}
-
-### build/globe.d.ts#GlobePoint
-interface GlobePoint<P> {
-  readonly record: string;
-  readonly place: LatLon;
-  readonly kind: string;
-  readonly value: P;
-  readonly size?: number | undefined;
-  readonly pick?: boolean | undefined;
-}
-
-### build/globe.d.ts#GlobeStyle
-interface GlobeStyle {
-  readonly fill?: string | undefined;
-  readonly opacity?: number | undefined;
-  readonly line?: string | undefined;
-  readonly dash?: readonly [dash: number, gap: number] | undefined;
-}
-
-### build/globe.d.ts#GlobeTheme
-interface GlobeTheme extends StageTheme {
-  readonly ball: string;
-  readonly grid: string;
-  readonly shade: string;
-  readonly styles: Readonly<Record<string, GlobeStyle>>;
-  readonly other: GlobeStyle;
-  readonly hovered: string;
-  readonly selected: string;
 }
 
 ### build/globe.d.ts#MAX_SURFACE_CORNERS
@@ -697,38 +683,17 @@ interface RegionSurface {
 ### build/globe.d.ts#createGlobe
 export declare function createGlobe<P>(options?: GlobeOptions<P>): GlobeContent<P>;
 
-### build/globe.d.ts#globeAngles
-export declare function globeAngles(place: LatLon): ViewAngles;
-
-### build/globe.d.ts#globePlace
-export declare function globePlace(point: Point3): LatLon | undefined;
-
-### build/globe.d.ts#globePoint
-export declare function globePoint(place: LatLon, radius?: number): Point3;
-
-### build/globe.d.ts#globeView
-export declare function globeView(place: LatLon, degrees?: number, margin?: number): StageView;
-
 ### build/globe.d.ts#gridLines
 export declare function gridLines(spacing: number, step: number): Float64Array[];
 
-### build/globe.d.ts#inSight
-export declare function inSight(point: Point3, eye: Point3, radius: number): boolean;
-
 ### build/globe.d.ts#pointRadius
 export declare function pointRadius(size: number): number;
-
-### build/globe.d.ts#rayBall
-export declare function rayBall(origin: Point3, direction: Point3, radius: number): Point3 | undefined;
 
 ### build/globe.d.ts#regionEdges
 export declare function regionEdges(region: Region, step: number): Float64Array[];
 
 ### build/globe.d.ts#regionSurface
 export declare function regionSurface(region: Region, step: number, maxCorners?: number): RegionSurface;
-
-### build/globe.d.ts#regionView
-export declare function regionView(regions: readonly Region[], margin?: number): StageView;
 
 ### build/globe.d.ts#surfaceSag
 export declare function surfaceSag(step: number): number;
@@ -2110,6 +2075,89 @@ export declare function drawStill<B extends SlabBox>(board: SlabBoard<B>, angles
 
 ### build/slabs.d.ts#stillStyle
 export declare function stillStyle(colors: StillColors, motion?: boolean): string;
+
+### build/space.chunk.d.ts#GLOBE_POLAR
+declare const GLOBE_POLAR: {
+  readonly min: number;
+  readonly max: number;
+};
+
+### build/space.chunk.d.ts#GlobeArea
+interface GlobeArea<P> {
+  readonly record: string;
+  readonly region: Region;
+  readonly kind: string;
+  readonly value: P;
+  readonly pick?: boolean | undefined;
+}
+
+### build/space.chunk.d.ts#GlobeOptions
+interface GlobeOptions<P> {
+  readonly areas?: readonly GlobeArea<P>[] | undefined;
+  readonly points?: readonly GlobePoint<P>[] | undefined;
+  readonly radius?: number | undefined;
+  readonly step?: number | undefined;
+  readonly grid?: number | undefined;
+  readonly nearest?: number | undefined;
+  readonly lineWidth?: number | undefined;
+  readonly highlightWidth?: number | undefined;
+  readonly gridWidth?: number | undefined;
+  readonly pointSize?: number | undefined;
+  readonly shade?: number | undefined;
+}
+
+### build/space.chunk.d.ts#GlobePoint
+interface GlobePoint<P> {
+  readonly record: string;
+  readonly place: LatLon;
+  readonly kind: string;
+  readonly value: P;
+  readonly size?: number | undefined;
+  readonly pick?: boolean | undefined;
+}
+
+### build/space.chunk.d.ts#GlobeStyle
+interface GlobeStyle {
+  readonly fill?: string | undefined;
+  readonly opacity?: number | undefined;
+  readonly line?: string | undefined;
+  readonly dash?: readonly [dash: number, gap: number] | undefined;
+}
+
+### build/space.chunk.d.ts#GlobeTheme
+interface GlobeTheme extends StageTheme {
+  readonly ball: string;
+  readonly grid: string;
+  readonly shade: string;
+  readonly styles: Readonly<Record<string, GlobeStyle>>;
+  readonly other: GlobeStyle;
+  readonly hovered: string;
+  readonly selected: string;
+}
+
+### build/space.chunk.d.ts#globeAngles
+declare function globeAngles(place: LatLon): ViewAngles;
+
+### build/space.chunk.d.ts#globeExtent
+declare function globeExtent(radius?: number, nearest?: number): StageExtent;
+
+### build/space.chunk.d.ts#globePlace
+declare function globePlace(point: Point3): LatLon | undefined;
+
+### build/space.chunk.d.ts#globePoint
+declare function globePoint(place: LatLon, radius?: number): Point3;
+
+### build/space.chunk.d.ts#globeView
+declare function globeView(place: LatLon, degrees?: number, margin?: number): StageView;
+
+### build/space.chunk.d.ts#inSight
+declare function inSight(point: Point3, eye: Point3, radius: number): boolean;
+
+### build/space.chunk.d.ts#rayBall
+declare function rayBall(origin: Point3, direction: Point3, radius: number): Point3 | undefined;
+
+### build/space.chunk.d.ts#regionView
+declare function regionView(regions: readonly Region[], margin?: number): StageView;
 
 ### build/stage.chunk.d.ts#STAGE_LIGHTS
 declare const STAGE_LIGHTS: StageLights;

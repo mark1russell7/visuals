@@ -1,7 +1,8 @@
 import { fromUnitVector, toUnitVector, type LatLon, type Region } from "@mark1russell7/geo";
 import type { Point3 } from "@mark1russell7/layout-contract";
-import { ballView, capView, FIT_MARGIN, type StageView } from "../extent.ts";
+import { ballView, capView, FIT_MARGIN, type StageExtent, type StageView } from "../extent.ts";
 import type { ViewAngles } from "../view.ts";
+import { GLOBE_DEFAULTS } from "./defaults.ts";
 
 /**
  * The polar limits of the camera of a globe: the camera goes above each pole.
@@ -10,6 +11,14 @@ import type { ViewAngles } from "../view.ts";
 export const GLOBE_POLAR: { readonly min: number; readonly max: number } = { min: 0.01, max: Math.PI - 0.01 };
 
 const RADIANS = Math.PI / 180;
+
+/**
+ * This function gives the extent of a globe: the camera looks at the center of the ball and stays out of it.
+ * `radius` is the radius of the ball. `nearest` is the smallest height of the camera above the surface, as a part of the radius.
+ */
+export function globeExtent(radius: number = GLOBE_DEFAULTS.radius, nearest: number = GLOBE_DEFAULTS.nearest): StageExtent {
+  return { center: { x: 0, y: 0, z: 0 }, corners: [], surface: radius, minDistance: radius * (1 + Math.max(nearest, 1e-6)) };
+}
 
 /**
  * This function gives the point of a globe for a place on the Earth. The center of the globe is the origin of the stage.

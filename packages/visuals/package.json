@@ -34,6 +34,7 @@
     ".": "./src/index.ts",
     "./three": "./src/three.ts",
     "./globe": "./src/globe.ts",
+    "./globe-still": "./src/globe-still.ts",
     "./marks": "./src/marks.ts",
     "./markers": "./src/markers.ts",
     "./scrubber": "./src/scrubber.ts",
@@ -100,6 +101,11 @@
         "types": "./build/globe.d.ts",
         "import": "./build/globe.js",
         "default": "./build/globe.js"
+      },
+      "./globe-still": {
+        "types": "./build/globe-still.d.ts",
+        "import": "./build/globe-still.js",
+        "default": "./build/globe-still.js"
       },
       "./marks": {
         "types": "./build/marks.d.ts",

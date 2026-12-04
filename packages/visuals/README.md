@@ -136,7 +136,7 @@ region({ extent: globe, fieldOfView: 32, aspect: 1.5 }).distance; // => 1.18: a 
 The entry `/globe` has a content for a stage that shows the Earth. The picture goes from the whole Earth to one region.
 
 ```ts
-import { GLOBE_POLAR, createGlobe, globeView, regionView, type GlobeArea, type GlobeTheme } from "@mark1russell7/visuals/globe";
+import { createGlobe, globeView, regionView, type GlobeArea, type GlobeTheme } from "@mark1russell7/visuals/globe";
 import { createStage } from "@mark1russell7/visuals/three";
 
 const storm: GlobeArea<string> = {
@@ -183,14 +183,13 @@ const stage = createStage(document.body, {
   label: "The Earth with one storm warning",
   views: { earth: globeView({ lat: 35, lon: -95 }), storm: regionView([storm.region]) },
   home: "earth",
-  polar: GLOBE_POLAR,
-  pan: false,
   onSelect: (value) => console.log(value), // => "A storm warning" after a click on the area
 });
 ```
 
 - An area is a region of `@mark1russell7/geo`: a `Polygon` or a `MultiPolygon` of GeoJSON. A point is a place with a latitude and a longitude.
 - The surface of an area follows the curve of the Earth. The option `step` sets the largest step of an edge, in degrees.
+- The globe asks the stage for a camera that goes above each pole and does not pan. So give no `polar` and no `pan` to the stage.
 - A kind names the style of an area or a point in the theme. A new theme changes each color, and the geometry stays.
 - A style with `dash` draws the edge of its areas as a dashed line. `dash` has the length of a dash and of a gap, in CSS pixels. The edge of a highlight keeps the dash.
 - The pointer finds a point first, then the last area of the list. The pointer ignores a part with `pick: false`.
@@ -224,6 +223,24 @@ surface.corners.length / 2; // => 43: the corners of the outline with a step of 
 surface.triangles.length / 3; // => 70
 ```
 
+### A still of a globe
+
+The entry `/globe-still` draws a still of a globe: an SVG picture of the ball, its grid, its areas and the shade at its rim. It imports no three.js, so a build in Node.js writes the still to a file.
+
+```ts
+import { drawGlobeStill, globeView, type GlobeStillColors } from "@mark1russell7/visuals/globe-still";
+
+const colors: GlobeStillColors = { ball: theme.ball, grid: theme.grid, shade: theme.shade, styles: theme.styles, other: theme.other };
+const still = drawGlobeStill([storm], globeView({ lat: 35, lon: -95 }), colors, { fieldOfView: 32, aspect: 16 / 9 });
+still.viewBox; // => [0, 0, 1778, 1000]: the width is a whole number, and the still uses its aspect
+```
+
+- The camera of the still is the camera of a stage with the same view, angle and aspect. A box with the shape of the still shows the first picture of the stage.
+- The still has the defaults of `createGlobe`. Give the same `grid`, `step` and widths to the two.
+- A width stays in CSS pixels at each size of the picture.
+- A still has the colors of one theme. Draw one still for each theme, and give each still in one page a different `id`.
+- The still has no points, no highlight and no motion.
+
 ## Marks around a ball
 
 The entry `/orbits` has three contents for a stage with a ball, and a title that rolls. Each content works alone. Each content also works in `stackContents` after a globe of the same radius.
@@ -233,7 +250,7 @@ The entry `/orbits` has three contents for a stage with a ball, and a title that
 - `createCups` shows small cups that stand on the ball, in rings around their anchors.
 
 ```ts
-import { GLOBE_POLAR, createGlobe, globePoint, globeView, type GlobeTheme } from "@mark1russell7/visuals/globe";
+import { createGlobe, globePoint, globeView, type GlobeTheme } from "@mark1russell7/visuals/globe";
 import { createComets, createCups, createSatellites, type OrbitAnchor, type OrbitTheme } from "@mark1russell7/visuals/orbits";
 import { createStage, stackContents } from "@mark1russell7/visuals/three";
 
@@ -269,8 +286,6 @@ const stage = createStage(document.body, {
   label: "A globe with satellites, comets and cups",
   views: { front: globeView({ lat: 20, lon: 10 }) },
   home: "front",
-  polar: GLOBE_POLAR,
-  pan: false,
   onSelect: (value) => console.log(value), // => "Five items in the north" after a click on a satellite of the anchor `north`
 });
 

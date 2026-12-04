@@ -1,7 +1,8 @@
 import { densify, type Position, type Region } from "@mark1russell7/geo";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { gridLines, regionEdges, regionSurface, surfaceSag, type RegionSurface } from "./mesh.ts";
+import { gridLines, regionEdges } from "./lines.ts";
+import { regionSurface, surfaceSag, type RegionSurface } from "./mesh.ts";
 
 const RADIANS = Math.PI / 180;
 

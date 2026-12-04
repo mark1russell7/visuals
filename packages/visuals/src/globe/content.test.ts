@@ -4,9 +4,10 @@ import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { describe, expect, it } from "vitest";
 import type { Highlight } from "../highlight.ts";
 import type { StageFrame } from "../stage/stage.ts";
-import { createGlobe, pointRadius, type GlobeArea, type GlobeContent, type GlobePoint, type GlobeTheme } from "./content.ts";
+import { createGlobe, pointRadius, type GlobeContent } from "./content.ts";
 import { surfaceSag } from "./mesh.ts";
 import { GLOBE_POLAR, globePoint } from "./space.ts";
+import type { GlobeArea, GlobePoint, GlobeTheme } from "./types.ts";
 
 const theme: GlobeTheme = {
   sky: "#ffffff",
