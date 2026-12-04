@@ -1,3 +1,4 @@
+import { cssColor as color } from "../css-color.ts";
 import { viewAxes, type ViewAngles } from "../view.ts";
 import { placedStacks, SLAB_METRICS, type SlabBoard, type SlabBox, type SlabMetrics } from "./board.ts";
 
@@ -76,15 +77,6 @@ const MOTION = [
   "@keyframes u{from{transform:scaleY(0);opacity:0}}",
   "@media (prefers-reduced-motion:reduce){.k{animation:none}}",
 ].join("");
-
-/** A color must not end its rule or the style element. */
-const UNSAFE = /[<>{};]/u;
-
-/** This function gives a color for the style of a still, or throws a `RangeError` for a text that is not safe in CSS. */
-function color(value: string): string {
-  if (UNSAFE.test(value)) throw new RangeError(`The color "${value}" has a character that ends a rule of CSS.`);
-  return value;
-}
 
 /** This function gives the CSS of a still for `colors`: the class `d<tone>` of each slab and the class `k` of each stack. */
 export function stillStyle(colors: StillColors, motion = true): string {

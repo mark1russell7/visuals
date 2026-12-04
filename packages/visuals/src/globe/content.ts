@@ -1,4 +1,4 @@
-import { pointLocator, type LatLon, type PointLocator, type Region } from "@mark1russell7/geo";
+import { pointLocator, type LatLon, type PointLocator } from "@mark1russell7/geo";
 import type { Point3 } from "@mark1russell7/layout-contract";
 import {
   BufferAttribute,
@@ -23,99 +23,11 @@ import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
 import type { Highlight } from "../highlight.ts";
 import type { StageContent, StageFrame, StagePick } from "../stage/stage.ts";
-import type { StageTheme } from "../theme.ts";
-import { gridLines, regionEdges, regionSurface, surfaceSag } from "./mesh.ts";
-import { GLOBE_POLAR, globePlace, globePoint, inSight, rayBall } from "./space.ts";
-
-/** The look of the areas and the points of one kind. Each color is a CSS hex color. */
-export interface GlobeStyle {
-  /** The color of the surface of an area, or of a point. An area with no color has no surface, and a point with no color is not in the picture. */
-  readonly fill?: string | undefined;
-  /** The part of the light that the surface of an area stops, from 0 to 1. The default is 1. */
-  readonly opacity?: number | undefined;
-  /** The color of the edge of an area, or of the ring around a point. An area with no color has no edge. */
-  readonly line?: string | undefined;
-  /**
-   * The lengths of a dash and of a gap of the edge of an area, in CSS pixels. An edge with no `dash` is a solid line.
-   * The lengths are correct on the surface below the camera, at each distance of the camera. Near the rim of the Earth, a dash is shorter in the picture.
-   * A length that is not more than 0 gives a solid line.
-   * The edge of a record with a highlight keeps the dash, and the ring of a point has no dash.
-   */
-  readonly dash?: readonly [dash: number, gap: number] | undefined;
-}
-
-/** The colors of a globe. Each color is a CSS hex color. */
-export interface GlobeTheme extends StageTheme {
-  /** The color of the Earth where it has no area, for example the sea. */
-  readonly ball: string;
-  /** The color of the meridians and the parallels. */
-  readonly grid: string;
-  /** The color of the shade at the rim of the Earth. */
-  readonly shade: string;
-  /** The style of each kind of area or point, by the name of the kind. */
-  readonly styles: Readonly<Record<string, GlobeStyle>>;
-  /** The style of a kind that `styles` does not have. */
-  readonly other: GlobeStyle;
-  /** The color of the edge of a record under the pointer, or in the highlighted list. */
-  readonly hovered: string;
-  /** The color of the edge of the selected record. */
-  readonly selected: string;
-}
-
-/** An area of a globe: a region of the Earth that belongs to a record. */
-export interface GlobeArea<P> {
-  /** The name of the record. Two parts with one name are one record: the stage highlights them together. */
-  readonly record: string;
-  /** The region, with edges that are straight lines in longitude and latitude, as in `@mark1russell7/geo`. */
-  readonly region: Region;
-  /** The name of the style of the area in the theme. */
-  readonly kind: string;
-  /** The value that a pick of the area gives to the page. */
-  readonly value: P;
-  /** This value is false for an area that the pointer does not find. The default is true. */
-  readonly pick?: boolean | undefined;
-}
-
-/** A point of a globe: a place on the Earth that belongs to a record. The picture shows it as a dot of a constant size. */
-export interface GlobePoint<P> {
-  /** The name of the record. Two parts with one name are one record: the stage highlights them together. */
-  readonly record: string;
-  readonly place: LatLon;
-  /** The name of the style of the point in the theme. */
-  readonly kind: string;
-  /** The value that a pick of the point gives to the page. */
-  readonly value: P;
-  /** The width of the dot, in CSS pixels. The default is the option `pointSize` of the globe. */
-  readonly size?: number | undefined;
-  /** This value is false for a point that the pointer does not find. The default is true. */
-  readonly pick?: boolean | undefined;
-}
-
-/** The options of a globe. Each width is in CSS pixels. */
-export interface GlobeOptions<P> {
-  /** The areas, in the sequence of the picture: a later area is above an earlier area, and the pointer finds it first. */
-  readonly areas?: readonly GlobeArea<P>[] | undefined;
-  /** The points. Each point is above each area. */
-  readonly points?: readonly GlobePoint<P>[] | undefined;
-  /** The radius of the globe, in the units of the stage. The default is 1. */
-  readonly radius?: number | undefined;
-  /** The largest step of an edge in longitude or latitude, in degrees. A smaller step follows the curve of the Earth better. The default is 1. */
-  readonly step?: number | undefined;
-  /** The angle between two lines of the grid, in degrees. The value 0 gives no grid. The default is 15. */
-  readonly grid?: number | undefined;
-  /** The smallest height of the camera above the surface, as a part of the radius. The default is 0.005. */
-  readonly nearest?: number | undefined;
-  /** The width of the edge of an area. The default is 1.25. */
-  readonly lineWidth?: number | undefined;
-  /** The width of the edge of a record with a highlight. The default is 2.5. */
-  readonly highlightWidth?: number | undefined;
-  /** The width of a line of the grid. The default is 1. */
-  readonly gridWidth?: number | undefined;
-  /** The width of the dot of a point. The default is 9. */
-  readonly pointSize?: number | undefined;
-  /** The strength of the shade at the rim of the Earth, from 0 to 1. The default is 0.4. */
-  readonly shade?: number | undefined;
-}
+import { GLOBE_DEFAULTS, SHADE_POWER } from "./defaults.ts";
+import { gridLines, regionEdges } from "./lines.ts";
+import { regionSurface, surfaceSag } from "./mesh.ts";
+import type { GlobeArea, GlobeOptions, GlobePoint, GlobeStyle, GlobeTheme } from "./types.ts";
+import { GLOBE_POLAR, globeExtent, globePlace, globePoint, inSight, rayBall } from "./space.ts";
 
 /** The content of a stage that shows the Earth as a globe, with areas and points on it. */
 export interface GlobeContent<P> extends StageContent<P, GlobeTheme> {
@@ -150,9 +62,6 @@ export function pointRadius(size: number): number {
 
 /** The distance around a point where the pointer finds it, in CSS pixels. */
 const PICK_MARGIN = 4;
-
-/** The exponent of the shade at the rim. A large value keeps the shade near the rim. */
-const SHADE_POWER = 2.6;
 
 const BALL_SEGMENTS = 128;
 
@@ -315,8 +224,8 @@ function segmentGeometry(positions: InstancedInterleavedBuffer, colors: Instance
  * The function throws an `Error` with the name of the record for an area that is not correct. Its cause is the error of `@mark1russell7/geo`.
  */
 export function createGlobe<P>(options: GlobeOptions<P> = {}): GlobeContent<P> {
-  const radius = options.radius ?? 1;
-  const step = options.step ?? 1;
+  const radius = options.radius ?? GLOBE_DEFAULTS.radius;
+  const step = options.step ?? GLOBE_DEFAULTS.step;
   const layer = radius * (1 + Math.max(MIN_LIFT, surfaceSag(step) * 2));
   const bounds = new Sphere(new Vector3(0, 0, 0), layer);
   const color = new Color();
@@ -327,7 +236,7 @@ export function createGlobe<P>(options: GlobeOptions<P> = {}): GlobeContent<P> {
   const ball = new Mesh(ballGeometry, ballMaterial);
   const shadeColor = { value: new Color() };
   const shadeMaterial = new ShaderMaterial({
-    uniforms: { shade: shadeColor, strength: { value: Math.min(Math.max(options.shade ?? 0.4, 0), 1) }, power: { value: SHADE_POWER } },
+    uniforms: { shade: shadeColor, strength: { value: Math.min(Math.max(options.shade ?? GLOBE_DEFAULTS.shade, 0), 1) }, power: { value: SHADE_POWER } },
     vertexShader: SHADE_VERTEX,
     fragmentShader: SHADE_FRAGMENT,
     transparent: true,
@@ -340,8 +249,8 @@ export function createGlobe<P>(options: GlobeOptions<P> = {}): GlobeContent<P> {
 
   // The grid.
   const gridList: number[] = [];
-  const gridCount = addSegments(gridLines(options.grid ?? 15, step), layer, gridList);
-  const gridMaterial = new LineMaterial({ linewidth: options.gridWidth ?? 1, transparent: true, depthWrite: false });
+  const gridCount = addSegments(gridLines(options.grid ?? GLOBE_DEFAULTS.grid, step), layer, gridList);
+  const gridMaterial = new LineMaterial({ linewidth: options.gridWidth ?? GLOBE_DEFAULTS.gridWidth, transparent: true, depthWrite: false });
   const grid = new LineSegments2(segmentGeometry(new InstancedInterleavedBuffer(Float32Array.from(gridList), 6, 1), undefined, gridCount, bounds), gridMaterial);
   grid.renderOrder = 1;
   grid.visible = gridCount > 0;
@@ -411,7 +320,7 @@ export function createGlobe<P>(options: GlobeOptions<P> = {}): GlobeContent<P> {
   const edgePositions = new InstancedInterleavedBuffer(new Float32Array(allSegments.length), 6, 1);
   const edgeColors = new InstancedInterleavedBuffer(new Float32Array(allSegments.length), 6, 1);
   const edgeGeometry = segmentGeometry(edgePositions, edgeColors, 0, bounds);
-  const edgeMaterial = new LineMaterial({ linewidth: options.lineWidth ?? 1.25, vertexColors: true, transparent: true, depthWrite: false });
+  const edgeMaterial = new LineMaterial({ linewidth: options.lineWidth ?? GLOBE_DEFAULTS.lineWidth, vertexColors: true, transparent: true, depthWrite: false });
   const edges = new LineSegments2(edgeGeometry, edgeMaterial);
   edges.renderOrder = 3;
   edges.frustumCulled = false;
@@ -429,14 +338,14 @@ export function createGlobe<P>(options: GlobeOptions<P> = {}): GlobeContent<P> {
   let dashScale = 1;
 
   // The solid edges of the records with a highlight, above the other edges.
-  const highlightMaterial = new LineMaterial({ linewidth: options.highlightWidth ?? 2.5, vertexColors: true, transparent: true, depthWrite: false });
+  const highlightMaterial = new LineMaterial({ linewidth: options.highlightWidth ?? GLOBE_DEFAULTS.highlightWidth, vertexColors: true, transparent: true, depthWrite: false });
   const highlighted = new LineSegments2(new LineSegmentsGeometry(), highlightMaterial);
   highlighted.renderOrder = 5;
   highlighted.frustumCulled = false;
   highlighted.visible = false;
 
   // The points.
-  const pointSize = options.pointSize ?? 9;
+  const pointSize = options.pointSize ?? GLOBE_DEFAULTS.pointSize;
   const pointParts: PointPart<P>[] = (options.points ?? []).map((point) => ({
     point,
     at: globePoint(point.place, layer),
@@ -558,7 +467,7 @@ export function createGlobe<P>(options: GlobeOptions<P> = {}): GlobeContent<P> {
     if (text === dashedText) return;
     dashedText = text;
     release(dashedLines);
-    dashedLines = dashedObjects(patterns, options.lineWidth ?? 1.25, 3, (part, colors, at) => {
+    dashedLines = dashedObjects(patterns, options.lineWidth ?? GLOBE_DEFAULTS.lineWidth, 3, (part, colors, at) => {
       colors.set(allSegmentColors.subarray(part.firstSegment * 6, (part.firstSegment + part.segmentCount) * 6), at);
     });
   };
@@ -569,7 +478,7 @@ export function createGlobe<P>(options: GlobeOptions<P> = {}): GlobeContent<P> {
    */
   const syncLit = (patterns: ReadonlyMap<string, readonly AreaPart<P>[]>, theme: GlobeTheme): void => {
     release(litLines);
-    litLines = dashedObjects(patterns, options.highlightWidth ?? 2.5, 5, (part, colors, at) => {
+    litLines = dashedObjects(patterns, options.highlightWidth ?? GLOBE_DEFAULTS.highlightWidth, 5, (part, colors, at) => {
       color.set(highlightColor(theme, part.highlight));
       const values = [color.r, color.g, color.b, color.r, color.g, color.b];
       for (let segment = 0; segment < part.segmentCount; segment++) colors.set(values, at + segment * 6);
@@ -647,7 +556,7 @@ export function createGlobe<P>(options: GlobeOptions<P> = {}): GlobeContent<P> {
 
   return {
     objects: [ball, grid, fills, edges, dashed, shade, highlighted, dots] satisfies Object3D[],
-    extent: { center: { x: 0, y: 0, z: 0 }, corners: [], surface: radius, minDistance: radius * (1 + Math.max(options.nearest ?? 0.005, 1e-6)) },
+    extent: globeExtent(radius, options.nearest),
     camera: { polar: GLOBE_POLAR, pan: false },
     has: (record) => records.has(record),
     pick(ray): StagePick<P> | undefined {
