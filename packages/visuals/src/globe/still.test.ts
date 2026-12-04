@@ -123,9 +123,10 @@ describe("drawGlobeStill", () => {
   it("draws each corner of an area in sight where the camera of a stage sees it", () => {
     const view = globeView({ lat: 22, lon: 30 }, 90, 1.5);
     const region = box(10, 0, 50, 30);
-    const still = drawGlobeStill([{ region, kind: "land" }], view, colors, base);
+    const options = { ...base, step: 1 };
+    const still = drawGlobeStill([{ region, kind: "land" }], view, colors, options);
     const [, , width, height] = still.viewBox;
-    const { project } = stageCamera(view, base, width, height);
+    const { project } = stageCamera(view, options, width, height);
     const [d = ""] = pathsOf(still.svg, "f0");
     const [first] = loopsOf(d, circleOf(still.svg));
     // The ring has its corners and the points of `densify` with a step of 1 degree, in the sequence of the ring.
@@ -160,7 +161,7 @@ describe("drawGlobeStill", () => {
   it("cuts an area at the horizon and closes it along the outline of the ball", () => {
     const view = globeView({ lat: 0, lon: 0 }, 90, 1.5);
     const region = box(60, -10, 120, 10);
-    const still = drawGlobeStill([{ region, kind: "land" }], view, colors, base);
+    const still = drawGlobeStill([{ region, kind: "land" }], view, colors, { ...base, step: 1 });
     const [d = ""] = pathsOf(still.svg, "f0");
     const circle = circleOf(still.svg);
     expect(d).toContain("A");
@@ -231,6 +232,73 @@ describe("drawGlobeStill", () => {
       }),
       { numRuns: 60 },
     );
+  });
+
+  it("keeps each line of the default step within 1/2000 of the height from the line of a fine step", () => {
+    /** This function gives the points of each line of the grid and of the edges. These lines have no arcs. */
+    const linesOf = (svg: string): [number, number][][] =>
+      [...svg.matchAll(/<path class="(?:g|e\d+)" d="([^"]*)"/gu)].flatMap((match) =>
+        (match[1] ?? "")
+          .split("M")
+          .filter((line) => line !== "")
+          .map((line) => line.split("L").map((point): [number, number] => {
+            const [x = 0, y = 0] = point.split(" ").map(Number);
+            return [x, y];
+          })),
+      );
+    const toSegment = ([px, py]: readonly [number, number], [ax, ay]: readonly [number, number], [bx, by]: readonly [number, number]): number => {
+      const dx = bx - ax;
+      const dy = by - ay;
+      const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1)));
+      return Math.hypot(px - ax - t * dx, py - ay - t * dy);
+    };
+    const corner = fc.tuple(fc.double({ min: -50, max: 50, noNaN: true }), fc.double({ min: -50, max: 50, noNaN: true }));
+    fc.assert(
+      fc.property(
+        fc.record({
+          lat: fc.double({ min: -60, max: 60, noNaN: true }),
+          lon: fc.double({ min: -180, max: 180, noNaN: true }),
+          cap: fc.double({ min: 30, max: 90, noNaN: true }),
+          margin: fc.double({ min: 1.1, max: 2, noNaN: true }),
+          aspect: fc.double({ min: 0.5, max: 2.5, noNaN: true }),
+          corners: fc.tuple(corner, corner, corner),
+        }),
+        ({ lat, lon, cap, margin, aspect, corners }) => {
+          // A triangle has slanted edges. They bend more on the ball than the edges of a box.
+          const ring = [...corners, corners[0]].map(([east, north]): [number, number] => [lon + east, Math.max(-85, Math.min(85, lat + north))]);
+          const areas = [{ region: { type: "Polygon", coordinates: [ring] } as Polygon, kind: "land" }];
+          const view = globeView({ lat, lon }, cap, margin);
+          const options = { ...base, aspect, grid: 30 };
+          const fine = linesOf(drawGlobeStill(areas, view, colors, { ...options, step: 0.5 }).svg);
+          const still = drawGlobeStill(areas, view, colors, options);
+          const segments = linesOf(still.svg).flatMap((line) => line.slice(1).map((point, index) => [line[index] ?? point, point] as const));
+          const circle = circleOf(still.svg);
+          let worst = 0;
+          for (const line of fine) {
+            for (const point of line) {
+              // A line can come over the horizon between two points of the default step. That part hugs the rim, so the test skips the last half unit at the rim.
+              if (Math.hypot(point[0] - circle.cx, point[1] - circle.cy) > circle.r - 0.5) continue;
+              let nearest = Number.POSITIVE_INFINITY;
+              for (const [a, b] of segments) nearest = Math.min(nearest, toSegment(point, a, b));
+              worst = Math.max(worst, nearest);
+            }
+          }
+          // Each coordinate has one decimal, so each of the two pictures adds up to 0.07 to the distance.
+          expect(worst).toBeLessThanOrEqual(still.viewBox[3] / 2000 + 0.15);
+        },
+      ),
+      { numRuns: 25, seed: 124 },
+    );
+  });
+
+  it("draws a lighter picture with the default step than with a step of 1 degree", () => {
+    const view = globeView({ lat: 22, lon: 0 }, 90, 1.5);
+    const areas = [10, 20, 30, 40].map((east) => ({ region: box(east, 0, east + 8, 30), kind: "land" }));
+    const options = { ...base, grid: 15 };
+    const light = drawGlobeStill(areas, view, colors, options);
+    const fine = drawGlobeStill(areas, view, colors, { ...options, step: 1 });
+    expect(light.paths).toBe(fine.paths);
+    expect(light.svg.length).toBeLessThan(fine.svg.length / 2);
   });
 
   it("draws the grid below the areas and the edges above them, each line in sight", () => {
