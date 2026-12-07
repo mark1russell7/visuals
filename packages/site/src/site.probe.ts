@@ -470,4 +470,119 @@ check("the table has the rows of the second sample", fanRows().length === 13 && 
 click(fanSample("queue"));
 check("the first sample comes back", await until(() => fanRows().length === 31 && fanParts() === "Median, p25 to p75, p10 to p90, Real path"), fanParts());
 
+// The chart of work on lanes: the lanes of the entry `charts/lanes`. Its slider gives the bars to a keyboard, and the pointer finds the bar below it.
+$("#lanes")?.scrollIntoView();
+const LANES = "#lanes .visuals-lanes";
+const LANES_PICTURE = "#lanes .visuals-lanes-picture";
+const LANES_READOUT = "#lanes .visuals-lanes-readout";
+const LANES_SUMMARY = "#lanes .visuals-lanes-summary";
+const LANES_PARTS = "Build, Test, Deploy, Planned, Capacity, Over the capacity";
+const lanesParts = (): string => $$("#lanes .visuals-chart-entry").map((part) => part.textContent).join(", ");
+const lanesSample = (id: string): string => `#lanes-views [data-sample="${id}"]`;
+/** The number of the parts of one kind in the picture. The legend has signs of the same kinds, and the count does not have them. */
+const lanesCount = (name: string): number => $$(`${LANES_PICTURE} .visuals-lanes-${name}`).length;
+const lanesHeads = (): string => $$(`${LANES_PICTURE} .visuals-lanes-head`).map((head) => head.textContent).join(" | ");
+const lanesFacts = (): string => $$(`${LANES_READOUT} .visuals-lanes-fact`).map((fact) => fact.textContent).join(" | ");
+const lanesOn = (): number => $$(`${LANES_PICTURE} .visuals-lanes-mark[data-on]`).length;
+const lanesRows = (): HTMLElement[] => $$("#lanes-table tbody tr");
+check("the page shows the chart of the lanes", await until(() => $(`${LANES}[data-state="ready"] .visuals-lanes-picture .visuals-lanes-mark`) !== null, 8000), $(LANES)?.getAttribute("data-state"));
+check("the chart has one mark for each bar of its lane", lanesCount("mark") === 8 && $(LANES)?.getAttribute("data-lanes") === "1", [lanesCount("mark"), $(LANES)?.getAttribute("data-lanes")]);
+check("a bar is solid until the present, and a ghost after it", lanesCount("bar") === 5 && lanesCount("ghost") === 5, [lanesCount("bar"), lanesCount("ghost")]);
+check("the legend names each part of the lanes", lanesParts() === LANES_PARTS, lanesParts());
+check("the lanes have the name of their sample", text("#lanes-title") !== "" && $(LANES)?.getAttribute("aria-label") === text("#lanes-title"), [text("#lanes-title"), $(LANES)?.getAttribute("aria-label")]);
+check("the first sample of the lanes is on", pressed(lanesSample("memory")) === "true" && pressed(lanesSample("host")) === "false", [pressed(lanesSample("memory")), pressed(lanesSample("host"))]);
+{
+  const drawn = (name: string): boolean => ($(`${LANES_PICTURE} .visuals-lanes-${name}`)?.getAttribute("d") ?? "") !== "";
+  check("the picture has the line of the capacity, the line of the present and the hatch", drawn("capacity") && drawn("now") && drawn("over") && text(`${LANES_PICTURE} .visuals-lanes-at`) === "Now", [drawn("capacity"), drawn("now"), drawn("over"), text(`${LANES_PICTURE} .visuals-lanes-at`)]);
+}
+check("the head of the lane tells its load at the present", lanesHeads() === "Memory: 12 GB of 16 GB now", lanesHeads());
+check("the chart tells its lanes to a screen reader", text(LANES_SUMMARY) === "Memory: 12 GB of 16 GB now. 2 running. 3 planned.", text(LANES_SUMMARY));
+{
+  // Each text of the axis of the time is clear of the text before it, also on a phone. The text at the line of the present is one of them.
+  const row = $$(`${LANES_PICTURE} text[dy="0.8em"]`)
+    .map((tick) => tick.getBoundingClientRect())
+    .filter((box) => box.width > 0)
+    .sort((a, b) => a.left - b.left);
+  check("the axis of the time has two texts or more", row.length >= 2, row.length);
+  check("no text of the axis of the time is on a different text", row.every((box, at) => at === 0 || box.left >= (row[at - 1]?.right ?? 0)), row.map((box) => [Math.round(box.left), Math.round(box.right)]));
+}
+check("the readout of the lanes is empty before a bar", text(LANES_READOUT) === "" && lanesOn() === 0, text(LANES_READOUT));
+
+const lanesSlider = $("#lanes .visuals-lanes-range") as HTMLInputElement | null;
+check("the lanes have a slider for a keyboard, with one stop for each bar", lanesSlider?.max === "7" && lanesSlider.getAttribute("aria-label") === text("#lanes-title"), [lanesSlider?.max, lanesSlider?.getAttribute("aria-label")]);
+if (lanesSlider !== null) {
+  lanesSlider.value = "5";
+  lanesSlider.dispatchEvent(new Event("input", { bubbles: true }));
+  check("the slider chooses a bar, and the readout shows it", await until(() => text(`${LANES_READOUT} .visuals-lanes-name`) === "Build docs: 6 GB"), text(LANES_READOUT));
+  check("the readout has the time, the state and the group of the bar", lanesFacts() === "10:10 to 10:45 | Planned | Build", lanesFacts());
+  check("the slider tells the bar to a screen reader", lanesSlider.getAttribute("aria-valuetext") === "Memory. Build docs: 6 GB. Build. 10:10 to 10:45. Planned.", lanesSlider.getAttribute("aria-valuetext"));
+  check("the picture and the table show the chosen bar", lanesOn() === 1 && lanesRows()[5]?.classList.contains("is-step") === true, [lanesOn(), lanesRows()[5]?.className]);
+  lanesSlider.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+  check("the key Escape leaves the bar", await until(() => text(LANES_READOUT) === "" && lanesOn() === 0 && $$("#lanes-table .is-step").length === 0), text(LANES_READOUT));
+}
+
+const lanesPlot = $("#lanes .visuals-lanes-plot");
+const lanesFirst = $(`${LANES_PICTURE} .visuals-lanes-mark`);
+if (lanesPlot !== null && lanesFirst !== null) {
+  // The middle of the first bar of the picture.
+  const box = lanesFirst.getBoundingClientRect();
+  const point = (type: string): void => {
+    lanesPlot.dispatchEvent(new PointerEvent(type, { pointerId: 1, pointerType: "mouse", isPrimary: true, bubbles: true, cancelable: true, clientX: box.left + box.width / 2, clientY: box.top + box.height / 2, button: -1, buttons: 0 }));
+  };
+  point("pointermove");
+  check("the pointer finds the bar below it", await until(() => text(`${LANES_READOUT} .visuals-lanes-name`) === "Build api: 8 GB"), text(LANES_READOUT));
+  check("a bar that ended tells its state", lanesFacts() === "9:00 to 9:30 | Done | Build", lanesFacts());
+  point("pointerleave");
+  check("the readout is empty after the pointer leaves the lanes", await until(() => text(LANES_READOUT) === ""), text(LANES_READOUT));
+}
+
+// The slider of the present replays the morning: a planned bar starts and becomes solid.
+const lanesNow = $("#lanes-now") as HTMLInputElement | null;
+const lanesAt = (minute: number): void => {
+  if (lanesNow === null) return;
+  lanesNow.value = String(minute);
+  lanesNow.dispatchEvent(new Event("input", { bubbles: true }));
+};
+check("the slider of the present starts at 10:00", lanesNow?.value === "60" && text("#lanes-now-text") === "10:00" && lanesNow.getAttribute("aria-valuetext") === "10:00", [lanesNow?.value, text("#lanes-now-text")]);
+lanesAt(90);
+check("a later present starts each bar of that time", await until(() => text("#lanes-now-text") === "10:30" && text(LANES_SUMMARY) === "Memory: 18 GB of 16 GB now. 4 running. 0 planned."), text(LANES_SUMMARY));
+check("a bar that started is solid until the present", lanesCount("bar") === 8 && lanesCount("ghost") === 4 && lanesParts() === LANES_PARTS, [lanesCount("bar"), lanesCount("ghost"), lanesParts()]);
+lanesAt(120);
+check("each bar is solid at the end of the morning", await until(() => lanesCount("bar") === 8 && lanesCount("ghost") === 0), [lanesCount("bar"), lanesCount("ghost")]);
+check("the legend has no ghost when no bar has one", lanesParts() === "Build, Test, Deploy, Capacity, Over the capacity", lanesParts());
+lanesAt(60);
+check("the present comes back to 10:00", await until(() => text("#lanes-now-text") === "10:00" && lanesCount("ghost") === 5), [text("#lanes-now-text"), lanesCount("ghost")]);
+
+// The table has the bars of the chart, and the row under the pointer is the bar of the chart.
+const lanesData = $("#lanes-data") as HTMLDetailsElement | null;
+if (lanesData !== null) lanesData.open = true;
+check("the table has one row for each bar", lanesRows().length === 8 && $$("#lanes-table thead th").length === 7, [lanesRows().length, $$("#lanes-table thead th").length]);
+check("a row has the texts of its bar", lanesRows()[5]?.textContent === "MemoryBuild docsBuild10:1010:456 GBPlanned", lanesRows()[5]?.textContent);
+lanesRows()[2]?.dispatchEvent(new PointerEvent("pointerover", { pointerId: 1, pointerType: "mouse", isPrimary: true, bubbles: true }));
+check("the row under the pointer is the bar of the chart", await until(() => text(`${LANES_READOUT} .visuals-lanes-name`) === "Build web: 8 GB" && lanesRows()[2]?.classList.contains("is-step") === true), text(LANES_READOUT));
+$("#lanes-table")?.dispatchEvent(new PointerEvent("pointerleave", { pointerId: 1, pointerType: "mouse", isPrimary: true }));
+check("the chart has no bar after the pointer leaves the table", await until(() => text(LANES_READOUT) === "" && $$("#lanes-table .is-step").length === 0), text(LANES_READOUT));
+
+// A button gives the data of a second sample to the same chart: two lanes, each with its own unit, on one axis of the time.
+click(lanesSample("host"));
+check("a button changes the sample of the lanes", await until(() => pressed(lanesSample("host")) === "true" && pressed(lanesSample("memory")) === "false" && $(LANES)?.getAttribute("data-lanes") === "2"), $(LANES)?.getAttribute("data-lanes"));
+check("the second sample has two lanes, and each lane has its head", await until(() => lanesCount("mark") === 16) && lanesHeads() === "Memory: 12 GB of 16 GB now | Processors: 6 of 8 now", [lanesCount("mark"), lanesHeads()]);
+check("the lanes have the name of the second sample", text("#lanes-title").includes("processors") && $(LANES)?.getAttribute("aria-label") === text("#lanes-title"), text("#lanes-title"));
+check("the table has the rows of the two lanes", lanesRows().length === 16 && lanesSlider?.max === "15", [lanesRows().length, lanesSlider?.max]);
+{
+  // A bar is at the same time in each lane, so its two marks have the same left side and the same width.
+  const marks = $$(`${LANES_PICTURE} .visuals-lanes-mark`).map((mark) => mark.getBoundingClientRect());
+  const same = marks.slice(0, 8).every((box, at) => Math.abs(box.left - (marks[at + 8]?.left ?? NaN)) < 0.5 && Math.abs(box.width - (marks[at + 8]?.width ?? NaN)) < 0.5);
+  check("the two lanes have one axis of the time", marks.length === 16 && same, marks.map((box) => [Math.round(box.left), Math.round(box.width)]));
+}
+if (lanesSlider !== null) {
+  lanesSlider.value = "13";
+  lanesSlider.dispatchEvent(new Event("input", { bubbles: true }));
+  check("a bar of the second lane tells its lane", await until(() => lanesFacts() === "10:10 to 10:45 | Planned | Build | Processors"), lanesFacts());
+  check("a size of the second lane has the unit of that lane", lanesSlider.getAttribute("aria-valuetext") === "Processors. Build docs: 4. Build. 10:10 to 10:45. Planned.", lanesSlider.getAttribute("aria-valuetext"));
+  lanesSlider.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+}
+click(lanesSample("memory"));
+check("the first sample of the lanes comes back", await until(() => lanesRows().length === 8 && $(LANES)?.getAttribute("data-lanes") === "1" && text(LANES_READOUT) === ""), [lanesRows().length, text(LANES_READOUT)]);
+
 export {};

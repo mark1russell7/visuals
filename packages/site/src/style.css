@@ -535,68 +535,89 @@ button {
   }
 }
 
-/* The forecast: the fourth plate. A wide page puts its chart at the left, as the globe is. */
-.plate-fan {
+/* The forecast and the lanes: the fourth and the fifth plate. A wide page puts their charts at the left, as the globe is. */
+.plate-fan,
+.plate-lanes {
   margin-top: 4rem;
 }
 
-.plate-fan h2 {
+.plate-fan h2,
+.plate-lanes h2 {
   margin-top: 0;
 }
 
-/* The chart of the package, with the colors of the page. The colors of its series are the colors of the package. */
-.fan {
+/* A chart of the package, with the colors of the page. The colors of its series are the colors of the package. */
+.fan,
+.lanes {
   --chart-ink: var(--ink);
   --chart-quiet: var(--quiet);
   --chart-line: var(--line);
   --chart-surface: var(--page);
   --chart-focus: var(--link);
+}
+
+.fan {
   --chart-height: clamp(14rem, 40vh, 19rem);
 }
 
-/* The title of the chart: the quantity and its unit. It keeps its height before the chart starts. */
-.fan-title {
+/* The hatch of the lanes has the color of the level `over` of the page. Each lane has the same height at each count of lanes. */
+.lanes {
+  --chart-alert: var(--level-over);
+  --chart-lane-height: clamp(9rem, 26vh, 12rem);
+}
+
+/* The title of a chart: the quantity and its unit. It keeps its height before the chart starts. */
+.fan-title,
+.lanes-title {
   min-height: 1.6em;
   margin: 1rem 0 0.5rem;
   font-weight: 600;
   text-align: start;
 }
 
-.plate-fan .views {
+.plate-fan .views,
+.plate-lanes .views {
   justify-content: flex-start;
 }
 
 /* One sample is in the chart. Its button has the color of a selection. */
-.plate-fan .views button[aria-pressed="true"] {
+.plate-fan .views button[aria-pressed="true"],
+.plate-lanes .views button[aria-pressed="true"] {
   border-color: var(--link);
   box-shadow: inset 0 0 0 1px var(--link);
 }
 
-.plate-fan .hint {
+.plate-fan .hint,
+.plate-lanes .hint {
   text-align: start;
 }
 
-.fan-read {
+.fan-read,
+.lanes-read {
   margin: 0;
 }
 
-.fan-data {
+.fan-data,
+.lanes-data {
   margin-top: 1rem;
 }
 
-.fan-data summary {
+.fan-data summary,
+.lanes-data summary {
   width: fit-content;
   padding: 0.375rem 0;
   cursor: pointer;
 }
 
 /* The box of the table. It scrolls to the side on a narrow page, and it shows a fade at the edge with more columns. */
-.fan-table.scroll-cue {
+.fan-table.scroll-cue,
+.lanes-table.scroll-cue {
   --scroll-cue-bg: var(--page);
   margin-top: 0.5rem;
 }
 
-.fan-table table {
+.fan-table table,
+.lanes-table table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.875rem;
@@ -604,7 +625,8 @@ button {
 }
 
 /* The title of the chart is above the chart. The caption gives it to a screen reader only. */
-.fan-table caption {
+.fan-table caption,
+.lanes-table caption {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -614,29 +636,61 @@ button {
 }
 
 .fan-table th,
-.fan-table td {
+.fan-table td,
+.lanes-table th,
+.lanes-table td {
   padding: 0.25rem 0.5rem;
   border-bottom: 1px solid var(--line);
   text-align: end;
   white-space: nowrap;
 }
 
-.fan-table th:first-child {
+.fan-table th:first-child,
+.lanes-table th:first-child,
+.lanes-table :is(th, td):nth-child(-n + 3) {
   text-align: start;
 }
 
-.fan-table thead th {
+.fan-table thead th,
+.lanes-table thead th {
   color: var(--quiet);
   font-weight: 600;
 }
 
-.fan-table tbody th {
+.fan-table tbody th,
+.lanes-table tbody th {
   font-weight: 400;
 }
 
-/* The row of the step that the chart shows. */
-.fan-table tr.is-step {
+/* The row of the step or of the bar that the chart shows. */
+.fan-table tr.is-step,
+.lanes-table tr.is-step {
   background: var(--panel);
+}
+
+/* The slider of the present of the lanes: its name, the slider and the time. The time keeps its width while it changes. */
+.lanes-clock {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  font-size: 0.9375rem;
+  text-align: start;
+}
+
+.lanes-clock input {
+  flex: 1;
+  min-width: 0;
+  height: 1.5rem;
+  margin: 0;
+  accent-color: var(--link);
+}
+
+.lanes-clock output {
+  min-width: 3em;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: end;
 }
 
 /* The frame of the picture of the conversation. It has the form of an answer when no panel of the picture has the form. */

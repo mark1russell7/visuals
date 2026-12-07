@@ -9,10 +9,12 @@
  *   --chart-line      the lines of the grid
  *   --chart-surface   the color behind the chart: the ring of a dot and of a line
  *   --chart-focus     the outline of the picture that has the keyboard
- *   --chart-series-1  the first series: the bands and the middle line of a fan
- *   --chart-series-2  the second series: the first line of a fan
- *   --chart-series-3  the third series: the second line of a fan
+ *   --chart-series-1  the first series: the bands and the middle line of a fan, and the first group of lanes
+ *   --chart-series-2  the second series: the first line of a fan, and the second group of lanes
+ *   --chart-series-3  the third series: the second line of a fan, and the third group of lanes
+ *   --chart-alert     the hatch of lanes, where the bars hold more than the capacity
  *   --chart-height    the height of the picture
+ *   --chart-lane-height  the height of one lane of lanes, when the page gives no --chart-height
  *
  * The default colors of the series are for a white surface and for a surface that is almost black.
  * They follow the property color-scheme of the page. A page with a different surface gives its own colors.
@@ -26,6 +28,7 @@
   --_series-1: var(--chart-series-1, light-dark(#257de0, #338ced));
   --_series-2: var(--chart-series-2, light-dark(#f47230, #e76624));
   --_series-3: var(--chart-series-3, light-dark(#00b894, #00a888));
+  --_alert: var(--chart-alert, #dc3c3d);
   container-type: inline-size;
   color: var(--_ink);
   text-align: start;
@@ -78,7 +81,8 @@
 }
 
 /* A steps axis goes from the left to the right in each language. A finger moves the page up and down, and the chart gets its move to the side. */
-.visuals-fan-plot {
+.visuals-fan-plot,
+.visuals-lanes-plot {
   position: relative;
   height: var(--chart-height, 15rem);
   direction: ltr;
@@ -86,7 +90,8 @@
 }
 
 /* The picture has the size of the plot, and one unit of the picture is one CSS pixel. */
-.visuals-fan-picture {
+.visuals-fan-picture,
+.visuals-lanes-picture {
   display: block;
   position: absolute;
   inset: 0;
@@ -99,7 +104,8 @@
  * The slider of the browser is behind the picture, and it is not visible. It gives the steps to a keyboard and to a screen reader.
  * A pointer does not use it: the plot finds the step that is nearest to the pointer.
  */
-.visuals-fan-range {
+.visuals-fan-range,
+.visuals-lanes-range {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -114,13 +120,15 @@
   appearance: none;
 }
 
-.visuals-fan-range:focus-visible + .visuals-fan-picture {
+.visuals-fan-range:focus-visible + .visuals-fan-picture,
+.visuals-lanes-range:focus-visible + .visuals-lanes-picture {
   border-radius: 0.125rem;
   outline: 2px solid var(--_focus);
   outline-offset: 2px;
 }
 
-.visuals-fan-message {
+.visuals-fan-message,
+.visuals-lanes-message {
   display: grid;
   position: absolute;
   inset: 0;
@@ -132,7 +140,8 @@
   text-align: center;
 }
 
-.visuals-fan-message[hidden] {
+.visuals-fan-message[hidden],
+.visuals-lanes-message[hidden] {
   display: none;
 }
 
@@ -207,7 +216,8 @@
 }
 
 /* The readout: the chosen step, then the value of each part. It keeps its height with no step, so the page below does not move. */
-.visuals-fan-readout {
+.visuals-fan-readout,
+.visuals-lanes-readout {
   display: flex;
   flex-wrap: wrap;
   align-content: start;
@@ -219,27 +229,190 @@
   line-height: 1.5;
 }
 
-/* A narrow chart has the readout on three lines or fewer. */
+/* A narrow chart has the readout of a fan on three lines or fewer, and the readout of lanes on two lines or fewer. */
 @container (max-width: 34rem) {
   .visuals-fan-readout {
     min-height: 4.5em;
   }
+
+  .visuals-lanes-readout {
+    min-height: 3em;
+  }
 }
 
-.visuals-fan-at {
+.visuals-fan-at,
+.visuals-lanes-name {
   font-weight: 600;
 }
 
-.visuals-fan-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
+.visuals-lanes-fact {
   color: var(--_quiet);
   white-space: nowrap;
 }
 
+.visuals-fan-item,
+.visuals-lanes-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  white-space: nowrap;
+}
+
+.visuals-fan-item {
+  color: var(--_quiet);
+}
+
 .visuals-fan-value {
   color: var(--_ink);
+  font-weight: 600;
+}
+
+/*
+ * Lanes. Each lane has one plot, and one lane more gives the picture more height.
+ * A chart with more than 8 lanes has the height of 8 lanes: its page gives it a height with --chart-height.
+ */
+.visuals-lanes {
+  --_lanes: 8;
+}
+
+.visuals-lanes[data-lanes="0"],
+.visuals-lanes[data-lanes="1"] {
+  --_lanes: 1;
+}
+
+.visuals-lanes[data-lanes="2"] {
+  --_lanes: 2;
+}
+
+.visuals-lanes[data-lanes="3"] {
+  --_lanes: 3;
+}
+
+.visuals-lanes[data-lanes="4"] {
+  --_lanes: 4;
+}
+
+.visuals-lanes[data-lanes="5"] {
+  --_lanes: 5;
+}
+
+.visuals-lanes[data-lanes="6"] {
+  --_lanes: 6;
+}
+
+.visuals-lanes[data-lanes="7"] {
+  --_lanes: 7;
+}
+
+/* The picture has 14 pixels more than its lanes: the space of the texts of the axis of the time, less one space between two lanes. */
+.visuals-lanes-plot {
+  height: var(--chart-height, calc(var(--_lanes) * var(--chart-lane-height, 10rem) + 0.875rem));
+}
+
+/* The chart as one text. A person does not see it, and a screen reader reads it. */
+.visuals-lanes-summary {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The head of a lane: its name, and its load at the present. */
+.visuals-lanes-head {
+  fill: var(--_ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The time after the present has a thin layer of the color of the text. */
+.visuals-lanes-future {
+  fill: color-mix(in srgb, var(--_ink) 5%, transparent);
+  stroke: none;
+}
+
+.visuals-lanes-bar,
+.visuals-lanes-ghost {
+  --_bar: var(--_series-1);
+}
+
+/* The sign of a ghost in the legend of a chart with groups: the color of no group. */
+.visuals-lanes-ghost[data-series="0"] {
+  --_bar: var(--_quiet);
+}
+
+.visuals-lanes-bar[data-series="2"],
+.visuals-lanes-ghost[data-series="2"] {
+  --_bar: var(--_series-2);
+}
+
+.visuals-lanes-bar[data-series="3"],
+.visuals-lanes-ghost[data-series="3"] {
+  --_bar: var(--_series-3);
+}
+
+.visuals-lanes-bar {
+  fill: var(--_bar);
+  stroke: none;
+}
+
+/*
+ * A ghost: a bar that did not start, or the part of a bar after the present. It has the color of its group in a thin layer,
+ * and a border of dashes. Thus a person who does not see the colors tells a ghost from a bar.
+ */
+.visuals-lanes-ghost {
+  fill: light-dark(color-mix(in srgb, var(--_bar) 16%, transparent), color-mix(in srgb, var(--_bar) 24%, transparent));
+  stroke: var(--_bar);
+  stroke-width: 1px;
+  stroke-dasharray: 4 3;
+}
+
+/* The chosen bar has a border of the color of the text, and each other bar has less color. */
+.visuals-lanes-mark[data-on] > * {
+  stroke: var(--_ink);
+  stroke-width: 2px;
+}
+
+.visuals-lanes-picture:has([data-on]) .visuals-lanes-mark:not([data-on]) {
+  opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .visuals-lanes-mark {
+    transition: opacity 120ms ease-out;
+  }
+}
+
+.visuals-lanes-capacity,
+.visuals-lanes-over,
+.visuals-lanes-now {
+  fill: none;
+  stroke: var(--_ink);
+  stroke-width: 1px;
+  pointer-events: none;
+}
+
+.visuals-lanes-capacity {
+  stroke-width: 1.5px;
+  stroke-dasharray: 6 4;
+}
+
+/* The hatch tells that the bars hold more than the capacity. The legend has its name, so the color is not the only sign. */
+.visuals-lanes-over {
+  stroke: var(--_alert);
+  stroke-width: 1.5px;
+}
+
+.visuals-lanes-now {
+  shape-rendering: crispEdges;
+}
+
+.visuals-chart-tick.visuals-lanes-at {
+  fill: var(--_ink);
   font-weight: 600;
 }
 
@@ -257,6 +430,16 @@
     --_series-1: CanvasText;
     --_series-2: CanvasText;
     --_series-3: CanvasText;
+    --_alert: CanvasText;
+  }
+
+  /* A ghost has only its border of dashes. The readout and the table tell the group of a bar. */
+  .visuals-lanes-ghost {
+    fill: none;
+  }
+
+  .visuals-lanes-mark[data-on] > * {
+    stroke: Highlight;
   }
 
   .visuals-fan-line[data-series="2"] {
