@@ -1,5 +1,0 @@
----
-"@mark1russell7/visuals": patch
----
-
-The fan keeps its readout after a click or a tap. Before, a press in the plot took the focus from the slider of the chart. The loss of the focus removed the chosen step, so the readout became empty. The arrow keys now continue from the step of the press. The lanes have the same correction, because the two views share this code. A chart in a shadow tree now reads the focus in the root of that tree. `FanLook` has two rules for the axis of the values, `floor` and `whole`. The axis does not start below `floor`, and with `whole` each of its ticks is a whole number. Use `floor: 0` and `whole` for a count. `niceAxis` gets the same rules as its fourth parameter, with the type `AxisRule`. The view of a fan has `setLine`, which sets the points of one line. The view then draws only the lines again when the two axes stay, and each other part stays. `fanLinePicture` is the pure function of that step. `FanWords` has the word `band`, a function that gives a band its name from its two levels. The legend and the readout show that name, for example "8 of 10 runs". With no such function, a band has the names of its two levels.
