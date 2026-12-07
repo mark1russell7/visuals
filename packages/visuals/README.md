@@ -16,7 +16,8 @@ The package has eleven entries and three style sheets:
 - The entry `/graph` has the stage of a flat picture, for example a graph of boxes and edges. It does not need `three`.
 - The entry `/slabs` has a board of slabs as data, its probe, its views and its still picture as SVG. It does not need `three`.
 - The entry `/orbits` has the marks that move around a ball, and a title that rolls. It also needs `three`.
-- The entry `/charts` has the flat charts of a page, for example a forecast as a fan. It does not need `three`.
+- The entry `/charts` has the flat charts of a page: a forecast as a fan, and work on lanes. It does not need `three`.
+- Each chart has an entry of its own: `/charts/fan` and `/charts/lanes`. The entry `/charts/core` has their shared parts.
 - The file `/charts.css` is the style sheet of the charts.
 
 ## Install
@@ -1009,7 +1010,87 @@ chart.setFan({ ...fan, lines: [] });
 - `fanPicture` gives the geometry of the picture as plain data, with no browser. A test in Node.js examines it.
 - The words of the chart are English. The option `words` gives the words of a different language.
 - The chart writes no inline style and no inline script, so it works under a strict content security policy.
-- The build measures the JavaScript of the entry and stops above a budget, which `tsdown.config.ts` has.
+
+## Lanes
+
+The second chart of the entry `/charts` is the lanes: the work that holds a resource through time.
+Each lane is one resource, and each bar is one piece of work on it.
+
+```ts
+import { checkLanes, createLanes, laneOver, lanesTable, type Lanes } from "@mark1russell7/visuals/charts/lanes";
+import "@mark1russell7/visuals/charts.css";
+
+// The memory that each job holds on one host, in minutes. The present is the minute 60.
+const lanes: Lanes = {
+  groups: ["Build", "Test"],
+  now: 60,
+  lanes: [
+    {
+      name: "Memory",
+      capacity: 16,
+      bars: [
+        { name: "Build web", start: 30, end: 70, size: 8 },
+        { name: "Test web", start: 50, end: 95, size: 4, group: 1 },
+        // The two planned bars did not start. The chart shows each of them as a ghost.
+        { name: "Build docs", start: 70, end: 105, size: 6, planned: true },
+        { name: "Build api", start: 80, end: 90, size: 8, planned: true },
+      ],
+    },
+  ],
+};
+
+checkLanes(lanes); // => []
+
+// From the minute 80 to the minute 90, the plan holds 18 GB of the 16 GB of the host.
+laneOver(lanes.lanes[0]!); // => [{ from: 80, to: 90 }]
+
+const format = { y: (size: number) => `${String(size)} GB` };
+const chart = createLanes(document.body, {
+  label: "The memory of a build host, in GB",
+  lanes,
+  format,
+});
+
+lanesTable(lanes, format).rows[2]; // => ["Memory", "Build docs", "Build", "70", "105", "6 GB", "Planned"]
+
+// After new data, the chart draws the new lanes and keeps its look.
+chart.setLanes({ ...lanes, now: 75 });
+```
+
+- The chart plans nothing. A producer gives the bars that started, and the bars of its plan with `planned: true`.
+- Each lane has its own axis of the sizes, in its own unit. All lanes have one axis of the time.
+- A bar has the height of its size. Bars of the same time are one above the other, and `laneStack` gives their bases.
+- A bar keeps one base for all its time. A bar that runs does not move when a plan changes.
+- With `now`, the picture has a line at the present. A bar is solid before the line and a ghost after it.
+- A lane with a `capacity` has a dashed line there. A hatch shows each span in which the bars hold more.
+- `laneOver` gives those spans as data. It counts the planned bars, so a span after the present tells that the plan does not fit.
+- The head of a lane tells its load at the present: the sum of the bars that run.
+- A chart has three groups or fewer. Each group has one color, and the legend names each group.
+- `checkLanes` gives the faults of the data. The chart shows the first fault as a text, and it draws no picture.
+- A pointer chooses the bar below it. The readout shows the name, the size, the time, the state and the group of that bar.
+- The chart has an `input` of the type `range`. A keyboard and a screen reader go through the bars with it.
+- The key `Escape` removes the chosen bar. `laneBarText` gives the text of one bar, and `lanesText` gives the chart as one text.
+- `onBar` gets each bar that a person chooses, and `setBar` sets the bar from the page.
+- `lanesTable` gives the bars as rows of texts. A page shows them as the table view of the chart.
+- `lanesPicture` gives the geometry of the picture as plain data, with no browser. A test in Node.js examines it.
+- The other bars fade when a person chooses a bar. A system that asks for reduced motion gets no fade.
+- The words of the chart are English. The option `words` gives the words of a different language.
+- The chart writes no inline style and no inline script, so it works under a strict content security policy.
+
+## The entries and the colors of the charts
+
+Each chart has an entry of its own. A page with no bundler loads only the chart that it shows.
+
+| Entry | What it has |
+| --- | --- |
+| `/charts/fan` | The fan: its data, its check, its picture and its view. |
+| `/charts/lanes` | The lanes: their data, their check, their picture and their view. |
+| `/charts/core` | The parts that the charts share: the axes, the frame of a plot and the shared words. |
+| `/charts` | Each name of the three entries above. A page with a bundler imports from it. |
+
+- The build measures the JavaScript of each chart: its entry and the shared files that the entry loads.
+- Each chart has its own budget in `tsdown.config.ts`, and the build stops above a budget.
+- A new chart comes with its own entry and its own budget.
 
 The style sheet is plain CSS. A chart takes its font and the color of its text from the page.
 The default colors of the series follow the property `color-scheme` of the page.
@@ -1021,10 +1102,12 @@ The default colors of the series follow the property `color-scheme` of the page.
 | `--chart-line` | The color of the lines of the grid. | 16% of the color of the text |
 | `--chart-surface` | The color in the ring of a dot and of a line. Give it the color behind the chart. | `Canvas` |
 | `--chart-focus` | The color of the outline of the picture that has the keyboard. | `Highlight` |
-| `--chart-series-1` | The color of the bands and of the middle line. | A blue |
-| `--chart-series-2` | The color of the first line on top. | An orange |
-| `--chart-series-3` | The color of the second line on top. | A green |
-| `--chart-height` | The height of the picture. | `15rem` |
+| `--chart-series-1` | The color of the bands and of the middle line of a fan, and of the first group of lanes. | A blue |
+| `--chart-series-2` | The color of the first line on top of a fan, and of the second group of lanes. | An orange |
+| `--chart-series-3` | The color of the second line on top of a fan, and of the third group of lanes. | A green |
+| `--chart-alert` | The color of the hatch of lanes, where the bars hold more than the capacity. | A red |
+| `--chart-height` | The height of the picture. | `15rem` for a fan |
+| `--chart-lane-height` | The height of one lane, for lanes with no `--chart-height`. | `10rem` |
 
 ## The camera maths
 

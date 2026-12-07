@@ -20,7 +20,7 @@ import {
   type Fan,
   type FanFaultCode,
   type FanWords,
-} from "./fan.ts";
+} from "./fan-model.ts";
 
 /** A fan of five levels at three steps, with one line that ends before the last step. */
 const FAN: Fan = {

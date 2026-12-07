@@ -1,35 +1,5 @@
-export { axisPart, axisText, niceAxis, tickStep, tightAxis, valueText, type ChartAxis } from "./charts/axis.ts";
-export { plotOf, type ChartInset, type ChartSize, type ChartTick } from "./charts/frame.ts";
-export {
-  FAN_FAULT_CODES,
-  FAN_INSET,
-  FAN_LINE_LIMIT,
-  FAN_WORDS,
-  checkFan,
-  fanBands,
-  fanFormat,
-  fanMiddle,
-  fanNames,
-  fanPicture,
-  fanPlace,
-  fanReadout,
-  fanStepAt,
-  fanTable,
-  fanText,
-  lineValue,
-  type Fan,
-  type FanBandLevels,
-  type FanFault,
-  type FanFaultCode,
-  type FanFormat,
-  type FanLine,
-  type FanNames,
-  type FanPicture,
-  type FanPictureOptions,
-  type FanReadout,
-  type FanStep,
-  type FanTable,
-  type FanTexts,
-  type FanWords,
-} from "./charts/fan.ts";
-export { createFan, type FanLook, type FanOptions, type FanView } from "./charts/fan-view.ts";
+// The entry `./charts`: each chart together, for a page with a bundler. Each chart has an entry of its own.
+// A page with no bundler loads `./charts/fan` or `./charts/lanes`, so it does not load the code of a chart that it does not show.
+export * from "./charts/core.ts";
+export * from "./charts/fan.ts";
+export * from "./charts/lanes.ts";

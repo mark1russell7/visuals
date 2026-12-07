@@ -1,4 +1,6 @@
-import { FAN_INSET, FAN_WORDS, checkFan, fanFormat, fanNames, fanPicture, fanPlace, fanReadout, fanStepAt, fanText, type Fan, type FanFault, type FanFormat, type FanPicture, type FanWords } from "./fan.ts";
+import { KEY_LINE, TICK_GAP, chartElements, followChoice, followSize, leftFor, setAttribute as set, thinTexts } from "./dom.ts";
+import { FAN_INSET, FAN_WORDS, checkFan, fanFormat, fanNames, fanPicture, fanPlace, fanReadout, fanStepAt, fanText, type Fan, type FanFault, type FanFormat, type FanPicture, type FanWords } from "./fan-model.ts";
+import { pixel as fmt } from "./frame.ts";
 
 /** The parts of the look of a fan that change with its data. */
 export interface FanLook {
@@ -43,23 +45,8 @@ export interface FanView {
   dispose(): void;
 }
 
-const SVG = "http://www.w3.org/2000/svg";
-
-/** The box of the sign of a part in the legend and in the readout, and the line of a sign. */
-const KEY_BOX = "0 0 16 10";
-const KEY_LINE = "M1 5H15";
-
 /** The radius of the dot of a line at the chosen step, in CSS pixels. */
 const DOT = 4;
-
-/** The space between the plot and a text of an axis, in CSS pixels. */
-const TICK_GAP = 6;
-
-/** The smallest space between two texts of the axis of the steps, in CSS pixels. */
-const TEXT_GAP = 8;
-
-/** This function gives the text of one number for an attribute, with one decimal. */
-const fmt = (value: number): string => String(Math.round(value * 10) / 10);
 
 /**
  * This function makes the view of a fan in a container of a page. The style sheet `@mark1russell7/visuals/charts.css` draws it.
@@ -71,7 +58,7 @@ const fmt = (value: number): string => String(Math.round(value * 10) / 10);
  */
 export function createFan(container: HTMLElement, options: FanOptions): FanView {
   const page = container.ownerDocument;
-  const view = page.defaultView;
+  const { make, shape, text, sign } = chartElements(page);
   const words: FanWords = { ...FAN_WORDS, ...options.words };
   let fan = options.fan;
   let look: FanLook = { label: options.label, format: options.format, zero: options.zero };
@@ -81,30 +68,7 @@ export function createFan(container: HTMLElement, options: FanOptions): FanView 
   /** The space for the texts of the axis of the values. The view measures the texts after it draws them. */
   let left = FAN_INSET.left;
   let chosen: number | undefined;
-  let disposed = false;
 
-  const make = <K extends keyof HTMLElementTagNameMap>(tag: K, name: string): HTMLElementTagNameMap[K] => {
-    const element = page.createElement(tag);
-    element.className = name;
-    return element;
-  };
-  const shape = <K extends keyof SVGElementTagNameMap>(tag: K, name: string, attributes: Readonly<Record<string, string | number>> = {}): SVGElementTagNameMap[K] => {
-    const element = page.createElementNS(SVG, tag);
-    element.setAttribute("class", name);
-    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, String(value));
-    return element;
-  };
-  const text = (content: string, attributes: Readonly<Record<string, string | number>>): SVGTextElement => {
-    const element = shape("text", "visuals-chart-tick", attributes);
-    element.textContent = content;
-    return element;
-  };
-  /** The sign of a part is a small picture with the classes of the part. Thus the sign has the look of the part in each theme. */
-  const sign = (...parts: SVGElement[]): SVGSVGElement => {
-    const element = shape("svg", "visuals-chart-key", { viewBox: KEY_BOX, "aria-hidden": "true", focusable: "false" });
-    element.append(...parts);
-    return element;
-  };
   const middleSign = (): SVGSVGElement => sign(shape("path", "visuals-fan-middle", { d: KEY_LINE }));
   // The bands are on top of each other in the picture, so a narrow band has the color of each band around it too.
   const bandSign = (band: number, count: number): SVGSVGElement => sign(...Array.from({ length: count - band }, () => shape("rect", "visuals-fan-band", { x: 0, y: 1, width: 16, height: 8, rx: 2 })));
@@ -128,11 +92,6 @@ export function createFan(container: HTMLElement, options: FanOptions): FanView 
 
   /** The state of the data: a fan with a fault and a fan with no step have no picture. */
   const state = (): "ready" | "empty" | "fault" => (faults.length > 0 ? "fault" : fan.steps.length === 0 ? "empty" : "ready");
-
-  /** This function sets an attribute only when its value changes. */
-  const set = (target: Element, name: string, value: string): void => {
-    if (target.getAttribute(name) !== value) target.setAttribute(name, value);
-  };
 
   /** This function shows the parts of the chart that do not change with its size: the name, the legend, the slider and the message. */
   function drawFrame(): void {
@@ -178,30 +137,6 @@ export function createFan(container: HTMLElement, options: FanOptions): FanView 
     return { values, steps };
   }
 
-  /**
-   * This function removes the texts of the axis of the steps that touch the text before them.
-   * It keeps the first text and each text at an equal count after it, so the texts that stay have equal distances.
-   */
-  function thin(texts: readonly SVGTextElement[]): void {
-    const boxes = texts.map((item) => (typeof item.getBBox === "function" ? item.getBBox() : undefined));
-    const clear = (every: number): boolean => {
-      let end = -Infinity;
-      for (let at = 0; at < boxes.length; at += every) {
-        const box = boxes[at];
-        // A picture that is not in view has no measure.
-        if (box === undefined || box.width === 0) return true;
-        if (box.x < end + TEXT_GAP) return false;
-        end = box.x + box.width;
-      }
-      return true;
-    };
-    let every = 1;
-    while (every < texts.length && !clear(every)) every += 1;
-    texts.forEach((item, at) => {
-      if (at % every !== 0) item.remove();
-    });
-  }
-
   /** This function draws the picture for the size of the plot. A plot with no size has no picture. */
   function draw(): void {
     const size = { width: plot.clientWidth, height: plot.clientHeight };
@@ -215,14 +150,13 @@ export function createFan(container: HTMLElement, options: FanOptions): FanView 
     picture = drawn();
     let texts = paint(picture);
     // The texts of the axis of the values get the space that they need. A picture that is not in view has no measure.
-    const widest = Math.max(0, ...texts.values.map((value) => (typeof value.getBBox === "function" ? value.getBBox().width : 0)));
-    const need = Math.ceil(widest) + TICK_GAP + 2;
-    if (widest > 0 && need !== left) {
+    const need = leftFor(texts.values, left);
+    if (need !== left) {
       left = need;
       picture = drawn();
       texts = paint(picture);
     }
-    thin(texts.steps);
+    thinTexts(texts.steps);
     show();
   }
 
@@ -279,38 +213,15 @@ export function createFan(container: HTMLElement, options: FanOptions): FanView 
     if (tell) options.onStep?.(next);
   }
 
-  const stepUnder = (event: PointerEvent): number | undefined => (picture === undefined ? undefined : fanStepAt(picture, event.clientX - svg.getBoundingClientRect().left));
-  const onMove = (event: PointerEvent): void => {
-    choose(stepUnder(event), true);
-  };
-  const onDown = (event: PointerEvent): void => {
-    choose(stepUnder(event), true);
-    // The arrow keys then continue from the step of the pointer.
-    if (!range.disabled) range.focus({ preventScroll: true });
-  };
-  const onLeave = (event: PointerEvent): void => {
-    // A touch has no pointer that stays, so its step stays. The step of a slider with the focus stays too.
-    if (event.pointerType === "mouse" && page.activeElement !== range) choose(undefined, true);
-  };
-  const onInput = (): void => {
-    choose(Number(range.value), true);
-  };
-  const onFocus = (): void => {
-    if (chosen === undefined) choose(Number(range.value), true);
-  };
-  const onBlur = (): void => {
-    choose(undefined, true);
-  };
-  const onKey = (event: KeyboardEvent): void => {
-    if (event.key === "Escape") choose(undefined, true);
-  };
-  plot.addEventListener("pointermove", onMove);
-  plot.addEventListener("pointerdown", onDown);
-  plot.addEventListener("pointerleave", onLeave);
-  range.addEventListener("input", onInput);
-  range.addEventListener("focus", onFocus);
-  range.addEventListener("blur", onBlur);
-  range.addEventListener("keydown", onKey);
+  const unchoose = followChoice(
+    plot,
+    range,
+    (event) => (picture === undefined ? undefined : fanStepAt(picture, event.clientX - svg.getBoundingClientRect().left)),
+    () => chosen,
+    (index) => {
+      choose(index, true);
+    },
+  );
 
   range.value = "0";
   container.append(element);
@@ -318,17 +229,7 @@ export function createFan(container: HTMLElement, options: FanOptions): FanView 
   draw();
 
   // The picture has the width of its container. A new width gives new ticks, and the texts keep their size.
-  const observer =
-    typeof view?.ResizeObserver === "function"
-      ? new view.ResizeObserver(() => {
-          if (!disposed && (plot.clientWidth !== picture?.size.width || plot.clientHeight !== picture?.size.height)) draw();
-        })
-      : undefined;
-  observer?.observe(plot);
-  // A font that loads later changes the widths of the texts of the axis.
-  void page.fonts?.ready.then(() => {
-    if (!disposed) draw();
-  });
+  let unfollow: (() => void) | undefined = followSize(plot, () => picture?.size, draw);
 
   return {
     element,
@@ -348,16 +249,10 @@ export function createFan(container: HTMLElement, options: FanOptions): FanView 
       choose(index, false);
     },
     dispose(): void {
-      if (disposed) return;
-      disposed = true;
-      observer?.disconnect();
-      plot.removeEventListener("pointermove", onMove);
-      plot.removeEventListener("pointerdown", onDown);
-      plot.removeEventListener("pointerleave", onLeave);
-      range.removeEventListener("input", onInput);
-      range.removeEventListener("focus", onFocus);
-      range.removeEventListener("blur", onBlur);
-      range.removeEventListener("keydown", onKey);
+      if (unfollow === undefined) return;
+      unfollow();
+      unfollow = undefined;
+      unchoose();
       element.remove();
     },
   };
