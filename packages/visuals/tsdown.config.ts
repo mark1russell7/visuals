@@ -85,13 +85,14 @@ export default defineConfig({
     "build:done": ({ chunks }) => {
       const code = new Map<string, BuiltCode>(chunks.flatMap((chunk) => (chunk.type === "chunk" ? [[chunk.fileName, chunk] as const] : [])));
       const over: string[] = [];
+      const sizes: string[] = [];
       for (const [entry, budget] of VIEW_BUDGETS) {
         const { bytes, files } = loadOf(code, entry);
         const text = `The entry ./${entry} has ${String(bytes)} bytes of JavaScript in ${files.join(", ")}. Its budget is ${String(budget)} bytes.`;
-        if (bytes > budget) over.push(text);
-        else console.log(text);
+        (bytes > budget ? over : sizes).push(text);
       }
-      console.log(`The entry ./${CHARTS_ENTRY} has ${String(loadOf(code, CHARTS_ENTRY).bytes)} bytes of JavaScript. It has no budget: each view has its own.`);
+      sizes.push(`The entry ./${CHARTS_ENTRY} has ${String(loadOf(code, CHARTS_ENTRY).bytes)} bytes of JavaScript. It has no budget: each view has its own.`);
+      console.log(sizes.join("\n"));
       if (over.length > 0) throw new Error(over.join("\n"));
     },
   },
