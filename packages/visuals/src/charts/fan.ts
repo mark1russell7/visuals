@@ -7,6 +7,7 @@ export {
   checkFan,
   fanBands,
   fanFormat,
+  fanLinePicture,
   fanMiddle,
   fanNames,
   fanPicture,

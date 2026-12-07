@@ -1,9 +1,14 @@
+import type { Point } from "@mark1russell7/layout-contract";
+import type { AxisRule } from "./axis.ts";
 import { KEY_LINE, TICK_GAP, chartElements, followChoice, followSize, leftFor, setAttribute as set, thinTexts } from "./dom.ts";
-import { FAN_INSET, FAN_WORDS, checkFan, fanFormat, fanNames, fanPicture, fanPlace, fanReadout, fanStepAt, fanText, type Fan, type FanFault, type FanFormat, type FanPicture, type FanWords } from "./fan-model.ts";
+import { FAN_INSET, FAN_WORDS, checkFan, fanFormat, fanLinePicture, fanNames, fanPicture, fanPlace, fanReadout, fanStepAt, fanText, type Fan, type FanFault, type FanFormat, type FanPicture, type FanWords } from "./fan-model.ts";
 import { pixel as fmt } from "./frame.ts";
 
-/** The parts of the look of a fan that change with its data. */
-export interface FanLook {
+/**
+ * The parts of the look of a fan that change with its data.
+ * The rules of the axis of the values are `floor` and `whole`: a count has the floor 0 and whole ticks.
+ */
+export interface FanLook extends AxisRule {
   /** The name of the chart for a person who does not see it. A look with no name keeps the name of the chart. */
   readonly label?: string | undefined;
   /** The texts of the numbers: the ticks, the readout and the text for a screen reader. */
@@ -37,6 +42,12 @@ export interface FanView {
   faults(): readonly FanFault[];
   /** This function sets new data, and optionally a new look. A part of the look that it does not get stays. */
   setFan(fan: Fan, look?: FanLook): void;
+  /**
+   * This function sets the points of one line of the chart: `line` is its index in `lines` of the fan.
+   * Use it for a line that grows while a person looks at the chart. The result is the result of `setFan` with these points.
+   * The view draws only the lines again when the two axes stay. An index with no line changes nothing.
+   */
+  setLine(line: number, points: readonly Point[]): void;
   /** This function gives the index of the chosen step, or `undefined` when the chart shows no step. */
   step(): number | undefined;
   /** This function sets the chosen step from the page. It does not start `onStep`. */
@@ -61,7 +72,8 @@ export function createFan(container: HTMLElement, options: FanOptions): FanView 
   const { make, shape, text, sign } = chartElements(page);
   const words: FanWords = { ...FAN_WORDS, ...options.words };
   let fan = options.fan;
-  let look: FanLook = { label: options.label, format: options.format, zero: options.zero };
+  // The options have each part of the first look.
+  let look: FanLook = options;
   let faults = checkFan(fan);
   let format = fanFormat(fan, look.format);
   let picture: FanPicture | undefined;
@@ -146,7 +158,7 @@ export function createFan(container: HTMLElement, options: FanOptions): FanView 
       show();
       return;
     }
-    const drawn = (): FanPicture => fanPicture(fan, size, { inset: { left }, format: look.format, zero: look.zero });
+    const drawn = (): FanPicture => fanPicture(fan, size, { ...look, inset: { left } });
     picture = drawn();
     let texts = paint(picture);
     // The texts of the axis of the values get the space that they need. A picture that is not in view has no measure.
@@ -231,18 +243,38 @@ export function createFan(container: HTMLElement, options: FanOptions): FanView 
   // The picture has the width of its container. A new width gives new ticks, and the texts keep their size.
   let unfollow: (() => void) | undefined = followSize(plot, () => picture?.size, draw);
 
+  // This function sets new data. With `lines`, only the lines of the data changed.
+  function update(next: Fan, nextLook: FanLook | undefined, lines: boolean): void {
+    fan = next;
+    if (nextLook !== undefined) look = { ...look, ...nextLook, label: nextLook.label ?? look.label };
+    faults = checkFan(fan);
+    format = fanFormat(fan, look.format);
+    if (chosen !== undefined && (chosen >= fan.steps.length || faults.length > 0)) chosen = undefined;
+    // The picture keeps its other parts when the two axes stay. Then the legend, the ticks and the bands are the same elements.
+    const drawn = lines && picture !== undefined && faults.length === 0 ? fanLinePicture(picture, fan, look) : undefined;
+    if (drawn === undefined) {
+      drawFrame();
+      draw();
+      return;
+    }
+    picture = drawn;
+    svg.querySelectorAll(".visuals-fan-halo,.visuals-fan-line").forEach((path, index) => {
+      // Each line has two paths: its halo, then the line.
+      set(path, "d", drawn.lines[index >> 1] ?? "");
+    });
+    show();
+  }
+
   return {
     element,
     fan: () => fan,
     faults: () => faults,
     setFan(next, nextLook): void {
-      fan = next;
-      if (nextLook !== undefined) look = { ...look, ...nextLook, label: nextLook.label ?? look.label };
-      faults = checkFan(fan);
-      format = fanFormat(fan, look.format);
-      if (chosen !== undefined && (chosen >= fan.steps.length || faults.length > 0)) chosen = undefined;
-      drawFrame();
-      draw();
+      update(next, nextLook, false);
+    },
+    setLine(at, points): void {
+      const lines = fan.lines ?? [];
+      if (lines[at] !== undefined) update({ ...fan, lines: lines.map((line, index) => (index === at ? { ...line, points } : line)) }, undefined, true);
     },
     step: () => chosen,
     setStep(index): void {

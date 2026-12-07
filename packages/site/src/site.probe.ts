@@ -35,6 +35,53 @@ const frames = (count: number): Promise<void> =>
     };
     next(count);
   });
+/**
+ * This function takes the focus from the element that has it. It is the default of a press on an element that cannot have the focus.
+ * A browser gives no focus event in a page that does not have the focus of the system. The probe gives the event then.
+ */
+const unfocus = (): void => {
+  const active = document.activeElement;
+  if (!(active instanceof HTMLElement) || active === document.body) return;
+  active.blur();
+  if (!document.hasFocus()) active.dispatchEvent(new FocusEvent("blur"));
+};
+/**
+ * This function does a full press in the plot of a chart, with a mouse or with a touch.
+ * It sends each event of a click or of a tap, in the sequence of a browser.
+ * The probe has no real pointer, so it also does the default of `mousedown`: the focus leaves, unless the page stops the default.
+ */
+const press = (plot: HTMLElement, pointerType: "mouse" | "touch", x: number, y: number): void => {
+  const at = { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y };
+  const pointer = (type: string, buttons: number): boolean => plot.dispatchEvent(new PointerEvent(type, { ...at, pointerId: 1, pointerType, isPrimary: true, button: type === "pointermove" ? -1 : 0, buttons }));
+  const mouse = (type: string, buttons: number): boolean => plot.dispatchEvent(new MouseEvent(type, { ...at, button: 0, buttons, detail: 1 }));
+  if (pointerType === "mouse") pointer("pointermove", 0);
+  pointer("pointerdown", 1);
+  // The pointer of a touch ends when the finger lifts. A browser sends the mouse events of a tap after that.
+  if (pointerType === "touch") {
+    pointer("pointerup", 0);
+    plot.dispatchEvent(new PointerEvent("pointerleave", { pointerId: 1, pointerType, isPrimary: true, clientX: x, clientY: y }));
+  }
+  if (mouse("mousedown", 1)) unfocus();
+  if (pointerType === "mouse") pointer("pointerup", 0);
+  mouse("mouseup", 0);
+  mouse("click", 0);
+};
+/**
+ * This function checks that a press in the plot of a chart keeps its item, for a mouse and for a touch.
+ * The fault of this class: a press moves the focus from the slider of the chart, and the loss of the focus removes the item.
+ * `read` gives the text of the item in the readout, and `item` is the text of the item at the point of the press.
+ */
+const pressKeeps = async (name: string, plot: HTMLElement, slider: HTMLElement | null, read: () => string, item: string, x: number, y: number): Promise<void> => {
+  for (const pointer of ["mouse", "touch"] as const) {
+    const kind = pointer === "mouse" ? "a click" : "a tap";
+    press(plot, pointer, x, y);
+    await frames(2);
+    check(`${name} keeps the item of ${kind}`, item !== "" && read() === item, [item, read()]);
+    check(`the slider of ${name} has the focus after ${kind}, so the arrow keys continue`, document.activeElement === slider, document.activeElement?.className);
+    unfocus();
+    check(`the item of ${kind} leaves ${name} with the focus`, await until(() => read() === ""), read());
+  }
+};
 /** The names of the places that are in the picture. */
 const names = (): HTMLElement[] => $$("#globe .visuals-label").filter((name) => !name.classList.contains("visuals-label-off"));
 
@@ -408,7 +455,7 @@ const fanParts = (): string => $$("#fan .visuals-chart-entry").map((part) => par
 const fanSample = (id: string): string => `#fan-views [data-fan="${id}"]`;
 check("the page shows the chart of the forecast", await until(() => $(`${FAN}[data-state="ready"] .visuals-fan-picture .visuals-fan-middle`) !== null, 8000), $(FAN)?.getAttribute("data-state"));
 check("the chart has two bands and one line on top", $$("#fan .visuals-fan-picture .visuals-fan-band").length === 2 && $$("#fan .visuals-fan-picture .visuals-fan-line").length === 1, [$$("#fan .visuals-fan-picture .visuals-fan-band").length, $$("#fan .visuals-fan-picture .visuals-fan-line").length]);
-check("the legend names each part of the chart", fanParts() === "Median, p25 to p75, p10 to p90, Real path", fanParts());
+check("the legend names each part of the chart", fanParts() === "Median, 5 of 10 runs, 8 of 10 runs, Real path", fanParts());
 check("the chart has the name of its sample", text("#fan-title") !== "" && $(FAN)?.getAttribute("aria-label") === text("#fan-title"), [text("#fan-title"), $(FAN)?.getAttribute("aria-label")]);
 check("the first sample is on", pressed(fanSample("queue")) === "true" && pressed(fanSample("plans")) === "false", [pressed(fanSample("queue")), pressed(fanSample("plans"))]);
 {
@@ -430,7 +477,7 @@ if (fanSlider !== null) {
   fanSlider.dispatchEvent(new Event("input", { bubbles: true }));
   check("the slider chooses a step, and the readout shows its values", await until(() => text(FAN_AT) === "+12 min"), text(FAN_READOUT));
   check("the readout has the middle, each band and the line", $$(`${FAN_READOUT} .visuals-fan-item`).length === 4 && text(`${FAN_READOUT} .visuals-fan-value`) === "17.3", text(FAN_READOUT));
-  check("the slider tells the values to a screen reader", fanSlider.getAttribute("aria-valuetext") === "+12 min. Median: 17.3. p25 to p75: 14.8 to 19.9. p10 to p90: 12.5 to 22.2. Real path: 16.", fanSlider.getAttribute("aria-valuetext"));
+  check("the slider tells the values to a screen reader", fanSlider.getAttribute("aria-valuetext") === "+12 min. Median: 17.3. 5 of 10 runs: 14.8 to 19.9. 8 of 10 runs: 12.5 to 22.2. Real path: 16.", fanSlider.getAttribute("aria-valuetext"));
   check("the picture shows the chosen step: a line and a dot on each line", $("#fan .visuals-fan-cross")?.hasAttribute("data-on") === true && $$("#fan .visuals-fan-dot").length === 2, $$("#fan .visuals-fan-dot").length);
   fanSlider.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
   check("the key Escape leaves the step", await until(() => text(FAN_READOUT) === "" && $("#fan .visuals-fan-cross")?.hasAttribute("data-on") === false), text(FAN_READOUT));
@@ -447,6 +494,9 @@ if (fanPlot !== null) {
   check("a line has no value after its last point", $$(`${FAN_READOUT} .visuals-fan-item`).length === 3 && $$("#fan .visuals-fan-dot").length === 1, text(FAN_READOUT));
   point("pointerleave", 0.999);
   check("the readout is empty after the pointer leaves the chart", await until(() => text(FAN_READOUT) === ""), text(FAN_READOUT));
+  // A press in the plot: the step of the press stays in the readout after the press ends.
+  const box = fanPlot.getBoundingClientRect();
+  await pressKeeps("the fan", fanPlot, fanSlider, () => text(FAN_AT), "+30 min", box.left + box.width * 0.999, box.top + box.height / 2);
 }
 
 // The table has the values of the chart, and the row under the pointer is the step of the chart.
@@ -460,15 +510,55 @@ check("the row under the pointer is the step of the chart", await until(() => te
 $("#fan-table")?.dispatchEvent(new PointerEvent("pointerleave", { pointerId: 1, pointerType: "mouse", isPrimary: true }));
 check("the chart has no step after the pointer leaves the table", await until(() => text(FAN_READOUT) === "" && $$("#fan-table .is-step").length === 0), text(FAN_READOUT));
 
+// The slider of the present gives the real path its next points. The chart then draws only that path again.
+const fanNow = $("#fan-now") as HTMLInputElement | null;
+check(
+  "the fan has a slider of the present, at the last minute of the real path",
+  fanNow?.min === "0" && fanNow.max === "30" && fanNow.value === "18" && text("#fan-now-text") === "+18 min" && fanNow.getAttribute("aria-valuetext") === "+18 min" && shown("#fan-clock"),
+  [fanNow?.min, fanNow?.max, fanNow?.value, text("#fan-now-text")],
+);
+if (fanNow !== null) {
+  const part = (name: string): Element | null => $(`#fan .visuals-fan-picture ${name}`);
+  const line = (): string => part(".visuals-fan-line")?.getAttribute("d") ?? "";
+  const last = (row: number): string => fanRows()[row]?.lastElementChild?.textContent ?? "";
+  const fanAt = (minute: number): void => {
+    fanNow.value = String(minute);
+    fanNow.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  // A chart that draws its whole picture again makes new elements. These elements stay in the page only when it draws the path alone.
+  const kept = [part(".visuals-fan-band"), part(".visuals-fan-middle"), part("text"), part(".visuals-chart-grid"), part(".visuals-fan-line"), $("#fan .visuals-chart-entry")];
+  const before = line();
+  check("the real path ends at the present", before !== "" && last(18) === "17" && last(19) === "", [before.length, last(18), last(19)]);
+  fanAt(24);
+  check("a later present makes the real path longer", await until(() => text("#fan-now-text") === "+24 min" && line().length > before.length && line().startsWith(before)), [before.length, line().length]);
+  check(
+    "the chart draws only the path again: each other part is the same element",
+    kept.every((element) => element?.isConnected === true),
+    kept.map((element) => element?.isConnected),
+  );
+  check("the table has the new points of the real path", last(24) === "4" && last(25) === "", [last(24), last(25)]);
+  if (fanSlider !== null) {
+    fanSlider.value = "24";
+    fanSlider.dispatchEvent(new Event("input", { bubbles: true }));
+    check("the readout has the new point of the real path", await until(() => text(FAN_AT) === "+24 min" && $$(`${FAN_READOUT} .visuals-fan-item`).length === 4 && $$("#fan .visuals-fan-dot").length === 2), text(FAN_READOUT));
+    fanSlider.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+  }
+  fanAt(0);
+  check("the real path is one point at the start of the forecast", await until(() => text("#fan-now-text") === "+0 min" && line() !== "" && line().length < before.length), line());
+  fanAt(18);
+  check("the present comes back to the minute 18", await until(() => line() === before && last(19) === "" && text(FAN_READOUT) === ""), [line() === before, last(19), text(FAN_READOUT)]);
+}
+
 // A button gives the data of a second sample to the same chart. Its values are on the two sides of zero.
 click(fanSample("plans"));
-check("a button changes the sample of the chart", await until(() => pressed(fanSample("plans")) === "true" && pressed(fanSample("queue")) === "false" && fanParts() === "Median, p10 to p90"), fanParts());
+check("a button changes the sample of the chart", await until(() => pressed(fanSample("plans")) === "true" && pressed(fanSample("queue")) === "false" && fanParts() === "Median, 8 of 10 runs"), fanParts());
 check("the chart of the second sample has one band, no line on top and the line of zero", $$("#fan .visuals-fan-picture .visuals-fan-band").length === 1 && $$("#fan .visuals-fan-picture .visuals-fan-line").length === 0 && $("#fan .visuals-chart-zero") !== null, [$$("#fan .visuals-fan-picture .visuals-fan-band").length, $("#fan .visuals-chart-zero") !== null]);
 check("the chart has the name of the second sample", text("#fan-title").includes("plan B") && $(FAN)?.getAttribute("aria-label") === text("#fan-title"), text("#fan-title"));
 check("the table has the rows of the second sample", fanRows().length === 13 && $$("#fan-table thead th").length === 4, [fanRows().length, $$("#fan-table thead th").length]);
+check("a sample with no real path has no slider of the present", !shown("#fan-clock"), $("#fan-clock")?.hidden);
 // The wide table of the first sample is in view for the measure of the page.
 click(fanSample("queue"));
-check("the first sample comes back", await until(() => fanRows().length === 31 && fanParts() === "Median, p25 to p75, p10 to p90, Real path"), fanParts());
+check("the first sample comes back", await until(() => fanRows().length === 31 && fanParts() === "Median, 5 of 10 runs, 8 of 10 runs, Real path" && shown("#fan-clock") && fanNow?.value === "18"), [fanParts(), fanNow?.value]);
 
 // The chart of work on lanes: the lanes of the entry `charts/lanes`. Its slider gives the bars to a keyboard, and the pointer finds the bar below it.
 $("#lanes")?.scrollIntoView();
@@ -534,6 +624,8 @@ if (lanesPlot !== null && lanesFirst !== null) {
   check("a bar that ended tells its state", lanesFacts() === "9:00 to 9:30 | Done | Build", lanesFacts());
   point("pointerleave");
   check("the readout is empty after the pointer leaves the lanes", await until(() => text(LANES_READOUT) === ""), text(LANES_READOUT));
+  // A press on a bar: the bar of the press stays in the readout after the press ends.
+  await pressKeeps("the lanes", lanesPlot, lanesSlider, () => text(`${LANES_READOUT} .visuals-lanes-name`), "Build api: 8 GB", box.left + box.width / 2, box.top + box.height / 2);
 }
 
 // The slider of the present replays the morning: a planned bar starts and becomes solid.

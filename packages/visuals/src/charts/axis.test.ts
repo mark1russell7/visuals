@@ -104,6 +104,63 @@ describe("niceAxis", () => {
   });
 });
 
+describe("niceAxis with the rules of a quantity", () => {
+  it("does not start below the floor of the quantity", () => {
+    // A count that is zero at each step: the axis has no value below zero.
+    expect(niceAxis(0, 0, 5, { floor: 0 })).toEqual({ min: 0, max: 1, step: 0.2, ticks: [0, 0.2, 0.4, 0.6, 0.8, 1] });
+    expect(niceAxis(5, 5, 5, { floor: 4 })).toEqual({ min: 4, max: 8, step: 1, ticks: [4, 5, 6, 7, 8] });
+    // The floor is not a tick when it is not a multiple of the step.
+    expect(niceAxis(1, 9, 5, { floor: 1 })).toEqual({ min: 1, max: 10, step: 2, ticks: [2, 4, 6, 8, 10] });
+  });
+
+  it("keeps its usual range above the floor", () => {
+    expect(niceAxis(3, 97, 5, { floor: 0 })).toEqual(niceAxis(3, 97));
+    expect(niceAxis(52, 58, 5, { floor: 0 })).toEqual(niceAxis(52, 58));
+  });
+
+  it("shows a value that is below the floor", () => {
+    expect(niceAxis(-7, 12, 5, { floor: 0 })).toEqual(niceAxis(-7, 12));
+    expect(niceAxis(-2, -2, 5, { floor: 0 })).toEqual(niceAxis(-2, -2));
+  });
+
+  it("has only whole numbers at its ticks for a count", () => {
+    expect(niceAxis(0, 0, 5, { floor: 0, whole: true })).toEqual({ min: 0, max: 1, step: 1, ticks: [0, 1] });
+    expect(niceAxis(0, 2, 8, { whole: true })).toEqual({ min: 0, max: 2, step: 1, ticks: [0, 1, 2] });
+    expect(niceAxis(0.2, 0.7, 5, { whole: true })).toEqual({ min: 0, max: 1, step: 1, ticks: [0, 1] });
+    expect(niceAxis(3, 3, 5, { whole: true }).ticks).toEqual([1, 2, 3, 4, 5]);
+    // A step of 1 or more is a whole number, so the rule changes nothing.
+    expect(niceAxis(0, 12, 5, { whole: true })).toEqual(niceAxis(0, 12));
+  });
+
+  it("has whole ticks above a floor that is not a whole number", () => {
+    expect(niceAxis(0.5, 2.5, 5, { floor: 0.5, whole: true })).toEqual({ min: 0.5, max: 3, step: 1, ticks: [1, 2, 3] });
+  });
+
+  it("has the values in its range, and follows each rule", () => {
+    fc.assert(
+      // A span of zero is one value: the axis then has the value in the middle of a range, or at the floor.
+      fc.property(anyLow, fc.oneof(anySpan, fc.constant(0)), anyCount, fc.option(fc.integer({ min: -1200, max: 1200 }), { nil: undefined }), fc.boolean(), (low, span, count, floor, whole) => {
+        const high = low + span;
+        const axis = niceAxis(low, high, count, { floor, whole });
+        expect(axis.min).toBeLessThanOrEqual(low + axis.step * 1e-6);
+        expect(axis.max).toBeGreaterThanOrEqual(high - axis.step * 1e-6);
+        expect(axis.max).toBeGreaterThan(axis.min);
+        expect(axis.ticks.length).toBeLessThanOrEqual(count + 2);
+        if (floor !== undefined && low >= floor) expect(axis.min).toBeGreaterThanOrEqual(floor);
+        if (floor === undefined || low < floor) expect(axis).toEqual(niceAxis(low, high, count, { whole }));
+        if (whole) {
+          expect(axis.step).toBeGreaterThanOrEqual(1);
+          for (const tick of axis.ticks) expect(Number.isInteger(tick)).toBe(true);
+        } else if (span > 0) expect(axis.step).toBe(niceAxis(low, high, count).step);
+        for (const tick of axis.ticks) {
+          expect(tick).toBeGreaterThanOrEqual(axis.min);
+          expect(tick).toBeLessThanOrEqual(axis.max);
+        }
+      }),
+    );
+  });
+});
+
 describe("tightAxis", () => {
   it("keeps the range, and gives the ticks that are in it", () => {
     expect(tightAxis(0, 30)).toEqual({ min: 0, max: 30, step: 10, ticks: [0, 10, 20, 30] });

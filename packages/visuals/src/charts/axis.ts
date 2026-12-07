@@ -50,18 +50,31 @@ function ticksIn(min: number, max: number, step: number): readonly number[] {
   return ticks;
 }
 
+/** The rules of the axis of the values of a chart. They come from the quantity, not from its values. */
+export interface AxisRule {
+  /**
+   * The lowest value that the quantity can have, for example 0 for a count. The axis does not start below it.
+   * An axis for a value below the floor starts at its usual place, so the value stays in the range.
+   */
+  readonly floor?: number | undefined;
+  /** With `true`, each tick is a whole number: the step of the axis is 1 or more. Use it for a count. The default is `false`. */
+  readonly whole?: boolean | undefined;
+}
+
 /**
  * This function gives an axis for the values from `low` to `high`. The range grows to a tick at each end.
  * It is the axis of the values of a chart. The axis aims at `count` steps between its ticks, and has at most one more.
+ * `rule` gives the floor of the quantity, and makes each tick a whole number.
  */
-export function niceAxis(low: number, high: number, count = 5): ChartAxis {
+export function niceAxis(low: number, high: number, count = 5, rule: AxisRule = {}): ChartAxis {
   if (!Number.isFinite(low) || !Number.isFinite(high) || low > high) return EMPTY;
   // One value has no range. The axis shows the value in the middle of a range.
   const pad = low === high ? (low === 0 ? 1 : Math.abs(low) / 2) : 0;
-  const from = low - pad;
+  const floor = rule.floor !== undefined && low >= rule.floor ? rule.floor : -Infinity;
+  const from = Math.max(floor, low - pad);
   const to = high + pad;
-  const step = tickStep(to - from, count);
-  const min = clean(Math.floor(from / step + 1e-9) * step);
+  const step = Math.max(rule.whole === true ? 1 : 0, tickStep(to - from, count));
+  const min = Math.max(floor, clean(Math.floor(from / step + 1e-9) * step));
   const max = clean(Math.ceil(to / step - 1e-9) * step);
   return { min, max, step, ticks: ticksIn(min, max, step) };
 }

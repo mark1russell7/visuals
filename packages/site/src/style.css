@@ -668,7 +668,8 @@ button {
   background: var(--panel);
 }
 
-/* The slider of the present of the lanes: its name, the slider and the time. The time keeps its width while it changes. */
+/* The slider of the present of a chart: its name, the slider and the time. The time keeps its width while it changes. */
+.fan-clock,
 .lanes-clock {
   display: flex;
   align-items: center;
@@ -678,6 +679,7 @@ button {
   text-align: start;
 }
 
+.fan-clock input,
 .lanes-clock input {
   flex: 1;
   min-width: 0;
@@ -686,11 +688,22 @@ button {
   accent-color: var(--link);
 }
 
+.fan-clock output,
 .lanes-clock output {
   min-width: 3em;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   text-align: end;
+}
+
+/* The time of the fan is a count of minutes with its unit. */
+.fan-clock output {
+  min-width: 4.5em;
+}
+
+/* A sample with no real path has no present. */
+.fan-clock[hidden] {
+  display: none;
 }
 
 /* The frame of the picture of the conversation. It has the form of an answer when no panel of the picture has the form. */

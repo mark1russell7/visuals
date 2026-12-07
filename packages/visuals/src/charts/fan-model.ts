@@ -1,5 +1,5 @@
 import type { Point, Rect } from "@mark1russell7/layout-contract";
-import { axisPart, axisText, niceAxis, tightAxis, valueText, type ChartAxis } from "./axis.ts";
+import { axisPart, axisText, niceAxis, tightAxis, valueText, type AxisRule, type ChartAxis } from "./axis.ts";
 import { pixel, plotOf, stepCount, ticksAcross, ticksUp, type ChartInset, type ChartSize, type ChartTick } from "./frame.ts";
 import { CHART_WORDS } from "./words.ts";
 
@@ -185,6 +185,11 @@ export interface FanWords {
   readonly empty: string;
   /** This function gives the text of a fan that has a fault, from the message of its first fault. */
   readonly fault: (message: string) => string;
+  /**
+   * This function gives the name of a band from its two levels, for example "8 of 10 runs" for the levels 0.1 and 0.9.
+   * The legend and the readout show the name. With no function, or with no name, a band has the text of `span` for the names of its levels.
+   */
+  readonly band?: ((low: number, high: number) => string | undefined) | undefined;
 }
 
 /** The English words of a fan. */
@@ -219,7 +224,7 @@ export function fanNames(fan: Fan, words: FanWords = FAN_WORDS): FanNames {
   const names = levelNames(fan, words);
   return {
     middle: names[fanMiddle(fan)] ?? "",
-    bands: fanBands(fan).map((band) => words.span(names[band.low] ?? "", names[band.high] ?? "")),
+    bands: fanBands(fan).map((band) => words.band?.(fan.levels[band.low] ?? Number.NaN, fan.levels[band.high] ?? Number.NaN) ?? words.span(names[band.low] ?? "", names[band.high] ?? "")),
     lines: (fan.lines ?? []).map((line) => line.name),
   };
 }
@@ -280,8 +285,8 @@ export function fanFormat(fan: Fan, format: FanFormat = {}): FanTexts {
 /** The default space around the plot of a fan. */
 export const FAN_INSET: ChartInset = { top: 8, right: 12, bottom: 26, left: 40 };
 
-/** The options of the picture of a fan. */
-export interface FanPictureOptions {
+/** The options of the picture of a fan. The rules of the axis of the values are `floor` and `whole`. */
+export interface FanPictureOptions extends AxisRule {
   /** The space around the plot. The default is `FAN_INSET`. */
   readonly inset?: Partial<ChartInset> | undefined;
   /** The texts of the ticks. A default text has the decimals of the step of its axis. */
@@ -331,20 +336,29 @@ function placeIn(plot: Rect, x: ChartAxis, y: ChartAxis, point: Point): Point {
   return { x: plot.x + axisPart(x, point.x) * plot.w, y: plot.y + (1 - axisPart(y, point.y)) * plot.h };
 }
 
+/** This function gives the two axes of a fan in a plot. A fan with no number is `empty`: it has no tick. */
+function axesOf(fan: Fan, plot: Rect, options: FanPictureOptions): { readonly x: ChartAxis; readonly y: ChartAxis; readonly empty: boolean } {
+  const extent = extentOf(fan);
+  const zero = options.zero === true;
+  return {
+    x: tightAxis(extent.x0, extent.x1, stepCount(plot.w, X_TICK_SPACE, 10)),
+    y: niceAxis(zero ? Math.min(0, extent.y0) : extent.y0, zero ? Math.max(0, extent.y1) : extent.y1, stepCount(plot.h, Y_TICK_SPACE, 8), options),
+    empty: !Number.isFinite(extent.x0),
+  };
+}
+
+/** This function gives the path of each line of a fan. */
+const linePaths = (fan: Fan, place: (point: Point) => Point): readonly string[] => (fan.lines ?? []).map((line) => pathOf(line.points.map(place)));
+
 /**
  * This function gives the picture of a fan in a box of `size`. The function needs no browser.
  * Give it a fan with no fault: `checkFan` tells the faults. A fan with no step and no line gives a picture with no path and no tick.
  */
 export function fanPicture(fan: Fan, size: ChartSize, options: FanPictureOptions = {}): FanPicture {
   const plot = plotOf(size, { ...FAN_INSET, ...options.inset });
-  const lines = fan.lines ?? [];
-  const extent = extentOf(fan);
-  const zero = options.zero === true;
-  const x = tightAxis(extent.x0, extent.x1, stepCount(plot.w, X_TICK_SPACE, 10));
-  const y = niceAxis(zero ? Math.min(0, extent.y0) : extent.y0, zero ? Math.max(0, extent.y1) : extent.y1, stepCount(plot.h, Y_TICK_SPACE, 8));
+  const { x, y, empty } = axesOf(fan, plot, options);
   const place = (point: Point): Point => placeIn(plot, x, y, point);
   const at = (level: number): Point[] => fan.steps.map((step) => place({ x: step.x, y: step.values[level] ?? Number.NaN }));
-  const empty = !Number.isFinite(extent.x0);
   const xText = options.format?.x ?? ((value: number): string => axisText(x, value));
   const yText = options.format?.y ?? ((value: number): string => axisText(y, value));
 
@@ -358,10 +372,21 @@ export function fanPicture(fan: Fan, size: ChartSize, options: FanPictureOptions
     // The upper border from the first step to the last step, then the lower border back to the first step.
     bands: fan.steps.length === 0 ? [] : fanBands(fan).map((band) => `${pathOf([...at(band.high), ...at(band.low).reverse()])}Z`),
     middle: pathOf(at(fanMiddle(fan))),
-    lines: lines.map((line) => pathOf(line.points.map(place))),
+    lines: linePaths(fan, place),
     steps: fan.steps.map((step) => place({ x: step.x, y: y.min }).x),
     zero: !empty && y.min < 0 && y.max > 0 ? place({ x: x.min, y: 0 }).y : undefined,
   };
+}
+
+/**
+ * This function gives the picture of a fan after a change of its lines only. It makes only the paths of the lines again.
+ * It gives `undefined` when the change moves an axis. Then `fanPicture` gives the picture.
+ */
+export function fanLinePicture(picture: FanPicture, fan: Fan, options: FanPictureOptions = {}): FanPicture | undefined {
+  const { x, y, empty } = axesOf(fan, picture.plot, options);
+  const same = (axis: ChartAxis, old: ChartAxis): boolean => axis.min === old.min && axis.max === old.max && axis.step === old.step;
+  if (empty || picture.xTicks.length === 0 || !same(x, picture.x) || !same(y, picture.y)) return undefined;
+  return { ...picture, lines: linePaths(fan, (point) => fanPlace(picture, point)) };
 }
 
 /** This function gives the place in the picture of a point of the data: a step and a value. */

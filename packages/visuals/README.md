@@ -988,9 +988,17 @@ const chart = createFan(document.body, {
   fan,
   format,
   zero: true,
+  // A count: the axis does not start below 0, and each tick is a whole number.
+  floor: 0,
+  whole: true,
+  // The name of the band in the legend and in the readout: "8 of 10 runs".
+  words: { band: (low, high) => `${String(Math.round((high - low) * 10))} of 10 runs` },
 });
 
 fanTable(fan, format).rows[1]; // => ["+1 min", "13", "15", "17", "16"]
+
+// The real path grows. The chart draws only the lines again, and each other part stays.
+chart.setLine(0, [...fan.lines![0]!.points, { x: 2, y: 17 }]);
 
 // After new data, the chart draws the new fan and keeps its look.
 chart.setFan({ ...fan, lines: [] });
@@ -1005,10 +1013,17 @@ chart.setFan({ ...fan, lines: [] });
 - The chart has an `input` of the type `range`. A keyboard and a screen reader go through the steps with it.
 - The key `Escape` removes the chosen step. Each step has one text for a screen reader, which `fanText` gives.
 - `onStep` gets each step that a person chooses, and `setStep` sets the step from the page. Two charts thus show one step.
-- `setFan` sets new data. Its second parameter changes the name, the texts of the numbers and the option `zero`.
+- A click or a tap in the picture keeps its step in the readout. The arrow keys then continue from that step.
+- The step stays until the key `Escape`, or until the focus goes to a different part of the page.
+- `floor` is the lowest value that the quantity can have. The axis of the values does not start below it.
+- With `whole`, each tick of that axis is a whole number. Use `floor: 0` and `whole` for a count.
+- `setFan` sets new data. Its second parameter changes the name, the texts of the numbers and the options of the axes.
+- `setLine` sets the points of one line, for a line that grows while a person looks at the chart.
+- The chart then draws only the lines again when the two axes stay. `fanLinePicture` is the pure function of that step.
 - `fanTable` gives the values as rows of texts. A page shows them as the table view of the chart.
 - `fanPicture` gives the geometry of the picture as plain data, with no browser. A test in Node.js examines it.
 - The words of the chart are English. The option `words` gives the words of a different language.
+- A band has the names of its two levels, for example "p10 to p90". The word `band` gives it a different name.
 - The chart writes no inline style and no inline script, so it works under a strict content security policy.
 
 ## Lanes

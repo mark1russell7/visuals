@@ -1,3 +1,4 @@
+import type { Point } from "@mark1russell7/layout-contract";
 import type { Fan, FanFormat, FanStep } from "@mark1russell7/visuals/charts";
 
 /** One sample of the chart of the page: a fan, its texts and its name. */
@@ -14,6 +15,13 @@ export interface FanSample {
   readonly format: FanFormat;
   /** With `true`, the axis of the values has the value 0. */
   readonly zero: boolean;
+  /** With `true`, the quantity is a count: its axis does not start below 0, and each tick is a whole number. */
+  readonly count: boolean;
+  /**
+   * The points of the first line after the present of the sample, one for each later step.
+   * The slider of the present gives them to the chart. A sample with no line has no such point.
+   */
+  readonly later: readonly Point[];
 }
 
 /** The value of a standard normal quantity at the levels 0.1, 0.25, 0.5, 0.75 and 0.9. */
@@ -39,25 +47,24 @@ function queueStep(minute: number): FanStep {
   return { x: minute, values: [at(NORMAL.p10), at(NORMAL.p25), at(NORMAL.p50), at(NORMAL.p75), at(NORMAL.p90)] };
 }
 
+/** This function gives the real queue at a minute. A real queue has a whole count of jobs. */
+const queueReal = (minute: number): Point => ({ x: minute, y: Math.round(Math.max(0, queueMiddle(minute) + queueSpread(minute) * (0.2 + 0.9 * Math.sin(minute / 2.1)))) });
+
 /** The count of the jobs in a queue in the 30 minutes after a forecast, with the real count of the first 18 minutes. */
 const QUEUE: FanSample = {
   id: "queue",
   title: "Jobs in a queue, in the 30 minutes after a forecast",
   name: "A queue",
-  read: "The forecast ran the queue many times. Half of the runs are in the dark band, and 8 of 10 runs are in the two bands. The second line is the real queue, 18 minutes later.",
+  read: "The forecast ran the queue many times. Half of the runs are in the dark band, and 8 of 10 runs are in the two bands. The second line is the real queue until the present.",
   fan: {
     levels: [0.1, 0.25, 0.5, 0.75, 0.9],
     steps: upTo(QUEUE_MINUTES).map(queueStep),
-    lines: [
-      {
-        name: "Real path",
-        // A real queue has a whole count of jobs.
-        points: upTo(QUEUE_PAST).map((minute) => ({ x: minute, y: Math.round(Math.max(0, queueMiddle(minute) + queueSpread(minute) * (0.2 + 0.9 * Math.sin(minute / 2.1)))) })),
-      },
-    ],
+    lines: [{ name: "Real path", points: upTo(QUEUE_PAST).map(queueReal) }],
   },
   format: { x: (minute) => `+${String(minute)} min` },
   zero: true,
+  count: true,
+  later: upTo(QUEUE_MINUTES).slice(QUEUE_PAST + 1).map(queueReal),
 };
 
 /** The hours of the comparison of the two plans. */
@@ -82,6 +89,8 @@ const PLANS: FanSample = {
   },
   format: { x: (hour) => `${String(hour)} h` },
   zero: false,
+  count: false,
+  later: [],
 };
 
 /** The samples of the chart of the page. The first sample is in the chart at the start. */

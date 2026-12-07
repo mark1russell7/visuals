@@ -43,11 +43,16 @@ describe("the home page", () => {
     expect(page).toContain('import { checkFan, createFan } from "@mark1russell7/visuals/charts";');
     expect(page).toContain('import "@mark1russell7/visuals/charts.css";');
     expect(page).toContain("chart.setFan(next);");
+    // A count, the name of a band and a path that grows.
+    expect(page).toContain("floor: 0,");
+    expect(page).toContain("whole: true,");
+    expect(page).toContain("words: { band: (low, high) =>");
+    expect(page).toContain("chart.setLine(0, ");
   });
 
   it("has the chart of a forecast, and tells that the chart is sample data", () => {
     const ids = [...entry.matchAll(/byId(?:<[^>]+>)?\("(fan[^"]*)"\)/g)].map((match) => match[1]);
-    expect(ids).toHaveLength(5);
+    expect(ids).toHaveLength(8);
     expect(page).toContain("Sample data. Each value of the chart is made up.");
     // The check of the site needs the cue on the box of a table that scrolls to the side.
     expect(page).toMatch(/id="fan-table" class="[^"]*\bscroll-cue\b/);

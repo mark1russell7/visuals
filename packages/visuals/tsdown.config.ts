@@ -14,9 +14,9 @@ import { defineConfig } from "tsdown";
  * The entry `./charts` gives each view together, for a page with a bundler. It has no budget, and the build tells its size.
  */
 const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
-  // Measured: 33,723 bytes on 2026-12-07.
+  // Measured: 35,925 bytes on 2026-12-07.
   ["charts/fan", 36_000],
-  // Measured: 39,503 bytes on 2026-12-07.
+  // Measured: 40,121 bytes on 2026-12-07.
   ["charts/lanes", 42_000],
 ]);
 

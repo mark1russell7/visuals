@@ -124,10 +124,16 @@ export function followSize(plot: HTMLElement, drawn: () => ChartSize | undefined
   };
 }
 
+/** This function tells if an element has the focus. An element in a shadow tree has the focus in the root of that tree. */
+export function hasFocus(element: Element): boolean {
+  return (element.getRootNode() as Document | ShadowRoot).activeElement === element;
+}
+
 /**
  * This function connects the pointer and the keys of a chart to its choice: the index of one item of the chart.
  * A pointer chooses the item that `under` gives. The slider `range` gives the items to a keyboard and to a screen reader.
- * The key `Escape` and the loss of the focus remove the choice. The function that it gives removes the listeners.
+ * The key `Escape` and the loss of the focus remove the choice. A click or a tap in the plot keeps the focus, so its item stays.
+ * The function that it gives removes the listeners.
  */
 export function followChoice(
   plot: HTMLElement,
@@ -150,10 +156,18 @@ export function followChoice(
     on,
   );
   plot.addEventListener(
+    "mousedown",
+    (event) => {
+      // The default of this event takes the focus from the slider. The loss of the focus removes the choice.
+      if (hasFocus(range)) event.preventDefault();
+    },
+    on,
+  );
+  plot.addEventListener(
     "pointerleave",
     (event) => {
       // A touch has no pointer that stays, so its item stays. The item of a slider with the focus stays too.
-      if (event.pointerType === "mouse" && plot.ownerDocument.activeElement !== range) choose(undefined);
+      if (event.pointerType === "mouse" && !hasFocus(range)) choose(undefined);
     },
     on,
   );
