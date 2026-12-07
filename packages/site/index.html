@@ -116,7 +116,12 @@
       <div id="fan" class="fan">
         <noscript><p class="note">The chart needs JavaScript.</p></noscript>
       </div>
-      <p class="hint">Point at the chart, or give it the focus and press an arrow key. The line below the chart then shows the values of one step.</p>
+      <label id="fan-clock" class="fan-clock">
+        <span>The present</span>
+        <input id="fan-now" type="range">
+        <output id="fan-now-text" for="fan-now"></output>
+      </label>
+      <p class="hint">Point at the chart or press it, or give it the focus and press an arrow key. The line below the chart then shows the values of one step. Move the present, and the real path grows.</p>
     </div>
 
     <div class="panel">
@@ -309,7 +314,15 @@ const chart = createFan(document.querySelector("#queue"), {
   fan,
   format: { x: (minute) => `+${minute} min` },
   zero: true,
+  // The quantity is a count: the axis does not start below 0, and each tick is a whole number.
+  floor: 0,
+  whole: true,
+  // The legend and the readout name a band by its part of the runs.
+  words: { band: (low, high) => `${Math.round((high - low) * 10)} of 10 runs` },
 });
+
+// The real path gets its next point. The chart draws only that path again.
+chart.setLine(0, [...fan.lines[0].points, { x: 10, y: 21 }]);
 
 // The same chart shows the next forecast.
 chart.setFan(next);</code></pre>

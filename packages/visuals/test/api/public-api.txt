@@ -423,6 +423,7 @@ startTitle: build/orbits.d.ts#startTitle
 
 ## ./charts (build/charts.d.ts): names
 
+type AxisRule: build/frame.chunk.d.ts#AxisRule
 CHART_WORDS: build/core.chunk.d.ts#CHART_WORDS
 type ChartAxis: build/frame.chunk.d.ts#ChartAxis
 type ChartInset: build/frame.chunk.d.ts#ChartInset
@@ -482,6 +483,7 @@ createFan: build/fan.chunk.d.ts#createFan
 createLanes: build/lanes.chunk.d.ts#createLanes
 fanBands: build/fan.chunk.d.ts#fanBands
 fanFormat: build/fan.chunk.d.ts#fanFormat
+fanLinePicture: build/fan.chunk.d.ts#fanLinePicture
 fanMiddle: build/fan.chunk.d.ts#fanMiddle
 fanNames: build/fan.chunk.d.ts#fanNames
 fanPicture: build/fan.chunk.d.ts#fanPicture
@@ -511,6 +513,7 @@ valueText: build/frame.chunk.d.ts#valueText
 
 ## ./charts/core (build/charts/core.d.ts): names
 
+type AxisRule: build/frame.chunk.d.ts#AxisRule
 CHART_WORDS: build/core.chunk.d.ts#CHART_WORDS
 type ChartAxis: build/frame.chunk.d.ts#ChartAxis
 type ChartInset: build/frame.chunk.d.ts#ChartInset
@@ -552,6 +555,7 @@ checkFan: build/fan.chunk.d.ts#checkFan
 createFan: build/fan.chunk.d.ts#createFan
 fanBands: build/fan.chunk.d.ts#fanBands
 fanFormat: build/fan.chunk.d.ts#fanFormat
+fanLinePicture: build/fan.chunk.d.ts#fanLinePicture
 fanMiddle: build/fan.chunk.d.ts#fanMiddle
 fanNames: build/fan.chunk.d.ts#fanNames
 fanPicture: build/fan.chunk.d.ts#fanPicture
@@ -883,7 +887,7 @@ interface FanLine {
 }
 
 ### build/fan.chunk.d.ts#FanLook
-interface FanLook {
+interface FanLook extends AxisRule {
   readonly label?: string | undefined;
   readonly format?: FanFormat | undefined;
   readonly zero?: boolean | undefined;
@@ -920,7 +924,7 @@ interface FanPicture {
 }
 
 ### build/fan.chunk.d.ts#FanPictureOptions
-interface FanPictureOptions {
+interface FanPictureOptions extends AxisRule {
   readonly inset?: Partial<ChartInset> | undefined;
   readonly format?: FanFormat | undefined;
   readonly zero?: boolean | undefined;
@@ -962,6 +966,7 @@ interface FanView {
   fan(): Fan;
   faults(): readonly FanFault[];
   setFan(fan: Fan, look?: FanLook): void;
+  setLine(line: number, points: readonly Point[]): void;
   step(): number | undefined;
   setStep(index: number | undefined): void;
   dispose(): void;
@@ -976,6 +981,7 @@ interface FanWords {
   readonly step: string;
   readonly empty: string;
   readonly fault: (message: string) => string;
+  readonly band?: ((low: number, high: number) => string | undefined) | undefined;
 }
 
 ### build/fan.chunk.d.ts#checkFan
@@ -989,6 +995,9 @@ declare function fanBands(fan: Fan): readonly FanBandLevels[];
 
 ### build/fan.chunk.d.ts#fanFormat
 declare function fanFormat(fan: Fan, format?: FanFormat): FanTexts;
+
+### build/fan.chunk.d.ts#fanLinePicture
+declare function fanLinePicture(picture: FanPicture, fan: Fan, options?: FanPictureOptions): FanPicture | undefined;
 
 ### build/fan.chunk.d.ts#fanMiddle
 declare function fanMiddle(fan: Fan): number;
@@ -1016,6 +1025,12 @@ declare function fanText(fan: Fan, readout: FanReadout, format?: FanFormat, word
 
 ### build/fan.chunk.d.ts#lineValue
 declare function lineValue(points: readonly Point[], x: number): number | undefined;
+
+### build/frame.chunk.d.ts#AxisRule
+interface AxisRule {
+  readonly floor?: number | undefined;
+  readonly whole?: boolean | undefined;
+}
 
 ### build/frame.chunk.d.ts#ChartAxis
 interface ChartAxis {
@@ -1054,7 +1069,7 @@ declare function axisPart(axis: ChartAxis, value: number): number;
 declare function axisText(axis: ChartAxis, value: number): string;
 
 ### build/frame.chunk.d.ts#niceAxis
-declare function niceAxis(low: number, high: number, count?: number): ChartAxis;
+declare function niceAxis(low: number, high: number, count?: number, rule?: AxisRule): ChartAxis;
 
 ### build/frame.chunk.d.ts#plotOf
 declare function plotOf(size: ChartSize, inset: ChartInset): Rect;

@@ -1,3 +1,4 @@
+import type { Point } from "@mark1russell7/layout-contract";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
@@ -8,6 +9,7 @@ import {
   checkFan,
   fanBands,
   fanFormat,
+  fanLinePicture,
   fanMiddle,
   fanNames,
   fanPicture,
@@ -19,6 +21,7 @@ import {
   lineValue,
   type Fan,
   type FanFaultCode,
+  type FanPicture,
   type FanWords,
 } from "./fan-model.ts";
 
@@ -277,6 +280,16 @@ describe("fanNames", () => {
     expect(fanNames(FAN, words)).toEqual({ middle: "Mediane", bands: ["25 % bis 75 %", "10 % bis 90 %"], lines: ["Real path"] });
   });
 
+  it("names each band with the function of the page", () => {
+    const words: FanWords = { ...FAN_WORDS, band: (low, high) => `${String(Math.round((high - low) * 100))}% of the runs` };
+    expect(fanNames(FAN, words)).toEqual({ middle: "Median", bands: ["50% of the runs", "80% of the runs"], lines: ["Real path"] });
+  });
+
+  it("keeps the usual name of a band that the page does not name", () => {
+    const words: FanWords = { ...FAN_WORDS, band: (low) => (low === 0.25 ? "Half of the runs" : undefined) };
+    expect(fanNames(FAN, words).bands).toEqual(["Half of the runs", "p10 to p90"]);
+  });
+
   it("gives an empty name for a fan with no level", () => {
     expect(fanNames({ levels: [], steps: [] })).toEqual({ middle: "", bands: [], lines: [] });
   });
@@ -405,6 +418,21 @@ describe("fanPicture", () => {
     expect(fanPicture(low, SIZE, { zero: true }).y.ticks).toEqual([-60, -40, -20, 0]);
   });
 
+  it("follows the rules of the quantity on the axis of the values", () => {
+    // A queue with no job at each step. A count is not below zero, and a count is a whole number.
+    const none: Fan = { levels: [0.1, 0.5, 0.9], steps: [{ x: 0, values: [0, 0, 0] }, { x: 1, values: [0, 0, 0] }] };
+    expect(fanPicture(none, SIZE).y.ticks).toEqual([-1, -0.5, 0, 0.5, 1]);
+    expect(fanPicture(none, SIZE, { floor: 0 }).y.ticks).toEqual([0, 0.2, 0.4, 0.6, 0.8, 1]);
+    const count = fanPicture(none, SIZE, { floor: 0, whole: true });
+    expect(count.yTicks.map((tick) => tick.text)).toEqual(["0", "1"]);
+    // The line of a count of zero is at the bottom of the plot.
+    expect(count.middle).toBe("M40 214L388 214");
+    expect(count.zero).toBeUndefined();
+    const few: Fan = { levels: [0.1, 0.5, 0.9], steps: [{ x: 0, values: [0, 1, 2] }, { x: 1, values: [0, 1, 2] }] };
+    expect(fanPicture(few, SIZE).y.ticks).toEqual([0, 0.5, 1, 1.5, 2]);
+    expect(fanPicture(few, SIZE, { whole: true }).y.ticks).toEqual([0, 1, 2]);
+  });
+
   it("gives the place of the value 0 when the values are on the two sides of it", () => {
     const signed: Fan = { levels: [0.1, 0.5, 0.9], steps: [{ x: 0, values: [-5, 0, 5] }, { x: 1, values: [-10, -2, 10] }] };
     expect(fanPicture(signed, SIZE).zero).toBe(111);
@@ -474,6 +502,84 @@ describe("fanPicture", () => {
   });
 });
 
+describe("fanLinePicture", () => {
+  const options = { zero: true };
+  const before = fanPicture(FAN, SIZE, options);
+  /** This function gives the fan of these tests with new points for its line. */
+  const withLine = (points: readonly Point[]): Fan => ({ ...FAN, lines: [{ name: "Real path", points }] });
+  /** This function tells that two pictures have the same two axes. */
+  const sameAxes = (one: FanPicture, two: FanPicture): boolean => [one.x.min, one.x.max, one.x.step, one.y.min, one.y.max, one.y.step].join() === [two.x.min, two.x.max, two.x.step, two.y.min, two.y.max, two.y.step].join();
+
+  it("gives the picture of the fan with the new line", () => {
+    const next = withLine([{ x: 0, y: 4 }, { x: 10, y: 6 }, { x: 20, y: 11 }]);
+    const after = fanLinePicture(before, next, options);
+    expect(after).toEqual(fanPicture(next, SIZE, options));
+    expect(after?.lines).toEqual(["M40 159.1L214 131.6L388 62.9"]);
+  });
+
+  it("makes only the paths of the lines again", () => {
+    const after = fanLinePicture(before, withLine([{ x: 0, y: 4 }]), options);
+    expect(after?.lines).toEqual(["M40 159.1h0"]);
+    // The other parts are the same values, not copies. A view keeps the elements that it drew for them.
+    expect(after?.bands).toBe(before.bands);
+    expect(after?.middle).toBe(before.middle);
+    expect(after?.xTicks).toBe(before.xTicks);
+    expect(after?.yTicks).toBe(before.yTicks);
+    expect(after?.steps).toBe(before.steps);
+  });
+
+  it("gives the picture of a fan whose line has no point, and of a fan with no line", () => {
+    expect(fanLinePicture(before, withLine([]), options)?.lines).toEqual([""]);
+    expect(fanLinePicture(before, { ...FAN, lines: [] }, options)?.lines).toEqual([]);
+  });
+
+  it("gives nothing when a point is out of the range of an axis", () => {
+    expect(fanLinePicture(before, withLine([{ x: 0, y: 4 }, { x: 10, y: 40 }]), options)).toBeUndefined();
+    expect(fanLinePicture(before, withLine([{ x: 0, y: 4 }, { x: 10, y: -3 }]), options)).toBeUndefined();
+    expect(fanLinePicture(before, withLine([{ x: 0, y: 4 }, { x: 30, y: 6 }]), options)).toBeUndefined();
+  });
+
+  it("gives nothing when an axis gets smaller after a point goes away", () => {
+    const wide = withLine([{ x: 0, y: 4 }, { x: 10, y: 40 }]);
+    expect(fanLinePicture(fanPicture(wide, SIZE, options), FAN, options)).toBeUndefined();
+  });
+
+  it("gives nothing for different options of the axis of the values", () => {
+    const high: Fan = { levels: [0.5], steps: [{ x: 0, values: [52] }, { x: 1, values: [58] }] };
+    expect(fanLinePicture(fanPicture(high, SIZE), high)).toEqual(fanPicture(high, SIZE));
+    expect(fanLinePicture(fanPicture(high, SIZE), high, { zero: true })).toBeUndefined();
+  });
+
+  it("gives nothing for a fan with no number", () => {
+    expect(fanLinePicture(fanPicture(EMPTY, SIZE), EMPTY)).toBeUndefined();
+    expect(fanLinePicture(fanPicture(EMPTY, SIZE), { ...EMPTY, lines: [{ name: "A", points: [{ x: 0, y: 0 }, { x: 1, y: 1 }] }] })).toBeUndefined();
+  });
+
+  it("gives the picture that fanPicture gives, or nothing when an axis changes", () => {
+    /** The points of a line as parts of the range of a fan. Some points are out of the range. */
+    const anyParts = fc.array(fc.record({ gap: fc.integer({ min: 1, max: 12 }), y: fc.integer({ min: -5, max: 105 }) }), { maxLength: 8 });
+    const rule = fc.record({ zero: fc.boolean(), whole: fc.boolean(), floor: fc.option(fc.integer({ min: -25, max: 20 }), { nil: undefined }) });
+    fc.assert(
+      fc.property(anyFan, anyParts, anyParts, fc.integer({ min: 120, max: 1600 }), fc.integer({ min: 80, max: 900 }), rule, (fan, first, second, width, height, rules) => {
+        const xs = fan.steps.map((step) => step.x);
+        const ys = fan.steps.flatMap((step) => step.values);
+        const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+        const line = (parts: readonly { readonly gap: number; readonly y: number }[]): Fan => {
+          let at = -3;
+          return { ...fan, lines: [{ name: "A", points: parts.map((part) => ({ x: x0 + ((at += part.gap) / 100) * (x1 - x0 || 1), y: y0 + (part.y / 100) * (y1 - y0 || 1) })) }] };
+        };
+        const old = fanPicture(line(first), { width, height }, rules);
+        const next = line(second);
+        expect(checkFan(next)).toEqual([]);
+        const full = fanPicture(next, { width, height }, rules);
+        const after = fanLinePicture(old, next, rules);
+        if (after === undefined) expect(sameAxes(old, full)).toBe(false);
+        else expect(after).toEqual(full);
+      }),
+    );
+  });
+});
+
 describe("fanPlace", () => {
   it("gives the place in the picture of a step and a value", () => {
     const picture = fanPicture(FAN, SIZE);
@@ -533,6 +639,14 @@ describe("fanText", () => {
     expect(readout).toBeDefined();
     if (readout === undefined) return;
     expect(fanText(FAN, readout)).toBe("20. Median: 6. p25 to p75: 2 to 9. p10 to p90: 0 to 12.");
+  });
+
+  it("uses the name that the page gives to each band", () => {
+    const words: FanWords = { ...FAN_WORDS, band: (low, high) => `${String(Math.round((high - low) * 100))}% of the runs` };
+    const readout = fanReadout(FAN, 1);
+    expect(readout).toBeDefined();
+    if (readout === undefined) return;
+    expect(fanText(FAN, readout, {}, words)).toBe("10. Median: 5. 50% of the runs: 3 to 7. 80% of the runs: 1 to 9. Real path: 6.");
   });
 
   it("uses the words of the page", () => {

@@ -1,5 +1,5 @@
 import type { Rect } from "@mark1russell7/layout-contract";
-import { KEY_LINE, TEXT_GAP, TICK_GAP, chartElements, followChoice, followSize, leftFor, setAttribute as set, textBox, thinTexts } from "./dom.ts";
+import { KEY_LINE, TEXT_GAP, TICK_GAP, chartElements, followChoice, followSize, hasFocus, leftFor, setAttribute as set, textBox, thinTexts } from "./dom.ts";
 import { pixel as fmt } from "./frame.ts";
 import { LANES_INSET, LANES_WORDS, checkLanes, laneBarState, laneBarText, laneOver, lanesBarAt, lanesBars, lanesHeads, lanesPicture, lanesText, type LaneBar, type LaneBarTexts, type Lanes, type LanesFault, type LanesFormat, type LanesPicture, type LanesWords } from "./lanes-model.ts";
 
@@ -294,7 +294,7 @@ export function createLanes(container: HTMLElement, options: LanesOptions): Lane
       const box = svg.getBoundingClientRect();
       const under = picture === undefined ? undefined : lanesBarAt(picture, { x: event.clientX - box.left, y: event.clientY - box.top });
       // The bar of a slider with the focus stays when the pointer is on no bar.
-      return under ?? (page.activeElement === range ? chosen : undefined);
+      return under ?? (hasFocus(range) ? chosen : undefined);
     },
     () => chosen,
     (index) => {

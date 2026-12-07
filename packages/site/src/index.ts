@@ -36,6 +36,9 @@ startFan({
   picture: byId("fan"),
   title: byId("fan-title"),
   views: byId("fan-views"),
+  clock: byId("fan-clock"),
+  now: byId<HTMLInputElement>("fan-now"),
+  nowText: byId("fan-now-text"),
   read: byId("fan-read"),
   table: byId("fan-table"),
 });
