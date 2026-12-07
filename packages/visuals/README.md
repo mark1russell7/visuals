@@ -2,7 +2,7 @@
 
 3D stages for data. A stage is one canvas of three.js with a camera that a person moves. The content of the stage is your data.
 
-The package has ten entries and two style sheets:
+The package has eleven entries and three style sheets:
 
 - The entry `.` has the camera maths and the model of a replay. It needs no browser, and it does not need `three`.
 - The entry `/marks` has the marks that a viewer draws, as plain data. It needs no browser, and it does not need `three`.
@@ -16,6 +16,8 @@ The package has ten entries and two style sheets:
 - The entry `/graph` has the stage of a flat picture, for example a graph of boxes and edges. It does not need `three`.
 - The entry `/slabs` has a board of slabs as data, its probe, its views and its still picture as SVG. It does not need `three`.
 - The entry `/orbits` has the marks that move around a ball, and a title that rolls. It also needs `three`.
+- The entry `/charts` has the flat charts of a page, for example a forecast as a fan. It does not need `three`.
+- The file `/charts.css` is the style sheet of the charts.
 
 ## Install
 
@@ -23,7 +25,7 @@ The package has ten entries and two style sheets:
 npm install @mark1russell7/visuals three
 ```
 
-A package that uses only the entries `.`, `/marks`, `/scrubber`, `/graph` and `/slabs` does not install `three`.
+A package that uses only the entries `.`, `/marks`, `/scrubber`, `/graph`, `/slabs` and `/charts` does not install `three`.
 
 ## A stage
 
@@ -947,6 +949,82 @@ shapes.length; // => 5: the card, its name, the link, the row and the topic
 | `drawShapes`, `imageRect` | The drawing of a paint list on a 2D context, in the view of a camera, and the rectangle of an image in its area. |
 | `createImageStore`, `loadImage` | The images of a picture by their addresses, and the load of one image with no credentials. |
 | `recordKey`, `boxState`, `routeState` | The key of a record for the function `fade` of a paint, and the state of a record for its look. |
+
+## A fan
+
+The entry `/charts` has the flat charts of a page. A page with no 3D picture loads it, and it imports no three.js.
+Its first chart is the fan: a forecast of one quantity, with the ranges of its possible paths.
+
+```ts
+import { checkFan, createFan, fanTable, type Fan } from "@mark1russell7/visuals/charts";
+import "@mark1russell7/visuals/charts.css";
+
+// The jobs in a queue in the next 3 minutes: the percentiles 10, 50 and 90 of many runs, and the real path until now.
+const fan: Fan = {
+  levels: [0.1, 0.5, 0.9],
+  steps: [
+    { x: 0, values: [14, 14, 14] },
+    { x: 1, values: [13, 15, 17] },
+    { x: 2, values: [12, 16, 19] },
+    { x: 3, values: [11, 16, 21] },
+  ],
+  lines: [
+    {
+      name: "Real path",
+      points: [
+        { x: 0, y: 14 },
+        { x: 1, y: 16 },
+      ],
+    },
+  ],
+};
+
+checkFan(fan); // => []
+
+const format = { x: (minute: number) => `+${String(minute)} min` };
+const chart = createFan(document.body, {
+  label: "The jobs in the queue in the next 3 minutes",
+  fan,
+  format,
+  zero: true,
+});
+
+fanTable(fan, format).rows[1]; // => ["+1 min", "13", "15", "17", "16"]
+
+// After new data, the chart draws the new fan and keeps its look.
+chart.setFan({ ...fan, lines: [] });
+```
+
+- A fan has an odd count of levels. The level in the middle is the middle line, and each pair around it is one band.
+- The fan counts no quantile. A producer counts the quantiles of its paths, for example with `@mark1russell7/rigor-statistics`.
+- A fan has two lines or fewer on top. Thus the chart has three colors or fewer, and each person tells them apart.
+- `checkFan` gives the faults of a fan as data. The chart shows the first fault as a text, and it draws no picture.
+- The chart has a legend, the picture, and a readout of the values at the chosen step.
+- A pointer chooses the step that is nearest to it. A thin line shows the step, with a dot on each line of the chart.
+- The chart has an `input` of the type `range`. A keyboard and a screen reader go through the steps with it.
+- The key `Escape` removes the chosen step. Each step has one text for a screen reader, which `fanText` gives.
+- `onStep` gets each step that a person chooses, and `setStep` sets the step from the page. Two charts thus show one step.
+- `setFan` sets new data. Its second parameter changes the name, the texts of the numbers and the option `zero`.
+- `fanTable` gives the values as rows of texts. A page shows them as the table view of the chart.
+- `fanPicture` gives the geometry of the picture as plain data, with no browser. A test in Node.js examines it.
+- The words of the chart are English. The option `words` gives the words of a different language.
+- The chart writes no inline style and no inline script, so it works under a strict content security policy.
+- The build measures the JavaScript of the entry and stops above a budget, which `tsdown.config.ts` has.
+
+The style sheet is plain CSS. A chart takes its font and the color of its text from the page.
+The default colors of the series follow the property `color-scheme` of the page.
+
+| Variable | What it sets | Default |
+| --- | --- | --- |
+| `--chart-ink` | The color of the texts of the legend and of the readout. | The color of the text |
+| `--chart-quiet` | The color of the texts of the axes, of the names in the readout, and of the line at the chosen step. | 68% of the color of the text |
+| `--chart-line` | The color of the lines of the grid. | 16% of the color of the text |
+| `--chart-surface` | The color in the ring of a dot and of a line. Give it the color behind the chart. | `Canvas` |
+| `--chart-focus` | The color of the outline of the picture that has the keyboard. | `Highlight` |
+| `--chart-series-1` | The color of the bands and of the middle line. | A blue |
+| `--chart-series-2` | The color of the first line on top. | An orange |
+| `--chart-series-3` | The color of the second line on top. | A green |
+| `--chart-height` | The height of the picture. | `15rem` |
 
 ## The camera maths
 

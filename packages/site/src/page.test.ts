@@ -39,6 +39,20 @@ describe("the home page", () => {
     expect(page).toContain("stackContents([room, markers])");
   });
 
+  it("shows how to put a chart in a page, with its style sheet", () => {
+    expect(page).toContain('import { checkFan, createFan } from "@mark1russell7/visuals/charts";');
+    expect(page).toContain('import "@mark1russell7/visuals/charts.css";');
+    expect(page).toContain("chart.setFan(next);");
+  });
+
+  it("has the chart of a forecast, and tells that the chart is sample data", () => {
+    const ids = [...entry.matchAll(/byId(?:<[^>]+>)?\("(fan[^"]*)"\)/g)].map((match) => match[1]);
+    expect(ids).toHaveLength(5);
+    expect(page).toContain("Sample data. Each value of the chart is made up.");
+    // The check of the site needs the cue on the box of a table that scrolls to the side.
+    expect(page).toMatch(/id="fan-table" class="[^"]*\bscroll-cue\b/);
+  });
+
   it("has the room, and tells that the room is sample data", () => {
     const ids = [...entry.matchAll(/byId(?:<[^>]+>)?\("(room[^"]*)"\)/g)].map((match) => match[1]);
     expect(ids).toHaveLength(8);

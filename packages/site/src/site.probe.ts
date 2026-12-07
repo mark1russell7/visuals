@@ -399,4 +399,75 @@ if ($(ANSWER) !== null) {
   check("the list counts the answer at the topic of its entry", partsOf("trench") === before + 1, [before, partsOf("trench")]);
 }
 
+// The chart of a forecast: a fan of the entry `charts`. Its slider gives the steps to a keyboard, and the pointer finds the nearest step.
+$("#fan")?.scrollIntoView();
+const FAN = "#fan .visuals-fan";
+const FAN_AT = "#fan .visuals-fan-at";
+const FAN_READOUT = "#fan .visuals-fan-readout";
+const fanParts = (): string => $$("#fan .visuals-chart-entry").map((part) => part.textContent).join(", ");
+const fanSample = (id: string): string => `#fan-views [data-fan="${id}"]`;
+check("the page shows the chart of the forecast", await until(() => $(`${FAN}[data-state="ready"] .visuals-fan-picture .visuals-fan-middle`) !== null, 8000), $(FAN)?.getAttribute("data-state"));
+check("the chart has two bands and one line on top", $$("#fan .visuals-fan-picture .visuals-fan-band").length === 2 && $$("#fan .visuals-fan-picture .visuals-fan-line").length === 1, [$$("#fan .visuals-fan-picture .visuals-fan-band").length, $$("#fan .visuals-fan-picture .visuals-fan-line").length]);
+check("the legend names each part of the chart", fanParts() === "Median, p25 to p75, p10 to p90, Real path", fanParts());
+check("the chart has the name of its sample", text("#fan-title") !== "" && $(FAN)?.getAttribute("aria-label") === text("#fan-title"), [text("#fan-title"), $(FAN)?.getAttribute("aria-label")]);
+check("the first sample is on", pressed(fanSample("queue")) === "true" && pressed(fanSample("plans")) === "false", [pressed(fanSample("queue")), pressed(fanSample("plans"))]);
+{
+  // Each text of the axis of the steps is clear of the text before it, also on a phone.
+  const ticks = $$("#fan .visuals-fan-picture text")
+    .map((tick) => tick.getBoundingClientRect())
+    .filter((box) => box.width > 0);
+  const frame = $("#fan .visuals-fan-plot")?.getBoundingClientRect();
+  const row = ticks.filter((box) => frame !== undefined && box.top >= frame.bottom - 30).sort((a, b) => a.left - b.left);
+  check("the axis of the steps has two texts or more", row.length >= 2, row.length);
+  check("no text of the axis is on a different text", row.every((box, at) => at === 0 || box.left >= (row[at - 1]?.right ?? 0)), row.map((box) => [Math.round(box.left), Math.round(box.right)]));
+}
+check("the readout is empty before a step", text(FAN_READOUT) === "", text(FAN_READOUT));
+
+const fanSlider = $("#fan .visuals-fan-range") as HTMLInputElement | null;
+check("the chart has a slider for a keyboard, with one stop for each step", fanSlider?.max === "30" && fanSlider.getAttribute("aria-label") === text("#fan-title"), [fanSlider?.max, fanSlider?.getAttribute("aria-label")]);
+if (fanSlider !== null) {
+  fanSlider.value = "12";
+  fanSlider.dispatchEvent(new Event("input", { bubbles: true }));
+  check("the slider chooses a step, and the readout shows its values", await until(() => text(FAN_AT) === "+12 min"), text(FAN_READOUT));
+  check("the readout has the middle, each band and the line", $$(`${FAN_READOUT} .visuals-fan-item`).length === 4 && text(`${FAN_READOUT} .visuals-fan-value`) === "17.3", text(FAN_READOUT));
+  check("the slider tells the values to a screen reader", fanSlider.getAttribute("aria-valuetext") === "+12 min. Median: 17.3. p25 to p75: 14.8 to 19.9. p10 to p90: 12.5 to 22.2. Real path: 16.", fanSlider.getAttribute("aria-valuetext"));
+  check("the picture shows the chosen step: a line and a dot on each line", $("#fan .visuals-fan-cross")?.hasAttribute("data-on") === true && $$("#fan .visuals-fan-dot").length === 2, $$("#fan .visuals-fan-dot").length);
+  fanSlider.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+  check("the key Escape leaves the step", await until(() => text(FAN_READOUT) === "" && $("#fan .visuals-fan-cross")?.hasAttribute("data-on") === false), text(FAN_READOUT));
+}
+
+const fanPlot = $("#fan .visuals-fan-plot");
+if (fanPlot !== null) {
+  const point = (type: string, part: number): void => {
+    const box = fanPlot.getBoundingClientRect();
+    fanPlot.dispatchEvent(new PointerEvent(type, { pointerId: 1, pointerType: "mouse", isPrimary: true, bubbles: true, cancelable: true, clientX: box.left + box.width * part, clientY: box.top + box.height / 2, button: -1, buttons: 0 }));
+  };
+  point("pointermove", 0.999);
+  check("the pointer finds the nearest step", await until(() => text(FAN_AT) === "+30 min"), text(FAN_READOUT));
+  check("a line has no value after its last point", $$(`${FAN_READOUT} .visuals-fan-item`).length === 3 && $$("#fan .visuals-fan-dot").length === 1, text(FAN_READOUT));
+  point("pointerleave", 0.999);
+  check("the readout is empty after the pointer leaves the chart", await until(() => text(FAN_READOUT) === ""), text(FAN_READOUT));
+}
+
+// The table has the values of the chart, and the row under the pointer is the step of the chart.
+const fanData = $("#fan-data") as HTMLDetailsElement | null;
+if (fanData !== null) fanData.open = true;
+const fanRows = (): HTMLElement[] => $$("#fan-table tbody tr");
+check("the table has one row for each step", fanRows().length === 31 && $$("#fan-table thead th").length === 7, [fanRows().length, $$("#fan-table thead th").length]);
+check("a row has the values of its step", fanRows()[12]?.textContent === "+12 min12.514.817.319.922.216", fanRows()[12]?.textContent);
+fanRows()[5]?.dispatchEvent(new PointerEvent("pointerover", { pointerId: 1, pointerType: "mouse", isPrimary: true, bubbles: true }));
+check("the row under the pointer is the step of the chart", await until(() => text(FAN_AT) === "+5 min" && fanRows()[5]?.classList.contains("is-step") === true), text(FAN_READOUT));
+$("#fan-table")?.dispatchEvent(new PointerEvent("pointerleave", { pointerId: 1, pointerType: "mouse", isPrimary: true }));
+check("the chart has no step after the pointer leaves the table", await until(() => text(FAN_READOUT) === "" && $$("#fan-table .is-step").length === 0), text(FAN_READOUT));
+
+// A button gives the data of a second sample to the same chart. Its values are on the two sides of zero.
+click(fanSample("plans"));
+check("a button changes the sample of the chart", await until(() => pressed(fanSample("plans")) === "true" && pressed(fanSample("queue")) === "false" && fanParts() === "Median, p10 to p90"), fanParts());
+check("the chart of the second sample has one band, no line on top and the line of zero", $$("#fan .visuals-fan-picture .visuals-fan-band").length === 1 && $$("#fan .visuals-fan-picture .visuals-fan-line").length === 0 && $("#fan .visuals-chart-zero") !== null, [$$("#fan .visuals-fan-picture .visuals-fan-band").length, $("#fan .visuals-chart-zero") !== null]);
+check("the chart has the name of the second sample", text("#fan-title").includes("plan B") && $(FAN)?.getAttribute("aria-label") === text("#fan-title"), text("#fan-title"));
+check("the table has the rows of the second sample", fanRows().length === 13 && $$("#fan-table thead th").length === 4, [fanRows().length, $$("#fan-table thead th").length]);
+// The wide table of the first sample is in view for the measure of the page.
+click(fanSample("queue"));
+check("the first sample comes back", await until(() => fanRows().length === 31 && fanParts() === "Median, p25 to p75, p10 to p90, Real path"), fanParts());
+
 export {};

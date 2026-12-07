@@ -3,6 +3,8 @@
 @import "@fontsource/spectral/latin-600.css";
 @import "@mark1russell7/visuals/scrubber.css";
 @import "@mark1russell7/visuals/labels.css";
+@import "@mark1russell7/visuals/charts.css";
+@import "@mark1russell7/site-pages/scroll-cue.css";
 
 /* The colors of the page, then the colors of the chart. The globe reads the colors of the chart from here. */
 :root {
@@ -531,6 +533,110 @@ button {
   .thread-demo {
     height: 70vh;
   }
+}
+
+/* The forecast: the fourth plate. A wide page puts its chart at the left, as the globe is. */
+.plate-fan {
+  margin-top: 4rem;
+}
+
+.plate-fan h2 {
+  margin-top: 0;
+}
+
+/* The chart of the package, with the colors of the page. The colors of its series are the colors of the package. */
+.fan {
+  --chart-ink: var(--ink);
+  --chart-quiet: var(--quiet);
+  --chart-line: var(--line);
+  --chart-surface: var(--page);
+  --chart-focus: var(--link);
+  --chart-height: clamp(14rem, 40vh, 19rem);
+}
+
+/* The title of the chart: the quantity and its unit. It keeps its height before the chart starts. */
+.fan-title {
+  min-height: 1.6em;
+  margin: 1rem 0 0.5rem;
+  font-weight: 600;
+  text-align: start;
+}
+
+.plate-fan .views {
+  justify-content: flex-start;
+}
+
+/* One sample is in the chart. Its button has the color of a selection. */
+.plate-fan .views button[aria-pressed="true"] {
+  border-color: var(--link);
+  box-shadow: inset 0 0 0 1px var(--link);
+}
+
+.plate-fan .hint {
+  text-align: start;
+}
+
+.fan-read {
+  margin: 0;
+}
+
+.fan-data {
+  margin-top: 1rem;
+}
+
+.fan-data summary {
+  width: fit-content;
+  padding: 0.375rem 0;
+  cursor: pointer;
+}
+
+/* The box of the table. It scrolls to the side on a narrow page, and it shows a fade at the edge with more columns. */
+.fan-table.scroll-cue {
+  --scroll-cue-bg: var(--page);
+  margin-top: 0.5rem;
+}
+
+.fan-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The title of the chart is above the chart. The caption gives it to a screen reader only. */
+.fan-table caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.fan-table th,
+.fan-table td {
+  padding: 0.25rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+  text-align: end;
+  white-space: nowrap;
+}
+
+.fan-table th:first-child {
+  text-align: start;
+}
+
+.fan-table thead th {
+  color: var(--quiet);
+  font-weight: 600;
+}
+
+.fan-table tbody th {
+  font-weight: 400;
+}
+
+/* The row of the step that the chart shows. */
+.fan-table tr.is-step {
+  background: var(--panel);
 }
 
 /* The frame of the picture of the conversation. It has the form of an answer when no panel of the picture has the form. */

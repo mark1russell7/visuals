@@ -1,5 +1,6 @@
 import { byId, copyText, setupTheme } from "@mark1russell7/site-pages/chrome";
 import { startDemo } from "./demo.ts";
+import { startFan } from "./fan-demo.ts";
 import { startRoom } from "./room.ts";
 
 setupTheme(byId<HTMLButtonElement>("theme"), "theme");
@@ -28,6 +29,14 @@ startRoom({
   hint: byId("room-hint"),
   legend: byId("room-legend"),
   records: byId("room-records"),
+});
+
+startFan({
+  picture: byId("fan"),
+  title: byId("fan-title"),
+  views: byId("fan-views"),
+  read: byId("fan-read"),
+  table: byId("fan-table"),
 });
 
 // The conversation has its own layout engines. The page loads them after the two stages, so the globe does not wait.

@@ -1,0 +1,127 @@
+/** An axis of a chart: the range of the values that it shows, and the values of its ticks. */
+export interface ChartAxis {
+  readonly min: number;
+  readonly max: number;
+  /** The distance between two ticks. */
+  readonly step: number;
+  /** The values of the ticks, in increasing order. Each tick is in the range. */
+  readonly ticks: readonly number[];
+}
+
+/** The axis of a chart with no value. */
+const EMPTY: ChartAxis = { min: 0, max: 1, step: 1, ticks: [0, 1] };
+
+/** The largest count of ticks that an axis gives. A step that is too small for its range gives the two ends only. */
+const TICK_LIMIT = 1000;
+
+/** The count of the smaller steps that an axis tries when its step gives fewer than two ticks. */
+const SMALLER_STEPS = 3;
+
+/** The largest count of decimals of a text. */
+const DECIMAL_LIMIT = 12;
+
+/** The count of decimals that the text of a value can have more than the text of a tick. */
+const MORE_DECIMALS = 2;
+
+/** This function removes the error of a product of binary numbers: 3 times 0.1 is 0.3. */
+const clean = (value: number): number => Number(value.toPrecision(12));
+
+/**
+ * This function gives the distance between the ticks of an axis: 1, 2 or 5 times a power of 10.
+ * An axis of the length `span` has `count` steps of this distance, or fewer.
+ */
+export function tickStep(span: number, count: number): number {
+  if (!(span > 0) || !Number.isFinite(span)) return 1;
+  const raw = span / Math.max(1, Math.floor(count));
+  const power = 10 ** Math.floor(Math.log10(raw));
+  // The quotient 5.000000000000001 is 5.
+  const part = clean(raw / power);
+  return clean((part <= 1 ? 1 : part <= 2 ? 2 : part <= 5 ? 5 : 10) * power);
+}
+
+/** This function gives the multiples of `step` from `min` to `max`. */
+function ticksIn(min: number, max: number, step: number): readonly number[] {
+  // A value that is a multiple with a small error is a multiple.
+  const first = Math.ceil(min / step - 1e-9);
+  const last = Math.floor(max / step + 1e-9);
+  if (last - first + 1 > TICK_LIMIT) return [min, max];
+  const ticks: number[] = [];
+  for (let at = first; at <= last; at += 1) ticks.push(clean(at * step));
+  return ticks;
+}
+
+/**
+ * This function gives an axis for the values from `low` to `high`. The range grows to a tick at each end.
+ * It is the axis of the values of a chart. The axis aims at `count` steps between its ticks, and has at most one more.
+ */
+export function niceAxis(low: number, high: number, count = 5): ChartAxis {
+  if (!Number.isFinite(low) || !Number.isFinite(high) || low > high) return EMPTY;
+  // One value has no range. The axis shows the value in the middle of a range.
+  const pad = low === high ? (low === 0 ? 1 : Math.abs(low) / 2) : 0;
+  const from = low - pad;
+  const to = high + pad;
+  const step = tickStep(to - from, count);
+  const min = clean(Math.floor(from / step + 1e-9) * step);
+  const max = clean(Math.ceil(to / step - 1e-9) * step);
+  return { min, max, step, ticks: ticksIn(min, max, step) };
+}
+
+/**
+ * This function gives an axis for the values from `low` to `high`. The range does not grow, so a tick is not always at an end.
+ * It is the axis of the steps of a chart. The first step is at the start of the axis, and the last step is at its end.
+ * A range with a length has two ticks or more. Thus some ranges have more ticks than `count` plus 1.
+ */
+export function tightAxis(low: number, high: number, count = 5): ChartAxis {
+  if (!Number.isFinite(low) || !Number.isFinite(high) || low > high) return EMPTY;
+  if (low === high) return { min: low, max: high, step: 1, ticks: [low] };
+  let step = tickStep(high - low, count);
+  let ticks = ticksIn(low, high, step);
+  // A step that is larger than half of the range can give one tick or no tick. The next smaller step gives more.
+  for (let smaller = 0; ticks.length < 2 && smaller < SMALLER_STEPS; smaller += 1) {
+    step = tickStep(step * 0.4, 1);
+    ticks = ticksIn(low, high, step);
+  }
+  return { min: low, max: high, step, ticks };
+}
+
+/**
+ * This function gives the place of a value on an axis: 0 at the start of the range and 1 at its end.
+ * A value out of the range gives a place below 0 or above 1. An axis with one value has each value in its middle.
+ */
+export function axisPart(axis: ChartAxis, value: number): number {
+  return axis.max > axis.min ? (value - axis.min) / (axis.max - axis.min) : 0.5;
+}
+
+/** This function gives the count of the decimals of the step of an axis. A step of 0.5 has 1 decimal, and a step of 20 has 0. */
+function stepDecimals(axis: ChartAxis): number {
+  if (!(axis.step > 0) || !Number.isFinite(axis.step)) return 0;
+  let decimals = 0;
+  while (decimals < DECIMAL_LIMIT && clean(axis.step * 10 ** decimals) % 1 !== 0) decimals += 1;
+  return decimals;
+}
+
+/** This function gives the text of a number with a fixed count of decimals. The value -0.04 with one decimal is zero, and zero has no sign. */
+function fixed(value: number, decimals: number): string {
+  const text = value.toFixed(decimals);
+  return Number(text) === 0 ? (0).toFixed(decimals) : text;
+}
+
+/**
+ * This function gives the text of a tick of an axis, with the decimals of the step of the axis.
+ * Thus each tick of one axis has the same count of decimals. The text has no group separator.
+ */
+export function axisText(axis: ChartAxis, value: number): string {
+  return fixed(value, stepDecimals(axis));
+}
+
+/**
+ * This function gives the text of a value of a chart, for a readout or a table.
+ * The text has the decimals that the value needs. It has at most two more decimals than a tick of the axis.
+ */
+export function valueText(axis: ChartAxis, value: number): string {
+  const most = Math.min(DECIMAL_LIMIT, stepDecimals(axis) + MORE_DECIMALS);
+  for (let decimals = 0; decimals < most; decimals += 1) {
+    if (Math.abs(value - Number(value.toFixed(decimals))) <= Math.abs(value) * 1e-12) return fixed(value, decimals);
+  }
+  return fixed(value, most);
+}

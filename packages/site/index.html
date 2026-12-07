@@ -104,6 +104,31 @@
     </div>
   </section>
 
+  <section class="plate plate-fan" aria-label="A live chart of a forecast">
+    <div class="title">
+      <h2>A forecast as a fan</h2>
+      <p class="lead">A flat chart shows the spread of the possible paths of one quantity. Each band is the range of a part of the paths, and a line on top is the real path.</p>
+    </div>
+
+    <div class="chart">
+      <div id="fan-views" class="views" role="group" aria-label="Samples of the chart"></div>
+      <p id="fan-title" class="fan-title"></p>
+      <div id="fan" class="fan">
+        <noscript><p class="note">The chart needs JavaScript.</p></noscript>
+      </div>
+      <p class="hint">Point at the chart, or give it the focus and press an arrow key. The line below the chart then shows the values of one step.</p>
+    </div>
+
+    <div class="panel">
+      <p id="fan-read" class="fan-read"></p>
+      <details id="fan-data" class="fan-data">
+        <summary>The values as a table</summary>
+        <div id="fan-table" class="fan-table scroll-cue" role="region" aria-label="The values of the chart" tabindex="0"></div>
+      </details>
+      <p class="note">Sample data. Each value of the chart is made up.</p>
+    </div>
+  </section>
+
   <section class="text">
     <h2>Put a globe in a page</h2>
     <div class="command">
@@ -227,6 +252,43 @@ const stage = createStage(document.querySelector("#room"), {
       <li>A mark has a level and no color. The level gives the shape of its sign, and the theme gives the color.</li>
       <li>A mark behind a solid stays in the picture with less color, and the pointer finds it.</li>
       <li>A link is a dashed line between two records. The picture shows it while one of them has a highlight.</li>
+    </ul>
+
+    <h2>Put a chart in a page</h2>
+<pre><code>import { checkFan, createFan } from "@mark1russell7/visuals/charts";
+import "@mark1russell7/visuals/charts.css";
+
+// The quantiles of many runs of a forecast, at each minute.
+const fan = {
+  levels: [0.1, 0.25, 0.5, 0.75, 0.9],
+  steps: [
+    { x: 0, values: [14, 14, 14, 14, 14] },
+    { x: 5, values: [14, 15.5, 17.2, 18.9, 20.4] },
+    { x: 10, values: [13.5, 15.6, 18, 20.3, 22.4] },
+  ],
+  lines: [
+    { name: "Real path", points: [{ x: 0, y: 14 }, { x: 5, y: 19 }] },
+  ],
+};
+
+// A fan with no fault gives an empty list.
+console.log(checkFan(fan));
+
+const chart = createFan(document.querySelector("#queue"), {
+  label: "Jobs in a queue, in the 10 minutes after a forecast",
+  fan,
+  format: { x: (minute) => `+${minute} min` },
+  zero: true,
+});
+
+// The same chart shows the next forecast.
+chart.setFan(next);</code></pre>
+    <ul class="points">
+      <li>A fan shows the quantiles that its producer gives. The chart calculates no statistic.</li>
+      <li>The entry <code>/charts</code> does not import <code>three</code>. A page with only a chart does not install it.</li>
+      <li>The picture has the width of its box. A new width gives new ticks, and each text keeps its size.</li>
+      <li>The chart has an <code>input</code> of the type <code>range</code>. A keyboard and a screen reader go through the steps.</li>
+      <li>A chart has three colors at most: one for the fan and one for each of two lines.</li>
     </ul>
     <p class="note">The <a href="https://github.com/mark1russell7/visuals/tree/main/packages/visuals#readme">README</a> tells each option. <a href="./releases/">Releases</a> shows each version, and <a href="./status/">Status</a> shows the open work.</p>
   </section>

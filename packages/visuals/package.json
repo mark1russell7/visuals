@@ -23,7 +23,8 @@
     "globe",
     "webgl",
     "marks",
-    "labels"
+    "labels",
+    "charts"
   ],
   "type": "module",
   "sideEffects": [
@@ -44,6 +45,8 @@
     "./graph": "./src/graph.ts",
     "./slabs": "./src/slabs.ts",
     "./orbits": "./src/orbits.ts",
+    "./charts": "./src/charts.ts",
+    "./charts.css": "./styles/charts.css",
     "./package.json": "./package.json"
   },
   "files": [
@@ -144,6 +147,12 @@
         "import": "./build/orbits.js",
         "default": "./build/orbits.js"
       },
+      "./charts": {
+        "types": "./build/charts.d.ts",
+        "import": "./build/charts.js",
+        "default": "./build/charts.js"
+      },
+      "./charts.css": "./styles/charts.css",
       "./package.json": "./package.json"
     }
   }
