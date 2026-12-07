@@ -1,5 +1,11 @@
 # @mark1russell7/visuals
 
+## 0.5.11
+
+### Patch Changes
+
+- 07d0975: The entry `./charts` has a second chart, the lanes: the work that holds a resource through time. Each lane is one resource, with its own axis of the sizes. All lanes have one axis of the time. A bar is solid before the present and a ghost after it. A planned bar is a ghost. A dashed line shows the capacity of a lane. A hatch shows each span in which the bars hold more than that capacity. `createLanes` makes the view: a legend, a picture and a readout of the chosen bar. An `input` of the type `range` gives the bars to a keyboard and a screen reader. `checkLanes` gives the faults of the data. `lanesPicture` gives the geometry of the picture with no browser, and `lanesTable` gives the bars as a table. `laneStack` gives the base of each bar, and `laneOver` gives the spans above the capacity. Each chart now has an entry of its own: `./charts/fan` and `./charts/lanes`. The entry `./charts/core` has the parts that the charts share. The entry `./charts` has each name of the three entries. A page with no bundler thus loads only the chart that it shows. The build measures each chart, and each chart has its own budget. `CHART_WORDS` has the words that the charts share. The style sheet has two new variables: `--chart-alert` and `--chart-lane-height`.
+
 ## 0.5.10
 
 ### Patch Changes
