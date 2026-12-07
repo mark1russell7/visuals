@@ -137,6 +137,8 @@ describe("approach", () => {
     expect(approach(0.995, 1, 0.016, 0.11)).toBe(1);
     expect(approach(0.5, 1, 0.016, 0.11)).not.toBe(1);
     expect(approach(0, 100, 0.016, 0.11, 99)).toBe(100);
+    // The goal keeps its sign: a goal of -0 gives -0, also from a value of +0.
+    expect(approach(0, -0, 0.016, 0.11)).toBe(-0);
   });
 
   it("stays between the value and the goal, and arrives after some steps", () => {
@@ -146,7 +148,8 @@ describe("approach", () => {
         expect(next).toBeGreaterThanOrEqual(Math.min(value, goal));
         expect(next).toBeLessThanOrEqual(Math.max(value, goal));
         let now = value;
-        for (let step = 0; step < 2000 && now !== goal; step += 1) now = approach(now, goal, seconds, 0.11);
+        // Object.is, not !==: a goal of -0 is not reached by a value of +0, and toBe compares with Object.is.
+        for (let step = 0; step < 2000 && !Object.is(now, goal); step += 1) now = approach(now, goal, seconds, 0.11);
         expect(now).toBe(goal);
       }),
     );
