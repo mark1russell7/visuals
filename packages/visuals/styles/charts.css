@@ -1,0 +1,269 @@
+/*
+ * The style sheet of the charts of @mark1russell7/visuals.
+ *
+ * A chart takes its font and the color of its text from the page. A page changes a color with these custom properties,
+ * on the chart or on an element around it:
+ *
+ *   --chart-ink       the texts of the legend and of the readout
+ *   --chart-quiet     the texts of the axes, the names in the readout, and the line of the chosen step
+ *   --chart-line      the lines of the grid
+ *   --chart-surface   the color behind the chart: the ring of a dot and of a line
+ *   --chart-focus     the outline of the picture that has the keyboard
+ *   --chart-series-1  the first series: the bands and the middle line of a fan
+ *   --chart-series-2  the second series: the first line of a fan
+ *   --chart-series-3  the third series: the second line of a fan
+ *   --chart-height    the height of the picture
+ *
+ * The default colors of the series are for a white surface and for a surface that is almost black.
+ * They follow the property color-scheme of the page. A page with a different surface gives its own colors.
+ */
+.visuals-chart {
+  --_ink: var(--chart-ink, currentColor);
+  --_quiet: var(--chart-quiet, color-mix(in srgb, currentColor 68%, transparent));
+  --_line: var(--chart-line, color-mix(in srgb, currentColor 16%, transparent));
+  --_surface: var(--chart-surface, Canvas);
+  --_focus: var(--chart-focus, Highlight);
+  --_series-1: var(--chart-series-1, light-dark(#257de0, #338ced));
+  --_series-2: var(--chart-series-2, light-dark(#f47230, #e76624));
+  --_series-3: var(--chart-series-3, light-dark(#00b894, #00a888));
+  container-type: inline-size;
+  color: var(--_ink);
+  text-align: start;
+}
+
+/* The legend: the sign and the name of each part. A text has the color of the ink, and only its sign has the color of its part. */
+.visuals-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  min-height: 1.5em;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  list-style: none;
+}
+
+.visuals-chart-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  white-space: nowrap;
+}
+
+.visuals-chart-key {
+  flex: none;
+  width: 1rem;
+  height: 0.625rem;
+  overflow: visible;
+}
+
+.visuals-chart-grid,
+.visuals-chart-zero {
+  fill: none;
+  stroke: var(--_line);
+  stroke-width: 1px;
+  shape-rendering: crispEdges;
+}
+
+/* The line of the value 0 is stronger than the grid. */
+.visuals-chart-zero {
+  stroke: var(--_quiet);
+}
+
+.visuals-chart-tick {
+  fill: var(--_quiet);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A steps axis goes from the left to the right in each language. A finger moves the page up and down, and the chart gets its move to the side. */
+.visuals-fan-plot {
+  position: relative;
+  height: var(--chart-height, 15rem);
+  direction: ltr;
+  touch-action: pan-y;
+}
+
+/* The picture has the size of the plot, and one unit of the picture is one CSS pixel. */
+.visuals-fan-picture {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/*
+ * The slider of the browser is behind the picture, and it is not visible. It gives the steps to a keyboard and to a screen reader.
+ * A pointer does not use it: the plot finds the step that is nearest to the pointer.
+ */
+.visuals-fan-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  opacity: 0;
+  pointer-events: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.visuals-fan-range:focus-visible + .visuals-fan-picture {
+  border-radius: 0.125rem;
+  outline: 2px solid var(--_focus);
+  outline-offset: 2px;
+}
+
+.visuals-fan-message {
+  display: grid;
+  position: absolute;
+  inset: 0;
+  place-items: center;
+  margin: 0;
+  padding: 0 1rem;
+  color: var(--_quiet);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.visuals-fan-message[hidden] {
+  display: none;
+}
+
+/*
+ * The bands are on top of each other, so a narrow band has more color than a wide band.
+ * A band has more color on a dark surface, where a thin layer of color is not easy to see.
+ */
+.visuals-fan-band {
+  fill: light-dark(color-mix(in srgb, var(--_series-1) 16%, transparent), color-mix(in srgb, var(--_series-1) 24%, transparent));
+  stroke: none;
+}
+
+.visuals-fan-middle,
+.visuals-fan-line,
+.visuals-fan-halo {
+  fill: none;
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.visuals-fan-middle {
+  stroke: var(--_series-1);
+}
+
+.visuals-fan-line[data-series="2"] {
+  stroke: var(--_series-2);
+}
+
+.visuals-fan-line[data-series="3"] {
+  stroke: var(--_series-3);
+}
+
+/* The ring of a line: the color of the surface below the line. A person thus sees the line on the bands. */
+.visuals-fan-halo {
+  stroke: var(--_surface);
+  stroke-width: 5px;
+}
+
+/* The sign of a line in the legend has no ring. */
+.visuals-chart-key .visuals-fan-halo {
+  display: none;
+}
+
+.visuals-fan-cross {
+  pointer-events: none;
+}
+
+.visuals-fan-cross:not([data-on]) {
+  display: none;
+}
+
+.visuals-fan-rule {
+  fill: none;
+  stroke: var(--_quiet);
+  stroke-width: 1px;
+  shape-rendering: crispEdges;
+}
+
+.visuals-fan-dot {
+  fill: var(--_series-1);
+  stroke: var(--_surface);
+  stroke-width: 2px;
+}
+
+.visuals-fan-dot[data-series="2"] {
+  fill: var(--_series-2);
+}
+
+.visuals-fan-dot[data-series="3"] {
+  fill: var(--_series-3);
+}
+
+/* The readout: the chosen step, then the value of each part. It keeps its height with no step, so the page below does not move. */
+.visuals-fan-readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  gap: 0 1rem;
+  min-height: 1.5em;
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+
+/* A narrow chart has the readout on three lines or fewer. */
+@container (max-width: 34rem) {
+  .visuals-fan-readout {
+    min-height: 4.5em;
+  }
+}
+
+.visuals-fan-at {
+  font-weight: 600;
+}
+
+.visuals-fan-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--_quiet);
+  white-space: nowrap;
+}
+
+.visuals-fan-value {
+  color: var(--_ink);
+  font-weight: 600;
+}
+
+/*
+ * With the colors of the system, each part has the color of the text. A dash pattern then tells the lines apart.
+ * The sign of a line in the legend has the same pattern.
+ */
+@media (forced-colors: active) {
+  .visuals-chart {
+    --_ink: CanvasText;
+    --_quiet: CanvasText;
+    --_line: GrayText;
+    --_surface: Canvas;
+    --_focus: Highlight;
+    --_series-1: CanvasText;
+    --_series-2: CanvasText;
+    --_series-3: CanvasText;
+  }
+
+  .visuals-fan-line[data-series="2"] {
+    stroke-dasharray: 6 4;
+  }
+
+  .visuals-fan-line[data-series="3"] {
+    stroke-dasharray: 1 4;
+  }
+}

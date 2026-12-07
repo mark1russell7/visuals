@@ -421,6 +421,58 @@ rollAngle: build/orbits.d.ts#rollAngle
 rollSteps: build/orbits.d.ts#rollSteps
 startTitle: build/orbits.d.ts#startTitle
 
+## ./charts (build/charts.d.ts): names
+
+type ChartAxis: build/charts.d.ts#ChartAxis
+type ChartInset: build/charts.d.ts#ChartInset
+type ChartSize: build/charts.d.ts#ChartSize
+type ChartTick: build/charts.d.ts#ChartTick
+FAN_FAULT_CODES: build/charts.d.ts#FAN_FAULT_CODES
+FAN_INSET: build/charts.d.ts#FAN_INSET
+FAN_LINE_LIMIT: build/charts.d.ts#FAN_LINE_LIMIT
+FAN_WORDS: build/charts.d.ts#FAN_WORDS
+type Fan: build/charts.d.ts#Fan
+type FanBandLevels: build/charts.d.ts#FanBandLevels
+type FanFault: build/charts.d.ts#FanFault
+type FanFaultCode: build/charts.d.ts#FanFaultCode
+type FanFormat: build/charts.d.ts#FanFormat
+type FanLine: build/charts.d.ts#FanLine
+type FanLook: build/charts.d.ts#FanLook
+type FanNames: build/charts.d.ts#FanNames
+type FanOptions: build/charts.d.ts#FanOptions
+type FanPicture: build/charts.d.ts#FanPicture
+type FanPictureOptions: build/charts.d.ts#FanPictureOptions
+type FanReadout: build/charts.d.ts#FanReadout
+type FanStep: build/charts.d.ts#FanStep
+type FanTable: build/charts.d.ts#FanTable
+type FanTexts: build/charts.d.ts#FanTexts
+type FanView: build/charts.d.ts#FanView
+type FanWords: build/charts.d.ts#FanWords
+axisPart: build/charts.d.ts#axisPart
+axisText: build/charts.d.ts#axisText
+checkFan: build/charts.d.ts#checkFan
+createFan: build/charts.d.ts#createFan
+fanBands: build/charts.d.ts#fanBands
+fanFormat: build/charts.d.ts#fanFormat
+fanMiddle: build/charts.d.ts#fanMiddle
+fanNames: build/charts.d.ts#fanNames
+fanPicture: build/charts.d.ts#fanPicture
+fanPlace: build/charts.d.ts#fanPlace
+fanReadout: build/charts.d.ts#fanReadout
+fanStepAt: build/charts.d.ts#fanStepAt
+fanTable: build/charts.d.ts#fanTable
+fanText: build/charts.d.ts#fanText
+lineValue: build/charts.d.ts#lineValue
+niceAxis: build/charts.d.ts#niceAxis
+plotOf: build/charts.d.ts#plotOf
+tickStep: build/charts.d.ts#tickStep
+tightAxis: build/charts.d.ts#tightAxis
+valueText: build/charts.d.ts#valueText
+
+## ./charts.css: no declaration file for ./styles/charts.css
+
+file ./charts.css: styles/charts.css
+
 ## Declarations
 
 ### build/board.chunk.d.ts#Footprint
@@ -523,6 +575,239 @@ declare function stackOrder<B extends SlabBox>(board: SlabBoard<B>, labelOf?: (b
 
 ### build/board.chunk.d.ts#stackOverlaps
 declare function stackOverlaps(board: SlabBoard, metrics?: SlabMetrics): StackOverlap[];
+
+### build/charts.d.ts#ChartAxis
+interface ChartAxis {
+  readonly min: number;
+  readonly max: number;
+  readonly step: number;
+  readonly ticks: readonly number[];
+}
+
+### build/charts.d.ts#ChartInset
+interface ChartInset {
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+  readonly left: number;
+}
+
+### build/charts.d.ts#ChartSize
+interface ChartSize {
+  readonly width: number;
+  readonly height: number;
+}
+
+### build/charts.d.ts#ChartTick
+interface ChartTick {
+  readonly value: number;
+  readonly at: number;
+  readonly text: string;
+  readonly align: "start" | "middle" | "end";
+}
+
+### build/charts.d.ts#FAN_FAULT_CODES
+export declare const FAN_FAULT_CODES: readonly ["levels", "values", "number", "order", "name", "lines"];
+
+### build/charts.d.ts#FAN_INSET
+export declare const FAN_INSET: ChartInset;
+
+### build/charts.d.ts#FAN_LINE_LIMIT
+export declare const FAN_LINE_LIMIT = 2;
+
+### build/charts.d.ts#FAN_WORDS
+export declare const FAN_WORDS: FanWords;
+
+### build/charts.d.ts#Fan
+interface Fan {
+  readonly levels: readonly number[];
+  readonly steps: readonly FanStep[];
+  readonly lines?: readonly FanLine[] | undefined;
+}
+
+### build/charts.d.ts#FanBandLevels
+interface FanBandLevels {
+  readonly low: number;
+  readonly high: number;
+}
+
+### build/charts.d.ts#FanFault
+interface FanFault {
+  readonly code: FanFaultCode;
+  readonly part: string;
+  readonly message: string;
+}
+
+### build/charts.d.ts#FanFaultCode
+type FanFaultCode = (typeof FAN_FAULT_CODES)[number];
+
+### build/charts.d.ts#FanFormat
+interface FanFormat {
+  readonly x?: ((x: number) => string) | undefined;
+  readonly y?: ((y: number) => string) | undefined;
+}
+
+### build/charts.d.ts#FanLine
+interface FanLine {
+  readonly name: string;
+  readonly points: readonly Point[];
+}
+
+### build/charts.d.ts#FanLook
+interface FanLook {
+  readonly label?: string | undefined;
+  readonly format?: FanFormat | undefined;
+  readonly zero?: boolean | undefined;
+}
+
+### build/charts.d.ts#FanNames
+interface FanNames {
+  readonly middle: string;
+  readonly bands: readonly string[];
+  readonly lines: readonly string[];
+}
+
+### build/charts.d.ts#FanOptions
+interface FanOptions extends FanLook {
+  readonly label: string;
+  readonly fan: Fan;
+  readonly words?: Partial<FanWords> | undefined;
+  readonly onStep?: ((index: number | undefined) => void) | undefined;
+}
+
+### build/charts.d.ts#FanPicture
+interface FanPicture {
+  readonly size: ChartSize;
+  readonly plot: Rect;
+  readonly x: ChartAxis;
+  readonly y: ChartAxis;
+  readonly xTicks: readonly ChartTick[];
+  readonly yTicks: readonly ChartTick[];
+  readonly bands: readonly string[];
+  readonly middle: string;
+  readonly lines: readonly string[];
+  readonly steps: readonly number[];
+  readonly zero: number | undefined;
+}
+
+### build/charts.d.ts#FanPictureOptions
+interface FanPictureOptions {
+  readonly inset?: Partial<ChartInset> | undefined;
+  readonly format?: FanFormat | undefined;
+  readonly zero?: boolean | undefined;
+}
+
+### build/charts.d.ts#FanReadout
+interface FanReadout {
+  readonly index: number;
+  readonly x: number;
+  readonly middle: number;
+  readonly bands: readonly {
+    readonly from: number;
+    readonly to: number;
+  }[];
+  readonly lines: readonly (number | undefined)[];
+}
+
+### build/charts.d.ts#FanStep
+interface FanStep {
+  readonly x: number;
+  readonly values: readonly number[];
+}
+
+### build/charts.d.ts#FanTable
+interface FanTable {
+  readonly head: readonly string[];
+  readonly rows: readonly (readonly string[])[];
+}
+
+### build/charts.d.ts#FanTexts
+interface FanTexts {
+  readonly x: (x: number) => string;
+  readonly y: (y: number) => string;
+}
+
+### build/charts.d.ts#FanView
+interface FanView {
+  readonly element: HTMLElement;
+  fan(): Fan;
+  faults(): readonly FanFault[];
+  setFan(fan: Fan, look?: FanLook): void;
+  step(): number | undefined;
+  setStep(index: number | undefined): void;
+  dispose(): void;
+}
+
+### build/charts.d.ts#FanWords
+interface FanWords {
+  readonly median: string;
+  readonly level: (level: number) => string;
+  readonly span: (from: string, to: string) => string;
+  readonly item: (name: string, value: string) => string;
+  readonly step: string;
+  readonly empty: string;
+  readonly fault: (message: string) => string;
+}
+
+### build/charts.d.ts#axisPart
+export declare function axisPart(axis: ChartAxis, value: number): number;
+
+### build/charts.d.ts#axisText
+export declare function axisText(axis: ChartAxis, value: number): string;
+
+### build/charts.d.ts#checkFan
+export declare function checkFan(fan: Fan): readonly FanFault[];
+
+### build/charts.d.ts#createFan
+export declare function createFan(container: HTMLElement, options: FanOptions): FanView;
+
+### build/charts.d.ts#fanBands
+export declare function fanBands(fan: Fan): readonly FanBandLevels[];
+
+### build/charts.d.ts#fanFormat
+export declare function fanFormat(fan: Fan, format?: FanFormat): FanTexts;
+
+### build/charts.d.ts#fanMiddle
+export declare function fanMiddle(fan: Fan): number;
+
+### build/charts.d.ts#fanNames
+export declare function fanNames(fan: Fan, words?: FanWords): FanNames;
+
+### build/charts.d.ts#fanPicture
+export declare function fanPicture(fan: Fan, size: ChartSize, options?: FanPictureOptions): FanPicture;
+
+### build/charts.d.ts#fanPlace
+export declare function fanPlace(picture: FanPicture, point: Point): Point;
+
+### build/charts.d.ts#fanReadout
+export declare function fanReadout(fan: Fan, index: number): FanReadout | undefined;
+
+### build/charts.d.ts#fanStepAt
+export declare function fanStepAt(picture: FanPicture, x: number): number | undefined;
+
+### build/charts.d.ts#fanTable
+export declare function fanTable(fan: Fan, format?: FanFormat, words?: FanWords): FanTable;
+
+### build/charts.d.ts#fanText
+export declare function fanText(fan: Fan, readout: FanReadout, format?: FanFormat, words?: FanWords): string;
+
+### build/charts.d.ts#lineValue
+export declare function lineValue(points: readonly Point[], x: number): number | undefined;
+
+### build/charts.d.ts#niceAxis
+export declare function niceAxis(low: number, high: number, count?: number): ChartAxis;
+
+### build/charts.d.ts#plotOf
+export declare function plotOf(size: ChartSize, inset: ChartInset): Rect;
+
+### build/charts.d.ts#tickStep
+export declare function tickStep(span: number, count: number): number;
+
+### build/charts.d.ts#tightAxis
+export declare function tightAxis(low: number, high: number, count?: number): ChartAxis;
+
+### build/charts.d.ts#valueText
+export declare function valueText(axis: ChartAxis, value: number): string;
 
 ### build/extent.chunk.d.ts#FIELD_OF_VIEW
 declare const FIELD_OF_VIEW = 32;
