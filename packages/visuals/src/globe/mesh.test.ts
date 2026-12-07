@@ -407,12 +407,15 @@ describe("gridLines", () => {
   it("makes no step of a line longer than the step", () => {
     fc.assert(
       fc.property(fc.constantFrom(10, 15, 22.5, 45), fc.double({ min: 0.5, max: 7, noNaN: true }), (spacing, step) => {
+        // One expect for each draw: an expect for each point made about 10,000 expects in a draw, and the test passed its time limit in CI.
+        let bad: number | undefined;
         for (const line of gridLines(spacing, step)) {
           for (let index = 2; index + 1 < line.length; index += 2) {
             const size = Math.max(Math.abs((line[index] ?? 0) - (line[index - 2] ?? 0)), Math.abs((line[index + 1] ?? 0) - (line[index - 1] ?? 0)));
-            expect(size).toBeLessThanOrEqual(step + 1e-9);
+            if (bad === undefined && !(size <= step + 1e-9)) bad = size;
           }
         }
+        expect(bad, `a step longer than ${step}`).toBeUndefined();
       }),
     );
   });
