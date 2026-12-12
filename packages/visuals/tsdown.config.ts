@@ -18,6 +18,8 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   ["charts/fan", 36_000],
   // Measured: 40,121 bytes on 2026-12-07.
   ["charts/lanes", 42_000],
+  // Measured: 37,095 bytes on 2026-12-12.
+  ["charts/queue", 40_000],
 ]);
 
 /** The entry that gives each view together. */
@@ -73,6 +75,7 @@ export default defineConfig({
     "src/charts/core.ts",
     "src/charts/fan.ts",
     "src/charts/lanes.ts",
+    "src/charts/queue.ts",
   ],
   outDir: "build",
   format: "esm",

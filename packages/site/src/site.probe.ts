@@ -677,4 +677,117 @@ if (lanesSlider !== null) {
 click(lanesSample("memory"));
 check("the first sample of the lanes comes back", await until(() => lanesRows().length === 8 && $(LANES)?.getAttribute("data-lanes") === "1" && text(LANES_READOUT) === ""), [lanesRows().length, text(LANES_READOUT)]);
 
+
+// The chart of a queue: the queue of the entry `charts/queue`. Its slider gives the jobs to a keyboard, and the pointer finds the chip below it.
+$("#queue")?.scrollIntoView();
+const QUEUE = "#queue .visuals-queue";
+const QUEUE_PICTURE = "#queue .visuals-queue-picture";
+const QUEUE_READOUT = "#queue .visuals-queue-readout";
+const QUEUE_SUMMARY = "#queue .visuals-queue-summary";
+const QUEUE_PARTS = "Build, Test, Deploy, Wait, full at 10 min, Aged";
+const QUEUE_LINE = "20 waiting. Longest wait 12 min. 3 aged.";
+const QUEUE_LEVELS = "L0 quick · 8 | L1 short · 9 | L2 batch · 3";
+const queueParts = (): string => $$("#queue .visuals-chart-entry").map((part) => part.textContent).join(", ");
+const queueSample = (id: string): string => `#queue-views [data-sample="${id}"]`;
+const queueCount = (name: string): number => $$(`${QUEUE_PICTURE} .visuals-queue-${name}`).length;
+/** The count of the jobs that have no chip: the number in the text at the end of the picture. */
+const queueMore = (): number => Number(/^\+(\d+) more$/.exec(text(`${QUEUE_PICTURE} .visuals-queue-more`))?.[1] ?? 0);
+const queueHeads = (): string => $$(`${QUEUE_PICTURE} .visuals-queue-head`).map((head) => head.textContent).join(" | ");
+const queueFacts = (): string => $$(`${QUEUE_READOUT} .visuals-queue-fact`).map((fact) => fact.textContent).join(" | ");
+const queueOn = (): number => $$(`${QUEUE_PICTURE} .visuals-queue-mark[data-on]`).length;
+const queueRows = (): HTMLElement[] => $$("#queue-table tbody tr");
+const queueName = (): string => text(`${QUEUE_READOUT} .visuals-queue-name`);
+check("the page shows the chart of the queue", await until(() => $(`${QUEUE}[data-state="ready"] .visuals-queue-picture .visuals-queue-mark`) !== null, 8000), $(QUEUE)?.getAttribute("data-state"));
+check("each job has a chip or is in the count at the end of the picture", queueCount("mark") + queueMore() === 20 && queueCount("mark") >= 10, [queueCount("mark"), queueMore()]);
+check("the legend names each part of the queue", queueParts() === QUEUE_PARTS, queueParts());
+check("the queue has the name of its sample", text("#queue-title") !== "" && $(QUEUE)?.getAttribute("aria-label") === text("#queue-title"), [text("#queue-title"), $(QUEUE)?.getAttribute("aria-label")]);
+check("the first sample of the queue is on", pressed(queueSample("line")) === "true" && pressed(queueSample("levels")) === "false", [pressed(queueSample("line")), pressed(queueSample("levels"))]);
+check("the chart tells its queue to a screen reader", text(QUEUE_SUMMARY) === QUEUE_LINE, text(QUEUE_SUMMARY));
+check("each aged job has a full bar of the color of an alert", queueCount("age[data-aged]") === 3 && queueCount("mark[data-aged]") === 3, [queueCount("age[data-aged]"), queueCount("mark[data-aged]")]);
+{
+  // Each chip is in the plot, and no chip is on a different chip, also on a phone. A label stays only in a chip that holds it.
+  const plot = $("#queue .visuals-queue-plot")?.getBoundingClientRect();
+  const boxes = $$(`${QUEUE_PICTURE} .visuals-queue-chip`).map((chip) => chip.getBoundingClientRect());
+  const out = boxes.filter((box) => plot === undefined || box.left < plot.left - 1 || box.top < plot.top - 1 || box.right > plot.right + 1 || box.bottom > plot.bottom + 1);
+  check("each chip is in the plot of the queue", boxes.length > 0 && out.length === 0, out.map((box) => [Math.round(box.left), Math.round(box.top), Math.round(box.right), Math.round(box.bottom)]));
+  const crossed = boxes.filter((box, at) => boxes.some((other, to) => to > at && box.left < other.right - 1 && other.left < box.right - 1 && box.top < other.bottom - 1 && other.top < box.bottom - 1));
+  check("no chip of the queue is on a different chip", crossed.length === 0, crossed.length);
+  const loose = $$(`${QUEUE_PICTURE} .visuals-queue-label`).filter((label) => {
+    const box = label.getBoundingClientRect();
+    const chip = label.parentElement?.querySelector(".visuals-queue-chip")?.getBoundingClientRect();
+    return chip === undefined || box.left < chip.left || box.right > chip.right;
+  });
+  check("each label of a size is in its chip", queueCount("label") > 0 && loose.length === 0, [queueCount("label"), loose.map((label) => label.textContent)]);
+}
+check("the readout of the queue is empty before a job", text(QUEUE_READOUT) === "" && queueOn() === 0, text(QUEUE_READOUT));
+
+const queueSlider = $("#queue .visuals-queue-range") as HTMLInputElement | null;
+check("the queue has a slider for a keyboard, with one stop for each job", queueSlider?.max === "19" && queueSlider.getAttribute("aria-label") === text("#queue-title"), [queueSlider?.max, queueSlider?.getAttribute("aria-label")]);
+if (queueSlider !== null) {
+  queueSlider.value = "1";
+  queueSlider.dispatchEvent(new Event("input", { bubbles: true }));
+  check("the slider chooses a job, and the readout shows it", await until(() => queueName() === "Test api: 2 GB"), text(QUEUE_READOUT));
+  check("the readout has the place, the wait, the state and the group of the job", queueFacts() === "2 of 20 | Waited 11 min | Aged | Test", queueFacts());
+  check("the slider tells the job to a screen reader", queueSlider.getAttribute("aria-valuetext") === "2 of 20. Test api: 2 GB. Test. Waited 11 min. Aged.", queueSlider.getAttribute("aria-valuetext"));
+  check("the picture and the table show the chosen job", queueOn() === 1 && queueRows()[1]?.classList.contains("is-step") === true, [queueOn(), queueRows()[1]?.className]);
+  queueSlider.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+  check("the key Escape leaves the job", await until(() => text(QUEUE_READOUT) === "" && queueOn() === 0 && $$("#queue-table .is-step").length === 0), text(QUEUE_READOUT));
+}
+
+const queuePlot = $("#queue .visuals-queue-plot");
+const queueFirst = $(`${QUEUE_PICTURE} .visuals-queue-chip`);
+if (queuePlot !== null && queueFirst !== null) {
+  // The middle of the first chip of the picture.
+  const box = queueFirst.getBoundingClientRect();
+  const point = (type: string): void => {
+    queuePlot.dispatchEvent(new PointerEvent(type, { pointerId: 1, pointerType: "mouse", isPrimary: true, bubbles: true, cancelable: true, clientX: box.left + box.width / 2, clientY: box.top + box.height / 2, button: -1, buttons: 0 }));
+  };
+  point("pointermove");
+  check("the pointer finds the chip below it", await until(() => queueName() === "Build api: 8 GB"), text(QUEUE_READOUT));
+  point("pointerleave");
+  check("the readout is empty after the pointer leaves the queue", await until(() => text(QUEUE_READOUT) === ""), text(QUEUE_READOUT));
+  // A press on a chip: the job of the press stays in the readout after the press ends.
+  await pressKeeps("the queue", queuePlot, queueSlider, queueName, "Build api: 8 GB", box.left + box.width / 2, box.top + box.height / 2);
+}
+
+// The slider of the time adds minutes to each wait: the aging bars fill.
+const queueLater = $("#queue-later") as HTMLInputElement | null;
+const queueLaterAt = (minutes: number): void => {
+  if (queueLater === null) return;
+  queueLater.value = String(minutes);
+  queueLater.dispatchEvent(new Event("input", { bubbles: true }));
+};
+check("the slider of the time starts at +0 min", queueLater?.value === "0" && text("#queue-later-text") === "+0 min" && queueLater.getAttribute("aria-valuetext") === "+0 min", [queueLater?.value, text("#queue-later-text")]);
+queueLaterAt(5);
+check("a later time makes more jobs aged", await until(() => text("#queue-later-text") === "+5 min" && text(QUEUE_SUMMARY) === "20 waiting. Longest wait 17 min. 10 aged."), text(QUEUE_SUMMARY));
+check("each aged job with a chip has a full bar", queueCount("age[data-aged]") === Math.min(10, queueCount("mark")), [queueCount("age[data-aged]"), queueCount("mark")]);
+queueLaterAt(0);
+check("the time comes back to +0 min", await until(() => text("#queue-later-text") === "+0 min" && text(QUEUE_SUMMARY) === QUEUE_LINE), text(QUEUE_SUMMARY));
+
+// The table has the jobs of the chart, and the row under the pointer is the job of the chart.
+const queueData = $("#queue-data") as HTMLDetailsElement | null;
+if (queueData !== null) queueData.open = true;
+check("the table has one row for each job", queueRows().length === 20 && $$("#queue-table thead th").length === 6, [queueRows().length, $$("#queue-table thead th").length]);
+check("a row has the texts of its job", queueRows()[0]?.textContent === "1Build apiBuild8 GB12 minAged", queueRows()[0]?.textContent);
+queueRows()[3]?.dispatchEvent(new PointerEvent("pointerover", { pointerId: 1, pointerType: "mouse", isPrimary: true, bubbles: true }));
+check("the row under the pointer is the job of the chart", await until(() => queueName() === "Build web: 12 GB" && queueRows()[3]?.classList.contains("is-step") === true), text(QUEUE_READOUT));
+$("#queue-table")?.dispatchEvent(new PointerEvent("pointerleave", { pointerId: 1, pointerType: "mouse", isPrimary: true }));
+check("the chart has no job after the pointer leaves the table", await until(() => text(QUEUE_READOUT) === "" && $$("#queue-table .is-step").length === 0), text(QUEUE_READOUT));
+
+// A button gives the data of a second sample to the same chart: the jobs in three levels, each level with its head.
+click(queueSample("levels"));
+check("a button changes the sample of the queue", await until(() => pressed(queueSample("levels")) === "true" && pressed(queueSample("line")) === "false" && text(QUEUE_SUMMARY) === `${QUEUE_LINE} L0 quick · 8. L1 short · 9. L2 batch · 3.`), text(QUEUE_SUMMARY));
+// A run with no chip has no head. So a narrow picture can show the first heads only.
+check("each run of a level with a chip has its head", queueHeads() !== "" && (queueMore() === 0 ? queueHeads() === QUEUE_LEVELS : QUEUE_LEVELS.startsWith(queueHeads())) && queueCount("mark") + queueMore() === 20, [queueHeads(), queueCount("mark"), queueMore()]);
+check("the queue has the name of the second sample", text("#queue-title").includes("levels") && $(QUEUE)?.getAttribute("aria-label") === text("#queue-title"), text("#queue-title"));
+check("the table has the column of the levels", queueRows()[0]?.textContent === "1Test apiTestL0 quick2 GB11 minAged" && $$("#queue-table thead th").length === 7, queueRows()[0]?.textContent);
+{
+  // Each head is above the first chip of its run.
+  const heads = $$(`${QUEUE_PICTURE} .visuals-queue-head`).map((head) => head.getBoundingClientRect());
+  const chips = $$(`${QUEUE_PICTURE} .visuals-queue-chip`).map((chip) => chip.getBoundingClientRect());
+  check("no head of a level is on a chip", heads.length > 0 && heads.every((head) => chips.every((chip) => head.bottom <= chip.top + 1 || head.top >= chip.bottom - 1)), heads.map((head) => [Math.round(head.top), Math.round(head.bottom)]));
+}
+click(queueSample("line"));
+check("the first sample of the queue comes back", await until(() => queueRows().length === 20 && queueHeads() === "" && text(QUEUE_SUMMARY) === QUEUE_LINE), [queueRows().length, queueHeads()]);
+
 export {};
