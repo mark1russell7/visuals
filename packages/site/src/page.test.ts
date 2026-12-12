@@ -71,6 +71,19 @@ describe("the home page", () => {
     expect(page).toMatch(/id="lanes-table" class="[^"]*\bscroll-cue\b/);
   });
 
+  it("shows how to put a queue in a page, from the entry of that chart", () => {
+    expect(page).toContain('import { checkQueue, createQueue } from "@mark1russell7/visuals/charts/queue";');
+    expect(page).toContain("chart.setQueue(next);");
+  });
+
+  it("has the chart of the queue, and tells that the chart is sample data", () => {
+    const ids = [...entry.matchAll(/byId(?:<[^>]+>)?\("(queue[^"]*)"\)/g)].map((match) => match[1]);
+    expect(ids).toHaveLength(7);
+    expect(page).toContain("Sample data. Each job of the queue is made up.");
+    // The check of the site needs the cue on the box of a table that scrolls to the side.
+    expect(page).toMatch(/id="queue-table" class="[^"]*\bscroll-cue\b/);
+  });
+
   it("has the room, and tells that the room is sample data", () => {
     const ids = [...entry.matchAll(/byId(?:<[^>]+>)?\("(room[^"]*)"\)/g)].map((match) => match[1]);
     expect(ids).toHaveLength(8);

@@ -9,12 +9,13 @@
  *   --chart-line      the lines of the grid
  *   --chart-surface   the color behind the chart: the ring of a dot and of a line
  *   --chart-focus     the outline of the picture that has the keyboard
- *   --chart-series-1  the first series: the bands and the middle line of a fan, and the first group of lanes
- *   --chart-series-2  the second series: the first line of a fan, and the second group of lanes
- *   --chart-series-3  the third series: the second line of a fan, and the third group of lanes
- *   --chart-alert     the hatch of lanes, where the bars hold more than the capacity
+ *   --chart-series-1  the first series: the bands and the middle line of a fan, and the first group of lanes and of a queue
+ *   --chart-series-2  the second series: the first line of a fan, and the second group of lanes and of a queue
+ *   --chart-series-3  the third series: the second line of a fan, and the third group of lanes and of a queue
+ *   --chart-alert     the hatch of lanes, where the bars hold more than the capacity, and the aging bar of an aged item of a queue
  *   --chart-height    the height of the picture
  *   --chart-lane-height  the height of one lane of lanes, when the page gives no --chart-height
+ *   --chart-queue-rows   the count of the rows of chips of a queue, when the page gives no --chart-height
  *
  * The default colors of the series are for a white surface and for a surface that is almost black.
  * They follow the property color-scheme of the page. A page with a different surface gives its own colors.
@@ -82,7 +83,8 @@
 
 /* A steps axis goes from the left to the right in each language. A finger moves the page up and down, and the chart gets its move to the side. */
 .visuals-fan-plot,
-.visuals-lanes-plot {
+.visuals-lanes-plot,
+.visuals-queue-plot {
   position: relative;
   height: var(--chart-height, 15rem);
   direction: ltr;
@@ -91,7 +93,8 @@
 
 /* The picture has the size of the plot, and one unit of the picture is one CSS pixel. */
 .visuals-fan-picture,
-.visuals-lanes-picture {
+.visuals-lanes-picture,
+.visuals-queue-picture {
   display: block;
   position: absolute;
   inset: 0;
@@ -105,7 +108,8 @@
  * A pointer does not use it: the plot finds the step that is nearest to the pointer.
  */
 .visuals-fan-range,
-.visuals-lanes-range {
+.visuals-lanes-range,
+.visuals-queue-range {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -121,14 +125,16 @@
 }
 
 .visuals-fan-range:focus-visible + .visuals-fan-picture,
-.visuals-lanes-range:focus-visible + .visuals-lanes-picture {
+.visuals-lanes-range:focus-visible + .visuals-lanes-picture,
+.visuals-queue-range:focus-visible + .visuals-queue-picture {
   border-radius: 0.125rem;
   outline: 2px solid var(--_focus);
   outline-offset: 2px;
 }
 
 .visuals-fan-message,
-.visuals-lanes-message {
+.visuals-lanes-message,
+.visuals-queue-message {
   display: grid;
   position: absolute;
   inset: 0;
@@ -141,7 +147,8 @@
 }
 
 .visuals-fan-message[hidden],
-.visuals-lanes-message[hidden] {
+.visuals-lanes-message[hidden],
+.visuals-queue-message[hidden] {
   display: none;
 }
 
@@ -217,7 +224,8 @@
 
 /* The readout: the chosen step, then the value of each part. It keeps its height with no step, so the page below does not move. */
 .visuals-fan-readout,
-.visuals-lanes-readout {
+.visuals-lanes-readout,
+.visuals-queue-readout {
   display: flex;
   flex-wrap: wrap;
   align-content: start;
@@ -229,29 +237,33 @@
   line-height: 1.5;
 }
 
-/* A narrow chart has the readout of a fan on three lines or fewer, and the readout of lanes on two lines or fewer. */
+/* A narrow chart has the readout of a fan on three lines or fewer, and the readout of lanes or of a queue on two lines or fewer. */
 @container (max-width: 34rem) {
   .visuals-fan-readout {
     min-height: 4.5em;
   }
 
-  .visuals-lanes-readout {
+  .visuals-lanes-readout,
+  .visuals-queue-readout {
     min-height: 3em;
   }
 }
 
 .visuals-fan-at,
-.visuals-lanes-name {
+.visuals-lanes-name,
+.visuals-queue-name {
   font-weight: 600;
 }
 
-.visuals-lanes-fact {
+.visuals-lanes-fact,
+.visuals-queue-fact {
   color: var(--_quiet);
   white-space: nowrap;
 }
 
 .visuals-fan-item,
-.visuals-lanes-name {
+.visuals-lanes-name,
+.visuals-queue-name {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
@@ -310,7 +322,8 @@
 }
 
 /* The chart as one text. A person does not see it, and a screen reader reads it. */
-.visuals-lanes-summary {
+.visuals-lanes-summary,
+.visuals-queue-summary {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -417,6 +430,83 @@
 }
 
 /*
+ * A queue. Each item is a chip in the order of service, with its aging bar below it.
+ * A row of chips is 29 pixels high, and the plot has the height of 4 rows when the page gives no height.
+ * The items that have no space are one text at the end of the last row.
+ */
+.visuals-queue-plot {
+  height: var(--chart-height, calc(var(--chart-queue-rows, 4) * 29px + 4px));
+}
+
+/* The head of a run of a level: the name of the level and the count of its items. */
+.visuals-queue-head {
+  fill: var(--_ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.visuals-queue-chip {
+  --_chip: var(--_series-1);
+  fill: light-dark(color-mix(in srgb, var(--_chip) 22%, transparent), color-mix(in srgb, var(--_chip) 30%, transparent));
+  stroke: var(--_chip);
+  stroke-width: 1.5px;
+}
+
+.visuals-queue-chip[data-series="2"] {
+  --_chip: var(--_series-2);
+}
+
+.visuals-queue-chip[data-series="3"] {
+  --_chip: var(--_series-3);
+}
+
+/* The label of a chip has the color of the text, on a thin layer of the color of its group. */
+.visuals-queue-label {
+  fill: var(--_ink);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* The aging bar: an empty track, and the full part on it. The full part of an aged item has the color of an alert. */
+.visuals-queue-track {
+  fill: var(--_line);
+  stroke: none;
+}
+
+.visuals-queue-age {
+  fill: var(--_quiet);
+  stroke: none;
+}
+
+.visuals-queue-age[data-aged] {
+  fill: var(--_alert);
+}
+
+.visuals-queue-more {
+  fill: var(--_quiet);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The chosen chip has a border of the color of the text, and each other chip has less color. */
+.visuals-queue-mark[data-on] > .visuals-queue-chip {
+  stroke: var(--_ink);
+  stroke-width: 2px;
+}
+
+.visuals-queue-picture:has([data-on]) .visuals-queue-mark:not([data-on]) {
+  opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .visuals-queue-mark {
+    transition: opacity 120ms ease-out;
+  }
+}
+
+/*
  * With the colors of the system, each part has the color of the text. A dash pattern then tells the lines apart.
  * The sign of a line in the legend has the same pattern.
  */
@@ -439,6 +529,15 @@
   }
 
   .visuals-lanes-mark[data-on] > * {
+    stroke: Highlight;
+  }
+
+  /* A chip has only its border. The full part of an aging bar has the color of the text, and the readout tells an aged item. */
+  .visuals-queue-chip {
+    fill: Canvas;
+  }
+
+  .visuals-queue-mark[data-on] > .visuals-queue-chip {
     stroke: Highlight;
   }
 

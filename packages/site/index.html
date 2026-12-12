@@ -164,6 +164,36 @@
     </div>
   </section>
 
+  <section class="plate plate-queue" aria-label="A live chart of a queue">
+    <div class="title">
+      <h2>A queue that waits</h2>
+      <p class="lead">A flat chart shows the items that wait, in the order of service. The area of a chip is the size of its item, and the bar below it fills as the item waits.</p>
+    </div>
+
+    <div class="chart">
+      <div id="queue-views" class="views" role="group" aria-label="Samples of the queue"></div>
+      <p id="queue-title" class="queue-title"></p>
+      <div id="queue" class="queue">
+        <noscript><p class="note">The chart needs JavaScript.</p></noscript>
+      </div>
+      <label class="queue-clock">
+        <span>Minutes later</span>
+        <input id="queue-later" type="range">
+        <output id="queue-later-text" for="queue-later"></output>
+      </label>
+      <p class="hint">Move the time, and each aging bar fills. Point at a chip, or give the chart the focus and press an arrow key.</p>
+    </div>
+
+    <div class="panel">
+      <p id="queue-read" class="queue-read"></p>
+      <details id="queue-data" class="queue-data">
+        <summary>The jobs as a table</summary>
+        <div id="queue-table" class="queue-table scroll-cue" role="region" aria-label="The jobs of the queue" tabindex="0"></div>
+      </details>
+      <p class="note">Sample data. Each job of the queue is made up.</p>
+    </div>
+  </section>
+
   <section class="text">
     <h2>Put a globe in a page</h2>
     <div class="command">
@@ -372,7 +402,43 @@ chart.setLanes(next);</code></pre>
       <li>Each lane has its own axis of the sizes. All lanes have one axis of the time.</li>
       <li>A bar is solid before the present and a ghost after it. A planned bar is a ghost.</li>
       <li>A hatch shows the time at which the bars hold more than the capacity of their lane.</li>
-      <li>Each chart has an entry: <code>/charts/fan</code> and <code>/charts/lanes</code>. A page with no bundler loads only the chart that it shows.</li>
+    </ul>
+
+    <h2>Show a queue</h2>
+<pre><code>import { checkQueue, createQueue } from "@mark1russell7/visuals/charts/queue";
+import "@mark1russell7/visuals/charts.css";
+
+// The jobs that wait for memory, in the order of service. Each wait is in minutes, and each size in GB.
+const queue = {
+  groups: ["Build", "Test"],
+  // An item that waits 10 minutes is aged. Its bar has the color of an alert.
+  aging: 10,
+  // A job that asks for 16 GB has the widest chip.
+  scale: 16,
+  items: [
+    { name: "Build api", wait: 12, size: 8 },
+    { name: "Test api", wait: 4, size: 2, group: 1 },
+    { name: "Build web", wait: 1, size: 12 },
+  ],
+};
+
+// A queue with no fault gives an empty list.
+console.log(checkQueue(queue));
+
+const chart = createQueue(document.querySelector("#memory"), {
+  label: "Jobs that wait for memory",
+  queue,
+  format: { wait: (wait) => `${wait} min`, size: (size) => `${size} GB` },
+});
+
+// The same chart shows the queue of the next minute.
+chart.setQueue(next);</code></pre>
+    <ul class="points">
+      <li>The chart orders nothing. A producer gives the items in the order of service.</li>
+      <li>The area of a chip grows with the size of its item. A <code>scale</code> keeps the width of a size when the largest item goes.</li>
+      <li>A queue with levels has a head at the start of each run of a level, with the count of its items.</li>
+      <li>The plot has a fixed height. The items that have no space are one text at the end, so a long queue has few elements.</li>
+      <li>Each chart has an entry: <code>/charts/fan</code>, <code>/charts/lanes</code> and <code>/charts/queue</code>. A page with no bundler loads only the chart that it shows.</li>
     </ul>
     <p class="note">The <a href="https://github.com/mark1russell7/visuals/tree/main/packages/visuals#readme">README</a> tells each option. <a href="./releases/">Releases</a> shows each version, and <a href="./status/">Status</a> shows the open work.</p>
   </section>

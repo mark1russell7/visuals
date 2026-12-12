@@ -16,8 +16,8 @@ The package has eleven entries and three style sheets:
 - The entry `/graph` has the stage of a flat picture, for example a graph of boxes and edges. It does not need `three`.
 - The entry `/slabs` has a board of slabs as data, its probe, its views and its still picture as SVG. It does not need `three`.
 - The entry `/orbits` has the marks that move around a ball, and a title that rolls. It also needs `three`.
-- The entry `/charts` has the flat charts of a page: a forecast as a fan, and work on lanes. It does not need `three`.
-- Each chart has an entry of its own: `/charts/fan` and `/charts/lanes`. The entry `/charts/core` has their shared parts.
+- The entry `/charts` has the flat charts of a page: a forecast as a fan, work on lanes, and a queue. It does not need `three`.
+- Each chart has an entry of its own: `/charts/fan`, `/charts/lanes` and `/charts/queue`. The entry `/charts/core` has their shared parts.
 - The file `/charts.css` is the style sheet of the charts.
 
 ## Install
@@ -1092,6 +1092,66 @@ chart.setLanes({ ...lanes, now: 75 });
 - The words of the chart are English. The option `words` gives the words of a different language.
 - The chart writes no inline style and no inline script, so it works under a strict content security policy.
 
+## A queue
+
+The third chart of the entry `/charts` is the queue: the items that wait, in the order of service.
+Each item is a chip. The area of a chip grows with the size of its item, and a bar below it fills as the item waits.
+
+```ts
+import { checkQueue, createQueue, queueAges, queueTable, queueText, type Queue } from "@mark1russell7/visuals/charts/queue";
+import "@mark1russell7/visuals/charts.css";
+
+// The jobs that wait for memory on one host, in the order of service. Each wait is in minutes, and each size in GB.
+const queue: Queue = {
+  groups: ["Build", "Test"],
+  // An item that waits 10 minutes is aged.
+  aging: 10,
+  // A job that asks for 16 GB has the widest chip.
+  scale: 16,
+  items: [
+    { name: "Build api", wait: 12, size: 8 },
+    { name: "Test api", wait: 4, size: 2, group: 1 },
+    { name: "Build web", wait: 1, size: 12 },
+  ],
+};
+
+checkQueue(queue); // => []
+queueAges(queue).map((age) => age.aged); // => [true, false, false]
+
+const format = { wait: (wait: number) => `${String(wait)} min`, size: (size: number) => `${String(size)} GB` };
+queueText(queue, format); // => "3 waiting. Longest wait 12 min. 1 aged."
+queueTable(queue, format).rows[0]; // => ["1", "Build api", "Build", "8 GB", "12 min", "Aged"]
+
+const chart = createQueue(document.body, {
+  label: "The jobs that wait for memory",
+  queue,
+  format,
+});
+
+// After new data, the chart draws the new queue and keeps its look.
+chart.setQueue({ ...queue, items: queue.items.map((item) => ({ ...item, wait: item.wait + 1 })) });
+```
+
+- The chart orders nothing. A producer gives the items in the order of service, and the first item is at the left of the first row.
+- The width of a chip grows with the square root of the size of its item, so its area grows with the size.
+- The option `scale` gives the size of the widest chip. With it, a chip keeps its width when the largest item goes. With no sizes, each chip has one width.
+- The bar below a chip fills from 0 to the aging time. An item with `aging` uses its own time.
+- An item that waits its aging time or more is aged. Its bar is full and has the color of an alert, and the readout tells it.
+- With no aging time, each bar is a part of the longest wait. Then no item is aged.
+- With `levels`, each item has a level. A head names each run of the items of one level, with the count of the run.
+- The plot has a fixed height. The items that have no space are one text at the end of the last row, for example `+12 more`. A queue of a million items thus has few elements.
+- A chip shows the size of its item when the text fits in the chip.
+- A chart has three groups or fewer. Each group has one color, and the legend names each group.
+- `checkQueue` gives the faults of the data. The chart shows the first fault as a text, and it draws no picture.
+- A pointer chooses the chip below it. The readout shows the name, the size, the place, the wait, the state, the level and the group of that item.
+- The chart has an `input` of the type `range`. A keyboard and a screen reader go through the items with it.
+- The key `Escape` removes the chosen item. `queueItemText` gives the text of one item, and `queueText` gives the chart as one text.
+- `onItem` gets each item that a person chooses, and `setItem` sets the item from the page.
+- `queueTable` gives the items as rows of texts. A page shows them as the table view of the chart.
+- `queuePicture` gives the geometry of the picture as plain data, with no browser. A test in Node.js examines it.
+- The words of the chart are English. The option `words` gives the words of a different language.
+- The chart writes no inline style and no inline script, so it works under a strict content security policy.
+
 ## The entries and the colors of the charts
 
 Each chart has an entry of its own. A page with no bundler loads only the chart that it shows.
@@ -1100,8 +1160,9 @@ Each chart has an entry of its own. A page with no bundler loads only the chart 
 | --- | --- |
 | `/charts/fan` | The fan: its data, its check, its picture and its view. |
 | `/charts/lanes` | The lanes: their data, their check, their picture and their view. |
+| `/charts/queue` | The queue: its data, its check, its picture and its view. |
 | `/charts/core` | The parts that the charts share: the axes, the frame of a plot and the shared words. |
-| `/charts` | Each name of the three entries above. A page with a bundler imports from it. |
+| `/charts` | Each name of the four entries above. A page with a bundler imports from it. |
 
 - The build measures the JavaScript of each chart: its entry and the shared files that the entry loads.
 - Each chart has its own budget in `tsdown.config.ts`, and the build stops above a budget.
@@ -1117,12 +1178,13 @@ The default colors of the series follow the property `color-scheme` of the page.
 | `--chart-line` | The color of the lines of the grid. | 16% of the color of the text |
 | `--chart-surface` | The color in the ring of a dot and of a line. Give it the color behind the chart. | `Canvas` |
 | `--chart-focus` | The color of the outline of the picture that has the keyboard. | `Highlight` |
-| `--chart-series-1` | The color of the bands and of the middle line of a fan, and of the first group of lanes. | A blue |
-| `--chart-series-2` | The color of the first line on top of a fan, and of the second group of lanes. | An orange |
-| `--chart-series-3` | The color of the second line on top of a fan, and of the third group of lanes. | A green |
-| `--chart-alert` | The color of the hatch of lanes, where the bars hold more than the capacity. | A red |
+| `--chart-series-1` | The color of the bands and of the middle line of a fan, and of the first group of lanes and of a queue. | A blue |
+| `--chart-series-2` | The color of the first line on top of a fan, and of the second group of lanes and of a queue. | An orange |
+| `--chart-series-3` | The color of the second line on top of a fan, and of the third group of lanes and of a queue. | A green |
+| `--chart-alert` | The color of the hatch of lanes, where the bars hold more than the capacity, and of the bar of an aged item of a queue. | A red |
 | `--chart-height` | The height of the picture. | `15rem` for a fan |
 | `--chart-lane-height` | The height of one lane, for lanes with no `--chart-height`. | `10rem` |
+| `--chart-queue-rows` | The count of the rows of chips of a queue with no `--chart-height`. One row is 29 pixels high. | `4` |
 
 ## The camera maths
 

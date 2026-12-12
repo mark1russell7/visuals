@@ -423,9 +423,9 @@ startTitle: build/orbits.d.ts#startTitle
 
 ## ./charts (build/charts.d.ts): names
 
-type AxisRule: build/frame.chunk.d.ts#AxisRule
+type AxisRule: build/axis.chunk.d.ts#AxisRule
 CHART_WORDS: build/core.chunk.d.ts#CHART_WORDS
-type ChartAxis: build/frame.chunk.d.ts#ChartAxis
+type ChartAxis: build/axis.chunk.d.ts#ChartAxis
 type ChartInset: build/frame.chunk.d.ts#ChartInset
 type ChartSize: build/frame.chunk.d.ts#ChartSize
 type ChartTick: build/frame.chunk.d.ts#ChartTick
@@ -475,12 +475,36 @@ type LanesTable: build/lanes.chunk.d.ts#LanesTable
 type LanesTexts: build/lanes.chunk.d.ts#LanesTexts
 type LanesView: build/lanes.chunk.d.ts#LanesView
 type LanesWords: build/lanes.chunk.d.ts#LanesWords
-axisPart: build/frame.chunk.d.ts#axisPart
-axisText: build/frame.chunk.d.ts#axisText
+QUEUE_FAULT_CODES: build/queue.chunk.d.ts#QUEUE_FAULT_CODES
+QUEUE_GROUP_LIMIT: build/queue.chunk.d.ts#QUEUE_GROUP_LIMIT
+QUEUE_INSET: build/queue.chunk.d.ts#QUEUE_INSET
+QUEUE_MEASURES: build/queue.chunk.d.ts#QUEUE_MEASURES
+QUEUE_WORDS: build/queue.chunk.d.ts#QUEUE_WORDS
+type Queue: build/queue.chunk.d.ts#Queue
+type QueueAge: build/queue.chunk.d.ts#QueueAge
+type QueueChipPicture: build/queue.chunk.d.ts#QueueChipPicture
+type QueueFault: build/queue.chunk.d.ts#QueueFault
+type QueueFaultCode: build/queue.chunk.d.ts#QueueFaultCode
+type QueueFormat: build/queue.chunk.d.ts#QueueFormat
+type QueueHeadPicture: build/queue.chunk.d.ts#QueueHeadPicture
+type QueueItem: build/queue.chunk.d.ts#QueueItem
+type QueueItemTexts: build/queue.chunk.d.ts#QueueItemTexts
+type QueueLook: build/queue.chunk.d.ts#QueueLook
+type QueueOptions: build/queue.chunk.d.ts#QueueOptions
+type QueuePicture: build/queue.chunk.d.ts#QueuePicture
+type QueuePictureOptions: build/queue.chunk.d.ts#QueuePictureOptions
+type QueueTable: build/queue.chunk.d.ts#QueueTable
+type QueueTexts: build/queue.chunk.d.ts#QueueTexts
+type QueueView: build/queue.chunk.d.ts#QueueView
+type QueueWords: build/queue.chunk.d.ts#QueueWords
+axisPart: build/axis.chunk.d.ts#axisPart
+axisText: build/axis.chunk.d.ts#axisText
 checkFan: build/fan.chunk.d.ts#checkFan
 checkLanes: build/lanes.chunk.d.ts#checkLanes
+checkQueue: build/queue.chunk.d.ts#checkQueue
 createFan: build/fan.chunk.d.ts#createFan
 createLanes: build/lanes.chunk.d.ts#createLanes
+createQueue: build/queue.chunk.d.ts#createQueue
 fanBands: build/fan.chunk.d.ts#fanBands
 fanFormat: build/fan.chunk.d.ts#fanFormat
 fanLinePicture: build/fan.chunk.d.ts#fanLinePicture
@@ -505,28 +529,38 @@ lanesPicture: build/lanes.chunk.d.ts#lanesPicture
 lanesTable: build/lanes.chunk.d.ts#lanesTable
 lanesText: build/lanes.chunk.d.ts#lanesText
 lineValue: build/fan.chunk.d.ts#lineValue
-niceAxis: build/frame.chunk.d.ts#niceAxis
+niceAxis: build/axis.chunk.d.ts#niceAxis
 plotOf: build/frame.chunk.d.ts#plotOf
-tickStep: build/frame.chunk.d.ts#tickStep
-tightAxis: build/frame.chunk.d.ts#tightAxis
-valueText: build/frame.chunk.d.ts#valueText
+queueAges: build/queue.chunk.d.ts#queueAges
+queueFormat: build/queue.chunk.d.ts#queueFormat
+queueItemAt: build/queue.chunk.d.ts#queueItemAt
+queueItemText: build/queue.chunk.d.ts#queueItemText
+queueItems: build/queue.chunk.d.ts#queueItems
+queuePicture: build/queue.chunk.d.ts#queuePicture
+queueRuns: build/queue.chunk.d.ts#queueRuns
+queueTable: build/queue.chunk.d.ts#queueTable
+queueText: build/queue.chunk.d.ts#queueText
+queueWidths: build/queue.chunk.d.ts#queueWidths
+tickStep: build/axis.chunk.d.ts#tickStep
+tightAxis: build/axis.chunk.d.ts#tightAxis
+valueText: build/axis.chunk.d.ts#valueText
 
 ## ./charts/core (build/charts/core.d.ts): names
 
-type AxisRule: build/frame.chunk.d.ts#AxisRule
+type AxisRule: build/axis.chunk.d.ts#AxisRule
 CHART_WORDS: build/core.chunk.d.ts#CHART_WORDS
-type ChartAxis: build/frame.chunk.d.ts#ChartAxis
+type ChartAxis: build/axis.chunk.d.ts#ChartAxis
 type ChartInset: build/frame.chunk.d.ts#ChartInset
 type ChartSize: build/frame.chunk.d.ts#ChartSize
 type ChartTick: build/frame.chunk.d.ts#ChartTick
 type ChartWords: build/core.chunk.d.ts#ChartWords
-axisPart: build/frame.chunk.d.ts#axisPart
-axisText: build/frame.chunk.d.ts#axisText
-niceAxis: build/frame.chunk.d.ts#niceAxis
+axisPart: build/axis.chunk.d.ts#axisPart
+axisText: build/axis.chunk.d.ts#axisText
+niceAxis: build/axis.chunk.d.ts#niceAxis
 plotOf: build/frame.chunk.d.ts#plotOf
-tickStep: build/frame.chunk.d.ts#tickStep
-tightAxis: build/frame.chunk.d.ts#tightAxis
-valueText: build/frame.chunk.d.ts#valueText
+tickStep: build/axis.chunk.d.ts#tickStep
+tightAxis: build/axis.chunk.d.ts#tightAxis
+valueText: build/axis.chunk.d.ts#valueText
 
 ## ./charts/fan (build/charts/fan.d.ts): names
 
@@ -607,11 +641,80 @@ lanesPicture: build/lanes.chunk.d.ts#lanesPicture
 lanesTable: build/lanes.chunk.d.ts#lanesTable
 lanesText: build/lanes.chunk.d.ts#lanesText
 
+## ./charts/queue (build/charts/queue.d.ts): names
+
+QUEUE_FAULT_CODES: build/queue.chunk.d.ts#QUEUE_FAULT_CODES
+QUEUE_GROUP_LIMIT: build/queue.chunk.d.ts#QUEUE_GROUP_LIMIT
+QUEUE_INSET: build/queue.chunk.d.ts#QUEUE_INSET
+QUEUE_MEASURES: build/queue.chunk.d.ts#QUEUE_MEASURES
+QUEUE_WORDS: build/queue.chunk.d.ts#QUEUE_WORDS
+type Queue: build/queue.chunk.d.ts#Queue
+type QueueAge: build/queue.chunk.d.ts#QueueAge
+type QueueChipPicture: build/queue.chunk.d.ts#QueueChipPicture
+type QueueFault: build/queue.chunk.d.ts#QueueFault
+type QueueFaultCode: build/queue.chunk.d.ts#QueueFaultCode
+type QueueFormat: build/queue.chunk.d.ts#QueueFormat
+type QueueHeadPicture: build/queue.chunk.d.ts#QueueHeadPicture
+type QueueItem: build/queue.chunk.d.ts#QueueItem
+type QueueItemTexts: build/queue.chunk.d.ts#QueueItemTexts
+type QueueLook: build/queue.chunk.d.ts#QueueLook
+type QueueOptions: build/queue.chunk.d.ts#QueueOptions
+type QueuePicture: build/queue.chunk.d.ts#QueuePicture
+type QueuePictureOptions: build/queue.chunk.d.ts#QueuePictureOptions
+type QueueTable: build/queue.chunk.d.ts#QueueTable
+type QueueTexts: build/queue.chunk.d.ts#QueueTexts
+type QueueView: build/queue.chunk.d.ts#QueueView
+type QueueWords: build/queue.chunk.d.ts#QueueWords
+checkQueue: build/queue.chunk.d.ts#checkQueue
+createQueue: build/queue.chunk.d.ts#createQueue
+queueAges: build/queue.chunk.d.ts#queueAges
+queueFormat: build/queue.chunk.d.ts#queueFormat
+queueItemAt: build/queue.chunk.d.ts#queueItemAt
+queueItemText: build/queue.chunk.d.ts#queueItemText
+queueItems: build/queue.chunk.d.ts#queueItems
+queuePicture: build/queue.chunk.d.ts#queuePicture
+queueRuns: build/queue.chunk.d.ts#queueRuns
+queueTable: build/queue.chunk.d.ts#queueTable
+queueText: build/queue.chunk.d.ts#queueText
+queueWidths: build/queue.chunk.d.ts#queueWidths
+
 ## ./charts.css: no declaration file for ./styles/charts.css
 
 file ./charts.css: styles/charts.css
 
 ## Declarations
+
+### build/axis.chunk.d.ts#AxisRule
+interface AxisRule {
+  readonly floor?: number | undefined;
+  readonly whole?: boolean | undefined;
+}
+
+### build/axis.chunk.d.ts#ChartAxis
+interface ChartAxis {
+  readonly min: number;
+  readonly max: number;
+  readonly step: number;
+  readonly ticks: readonly number[];
+}
+
+### build/axis.chunk.d.ts#axisPart
+declare function axisPart(axis: ChartAxis, value: number): number;
+
+### build/axis.chunk.d.ts#axisText
+declare function axisText(axis: ChartAxis, value: number): string;
+
+### build/axis.chunk.d.ts#niceAxis
+declare function niceAxis(low: number, high: number, count?: number, rule?: AxisRule): ChartAxis;
+
+### build/axis.chunk.d.ts#tickStep
+declare function tickStep(span: number, count: number): number;
+
+### build/axis.chunk.d.ts#tightAxis
+declare function tightAxis(low: number, high: number, count?: number): ChartAxis;
+
+### build/axis.chunk.d.ts#valueText
+declare function valueText(axis: ChartAxis, value: number): string;
 
 ### build/board.chunk.d.ts#Footprint
 interface Footprint {
@@ -1026,20 +1129,6 @@ declare function fanText(fan: Fan, readout: FanReadout, format?: FanFormat, word
 ### build/fan.chunk.d.ts#lineValue
 declare function lineValue(points: readonly Point[], x: number): number | undefined;
 
-### build/frame.chunk.d.ts#AxisRule
-interface AxisRule {
-  readonly floor?: number | undefined;
-  readonly whole?: boolean | undefined;
-}
-
-### build/frame.chunk.d.ts#ChartAxis
-interface ChartAxis {
-  readonly min: number;
-  readonly max: number;
-  readonly step: number;
-  readonly ticks: readonly number[];
-}
-
 ### build/frame.chunk.d.ts#ChartInset
 interface ChartInset {
   readonly top: number;
@@ -1062,26 +1151,8 @@ interface ChartTick {
   readonly align: "start" | "middle" | "end";
 }
 
-### build/frame.chunk.d.ts#axisPart
-declare function axisPart(axis: ChartAxis, value: number): number;
-
-### build/frame.chunk.d.ts#axisText
-declare function axisText(axis: ChartAxis, value: number): string;
-
-### build/frame.chunk.d.ts#niceAxis
-declare function niceAxis(low: number, high: number, count?: number, rule?: AxisRule): ChartAxis;
-
 ### build/frame.chunk.d.ts#plotOf
 declare function plotOf(size: ChartSize, inset: ChartInset): Rect;
-
-### build/frame.chunk.d.ts#tickStep
-declare function tickStep(span: number, count: number): number;
-
-### build/frame.chunk.d.ts#tightAxis
-declare function tightAxis(low: number, high: number, count?: number): ChartAxis;
-
-### build/frame.chunk.d.ts#valueText
-declare function valueText(axis: ChartAxis, value: number): string;
 
 ### build/globe-still.d.ts#GlobeStill
 interface GlobeStill {
@@ -2541,6 +2612,217 @@ export declare function rollSteps(fromIndex: number, toIndex: number, count: num
 
 ### build/orbits.d.ts#startTitle
 export declare function startTitle(container: HTMLElement, options: TitleOptions): Title | undefined;
+
+### build/queue.chunk.d.ts#QUEUE_FAULT_CODES
+declare const QUEUE_FAULT_CODES: readonly ["number", "size", "wait", "name", "group", "level"];
+
+### build/queue.chunk.d.ts#QUEUE_GROUP_LIMIT
+declare const QUEUE_GROUP_LIMIT = 3;
+
+### build/queue.chunk.d.ts#QUEUE_INSET
+declare const QUEUE_INSET: ChartInset;
+
+### build/queue.chunk.d.ts#QUEUE_MEASURES
+declare const QUEUE_MEASURES: {
+  readonly height: number;
+  readonly bar: number;
+  readonly barGap: number;
+  readonly row: number;
+  readonly head: number;
+  readonly gap: number;
+  readonly least: number;
+  readonly most: number;
+  readonly even: number;
+  readonly more: number;
+};
+
+### build/queue.chunk.d.ts#QUEUE_WORDS
+declare const QUEUE_WORDS: QueueWords;
+
+### build/queue.chunk.d.ts#Queue
+interface Queue {
+  readonly items: readonly QueueItem[];
+  readonly groups?: readonly string[] | undefined;
+  readonly levels?: readonly string[] | undefined;
+  readonly aging?: number | undefined;
+  readonly scale?: number | undefined;
+}
+
+### build/queue.chunk.d.ts#QueueAge
+interface QueueAge {
+  readonly part: number;
+  readonly aged: boolean;
+}
+
+### build/queue.chunk.d.ts#QueueChipPicture
+interface QueueChipPicture {
+  readonly index: number;
+  readonly group: number;
+  readonly box: Rect;
+  readonly track: Rect;
+  readonly age: Rect;
+  readonly aged: boolean;
+}
+
+### build/queue.chunk.d.ts#QueueFault
+interface QueueFault {
+  readonly code: QueueFaultCode;
+  readonly part: string;
+  readonly message: string;
+}
+
+### build/queue.chunk.d.ts#QueueFaultCode
+type QueueFaultCode = (typeof QUEUE_FAULT_CODES)[number];
+
+### build/queue.chunk.d.ts#QueueFormat
+interface QueueFormat {
+  readonly wait?: ((wait: number) => string) | undefined;
+  readonly size?: ((size: number) => string) | undefined;
+}
+
+### build/queue.chunk.d.ts#QueueHeadPicture
+interface QueueHeadPicture {
+  readonly level: number;
+  readonly count: number;
+  readonly at: Point;
+}
+
+### build/queue.chunk.d.ts#QueueItem
+interface QueueItem {
+  readonly name: string;
+  readonly wait: number;
+  readonly size?: number | undefined;
+  readonly aging?: number | undefined;
+  readonly group?: number | undefined;
+  readonly level?: number | undefined;
+}
+
+### build/queue.chunk.d.ts#QueueItemTexts
+interface QueueItemTexts {
+  readonly name: string;
+  readonly rank: string;
+  readonly group: string | undefined;
+  readonly level: string | undefined;
+  readonly size: string | undefined;
+  readonly wait: string;
+  readonly state: string | undefined;
+}
+
+### build/queue.chunk.d.ts#QueueLook
+interface QueueLook {
+  readonly label?: string | undefined;
+  readonly format?: QueueFormat | undefined;
+}
+
+### build/queue.chunk.d.ts#QueueOptions
+interface QueueOptions extends QueueLook {
+  readonly label: string;
+  readonly queue: Queue;
+  readonly words?: Partial<QueueWords> | undefined;
+  readonly onItem?: ((index: number | undefined) => void) | undefined;
+}
+
+### build/queue.chunk.d.ts#QueuePicture
+interface QueuePicture {
+  readonly size: ChartSize;
+  readonly chips: readonly QueueChipPicture[];
+  readonly heads: readonly QueueHeadPicture[];
+  readonly more: {
+    readonly count: number;
+    readonly at: Point;
+  } | undefined;
+}
+
+### build/queue.chunk.d.ts#QueuePictureOptions
+interface QueuePictureOptions {
+  readonly inset?: Partial<ChartInset> | undefined;
+}
+
+### build/queue.chunk.d.ts#QueueTable
+interface QueueTable {
+  readonly head: readonly string[];
+  readonly rows: readonly (readonly string[])[];
+}
+
+### build/queue.chunk.d.ts#QueueTexts
+interface QueueTexts {
+  readonly wait: (wait: number) => string;
+  readonly size: (size: number) => string;
+}
+
+### build/queue.chunk.d.ts#QueueView
+interface QueueView {
+  readonly element: HTMLElement;
+  queue(): Queue;
+  faults(): readonly QueueFault[];
+  setQueue(queue: Queue, look?: QueueLook): void;
+  item(): number | undefined;
+  setItem(index: number | undefined): void;
+  dispose(): void;
+}
+
+### build/queue.chunk.d.ts#QueueWords
+interface QueueWords {
+  readonly wait: (wait: string) => string;
+  readonly rank: (rank: number, count: number) => string;
+  readonly aged: string;
+  readonly bar: (full: string | undefined) => string;
+  readonly more: (count: number) => string;
+  readonly level: (name: string, count: number) => string;
+  readonly count: (count: number) => string;
+  readonly longest: (wait: string) => string;
+  readonly agedCount: (count: number) => string;
+  readonly item: (name: string, value: string) => string;
+  readonly place: string;
+  readonly name: string;
+  readonly group: string;
+  readonly levelHead: string;
+  readonly size: string;
+  readonly waitHead: string;
+  readonly state: string;
+  readonly empty: string;
+  readonly fault: (message: string) => string;
+}
+
+### build/queue.chunk.d.ts#checkQueue
+declare function checkQueue(queue: Queue): readonly QueueFault[];
+
+### build/queue.chunk.d.ts#createQueue
+declare function createQueue(container: HTMLElement, options: QueueOptions): QueueView;
+
+### build/queue.chunk.d.ts#queueAges
+declare function queueAges(queue: Queue): readonly QueueAge[];
+
+### build/queue.chunk.d.ts#queueFormat
+declare function queueFormat(queue: Queue, format?: QueueFormat): QueueTexts;
+
+### build/queue.chunk.d.ts#queueItemAt
+declare function queueItemAt(picture: QueuePicture, point: Point): number | undefined;
+
+### build/queue.chunk.d.ts#queueItemText
+declare function queueItemText(item: QueueItemTexts, words?: QueueWords): string;
+
+### build/queue.chunk.d.ts#queueItems
+declare function queueItems(queue: Queue, format?: QueueFormat, words?: QueueWords): readonly QueueItemTexts[];
+
+### build/queue.chunk.d.ts#queuePicture
+declare function queuePicture(queue: Queue, size: ChartSize, options?: QueuePictureOptions): QueuePicture;
+
+### build/queue.chunk.d.ts#queueRuns
+declare function queueRuns(queue: Queue): readonly {
+  readonly level: number;
+  readonly from: number;
+  readonly count: number;
+}[];
+
+### build/queue.chunk.d.ts#queueTable
+declare function queueTable(queue: Queue, format?: QueueFormat, words?: QueueWords): QueueTable;
+
+### build/queue.chunk.d.ts#queueText
+declare function queueText(queue: Queue, format?: QueueFormat, words?: QueueWords): string;
+
+### build/queue.chunk.d.ts#queueWidths
+declare function queueWidths(queue: Queue): readonly number[];
 
 ### build/replay.chunk.d.ts#Lifetime
 interface Lifetime {

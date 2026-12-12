@@ -49,6 +49,7 @@
     "./charts/core": "./src/charts/core.ts",
     "./charts/fan": "./src/charts/fan.ts",
     "./charts/lanes": "./src/charts/lanes.ts",
+    "./charts/queue": "./src/charts/queue.ts",
     "./charts.css": "./styles/charts.css",
     "./package.json": "./package.json"
   },
@@ -169,6 +170,11 @@
         "types": "./build/charts/lanes.d.ts",
         "import": "./build/charts/lanes.js",
         "default": "./build/charts/lanes.js"
+      },
+      "./charts/queue": {
+        "types": "./build/charts/queue.d.ts",
+        "import": "./build/charts/queue.js",
+        "default": "./build/charts/queue.js"
       },
       "./charts.css": "./styles/charts.css",
       "./package.json": "./package.json"
