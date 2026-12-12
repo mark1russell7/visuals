@@ -799,7 +799,8 @@ const RANGES_LINE = "4 cards. Wait p50 from 1 s (L0 quick) to 90 s (L2 batch). R
 const RANGES_ROUTES = "5 cards. Time p50 from 9 ms (GET /items/:id) to 180 ms (POST /upload). Size p50 from 0.6 KB (POST /items) to 25 KB (GET /search).";
 const rangesSample = (id: string): string => `#ranges-views [data-sample="${id}"]`;
 const rangesCards = (): HTMLElement[] => $$("#ranges .visuals-ranges-card");
-const rangesCount = (name: string): number => $$(`#ranges .visuals-ranges-${name}`).length;
+// The legend has a sign of a bar and of a tick too, so a count of the parts of the cards looks only in the cards.
+const rangesCount = (name: string): number => $$(`#ranges .visuals-ranges-card .visuals-ranges-${name}`).length;
 const rangesParts = (): string => $$("#ranges .visuals-chart-entry").map((part) => part.textContent).join(", ");
 const rangesName = (): string => text(`${RANGES_READOUT} .visuals-ranges-chosen`);
 const rangesFacts = (): string => $$(`${RANGES_READOUT} .visuals-ranges-fact`).map((fact) => fact.textContent).join(" | ");
