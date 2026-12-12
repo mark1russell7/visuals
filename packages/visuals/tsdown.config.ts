@@ -11,21 +11,34 @@ import { defineConfig } from "tsdown";
  * Increase a budget only for a new part of its view, and write the reason in the pull request.
  * Write the measured size and its date next to each budget.
  *
+ * A budget is its measured size times 1.1, rounded up to the next 100 bytes. So the budget catches a growth of 10 %.
+ * When a view gets smaller, lower its budget in the same pull request.
+ *
  * The entry `./charts` gives each view together, for a page with a bundler. It has no budget, and the build tells its size.
  */
 const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
-  // Measured: 35,988 bytes on 2026-12-12.
-  ["charts/fan", 36_000],
-  // Measured: 40,184 bytes on 2026-12-12.
-  ["charts/lanes", 42_000],
-  // Measured: 37,157 bytes on 2026-12-12.
-  ["charts/queue", 40_000],
-  // Measured: 39,451 bytes on 2026-12-12.
-  ["charts/ranges", 40_000],
+  // Measured: 25,752 bytes on 2026-12-12, with no doc comments. 25,752 × 1.1 = 28,327.
+  ["charts/fan", 28_400],
+  // Measured: 28,326 bytes on 2026-12-12, with no doc comments. 28,326 × 1.1 = 31,159.
+  ["charts/lanes", 31_200],
+  // Measured: 25,645 bytes on 2026-12-12, with no doc comments. 25,645 × 1.1 = 28,210.
+  ["charts/queue", 28_300],
+  // Measured: 28,332 bytes on 2026-12-12, with no doc comments. 28,332 × 1.1 = 31,166.
+  ["charts/ranges", 31_200],
 ]);
 
 /** The entry that gives each view together. */
 const CHARTS_ENTRY = "charts";
+
+/**
+ * The comments of the built JavaScript. The `.js` files have no doc comments, so a page loads only code.
+ * The `.d.ts` files keep the doc comments for the editor of a user.
+ * The legal comments and the annotations, for example `@__PURE__`, stay: a bundler reads them.
+ */
+const JS_COMMENTS = { legal: true, annotation: true, jsdoc: false } as const;
+
+/** The start of a doc comment. */
+const DOC_COMMENT = "/**";
 
 /** The part of a chunk of the build that the measure reads. */
 interface BuiltCode {
@@ -33,30 +46,47 @@ interface BuiltCode {
   readonly imports: readonly string[];
 }
 
-/** The measure of an entry: its bytes of JavaScript, and the files that have them. */
+/** The measure of a file of the build with its imports: the bytes, the files, and if one of the files has a doc comment. */
 interface Load {
   readonly bytes: number;
   readonly files: readonly string[];
+  readonly docs: boolean;
 }
 
 /**
- * This function measures an entry: its file and each chunk that the file imports, also through a different chunk.
+ * This function measures a file of the build: the file and each chunk that the file imports, also through a different chunk.
  * A package of node_modules is not a chunk, so it is not in the measure.
  */
-function loadOf(code: ReadonlyMap<string, BuiltCode>, entry: string): Load {
-  const file = `${entry}.js`;
-  if (!code.has(file)) throw new Error(`The build has no file ${file}, so the entry ./${entry} has no measure.`);
+function loadOf(code: ReadonlyMap<string, BuiltCode>, file: string): Load {
+  if (!code.has(file)) throw new Error(`The build has no file ${file}, so it has no measure.`);
   const seen = new Set<string>();
   const queue = [file];
   let bytes = 0;
+  let docs = false;
   for (let next = queue.pop(); next !== undefined; next = queue.pop()) {
     const chunk = code.get(next);
     if (chunk === undefined || seen.has(next)) continue;
     seen.add(next);
     bytes += Buffer.byteLength(chunk.code);
+    docs ||= chunk.code.includes(DOC_COMMENT);
     queue.push(...chunk.imports);
   }
-  return { bytes, files: [...seen] };
+  return { bytes, files: [...seen], docs };
+}
+
+/**
+ * This function gives the faults of the comments of a build.
+ * A fault is a `.js` file with a doc comment, or an entry with no doc comment in its declarations.
+ */
+function commentFaults(code: ReadonlyMap<string, BuiltCode>, entries: readonly string[]): string[] {
+  const faults: string[] = [];
+  for (const [file, chunk] of code) {
+    if (file.endsWith(".js") && chunk.code.includes(DOC_COMMENT)) faults.push(`The file ${file} has a doc comment. The built JavaScript has no doc comments.`);
+  }
+  for (const entry of entries) {
+    if (!loadOf(code, `${entry}.d.ts`).docs) faults.push(`The declarations of the entry ./${entry} have no doc comment. The .d.ts files keep the docs.`);
+  }
+  return faults;
 }
 
 // The build for npm: ES modules in build/, with their declarations. The workspace uses the source (main is src/index.ts).
@@ -87,19 +117,21 @@ export default defineConfig({
   sourcemap: true,
   dts: true,
   publint: true,
+  outputOptions: { comments: JS_COMMENTS },
   hooks: {
     "build:done": ({ chunks }) => {
       const code = new Map<string, BuiltCode>(chunks.flatMap((chunk) => (chunk.type === "chunk" ? [[chunk.fileName, chunk] as const] : [])));
       const over: string[] = [];
       const sizes: string[] = [];
       for (const [entry, budget] of VIEW_BUDGETS) {
-        const { bytes, files } = loadOf(code, entry);
+        const { bytes, files } = loadOf(code, `${entry}.js`);
         const text = `The entry ./${entry} has ${String(bytes)} bytes of JavaScript in ${files.join(", ")}. Its budget is ${String(budget)} bytes.`;
         (bytes > budget ? over : sizes).push(text);
       }
-      sizes.push(`The entry ./${CHARTS_ENTRY} has ${String(loadOf(code, CHARTS_ENTRY).bytes)} bytes of JavaScript. It has no budget: each view has its own.`);
+      sizes.push(`The entry ./${CHARTS_ENTRY} has ${String(loadOf(code, `${CHARTS_ENTRY}.js`).bytes)} bytes of JavaScript. It has no budget: each view has its own.`);
       console.log(sizes.join("\n"));
-      if (over.length > 0) throw new Error(over.join("\n"));
+      const faults = [...over, ...commentFaults(code, [...VIEW_BUDGETS.keys(), CHARTS_ENTRY])];
+      if (faults.length > 0) throw new Error(faults.join("\n"));
     },
   },
 });
