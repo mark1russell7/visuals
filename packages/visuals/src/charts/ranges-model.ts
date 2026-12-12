@@ -3,7 +3,7 @@ import { axisPart, axisText, niceAxis, valueText, type ChartAxis } from "./axis.
 import { plotOf, ticksAcross, type ChartInset, type ChartSize, type ChartTick } from "./frame.ts";
 import { CHART_WORDS } from "./words.ts";
 
-/** The spread of one measure of one card: a low value, a middle value and a high value, for example the 10th, the 50th and the 90th percentiles. */
+/** The spread of one measure of one card: a low value, a middle value and a high value. An example is the 10th, the 50th and the 90th percentiles. */
 export interface RangeValues {
   readonly low: number;
   /** The middle value. A range with no middle value has no mark in its bar. */
@@ -54,7 +54,7 @@ export interface RangeCards {
 /**
  * These are the codes of the faults of range cards:
  * - `number`: a number is not finite.
- * - `order`: the low value of a range is more than its middle value or its high value, or the middle value is more than the high value.
+ * - `order`: the low value of a range is more than its middle value or its high value. Or the middle value is more than the high value.
  * - `name`: a card, a measure or a fact has no name, or two cards or two measures have one name.
  * - `count`: a card does not have one range for each measure.
  */

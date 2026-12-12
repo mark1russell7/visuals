@@ -31,16 +31,15 @@ const clean = (value: number): number => Number(value.toPrecision(12));
  * An axis of the length `span` has `count` steps of this distance, or fewer.
  */
 export function tickStep(span: number, count: number): number {
-  if (!(span > 0) || !Number.isFinite(span)) return 1;
+  if (!(span > 0 && span < Infinity)) return 1;
   const raw = span / Math.max(1, Math.floor(count));
   const power = 10 ** Math.floor(Math.log10(raw));
-  // A length near the ends of the numbers of the computer has no such step: its power of 10 is 0 or its step is not finite.
-  // Then the step is the length of one step, or the whole length when that quotient is 0. Thus the step is more than 0.
-  if (!(power > 0)) return raw > 0 ? raw : span;
   // The quotient 5.000000000000001 is 5.
   const part = clean(raw / power);
-  const step = clean((part <= 1 ? 1 : part <= 2 ? 2 : part <= 5 ? 5 : 10) * power);
-  return Number.isFinite(step) ? step : raw;
+  // A length near the ends of the numbers of the computer has no such step: its power of 10 is 0, or its step is not finite.
+  // Then the step is the length of one step, or the whole length when that quotient is 0. Thus the step is more than 0.
+  // A finite value x gives x % Infinity = x. Infinity and NaN give NaN.
+  return clean((part <= 1 ? 1 : part <= 2 ? 2 : part <= 5 ? 5 : 10) * power) % Infinity || raw || span;
 }
 
 /** This function gives the multiples of `step` from `min` to `max`. */
@@ -80,9 +79,8 @@ export function niceAxis(low: number, high: number, count = 5, rule: AxisRule = 
   const step = Math.max(rule.whole === true ? 1 : 0, tickStep(to - from, count));
   const min = Math.max(floor, clean(Math.floor(from / step + 1e-9) * step));
   const max = clean(Math.ceil(to / step - 1e-9) * step);
-  // Values near the ends of the numbers of the computer can give an end that is not finite. Then the range does not grow.
-  if (!Number.isFinite(min) || !Number.isFinite(max)) return tightAxis(low, high, count);
-  return { min, max, step, ticks: ticksIn(min, max, step) };
+  // Values near the ends of the numbers of the computer can give an end or a length that is not finite. Then the range does not grow.
+  return max - min < Infinity ? { min, max, step, ticks: ticksIn(min, max, step) } : tightAxis(low, high, count);
 }
 
 /**

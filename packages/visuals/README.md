@@ -1154,8 +1154,8 @@ chart.setQueue({ ...queue, items: queue.items.map((item) => ({ ...item, wait: it
 
 ## Range cards
 
-The fourth chart of the entry `/charts` is a grid of range cards: one small card for each group, for example each level of a queue.
-Each card has one bar for each measure. A bar goes from the low value to the high value of the measure, for example from the p10 to the p90, and a tick shows the middle value.
+The fourth chart of the entry `/charts` is a grid of range cards. It has one small card for each group, for example each level of a queue.
+Each card has one bar for each measure. A bar goes from the low value to the high value of the measure, for example from the p10 to the p90. A tick shows the middle value.
 
 ```ts
 import { checkRanges, createRangeCards, rangeTable, rangeText, type RangeCards } from "@mark1russell7/visuals/charts/ranges";
@@ -1202,7 +1202,7 @@ chart.setData({ ...data, cards: data.cards.slice(0, 1) });
 ```
 
 - Each measure has one axis for all the cards. Thus the same length is the same spread in each card, and a person compares the cards by eye.
-- The axis of a measure has each value of each card. The option `span` of a measure adds a range that the axis always has, and `floor` keeps the axis from going below a value, for example 0 for a time.
+- The axis of a measure has each value of each card. The option `span` of a measure adds a range that the axis always has. With the option `floor`, the axis does not start below a value, for example 0 for a time.
 - A range has `low` and `high`, and optionally `mid`. A range with no `mid` has no tick. A measure with no data in a card has no bar, and its text is `No data`.
 - A short bar has a width of 3 pixels or more, so a range of one value is visible.
 - The grid puts as many cards in a row as the page has space for. A card has the width `--chart-card-width` or more, and a card on a phone has the width of the page.
@@ -1210,7 +1210,7 @@ chart.setData({ ...data, cards: data.cards.slice(0, 1) });
 - A pointer chooses the card below it. Each other card then shows the bars of the chosen card as outlines, so a person compares two cards.
 - The readout shows the name and the values of the chosen card.
 - The chart has an `input` of the type `range`. A keyboard and a screen reader go through the cards with it. The key `Escape` removes the chosen card.
-- `rangeCardText` gives the text of one card, and `rangeText` gives the chart as one text: for each measure, the card with the least and the card with the largest middle value.
+- `rangeCardText` gives the text of one card. `rangeText` gives the chart as one text: for each measure, the card with the least middle value and the card with the largest.
 - `onCard` gets each card that a person chooses, and `setCard` sets the card from the page.
 - `rangeTable` gives the cards as rows of texts. A page shows them as the table view of the chart.
 - `rangeStrip` and `rangeBar` give the geometry of the picture of a card as plain data, with no browser. A test in Node.js examines it.

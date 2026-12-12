@@ -1,5 +1,5 @@
 import type { ChartAxis } from "./axis.ts";
-import { chartElements, followChoice, followSize, hasFocus, setAttribute as set, thinTexts } from "./dom.ts";
+import { chartElements, followChoice, followSize, setAttribute as set, thinTexts } from "./dom.ts";
 import { pixel as fmt, stepCount, type ChartSize } from "./frame.ts";
 import {
   RANGE_MEASURES,
@@ -84,9 +84,10 @@ interface CardParts {
  * This function makes the view of range cards in a container of a page. The style sheet `@mark1russell7/visuals/charts.css` draws it.
  *
  * Each card has its name, its key fact, a note, its facts and a picture. The picture has one row for each measure.
- * A row has the bar of the range of the card, from its low value to its high value, and a mark at the middle value.
+ * A row has the bar of the range of the card, from its low value to its high value. A mark shows the middle value.
  * Each card shows a measure on the same axis, so a person can compare the cards: they are small multiples.
- * A pointer chooses the card below it. Each other card then shows the bars of the chosen card as outlines, and the readout tells its values.
+ *
+ * A pointer chooses the card below it. Each other card then shows the bars of the chosen card as outlines. The readout tells its values.
  * The chart has an `input` of the type `range`, so a keyboard and a screen reader go through the cards.
  * The view writes no inline style and no inline script.
  */
