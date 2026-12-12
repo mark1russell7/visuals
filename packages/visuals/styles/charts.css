@@ -9,13 +9,14 @@
  *   --chart-line      the lines of the grid
  *   --chart-surface   the color behind the chart: the ring of a dot and of a line
  *   --chart-focus     the outline of the picture that has the keyboard
- *   --chart-series-1  the first series: the bands and the middle line of a fan, and the first group of lanes and of a queue
+ *   --chart-series-1  the first series: the bands and the middle line of a fan, the first group of lanes and of a queue, and the bars of range cards
  *   --chart-series-2  the second series: the first line of a fan, and the second group of lanes and of a queue
  *   --chart-series-3  the third series: the second line of a fan, and the third group of lanes and of a queue
  *   --chart-alert     the hatch of lanes, where the bars hold more than the capacity, and the aging bar of an aged item of a queue
  *   --chart-height    the height of the picture
  *   --chart-lane-height  the height of one lane of lanes, when the page gives no --chart-height
  *   --chart-queue-rows   the count of the rows of chips of a queue, when the page gives no --chart-height
+ *   --chart-card-width   the least width of a range card. The grid has as many columns of cards as it has space for
  *
  * The default colors of the series are for a white surface and for a surface that is almost black.
  * They follow the property color-scheme of the page. A page with a different surface gives its own colors.
@@ -109,7 +110,8 @@
  */
 .visuals-fan-range,
 .visuals-lanes-range,
-.visuals-queue-range {
+.visuals-queue-range,
+.visuals-ranges-range {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -225,7 +227,8 @@
 /* The readout: the chosen step, then the value of each part. It keeps its height with no step, so the page below does not move. */
 .visuals-fan-readout,
 .visuals-lanes-readout,
-.visuals-queue-readout {
+.visuals-queue-readout,
+.visuals-ranges-readout {
   display: flex;
   flex-wrap: wrap;
   align-content: start;
@@ -237,33 +240,37 @@
   line-height: 1.5;
 }
 
-/* A narrow chart has the readout of a fan on three lines or fewer, and the readout of lanes or of a queue on two lines or fewer. */
+/* A narrow chart has the readout of a fan on three lines or fewer. The readout of lanes, of a queue or of range cards has two lines or fewer. */
 @container (max-width: 34rem) {
   .visuals-fan-readout {
     min-height: 4.5em;
   }
 
   .visuals-lanes-readout,
-  .visuals-queue-readout {
+  .visuals-queue-readout,
+  .visuals-ranges-readout {
     min-height: 3em;
   }
 }
 
 .visuals-fan-at,
 .visuals-lanes-name,
-.visuals-queue-name {
+.visuals-queue-name,
+.visuals-ranges-chosen {
   font-weight: 600;
 }
 
 .visuals-lanes-fact,
-.visuals-queue-fact {
+.visuals-queue-fact,
+.visuals-ranges-fact {
   color: var(--_quiet);
   white-space: nowrap;
 }
 
 .visuals-fan-item,
 .visuals-lanes-name,
-.visuals-queue-name {
+.visuals-queue-name,
+.visuals-ranges-chosen {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
@@ -323,7 +330,9 @@
 
 /* The chart as one text. A person does not see it, and a screen reader reads it. */
 .visuals-lanes-summary,
-.visuals-queue-summary {
+.visuals-queue-summary,
+.visuals-ranges-summary,
+.visuals-ranges-hidden {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -507,6 +516,169 @@
 }
 
 /*
+ * Range cards. Each card has its texts and one row for each measure: the bar of a range, the mark of its middle value, and an axis.
+ * Each card shows a measure on the same axis. The cards are small multiples in a grid.
+ */
+.visuals-ranges-plot {
+  position: relative;
+}
+
+.visuals-ranges-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--chart-card-width, 15rem)), 1fr));
+  gap: 0.75rem;
+}
+
+.visuals-ranges-grid[hidden] {
+  display: none;
+}
+
+.visuals-ranges-range:focus-visible ~ .visuals-ranges-grid {
+  border-radius: 0.5rem;
+  outline: 2px solid var(--_focus);
+  outline-offset: 2px;
+}
+
+.visuals-ranges-card {
+  display: grid;
+  align-content: start;
+  gap: 0.375rem;
+  min-width: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--_line);
+  border-radius: 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+/* The chosen card has a border of the color of the text. Each other card shows the bars of the chosen card as outlines. */
+.visuals-ranges-card[data-on] {
+  border-color: var(--_ink);
+  box-shadow: inset 0 0 0 1px var(--_ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .visuals-ranges-card {
+    transition: border-color 120ms ease-out;
+  }
+}
+
+.visuals-ranges-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 0.5rem;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.visuals-ranges-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.visuals-ranges-tag {
+  color: var(--_quiet);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.visuals-ranges-note {
+  margin: 0;
+  color: var(--_quiet);
+}
+
+.visuals-ranges-facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 0.75rem;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.visuals-ranges-term {
+  color: var(--_quiet);
+}
+
+.visuals-ranges-detail {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* An axis goes from the left to the right in each language. */
+.visuals-ranges-strip {
+  min-width: 0;
+  margin-top: 0.25rem;
+  direction: ltr;
+}
+
+/* The picture has the width of its card. Its height comes from the count of the measures. */
+.visuals-ranges-picture {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.visuals-ranges-measure {
+  fill: var(--_ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.visuals-ranges-value {
+  fill: var(--_ink);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.visuals-ranges-value[data-none] {
+  fill: var(--_quiet);
+}
+
+.visuals-ranges-track {
+  fill: var(--_line);
+  stroke: none;
+}
+
+.visuals-ranges-bar {
+  fill: light-dark(color-mix(in srgb, var(--_series-1) 45%, transparent), color-mix(in srgb, var(--_series-1) 55%, transparent));
+  stroke: var(--_series-1);
+  stroke-width: 1px;
+}
+
+.visuals-ranges-mid {
+  fill: none;
+  stroke: var(--_ink);
+  stroke-width: 2px;
+}
+
+/* The ghost: the bar of the chosen card, as an outline of dashes. */
+.visuals-ranges-ghost {
+  fill: none;
+  stroke: var(--_ink);
+  stroke-width: 1.5px;
+  stroke-dasharray: 3 2;
+}
+
+.visuals-ranges-picture .visuals-ranges-ghost:not([data-on]) {
+  display: none;
+}
+
+/* With no card, the message has the place of the grid. */
+.visuals-ranges-message {
+  margin: 0;
+  padding: 2rem 1rem;
+  color: var(--_quiet);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.visuals-ranges-message[hidden] {
+  display: none;
+}
+
+/*
  * With the colors of the system, each part has the color of the text. A dash pattern then tells the lines apart.
  * The sign of a line in the legend has the same pattern.
  */
@@ -538,6 +710,20 @@
   }
 
   .visuals-queue-mark[data-on] > .visuals-queue-chip {
+    stroke: Highlight;
+  }
+
+  /* A bar has only its border. The mark of the middle value has the color of the text. */
+  .visuals-ranges-bar {
+    fill: Canvas;
+  }
+
+  .visuals-ranges-card[data-on] {
+    border-color: Highlight;
+    box-shadow: inset 0 0 0 1px Highlight;
+  }
+
+  .visuals-ranges-ghost {
     stroke: Highlight;
   }
 

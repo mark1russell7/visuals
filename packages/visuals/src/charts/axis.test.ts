@@ -25,6 +25,19 @@ describe("tickStep", () => {
     expect(tickStep(1_000_000, 4)).toBe(500_000);
   });
 
+  it("gives a step that is more than 0 and finite for a length near the ends of the numbers", () => {
+    // 10 to the power -324 is 0, and 2 times 10 to the power 308 is not finite.
+    expect(tickStep(5e-324, 1)).toBe(5e-324);
+    expect(tickStep(1.5e308, 1)).toBe(1.5e308);
+    fc.assert(
+      fc.property(fc.double({ min: Number.MIN_VALUE, max: Number.MAX_VALUE, noNaN: true }), anyCount, (span, count) => {
+        const step = tickStep(span, count);
+        expect(step).toBeGreaterThan(0);
+        expect(Number.isFinite(step)).toBe(true);
+      }),
+    );
+  });
+
   it("gives 1 for a length that is not positive or not finite", () => {
     expect(tickStep(0, 5)).toBe(1);
     expect(tickStep(-3, 5)).toBe(1);
@@ -105,6 +118,22 @@ describe("niceAxis", () => {
 });
 
 describe("niceAxis with the rules of a quantity", () => {
+  it("has finite ends and a step more than 0 for finite values of each size", () => {
+    expect(niceAxis(-5e-324, 0, 1)).toMatchObject({ min: -5e-324, step: 5e-324 });
+    expect(niceAxis(0, 5e-324, 2)).toMatchObject({ min: 0, max: 5e-324 });
+    // The tick above 1.7e308 is not a number of the computer. Thus the range does not grow.
+    expect(niceAxis(1e308, 1.7e308, 1)).toMatchObject({ min: 1e308, max: 1.7e308 });
+    fc.assert(
+      fc.property(fc.double({ noNaN: true, noDefaultInfinity: true }), fc.double({ noNaN: true, noDefaultInfinity: true }), anyCount, fc.boolean(), (a, b, count, whole) => {
+        const [low, high] = a <= b ? [a, b] : [b, a];
+        const axis = niceAxis(low, high, count, { whole });
+        expect([axis.min, axis.max, axis.step].every(Number.isFinite)).toBe(true);
+        expect(axis.step).toBeGreaterThan(0);
+        expect(axis.ticks.every(Number.isFinite)).toBe(true);
+      }),
+    );
+  });
+
   it("does not start below the floor of the quantity", () => {
     // A count that is zero at each step: the axis has no value below zero.
     expect(niceAxis(0, 0, 5, { floor: 0 })).toEqual({ min: 0, max: 1, step: 0.2, ticks: [0, 0.2, 0.4, 0.6, 0.8, 1] });

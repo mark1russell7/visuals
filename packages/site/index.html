@@ -194,6 +194,31 @@
     </div>
   </section>
 
+  <section class="plate plate-ranges" aria-label="Range cards that share their axes">
+    <div class="title">
+      <h2>Spreads side by side</h2>
+      <p class="lead">Small cards compare the spread of each group. A bar goes from the p10 to the p90 of a measure, and the cards share one axis for each measure.</p>
+    </div>
+
+    <div class="chart">
+      <div id="ranges-views" class="views" role="group" aria-label="Samples of the range cards"></div>
+      <p id="ranges-title" class="ranges-title"></p>
+      <div id="ranges" class="ranges">
+        <noscript><p class="note">The chart needs JavaScript.</p></noscript>
+      </div>
+      <p class="hint">Point at a card, or give the chart the focus and press an arrow key. The bars of the chosen card show as outlines in each other card.</p>
+    </div>
+
+    <div class="panel">
+      <p id="ranges-read" class="ranges-read"></p>
+      <details id="ranges-data" class="ranges-data">
+        <summary>The cards as a table</summary>
+        <div id="ranges-table" class="ranges-table scroll-cue" role="region" aria-label="The values of the cards" tabindex="0"></div>
+      </details>
+      <p class="note">Sample data. Each value of the cards is made up.</p>
+    </div>
+  </section>
+
   <section class="text">
     <h2>Put a globe in a page</h2>
     <div class="command">
@@ -438,7 +463,36 @@ chart.setQueue(next);</code></pre>
       <li>The area of a chip grows with the size of its item. A <code>scale</code> keeps the width of a size when the largest item goes.</li>
       <li>A queue with levels has a head at the start of each run of a level, with the count of its items.</li>
       <li>The plot has a fixed height. The items that have no space are one text at the end, so a long queue has few elements.</li>
-      <li>Each chart has an entry: <code>/charts/fan</code>, <code>/charts/lanes</code> and <code>/charts/queue</code>. A page with no bundler loads only the chart that it shows.</li>
+      <li>Each chart has an entry: <code>/charts/fan</code>, <code>/charts/lanes</code>, <code>/charts/queue</code> and <code>/charts/ranges</code>. A page with no bundler loads only the chart that it shows.</li>
+    </ul>
+
+    <h2>Compare spreads in cards</h2>
+<pre><code>import { checkRanges, createRangeCards } from "@mark1russell7/visuals/charts/ranges";
+import "@mark1russell7/visuals/charts.css";
+
+// The p10, the p50 and the p90 of each measure of each group. A wait cannot be below 0.
+const data = {
+  measures: [{ name: "Wait", floor: 0 }, { name: "Run", floor: 0 }],
+  cards: [
+    { name: "Small", tag: { name: "Share", value: "61%" }, ranges: [{ low: 0, mid: 1, high: 4 }, { low: 0.2, mid: 0.5, high: 0.9 }] },
+    // A group with no data of a measure has no bar for it. A range with no mid has no tick.
+    { name: "Large", ranges: [{ low: 60, high: 600 }, undefined] },
+  ],
+};
+
+// Data with no fault gives an empty list.
+console.log(checkRanges(data));
+
+const chart = createRangeCards(document.querySelector("#levels"), {
+  label: "The wait and the run time of each level",
+  data,
+  format: { value: (value) => `${value} s` },
+  onCard: (index) => console.log(index),
+});</code></pre>
+    <ul class="points">
+      <li>Each measure has one axis for all the cards, so the same length is the same spread in each card.</li>
+      <li>The grid puts as many cards in a row as the page has space for. A card on a phone is the width of the page.</li>
+      <li>The chart has one slider for a keyboard and a screen reader. It reads the values of the chosen card.</li>
     </ul>
     <p class="note">The <a href="https://github.com/mark1russell7/visuals/tree/main/packages/visuals#readme">README</a> tells each option. <a href="./releases/">Releases</a> shows each version, and <a href="./status/">Status</a> shows the open work.</p>
   </section>

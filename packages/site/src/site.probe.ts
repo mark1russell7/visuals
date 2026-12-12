@@ -790,4 +790,94 @@ check("the table has the column of the levels", queueRows()[0]?.textContent === 
 click(queueSample("line"));
 check("the first sample of the queue comes back", await until(() => queueRows().length === 20 && queueHeads() === "" && text(QUEUE_SUMMARY) === QUEUE_LINE), [queueRows().length, queueHeads()]);
 
+// The range cards: the cards of the entry `charts/ranges`. The cards share one axis for each measure, and the chosen card shows its bars in the other cards.
+$("#ranges")?.scrollIntoView();
+const RANGES = "#ranges .visuals-ranges";
+const RANGES_READOUT = "#ranges .visuals-ranges-readout";
+const RANGES_SUMMARY = "#ranges .visuals-ranges-summary";
+const RANGES_LINE = "4 cards. Wait p50 from 1 s (L0 quick) to 90 s (L2 batch). Run p50 from 0.5 s (L0 quick) to 12 s (L3 heavy).";
+const RANGES_ROUTES = "5 cards. Time p50 from 9 ms (GET /items/:id) to 180 ms (POST /upload). Size p50 from 0.6 KB (POST /items) to 25 KB (GET /search).";
+const rangesSample = (id: string): string => `#ranges-views [data-sample="${id}"]`;
+const rangesCards = (): HTMLElement[] => $$("#ranges .visuals-ranges-card");
+const rangesCount = (name: string): number => $$(`#ranges .visuals-ranges-${name}`).length;
+const rangesParts = (): string => $$("#ranges .visuals-chart-entry").map((part) => part.textContent).join(", ");
+const rangesName = (): string => text(`${RANGES_READOUT} .visuals-ranges-chosen`);
+const rangesFacts = (): string => $$(`${RANGES_READOUT} .visuals-ranges-fact`).map((fact) => fact.textContent).join(" | ");
+const rangesOn = (): string => rangesCards().filter((card) => card.hasAttribute("data-on")).map((card) => card.getAttribute("data-index") ?? "").join(",");
+const rangesRows = (): HTMLElement[] => $$("#ranges-table tbody tr");
+check("the page shows the range cards", await until(() => $(`${RANGES}[data-state="ready"] .visuals-ranges-card .visuals-ranges-bar`) !== null, 8000), $(RANGES)?.getAttribute("data-state"));
+check("each level has a card, with a bar for each measure", rangesCards().length === 4 && rangesCount("bar") === 8 && rangesCount("mid") === 7, [rangesCards().length, rangesCount("bar"), rangesCount("mid")]);
+check("the legend names the bar and the tick", rangesParts() === "p10 to p90, p50", rangesParts());
+check("the cards have the name of their sample", text("#ranges-title") !== "" && $(RANGES)?.getAttribute("aria-label") === text("#ranges-title"), [text("#ranges-title"), $(RANGES)?.getAttribute("aria-label")]);
+check("the first sample of the range cards is on", pressed(rangesSample("levels")) === "true" && pressed(rangesSample("routes")) === "false", [pressed(rangesSample("levels")), pressed(rangesSample("routes"))]);
+check("the cards tell their spreads to a screen reader", text(RANGES_SUMMARY) === RANGES_LINE, text(RANGES_SUMMARY));
+{
+  // Each card is in the plot, and no card is on a different card, also on a phone. Each bar and each tick text is in the picture of its card.
+  const plot = $("#ranges .visuals-ranges-plot")?.getBoundingClientRect();
+  const boxes = rangesCards().map((card) => card.getBoundingClientRect());
+  const out = boxes.filter((box) => plot === undefined || box.left < plot.left - 1 || box.right > plot.right + 1);
+  check("each range card is in the plot", boxes.length > 0 && out.length === 0, out.map((box) => [Math.round(box.left), Math.round(box.right)]));
+  const crossed = boxes.filter((box, at) => boxes.some((other, to) => to > at && box.left < other.right - 1 && other.left < box.right - 1 && box.top < other.bottom - 1 && other.top < box.bottom - 1));
+  check("no range card is on a different card", crossed.length === 0, crossed.length);
+  const loose = rangesCards().flatMap((card) => {
+    const picture = card.querySelector(".visuals-ranges-picture")?.getBoundingClientRect();
+    const marks = [...card.querySelectorAll(".visuals-ranges-bar, .visuals-ranges-mid, .visuals-ranges-value, .visuals-ranges-measure")].map((mark) => mark.getBoundingClientRect());
+    return marks.filter((box) => picture === undefined || box.left < picture.left - 1 || box.right > picture.right + 1 || box.top < picture.top - 1 || box.bottom > picture.bottom + 1);
+  });
+  check("each bar, tick and text of a card is in its picture", loose.length === 0, loose.map((box) => [Math.round(box.left), Math.round(box.right)]));
+}
+check("the readout of the range cards is empty before a card", text(RANGES_READOUT) === "" && rangesOn() === "" && rangesCount("ghost[data-on]") === 0, text(RANGES_READOUT));
+
+const rangesSlider = $("#ranges .visuals-ranges-range") as HTMLInputElement | null;
+check("the range cards have a slider for a keyboard, with one stop for each card", rangesSlider?.max === "3" && rangesSlider.getAttribute("aria-label") === text("#ranges-title"), [rangesSlider?.max, rangesSlider?.getAttribute("aria-label")]);
+if (rangesSlider !== null) {
+  rangesSlider.value = "1";
+  rangesSlider.dispatchEvent(new Event("input", { bubbles: true }));
+  check("the slider chooses a card, and the readout shows it", await until(() => rangesName() === "L1 short"), text(RANGES_READOUT));
+  check("the readout has the values of each measure", rangesFacts() === "Wait: p10 2 s, p50 12 s, p90 40 s | Run: p10 1 s, p50 2 s, p90 4.5 s", rangesFacts());
+  check(
+    "the slider tells the card to a screen reader",
+    rangesSlider.getAttribute("aria-valuetext") === "2 of 4. L1 short. Wait: p10 2 s, p50 12 s, p90 40 s. Run: p10 1 s, p50 2 s, p90 4.5 s. Share: 24%. Jobs: 134.",
+    rangesSlider.getAttribute("aria-valuetext"),
+  );
+  // Each of the 3 other cards shows the 2 bars of the chosen card as outlines.
+  check("the other cards show the bars of the chosen card", rangesOn() === "1" && rangesCount("ghost[data-on]") === 6 && rangesRows()[1]?.classList.contains("is-step") === true, [rangesOn(), rangesCount("ghost[data-on]")]);
+  rangesSlider.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+  check("the key Escape leaves the card", await until(() => text(RANGES_READOUT) === "" && rangesOn() === "" && rangesCount("ghost[data-on]") === 0 && $$("#ranges-table .is-step").length === 0), text(RANGES_READOUT));
+}
+
+const rangesPlot = $("#ranges .visuals-ranges-plot");
+const rangesThird = rangesCards()[2];
+if (rangesPlot !== null && rangesThird !== undefined) {
+  // The middle of the third card.
+  const box = rangesThird.getBoundingClientRect();
+  const point = (type: string): void => {
+    rangesThird.dispatchEvent(new PointerEvent(type, { pointerId: 1, pointerType: "mouse", isPrimary: true, bubbles: true, cancelable: true, clientX: box.left + box.width / 2, clientY: box.top + box.height / 2, button: -1, buttons: 0 }));
+  };
+  point("pointermove");
+  check("the pointer finds the card below it", await until(() => rangesName() === "L2 batch" && rangesOn() === "2"), text(RANGES_READOUT));
+  rangesPlot.dispatchEvent(new PointerEvent("pointerleave", { pointerId: 1, pointerType: "mouse", isPrimary: true, clientX: 0, clientY: 0 }));
+  check("the readout is empty after the pointer leaves the cards", await until(() => text(RANGES_READOUT) === ""), text(RANGES_READOUT));
+  // A press on a card: the card of the press stays in the readout after the press ends.
+  await pressKeeps("the range cards", rangesPlot, rangesSlider, rangesName, "L2 batch", box.left + box.width / 2, box.top + box.height / 2);
+}
+
+// The table has the cards of the chart, and the row under the pointer is the card of the chart.
+const rangesData = $("#ranges-data") as HTMLDetailsElement | null;
+if (rangesData !== null) rangesData.open = true;
+check("the table has one row for each card", rangesRows().length === 4 && $$("#ranges-table thead th").length === 9, [rangesRows().length, $$("#ranges-table thead th").length]);
+check("a row has the texts of its card", rangesRows()[0]?.textContent === "L0 quick0 s1 s4 s0.2 s0.5 s0.9 s61%341", rangesRows()[0]?.textContent);
+rangesRows()[3]?.dispatchEvent(new PointerEvent("pointerover", { pointerId: 1, pointerType: "mouse", isPrimary: true, bubbles: true }));
+check("the row under the pointer is the card of the chart", await until(() => rangesName() === "L3 heavy" && rangesRows()[3]?.classList.contains("is-step") === true), text(RANGES_READOUT));
+$("#ranges-table")?.dispatchEvent(new PointerEvent("pointerleave", { pointerId: 1, pointerType: "mouse", isPrimary: true }));
+check("the chart has no card after the pointer leaves the table", await until(() => text(RANGES_READOUT) === "" && $$("#ranges-table .is-step").length === 0), text(RANGES_READOUT));
+
+// A button gives the data of a second sample to the same chart: the routes of an API, one with no data of a measure.
+click(rangesSample("routes"));
+check("a button changes the sample of the range cards", await until(() => pressed(rangesSample("routes")) === "true" && pressed(rangesSample("levels")) === "false" && text(RANGES_SUMMARY) === RANGES_ROUTES), text(RANGES_SUMMARY));
+check("a card with no data of a measure has no bar for it, and says so", rangesCards().length === 5 && rangesCount("bar") === 9 && rangesCount("value[data-none]") === 1, [rangesCards().length, rangesCount("bar"), rangesCount("value[data-none]")]);
+check("the table has the cards of the second sample", rangesRows().length === 5 && rangesRows()[4]?.textContent === "POST /upload90 ms180 ms520 ms12/min", rangesRows()[4]?.textContent);
+click(rangesSample("levels"));
+check("the first sample of the range cards comes back", await until(() => rangesRows().length === 4 && text(RANGES_SUMMARY) === RANGES_LINE), [rangesRows().length, text(RANGES_SUMMARY)]);
+
 export {};
