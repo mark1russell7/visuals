@@ -84,6 +84,19 @@ describe("the home page", () => {
     expect(page).toMatch(/id="queue-table" class="[^"]*\bscroll-cue\b/);
   });
 
+  it("shows how to put range cards in a page, from the entry of that chart", () => {
+    expect(page).toContain('import { checkRanges, createRangeCards } from "@mark1russell7/visuals/charts/ranges";');
+    expect(page).toContain("const chart = createRangeCards(");
+  });
+
+  it("has the range cards, and tells that the cards are sample data", () => {
+    const ids = [...entry.matchAll(/byId(?:<[^>]+>)?\("(ranges[^"]*)"\)/g)].map((match) => match[1]);
+    expect(ids).toHaveLength(5);
+    expect(page).toContain("Sample data. Each value of the cards is made up.");
+    // The check of the site needs the cue on the box of a table that scrolls to the side.
+    expect(page).toMatch(/id="ranges-table" class="[^"]*\bscroll-cue\b/);
+  });
+
   it("has the room, and tells that the room is sample data", () => {
     const ids = [...entry.matchAll(/byId(?:<[^>]+>)?\("(room[^"]*)"\)/g)].map((match) => match[1]);
     expect(ids).toHaveLength(8);

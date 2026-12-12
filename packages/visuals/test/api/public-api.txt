@@ -497,14 +497,39 @@ type QueueTable: build/queue.chunk.d.ts#QueueTable
 type QueueTexts: build/queue.chunk.d.ts#QueueTexts
 type QueueView: build/queue.chunk.d.ts#QueueView
 type QueueWords: build/queue.chunk.d.ts#QueueWords
+RANGE_FAULT_CODES: build/ranges.chunk.d.ts#RANGE_FAULT_CODES
+RANGE_INSET: build/ranges.chunk.d.ts#RANGE_INSET
+RANGE_MEASURES: build/ranges.chunk.d.ts#RANGE_MEASURES
+RANGE_WORDS: build/ranges.chunk.d.ts#RANGE_WORDS
+type RangeBarPicture: build/ranges.chunk.d.ts#RangeBarPicture
+type RangeCard: build/ranges.chunk.d.ts#RangeCard
+type RangeCardTexts: build/ranges.chunk.d.ts#RangeCardTexts
+type RangeCards: build/ranges.chunk.d.ts#RangeCards
+type RangeCardsLook: build/ranges.chunk.d.ts#RangeCardsLook
+type RangeCardsOptions: build/ranges.chunk.d.ts#RangeCardsOptions
+type RangeCardsView: build/ranges.chunk.d.ts#RangeCardsView
+type RangeFact: build/ranges.chunk.d.ts#RangeFact
+type RangeFault: build/ranges.chunk.d.ts#RangeFault
+type RangeFaultCode: build/ranges.chunk.d.ts#RangeFaultCode
+type RangeFormat: build/ranges.chunk.d.ts#RangeFormat
+type RangeMeasure: build/ranges.chunk.d.ts#RangeMeasure
+type RangeRowPicture: build/ranges.chunk.d.ts#RangeRowPicture
+type RangeStrip: build/ranges.chunk.d.ts#RangeStrip
+type RangeStripOptions: build/ranges.chunk.d.ts#RangeStripOptions
+type RangeTable: build/ranges.chunk.d.ts#RangeTable
+type RangeValueTexts: build/ranges.chunk.d.ts#RangeValueTexts
+type RangeValues: build/ranges.chunk.d.ts#RangeValues
+type RangeWords: build/ranges.chunk.d.ts#RangeWords
 axisPart: build/axis.chunk.d.ts#axisPart
 axisText: build/axis.chunk.d.ts#axisText
 checkFan: build/fan.chunk.d.ts#checkFan
 checkLanes: build/lanes.chunk.d.ts#checkLanes
 checkQueue: build/queue.chunk.d.ts#checkQueue
+checkRanges: build/ranges.chunk.d.ts#checkRanges
 createFan: build/fan.chunk.d.ts#createFan
 createLanes: build/lanes.chunk.d.ts#createLanes
 createQueue: build/queue.chunk.d.ts#createQueue
+createRangeCards: build/ranges.chunk.d.ts#createRangeCards
 fanBands: build/fan.chunk.d.ts#fanBands
 fanFormat: build/fan.chunk.d.ts#fanFormat
 fanLinePicture: build/fan.chunk.d.ts#fanLinePicture
@@ -541,6 +566,16 @@ queueRuns: build/queue.chunk.d.ts#queueRuns
 queueTable: build/queue.chunk.d.ts#queueTable
 queueText: build/queue.chunk.d.ts#queueText
 queueWidths: build/queue.chunk.d.ts#queueWidths
+rangeAxes: build/ranges.chunk.d.ts#rangeAxes
+rangeBar: build/ranges.chunk.d.ts#rangeBar
+rangeCardText: build/ranges.chunk.d.ts#rangeCardText
+rangeCardTexts: build/ranges.chunk.d.ts#rangeCardTexts
+rangeFormat: build/ranges.chunk.d.ts#rangeFormat
+rangeStrip: build/ranges.chunk.d.ts#rangeStrip
+rangeStripHeight: build/ranges.chunk.d.ts#rangeStripHeight
+rangeTable: build/ranges.chunk.d.ts#rangeTable
+rangeText: build/ranges.chunk.d.ts#rangeText
+rangeValuesText: build/ranges.chunk.d.ts#rangeValuesText
 tickStep: build/axis.chunk.d.ts#tickStep
 tightAxis: build/axis.chunk.d.ts#tightAxis
 valueText: build/axis.chunk.d.ts#valueText
@@ -677,6 +712,44 @@ queueRuns: build/queue.chunk.d.ts#queueRuns
 queueTable: build/queue.chunk.d.ts#queueTable
 queueText: build/queue.chunk.d.ts#queueText
 queueWidths: build/queue.chunk.d.ts#queueWidths
+
+## ./charts/ranges (build/charts/ranges.d.ts): names
+
+RANGE_FAULT_CODES: build/ranges.chunk.d.ts#RANGE_FAULT_CODES
+RANGE_INSET: build/ranges.chunk.d.ts#RANGE_INSET
+RANGE_MEASURES: build/ranges.chunk.d.ts#RANGE_MEASURES
+RANGE_WORDS: build/ranges.chunk.d.ts#RANGE_WORDS
+type RangeBarPicture: build/ranges.chunk.d.ts#RangeBarPicture
+type RangeCard: build/ranges.chunk.d.ts#RangeCard
+type RangeCardTexts: build/ranges.chunk.d.ts#RangeCardTexts
+type RangeCards: build/ranges.chunk.d.ts#RangeCards
+type RangeCardsLook: build/ranges.chunk.d.ts#RangeCardsLook
+type RangeCardsOptions: build/ranges.chunk.d.ts#RangeCardsOptions
+type RangeCardsView: build/ranges.chunk.d.ts#RangeCardsView
+type RangeFact: build/ranges.chunk.d.ts#RangeFact
+type RangeFault: build/ranges.chunk.d.ts#RangeFault
+type RangeFaultCode: build/ranges.chunk.d.ts#RangeFaultCode
+type RangeFormat: build/ranges.chunk.d.ts#RangeFormat
+type RangeMeasure: build/ranges.chunk.d.ts#RangeMeasure
+type RangeRowPicture: build/ranges.chunk.d.ts#RangeRowPicture
+type RangeStrip: build/ranges.chunk.d.ts#RangeStrip
+type RangeStripOptions: build/ranges.chunk.d.ts#RangeStripOptions
+type RangeTable: build/ranges.chunk.d.ts#RangeTable
+type RangeValueTexts: build/ranges.chunk.d.ts#RangeValueTexts
+type RangeValues: build/ranges.chunk.d.ts#RangeValues
+type RangeWords: build/ranges.chunk.d.ts#RangeWords
+checkRanges: build/ranges.chunk.d.ts#checkRanges
+createRangeCards: build/ranges.chunk.d.ts#createRangeCards
+rangeAxes: build/ranges.chunk.d.ts#rangeAxes
+rangeBar: build/ranges.chunk.d.ts#rangeBar
+rangeCardText: build/ranges.chunk.d.ts#rangeCardText
+rangeCardTexts: build/ranges.chunk.d.ts#rangeCardTexts
+rangeFormat: build/ranges.chunk.d.ts#rangeFormat
+rangeStrip: build/ranges.chunk.d.ts#rangeStrip
+rangeStripHeight: build/ranges.chunk.d.ts#rangeStripHeight
+rangeTable: build/ranges.chunk.d.ts#rangeTable
+rangeText: build/ranges.chunk.d.ts#rangeText
+rangeValuesText: build/ranges.chunk.d.ts#rangeValuesText
 
 ## ./charts.css: no declaration file for ./styles/charts.css
 
@@ -2823,6 +2896,209 @@ declare function queueText(queue: Queue, format?: QueueFormat, words?: QueueWord
 
 ### build/queue.chunk.d.ts#queueWidths
 declare function queueWidths(queue: Queue): readonly number[];
+
+### build/ranges.chunk.d.ts#RANGE_FAULT_CODES
+declare const RANGE_FAULT_CODES: readonly ["number", "order", "name", "count"];
+
+### build/ranges.chunk.d.ts#RANGE_INSET
+declare const RANGE_INSET: ChartInset;
+
+### build/ranges.chunk.d.ts#RANGE_MEASURES
+declare const RANGE_MEASURES: {
+  readonly line: number;
+  readonly gap: number;
+  readonly bar: number;
+  readonly mid: number;
+  readonly ticks: number;
+  readonly space: number;
+  readonly least: number;
+};
+
+### build/ranges.chunk.d.ts#RANGE_WORDS
+declare const RANGE_WORDS: RangeWords;
+
+### build/ranges.chunk.d.ts#RangeBarPicture
+interface RangeBarPicture {
+  readonly bar: Rect;
+  readonly mid: number | undefined;
+}
+
+### build/ranges.chunk.d.ts#RangeCard
+interface RangeCard {
+  readonly name: string;
+  readonly tag?: RangeFact | undefined;
+  readonly note?: string | undefined;
+  readonly facts?: readonly RangeFact[] | undefined;
+  readonly ranges: readonly (RangeValues | undefined)[];
+}
+
+### build/ranges.chunk.d.ts#RangeCardTexts
+interface RangeCardTexts {
+  readonly name: string;
+  readonly rank: string;
+  readonly tag: RangeFact | undefined;
+  readonly note: string | undefined;
+  readonly facts: readonly RangeFact[];
+  readonly ranges: readonly (RangeValueTexts | undefined)[];
+}
+
+### build/ranges.chunk.d.ts#RangeCards
+interface RangeCards {
+  readonly measures: readonly RangeMeasure[];
+  readonly cards: readonly RangeCard[];
+}
+
+### build/ranges.chunk.d.ts#RangeCardsLook
+interface RangeCardsLook {
+  readonly label?: string | undefined;
+  readonly format?: RangeFormat | undefined;
+}
+
+### build/ranges.chunk.d.ts#RangeCardsOptions
+interface RangeCardsOptions extends RangeCardsLook {
+  readonly label: string;
+  readonly data: RangeCards;
+  readonly words?: Partial<RangeWords> | undefined;
+  readonly onCard?: ((index: number | undefined) => void) | undefined;
+}
+
+### build/ranges.chunk.d.ts#RangeCardsView
+interface RangeCardsView {
+  readonly element: HTMLElement;
+  data(): RangeCards;
+  faults(): readonly RangeFault[];
+  setData(data: RangeCards, look?: RangeCardsLook): void;
+  card(): number | undefined;
+  setCard(index: number | undefined): void;
+  dispose(): void;
+}
+
+### build/ranges.chunk.d.ts#RangeFact
+interface RangeFact {
+  readonly name: string;
+  readonly value: string;
+}
+
+### build/ranges.chunk.d.ts#RangeFault
+interface RangeFault {
+  readonly code: RangeFaultCode;
+  readonly part: string;
+  readonly message: string;
+}
+
+### build/ranges.chunk.d.ts#RangeFaultCode
+type RangeFaultCode = (typeof RANGE_FAULT_CODES)[number];
+
+### build/ranges.chunk.d.ts#RangeFormat
+interface RangeFormat {
+  readonly value?: ((value: number, measure: number) => string) | undefined;
+}
+
+### build/ranges.chunk.d.ts#RangeMeasure
+interface RangeMeasure {
+  readonly name: string;
+  readonly floor?: number | undefined;
+  readonly whole?: boolean | undefined;
+  readonly span?: readonly [number, number] | undefined;
+}
+
+### build/ranges.chunk.d.ts#RangeRowPicture
+interface RangeRowPicture {
+  readonly measure: number;
+  readonly top: number;
+  readonly track: Rect;
+  readonly bar: RangeBarPicture | undefined;
+  readonly ticks: readonly ChartTick[];
+  readonly tickY: number;
+}
+
+### build/ranges.chunk.d.ts#RangeStrip
+interface RangeStrip {
+  readonly size: ChartSize;
+  readonly rows: readonly RangeRowPicture[];
+}
+
+### build/ranges.chunk.d.ts#RangeStripOptions
+interface RangeStripOptions {
+  readonly inset?: Partial<ChartInset> | undefined;
+  readonly format?: RangeFormat | undefined;
+}
+
+### build/ranges.chunk.d.ts#RangeTable
+interface RangeTable {
+  readonly head: readonly string[];
+  readonly rows: readonly (readonly string[])[];
+}
+
+### build/ranges.chunk.d.ts#RangeValueTexts
+interface RangeValueTexts {
+  readonly low: string;
+  readonly mid: string | undefined;
+  readonly high: string;
+}
+
+### build/ranges.chunk.d.ts#RangeValues
+interface RangeValues {
+  readonly low: number;
+  readonly mid?: number | undefined;
+  readonly high: number;
+}
+
+### build/ranges.chunk.d.ts#RangeWords
+interface RangeWords {
+  readonly low: string;
+  readonly mid: string;
+  readonly high: string;
+  readonly point: (point: string, value: string) => string;
+  readonly values: (parts: readonly string[]) => string;
+  readonly span: (from: string, to: string) => string;
+  readonly item: (name: string, value: string) => string;
+  readonly none: string;
+  readonly count: (count: number) => string;
+  readonly at: (value: string, card: string) => string;
+  readonly compare: (measure: string, point: string, least: string, most: string | undefined) => string;
+  readonly rank: (rank: number, count: number) => string;
+  readonly card: string;
+  readonly head: (measure: string, point: string) => string;
+  readonly empty: string;
+  readonly fault: (message: string) => string;
+}
+
+### build/ranges.chunk.d.ts#checkRanges
+declare function checkRanges(data: RangeCards): readonly RangeFault[];
+
+### build/ranges.chunk.d.ts#createRangeCards
+declare function createRangeCards(container: HTMLElement, options: RangeCardsOptions): RangeCardsView;
+
+### build/ranges.chunk.d.ts#rangeAxes
+declare function rangeAxes(data: RangeCards, count?: number): readonly ChartAxis[];
+
+### build/ranges.chunk.d.ts#rangeBar
+declare function rangeBar(range: RangeValues | undefined, axis: ChartAxis, track: Rect): RangeBarPicture | undefined;
+
+### build/ranges.chunk.d.ts#rangeCardText
+declare function rangeCardText(data: RangeCards, card: RangeCardTexts, words?: RangeWords): string;
+
+### build/ranges.chunk.d.ts#rangeCardTexts
+declare function rangeCardTexts(data: RangeCards, format?: RangeFormat, words?: RangeWords): readonly RangeCardTexts[];
+
+### build/ranges.chunk.d.ts#rangeFormat
+declare function rangeFormat(data: RangeCards, format?: RangeFormat): (value: number, measure: number) => string;
+
+### build/ranges.chunk.d.ts#rangeStrip
+declare function rangeStrip(data: RangeCards, card: number, width: number, axes: readonly ChartAxis[], options?: RangeStripOptions): RangeStrip;
+
+### build/ranges.chunk.d.ts#rangeStripHeight
+declare function rangeStripHeight(count: number, inset?: Partial<ChartInset>): number;
+
+### build/ranges.chunk.d.ts#rangeTable
+declare function rangeTable(data: RangeCards, format?: RangeFormat, words?: RangeWords): RangeTable;
+
+### build/ranges.chunk.d.ts#rangeText
+declare function rangeText(data: RangeCards, format?: RangeFormat, words?: RangeWords): string;
+
+### build/ranges.chunk.d.ts#rangeValuesText
+declare function rangeValuesText(range: RangeValueTexts | undefined, words?: RangeWords): string;
 
 ### build/replay.chunk.d.ts#Lifetime
 interface Lifetime {

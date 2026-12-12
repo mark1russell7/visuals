@@ -3,6 +3,7 @@ import { startDemo } from "./demo.ts";
 import { startFan } from "./fan-demo.ts";
 import { startLanes } from "./lanes-demo.ts";
 import { startQueue } from "./queue-demo.ts";
+import { startRanges } from "./ranges-demo.ts";
 import { startRoom } from "./room.ts";
 
 setupTheme(byId<HTMLButtonElement>("theme"), "theme");
@@ -62,6 +63,14 @@ startQueue({
   laterText: byId("queue-later-text"),
   read: byId("queue-read"),
   table: byId("queue-table"),
+});
+
+startRanges({
+  picture: byId("ranges"),
+  title: byId("ranges-title"),
+  views: byId("ranges-views"),
+  read: byId("ranges-read"),
+  table: byId("ranges-table"),
 });
 
 // The conversation has its own layout engines. The page loads them after the two stages, so the globe does not wait.

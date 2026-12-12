@@ -1,6 +1,7 @@
 // The entry `./charts`: each chart together, for a page with a bundler. Each chart has an entry of its own.
-// A page with no bundler loads `./charts/fan`, `./charts/lanes` or `./charts/queue`, so it does not load the code of a chart that it does not show.
+// A page with no bundler loads `./charts/fan`, `./charts/lanes`, `./charts/queue` or `./charts/ranges`, so it does not load the code of a chart that it does not show.
 export * from "./charts/core.ts";
 export * from "./charts/fan.ts";
 export * from "./charts/lanes.ts";
 export * from "./charts/queue.ts";
+export * from "./charts/ranges.ts";

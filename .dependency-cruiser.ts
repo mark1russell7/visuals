@@ -17,7 +17,7 @@ const config: Config = boundaries(root, {
       severity: "error",
       comment:
         "The entries `.`, `./marks`, `./scrubber`, `./graph`, `./slabs`, `./globe-still` and `./charts` of @mark1russell7/visuals import no three.js, also not through a different file. The entries `.` and `./marks` are data and maths: a package with no browser imports them. The scrubber is a control for each page, also a page with no 3D picture. The entry `./graph` is for a flat picture, which needs no three.js. The entries `./slabs` and `./globe-still` give the still of a board and of a globe, with no browser. The entry `./charts` has the flat charts of a page, and each chart has an entry of its own below `./charts/`.",
-      from: { path: "^packages/visuals/src/(index|marks|scrubber|graph|slabs|globe-still|charts|charts/(core|fan|lanes|queue))\\.ts$" },
+      from: { path: "^packages/visuals/src/(index|marks|scrubber|graph|slabs|globe-still|charts|charts/(core|fan|lanes|queue|ranges))\\.ts$" },
       to: { path: "(^|/)node_modules/(@types/)?three(/|$)", reachable: true },
     },
   ],

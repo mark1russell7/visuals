@@ -14,12 +14,14 @@ import { defineConfig } from "tsdown";
  * The entry `./charts` gives each view together, for a page with a bundler. It has no budget, and the build tells its size.
  */
 const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
-  // Measured: 35,925 bytes on 2026-12-07.
+  // Measured: 35,988 bytes on 2026-12-12.
   ["charts/fan", 36_000],
-  // Measured: 40,121 bytes on 2026-12-07.
+  // Measured: 40,184 bytes on 2026-12-12.
   ["charts/lanes", 42_000],
-  // Measured: 37,095 bytes on 2026-12-12.
+  // Measured: 37,157 bytes on 2026-12-12.
   ["charts/queue", 40_000],
+  // Measured: 39,451 bytes on 2026-12-12.
+  ["charts/ranges", 40_000],
 ]);
 
 /** The entry that gives each view together. */
@@ -76,6 +78,7 @@ export default defineConfig({
     "src/charts/fan.ts",
     "src/charts/lanes.ts",
     "src/charts/queue.ts",
+    "src/charts/ranges.ts",
   ],
   outDir: "build",
   format: "esm",

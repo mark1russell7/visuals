@@ -16,8 +16,8 @@ The package has eleven entries and three style sheets:
 - The entry `/graph` has the stage of a flat picture, for example a graph of boxes and edges. It does not need `three`.
 - The entry `/slabs` has a board of slabs as data, its probe, its views and its still picture as SVG. It does not need `three`.
 - The entry `/orbits` has the marks that move around a ball, and a title that rolls. It also needs `three`.
-- The entry `/charts` has the flat charts of a page: a forecast as a fan, work on lanes, and a queue. It does not need `three`.
-- Each chart has an entry of its own: `/charts/fan`, `/charts/lanes` and `/charts/queue`. The entry `/charts/core` has their shared parts.
+- The entry `/charts` has the flat charts of a page: a forecast as a fan, work on lanes, a queue and range cards. It does not need `three`.
+- Each chart has an entry of its own: `/charts/fan`, `/charts/lanes`, `/charts/queue` and `/charts/ranges`. The entry `/charts/core` has their shared parts.
 - The file `/charts.css` is the style sheet of the charts.
 
 ## Install
@@ -1152,6 +1152,73 @@ chart.setQueue({ ...queue, items: queue.items.map((item) => ({ ...item, wait: it
 - The words of the chart are English. The option `words` gives the words of a different language.
 - The chart writes no inline style and no inline script, so it works under a strict content security policy.
 
+## Range cards
+
+The fourth chart of the entry `/charts` is a grid of range cards. It has one small card for each group, for example each level of a queue.
+Each card has one bar for each measure. A bar goes from the low value to the high value of the measure, for example from the p10 to the p90. A tick shows the middle value.
+
+```ts
+import { checkRanges, createRangeCards, rangeTable, rangeText, type RangeCards } from "@mark1russell7/visuals/charts/ranges";
+import "@mark1russell7/visuals/charts.css";
+
+// The p10, the p50 and the p90 of the wait and of the run time of two levels of a queue, in seconds.
+const data: RangeCards = {
+  measures: [
+    { name: "Wait", floor: 0 },
+    { name: "Run", floor: 0 },
+  ],
+  cards: [
+    {
+      name: "Quick",
+      tag: { name: "Share", value: "61%" },
+      note: "Under 30 s.",
+      ranges: [
+        { low: 0, mid: 1, high: 4 },
+        { low: 0.2, mid: 0.5, high: 0.9 },
+      ],
+    },
+    // A card with no data of a measure has no bar for it.
+    { name: "Batch", facts: [{ name: "Jobs", value: "52" }], ranges: [{ low: 30, mid: 90, high: 300 }, undefined] },
+  ],
+};
+
+checkRanges(data); // => []
+
+const format = { value: (value: number) => `${String(value)} s` };
+rangeText(data, format); // => "2 cards. Wait p50 from 1 s (Quick) to 90 s (Batch). Run p50 0.5 s (Quick)."
+rangeTable(data, format).rows[1]; // => ["Batch", "30 s", "90 s", "300 s", "", "", "", "", "52"]
+
+const chart = createRangeCards(document.body, {
+  label: "The wait and the run time of each level",
+  data,
+  format,
+  onCard: (index) => {
+    console.log(index);
+  },
+});
+
+// After new data, the chart draws the new cards and keeps its look.
+chart.setData({ ...data, cards: data.cards.slice(0, 1) });
+```
+
+- Each measure has one axis for all the cards. Thus the same length is the same spread in each card, and a person compares the cards by eye.
+- The axis of a measure has each value of each card. The option `span` of a measure adds a range that the axis always has. With the option `floor`, the axis does not start below a value, for example 0 for a time.
+- A range has `low` and `high`, and optionally `mid`. A range with no `mid` has no tick. A measure with no data in a card has no bar, and its text is `No data`.
+- A short bar has a width of 3 pixels or more, so a range of one value is visible.
+- The grid puts as many cards in a row as the page has space for. A card has the width `--chart-card-width` or more, and a card on a phone has the width of the page.
+- A card has its name, an optional `tag` next to the name, an optional `note`, and its `facts` as a list of names and values.
+- A pointer chooses the card below it. Each other card then shows the bars of the chosen card as outlines, so a person compares two cards.
+- The readout shows the name and the values of the chosen card.
+- The chart has an `input` of the type `range`. A keyboard and a screen reader go through the cards with it. The key `Escape` removes the chosen card.
+- `rangeCardText` gives the text of one card. `rangeText` gives the chart as one text: for each measure, the card with the least middle value and the card with the largest.
+- `onCard` gets each card that a person chooses, and `setCard` sets the card from the page.
+- `rangeTable` gives the cards as rows of texts. A page shows them as the table view of the chart.
+- `rangeStrip` and `rangeBar` give the geometry of the picture of a card as plain data, with no browser. A test in Node.js examines it.
+- `checkRanges` gives the faults of the data. The chart shows the first fault as a text, and it draws no card.
+- The words of the chart are English. The option `words` gives the words of a different language, for example `low`, `mid` and `high` for quartiles.
+- The chart writes no inline style and no inline script, so it works under a strict content security policy.
+- The axis is linear. A log axis for measures across many powers of ten is planned.
+
 ## The entries and the colors of the charts
 
 Each chart has an entry of its own. A page with no bundler loads only the chart that it shows.
@@ -1161,8 +1228,9 @@ Each chart has an entry of its own. A page with no bundler loads only the chart 
 | `/charts/fan` | The fan: its data, its check, its picture and its view. |
 | `/charts/lanes` | The lanes: their data, their check, their picture and their view. |
 | `/charts/queue` | The queue: its data, its check, its picture and its view. |
+| `/charts/ranges` | The range cards: their data, their check, their picture and their view. |
 | `/charts/core` | The parts that the charts share: the axes, the frame of a plot and the shared words. |
-| `/charts` | Each name of the four entries above. A page with a bundler imports from it. |
+| `/charts` | Each name of the five entries above. A page with a bundler imports from it. |
 
 - The build measures the JavaScript of each chart: its entry and the shared files that the entry loads.
 - Each chart has its own budget in `tsdown.config.ts`, and the build stops above a budget.
@@ -1178,13 +1246,14 @@ The default colors of the series follow the property `color-scheme` of the page.
 | `--chart-line` | The color of the lines of the grid. | 16% of the color of the text |
 | `--chart-surface` | The color in the ring of a dot and of a line. Give it the color behind the chart. | `Canvas` |
 | `--chart-focus` | The color of the outline of the picture that has the keyboard. | `Highlight` |
-| `--chart-series-1` | The color of the bands and of the middle line of a fan, and of the first group of lanes and of a queue. | A blue |
+| `--chart-series-1` | The color of the bands and of the middle line of a fan, of the first group of lanes and of a queue, and of the bars of range cards. | A blue |
 | `--chart-series-2` | The color of the first line on top of a fan, and of the second group of lanes and of a queue. | An orange |
 | `--chart-series-3` | The color of the second line on top of a fan, and of the third group of lanes and of a queue. | A green |
 | `--chart-alert` | The color of the hatch of lanes, where the bars hold more than the capacity, and of the bar of an aged item of a queue. | A red |
 | `--chart-height` | The height of the picture. | `15rem` for a fan |
 | `--chart-lane-height` | The height of one lane, for lanes with no `--chart-height`. | `10rem` |
 | `--chart-queue-rows` | The count of the rows of chips of a queue with no `--chart-height`. One row is 29 pixels high. | `4` |
+| `--chart-card-width` | The least width of a range card. The grid puts as many cards in a row as the page has space for. | `15rem` |
 
 ## The camera maths
 
