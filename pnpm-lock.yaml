@@ -196,7 +196,7 @@ importers:
         version: 0.4.0(@swc/core@1.16.30)(dependency-cruiser@18.9.1)
       '@mark1russell7/conventions':
         specifier: ^0.68.0
-        version: 0.68.1
+        version: 0.68.2
       '@mark1russell7/cue':
         specifier: ^2.0.0
         version: 2.1.5
@@ -305,7 +305,7 @@ importers:
         version: 0.2.16(fast-check@4.11.0)(vitest@5.1.2)
       '@mark1russell7/splay':
         specifier: ^0.2.8
-        version: 0.2.8
+        version: 0.2.9
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.11
@@ -641,8 +641,8 @@ packages:
     resolution: {integrity: sha512-PlARqGiGhl3710Fz4UIlHcr9TDKBAiQn/3HrWhq++9bLR/jeOkxKYlxFULTyhBUy/7lOSxkYr2s222GRD9D2qg==}
     engines: {node: '>=22.12'}
 
-  '@mark1russell7/conventions@0.68.1':
-    resolution: {integrity: sha512-4ddkmdfi/EEmYfi4sMD+uMQkbK/Jz5QLPbfJZlaM2uSkWkDEpsO62+3GJewFTWIjJwI0XfUE/OboQLYtcwWRlA==}
+  '@mark1russell7/conventions@0.68.2':
+    resolution: {integrity: sha512-V4lKTFPOUyJtb6uHTMZzPDLBb2a5nhRfJEJKHNKpXBnlK3N6sxPNFEUxoq5BcMyDf2CuSNVm7wJ60ZOwmc94Ag==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -761,8 +761,8 @@ packages:
       react:
         optional: true
 
-  '@mark1russell7/splay@0.2.8':
-    resolution: {integrity: sha512-hbYgnf6HH6zV0cvAxa4Q0c4yEb605HoTz7VxV/gklCQ2A7yLdgpn1xXalU4IWTY5NrIQ7I+uDaBkaYSRczfO+Q==}
+  '@mark1russell7/splay@0.2.9':
+    resolution: {integrity: sha512-2i6+hUzgwG1inb4VojHGE5SSprOFihT8yzVB5XpZZWQuAR1P2hoXPqSo7BzodypmFjR4X3qB3THV/R/lKYVOuQ==}
     engines: {node: '>=22'}
 
   '@mark1russell7/ste-lint@0.12.0':
@@ -2105,7 +2105,7 @@ snapshots:
 
   '@mark1russell7/api-report@0.5.38':
     dependencies:
-      '@mark1russell7/conventions': 0.68.1
+      '@mark1russell7/conventions': 0.68.2
 
   '@mark1russell7/boundaries@0.4.0(@swc/core@1.16.30)(dependency-cruiser@18.9.1)':
     optionalDependencies:
@@ -2122,7 +2122,7 @@ snapshots:
     transitivePeerDependencies:
       - zod
 
-  '@mark1russell7/conventions@0.68.1':
+  '@mark1russell7/conventions@0.68.2':
     dependencies:
       '@mark1russell7/code-shape': 0.0.2
       '@mark1russell7/text': 0.0.38
@@ -2206,7 +2206,7 @@ snapshots:
       '@mark1russell7/rigor-statistics': 0.2.36
       '@mark1russell7/text': 0.0.38
 
-  '@mark1russell7/splay@0.2.8':
+  '@mark1russell7/splay@0.2.9':
     dependencies:
       '@mark1russell7/optional': 1.7.0
 
