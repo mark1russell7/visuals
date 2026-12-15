@@ -97,7 +97,7 @@ const linesDown = (plot: Rect, xs: readonly number[]): string => xs.map((x) => `
  *
  * The picture has the width of its container, and it draws again when the width changes. The bars are flat on a narrow chart.
  * A pointer chooses the bar at its place, and the readout shows the name and the value of that bar.
- * The chart has an `input` of the type `range` with one stop for each bar, so the arrow keys and a screen reader go through the bars.
+ * The chart has an `input` of the type `range` with one stop for each bar. The arrow keys and a screen reader go through the bars.
  * The view writes no inline style and no inline script.
  */
 export function createBars(container: HTMLElement, options: BarsOptions): BarsView {
@@ -150,7 +150,7 @@ export function createBars(container: HTMLElement, options: BarsOptions): BarsVi
   /** The state of the data: data with a fault and data with no item have no picture. */
   const state = (): "ready" | "empty" | "fault" => (faults.length > 0 ? "fault" : stops.length === 0 ? "empty" : "ready");
 
-  /** This function shows the parts of the chart that do not change with its size: the name, the legend, the slider, the message and the text. */
+  /** This function shows the parts of the chart that do not change with its size. They are the name, the legend, the slider, the message and the text. */
   function drawFrame(): void {
     const now = state();
     set(element, "data-state", now);

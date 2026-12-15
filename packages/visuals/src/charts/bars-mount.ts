@@ -17,7 +17,7 @@ export interface BarsProps {
   readonly whole?: boolean | undefined;
 }
 
-/** The payload of the event `pick` of a bar chart: the names and the series of the chosen bar, or `null` names when a person leaves the chart. */
+/** The payload of the event `pick` of a bar chart: the names and the series of the chosen bar. The names are `null` when a person leaves the chart. */
 export interface BarsPicked {
   readonly names: readonly string[] | null;
   /** The name of the series, or `null` when the data has no name of a series. */

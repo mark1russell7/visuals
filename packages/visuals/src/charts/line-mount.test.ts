@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fakeHost, type FakeElement } from "./fake-page.ts";
+import { fakeHost, type FakeElement } from "../../test/fake-page.ts";
 import { mountLine } from "./line-mount.ts";
 import type { LineData } from "./line-model.ts";
 

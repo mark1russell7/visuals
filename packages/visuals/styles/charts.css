@@ -7,7 +7,7 @@
  *   --chart-ink       the texts of the legend and of the readout
  *   --chart-quiet     the texts of the axes, the names in the readout, and the line of the chosen step
  *   --chart-line      the lines of the grid
- *   --chart-surface   the color behind the chart: the ring of a dot and of a line
+ *   --chart-surface   the color behind the chart: the ring of a dot and of a line, and the line between two bars of a stack
  *   --chart-focus     the outline of the picture that has the keyboard
  *   --chart-series-1  the first series: the bands and the middle line of a fan, the first line of a line chart, the first group of lanes and of a queue, the bars of range cards, and the first series of a bar chart
  *   --chart-series-2  the second series: the first line of a fan, the second line of a line chart, the second group of lanes and of a queue, and the second series of a bar chart

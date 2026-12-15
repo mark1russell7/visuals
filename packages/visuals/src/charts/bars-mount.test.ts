@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { BARS_NARROW, type BarsData } from "./bars-model.ts";
 import { mountBars } from "./bars-mount.ts";
 import { createBars } from "./bars-view.ts";
-import { fakeHost, type FakeElement } from "./fake-page.ts";
+import { fakeHost, type FakeElement } from "../../test/fake-page.ts";
 
 const ONE: BarsData = { items: [{ name: "Build", value: 12 }, { name: "Test", value: 30 }, { name: "Lint", value: 4 }] };
 const TWO: BarsData = {

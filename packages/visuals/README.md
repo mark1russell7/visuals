@@ -16,8 +16,8 @@ The package has eleven entries and three style sheets:
 - The entry `/graph` has the stage of a flat picture, for example a graph of boxes and edges. It does not need `three`.
 - The entry `/slabs` has a board of slabs as data, its probe, its views and its still picture as SVG. It does not need `three`.
 - The entry `/orbits` has the marks that move around a ball, and a title that rolls. It also needs `three`.
-- The entry `/charts` has the flat charts of a page. It does not need `three`. The charts are a fan for a forecast, lanes of work, a queue, range cards and a line chart.
-- Each chart has an entry of its own: `/charts/fan`, `/charts/lanes`, `/charts/line`, `/charts/queue` and `/charts/ranges`. The entry `/charts/core` has their shared parts.
+- The entry `/charts` has the flat charts of a page. It does not need `three`. The charts are a fan for a forecast, lanes of work, a queue, range cards, a line chart and a bar chart.
+- Each chart has an entry of its own: `/charts/bars`, `/charts/fan`, `/charts/lanes`, `/charts/line`, `/charts/queue` and `/charts/ranges`. The entry `/charts/core` has their shared parts.
 - The entry `/charts/catalog` has the records of the charts for a catalog of components, as plain data.
 - The entry `/charts/table` gives the data of each shape of `@mark1russell7/splay/shapes` as a table. It is the table view of a chart.
 - The file `/charts.css` is the style sheet of the charts.
@@ -1285,6 +1285,69 @@ The entry `/charts/catalog` has `LINE_RECORD`, the record of this chart for the 
 It names the shape `time-series`, the JSON Schema of the props, and `mountLine` as the live component.
 `mountLine` puts the chart in an element, and it gives `update` and `destroy`.
 
+## Bar chart
+
+The sixth chart of the entry `/charts` is the bar chart: one value for each name. It has one, two or three series.
+The bars of one name are side by side, or one on top of the other with the option `stacked`.
+
+```ts
+import { barsModel, barsSet, barsTable, checkBars, createBars, type BarsData } from "@mark1russell7/visuals/charts/bars";
+import "@mark1russell7/visuals/charts.css";
+
+const data: BarsData = {
+  items: [
+    { name: "Build", value: 42, series: "Linux" },
+    { name: "Test", value: 64, series: "Linux" },
+    { name: "Docs", value: 12, series: "Linux" },
+    { name: "Build", value: 21, series: "Windows" },
+    { name: "Test", value: 33, series: "Windows" },
+  ],
+};
+
+checkBars(data); // => []
+barsTable(data).rows[0]; // => ["Build", "42", "21"]
+
+// Above the limit, one last bar has the sum of the other names.
+barsSet(data, { limit: 2 }).categories.map((category) => category.names); // => [["Test"], ["Build", "Docs"]]
+
+// The picture as plain data, with no browser.
+const model = barsModel(data, { size: { width: 640, height: 300 }, whole: true });
+model.bars.length; // => 5
+model.direction; // => "up"
+barsModel(data, { size: { width: 360, height: 300 } }).direction; // => "flat"
+
+const chart = createBars(document.body, {
+  label: "Jobs of each step",
+  data,
+  stacked: true,
+  whole: true,
+  onBar: (bar) => {
+    console.log(bar?.names, bar?.series);
+  },
+});
+
+// After new data, the chart draws the new bars and keeps its look.
+chart.setData({ items: data.items.slice(0, 3) });
+```
+
+- The items are rows of the shape `categories` of `@mark1russell7/splay`, with one more field: `series`. Data with one series does not need it.
+- The axis always has the value 0, so the length of a bar is in proportion to its value. A value below 0 has its bar on the other side of the zero.
+- The chart shows 12 names or fewer. More names give one last bar, `Other`, with the sum of the names that have the smallest values. The option `limit` changes the count.
+- The bars are in the sequence of the data. With the option `sort: "value"`, the largest value is first.
+- The bars are flat on a chart that is narrower than 480 pixels, and where a name does not fit below its bar. The option `direction` sets one direction.
+- Flat bars have one row for each bar, so the picture has the height of its rows. Bars that go up have the height `--chart-height`.
+- No two texts overlap. A name that is too long for its space ends with `…`, and the readout shows the full name. The values show only when each of them has space.
+- `checkBars` gives the faults of the data, for example one name two times in a series. The chart shows the first fault as a text, and it draws no bar.
+- A pointer chooses the bar at its place, also above a short bar. The readout shows the name and the value, and the sum of a stack.
+- The chart has an `input` of the type `range` with one stop for each bar. The arrow keys and a screen reader go through the bars. The key `Escape` removes the chosen bar.
+- `barText` gives the text of one bar, and `barsText` gives the chart as one text.
+- `onBar` gets each bar that a person chooses, and `setBar` sets the bar from the page.
+- `barsTable` gives the values as rows of texts, with each name of the data. A page shows them as the table view of the chart.
+- The words of the chart are English. The option `words` gives the words of a different language.
+- The chart writes no inline style and no inline script, so it works under a strict content security policy.
+
+The entry `/charts/catalog` has `BARS_RECORD`, the record of this chart. It names the shape `categories`, the JSON Schema of the props, and `mountBars` as the live component.
+
 ## The table of a shape
 
 The entry `/charts/table` gives the data of a chart as columns and rows. The data has one of the shapes of `@mark1russell7/splay/shapes`, for example `time-series`, `graph` or `matrix`.
@@ -1326,6 +1389,7 @@ Each chart has an entry of its own. A page with no bundler loads only the chart 
 
 | Entry | What it has |
 | --- | --- |
+| `/charts/bars` | The bar chart: its data, its check, its picture, its view and its mount function. |
 | `/charts/fan` | The fan: its data, its check, its picture and its view. |
 | `/charts/lanes` | The lanes: their data, their check, their picture and their view. |
 | `/charts/line` | The line chart: its data, its check, its picture, its view and its mount function. |
@@ -1333,8 +1397,8 @@ Each chart has an entry of its own. A page with no bundler loads only the chart 
 | `/charts/ranges` | The range cards: their data, their check, their picture and their view. |
 | `/charts/table` | The table of each data shape: its columns, its rows and its view. |
 | `/charts/core` | The parts that the charts share: the axes, the frame of a plot and the shared words. |
-| `/charts` | Each name of the seven entries above. A page with a bundler imports from it. |
-| `/charts/catalog` | The records of the charts for a catalog of components. The line chart has the first record. |
+| `/charts` | Each name of the eight entries above. A page with a bundler imports from it. |
+| `/charts/catalog` | The records of the charts for a catalog of components. The line chart and the bar chart have a record. |
 
 - The build measures the JavaScript of each chart: its entry and the shared files that the entry loads.
 - Each chart has its own budget in `tsdown.config.ts`, and the build stops above a budget.
@@ -1348,11 +1412,11 @@ The default colors of the series follow the property `color-scheme` of the page.
 | `--chart-ink` | The color of the texts of the legend and of the readout. | The color of the text |
 | `--chart-quiet` | The color of the texts of the axes, of the names in the readout, and of the line at the chosen step. | 68% of the color of the text |
 | `--chart-line` | The color of the lines of the grid. | 16% of the color of the text |
-| `--chart-surface` | The color in the ring of a dot and of a line. Give it the color behind the chart. | `Canvas` |
+| `--chart-surface` | The color in the ring of a dot and of a line, and between two bars of a stack. Give it the color behind the chart. | `Canvas` |
 | `--chart-focus` | The color of the outline of the picture that has the keyboard. | `Highlight` |
-| `--chart-series-1` | The color of the bands and of the middle line of a fan, of the first group of lanes and of a queue, of the bars of range cards, and of the first series of a line chart. | A blue |
-| `--chart-series-2` | The color of the first line on top of a fan, of the second group of lanes and of a queue, and of the second series of a line chart. | An orange |
-| `--chart-series-3` | The color of the second line on top of a fan, of the third group of lanes and of a queue, and of the third series of a line chart. | A green |
+| `--chart-series-1` | The color of the bands and of the middle line of a fan, of the first group of lanes and of a queue, of the bars of range cards, and of the first series of a line chart and of a bar chart. | A blue |
+| `--chart-series-2` | The color of the first line on top of a fan, of the second group of lanes and of a queue, and of the second series of a line chart and of a bar chart. | An orange |
+| `--chart-series-3` | The color of the second line on top of a fan, of the third group of lanes and of a queue, and of the third series of a line chart and of a bar chart. | A green |
 | `--chart-alert` | The color of the hatch of lanes, where the bars hold more than the capacity, and of the bar of an aged item of a queue. | A red |
 | `--chart-height` | The height of the picture. | `15rem` for a fan |
 | `--chart-lane-height` | The height of one lane, for lanes with no `--chart-height`. | `10rem` |

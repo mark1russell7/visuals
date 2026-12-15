@@ -194,7 +194,7 @@ export interface BarsForm {
 
 /**
  * This function gives the axis of the values. The axis always has the value 0, because a person compares the lengths of the bars.
- * A stack has the sum of its values above 0 on one side of the zero, and the sum of its values below 0 on the other side.
+ * A stack has two sums: the values above 0 on one side of the zero, and the values below 0 on the other side.
  */
 function axisOf(set: BarsSet, form: BarsForm, count?: number): ChartAxis {
   let low = 0, high = 0;
@@ -268,7 +268,7 @@ export function barsTable(data: BarsData, format: BarsFormat = {}, words: BarsWo
   };
 }
 
-/** The direction of the bars: `up` from the bottom to the top, or `flat` from the left to the right with one row for each name. */
+/** The direction of the bars: `up` from the bottom to the top, or `flat` from the left to the right. Flat bars have one row for each name. */
 export type BarsDirection = "up" | "flat";
 
 /** The options of the picture of a bar chart, with no size. */

@@ -424,6 +424,37 @@ startTitle: build/orbits.d.ts#startTitle
 ## ./charts (build/charts.d.ts): names
 
 type AxisRule: build/axis.chunk.d.ts#AxisRule
+BARS_FAULT_CODES: build/bars.chunk.d.ts#BARS_FAULT_CODES
+BARS_LIMIT: build/bars.chunk.d.ts#BARS_LIMIT
+BARS_NARROW: build/bars.chunk.d.ts#BARS_NARROW
+BARS_SERIES_LIMIT: build/bars.chunk.d.ts#BARS_SERIES_LIMIT
+BARS_WORDS: build/bars.chunk.d.ts#BARS_WORDS
+type Bar: build/bars.chunk.d.ts#Bar
+type BarItem: build/bars.chunk.d.ts#BarItem
+type BarsCategory: build/bars.chunk.d.ts#BarsCategory
+type BarsCell: build/bars.chunk.d.ts#BarsCell
+type BarsChoice: build/bars.chunk.d.ts#BarsChoice
+type BarsData: build/bars.chunk.d.ts#BarsData
+type BarsDirection: build/bars.chunk.d.ts#BarsDirection
+type BarsFault: build/bars.chunk.d.ts#BarsFault
+type BarsFaultCode: build/bars.chunk.d.ts#BarsFaultCode
+type BarsForm: build/bars.chunk.d.ts#BarsForm
+type BarsFormat: build/bars.chunk.d.ts#BarsFormat
+type BarsLabel: build/bars.chunk.d.ts#BarsLabel
+type BarsLook: build/bars.chunk.d.ts#BarsLook
+type BarsModel: build/bars.chunk.d.ts#BarsModel
+type BarsModelOptions: build/bars.chunk.d.ts#BarsModelOptions
+type BarsMount: build/bars.chunk.d.ts#BarsMount
+type BarsMountInput: build/bars.chunk.d.ts#BarsMountInput
+type BarsOptions: build/bars.chunk.d.ts#BarsOptions
+type BarsPick: build/bars.chunk.d.ts#BarsPick
+type BarsPicked: build/bars.chunk.d.ts#BarsPicked
+type BarsPictureOptions: build/bars.chunk.d.ts#BarsPictureOptions
+type BarsProps: build/bars.chunk.d.ts#BarsProps
+type BarsSet: build/bars.chunk.d.ts#BarsSet
+type BarsTable: build/bars.chunk.d.ts#BarsTable
+type BarsView: build/bars.chunk.d.ts#BarsView
+type BarsWords: build/bars.chunk.d.ts#BarsWords
 CHART_WORDS: build/words.chunk.d.ts#CHART_WORDS
 type ChartAxis: build/axis.chunk.d.ts#ChartAxis
 type ChartInset: build/frame.chunk.d.ts#ChartInset
@@ -577,11 +608,23 @@ type TimeAxis: build/line.chunk.d.ts#TimeAxis
 type TimeUnit: build/line.chunk.d.ts#TimeUnit
 axisPart: build/axis.chunk.d.ts#axisPart
 axisText: build/axis.chunk.d.ts#axisText
+barAt: build/bars.chunk.d.ts#barAt
+barText: build/bars.chunk.d.ts#barText
+barsDirection: build/bars.chunk.d.ts#barsDirection
+barsFormat: build/bars.chunk.d.ts#barsFormat
+barsModel: build/bars.chunk.d.ts#barsModel
+barsName: build/bars.chunk.d.ts#barsName
+barsPicture: build/bars.chunk.d.ts#barsPicture
+barsSet: build/bars.chunk.d.ts#barsSet
+barsTable: build/bars.chunk.d.ts#barsTable
+barsText: build/bars.chunk.d.ts#barsText
+checkBars: build/bars.chunk.d.ts#checkBars
 checkFan: build/fan.chunk.d.ts#checkFan
 checkLanes: build/lanes.chunk.d.ts#checkLanes
 checkLine: build/line.chunk.d.ts#checkLine
 checkQueue: build/queue.chunk.d.ts#checkQueue
 checkRanges: build/ranges.chunk.d.ts#checkRanges
+createBars: build/bars.chunk.d.ts#createBars
 createFan: build/fan.chunk.d.ts#createFan
 createLanes: build/lanes.chunk.d.ts#createLanes
 createLine: build/line.chunk.d.ts#createLine
@@ -622,6 +665,7 @@ lineTable: build/line.chunk.d.ts#lineTable
 lineText: build/line.chunk.d.ts#lineText
 lineTimeAt: build/line.chunk.d.ts#lineTimeAt
 lineValue: build/fan.chunk.d.ts#lineValue
+mountBars: build/bars.chunk.d.ts#mountBars
 mountLine: build/line.chunk.d.ts#mountLine
 niceAxis: build/axis.chunk.d.ts#niceAxis
 plotOf: build/frame.chunk.d.ts#plotOf
@@ -655,8 +699,56 @@ timeTexts: build/line.chunk.d.ts#timeTexts
 timeTicks: build/line.chunk.d.ts#timeTicks
 valueText: build/axis.chunk.d.ts#valueText
 
+## ./charts/bars (build/charts/bars.d.ts): names
+
+BARS_FAULT_CODES: build/bars.chunk.d.ts#BARS_FAULT_CODES
+BARS_LIMIT: build/bars.chunk.d.ts#BARS_LIMIT
+BARS_NARROW: build/bars.chunk.d.ts#BARS_NARROW
+BARS_SERIES_LIMIT: build/bars.chunk.d.ts#BARS_SERIES_LIMIT
+BARS_WORDS: build/bars.chunk.d.ts#BARS_WORDS
+type Bar: build/bars.chunk.d.ts#Bar
+type BarItem: build/bars.chunk.d.ts#BarItem
+type BarsCategory: build/bars.chunk.d.ts#BarsCategory
+type BarsCell: build/bars.chunk.d.ts#BarsCell
+type BarsChoice: build/bars.chunk.d.ts#BarsChoice
+type BarsData: build/bars.chunk.d.ts#BarsData
+type BarsDirection: build/bars.chunk.d.ts#BarsDirection
+type BarsFault: build/bars.chunk.d.ts#BarsFault
+type BarsFaultCode: build/bars.chunk.d.ts#BarsFaultCode
+type BarsForm: build/bars.chunk.d.ts#BarsForm
+type BarsFormat: build/bars.chunk.d.ts#BarsFormat
+type BarsLabel: build/bars.chunk.d.ts#BarsLabel
+type BarsLook: build/bars.chunk.d.ts#BarsLook
+type BarsModel: build/bars.chunk.d.ts#BarsModel
+type BarsModelOptions: build/bars.chunk.d.ts#BarsModelOptions
+type BarsMount: build/bars.chunk.d.ts#BarsMount
+type BarsMountInput: build/bars.chunk.d.ts#BarsMountInput
+type BarsOptions: build/bars.chunk.d.ts#BarsOptions
+type BarsPick: build/bars.chunk.d.ts#BarsPick
+type BarsPicked: build/bars.chunk.d.ts#BarsPicked
+type BarsPictureOptions: build/bars.chunk.d.ts#BarsPictureOptions
+type BarsProps: build/bars.chunk.d.ts#BarsProps
+type BarsSet: build/bars.chunk.d.ts#BarsSet
+type BarsTable: build/bars.chunk.d.ts#BarsTable
+type BarsView: build/bars.chunk.d.ts#BarsView
+type BarsWords: build/bars.chunk.d.ts#BarsWords
+barAt: build/bars.chunk.d.ts#barAt
+barText: build/bars.chunk.d.ts#barText
+barsDirection: build/bars.chunk.d.ts#barsDirection
+barsFormat: build/bars.chunk.d.ts#barsFormat
+barsModel: build/bars.chunk.d.ts#barsModel
+barsName: build/bars.chunk.d.ts#barsName
+barsPicture: build/bars.chunk.d.ts#barsPicture
+barsSet: build/bars.chunk.d.ts#barsSet
+barsTable: build/bars.chunk.d.ts#barsTable
+barsText: build/bars.chunk.d.ts#barsText
+checkBars: build/bars.chunk.d.ts#checkBars
+createBars: build/bars.chunk.d.ts#createBars
+mountBars: build/bars.chunk.d.ts#mountBars
+
 ## ./charts/catalog (build/charts/catalog.d.ts): names
 
+BARS_RECORD: build/charts/catalog.d.ts#BARS_RECORD
 LINE_RECORD: build/charts/catalog.d.ts#LINE_RECORD
 
 ## ./charts/core (build/charts/core.d.ts): names
@@ -949,6 +1041,247 @@ declare function tightAxis(low: number, high: number, count?: number): ChartAxis
 ### build/axis.chunk.d.ts#valueText
 declare function valueText(axis: ChartAxis, value: number): string;
 
+### build/bars.chunk.d.ts#BARS_FAULT_CODES
+declare const BARS_FAULT_CODES: readonly ["number", "name", "series"];
+
+### build/bars.chunk.d.ts#BARS_LIMIT
+declare const BARS_LIMIT = 12;
+
+### build/bars.chunk.d.ts#BARS_NARROW
+declare const BARS_NARROW = 480;
+
+### build/bars.chunk.d.ts#BARS_SERIES_LIMIT
+declare const BARS_SERIES_LIMIT = 3;
+
+### build/bars.chunk.d.ts#BARS_WORDS
+declare const BARS_WORDS: BarsWords;
+
+### build/bars.chunk.d.ts#Bar
+interface Bar {
+  readonly category: number;
+  readonly series: number;
+  readonly value: number;
+  readonly items: readonly number[];
+  readonly box: Rect;
+  readonly from: number;
+  readonly to: number;
+  readonly last: boolean;
+}
+
+### build/bars.chunk.d.ts#BarItem
+interface BarItem {
+  readonly name: string;
+  readonly value: number;
+  readonly series?: string | null | undefined;
+}
+
+### build/bars.chunk.d.ts#BarsCategory
+interface BarsCategory {
+  readonly names: readonly string[];
+  readonly other: boolean;
+  readonly cells: readonly (BarsCell | undefined)[];
+  readonly total: number;
+}
+
+### build/bars.chunk.d.ts#BarsCell
+interface BarsCell {
+  readonly value: number;
+  readonly items: readonly number[];
+}
+
+### build/bars.chunk.d.ts#BarsChoice
+interface BarsChoice {
+  readonly limit?: number | undefined;
+  readonly sort?: "data" | "value" | undefined;
+}
+
+### build/bars.chunk.d.ts#BarsData
+interface BarsData {
+  readonly items: readonly BarItem[];
+}
+
+### build/bars.chunk.d.ts#BarsDirection
+type BarsDirection = "up" | "flat";
+
+### build/bars.chunk.d.ts#BarsFault
+interface BarsFault {
+  readonly code: BarsFaultCode;
+  readonly part: string;
+  readonly message: string;
+}
+
+### build/bars.chunk.d.ts#BarsFaultCode
+type BarsFaultCode = (typeof BARS_FAULT_CODES)[number];
+
+### build/bars.chunk.d.ts#BarsForm
+interface BarsForm {
+  readonly stacked?: boolean | undefined;
+  readonly whole?: boolean | undefined;
+}
+
+### build/bars.chunk.d.ts#BarsFormat
+interface BarsFormat {
+  readonly value?: ((value: number) => string) | undefined;
+}
+
+### build/bars.chunk.d.ts#BarsLabel
+interface BarsLabel {
+  readonly text: string;
+  readonly x: number;
+  readonly y: number;
+  readonly align: ChartTick["align"];
+  readonly box: Rect;
+}
+
+### build/bars.chunk.d.ts#BarsLook
+interface BarsLook extends BarsForm, BarsChoice {
+  readonly label?: string | undefined;
+  readonly direction?: BarsDirection | "auto" | undefined;
+  readonly format?: BarsFormat | undefined;
+}
+
+### build/bars.chunk.d.ts#BarsModel
+interface BarsModel {
+  readonly size: ChartSize;
+  readonly direction: BarsDirection;
+  readonly plot: Rect;
+  readonly axis: ChartAxis;
+  readonly grid: readonly number[];
+  readonly zero: number;
+  readonly bars: readonly Bar[];
+  readonly names: readonly BarsLabel[];
+  readonly values: readonly BarsLabel[];
+  readonly ticks: readonly BarsLabel[];
+}
+
+### build/bars.chunk.d.ts#BarsModelOptions
+interface BarsModelOptions extends BarsPictureOptions, BarsChoice {
+  readonly size: ChartSize;
+}
+
+### build/bars.chunk.d.ts#BarsMount
+interface BarsMount {
+  update(rows: BarsData | null | undefined, props?: BarsProps | null): void;
+  destroy(): void;
+}
+
+### build/bars.chunk.d.ts#BarsMountInput
+interface BarsMountInput {
+  readonly props?: BarsProps | null | undefined;
+  readonly rows?: BarsData | null | undefined;
+  readonly emit?: ((event: "pick", payload: BarsPicked) => void) | undefined;
+}
+
+### build/bars.chunk.d.ts#BarsOptions
+interface BarsOptions extends BarsLook {
+  readonly label: string;
+  readonly data: BarsData;
+  readonly words?: Partial<BarsWords> | undefined;
+  readonly onBar?: ((bar: BarsPick | undefined) => void) | undefined;
+}
+
+### build/bars.chunk.d.ts#BarsPick
+interface BarsPick {
+  readonly names: readonly string[];
+  readonly series: string | null;
+}
+
+### build/bars.chunk.d.ts#BarsPicked
+interface BarsPicked {
+  readonly names: readonly string[] | null;
+  readonly series: string | null;
+}
+
+### build/bars.chunk.d.ts#BarsPictureOptions
+interface BarsPictureOptions extends BarsForm {
+  readonly direction?: BarsDirection | "auto" | undefined;
+  readonly format?: BarsFormat | undefined;
+  readonly words?: BarsWords | undefined;
+  readonly measure?: ((text: string) => number) | undefined;
+}
+
+### build/bars.chunk.d.ts#BarsProps
+interface BarsProps {
+  readonly label?: string | undefined;
+  readonly stacked?: boolean | undefined;
+  readonly limit?: number | undefined;
+  readonly sort?: "data" | "value" | undefined;
+  readonly direction?: BarsDirection | "auto" | undefined;
+  readonly whole?: boolean | undefined;
+}
+
+### build/bars.chunk.d.ts#BarsSet
+interface BarsSet {
+  readonly series: readonly string[];
+  readonly categories: readonly BarsCategory[];
+}
+
+### build/bars.chunk.d.ts#BarsTable
+interface BarsTable {
+  readonly head: readonly string[];
+  readonly rows: readonly (readonly string[])[];
+}
+
+### build/bars.chunk.d.ts#BarsView
+interface BarsView {
+  readonly element: HTMLElement;
+  data(): BarsData;
+  faults(): readonly BarsFault[];
+  setData(data: BarsData, look?: BarsLook): void;
+  bar(): BarsPick | undefined;
+  setBar(bar: BarsPick | undefined): void;
+  dispose(): void;
+}
+
+### build/bars.chunk.d.ts#BarsWords
+interface BarsWords extends ChartWords {
+  readonly value: string;
+  readonly name: string;
+  readonly other: (count: number) => string;
+  readonly total: string;
+}
+
+### build/bars.chunk.d.ts#barAt
+declare function barAt(model: BarsModel, place: Point): number | undefined;
+
+### build/bars.chunk.d.ts#barText
+declare function barText(set: BarsSet, category: number, series: number, form?: BarsForm & {
+  readonly format?: BarsFormat | undefined;
+}, words?: BarsWords): string;
+
+### build/bars.chunk.d.ts#barsDirection
+declare function barsDirection(set: BarsSet, width: number, options?: BarsPictureOptions): BarsDirection;
+
+### build/bars.chunk.d.ts#barsFormat
+declare function barsFormat(set: BarsSet, format?: BarsFormat): (value: number) => string;
+
+### build/bars.chunk.d.ts#barsModel
+declare function barsModel(data: BarsData, options: BarsModelOptions): BarsModel;
+
+### build/bars.chunk.d.ts#barsName
+declare const barsName: (category: BarsCategory, words?: BarsWords) => string;
+
+### build/bars.chunk.d.ts#barsPicture
+declare function barsPicture(set: BarsSet, size: ChartSize, options?: BarsPictureOptions): BarsModel;
+
+### build/bars.chunk.d.ts#barsSet
+declare function barsSet(data: BarsData, choice?: BarsChoice): BarsSet;
+
+### build/bars.chunk.d.ts#barsTable
+declare function barsTable(data: BarsData, format?: BarsFormat, words?: BarsWords): BarsTable;
+
+### build/bars.chunk.d.ts#barsText
+declare function barsText(set: BarsSet, format?: BarsFormat, words?: BarsWords): string;
+
+### build/bars.chunk.d.ts#checkBars
+declare function checkBars(data: BarsData): readonly BarsFault[];
+
+### build/bars.chunk.d.ts#createBars
+declare function createBars(container: HTMLElement, options: BarsOptions): BarsView;
+
+### build/bars.chunk.d.ts#mountBars
+declare function mountBars(element: HTMLElement, input: BarsMountInput): BarsMount;
+
 ### build/board.chunk.d.ts#Footprint
 interface Footprint {
   readonly x: number;
@@ -1049,6 +1382,189 @@ declare function stackOrder<B extends SlabBox>(board: SlabBoard<B>, labelOf?: (b
 
 ### build/board.chunk.d.ts#stackOverlaps
 declare function stackOverlaps(board: SlabBoard, metrics?: SlabMetrics): StackOverlap[];
+
+### build/charts/catalog.d.ts#BARS_RECORD
+export declare const BARS_RECORD: {
+  readonly id: "chart.bars";
+  readonly version: "1.0.0";
+  readonly kind: "chart";
+  readonly places: readonly ["page"];
+  readonly title: "Bar chart";
+  readonly hint: "One value for each name, as a bar. The names are side by side, in groups or in stacks.";
+  readonly icon: readonly ["M4 4v16h16", "M8 16v-5", "M12 16V7", "M16 16v-3"];
+  readonly layer: "chart";
+  readonly order: 20;
+  readonly accepts: readonly [{
+    readonly shape: "categories";
+    readonly min: 1;
+  }];
+  readonly props: {
+    readonly $schema: "https://json-schema.org/draft/2020-12/schema";
+    readonly type: "object";
+    readonly additionalProperties: false;
+    readonly properties: {
+      readonly label: {
+        readonly type: "string";
+        readonly minLength: 1;
+        readonly description: "The name of the chart for a person who does not see it.";
+      };
+      readonly stacked: {
+        readonly type: "boolean";
+        readonly description: "With true, the bars of one name are one on top of the other.";
+      };
+      readonly limit: {
+        readonly type: "integer";
+        readonly minimum: 2;
+        readonly description: "The largest count of names with a bar. One last bar has the sum of the other names. The default is 12.";
+      };
+      readonly sort: {
+        readonly enum: readonly ["data", "value"];
+        readonly description: "The sequence of the names: the sequence of the data, or the largest value first.";
+      };
+      readonly direction: {
+        readonly enum: readonly ["auto", "up", "flat"];
+        readonly description: "The direction of the bars. With auto, the bars are flat on a narrow chart, and where a name does not fit.";
+      };
+      readonly whole: {
+        readonly type: "boolean";
+        readonly description: "With true, each tick of the values is a whole number.";
+      };
+    };
+  };
+  readonly actions: readonly [{
+    readonly event: "pick";
+    readonly payload: {
+      readonly type: "object";
+      readonly additionalProperties: false;
+      readonly required: readonly ["names", "series"];
+      readonly properties: {
+        readonly names: {
+          readonly type: readonly ["array", "null"];
+          readonly items: {
+            readonly type: "string";
+          };
+        };
+        readonly series: {
+          readonly type: readonly ["string", "null"];
+        };
+      };
+    };
+    readonly says: "A person chose a bar, or left the chart.";
+  }];
+  readonly module: {
+    readonly href: "/shared/visuals/charts/bars.js";
+    readonly export: "mountBars";
+  };
+  readonly fits: readonly [{
+    readonly words: readonly ["compare", "bar", "category", "categories", "count"];
+    readonly weight: 3;
+  }, {
+    readonly words: readonly ["largest", "most", "rank", "share", "group", "stack"];
+    readonly weight: 2;
+  }];
+  readonly preview: {
+    readonly props: {
+      readonly label: "The jobs of each step";
+      readonly whole: true;
+    };
+    readonly rows: {
+      readonly items: readonly [{
+        readonly name: "Build";
+        readonly value: 12;
+        readonly series: "Linux";
+      }, {
+        readonly name: "Test";
+        readonly value: 30;
+        readonly series: "Linux";
+      }, {
+        readonly name: "Docs";
+        readonly value: 7;
+        readonly series: "Linux";
+      }, {
+        readonly name: "Build";
+        readonly value: 8;
+        readonly series: "Windows";
+      }, {
+        readonly name: "Test";
+        readonly value: 21;
+        readonly series: "Windows";
+      }];
+    };
+  };
+  readonly tests: {
+    readonly fit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly items: readonly [{
+          readonly name: "Build";
+          readonly value: 3;
+        }];
+      };
+    }, {
+      readonly props: {
+        readonly stacked: true;
+        readonly limit: 5;
+        readonly sort: "value";
+        readonly direction: "flat";
+        readonly whole: true;
+      };
+      readonly rows: {
+        readonly items: readonly [{
+          readonly name: "Build";
+          readonly value: 3;
+          readonly series: "Linux";
+        }, {
+          readonly name: "Build";
+          readonly value: 4;
+          readonly series: "Windows";
+        }];
+      };
+    }];
+    readonly misfit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly items: readonly [{
+          readonly name: "Build";
+          readonly value: "three";
+        }];
+      };
+      readonly field: "/rows/items/0/value";
+    }, {
+      readonly props: {
+        readonly limit: 1;
+      };
+      readonly rows: {
+        readonly items: readonly [{
+          readonly name: "Build";
+          readonly value: 3;
+        }];
+      };
+      readonly field: "/props/limit";
+    }, {
+      readonly props: {
+        readonly direction: "down";
+      };
+      readonly rows: {
+        readonly items: readonly [{
+          readonly name: "Build";
+          readonly value: 3;
+        }];
+      };
+      readonly field: "/props/direction";
+    }, {
+      readonly props: {
+        readonly colour: "red";
+      };
+      readonly rows: {
+        readonly items: readonly [{
+          readonly name: "Build";
+          readonly value: 3;
+        }];
+      };
+      readonly field: "/props/colour";
+    }];
+  };
+};
 
 ### build/charts/catalog.d.ts#LINE_RECORD
 export declare const LINE_RECORD: {
