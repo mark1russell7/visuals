@@ -22,6 +22,8 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // Measured: 28,326 bytes on 2026-12-12, with no doc comments. 28,326 × 1.1 = 31,159.
   ["charts/lanes", 31_200],
   // Measured: 25,645 bytes on 2026-12-12, with no doc comments. 25,645 × 1.1 = 28,210.
+  // Measured: 33,501 bytes on 2026-12-15, with no doc comments. 33,501 × 1.1 = 36,852. The view has two plots and an axis of the time.
+  ["charts/line", 36_900],
   ["charts/queue", 28_300],
   // Measured: 28,332 bytes on 2026-12-12, with no doc comments. 28,332 × 1.1 = 31,166.
   ["charts/ranges", 31_200],
@@ -122,9 +124,11 @@ export default defineConfig({
     "src/slabs.ts",
     "src/orbits.ts",
     "src/charts.ts",
+    "src/charts/catalog.ts",
     "src/charts/core.ts",
     "src/charts/fan.ts",
     "src/charts/lanes.ts",
+    "src/charts/line.ts",
     "src/charts/queue.ts",
     "src/charts/ranges.ts",
     "src/charts/table.ts",

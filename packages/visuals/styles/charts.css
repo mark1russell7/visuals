@@ -9,9 +9,9 @@
  *   --chart-line      the lines of the grid
  *   --chart-surface   the color behind the chart: the ring of a dot and of a line
  *   --chart-focus     the outline of the picture that has the keyboard
- *   --chart-series-1  the first series: the bands and the middle line of a fan, the first group of lanes and of a queue, and the bars of range cards
- *   --chart-series-2  the second series: the first line of a fan, and the second group of lanes and of a queue
- *   --chart-series-3  the third series: the second line of a fan, and the third group of lanes and of a queue
+ *   --chart-series-1  the first series: the bands and the middle line of a fan, the first line of a line chart, the first group of lanes and of a queue, and the bars of range cards
+ *   --chart-series-2  the second series: the first line of a fan, the second line of a line chart, and the second group of lanes and of a queue
+ *   --chart-series-3  the third series: the second line of a fan, the third line of a line chart, and the third group of lanes and of a queue
  *   --chart-alert     the hatch of lanes, where the bars hold more than the capacity, and the aging bar of an aged item of a queue
  *   --chart-height    the height of the picture
  *   --chart-lane-height  the height of one lane of lanes, when the page gives no --chart-height
@@ -85,6 +85,7 @@
 /* A steps axis goes from the left to the right in each language. A finger moves the page up and down, and the chart gets its move to the side. */
 .visuals-fan-plot,
 .visuals-lanes-plot,
+.visuals-line-plot,
 .visuals-queue-plot {
   position: relative;
   height: var(--chart-height, 15rem);
@@ -95,6 +96,7 @@
 /* The picture has the size of the plot, and one unit of the picture is one CSS pixel. */
 .visuals-fan-picture,
 .visuals-lanes-picture,
+.visuals-line-picture,
 .visuals-queue-picture {
   display: block;
   position: absolute;
@@ -110,6 +112,7 @@
  */
 .visuals-fan-range,
 .visuals-lanes-range,
+.visuals-line-range,
 .visuals-queue-range,
 .visuals-ranges-range {
   position: absolute;
@@ -128,6 +131,7 @@
 
 .visuals-fan-range:focus-visible + .visuals-fan-picture,
 .visuals-lanes-range:focus-visible + .visuals-lanes-picture,
+.visuals-line-range:focus-visible + .visuals-line-picture,
 .visuals-queue-range:focus-visible + .visuals-queue-picture {
   border-radius: 0.125rem;
   outline: 2px solid var(--_focus);
@@ -136,6 +140,7 @@
 
 .visuals-fan-message,
 .visuals-lanes-message,
+.visuals-line-message,
 .visuals-queue-message {
   display: grid;
   position: absolute;
@@ -150,6 +155,7 @@
 
 .visuals-fan-message[hidden],
 .visuals-lanes-message[hidden],
+.visuals-line-message[hidden],
 .visuals-queue-message[hidden] {
   display: none;
 }
@@ -227,6 +233,7 @@
 /* The readout: the chosen step, then the value of each part. It keeps its height with no step, so the page below does not move. */
 .visuals-fan-readout,
 .visuals-lanes-readout,
+.visuals-line-readout,
 .visuals-queue-readout,
 .visuals-ranges-readout {
   display: flex;
@@ -240,9 +247,10 @@
   line-height: 1.5;
 }
 
-/* A narrow chart has the readout of a fan on three lines or fewer. The readout of lanes, of a queue or of range cards has two lines or fewer. */
+/* A narrow chart has the readout of a fan and of a line chart on three lines or fewer. The readout of lanes, of a queue or of range cards has two lines or fewer. */
 @container (max-width: 34rem) {
-  .visuals-fan-readout {
+  .visuals-fan-readout,
+  .visuals-line-readout {
     min-height: 4.5em;
   }
 
@@ -255,6 +263,7 @@
 
 .visuals-fan-at,
 .visuals-lanes-name,
+.visuals-line-at,
 .visuals-queue-name,
 .visuals-ranges-chosen {
   font-weight: 600;
@@ -269,6 +278,7 @@
 
 .visuals-fan-item,
 .visuals-lanes-name,
+.visuals-line-item,
 .visuals-queue-name,
 .visuals-ranges-chosen {
   display: inline-flex;
@@ -277,13 +287,99 @@
   white-space: nowrap;
 }
 
-.visuals-fan-item {
+.visuals-fan-item,
+.visuals-line-item {
   color: var(--_quiet);
 }
 
-.visuals-fan-value {
+.visuals-fan-value,
+.visuals-line-value {
   color: var(--_ink);
   font-weight: 600;
+}
+
+/*
+ * A line chart. Each series has one color: its line, its dot and its band. A band is a thin layer of the color.
+ * The difference curve is not a series, so it has the color of the text.
+ */
+.visuals-line-band,
+.visuals-line-line,
+.visuals-line-dot {
+  --_mark: var(--_series-1);
+}
+
+.visuals-line-band[data-series="2"],
+.visuals-line-line[data-series="2"],
+.visuals-line-dot[data-series="2"] {
+  --_mark: var(--_series-2);
+}
+
+.visuals-line-band[data-series="3"],
+.visuals-line-line[data-series="3"],
+.visuals-line-dot[data-series="3"] {
+  --_mark: var(--_series-3);
+}
+
+.visuals-line-line[data-series="difference"],
+.visuals-line-dot[data-series="difference"] {
+  --_mark: var(--_ink);
+}
+
+.visuals-line-band {
+  fill: light-dark(color-mix(in srgb, var(--_mark) 18%, transparent), color-mix(in srgb, var(--_mark) 28%, transparent));
+  stroke: none;
+}
+
+.visuals-line-line,
+.visuals-line-halo {
+  fill: none;
+  stroke: var(--_mark);
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.visuals-line-halo {
+  stroke: var(--_surface);
+  stroke-width: 5px;
+}
+
+/* The name of the difference curve, above its plot. */
+.visuals-line-head {
+  fill: var(--_ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.visuals-line-cross {
+  pointer-events: none;
+}
+
+.visuals-line-cross:not([data-on]) {
+  display: none;
+}
+
+.visuals-line-rule {
+  fill: none;
+  stroke: var(--_quiet);
+  stroke-width: 1px;
+  shape-rendering: crispEdges;
+}
+
+.visuals-line-dot {
+  fill: var(--_mark);
+  stroke: var(--_surface);
+  stroke-width: 2px;
+}
+
+/* The plot of the difference gives the picture more height, so the lines keep theirs. */
+.visuals-line[data-difference] .visuals-line-plot {
+  height: var(--chart-height, 21rem);
+}
+
+/* A chart with one line has no legend. */
+.visuals-line .visuals-chart-legend:empty {
+  display: none;
 }
 
 /*
@@ -797,11 +893,20 @@
     stroke: Highlight;
   }
 
-  .visuals-fan-line[data-series="2"] {
+  /* The border of a band tells it from the surface. */
+  .visuals-line-band {
+    fill: none;
+    stroke: GrayText;
+    stroke-width: 1px;
+  }
+
+  .visuals-fan-line[data-series="2"],
+  .visuals-line-line[data-series="2"] {
     stroke-dasharray: 6 4;
   }
 
-  .visuals-fan-line[data-series="3"] {
+  .visuals-fan-line[data-series="3"],
+  .visuals-line-line[data-series="3"] {
     stroke-dasharray: 1 4;
   }
 }

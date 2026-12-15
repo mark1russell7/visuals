@@ -27,6 +27,16 @@ const MORE_DECIMALS = 2;
 const clean = (value: number): number => Number(value.toPrecision(12));
 
 /**
+ * This function gives a multiple of a step with no error of a binary number.
+ * A large number with a small step, for example a counter of bytes, has more than 12 digits. Such a number keeps each digit.
+ */
+function multiple(count: number, step: number): number {
+  const exact = count * step;
+  const short = clean(exact);
+  return Math.abs(short - exact) < step * 1e-6 ? short : exact;
+}
+
+/**
  * This function gives the distance between the ticks of an axis: 1, 2 or 5 times a power of 10.
  * An axis of the length `span` has `count` steps of this distance, or fewer.
  */
@@ -47,9 +57,10 @@ function ticksIn(min: number, max: number, step: number): readonly number[] {
   // A value that is a multiple with a small error is a multiple.
   const first = Math.ceil(min / step - 1e-9);
   const last = Math.floor(max / step + 1e-9);
-  if (last - first + 1 > TICK_LIMIT) return [min, max];
+  // Above the safe integers, the next multiple is not a different number. Such a range has only its two ends.
+  if (last - first + 1 > TICK_LIMIT || !Number.isSafeInteger(first) || !Number.isSafeInteger(last)) return [min, max];
   const ticks: number[] = [];
-  for (let at = first; at <= last; at += 1) ticks.push(clean(at * step));
+  for (let at = first; at <= last; at += 1) ticks.push(multiple(at, step));
   return ticks;
 }
 
@@ -77,8 +88,8 @@ export function niceAxis(low: number, high: number, count = 5, rule: AxisRule = 
   const from = Math.max(floor, low - pad);
   const to = high + pad;
   const step = Math.max(rule.whole === true ? 1 : 0, tickStep(to - from, count));
-  const min = Math.max(floor, clean(Math.floor(from / step + 1e-9) * step));
-  const max = clean(Math.ceil(to / step - 1e-9) * step);
+  const min = Math.max(floor, multiple(Math.floor(from / step + 1e-9), step));
+  const max = multiple(Math.ceil(to / step - 1e-9), step);
   // Values near the ends of the numbers of the computer can give an end or a length that is not finite. Then the range does not grow.
   return max - min < Infinity ? { min, max, step, ticks: ticksIn(min, max, step) } : tightAxis(low, high, count);
 }

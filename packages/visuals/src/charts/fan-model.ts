@@ -1,6 +1,6 @@
 import type { Point, Rect } from "@mark1russell7/layout-contract";
-import { axisPart, axisText, niceAxis, tightAxis, valueText, type AxisRule, type ChartAxis } from "./axis.ts";
-import { pixel, plotOf, stepCount, ticksAcross, ticksUp, type ChartInset, type ChartSize, type ChartTick } from "./frame.ts";
+import { axisText, niceAxis, tightAxis, valueText, type AxisRule, type ChartAxis } from "./axis.ts";
+import { X_TICK_SPACE, Y_TICK_SPACE, nearestAt, pathOf, placeIn, plotOf, stepCount, ticksAcross, ticksUp, type ChartInset, type ChartSize, type ChartTick } from "./frame.ts";
 import { CHART_WORDS } from "./words.ts";
 
 /** One step of a fan: a place on the axis of the steps, and the value of each level at that place. */
@@ -318,24 +318,6 @@ export interface FanPicture {
   readonly zero: number | undefined;
 }
 
-/** The width of the plot for one tick of the axis of the steps, in CSS pixels. */
-const X_TICK_SPACE = 76;
-
-/** The height of the plot for one tick of the axis of the values, in CSS pixels. */
-const Y_TICK_SPACE = 40;
-
-/** This function gives the path through a list of points. A path of one point is a dot for a line with round ends. */
-function pathOf(points: readonly Point[]): string {
-  if (points.length === 0) return "";
-  const path = "M" + points.map((point) => `${pixel(point.x)} ${pixel(point.y)}`).join("L");
-  return points.length === 1 ? `${path}h0` : path;
-}
-
-/** This function gives the place in a plot of a point of the data, for the two axes of the plot. */
-function placeIn(plot: Rect, x: ChartAxis, y: ChartAxis, point: Point): Point {
-  return { x: plot.x + axisPart(x, point.x) * plot.w, y: plot.y + (1 - axisPart(y, point.y)) * plot.h };
-}
-
 /** This function gives the two axes of a fan in a plot. A fan with no number is `empty`: it has no tick. */
 function axesOf(fan: Fan, plot: Rect, options: FanPictureOptions): { readonly x: ChartAxis; readonly y: ChartAxis; readonly empty: boolean } {
   const extent = extentOf(fan);
@@ -396,16 +378,7 @@ export function fanPlace(picture: FanPicture, point: Point): Point {
 
 /** This function gives the index of the step that is nearest to an `x` of the picture, or `undefined` for a fan with no step. */
 export function fanStepAt(picture: FanPicture, x: number): number | undefined {
-  let nearest: number | undefined;
-  let distance = Infinity;
-  picture.steps.forEach((at, index) => {
-    const d = Math.abs(at - x);
-    if (d < distance) {
-      distance = d;
-      nearest = index;
-    }
-  });
-  return nearest;
+  return nearestAt(picture.steps, x);
 }
 
 /**

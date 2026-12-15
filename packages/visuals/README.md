@@ -16,8 +16,9 @@ The package has eleven entries and three style sheets:
 - The entry `/graph` has the stage of a flat picture, for example a graph of boxes and edges. It does not need `three`.
 - The entry `/slabs` has a board of slabs as data, its probe, its views and its still picture as SVG. It does not need `three`.
 - The entry `/orbits` has the marks that move around a ball, and a title that rolls. It also needs `three`.
-- The entry `/charts` has the flat charts of a page: a forecast as a fan, work on lanes, a queue and range cards. It does not need `three`.
-- Each chart has an entry of its own: `/charts/fan`, `/charts/lanes`, `/charts/queue` and `/charts/ranges`. The entry `/charts/core` has their shared parts.
+- The entry `/charts` has the flat charts of a page. It does not need `three`. The charts are a fan for a forecast, lanes of work, a queue, range cards and a line chart.
+- Each chart has an entry of its own: `/charts/fan`, `/charts/lanes`, `/charts/line`, `/charts/queue` and `/charts/ranges`. The entry `/charts/core` has their shared parts.
+- The entry `/charts/catalog` has the records of the charts for a catalog of components, as plain data.
 - The entry `/charts/table` gives the data of each shape of `@mark1russell7/splay/shapes` as a table. It is the table view of a chart.
 - The file `/charts.css` is the style sheet of the charts.
 
@@ -1220,6 +1221,70 @@ chart.setData({ ...data, cards: data.cards.slice(0, 1) });
 - The chart writes no inline style and no inline script, so it works under a strict content security policy.
 - The axis is linear. A log axis for measures across many powers of ten is planned.
 
+## Line chart
+
+The fifth chart of the entry `/charts` is the line chart: values over time. It has one, two or three series.
+A series can have a band around its line, for example the range of a forecast. Two series can have a difference curve in a plot of its own below the lines.
+
+```ts
+import { checkLine, createLine, lineAt, lineSet, lineTable, type LineData } from "@mark1russell7/visuals/charts/line";
+import "@mark1russell7/visuals/charts.css";
+
+const day = 86_400_000;
+const start = Date.UTC(2026, 2, 2);
+const data: LineData = {
+  points: [
+    { time: start, value: 40, series: "Plan", lo: 30, hi: 50 },
+    { time: start + day, value: 44, series: "Plan", lo: 32, hi: 58 },
+    { time: start, value: 40, series: "Actual" },
+    { time: start + day, value: 51, series: "Actual" },
+  ],
+};
+// The first series minus the second series.
+const difference = ["Actual", "Plan"] as const;
+
+checkLine(data, { difference }); // => []
+
+const set = lineSet(data, { difference });
+set.difference?.points.map((point) => point.value); // => [0, 7]
+lineTable(set).rows[1]; // => ["Mar 3, 2026", "44", "32 to 58", "51", "+7"]
+// Between two points, the value is on the line of the picture.
+const [plan] = set.series;
+plan && lineAt(plan, start + day / 2)?.value; // => 42
+
+const chart = createLine(document.body, {
+  label: "The plan and the real progress",
+  data,
+  difference,
+  onTime: (time) => {
+    console.log(time);
+  },
+});
+
+// After new data, the chart draws the new lines and keeps its look.
+chart.setData({ points: data.points.slice(0, 2) }, { difference: undefined });
+```
+
+- The points are rows of the shape `time-series` of `@mark1russell7/splay`, with two more fields: `lo` and `hi`. They are the ends of the band.
+- The points can be in any sequence. Each series has one point or no point at one time.
+- `lineModel` gives the picture as plain data, with no browser: the axes, the ticks, the paths, the bands and the difference curve.
+- `checkLine` gives the faults of the data, for example a band that does not hold its value. The chart shows the first fault as a text, and it draws no line.
+- The chart has one axis for the values. The difference has a plot of its own with the same axis of the time, and not a second axis on the lines.
+- The difference curve has a point at each time that the two series have together. It is on the line of zero where the two series are equal.
+- A pointer chooses the nearest time of the data. The readout shows each series, its band and the difference at that time.
+- Between two points of a series, the readout gives the value on the line. The table has only the points of the data.
+- The chart has an `input` of the type `range`. The arrow keys and a screen reader go through the same times as the pointer. The key `Escape` removes the chosen time.
+- The ticks of the time are at full units: hours, days, weeks from a Monday, months or years. The texts of the time are in UTC.
+- `onTime` gets each time that a person chooses, and `setTime` sets the time from the page. Two charts thus show one time.
+- `lineTable` gives the values as rows of texts. A page shows them as the table view of the chart.
+- The axis of the values has the range of the data. The option `zero` adds the value 0. With `floor`, the axis does not start below a value.
+- The words of the chart are English. The option `words` gives the words of a different language.
+- The chart writes no inline style and no inline script, so it works under a strict content security policy.
+
+The entry `/charts/catalog` has `LINE_RECORD`, the record of this chart for the catalog of components of `@mark1russell7/splay`. The record is plain data.
+It names the shape `time-series`, the JSON Schema of the props, and `mountLine` as the live component.
+`mountLine` puts the chart in an element, and it gives `update` and `destroy`.
+
 ## The table of a shape
 
 The entry `/charts/table` gives the data of a chart as columns and rows. The data has one of the shapes of `@mark1russell7/splay/shapes`, for example `time-series`, `graph` or `matrix`.
@@ -1263,11 +1328,13 @@ Each chart has an entry of its own. A page with no bundler loads only the chart 
 | --- | --- |
 | `/charts/fan` | The fan: its data, its check, its picture and its view. |
 | `/charts/lanes` | The lanes: their data, their check, their picture and their view. |
+| `/charts/line` | The line chart: its data, its check, its picture, its view and its mount function. |
 | `/charts/queue` | The queue: its data, its check, its picture and its view. |
 | `/charts/ranges` | The range cards: their data, their check, their picture and their view. |
 | `/charts/table` | The table of each data shape: its columns, its rows and its view. |
 | `/charts/core` | The parts that the charts share: the axes, the frame of a plot and the shared words. |
-| `/charts` | Each name of the six entries above. A page with a bundler imports from it. |
+| `/charts` | Each name of the seven entries above. A page with a bundler imports from it. |
+| `/charts/catalog` | The records of the charts for a catalog of components. The line chart has the first record. |
 
 - The build measures the JavaScript of each chart: its entry and the shared files that the entry loads.
 - Each chart has its own budget in `tsdown.config.ts`, and the build stops above a budget.
@@ -1283,9 +1350,9 @@ The default colors of the series follow the property `color-scheme` of the page.
 | `--chart-line` | The color of the lines of the grid. | 16% of the color of the text |
 | `--chart-surface` | The color in the ring of a dot and of a line. Give it the color behind the chart. | `Canvas` |
 | `--chart-focus` | The color of the outline of the picture that has the keyboard. | `Highlight` |
-| `--chart-series-1` | The color of the bands and of the middle line of a fan, of the first group of lanes and of a queue, and of the bars of range cards. | A blue |
-| `--chart-series-2` | The color of the first line on top of a fan, and of the second group of lanes and of a queue. | An orange |
-| `--chart-series-3` | The color of the second line on top of a fan, and of the third group of lanes and of a queue. | A green |
+| `--chart-series-1` | The color of the bands and of the middle line of a fan, of the first group of lanes and of a queue, of the bars of range cards, and of the first series of a line chart. | A blue |
+| `--chart-series-2` | The color of the first line on top of a fan, of the second group of lanes and of a queue, and of the second series of a line chart. | An orange |
+| `--chart-series-3` | The color of the second line on top of a fan, of the third group of lanes and of a queue, and of the third series of a line chart. | A green |
 | `--chart-alert` | The color of the hatch of lanes, where the bars hold more than the capacity, and of the bar of an aged item of a queue. | A red |
 | `--chart-height` | The height of the picture. | `15rem` for a fan |
 | `--chart-lane-height` | The height of one lane, for lanes with no `--chart-height`. | `10rem` |
