@@ -4,6 +4,7 @@
  * The shapes are the shapes of the registry of `@mark1russell7/splay/shapes`. This module does not import the registry, so a page with no bundler loads it.
  * `shapeTableGaps` compares the tables with a registry, and it tells each shape that has no table.
  */
+import { fieldOf, isRecord, type Fields } from "@mark1russell7/optional/read";
 
 /** The kind of the values of a column. The kind `value` is for a column of records with any fields: its values have more than one kind. */
 export type ShapeTableKind = "number" | "text" | "key" | "time" | "point" | "value";
@@ -178,14 +179,7 @@ export function shapeTableGaps(shapes: readonly ShapeRecord[]): readonly string[
   return gaps;
 }
 
-type Row = Readonly<Record<string, unknown>>;
-
-const isRow = (value: unknown): value is Row => typeof value === "object" && value !== null && !Array.isArray(value);
-
-/** This function reads an own field of a row. A row does not have the field `valueOf` because its prototype has a function of that name. */
-const fieldOf = (row: Row, name: string): unknown => (Object.hasOwn(row, name) ? row[name] : undefined);
-
-const isPoint = (value: unknown): value is ShapePoint => isRow(value) && Number.isFinite(value["lat"]) && Number.isFinite(value["lon"]);
+const isPoint = (value: unknown): value is ShapePoint => isRecord(value) && Number.isFinite(value["lat"]) && Number.isFinite(value["lon"]);
 
 /** An ISO 8601 date, or an ISO 8601 date and time with a zone. A time with no zone is not one instant. */
 const ISO_TIME = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2}))?$/;
@@ -213,7 +207,7 @@ function cellOf(value: unknown, kind: ShapeTableKind): ShapeCell {
 }
 
 /** This function gives the columns of records with any fields: one column for each field, in the sequence of their first use. */
-function columnsOf(rows: readonly Row[]): readonly ShapeTableColumn[] {
+function columnsOf(rows: readonly Fields[]): readonly ShapeTableColumn[] {
   const kinds = new Map<string, ShapeTableKind | undefined>();
   for (const row of rows) {
     for (const [field, value] of Object.entries(row)) {
@@ -237,7 +231,7 @@ export function tableOf(shape: string, data: unknown): ShapeTable {
   const faults: ShapeTableFault[] = [];
   const known = specOf(shape);
   if (known === undefined) return { shape, title: shape, parts: [], faults: [{ code: "shape", part: shape, message: `no table knows the shape ${shape}` }] };
-  if (!isRow(data)) return { shape, title: known.title, parts: [], faults: [{ code: "data", part: "data", message: "data is not a record" }] };
+  if (!isRecord(data)) return { shape, title: known.title, parts: [], faults: [{ code: "data", part: "data", message: "data is not a record" }] };
   const parts: ShapeTablePart[] = [];
   for (const { name, title, optional, columns } of known.parts) {
     const list = fieldOf(data, name);
@@ -246,8 +240,8 @@ export function tableOf(shape: string, data: unknown): ShapeTable {
       faults.push({ code: "part", part: name, message: `${name} is not an array of rows` });
       continue;
     }
-    const rows = Array.from(list as readonly unknown[], (row, at): Row => {
-      if (isRow(row)) return row;
+    const rows = Array.from(list as readonly unknown[], (row, at): Fields => {
+      if (isRecord(row)) return row;
       const here = `${name}[${String(at)}]`;
       faults.push({ code: "row", part: here, message: `${here} is not a record` });
       return {};

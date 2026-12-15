@@ -25,7 +25,8 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   ["charts/queue", 28_300],
   // Measured: 28,332 bytes on 2026-12-12, with no doc comments. 28,332 × 1.1 = 31,166.
   ["charts/ranges", 31_200],
-  // Measured: 15,242 bytes on 2026-12-15, with no doc comments. 15,242 × 1.1 = 16,766.
+  // Measured: 16,067 bytes on 2026-12-15, with no doc comments. It includes the code of `@mark1russell7/optional/read`.
+  // The first measure was 15,242 bytes, and 15,242 × 1.1 = 16,766. The budget stays at that value, because the entry fits.
   ["charts/table", 16_800],
 ]);
 
@@ -38,6 +39,12 @@ const CHARTS_ENTRY = "charts";
  * The legal comments and the annotations, for example `@__PURE__`, stay: a bundler reads them.
  */
 const JS_COMMENTS = { legal: true, annotation: true, jsdoc: false } as const;
+
+/**
+ * The package entry that the build copies into its files. A page with no bundler cannot find a package by its name.
+ * `./charts/table` uses two small functions of this entry, so the build gives their code to the page.
+ */
+const BUNDLED = "@mark1russell7/optional/read";
 
 /** The start of a doc comment. */
 const DOC_COMMENT = "/**";
@@ -74,6 +81,15 @@ function loadOf(code: ReadonlyMap<string, BuiltCode>, file: string): Load {
     queue.push(...chunk.imports);
   }
   return { bytes, files: [...seen], docs };
+}
+
+/**
+ * This function gives the packages that an entry of the build imports, also through its chunks.
+ * The entry of a view imports no package, so a page with no bundler loads it.
+ */
+function packagesOf(code: ReadonlyMap<string, BuiltCode>, file: string): string[] {
+  const imports = loadOf(code, file).files.flatMap((name) => code.get(name)?.imports ?? []);
+  return [...new Set(imports.filter((name) => !code.has(name)))];
 }
 
 /**
@@ -120,6 +136,7 @@ export default defineConfig({
   sourcemap: true,
   dts: true,
   publint: true,
+  deps: { alwaysBundle: [BUNDLED], onlyBundle: ["@mark1russell7/optional"] },
   outputOptions: { comments: JS_COMMENTS },
   hooks: {
     "build:done": ({ chunks }) => {
@@ -133,7 +150,10 @@ export default defineConfig({
       }
       sizes.push(`The entry ./${CHARTS_ENTRY} has ${String(loadOf(code, `${CHARTS_ENTRY}.js`).bytes)} bytes of JavaScript. It has no budget: each view has its own.`);
       console.log(sizes.join("\n"));
-      const faults = [...over, ...commentFaults(code, [...VIEW_BUDGETS.keys(), CHARTS_ENTRY])];
+      const packages = [...VIEW_BUDGETS.keys()].flatMap((entry) =>
+        packagesOf(code, `${entry}.js`).map((name) => `The entry ./${entry} imports the package ${name}. A page with no bundler cannot load it.`),
+      );
+      const faults = [...over, ...packages, ...commentFaults(code, [...VIEW_BUDGETS.keys(), CHARTS_ENTRY])];
       if (faults.length > 0) throw new Error(faults.join("\n"));
     },
   },
