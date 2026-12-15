@@ -19,6 +19,7 @@ The package has eleven entries and three style sheets:
 - The entry `/charts` has the flat charts of a page. It does not need `three`. The charts are a fan for a forecast, lanes of work, a queue, range cards and a line chart.
 - Each chart has an entry of its own: `/charts/fan`, `/charts/lanes`, `/charts/line`, `/charts/queue` and `/charts/ranges`. The entry `/charts/core` has their shared parts.
 - The entry `/charts/catalog` has the records of the charts for a catalog of components, as plain data.
+- The entry `/charts/table` gives the data of each shape of `@mark1russell7/splay/shapes` as a table. It is the table view of a chart.
 - The file `/charts.css` is the style sheet of the charts.
 
 ## Install
@@ -1284,6 +1285,41 @@ The entry `/charts/catalog` has `LINE_RECORD`, the record of this chart for the 
 It names the shape `time-series`, the JSON Schema of the props, and `mountLine` as the live component.
 `mountLine` puts the chart in an element, and it gives `update` and `destroy`.
 
+## The table of a shape
+
+The entry `/charts/table` gives the data of a chart as columns and rows. The data has one of the shapes of `@mark1russell7/splay/shapes`, for example `time-series`, `graph` or `matrix`.
+A page shows the table next to a chart, or in the place of a chart that cannot draw. A person who uses a screen reader gets the same numbers.
+
+```ts
+import { createShapeTable, tableOf } from "@mark1russell7/visuals/charts/table";
+import "@mark1russell7/visuals/charts.css";
+
+const data = {
+  nodes: [{ id: "web", label: "Web app" }, { id: "db" }],
+  edges: [{ source: "web", target: "db", weight: 3 }],
+};
+
+const table = tableOf("graph", data);
+table.parts.map((part) => part.title); // => ["Nodes", "Edges"]
+table.parts[1]?.columns[2]; // => { field: "weight", name: "Weight", kind: "number" }
+table.parts[1]?.rows; // => [["web", "db", 3]]
+
+const view = createShapeTable(document.body, { label: "The parts of the app", shape: "graph", data });
+
+// After new data, the view shows the new rows.
+view.setData({ ...data, edges: [] });
+```
+
+- A shape has one table for each of its parts. Each row of the data is one mark of a chart, and it has one row in the table.
+- A column has the name of its field, a head for a person, and the kind of its values. A field that no row has gives no column.
+- The shape `table` has records with any fields. Its columns come from the fields of the records.
+- A time in a table is in milliseconds since 1970, and `null` is a value that a row does not have. Thus the table is plain JSON.
+- `tableOf` does not throw for data with a fault. It tells each fault in `faults`, and it gives each row that it can read.
+- `shapeCellText` gives the text of a cell: a time in UTC, and a number with each of its digits. The option `cell` gives different texts, for example with a unit.
+- The view has a caption, a head for each column and a head for each row. A keyboard scrolls a wide table.
+- The view has no limit on its rows. For many thousands of rows, give it a part of the data.
+- `SHAPE_TABLES` has the table of each shape. `shapeTableGaps` compares it with a registry of shapes, and it names each shape that has no table.
+
 ## The entries and the colors of the charts
 
 Each chart has an entry of its own. A page with no bundler loads only the chart that it shows.
@@ -1295,8 +1331,9 @@ Each chart has an entry of its own. A page with no bundler loads only the chart 
 | `/charts/line` | The line chart: its data, its check, its picture, its view and its mount function. |
 | `/charts/queue` | The queue: its data, its check, its picture and its view. |
 | `/charts/ranges` | The range cards: their data, their check, their picture and their view. |
+| `/charts/table` | The table of each data shape: its columns, its rows and its view. |
 | `/charts/core` | The parts that the charts share: the axes, the frame of a plot and the shared words. |
-| `/charts` | Each name of the six entries above. A page with a bundler imports from it. |
+| `/charts` | Each name of the seven entries above. A page with a bundler imports from it. |
 | `/charts/catalog` | The records of the charts for a catalog of components. The line chart has the first record. |
 
 - The build measures the JavaScript of each chart: its entry and the shared files that the entry loads.

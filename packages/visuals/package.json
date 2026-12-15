@@ -53,6 +53,7 @@
     "./charts/line": "./src/charts/line.ts",
     "./charts/queue": "./src/charts/queue.ts",
     "./charts/ranges": "./src/charts/ranges.ts",
+    "./charts/table": "./src/charts/table.ts",
     "./charts.css": "./styles/charts.css",
     "./package.json": "./package.json"
   },
@@ -68,7 +69,8 @@
   },
   "dependencies": {
     "@mark1russell7/geo": "^0.5.0",
-    "@mark1russell7/layout-contract": "^0.12.0"
+    "@mark1russell7/layout-contract": "^0.12.0",
+    "@mark1russell7/optional": "^1.7.0"
   },
   "peerDependencies": {
     "three": ">=0.187.0"
@@ -194,6 +196,11 @@
         "types": "./build/charts/ranges.d.ts",
         "import": "./build/charts/ranges.js",
         "default": "./build/charts/ranges.js"
+      },
+      "./charts/table": {
+        "types": "./build/charts/table.d.ts",
+        "import": "./build/charts/table.js",
+        "default": "./build/charts/table.js"
       },
       "./charts.css": "./styles/charts.css",
       "./package.json": "./package.json"

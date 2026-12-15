@@ -293,6 +293,9 @@ importers:
       '@mark1russell7/layout-contract':
         specifier: ^0.12.0
         version: 0.12.1
+      '@mark1russell7/optional':
+        specifier: ^1.7.0
+        version: 1.7.0
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.0.0
