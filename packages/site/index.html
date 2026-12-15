@@ -164,6 +164,31 @@
     </div>
   </section>
 
+  <section class="plate plate-line" aria-label="A live line chart">
+    <div class="title">
+      <h2>Values over time</h2>
+      <p class="lead">A flat chart shows one to three lines over time. A band shows the range around a line, and a curve below the lines shows the difference of two of them.</p>
+    </div>
+
+    <div class="chart">
+      <div id="line-views" class="views" role="group" aria-label="Samples of the line chart"></div>
+      <p id="line-title" class="line-title"></p>
+      <div id="line" class="line">
+        <noscript><p class="note">The chart needs JavaScript.</p></noscript>
+      </div>
+      <p class="hint">Point at a time, or give the chart the focus and press an arrow key.</p>
+    </div>
+
+    <div class="panel">
+      <p id="line-read" class="line-read"></p>
+      <details id="line-data" class="line-data">
+        <summary>The values as a table</summary>
+        <div id="line-table" class="line-table scroll-cue" role="region" aria-label="The values of the line chart" tabindex="0"></div>
+      </details>
+      <p class="note">Sample data. Each value of the lines is made up.</p>
+    </div>
+  </section>
+
   <section class="plate plate-queue" aria-label="A live chart of a queue">
     <div class="title">
       <h2>A queue that waits</h2>
@@ -429,6 +454,42 @@ chart.setLanes(next);</code></pre>
       <li>A hatch shows the time at which the bars hold more than the capacity of their lane.</li>
     </ul>
 
+    <h2>Show values over time</h2>
+<pre><code>import { checkLine, createLine } from "@mark1russell7/visuals/charts/line";
+import "@mark1russell7/visuals/charts.css";
+
+// Each time is in milliseconds. A point with `lo` and `hi` has a band around its value.
+const day = (at) => Date.UTC(2026, 11, at);
+const data = {
+  points: [
+    { series: "Plan", time: day(1), value: 10, lo: 8, hi: 12 },
+    { series: "Plan", time: day(2), value: 20, lo: 15, hi: 25 },
+    { series: "Plan", time: day(3), value: 30, lo: 20, hi: 45 },
+    { series: "Real", time: day(1), value: 10 },
+    { series: "Real", time: day(2), value: 16 },
+    { series: "Real", time: day(3), value: 33 },
+  ],
+};
+
+// Data with no fault gives an empty list.
+console.log(checkLine(data));
+
+const chart = createLine(document.querySelector("#host"), {
+  label: "Pages in December",
+  data,
+  // The curve below the lines: the first series minus the second series.
+  difference: ["Real", "Plan"],
+});
+
+// The same chart shows the next day.
+chart.setData(next);</code></pre>
+    <ul class="points">
+      <li>The points have the form of the shape <code>time-series</code> of <code>@mark1russell7/splay</code>. The fields <code>lo</code> and <code>hi</code> are the ends of a band.</li>
+      <li>The lines have one axis of the values. The difference has its own plot below them, on the same axis of the time.</li>
+      <li>The texts of the time are in UTC. A page gives its own texts for a different time zone.</li>
+      <li>The entry <code>/charts/catalog</code> has the component record of the chart, as data.</li>
+    </ul>
+
     <h2>Show a queue</h2>
 <pre><code>import { checkQueue, createQueue } from "@mark1russell7/visuals/charts/queue";
 import "@mark1russell7/visuals/charts.css";
@@ -463,7 +524,7 @@ chart.setQueue(next);</code></pre>
       <li>The area of a chip grows with the size of its item. A <code>scale</code> keeps the width of a size when the largest item goes.</li>
       <li>A queue with levels has a head at the start of each run of a level, with the count of its items.</li>
       <li>The plot has a fixed height. The items that have no space are one text at the end, so a long queue has few elements.</li>
-      <li>Each chart has an entry: <code>/charts/fan</code>, <code>/charts/lanes</code>, <code>/charts/queue</code> and <code>/charts/ranges</code>. A page with no bundler loads only the chart that it shows.</li>
+      <li>Each chart has an entry: <code>/charts/fan</code>, <code>/charts/lanes</code>, <code>/charts/line</code>, <code>/charts/queue</code> and <code>/charts/ranges</code>. A page with no bundler loads only the chart that it shows.</li>
     </ul>
 
     <h2>Compare spreads in cards</h2>

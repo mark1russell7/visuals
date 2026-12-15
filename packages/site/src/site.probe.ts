@@ -678,6 +678,97 @@ click(lanesSample("memory"));
 check("the first sample of the lanes comes back", await until(() => lanesRows().length === 8 && $(LANES)?.getAttribute("data-lanes") === "1" && text(LANES_READOUT) === ""), [lanesRows().length, text(LANES_READOUT)]);
 
 
+// The line chart: the chart of the entry `charts/line`. Its slider gives the times to a keyboard, and the pointer finds the nearest time.
+$("#line")?.scrollIntoView();
+const LINE = "#line .visuals-line";
+const LINE_PICTURE = "#line .visuals-line-picture";
+const LINE_READOUT = "#line .visuals-line-readout";
+const LINE_AT = "#line .visuals-line-at";
+const lineParts = (): string => $$("#line .visuals-chart-entry").map((part) => part.textContent).join(", ");
+const lineValues = (): string => $$(`${LINE_READOUT} .visuals-line-item`).map((item) => item.textContent).join(" | ");
+const lineSample = (id: string): string => `#line-views [data-sample="${id}"]`;
+const lineCount = (name: string): number => $$(`${LINE_PICTURE} .visuals-line-${name}`).length;
+const lineRows = (): HTMLElement[] => $$("#line-table tbody tr");
+check("the page shows the line chart", await until(() => $(`${LINE}[data-state="ready"] .visuals-line-picture .visuals-line-line`) !== null, 8000), $(LINE)?.getAttribute("data-state"));
+check("the line chart has two lines, the difference curve and no band", lineCount("line") === 3 && lineCount("band") === 0 && $(LINE)?.hasAttribute("data-difference") === true, [lineCount("line"), lineCount("band")]);
+check("the legend names each line", lineParts() === "Plan, Real", lineParts());
+check("the difference curve has its name above its plot", text(`${LINE_PICTURE} .visuals-line-head`) === "Real minus Plan", text(`${LINE_PICTURE} .visuals-line-head`));
+check("the line chart has the name of its sample", text("#line-title") !== "" && $(LINE)?.getAttribute("aria-label") === text("#line-title"), [text("#line-title"), $(LINE)?.getAttribute("aria-label")]);
+check("the first sample of the line chart is on", pressed(lineSample("plan")) === "true" && pressed(lineSample("forecast")) === "false", [pressed(lineSample("plan")), pressed(lineSample("forecast"))]);
+{
+  // Each text of the axis of the time is clear of the text before it, also on a phone. No mark is out of the picture.
+  const row = $$(`${LINE_PICTURE} text[dy="0.8em"]`)
+    .map((tick) => tick.getBoundingClientRect())
+    .filter((box) => box.width > 0)
+    .sort((a, b) => a.left - b.left);
+  check("the axis of the time of the line chart has two texts or more", row.length >= 2, row.length);
+  check("no text of that axis is on a different text", row.every((box, at) => at === 0 || box.left >= (row[at - 1]?.right ?? 0)), row.map((box) => [Math.round(box.left), Math.round(box.right)]));
+  const frame = $("#line .visuals-line-plot")?.getBoundingClientRect();
+  const boxes = $$(`${LINE_PICTURE} :is(text, .visuals-line-line)`).map((part) => part.getBoundingClientRect());
+  const out = boxes.filter((box) => frame === undefined || box.left < frame.left - 2 || box.right > frame.right + 2 || box.top < frame.top - 8 || box.bottom > frame.bottom + 8);
+  check("each line and each text is in the picture", out.length === 0, out.map((box) => [box.left, box.top, box.right, box.bottom].map(Math.round)));
+}
+check("the readout of the line chart is empty before a time", text(LINE_READOUT) === "", text(LINE_READOUT));
+
+const lineSlider = $("#line .visuals-line-range") as HTMLInputElement | null;
+check("the line chart has a slider for a keyboard, with one stop for each time", lineSlider?.max === "13" && lineSlider.getAttribute("aria-label") === text("#line-title"), [lineSlider?.max, lineSlider?.getAttribute("aria-label")]);
+if (lineSlider !== null) {
+  const slide = (index: number): void => {
+    lineSlider.value = String(index);
+    lineSlider.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  slide(5);
+  check("the slider chooses a time, and the readout shows it", await until(() => text(LINE_AT) === "Dec 6, 2026"), text(LINE_READOUT));
+  check("the readout has each line and the difference", lineValues() === "Plan 40 | Real 44 | Real minus Plan +4", lineValues());
+  check("the slider tells the values of the time to a screen reader", lineSlider.getAttribute("aria-valuetext") === "Dec 6, 2026. Plan: 40. Real: 44. Real minus Plan: +4.", lineSlider.getAttribute("aria-valuetext"));
+  check("the picture has a dot on each line and on the difference curve", $("#line .visuals-line-cross")?.hasAttribute("data-on") === true && lineCount("dot") === 3, lineCount("dot"));
+  slide(4);
+  check("the difference is zero where the two lines are equal", await until(() => lineValues() === "Plan 32 | Real 32 | Real minus Plan 0"), lineValues());
+  const zeros = $$(`${LINE_PICTURE} .visuals-chart-zero`).map((line) => line.getBoundingClientRect().top);
+  const dot = $(`${LINE_PICTURE} .visuals-line-dot[data-series="difference"]`)?.getBoundingClientRect();
+  check("the dot of that time is on the line of zero", dot !== undefined && zeros.some((top) => Math.abs(top - (dot.top + dot.height / 2)) < 1.5), [dot?.top, zeros]);
+  lineSlider.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+  check("the key Escape leaves the time", await until(() => text(LINE_READOUT) === "" && $("#line .visuals-line-cross")?.hasAttribute("data-on") === false), text(LINE_READOUT));
+}
+
+const linePlot = $("#line .visuals-line-plot");
+if (linePlot !== null) {
+  const point = (type: string, part: number): void => {
+    const box = linePlot.getBoundingClientRect();
+    linePlot.dispatchEvent(new PointerEvent(type, { pointerId: 1, pointerType: "mouse", isPrimary: true, bubbles: true, cancelable: true, clientX: box.left + box.width * part, clientY: box.top + box.height / 2, button: -1, buttons: 0 }));
+  };
+  point("pointermove", 0.999);
+  check("the pointer finds the nearest time", await until(() => text(LINE_AT) === "Dec 14, 2026"), text(LINE_READOUT));
+  check("a line that ended has no value and no dot", lineValues() === "Plan 80" && lineCount("dot") === 1, [lineValues(), lineCount("dot")]);
+  point("pointerleave", 0.999);
+  check("the readout is empty after the pointer leaves the line chart", await until(() => text(LINE_READOUT) === ""), text(LINE_READOUT));
+  const box = linePlot.getBoundingClientRect();
+  await pressKeeps("the line chart", linePlot, lineSlider, () => text(LINE_AT), "Dec 14, 2026", box.left + box.width * 0.999, box.top + box.height / 2);
+}
+
+// The table has the values of the chart, and the row under the pointer is the time of the chart.
+const lineDetails = $("#line-data") as HTMLDetailsElement | null;
+if (lineDetails !== null) lineDetails.open = true;
+check("the table has one row for each time", lineRows().length === 14 && $$("#line-table thead th").length === 4, [lineRows().length, $$("#line-table thead th").length]);
+check("a row has the values of its time", lineRows()[5]?.textContent === "Dec 6, 20264044+4", lineRows()[5]?.textContent);
+lineRows()[2]?.dispatchEvent(new PointerEvent("pointerover", { pointerId: 1, pointerType: "mouse", isPrimary: true, bubbles: true }));
+check("the row under the pointer is the time of the chart", await until(() => text(LINE_AT) === "Dec 3, 2026" && lineRows()[2]?.classList.contains("is-step") === true), text(LINE_READOUT));
+$("#line-table")?.dispatchEvent(new PointerEvent("pointerleave", { pointerId: 1, pointerType: "mouse", isPrimary: true }));
+check("the line chart has no time after the pointer leaves the table", await until(() => text(LINE_READOUT) === "" && $$("#line-table .is-step").length === 0), text(LINE_READOUT));
+
+// A button gives the data of a second sample to the same chart: a measured line, and a forecast with its band.
+click(lineSample("forecast"));
+check("a button changes the sample of the line chart", await until(() => pressed(lineSample("forecast")) === "true" && lineParts() === "Measured, Forecast, Forecast range"), lineParts());
+check("the second sample has one band and no difference curve", lineCount("band") === 1 && lineCount("line") === 2 && $(LINE)?.hasAttribute("data-difference") === false, [lineCount("band"), lineCount("line")]);
+if (lineSlider !== null) {
+  lineSlider.value = "30";
+  lineSlider.dispatchEvent(new Event("input", { bubbles: true }));
+  check("the readout has the range of the forecast", await until(() => text(LINE_AT) === "Dec 2, 2026, 06:00 UTC" && lineValues() === "Forecast 136 | Forecast range 87 to 199"), [text(LINE_AT), lineValues()]);
+  lineSlider.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+}
+click(lineSample("plan"));
+check("the first sample of the line chart comes back", await until(() => lineRows().length === 14 && lineParts() === "Plan, Real" && text(LINE_READOUT) === ""), [lineRows().length, lineParts()]);
+
 // The chart of a queue: the queue of the entry `charts/queue`. Its slider gives the jobs to a keyboard, and the pointer finds the chip below it.
 $("#queue")?.scrollIntoView();
 const QUEUE = "#queue .visuals-queue";

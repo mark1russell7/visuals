@@ -1,0 +1,536 @@
+import type { Point, Rect } from "@mark1russell7/layout-contract";
+import { axisText, niceAxis, valueText, type AxisRule, type ChartAxis } from "./axis.ts";
+import { X_TICK_SPACE, Y_TICK_SPACE, nearestAt, pathOf, placeIn, plotOf, stepCount, ticksAcross, ticksUp, type ChartInset, type ChartSize, type ChartTick } from "./frame.ts";
+import { TIME_LIMIT, timeAxis, timeTexts, timeTicks, type TimeAxis } from "./time-axis.ts";
+import { CHART_WORDS, type ChartWords } from "./words.ts";
+
+/** One value of a series at one time. It is a row of the shape `time-series` of `@mark1russell7/splay/shapes`, after its check. */
+export interface LinePoint {
+  /** The time, in milliseconds after 1970-01-01, 00:00 UTC. */
+  readonly time: number;
+  readonly value: number;
+  /** The name of the series. The points with no name are one series. */
+  readonly series?: string | null | undefined;
+  /** The lower end of the band at this time. A point has the two ends of the band, or no end. */
+  readonly lo?: number | null | undefined;
+  /** The upper end of the band at this time. The band holds the value. */
+  readonly hi?: number | null | undefined;
+}
+
+/** The data of a line chart: the points of each series, in any sequence. */
+export interface LineData {
+  readonly points: readonly LinePoint[];
+}
+
+/** The names of two series. The difference curve shows the first series minus the second series. */
+export type LinePair = readonly [string, string];
+
+/**
+ * The largest count of the series of a line chart.
+ * Three colors stay different for each person, also for a person who does not see each color.
+ */
+export const LINE_SERIES_LIMIT = 3;
+
+/**
+ * These are the codes of the faults of a line chart:
+ *
+ * - `number`: a value is not a finite number.
+ * - `time`: a time is not a time of a date, or a series has two points at one time.
+ * - `band`: a point has one end of a band only, or its band does not hold its value.
+ * - `series`: the name of a series is empty, or the data has more than `LINE_SERIES_LIMIT` series.
+ * - `difference`: the difference does not name two different series of the data.
+ */
+export const LINE_FAULT_CODES = ["number", "time", "band", "series", "difference"] as const;
+
+/** The code of a fault of a line chart. */
+export type LineFaultCode = (typeof LINE_FAULT_CODES)[number];
+
+/** One fault of the data of a line chart. */
+export interface LineFault {
+  readonly code: LineFaultCode;
+  /** The part of the data with the fault, for example `points[3].value`. */
+  readonly part: string;
+  /** The fault in plain words, with the values. */
+  readonly message: string;
+}
+
+/** One point of a series, with the ends of its band. */
+export interface LineKnot {
+  readonly time: number;
+  readonly value: number;
+  /** The band at the time. A point with no band has no value here. */
+  readonly band: LineBand | undefined;
+}
+
+/** The two ends of a band at one time. */
+export interface LineBand {
+  readonly from: number;
+  readonly to: number;
+}
+
+/** One series of a line chart, with its points in the sequence of the time. */
+export interface LineSeries {
+  /** The name of the series. The series of the points with no name has an empty name. */
+  readonly name: string;
+  readonly knots: readonly LineKnot[];
+}
+
+/** The difference of two series: the first series minus the second series, at each time that the two series have together. */
+export interface LineDifference {
+  readonly names: LinePair;
+  readonly points: readonly { readonly time: number; readonly value: number }[];
+}
+
+/** The data of a line chart by series, in the sequence that a picture needs. `lineSet` makes it. */
+export interface LineSet {
+  /** The series, in the sequence of their first points in the data. A series keeps its color when a page adds a series after it. */
+  readonly series: readonly LineSeries[];
+  /** Each time that a series has, in increasing order and one time only. */
+  readonly times: readonly number[];
+  readonly difference: LineDifference | undefined;
+}
+
+/** The choice of the difference curve of a line chart. */
+export interface LineDifferenceChoice {
+  /** The names of the two series of the difference curve. With no names, the chart has no difference curve. */
+  readonly difference?: LinePair | undefined;
+}
+
+/** This function tells if a field of a row has no value. A row from a JSON document has `null` for a field with no value. */
+const absent = (value: unknown): value is null | undefined => value === undefined || value === null;
+
+/**
+ * This function gives the faults of the data of a line chart. Data with no fault gives an empty list.
+ * It examines the values that the types do not hold: finite numbers, the times, the bands and the names.
+ * Data with no point has no fault: it is a chart with no data.
+ */
+export function checkLine(data: LineData, choice: LineDifferenceChoice = {}): readonly LineFault[] {
+  const faults: LineFault[] = [];
+  const fault = (code: LineFaultCode, part: string, message: string): void => {
+    faults.push({ code, part, message });
+  };
+  const seen = new Map<string, Set<number>>();
+  data.points.forEach((point, at) => {
+    const part = `points[${String(at)}]`;
+    const finite = (name: string, value: number): boolean => {
+      if (Number.isFinite(value)) return true;
+      fault("number", `${part}.${name}`, `${part}.${name} is not a finite number: ${String(value)}`);
+      return false;
+    };
+    const { time, value, lo, hi } = point;
+    const name = point.series ?? "";
+    if (!absent(point.series) && name.trim() === "") fault("series", `${part}.series`, `${part}.series is empty`);
+    const times = seen.get(name) ?? new Set();
+    seen.set(name, times);
+    if (!(Math.abs(time) <= TIME_LIMIT)) fault("time", `${part}.time`, `${part}.time is not a time of a date: ${String(time)}`);
+    else if (times.has(time)) fault("time", `${part}.time`, `${part} has the time of a point before it in its series: ${new Date(time).toISOString()}`);
+    times.add(time);
+    const number = finite("value", value);
+    if (absent(lo) && absent(hi)) return;
+    if (absent(lo) || absent(hi)) {
+      fault("band", part, `${part} has one end of a band only`);
+      return;
+    }
+    const ends = finite("lo", lo) && finite("hi", hi);
+    if (number && ends && !(lo <= value && value <= hi)) fault("band", part, `the band of ${part} does not hold its value: ${String(value)} is not from ${String(lo)} to ${String(hi)}`);
+  });
+  if (seen.size > LINE_SERIES_LIMIT) fault("series", "points", `the data has ${String(seen.size)} series, and a line chart has ${String(LINE_SERIES_LIMIT)} series or fewer`);
+  const pair = choice.difference;
+  if (pair !== undefined && seen.size > 0) {
+    const missing = pair.find((name) => !seen.has(name));
+    if (missing !== undefined) fault("difference", "difference", `the difference names a series that the data does not have: ${missing}`);
+    else if (pair[0] === pair[1]) fault("difference", "difference", `the difference names one series two times: ${pair[0]}`);
+  }
+  return faults;
+}
+
+/**
+ * This function gives the point of a line at a time. Between two points, the line and the ends of its band are straight.
+ * Before the first point and after the last point, the line has no value. Between a point with a band and a point with no band, the line has no band.
+ */
+export function lineAt(series: LineSeries, time: number): LineKnot | undefined {
+  const knots = series.knots;
+  // The search gives the first point that is not before the time.
+  let low = 0, high = knots.length;
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if (knots[middle]!.time < time) low = middle + 1;
+    else high = middle;
+  }
+  const after = knots[low];
+  if (after === undefined || after.time === time) return after;
+  const before = knots[low - 1];
+  if (before === undefined) return undefined;
+  const part = (time - before.time) / (after.time - before.time);
+  const between = (from: number, to: number): number => from + part * (to - from);
+  return {
+    time,
+    value: between(before.value, after.value),
+    band: before.band === undefined || after.band === undefined ? undefined : { from: between(before.band.from, after.band.from), to: between(before.band.to, after.band.to) },
+  };
+}
+
+/** This function gives numbers in increasing order, each number one time. */
+const increasing = (numbers: Iterable<number>): readonly number[] => [...new Set(numbers)].sort((a, b) => a - b);
+
+/**
+ * This function gives the difference of two series. Its points are at each time of the two series, from the later start to the earlier end.
+ * The two lines are straight between these times, so the difference curve is straight there too.
+ */
+function differenceOf(names: LinePair, first: LineSeries, second: LineSeries): LineDifference {
+  const points: { time: number; value: number }[] = [];
+  for (const time of increasing([...first.knots, ...second.knots].map((knot) => knot.time))) {
+    const a = lineAt(first, time), b = lineAt(second, time);
+    if (a !== undefined && b !== undefined) points.push({ time, value: a.value - b.value });
+  }
+  return { names, points };
+}
+
+/**
+ * This function gives the data of a line chart by series, with the points of each series in the sequence of the time.
+ * Give it data with no fault: `checkLine` tells the faults.
+ */
+export function lineSet(data: LineData, choice: LineDifferenceChoice = {}): LineSet {
+  const groups = new Map<string, LineKnot[]>();
+  for (const { time, value, series, lo, hi } of data.points) {
+    const name = series ?? "";
+    const knots = groups.get(name) ?? [];
+    groups.set(name, knots);
+    knots.push({ time, value, band: absent(lo) || absent(hi) ? undefined : { from: lo, to: hi } });
+  }
+  const series = [...groups].map(([name, knots]): LineSeries => ({ name, knots: knots.sort((a, b) => a.time - b.time) }));
+  const [first, second] = (choice.difference ?? []).map((name) => series.find((item) => item.name === name));
+  return {
+    series,
+    times: increasing(data.points.map((point) => point.time)),
+    difference: choice.difference !== undefined && first !== undefined && second !== undefined ? differenceOf(choice.difference, first, second) : undefined,
+  };
+}
+
+/** The functions that give the texts of the numbers of a line chart. A page gives them for a unit, a time zone or a different language. */
+export interface LineFormat {
+  /** This function gives the text of a time, for example "Dec 3". With no function, the texts are in UTC. */
+  readonly x?: ((time: number) => string) | undefined;
+  /** This function gives the text of a value, for example "12 jobs". */
+  readonly y?: ((value: number) => string) | undefined;
+}
+
+/** The functions of the texts of a line chart. `lineFormat` gives them. */
+export interface LineTexts {
+  readonly x: (time: number) => string;
+  readonly y: (value: number) => string;
+  /** This function gives the text of a value of the difference curve. A value above 0 has a plus sign. */
+  readonly difference: (value: number) => string;
+}
+
+/** The words of a line chart. A page in a different language gives its own words. */
+export interface LineWords extends ChartWords {
+  /** The name of the series of the points with no name. */
+  readonly value: string;
+  /** The head of the column of the times in the table. */
+  readonly time: string;
+  /** This function gives the name of the band of a series. */
+  readonly band: (name: string) => string;
+  /** This function gives the name of the difference curve, from the names of its two series. */
+  readonly difference: (first: string, second: string) => string;
+}
+
+/** The English words of a line chart. */
+export const LINE_WORDS: LineWords = {
+  ...CHART_WORDS,
+  value: "Value",
+  time: "Time",
+  band: (name) => `${name} range`,
+  difference: (first, second) => `${first} minus ${second}`,
+};
+
+/** The names of the parts of a line chart, for a legend, a readout and a table. */
+export interface LineNames {
+  readonly series: readonly string[];
+  /** The name of the band of each series. A series with no band has no name here. */
+  readonly bands: readonly (string | undefined)[];
+  readonly difference: string | undefined;
+}
+
+/** This function gives the names of the parts of a line chart. */
+export function lineNames(set: LineSet, words: LineWords = LINE_WORDS): LineNames {
+  const nameOf = (name: string): string => (name === "" ? words.value : name);
+  const pair = set.difference?.names;
+  return {
+    series: set.series.map((series) => nameOf(series.name)),
+    bands: set.series.map((series) => (series.knots.some((knot) => knot.band !== undefined) ? words.band(nameOf(series.name)) : undefined)),
+    difference: pair && words.difference(nameOf(pair[0]), nameOf(pair[1])),
+  };
+}
+
+/** The range of the values of a line chart, with the two ends of each band. */
+function extentOf(set: LineSet): { readonly low: number; readonly high: number } {
+  let low = Infinity, high = -Infinity;
+  for (const series of set.series) {
+    for (const { value, band } of series.knots) {
+      low = Math.min(low, value, band?.from ?? value);
+      high = Math.max(high, value, band?.to ?? value);
+    }
+  }
+  return { low, high };
+}
+
+/** This function gives the axis of the values of the difference curve. The axis has the value 0. */
+function differenceAxis(difference: LineDifference, count?: number, whole?: boolean): ChartAxis {
+  let low = 0, high = 0;
+  for (const { value } of difference.points) {
+    low = Math.min(low, value);
+    high = Math.max(high, value);
+  }
+  return niceAxis(low, high, count, { whole });
+}
+
+/** This function puts a plus sign before the text of a value above 0. A text with a sign or with no digit above 0 stays the same. */
+const signed = (value: number, text: string): string => (value > 0 && /[1-9]/.test(text) && !/^[+-]/.test(text) ? `+${text}` : text);
+
+/**
+ * This function gives the functions of the texts of a line chart. A function that `format` does not have gets a default.
+ * A default text of a value has the decimals that its number needs. It has at most two more than a tick of an axis of five steps.
+ * The texts of a readout and of a table thus do not change with the size of the picture.
+ */
+export function lineFormat(set: LineSet, format: LineFormat = {}): LineTexts {
+  const { low, high } = extentOf(set);
+  const y = niceAxis(low, high);
+  const d = set.difference && differenceAxis(set.difference);
+  return {
+    x: format.x ?? timeTexts(set.times),
+    y: format.y ?? ((value) => valueText(y, value)),
+    difference: (value) => signed(value, format.y?.(value) ?? valueText(d ?? y, value)),
+  };
+}
+
+/** The values of a line chart at one time. */
+export interface LineReadout {
+  /** The index of the time in `times` of the set. */
+  readonly index: number;
+  readonly time: number;
+  /** The point of the line of each series at the time. A line that does not reach the time has no point. */
+  readonly values: readonly (LineKnot | undefined)[];
+  /** The value of the difference curve at the time. A curve that does not reach the time has no value. */
+  readonly difference: number | undefined;
+}
+
+/** This function gives the values of a line chart at the time `index`, or `undefined` for an index with no time. */
+export function lineReadout(set: LineSet, index: number): LineReadout | undefined {
+  const time = set.times[index];
+  if (time === undefined) return undefined;
+  const points = set.difference?.points ?? [];
+  // The points are a line too, so the curve has a value at the time of a third series.
+  const difference = lineAt({ name: "", knots: points.map((point) => ({ ...point, band: undefined })) }, time);
+  return { index, time, values: set.series.map((series) => lineAt(series, time)), difference: difference?.value };
+}
+
+/**
+ * This function gives the values of a line chart at one time as one text, for a person who does not see the chart.
+ * The text has the time, each line with a value at the time, its band, and the difference.
+ */
+export function lineText(set: LineSet, readout: LineReadout, format: LineFormat = {}, words: LineWords = LINE_WORDS): string {
+  const names = lineNames(set, words);
+  const text = lineFormat(set, format);
+  const parts = [text.x(readout.time)];
+  readout.values.forEach((knot, at) => {
+    if (knot === undefined) return;
+    parts.push(words.item(names.series[at] ?? "", text.y(knot.value)));
+    if (knot.band !== undefined) parts.push(words.item(names.bands[at] ?? "", words.span(text.y(knot.band.from), text.y(knot.band.to))));
+  });
+  if (readout.difference !== undefined) parts.push(words.item(names.difference ?? "", text.difference(readout.difference)));
+  return `${parts.join(". ")}.`;
+}
+
+/** The table of a line chart: the head of each column, and one row of texts for each time. */
+export interface LineTable {
+  readonly head: readonly string[];
+  readonly rows: readonly (readonly string[])[];
+}
+
+/**
+ * This function gives the table of a line chart, with one row for each time. A page shows it as the table view of the chart.
+ * A row has the value and the band of each series, and the difference. A series with no point at a time has an empty text in that row.
+ * The table has each series of the data, also when the data has more series than a picture can have.
+ */
+export function lineTable(set: LineSet, format: LineFormat = {}, words: LineWords = LINE_WORDS): LineTable {
+  const names = lineNames(set, words);
+  const text = lineFormat(set, format);
+  const columns: { readonly head: string; readonly cells: ReadonlyMap<number, string> }[] = [];
+  set.series.forEach((series, at) => {
+    columns.push({ head: names.series[at] ?? "", cells: new Map(series.knots.map((knot) => [knot.time, text.y(knot.value)])) });
+    const band = names.bands[at];
+    if (band !== undefined) {
+      columns.push({ head: band, cells: new Map(series.knots.map((knot) => [knot.time, knot.band === undefined ? "" : words.span(text.y(knot.band.from), text.y(knot.band.to))])) });
+    }
+  });
+  if (set.difference !== undefined) columns.push({ head: names.difference ?? "", cells: new Map(set.difference.points.map((point) => [point.time, text.difference(point.value)])) });
+  return {
+    head: [words.time, ...columns.map((column) => column.head)],
+    rows: set.times.map((time) => [text.x(time), ...columns.map((column) => column.cells.get(time) ?? "")]),
+  };
+}
+
+/** The default space around the plot of a line chart. */
+export const LINE_INSET: ChartInset = { top: 8, right: 12, bottom: 26, left: 40 };
+
+/** The space between the plot of the lines and the plot of the difference, in CSS pixels. The name of the difference is in this space. */
+const PANEL_GAP = 32;
+
+/** The part of the height of the two plots that the plot of the difference has. */
+const PANEL_PART = 0.3;
+
+/** The options of the picture of a line chart, with no size. The rules of the axis of the values are `floor` and `whole`. */
+export interface LinePictureOptions extends AxisRule {
+  /** The space around the plots. The default is `LINE_INSET`. */
+  readonly inset?: Partial<ChartInset> | undefined;
+  /** The texts of the ticks. A default text of a value has the decimals of the step of its axis. */
+  readonly format?: LineFormat | undefined;
+  /** With `true`, the axis of the values has the value 0. The default is `false`: the axis has the range of the values. */
+  readonly zero?: boolean | undefined;
+}
+
+/** The options of the model of a line chart. */
+export interface LineModelOptions extends LinePictureOptions, LineDifferenceChoice {
+  readonly size: ChartSize;
+}
+
+/** One place of a band in the picture: its `x`, and the `y` of its two ends. `top` is the upper end, so it is not more than `bottom`. */
+export interface LineEdge {
+  readonly x: number;
+  readonly top: number;
+  readonly bottom: number;
+}
+
+/** The geometry of one series. */
+export interface LineMark {
+  /** The place of each point of the series. */
+  readonly places: readonly Point[];
+  /** The path of the line. */
+  readonly path: string;
+  /** The place of the band at each point with a band. */
+  readonly edges: readonly LineEdge[];
+  /** The closed path of the band. A band has one part for each run of points with a band. A series with no band has an empty path. */
+  readonly band: string;
+}
+
+/** The plot of the difference curve, below the plot of the lines. It has the same axis of the time, and its own axis of the values. */
+export interface LineDifferencePlot {
+  readonly plot: Rect;
+  readonly y: ChartAxis;
+  readonly yTicks: readonly ChartTick[];
+  readonly places: readonly Point[];
+  readonly path: string;
+  /** The `y` of the value 0. The two series are equal where the curve is at this line. */
+  readonly zero: number;
+}
+
+/** The model of a line chart: the geometry of each part, in CSS pixels. The origin is the top left corner, and `y` goes down. */
+export interface LineModel {
+  readonly size: ChartSize;
+  /** The box of the plot of the lines. */
+  readonly plot: Rect;
+  /** The axis of the time. */
+  readonly x: TimeAxis;
+  /** The axis of the values. */
+  readonly y: ChartAxis;
+  readonly xTicks: readonly ChartTick[];
+  readonly yTicks: readonly ChartTick[];
+  /** The geometry of each series, in the sequence of the series of the set. */
+  readonly lines: readonly LineMark[];
+  /** The plot of the difference curve. Two series with no time together have no such plot. */
+  readonly difference: LineDifferencePlot | undefined;
+  /** The `x` of each time of the set. */
+  readonly times: readonly number[];
+  /** The `y` of the value 0, when the axis of the values has values below 0 and above 0. */
+  readonly zero: number | undefined;
+}
+
+/** The half of the width of the band of one point with no neighbor, in CSS pixels. */
+const ALONE = 3;
+
+/** This function gives the geometry of one series in a plot. */
+function markOf(series: LineSeries, plot: Rect, place: (point: Point) => Point): LineMark {
+  const places: Point[] = [];
+  const edges: LineEdge[] = [];
+  const runs: LineEdge[][] = [];
+  let run: LineEdge[] | undefined;
+  for (const { time, value, band } of series.knots) {
+    const at = place({ x: time, y: value });
+    places.push(at);
+    if (band === undefined) {
+      run = undefined;
+      continue;
+    }
+    const edge = { x: at.x, top: place({ x: time, y: band.to }).y, bottom: place({ x: time, y: band.from }).y };
+    edges.push(edge);
+    if (run === undefined) runs.push((run = []));
+    run.push(edge);
+  }
+  const closed = (edgesOfRun: readonly LineEdge[]): string => {
+    const only = edgesOfRun[0]!;
+    // The band of one point has no width. A narrow box in the plot shows it.
+    const wide = edgesOfRun.length > 1 ? edgesOfRun : [-ALONE, ALONE].map((move) => ({ ...only, x: Math.min(plot.x + plot.w, Math.max(plot.x, only.x + move)) }));
+    return `${pathOf([...wide.map((edge) => ({ x: edge.x, y: edge.top })), ...wide.map((edge) => ({ x: edge.x, y: edge.bottom })).reverse()])}Z`;
+  };
+  return { places, path: pathOf(places), edges, band: runs.map(closed).join("") };
+}
+
+/**
+ * This function gives the picture of a set of series in a box of `size`. The function needs no browser.
+ * A set with no series gives a picture with no mark and no tick.
+ */
+export function linePicture(set: LineSet, size: ChartSize, options: LinePictureOptions = {}): LineModel {
+  const inner = plotOf(size, { ...LINE_INSET, ...options.inset });
+  const difference = set.difference !== undefined && set.difference.points.length > 0 ? set.difference : undefined;
+  const lower = difference === undefined ? 0 : Math.max(0, inner.h - PANEL_GAP) * PANEL_PART;
+  const plot = difference === undefined ? inner : { ...inner, h: Math.max(0, inner.h - PANEL_GAP - lower) };
+
+  const empty = set.times.length === 0;
+  const { low, high } = extentOf(set);
+  const zero = options.zero === true;
+  const x = timeAxis(set.times[0] ?? Number.NaN, set.times[set.times.length - 1] ?? Number.NaN, stepCount(plot.w, X_TICK_SPACE, 10));
+  const y = niceAxis(zero ? Math.min(0, low) : low, zero ? Math.max(0, high) : high, stepCount(plot.h, Y_TICK_SPACE, 8), options);
+  const place = (point: Point): Point => placeIn(plot, x, y, point);
+  const write = options.format?.y;
+
+  const below = (data: LineDifference): LineDifferencePlot => {
+    const box = { ...inner, y: inner.y + inner.h - lower, h: lower };
+    const axis = differenceAxis(data, stepCount(lower, Y_TICK_SPACE, 8), options.whole);
+    const places = data.points.map((point) => placeIn(box, x, axis, { x: point.time, y: point.value }));
+    return {
+      plot: box,
+      y: axis,
+      yTicks: ticksUp(axis, box, (value) => signed(value, write?.(value) ?? axisText(axis, value))),
+      places,
+      path: pathOf(places),
+      zero: placeIn(box, x, axis, { x: x.min, y: 0 }).y,
+    };
+  };
+
+  return {
+    size,
+    plot,
+    x,
+    y,
+    xTicks: empty ? [] : ticksAcross(x, plot, options.format?.x ?? timeTicks(x.unit)),
+    yTicks: empty ? [] : ticksUp(y, plot, write ?? ((value) => axisText(y, value))),
+    lines: set.series.map((series) => markOf(series, plot, place)),
+    difference: difference && below(difference),
+    times: set.times.map((time) => place({ x: time, y: y.min }).x),
+    zero: !empty && y.min < 0 && y.max > 0 ? place({ x: x.min, y: 0 }).y : undefined,
+  };
+}
+
+/**
+ * This function gives the model of a line chart from its data: the scales, the lines, the bands and the difference curve.
+ * The function needs no browser. Give it data with no fault: `checkLine` tells the faults.
+ */
+export function lineModel(data: LineData, options: LineModelOptions): LineModel {
+  return linePicture(lineSet(data, options), options.size, options);
+}
+
+/** This function gives the index of the time that is nearest to an `x` of the picture, or `undefined` for a chart with no data. */
+export function lineTimeAt(model: LineModel, x: number): number | undefined {
+  return nearestAt(model.times, x);
+}
