@@ -290,7 +290,7 @@ const signed = (value: number, text: string): string => (value > 0 && /[1-9]/.te
 
 /**
  * This function gives the functions of the texts of a line chart. A function that `format` does not have gets a default.
- * A default text of a value has the decimals that its number needs, and at most two more than a tick of an axis of five steps.
+ * A default text of a value has the decimals that its number needs. It has at most two more than a tick of an axis of five steps.
  * The texts of a readout and of a table thus do not change with the size of the picture.
  */
 export function lineFormat(set: LineSet, format: LineFormat = {}): LineTexts {
