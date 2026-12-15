@@ -71,6 +71,19 @@ describe("the home page", () => {
     expect(page).toMatch(/id="lanes-table" class="[^"]*\bscroll-cue\b/);
   });
 
+  it("shows how to put a line chart in a page, from the entry of that chart", () => {
+    expect(page).toContain('import { checkLine, createLine } from "@mark1russell7/visuals/charts/line";');
+    expect(page).toContain("chart.setData(next);");
+  });
+
+  it("has the line chart, and tells that the chart is sample data", () => {
+    const ids = [...entry.matchAll(/byId(?:<[^>]+>)?\("(line[^"]*)"\)/g)].map((match) => match[1]);
+    expect(ids).toHaveLength(5);
+    expect(page).toContain("Sample data. Each value of the lines is made up.");
+    // The check of the site needs the cue on the box of a table that scrolls to the side.
+    expect(page).toMatch(/id="line-table" class="[^"]*\bscroll-cue\b/);
+  });
+
   it("shows how to put a queue in a page, from the entry of that chart", () => {
     expect(page).toContain('import { checkQueue, createQueue } from "@mark1russell7/visuals/charts/queue";');
     expect(page).toContain("chart.setQueue(next);");

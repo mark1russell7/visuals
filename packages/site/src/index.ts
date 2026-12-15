@@ -2,6 +2,7 @@ import { byId, copyText, setupTheme } from "@mark1russell7/site-pages/chrome";
 import { startDemo } from "./demo.ts";
 import { startFan } from "./fan-demo.ts";
 import { startLanes } from "./lanes-demo.ts";
+import { startLine } from "./line-demo.ts";
 import { startQueue } from "./queue-demo.ts";
 import { startRanges } from "./ranges-demo.ts";
 import { startRoom } from "./room.ts";
@@ -53,6 +54,14 @@ startLanes({
   nowText: byId("lanes-now-text"),
   read: byId("lanes-read"),
   table: byId("lanes-table"),
+});
+
+startLine({
+  picture: byId("line"),
+  title: byId("line-title"),
+  views: byId("line-views"),
+  read: byId("line-read"),
+  table: byId("line-table"),
 });
 
 startQueue({
