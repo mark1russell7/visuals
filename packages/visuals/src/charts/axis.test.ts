@@ -70,6 +70,18 @@ describe("niceAxis", () => {
     expect(niceAxis(-7, 12)).toEqual({ min: -10, max: 15, step: 5, ticks: [-10, -5, 0, 5, 10, 15] });
   });
 
+  it("keeps each digit of a large number with a small range", () => {
+    expect(niceAxis(1_234_567_890_123, 1_234_567_890_131, 4)).toEqual({ min: 1_234_567_890_122, max: 1_234_567_890_132, step: 2, ticks: [0, 2, 4, 6, 8, 10].map((more) => 1_234_567_890_122 + more) });
+  });
+
+  it("has only its two ends for a step that is too small for the numbers of the computer", () => {
+    const low = 2 ** 60;
+    const axis = niceAxis(low, low + 512, 4);
+    expect(axis.min <= low && axis.max >= low + 512).toBe(true);
+    expect(axis.ticks.length).toBeGreaterThanOrEqual(2);
+    expect(niceAxis(low * 64, low * 64 + 2 ** 14, 10_000).ticks).toHaveLength(2);
+  });
+
   it("gives ticks with no error of binary numbers", () => {
     expect(niceAxis(0.13, 0.87)).toEqual({ min: 0, max: 1, step: 0.2, ticks: [0, 0.2, 0.4, 0.6, 0.8, 1] });
     expect(niceAxis(0.1, 0.3, 2)).toEqual({ min: 0.1, max: 0.3, step: 0.1, ticks: [0.1, 0.2, 0.3] });

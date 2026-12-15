@@ -1,0 +1,66 @@
+import type { LineData, LinePair } from "./line-model.ts";
+import { createLine, type LineLook } from "./line-view.ts";
+
+/** The props of the line chart in a page document. Each prop is optional, and `LINE_RECORD` has their JSON Schema. */
+export interface LineProps {
+  /** The name of the chart for a person who does not see it. */
+  readonly label?: string | undefined;
+  /** With `true`, the axis of the values has the value 0. */
+  readonly zero?: boolean | undefined;
+  /** The lowest value that the quantity can have, for example 0 for a count. */
+  readonly floor?: number | undefined;
+  /** With `true`, each tick of the values is a whole number. */
+  readonly whole?: boolean | undefined;
+  /** The names of two series. The chart shows the first series minus the second series below the lines. */
+  readonly difference?: LinePair | undefined;
+}
+
+/** The input of `mountLine`: the props and the rows of a block of a page, and the function that gets the events. */
+export interface LineMountInput {
+  readonly props?: LineProps | null | undefined;
+  /** The rows: data of the shape `time-series` after its check. */
+  readonly rows?: LineData | null | undefined;
+  /** This function gets each event of the chart. The event `pick` has the chosen time, or `null` when a person leaves the chart. */
+  readonly emit?: ((event: "pick", payload: { readonly time: number | null }) => void) | undefined;
+}
+
+/** A line chart that a host of components put in its page. */
+export interface LineMount {
+  /** This function shows new rows and new props. A prop that the new props do not have gets its default again. */
+  update(rows: LineData | null | undefined, props?: LineProps | null): void;
+  /** This function removes the chart from the page. */
+  destroy(): void;
+}
+
+const NO_DATA: LineData = { points: [] };
+
+/** This function gives the full look of a set of props, so an absent prop replaces the prop before it. */
+const lookOf = (props: LineProps | null | undefined): LineLook & { readonly label: string } => ({
+  label: props?.label ?? "Values over time",
+  zero: props?.zero,
+  floor: props?.floor,
+  whole: props?.whole,
+  difference: props?.difference,
+});
+
+/**
+ * This function puts a line chart in an element for a host of components. `LINE_RECORD` names this function as the live component.
+ * The host gives the data and the props, and it gets the events. The colors follow the property `color-scheme` of the page.
+ */
+export function mountLine(element: HTMLElement, input: LineMountInput): LineMount {
+  const view = createLine(element, {
+    ...lookOf(input.props),
+    data: input.rows ?? NO_DATA,
+    onTime: (time) => {
+      input.emit?.("pick", { time: time ?? null });
+    },
+  });
+  return {
+    update(rows, props): void {
+      view.setData(rows ?? NO_DATA, lookOf(props));
+    },
+    destroy(): void {
+      view.dispose();
+    },
+  };
+}
