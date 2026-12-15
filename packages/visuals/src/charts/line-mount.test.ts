@@ -1,75 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { fakeHost, type FakeElement } from "../../test/fake-page.ts";
 import { mountLine } from "./line-mount.ts";
 import type { LineData } from "./line-model.ts";
-
-/** An element of a page for a test. It has no layout: each plot has one fixed size. */
-class FakeElement extends EventTarget {
-  readonly attributes = new Map<string, string>();
-  children: (FakeElement | string)[] = [];
-  parent: FakeElement | undefined;
-  value = "0";
-  max = "";
-  disabled = false;
-  hidden = false;
-  className = "";
-  readonly clientWidth = 480;
-  readonly clientHeight = 320;
-  readonly ownerDocument: object;
-  constructor(page: object) {
-    super();
-    this.ownerDocument = page;
-  }
-  get textContent(): string {
-    return this.children.map((child) => (typeof child === "string" ? child : child.textContent)).join("");
-  }
-  set textContent(text: string) {
-    this.replaceChildren(...(text === "" ? [] : [text]));
-  }
-  append(...items: (FakeElement | string)[]): void {
-    for (const item of items) if (typeof item !== "string") item.parent = this;
-    this.children.push(...items);
-  }
-  replaceChildren(...items: (FakeElement | string)[]): void {
-    this.children = [];
-    this.append(...items);
-  }
-  remove(): void {
-    if (this.parent !== undefined) this.parent.children = this.parent.children.filter((child) => child !== this);
-  }
-  setAttribute(name: string, value: string): void {
-    this.attributes.set(name, value);
-  }
-  getAttribute(name: string): string | null {
-    return this.attributes.get(name) ?? null;
-  }
-  removeAttribute(name: string): void {
-    this.attributes.delete(name);
-  }
-  toggleAttribute(name: string, on: boolean): void {
-    if (on) this.attributes.set(name, "");
-    else this.attributes.delete(name);
-  }
-  getBoundingClientRect(): { readonly left: number } {
-    return { left: 0 };
-  }
-  getRootNode(): object {
-    return this.ownerDocument;
-  }
-  focus(): void {
-    this.dispatchEvent(new Event("focus"));
-  }
-  /** This function gives each element below this element that has a class. */
-  all(name: string): FakeElement[] {
-    const below = this.children.filter((child): child is FakeElement => typeof child !== "string");
-    return below.flatMap((child) => [...((child.getAttribute("class") ?? child.className).split(" ").includes(name) ? [child] : []), ...child.all(name)]);
-  }
-}
-
-/** This function makes a page with one host element. */
-function fakeHost(): FakeElement {
-  const page: object = { createElement: () => new FakeElement(page), createElementNS: () => new FakeElement(page), activeElement: null, defaultView: null };
-  return new FakeElement(page);
-}
 
 const ROWS: LineData = {
   points: [

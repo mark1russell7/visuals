@@ -89,7 +89,9 @@ export function niceAxis(low: number, high: number, count = 5, rule: AxisRule = 
   const to = high + pad;
   const step = Math.max(rule.whole === true ? 1 : 0, tickStep(to - from, count));
   const min = Math.max(floor, multiple(Math.floor(from / step + 1e-9), step));
-  const max = multiple(Math.ceil(to / step - 1e-9), step);
+  const end = multiple(Math.ceil(to / step - 1e-9), step);
+  // A whole step is much larger than a value such as 1e-12. Its axis has one step, because an axis with no length has no place for a value.
+  const max = end > min ? end : min + step;
   // Values near the ends of the numbers of the computer can give an end or a length that is not finite. Then the range does not grow.
   return max - min < Infinity ? { min, max, step, ticks: ticksIn(min, max, step) } : tightAxis(low, high, count);
 }

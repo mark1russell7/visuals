@@ -189,6 +189,31 @@
     </div>
   </section>
 
+  <section class="plate plate-bars" aria-label="A live bar chart">
+    <div class="title">
+      <h2>Values by name</h2>
+      <p class="lead">A flat chart shows one value for each name, as a bar. The bars are in groups or in stacks, and they are flat on a narrow page.</p>
+    </div>
+
+    <div class="chart">
+      <div id="bars-views" class="views" role="group" aria-label="Samples of the bar chart"></div>
+      <p id="bars-title" class="bars-title"></p>
+      <div id="bars" class="bars">
+        <noscript><p class="note">The chart needs JavaScript.</p></noscript>
+      </div>
+      <p class="hint">Point at a bar, or give the chart the focus and press an arrow key.</p>
+    </div>
+
+    <div class="panel">
+      <p id="bars-read" class="bars-read"></p>
+      <details id="bars-data" class="bars-data">
+        <summary>The values as a table</summary>
+        <div id="bars-table" class="bars-table scroll-cue" role="region" aria-label="The values of the bar chart" tabindex="0"></div>
+      </details>
+      <p class="note">Sample data. Each value of the bars is made up.</p>
+    </div>
+  </section>
+
   <section class="plate plate-queue" aria-label="A live chart of a queue">
     <div class="title">
       <h2>A queue that waits</h2>
@@ -490,6 +515,41 @@ chart.setData(next);</code></pre>
       <li>The entry <code>/charts/catalog</code> has the component record of the chart, as data.</li>
     </ul>
 
+    <h2>Compare the values of names</h2>
+<pre><code>import { checkBars, createBars } from "@mark1russell7/visuals/charts/bars";
+import "@mark1russell7/visuals/charts.css";
+
+// One item for each value. Data with one series needs no `series`.
+const data = {
+  items: [
+    { name: "Build", value: 42, series: "Linux" },
+    { name: "Test", value: 64, series: "Linux" },
+    { name: "Build", value: 21, series: "Windows" },
+    { name: "Test", value: 33, series: "Windows" },
+  ],
+};
+
+// Data with no fault gives an empty list.
+console.log(checkBars(data));
+
+const chart = createBars(document.querySelector("#host"), {
+  label: "Jobs of each step",
+  data,
+  // The series are one on top of the other. With no `stacked`, they are side by side.
+  stacked: true,
+  // A count has whole ticks.
+  whole: true,
+});
+
+// The same chart shows the next week.
+chart.setData(next);</code></pre>
+    <ul class="points">
+      <li>The items have the form of the shape <code>categories</code> of <code>@mark1russell7/splay</code>, with the name of a series as an option.</li>
+      <li>The axis always has the value 0, so the length of a bar is in proportion to its value.</li>
+      <li>The chart shows 12 names or fewer. One last bar has the sum of the other names. The option <code>limit</code> changes the count.</li>
+      <li>The bars are flat on a narrow page, and where a name does not fit below its bar.</li>
+    </ul>
+
     <h2>Show a queue</h2>
 <pre><code>import { checkQueue, createQueue } from "@mark1russell7/visuals/charts/queue";
 import "@mark1russell7/visuals/charts.css";
@@ -524,7 +584,7 @@ chart.setQueue(next);</code></pre>
       <li>The area of a chip grows with the size of its item. A <code>scale</code> keeps the width of a size when the largest item goes.</li>
       <li>A queue with levels has a head at the start of each run of a level, with the count of its items.</li>
       <li>The plot has a fixed height. The items that have no space are one text at the end, so a long queue has few elements.</li>
-      <li>Each chart has an entry: <code>/charts/fan</code>, <code>/charts/lanes</code>, <code>/charts/line</code>, <code>/charts/queue</code> and <code>/charts/ranges</code>. A page with no bundler loads only the chart that it shows.</li>
+      <li>Each chart has an entry: <code>/charts/bars</code>, <code>/charts/fan</code>, <code>/charts/lanes</code>, <code>/charts/line</code>, <code>/charts/queue</code> and <code>/charts/ranges</code>. A page with no bundler loads only the chart that it shows.</li>
     </ul>
 
     <h2>Compare spreads in cards</h2>

@@ -7,11 +7,11 @@
  *   --chart-ink       the texts of the legend and of the readout
  *   --chart-quiet     the texts of the axes, the names in the readout, and the line of the chosen step
  *   --chart-line      the lines of the grid
- *   --chart-surface   the color behind the chart: the ring of a dot and of a line
+ *   --chart-surface   the color behind the chart: the ring of a dot and of a line, and the line between two bars of a stack
  *   --chart-focus     the outline of the picture that has the keyboard
- *   --chart-series-1  the first series: the bands and the middle line of a fan, the first line of a line chart, the first group of lanes and of a queue, and the bars of range cards
- *   --chart-series-2  the second series: the first line of a fan, the second line of a line chart, and the second group of lanes and of a queue
- *   --chart-series-3  the third series: the second line of a fan, the third line of a line chart, and the third group of lanes and of a queue
+ *   --chart-series-1  the first series: the bands and the middle line of a fan, the first line of a line chart, the first group of lanes and of a queue, the bars of range cards, and the first series of a bar chart
+ *   --chart-series-2  the second series: the first line of a fan, the second line of a line chart, the second group of lanes and of a queue, and the second series of a bar chart
+ *   --chart-series-3  the third series: the second line of a fan, the third line of a line chart, the third group of lanes and of a queue, and the third series of a bar chart
  *   --chart-alert     the hatch of lanes, where the bars hold more than the capacity, and the aging bar of an aged item of a queue
  *   --chart-height    the height of the picture
  *   --chart-lane-height  the height of one lane of lanes, when the page gives no --chart-height
@@ -83,6 +83,7 @@
 }
 
 /* A steps axis goes from the left to the right in each language. A finger moves the page up and down, and the chart gets its move to the side. */
+.visuals-bars-plot,
 .visuals-fan-plot,
 .visuals-lanes-plot,
 .visuals-line-plot,
@@ -110,6 +111,7 @@
  * The slider of the browser is behind the picture, and it is not visible. It gives the steps to a keyboard and to a screen reader.
  * A pointer does not use it: the plot finds the step that is nearest to the pointer.
  */
+.visuals-bars-range,
 .visuals-fan-range,
 .visuals-lanes-range,
 .visuals-line-range,
@@ -129,6 +131,7 @@
   appearance: none;
 }
 
+.visuals-bars-range:focus-visible + .visuals-bars-picture,
 .visuals-fan-range:focus-visible + .visuals-fan-picture,
 .visuals-lanes-range:focus-visible + .visuals-lanes-picture,
 .visuals-line-range:focus-visible + .visuals-line-picture,
@@ -138,6 +141,7 @@
   outline-offset: 2px;
 }
 
+.visuals-bars-message,
 .visuals-fan-message,
 .visuals-lanes-message,
 .visuals-line-message,
@@ -153,6 +157,7 @@
   text-align: center;
 }
 
+.visuals-bars-message[hidden],
 .visuals-fan-message[hidden],
 .visuals-lanes-message[hidden],
 .visuals-line-message[hidden],
@@ -231,6 +236,7 @@
 }
 
 /* The readout: the chosen step, then the value of each part. It keeps its height with no step, so the page below does not move. */
+.visuals-bars-readout,
 .visuals-fan-readout,
 .visuals-lanes-readout,
 .visuals-line-readout,
@@ -247,13 +253,14 @@
   line-height: 1.5;
 }
 
-/* A narrow chart has the readout of a fan and of a line chart on three lines or fewer. The readout of lanes, of a queue or of range cards has two lines or fewer. */
+/* A narrow chart has the readout of a fan and of a line chart on three lines or fewer. The readout of each other chart has two lines or fewer. */
 @container (max-width: 34rem) {
   .visuals-fan-readout,
   .visuals-line-readout {
     min-height: 4.5em;
   }
 
+  .visuals-bars-readout,
   .visuals-lanes-readout,
   .visuals-queue-readout,
   .visuals-ranges-readout {
@@ -261,6 +268,7 @@
   }
 }
 
+.visuals-bars-at,
 .visuals-fan-at,
 .visuals-lanes-name,
 .visuals-line-at,
@@ -276,6 +284,7 @@
   white-space: nowrap;
 }
 
+.visuals-bars-item,
 .visuals-fan-item,
 .visuals-lanes-name,
 .visuals-line-item,
@@ -287,11 +296,13 @@
   white-space: nowrap;
 }
 
+.visuals-bars-item,
 .visuals-fan-item,
 .visuals-line-item {
   color: var(--_quiet);
 }
 
+.visuals-bars-number,
 .visuals-fan-value,
 .visuals-line-value {
   color: var(--_ink);
@@ -383,6 +394,82 @@
 }
 
 /*
+ * A bar chart. Each series has one color. The texts of the names and of the values have the color of the ink.
+ * Flat bars have the height of their rows: the attribute `height` of the picture. Bars that go up have the height of the plot.
+ */
+.visuals-bars[data-direction="flat"] .visuals-bars-plot {
+  height: auto;
+}
+
+.visuals-bars-picture {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.visuals-bars-mark {
+  --_mark: var(--_series-1);
+  fill: var(--_mark);
+  stroke: none;
+}
+
+.visuals-bars-mark[data-series="2"] {
+  --_mark: var(--_series-2);
+}
+
+.visuals-bars-mark[data-series="3"] {
+  --_mark: var(--_series-3);
+}
+
+/* The line between two bars of one stack. */
+.visuals-bars-seam {
+  fill: none;
+  stroke: var(--_surface);
+  stroke-width: 2px;
+}
+
+.visuals-chart-tick.visuals-bars-name,
+.visuals-chart-tick.visuals-bars-value {
+  fill: var(--_ink);
+}
+
+.visuals-bars-probe {
+  visibility: hidden;
+}
+
+/* The chosen bar has a border of the color of the text, and each other bar has less color. */
+.visuals-bars-ring {
+  fill: none;
+  stroke: var(--_ink);
+  stroke-width: 2px;
+}
+
+.visuals-bars-ring:not([data-on]) {
+  display: none;
+}
+
+/* The bar that has the keyboard has the color of the focus. */
+.visuals-bars-range:focus-visible + .visuals-bars-picture .visuals-bars-ring {
+  stroke: var(--_focus);
+  stroke-width: 3px;
+}
+
+.visuals-bars-picture:has([data-on]) .visuals-bars-mark:not([data-on]) {
+  opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .visuals-bars-mark {
+    transition: opacity 120ms ease-out;
+  }
+}
+
+/* A chart with one series has no legend. */
+.visuals-bars .visuals-chart-legend:empty {
+  display: none;
+}
+
+/*
  * Lanes. Each lane has one plot, and one lane more gives the picture more height.
  * A chart with more than 8 lanes has the height of 8 lanes: its page gives it a height with --chart-height.
  */
@@ -425,6 +512,7 @@
 }
 
 /* The chart as one text. A person does not see it, and a screen reader reads it. */
+.visuals-bars-summary,
 .visuals-lanes-summary,
 .visuals-queue-summary,
 .visuals-ranges-summary,
@@ -890,6 +978,22 @@
   }
 
   .visuals-ranges-ghost {
+    stroke: Highlight;
+  }
+
+  /* The second series has an empty bar with a border, and the third series has a border of dashes. The sign in the legend has the same look. */
+  .visuals-bars-mark[data-series="2"],
+  .visuals-bars-mark[data-series="3"] {
+    fill: Canvas;
+    stroke: CanvasText;
+    stroke-width: 1.5px;
+  }
+
+  .visuals-bars-mark[data-series="3"] {
+    stroke-dasharray: 3 2;
+  }
+
+  .visuals-bars-ring {
     stroke: Highlight;
   }
 

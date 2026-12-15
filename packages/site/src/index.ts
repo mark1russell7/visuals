@@ -1,4 +1,5 @@
 import { byId, copyText, setupTheme } from "@mark1russell7/site-pages/chrome";
+import { startBars } from "./bars-demo.ts";
 import { startDemo } from "./demo.ts";
 import { startFan } from "./fan-demo.ts";
 import { startLanes } from "./lanes-demo.ts";
@@ -62,6 +63,14 @@ startLine({
   views: byId("line-views"),
   read: byId("line-read"),
   table: byId("line-table"),
+});
+
+startBars({
+  picture: byId("bars"),
+  title: byId("bars-title"),
+  views: byId("bars-views"),
+  read: byId("bars-read"),
+  table: byId("bars-table"),
 });
 
 startQueue({

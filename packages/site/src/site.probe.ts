@@ -769,6 +769,94 @@ if (lineSlider !== null) {
 click(lineSample("plan"));
 check("the first sample of the line chart comes back", await until(() => lineRows().length === 14 && lineParts() === "Plan, Real" && text(LINE_READOUT) === ""), [lineRows().length, lineParts()]);
 
+// The bar chart: the chart of the entry `charts/bars`. Its slider has one stop for each bar, and the bars are flat on a phone.
+$("#bars")?.scrollIntoView();
+const BARS = "#bars .visuals-bars";
+const BARS_PICTURE = "#bars .visuals-bars-picture";
+const BARS_READOUT = "#bars .visuals-bars-readout";
+const barsSample = (id: string): string => `#bars-views [data-sample="${id}"]`;
+const barsParts = (name: string): HTMLElement[] => $$(`${BARS_PICTURE} .visuals-bars-${name}`);
+const barsRows = (): HTMLElement[] => $$("#bars-table tbody tr");
+const barsFlat = (): boolean => $(BARS)?.getAttribute("data-direction") === "flat";
+/** This function checks that each text of the picture is in the picture, and that no two texts overlap. */
+const barsClear = (name: string): void => {
+  const frame = $("#bars .visuals-bars-plot")?.getBoundingClientRect();
+  const boxes = $$(`${BARS_PICTURE} text`)
+    .map((part) => ({ text: part.textContent, box: part.getBoundingClientRect() }))
+    .filter(({ box }) => box.width > 0);
+  const out = boxes.filter(({ box }) => frame === undefined || box.left < frame.left - 2 || box.right > frame.right + 2 || box.top < frame.top - 4 || box.bottom > frame.bottom + 4);
+  check(`each text of the bar chart is in the picture: ${name}`, boxes.length > 0 && out.length === 0, out.map((item) => item.text));
+  // The box of a text in a browser is higher than its letters, so two lines can share two pixels.
+  const on = boxes.flatMap((a, at) => boxes.slice(at + 1).filter((b) => a.box.left < b.box.right && b.box.left < a.box.right && a.box.top + 2 < b.box.bottom && b.box.top + 2 < a.box.bottom).map((b) => `${a.text} and ${b.text}`));
+  check(`no text of the bar chart is on a different text: ${name}`, on.length === 0, on);
+};
+check("the page shows the bar chart", await until(() => $(`${BARS}[data-state="ready"] .visuals-bars-mark`) !== null && barsParts("mark").length > 0, 8000), $(BARS)?.getAttribute("data-state"));
+check("the bar chart has one bar for each value of the sample", barsParts("mark").length === 10, barsParts("mark").length);
+check("the legend names each series of the bars", $$("#bars .visuals-chart-entry").map((part) => part.textContent).join(", ") === "Linux, Windows, macOS", $$("#bars .visuals-chart-entry").map((part) => part.textContent));
+check("the bar chart has the name of its sample", text("#bars-title") !== "" && $(BARS)?.getAttribute("aria-label") === text("#bars-title"), [text("#bars-title"), $(BARS)?.getAttribute("aria-label")]);
+check("the first sample of the bar chart is on", pressed(barsSample("groups")) === "true" && pressed(barsSample("stacks")) === "false", [pressed(barsSample("groups")), pressed(barsSample("stacks"))]);
+check("the bars are flat on a narrow chart", barsFlat() === (($("#bars .visuals-bars-plot")?.clientWidth ?? 0) < 480), [$(BARS)?.getAttribute("data-direction"), $("#bars .visuals-bars-plot")?.clientWidth]);
+{
+  // The longest bar is the largest value: the jobs of the step Test on Linux.
+  const sizes = barsParts("mark").map((bar) => (barsFlat() ? bar.getBoundingClientRect().width : bar.getBoundingClientRect().height));
+  check("the largest value has the longest bar", Math.max(...sizes) === sizes[3] && (sizes[3] ?? 0) > 60, sizes.map(Math.round));
+}
+barsClear("groups");
+check("the readout of the bar chart is empty before a bar", text(BARS_READOUT) === "", text(BARS_READOUT));
+
+const barsSlider = $("#bars .visuals-bars-range") as HTMLInputElement | null;
+const barsSlide = (index: number): void => {
+  if (barsSlider === null) return;
+  barsSlider.value = String(index);
+  barsSlider.dispatchEvent(new Event("input", { bubbles: true }));
+};
+check("the bar chart has a slider for a keyboard, with one stop for each bar", barsSlider?.max === "9" && barsSlider.getAttribute("aria-label") === text("#bars-title"), [barsSlider?.max, barsSlider?.getAttribute("aria-label")]);
+barsSlide(4);
+check("the slider chooses a bar, and the readout shows it", await until(() => text(BARS_READOUT) === "TestWindows 33"), text(BARS_READOUT));
+check("the slider tells the bar to a screen reader", barsSlider?.getAttribute("aria-valuetext") === "Test. Windows: 33.", barsSlider?.getAttribute("aria-valuetext"));
+check("the picture shows the chosen bar with a border", barsParts("mark").findIndex((bar) => bar.hasAttribute("data-on")) === 4 && $("#bars .visuals-bars-ring")?.hasAttribute("data-on") === true, barsParts("mark").map((bar) => bar.hasAttribute("data-on")));
+barsSlider?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+check("the key Escape leaves the bar", await until(() => text(BARS_READOUT) === "" && $("#bars .visuals-bars-ring")?.hasAttribute("data-on") === false), text(BARS_READOUT));
+
+const barsPlot = $("#bars .visuals-bars-plot");
+const testBar = barsParts("mark")[3]?.getBoundingClientRect();
+if (barsPlot !== null && testBar !== undefined) {
+  await pressKeeps("the bar chart", barsPlot, barsSlider, () => text(BARS_READOUT), "TestLinux 64", testBar.left + testBar.width / 2, testBar.top + testBar.height / 2);
+}
+
+// The table has each name of the data, and the row under the pointer is the bar of the chart.
+const barsDetails = $("#bars-data") as HTMLDetailsElement | null;
+if (barsDetails !== null) barsDetails.open = true;
+check("the table has one row for each name", barsRows().length === 4 && $$("#bars-table thead th").length === 4, [barsRows().length, $$("#bars-table thead th").length]);
+barsRows()[1]?.dispatchEvent(new PointerEvent("pointerover", { pointerId: 1, pointerType: "mouse", isPrimary: true, bubbles: true }));
+check("the row under the pointer is the bar of the chart", await until(() => text(BARS_READOUT) === "TestLinux 64" && barsRows()[1]?.classList.contains("is-step") === true), text(BARS_READOUT));
+$("#bars-table")?.dispatchEvent(new PointerEvent("pointerleave", { pointerId: 1, pointerType: "mouse", isPrimary: true }));
+check("the bar chart has no bar after the pointer leaves the table", await until(() => text(BARS_READOUT) === "" && $$("#bars-table .is-step").length === 0), text(BARS_READOUT));
+
+// Each button gives the data of a different sample to the same chart.
+click(barsSample("stacks"));
+check("a button puts the series one on top of the other", await until(() => pressed(barsSample("stacks")) === "true" && barsParts("value").map((value) => value.textContent).join(", ") === "77, 122, 52, 12"), barsParts("value").map((value) => value.textContent));
+barsClear("stacks");
+click(barsSample("names"));
+check("a long list has flat bars, and one last bar for the other names", await until(() => barsFlat() && barsParts("mark").length === 8 && barsParts("name").at(-1)?.textContent === "Other (5)"), [barsFlat(), barsParts("name").map((name) => name.textContent)]);
+check("the plot of flat bars has the height of its picture", Math.abs(($("#bars .visuals-bars-plot")?.clientHeight ?? 0) - Number($(BARS_PICTURE)?.getAttribute("height"))) <= 1, [$("#bars .visuals-bars-plot")?.clientHeight, $(BARS_PICTURE)?.getAttribute("height")]);
+check("the table keeps each name of a long list", barsRows().length === 12, barsRows().length);
+barsClear("names");
+barsSlide(7);
+check("the last bar marks the row of each of its names", await until(() => $$("#bars-table .is-step").length === 5), $$("#bars-table .is-step").length);
+barsSlider?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+click(barsSample("change"));
+check("values on the two sides of zero have their bars on the two sides of its line", await until(() => barsParts("mark").length === 12), barsParts("mark").length);
+{
+  const line = $(`${BARS_PICTURE} .visuals-chart-zero`)?.getBoundingClientRect();
+  const [up, down] = [barsParts("mark")[2]?.getBoundingClientRect(), barsParts("mark")[6]?.getBoundingClientRect()];
+  const sides = line !== undefined && up !== undefined && down !== undefined && (barsFlat() ? up.left > line.left - 2 && down.right < line.right + 2 : up.bottom < line.bottom + 2 && down.top > line.top - 2);
+  check("a value below zero has its bar on the other side", sides, [line?.top, up?.bottom, down?.top]);
+}
+barsClear("change");
+click(barsSample("groups"));
+check("the first sample of the bar chart comes back", await until(() => barsRows().length === 4 && barsParts("mark").length === 10 && text(BARS_READOUT) === ""), [barsRows().length, barsParts("mark").length]);
+
 // The chart of a queue: the queue of the entry `charts/queue`. Its slider gives the jobs to a keyboard, and the pointer finds the chip below it.
 $("#queue")?.scrollIntoView();
 const QUEUE = "#queue .visuals-queue";

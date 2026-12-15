@@ -169,6 +169,8 @@ describe("niceAxis with the rules of a quantity", () => {
     expect(niceAxis(0, 2, 8, { whole: true })).toEqual({ min: 0, max: 2, step: 1, ticks: [0, 1, 2] });
     expect(niceAxis(0.2, 0.7, 5, { whole: true })).toEqual({ min: 0, max: 1, step: 1, ticks: [0, 1] });
     expect(niceAxis(3, 3, 5, { whole: true }).ticks).toEqual([1, 2, 3, 4, 5]);
+    // A value much smaller than the step still gives an axis with a length.
+    expect(niceAxis(0, 1e-12, 5, { whole: true })).toEqual({ min: 0, max: 1, step: 1, ticks: [0, 1] });
     // A step of 1 or more is a whole number, so the rule changes nothing.
     expect(niceAxis(0, 12, 5, { whole: true })).toEqual(niceAxis(0, 12));
   });
