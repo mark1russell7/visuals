@@ -17,6 +17,8 @@ import { defineConfig } from "tsdown";
  * The entry `./charts` gives each view together, for a page with a bundler. It has no budget, and the build tells its size.
  */
 const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
+  // Measured: 32,920 bytes on 2026-12-15, with no doc comments. 32,920 × 1.1 = 36,212. The model places each text, so the view needs no second layout.
+  ["charts/bars", 36_300],
   // Measured: 25,752 bytes on 2026-12-12, with no doc comments. 25,752 × 1.1 = 28,327.
   ["charts/fan", 28_400],
   // Measured: 28,326 bytes on 2026-12-12, with no doc comments. 28,326 × 1.1 = 31,159.
@@ -124,6 +126,7 @@ export default defineConfig({
     "src/slabs.ts",
     "src/orbits.ts",
     "src/charts.ts",
+    "src/charts/bars.ts",
     "src/charts/catalog.ts",
     "src/charts/core.ts",
     "src/charts/fan.ts",

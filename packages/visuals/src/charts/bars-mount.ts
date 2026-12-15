@@ -1,0 +1,77 @@
+import type { BarsData, BarsDirection } from "./bars-model.ts";
+import { createBars, type BarsLook, type BarsPick } from "./bars-view.ts";
+
+/** The props of the bar chart in a page document. Each prop is optional, and `BARS_RECORD` has their JSON Schema. */
+export interface BarsProps {
+  /** The name of the chart for a person who does not see it. */
+  readonly label?: string | undefined;
+  /** With `true`, the bars of one category are one on top of the other. */
+  readonly stacked?: boolean | undefined;
+  /** The largest count of categories. The other names are in one last category. */
+  readonly limit?: number | undefined;
+  /** The sequence of the categories: the sequence of the data, or the largest value first. */
+  readonly sort?: "data" | "value" | undefined;
+  /** The direction of the bars. With `auto`, the bars are flat on a narrow chart, and where a name does not fit. */
+  readonly direction?: BarsDirection | "auto" | undefined;
+  /** With `true`, each tick of the values is a whole number. */
+  readonly whole?: boolean | undefined;
+}
+
+/** The payload of the event `pick` of a bar chart: the names and the series of the chosen bar, or `null` names when a person leaves the chart. */
+export interface BarsPicked {
+  readonly names: readonly string[] | null;
+  /** The name of the series, or `null` when the data has no name of a series. */
+  readonly series: string | null;
+}
+
+/** The input of `mountBars`: the props and the rows of a block of a page, and the function that gets the events. */
+export interface BarsMountInput {
+  readonly props?: BarsProps | null | undefined;
+  /** The rows: data of the shape `categories` after its check. */
+  readonly rows?: BarsData | null | undefined;
+  /** This function gets each event of the chart. */
+  readonly emit?: ((event: "pick", payload: BarsPicked) => void) | undefined;
+}
+
+/** A bar chart that a host of components put in its page. */
+export interface BarsMount {
+  /** This function shows new rows and new props. A prop that the new props do not have gets its default again. */
+  update(rows: BarsData | null | undefined, props?: BarsProps | null): void;
+  /** This function removes the chart from the page. */
+  destroy(): void;
+}
+
+const NO_DATA: BarsData = { items: [] };
+const NO_BAR: BarsPicked = { names: null, series: null };
+
+/** This function gives the full look of a set of props, so an absent prop replaces the prop before it. */
+const lookOf = (props: BarsProps | null | undefined): BarsLook & { readonly label: string } => ({
+  label: props?.label ?? "Values by name",
+  stacked: props?.stacked,
+  limit: props?.limit,
+  sort: props?.sort,
+  direction: props?.direction,
+  whole: props?.whole,
+});
+
+/**
+ * This function puts a bar chart in an element for a host of components. `BARS_RECORD` names this function as the live component.
+ * The host gives the data and the props, and it gets the events. The colors follow the property `color-scheme` of the page.
+ */
+export function mountBars(element: HTMLElement, input: BarsMountInput): BarsMount {
+  const view = createBars(element, {
+    ...lookOf(input.props),
+    data: input.rows ?? NO_DATA,
+    onBar: (bar: BarsPick | undefined) => {
+      input.emit?.("pick", bar ?? NO_BAR);
+    },
+  });
+  return {
+    update(rows, props): void {
+      view.setData(rows ?? NO_DATA, lookOf(props));
+    },
+    destroy(): void {
+      view.dispose();
+    },
+  };
+}
