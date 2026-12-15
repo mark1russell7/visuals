@@ -1,47 +1,7 @@
+import { SHAPES } from "@mark1russell7/splay/shapes";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { SHAPE_TABLES, shapeCellText, shapeTableGaps, tableOf, type ShapeRecord, type ShapeTable, type ShapeTableKind } from "./shape-table-model.ts";
-
-/**
- * A copy of the registry `SHAPES` of @mark1russell7/splay 0.2.8 (commit b3edf83): the shape, the part, and the fields with their kinds.
- * The sign `?` is for an optional part or field. The copy finds a table that this package loses. It does not find a new shape of splay.
- */
-const REGISTRY: readonly (readonly [string, string, string])[] = [
-  ["time-series", "points", "time:time value:number series?:text"],
-  ["categories", "items", "name:text value:number"],
-  ["distribution", "values", "value:number"],
-  ["graph", "nodes", "id:key label?:text"],
-  ["graph", "edges", "source:key target:key weight?:number"],
-  ["tree", "nodes", "id:key parent?:key label?:text value?:number"],
-  ["table", "rows", ""],
-  ["lanes", "spans", "lane:text start:time end:time label?:text"],
-  ["flow", "links", "source:text target:text amount:number"],
-  ["matrix", "cells", "row:text column:text value:number"],
-  ["places", "places", "point:point value?:number label?:text"],
-  ["sequence", "items", "title:text at?:key state?:text"],
-  ["figures", "figures", "label:text value:number unit?:text lo?:number hi?:number tone?:text"],
-  ["options", "options", "id:key title:text summary?:text"],
-  ["options", "measures?", "option:key name:text value:number unit?:text lo?:number hi?:number"],
-  ["options", "recommended?", "option:key"],
-  ["text", "text", "text:text"],
-];
-
-/** The shapes of the copy, in the form of the registry. */
-const KNOWN: readonly ShapeRecord[] = [...new Set(REGISTRY.map(([id]) => id))].map((id) => ({
-  id,
-  parts: REGISTRY.filter(([shape]) => shape === id).map(([, part, fields]) => ({
-    ...named(part),
-    fields: fields.split(" ").filter(Boolean).map((field) => {
-      const [name = "", kind = ""] = field.split(":");
-      return { ...named(name), kind };
-    }),
-  })),
-}));
-
-/** This function reads a name with an optional sign `?`. */
-function named(text: string): { readonly name: string; readonly optional?: boolean } {
-  return text.endsWith("?") ? { name: text.slice(0, -1), optional: true } : { name: text };
-}
 
 const rowsOf = (table: ShapeTable): readonly number[] => table.parts.map((part) => part.rows.length);
 const headsOf = (table: ShapeTable, part = 0): readonly (string | undefined)[] => table.parts[part]?.columns.map((column) => column.name) ?? [];
@@ -214,13 +174,13 @@ describe("shapeCellText", () => {
 });
 
 describe("shapeTableGaps", () => {
-  it("gives no gap for the registry of splay 0.2.8, and the tables have no other shape", () => {
-    expect(shapeTableGaps(KNOWN)).toEqual([]);
-    expect(Object.keys(SHAPE_TABLES).sort()).toEqual(KNOWN.map((shape) => shape.id).sort());
+  it("gives no gap for the registry of splay: each shape has its table, and the tables have no other shape", () => {
+    expect(shapeTableGaps(SHAPES)).toEqual([]);
+    expect(Object.keys(SHAPE_TABLES).sort()).toEqual(SHAPES.map((shape) => shape.id).sort());
   });
 
   it("tells a shape that has no table", () => {
-    expect(shapeTableGaps([...KNOWN, { id: "ring", parts: [{ name: "arcs", fields: [] }] }])).toEqual(["The shape ring has no table."]);
+    expect(shapeTableGaps([...SHAPES, { id: "ring", parts: [{ name: "arcs", fields: [] }] }])).toEqual(["The shape ring has no table."]);
   });
 
   it("tells a part, a field and a kind that the table does not have", () => {
