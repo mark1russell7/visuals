@@ -679,6 +679,76 @@
 }
 
 /*
+ * The table of a shape: one table for each part. A table that is wider than its box scrolls in the box, and not the page.
+ * Its rows have a line between them and no other border.
+ */
+.visuals-table-parts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.visuals-table-box {
+  overflow-x: auto;
+}
+
+.visuals-table-box:focus-visible {
+  border-radius: 0.125rem;
+  outline: 2px solid var(--_focus);
+  outline-offset: 2px;
+}
+
+.visuals-table-grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.visuals-table-title {
+  padding: 0 0 0.25rem;
+  font-weight: 600;
+  text-align: start;
+}
+
+.visuals-table-head,
+.visuals-table-cell {
+  padding: 0.25rem 0.75rem 0.25rem 0;
+  border-bottom: 1px solid var(--_line);
+  font-weight: 400;
+  text-align: start;
+  vertical-align: top;
+  /* A text of the data keeps its lines. */
+  white-space: pre-line;
+}
+
+.visuals-table-names .visuals-table-head {
+  color: var(--_quiet);
+  white-space: nowrap;
+}
+
+/* The digits of the numbers are below each other, so a person compares them by eye. */
+.visuals-table-grid [data-kind="number"] {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.visuals-table-grid [data-kind="time"] {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.visuals-table-message {
+  margin: 0 0 0.75rem;
+  color: var(--_quiet);
+  font-size: 0.875rem;
+}
+
+.visuals-table-message[hidden] {
+  display: none;
+}
+
+/*
  * With the colors of the system, each part has the color of the text. A dash pattern then tells the lines apart.
  * The sign of a line in the legend has the same pattern.
  */

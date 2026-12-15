@@ -1,0 +1,21 @@
+// The entry `./charts/table`: the data of each shape as a table, and no chart. A page shows it as the table view of a chart, or in the place of a chart that cannot draw.
+export {
+  SHAPE_TABLES,
+  SHAPE_TABLE_FAULT_CODES,
+  shapeCellText,
+  shapeTableGaps,
+  tableOf,
+  type ShapeCell,
+  type ShapePoint,
+  type ShapeRecord,
+  type ShapeTable,
+  type ShapeTableColumn,
+  type ShapeTableFault,
+  type ShapeTableFaultCode,
+  type ShapeTableField,
+  type ShapeTableKind,
+  type ShapeTablePart,
+  type ShapeTablePartSpec,
+  type ShapeTableSpec,
+} from "./shape-table-model.ts";
+export { SHAPE_TABLE_WORDS, createShapeTable, type ShapeTableLook, type ShapeTableOptions, type ShapeTableView, type ShapeTableWords } from "./shape-table-view.ts";

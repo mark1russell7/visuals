@@ -51,6 +51,7 @@
     "./charts/lanes": "./src/charts/lanes.ts",
     "./charts/queue": "./src/charts/queue.ts",
     "./charts/ranges": "./src/charts/ranges.ts",
+    "./charts/table": "./src/charts/table.ts",
     "./charts.css": "./styles/charts.css",
     "./package.json": "./package.json"
   },
@@ -181,6 +182,11 @@
         "types": "./build/charts/ranges.d.ts",
         "import": "./build/charts/ranges.js",
         "default": "./build/charts/ranges.js"
+      },
+      "./charts/table": {
+        "types": "./build/charts/table.d.ts",
+        "import": "./build/charts/table.js",
+        "default": "./build/charts/table.js"
       },
       "./charts.css": "./styles/charts.css",
       "./package.json": "./package.json"

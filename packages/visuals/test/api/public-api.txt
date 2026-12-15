@@ -520,6 +520,25 @@ type RangeTable: build/ranges.chunk.d.ts#RangeTable
 type RangeValueTexts: build/ranges.chunk.d.ts#RangeValueTexts
 type RangeValues: build/ranges.chunk.d.ts#RangeValues
 type RangeWords: build/ranges.chunk.d.ts#RangeWords
+SHAPE_TABLES: build/table.chunk.d.ts#SHAPE_TABLES
+SHAPE_TABLE_FAULT_CODES: build/table.chunk.d.ts#SHAPE_TABLE_FAULT_CODES
+SHAPE_TABLE_WORDS: build/table.chunk.d.ts#SHAPE_TABLE_WORDS
+type ShapeCell: build/table.chunk.d.ts#ShapeCell
+type ShapePoint: build/table.chunk.d.ts#ShapePoint
+type ShapeRecord: build/table.chunk.d.ts#ShapeRecord
+type ShapeTable: build/table.chunk.d.ts#ShapeTable
+type ShapeTableColumn: build/table.chunk.d.ts#ShapeTableColumn
+type ShapeTableFault: build/table.chunk.d.ts#ShapeTableFault
+type ShapeTableFaultCode: build/table.chunk.d.ts#ShapeTableFaultCode
+type ShapeTableField: build/table.chunk.d.ts#ShapeTableField
+type ShapeTableKind: build/table.chunk.d.ts#ShapeTableKind
+type ShapeTableLook: build/table.chunk.d.ts#ShapeTableLook
+type ShapeTableOptions: build/table.chunk.d.ts#ShapeTableOptions
+type ShapeTablePart: build/table.chunk.d.ts#ShapeTablePart
+type ShapeTablePartSpec: build/table.chunk.d.ts#ShapeTablePartSpec
+type ShapeTableSpec: build/table.chunk.d.ts#ShapeTableSpec
+type ShapeTableView: build/table.chunk.d.ts#ShapeTableView
+type ShapeTableWords: build/table.chunk.d.ts#ShapeTableWords
 axisPart: build/axis.chunk.d.ts#axisPart
 axisText: build/axis.chunk.d.ts#axisText
 checkFan: build/fan.chunk.d.ts#checkFan
@@ -530,6 +549,7 @@ createFan: build/fan.chunk.d.ts#createFan
 createLanes: build/lanes.chunk.d.ts#createLanes
 createQueue: build/queue.chunk.d.ts#createQueue
 createRangeCards: build/ranges.chunk.d.ts#createRangeCards
+createShapeTable: build/table.chunk.d.ts#createShapeTable
 fanBands: build/fan.chunk.d.ts#fanBands
 fanFormat: build/fan.chunk.d.ts#fanFormat
 fanLinePicture: build/fan.chunk.d.ts#fanLinePicture
@@ -576,6 +596,9 @@ rangeStripHeight: build/ranges.chunk.d.ts#rangeStripHeight
 rangeTable: build/ranges.chunk.d.ts#rangeTable
 rangeText: build/ranges.chunk.d.ts#rangeText
 rangeValuesText: build/ranges.chunk.d.ts#rangeValuesText
+shapeCellText: build/table.chunk.d.ts#shapeCellText
+shapeTableGaps: build/table.chunk.d.ts#shapeTableGaps
+tableOf: build/table.chunk.d.ts#tableOf
 tickStep: build/axis.chunk.d.ts#tickStep
 tightAxis: build/axis.chunk.d.ts#tightAxis
 valueText: build/axis.chunk.d.ts#valueText
@@ -750,6 +773,32 @@ rangeStripHeight: build/ranges.chunk.d.ts#rangeStripHeight
 rangeTable: build/ranges.chunk.d.ts#rangeTable
 rangeText: build/ranges.chunk.d.ts#rangeText
 rangeValuesText: build/ranges.chunk.d.ts#rangeValuesText
+
+## ./charts/table (build/charts/table.d.ts): names
+
+SHAPE_TABLES: build/table.chunk.d.ts#SHAPE_TABLES
+SHAPE_TABLE_FAULT_CODES: build/table.chunk.d.ts#SHAPE_TABLE_FAULT_CODES
+SHAPE_TABLE_WORDS: build/table.chunk.d.ts#SHAPE_TABLE_WORDS
+type ShapeCell: build/table.chunk.d.ts#ShapeCell
+type ShapePoint: build/table.chunk.d.ts#ShapePoint
+type ShapeRecord: build/table.chunk.d.ts#ShapeRecord
+type ShapeTable: build/table.chunk.d.ts#ShapeTable
+type ShapeTableColumn: build/table.chunk.d.ts#ShapeTableColumn
+type ShapeTableFault: build/table.chunk.d.ts#ShapeTableFault
+type ShapeTableFaultCode: build/table.chunk.d.ts#ShapeTableFaultCode
+type ShapeTableField: build/table.chunk.d.ts#ShapeTableField
+type ShapeTableKind: build/table.chunk.d.ts#ShapeTableKind
+type ShapeTableLook: build/table.chunk.d.ts#ShapeTableLook
+type ShapeTableOptions: build/table.chunk.d.ts#ShapeTableOptions
+type ShapeTablePart: build/table.chunk.d.ts#ShapeTablePart
+type ShapeTablePartSpec: build/table.chunk.d.ts#ShapeTablePartSpec
+type ShapeTableSpec: build/table.chunk.d.ts#ShapeTableSpec
+type ShapeTableView: build/table.chunk.d.ts#ShapeTableView
+type ShapeTableWords: build/table.chunk.d.ts#ShapeTableWords
+createShapeTable: build/table.chunk.d.ts#createShapeTable
+shapeCellText: build/table.chunk.d.ts#shapeCellText
+shapeTableGaps: build/table.chunk.d.ts#shapeTableGaps
+tableOf: build/table.chunk.d.ts#tableOf
 
 ## ./charts.css: no declaration file for ./styles/charts.css
 
@@ -3462,6 +3511,138 @@ interface StagePolar {
 
 ### build/stage.chunk.d.ts#createStage
 declare function createStage<P, T extends StageTheme = StageTheme>(container: HTMLElement, options: StageOptions<P, T>): Stage<P, T> | undefined;
+
+### build/table.chunk.d.ts#SHAPE_TABLES
+declare const SHAPE_TABLES: Readonly<Record<string, ShapeTableSpec>>;
+
+### build/table.chunk.d.ts#SHAPE_TABLE_FAULT_CODES
+declare const SHAPE_TABLE_FAULT_CODES: readonly ["shape", "data", "part", "row"];
+
+### build/table.chunk.d.ts#SHAPE_TABLE_WORDS
+declare const SHAPE_TABLE_WORDS: ShapeTableWords;
+
+### build/table.chunk.d.ts#ShapeCell
+type ShapeCell = string | number | boolean | ShapePoint | null;
+
+### build/table.chunk.d.ts#ShapePoint
+interface ShapePoint {
+  readonly lat: number;
+  readonly lon: number;
+}
+
+### build/table.chunk.d.ts#ShapeRecord
+interface ShapeRecord {
+  readonly id: string;
+  readonly parts: readonly {
+    readonly name: string;
+    readonly optional?: boolean;
+    readonly fields: readonly {
+      readonly name: string;
+      readonly kind: string;
+      readonly optional?: boolean;
+    }[];
+  }[];
+}
+
+### build/table.chunk.d.ts#ShapeTable
+interface ShapeTable {
+  readonly shape: string;
+  readonly title: string;
+  readonly parts: readonly ShapeTablePart[];
+  readonly faults: readonly ShapeTableFault[];
+}
+
+### build/table.chunk.d.ts#ShapeTableColumn
+interface ShapeTableColumn {
+  readonly field: string;
+  readonly name: string;
+  readonly kind: ShapeTableKind;
+}
+
+### build/table.chunk.d.ts#ShapeTableFault
+interface ShapeTableFault {
+  readonly code: ShapeTableFaultCode;
+  readonly part: string;
+  readonly message: string;
+}
+
+### build/table.chunk.d.ts#ShapeTableFaultCode
+type ShapeTableFaultCode = (typeof SHAPE_TABLE_FAULT_CODES)[number];
+
+### build/table.chunk.d.ts#ShapeTableField
+interface ShapeTableField {
+  readonly field: string;
+  readonly name: string;
+  readonly kind: ShapeTableKind;
+  readonly optional?: boolean;
+}
+
+### build/table.chunk.d.ts#ShapeTableKind
+type ShapeTableKind = "number" | "text" | "key" | "time" | "point" | "value";
+
+### build/table.chunk.d.ts#ShapeTableLook
+interface ShapeTableLook {
+  readonly shape?: string | undefined;
+  readonly label?: string | undefined;
+}
+
+### build/table.chunk.d.ts#ShapeTableOptions
+interface ShapeTableOptions {
+  readonly shape: string;
+  readonly data: unknown;
+  readonly label: string;
+  readonly cell?: ((value: ShapeCell, column: ShapeTableColumn) => string | undefined) | undefined;
+  readonly words?: Partial<ShapeTableWords> | undefined;
+}
+
+### build/table.chunk.d.ts#ShapeTablePart
+interface ShapeTablePart {
+  readonly name: string;
+  readonly title: string;
+  readonly columns: readonly ShapeTableColumn[];
+  readonly rows: readonly (readonly ShapeCell[])[];
+}
+
+### build/table.chunk.d.ts#ShapeTablePartSpec
+interface ShapeTablePartSpec {
+  readonly name: string;
+  readonly title: string;
+  readonly optional?: boolean;
+  readonly columns: readonly ShapeTableField[];
+}
+
+### build/table.chunk.d.ts#ShapeTableSpec
+interface ShapeTableSpec {
+  readonly title: string;
+  readonly parts: readonly ShapeTablePartSpec[];
+}
+
+### build/table.chunk.d.ts#ShapeTableView
+interface ShapeTableView {
+  readonly element: HTMLElement;
+  table(): ShapeTable;
+  setData(data: unknown, look?: ShapeTableLook): void;
+  dispose(): void;
+}
+
+### build/table.chunk.d.ts#ShapeTableWords
+interface ShapeTableWords {
+  readonly item: (name: string, title: string) => string;
+  readonly empty: string;
+  readonly fault: (message: string) => string;
+}
+
+### build/table.chunk.d.ts#createShapeTable
+declare function createShapeTable(container: HTMLElement, options: ShapeTableOptions): ShapeTableView;
+
+### build/table.chunk.d.ts#shapeCellText
+declare function shapeCellText(cell: ShapeCell, column: ShapeTableColumn): string;
+
+### build/table.chunk.d.ts#shapeTableGaps
+declare function shapeTableGaps(shapes: readonly ShapeRecord[]): readonly string[];
+
+### build/table.chunk.d.ts#tableOf
+declare function tableOf(shape: string, data: unknown): ShapeTable;
 
 ### build/theme.chunk.d.ts#StageTheme
 interface StageTheme {
