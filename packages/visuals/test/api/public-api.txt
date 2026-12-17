@@ -183,6 +183,71 @@ SIGN_RADIUS: build/markers.d.ts#SIGN_RADIUS
 createMarkers: build/markers.d.ts#createMarkers
 signReach: build/markers.d.ts#signReach
 
+## ./capacity (build/capacity.d.ts): names
+
+BLOCK_GAP: build/solids.chunk.d.ts#BLOCK_GAP
+type BeamMark: build/solids.chunk.d.ts#BeamMark
+type BeltCounts: build/solids.chunk.d.ts#BeltCounts
+type BeltItem: build/solids.chunk.d.ts#BeltItem
+type BeltMark: build/solids.chunk.d.ts#BeltMark
+type BeltPlace: build/solids.chunk.d.ts#BeltPlace
+type BeltTrack: build/solids.chunk.d.ts#BeltTrack
+type BlockFill: build/solids.chunk.d.ts#BlockFill
+type BlockMark: build/solids.chunk.d.ts#BlockMark
+type BlockPart: build/solids.chunk.d.ts#BlockPart
+CAPACITY_FAULT_CODES: build/capacity.d.ts#CAPACITY_FAULT_CODES
+CAPACITY_STATES: build/solids.chunk.d.ts#CAPACITY_STATES
+CAPACITY_TYPES: build/solids.chunk.d.ts#CAPACITY_TYPES
+CAPACITY_WORDS: build/solids.chunk.d.ts#CAPACITY_WORDS
+type CapacityColors: build/solids.chunk.d.ts#CapacityColors
+type CapacityFault: build/capacity.d.ts#CapacityFault
+type CapacityFaultCode: build/capacity.d.ts#CapacityFaultCode
+type CapacityMark: build/solids.chunk.d.ts#CapacityMark
+type CapacityPicture: build/solids.chunk.d.ts#CapacityPicture
+type CapacityPictureOptions: build/solids.chunk.d.ts#CapacityPictureOptions
+type CapacityState: build/solids.chunk.d.ts#CapacityState
+type CapacityText: build/solids.chunk.d.ts#CapacityText
+type CapacityTextOptions: build/solids.chunk.d.ts#CapacityTextOptions
+type CapacityType: build/solids.chunk.d.ts#CapacityType
+type CapacityWords: build/solids.chunk.d.ts#CapacityWords
+DIAL_START: build/solids.chunk.d.ts#DIAL_START
+DIAL_SWEEP: build/solids.chunk.d.ts#DIAL_SWEEP
+type DialMark: build/solids.chunk.d.ts#DialMark
+PULSE_RATE_MOST: build/solids.chunk.d.ts#PULSE_RATE_MOST
+PULSE_TIME: build/solids.chunk.d.ts#PULSE_TIME
+type SlotsMark: build/solids.chunk.d.ts#SlotsMark
+type Solid: build/solids.chunk.d.ts#Solid
+type SolidOptions: build/solids.chunk.d.ts#SolidOptions
+type SolidRole: build/solids.chunk.d.ts#SolidRole
+beamPulses: build/solids.chunk.d.ts#beamPulses
+beltCounts: build/solids.chunk.d.ts#beltCounts
+beltLeave: build/solids.chunk.d.ts#beltLeave
+beltPlaces: build/solids.chunk.d.ts#beltPlaces
+beltTrack: build/solids.chunk.d.ts#beltTrack
+blockFill: build/solids.chunk.d.ts#blockFill
+blockParts: build/solids.chunk.d.ts#blockParts
+capacityAnchor: build/solids.chunk.d.ts#capacityAnchor
+capacityExtent: build/solids.chunk.d.ts#capacityExtent
+capacitySigns: build/solids.chunk.d.ts#capacitySigns
+capacitySolids: build/solids.chunk.d.ts#capacitySolids
+capacityText: build/solids.chunk.d.ts#capacityText
+capacityView: build/solids.chunk.d.ts#capacityView
+checkCapacity: build/capacity.d.ts#checkCapacity
+dialAngle: build/solids.chunk.d.ts#dialAngle
+drawCapacity: build/solids.chunk.d.ts#drawCapacity
+slotCenter: build/solids.chunk.d.ts#slotCenter
+slotCounts: build/solids.chunk.d.ts#slotCounts
+slotRows: build/solids.chunk.d.ts#slotRows
+slotStates: build/solids.chunk.d.ts#slotStates
+transformCapacity: build/solids.chunk.d.ts#transformCapacity
+
+## ./capacity-stage (build/capacity-stage.d.ts): names
+
+type CapacityContent: build/capacity-stage.d.ts#CapacityContent
+type CapacityOptions: build/capacity-stage.d.ts#CapacityOptions
+type CapacityTheme: build/capacity-stage.d.ts#CapacityTheme
+createCapacity: build/capacity-stage.d.ts#createCapacity
+
 ## ./scrubber (build/scrubber.d.ts): names
 
 FRAME_LIMIT: build/scrubber.d.ts#FRAME_LIMIT
@@ -1382,6 +1447,42 @@ declare function stackOrder<B extends SlabBox>(board: SlabBoard<B>, labelOf?: (b
 
 ### build/board.chunk.d.ts#stackOverlaps
 declare function stackOverlaps(board: SlabBoard, metrics?: SlabMetrics): StackOverlap[];
+
+### build/capacity-stage.d.ts#CapacityContent
+interface CapacityContent extends StageContent<CapacityMark, CapacityTheme> {
+  setMarks(marks: readonly CapacityMark[]): void;
+  setTime(seconds: number): void;
+  show(test: (mark: CapacityMark) => boolean): void;
+}
+
+### build/capacity-stage.d.ts#CapacityOptions
+interface CapacityOptions {
+  readonly clock?: (() => number) | undefined;
+}
+
+### build/capacity-stage.d.ts#CapacityTheme
+interface CapacityTheme extends StageTheme, CapacityColors {}
+
+### build/capacity-stage.d.ts#createCapacity
+export declare function createCapacity(marks: readonly CapacityMark[], options?: CapacityOptions): CapacityContent;
+
+### build/capacity.d.ts#CAPACITY_FAULT_CODES
+export declare const CAPACITY_FAULT_CODES: readonly ["type", "level", "name", "label", "number", "direction", "angle", "size", "grid", "value", "order", "path"];
+
+### build/capacity.d.ts#CapacityFault
+interface CapacityFault {
+  readonly code: CapacityFaultCode;
+  readonly index: number;
+  readonly record: string;
+  readonly part: string;
+  readonly message: string;
+}
+
+### build/capacity.d.ts#CapacityFaultCode
+type CapacityFaultCode = (typeof CAPACITY_FAULT_CODES)[number];
+
+### build/capacity.d.ts#checkCapacity
+export declare function checkCapacity(marks: readonly CapacityMark[]): readonly CapacityFault[];
 
 ### build/charts/catalog.d.ts#BARS_RECORD
 export declare const BARS_RECORD: {
@@ -4412,6 +4513,262 @@ export declare function drawStill<B extends SlabBox>(board: SlabBoard<B>, angles
 
 ### build/slabs.d.ts#stillStyle
 export declare function stillStyle(colors: StillColors, motion?: boolean): string;
+
+### build/solids.chunk.d.ts#BLOCK_GAP
+declare const BLOCK_GAP = 2;
+
+### build/solids.chunk.d.ts#BeamMark
+interface BeamMark extends MarkBase {
+  readonly type: "beam";
+  readonly from: LinkEnd;
+  readonly to: LinkEnd;
+  readonly width: number;
+  readonly rate: number;
+}
+
+### build/solids.chunk.d.ts#BeltCounts
+interface BeltCounts {
+  readonly later: number;
+  readonly on: number;
+  readonly gone: number;
+}
+
+### build/solids.chunk.d.ts#BeltItem
+interface BeltItem {
+  readonly id: string;
+  readonly enter: number;
+}
+
+### build/solids.chunk.d.ts#BeltMark
+interface BeltMark extends MarkBase {
+  readonly type: "belt";
+  readonly path: readonly Frame[];
+  readonly width: number;
+  readonly speed: number;
+  readonly items: readonly BeltItem[];
+}
+
+### build/solids.chunk.d.ts#BeltPlace
+interface BeltPlace {
+  readonly item: BeltItem;
+  readonly distance: number;
+  readonly at: Point3;
+  readonly segment: number;
+}
+
+### build/solids.chunk.d.ts#BeltTrack
+interface BeltTrack {
+  readonly path: readonly Frame[];
+  readonly starts: readonly number[];
+  readonly length: number;
+}
+
+### build/solids.chunk.d.ts#BlockFill
+interface BlockFill {
+  readonly used: number;
+  readonly held: number;
+  readonly free: number;
+  readonly whole: number;
+  readonly excess: number;
+}
+
+### build/solids.chunk.d.ts#BlockMark
+interface BlockMark extends MarkBase {
+  readonly type: "block";
+  readonly frame: Frame;
+  readonly across: Point3;
+  readonly width: number;
+  readonly depth: number;
+  readonly height: number;
+  readonly capacity: number;
+  readonly used: number;
+  readonly held: number;
+  readonly unit: string;
+}
+
+### build/solids.chunk.d.ts#BlockPart
+interface BlockPart {
+  readonly state: CapacityState;
+  readonly amount: number;
+  readonly from: number;
+  readonly to: number;
+}
+
+### build/solids.chunk.d.ts#CAPACITY_STATES
+declare const CAPACITY_STATES: readonly ["used", "held", "free"];
+
+### build/solids.chunk.d.ts#CAPACITY_TYPES
+declare const CAPACITY_TYPES: readonly ["block", "slots", "dial", "belt", "beam"];
+
+### build/solids.chunk.d.ts#CAPACITY_WORDS
+declare const CAPACITY_WORDS: CapacityWords;
+
+### build/solids.chunk.d.ts#CapacityColors
+interface CapacityColors {
+  readonly levels: Readonly<Record<Level, string>>;
+  readonly held: string;
+  readonly free: string;
+  readonly track: string;
+  readonly accent: string;
+}
+
+### build/solids.chunk.d.ts#CapacityMark
+type CapacityMark = BlockMark | SlotsMark | DialMark | BeltMark | BeamMark;
+
+### build/solids.chunk.d.ts#CapacityPicture
+interface CapacityPicture {
+  readonly svg: string;
+  readonly viewBox: readonly [number, number, number, number];
+  readonly text: CapacityText;
+}
+
+### build/solids.chunk.d.ts#CapacityPictureOptions
+interface CapacityPictureOptions extends CapacityTextOptions {
+  readonly width?: number | undefined;
+  readonly widest?: number | undefined;
+}
+
+### build/solids.chunk.d.ts#CapacityState
+type CapacityState = (typeof CAPACITY_STATES)[number];
+
+### build/solids.chunk.d.ts#CapacityText
+interface CapacityText {
+  readonly level: string;
+  readonly state: string;
+  readonly line: string;
+}
+
+### build/solids.chunk.d.ts#CapacityTextOptions
+interface CapacityTextOptions {
+  readonly time?: number | undefined;
+  readonly words?: Partial<CapacityWords> | undefined;
+}
+
+### build/solids.chunk.d.ts#CapacityType
+type CapacityType = (typeof CAPACITY_TYPES)[number];
+
+### build/solids.chunk.d.ts#CapacityWords
+interface CapacityWords {
+  readonly levels: Readonly<Record<Level, string>>;
+  readonly block: (fill: BlockFill, unit: string) => string;
+  readonly slots: (counts: Readonly<Record<CapacityState, number>>) => string;
+  readonly dial: (value: number, limit: number | undefined) => string;
+  readonly belt: (counts: BeltCounts) => string;
+  readonly beam: (rate: number) => string;
+}
+
+### build/solids.chunk.d.ts#DIAL_START
+declare const DIAL_START: number;
+
+### build/solids.chunk.d.ts#DIAL_SWEEP
+declare const DIAL_SWEEP: number;
+
+### build/solids.chunk.d.ts#DialMark
+interface DialMark extends MarkBase {
+  readonly type: "dial";
+  readonly frame: Frame;
+  readonly across: Point3;
+  readonly radius: number;
+  readonly value: number;
+  readonly limit?: number | undefined;
+}
+
+### build/solids.chunk.d.ts#PULSE_RATE_MOST
+declare const PULSE_RATE_MOST = 8;
+
+### build/solids.chunk.d.ts#PULSE_TIME
+declare const PULSE_TIME = 1.5;
+
+### build/solids.chunk.d.ts#SlotsMark
+interface SlotsMark extends MarkBase {
+  readonly type: "slots";
+  readonly frame: Frame;
+  readonly across: Point3;
+  readonly cell: number;
+  readonly columns: number;
+  readonly slots: readonly CapacityState[];
+}
+
+### build/solids.chunk.d.ts#Solid
+interface Solid {
+  readonly role: SolidRole;
+  readonly center: Point3;
+  readonly axes: readonly [Point3, Point3, Point3];
+  readonly size: readonly [number, number, number];
+}
+
+### build/solids.chunk.d.ts#SolidOptions
+interface SolidOptions {
+  readonly time?: number | undefined;
+  readonly gap?: number | undefined;
+}
+
+### build/solids.chunk.d.ts#SolidRole
+type SolidRole = CapacityState | "track" | "fill" | "needle" | "limit" | "item" | "beam" | "arrow" | "pulse" | "hull";
+
+### build/solids.chunk.d.ts#beamPulses
+declare function beamPulses(mark: BeamMark, time: number): readonly number[];
+
+### build/solids.chunk.d.ts#beltCounts
+declare function beltCounts(mark: BeltMark, time: number, track?: BeltTrack): BeltCounts;
+
+### build/solids.chunk.d.ts#beltLeave
+declare function beltLeave(mark: BeltMark, item: BeltItem, track?: BeltTrack): number;
+
+### build/solids.chunk.d.ts#beltPlaces
+declare function beltPlaces(mark: BeltMark, time: number, track?: BeltTrack): readonly BeltPlace[];
+
+### build/solids.chunk.d.ts#beltTrack
+declare function beltTrack(mark: BeltMark): BeltTrack;
+
+### build/solids.chunk.d.ts#blockFill
+declare function blockFill(mark: BlockMark): BlockFill;
+
+### build/solids.chunk.d.ts#blockParts
+declare function blockParts(mark: BlockMark, gap?: number): readonly BlockPart[];
+
+### build/solids.chunk.d.ts#capacityAnchor
+declare function capacityAnchor(mark: CapacityMark): Point3;
+
+### build/solids.chunk.d.ts#capacityExtent
+declare function capacityExtent(marks: readonly CapacityMark[]): StageExtent;
+
+### build/solids.chunk.d.ts#capacitySigns
+declare function capacitySigns(marks: readonly CapacityMark[]): readonly PointMark[];
+
+### build/solids.chunk.d.ts#capacitySolids
+declare function capacitySolids(mark: CapacityMark, options?: SolidOptions): readonly Solid[];
+
+### build/solids.chunk.d.ts#capacityText
+declare function capacityText(mark: CapacityMark, options?: CapacityTextOptions): CapacityText;
+
+### build/solids.chunk.d.ts#capacityView
+declare function capacityView(marks: readonly CapacityMark[], angles: ViewAngles, margin?: number): StageView;
+
+### build/solids.chunk.d.ts#dialAngle
+declare function dialAngle(value: number): number;
+
+### build/solids.chunk.d.ts#drawCapacity
+declare function drawCapacity(mark: CapacityMark, colors: CapacityColors, options?: CapacityPictureOptions): CapacityPicture;
+
+### build/solids.chunk.d.ts#slotCenter
+declare function slotCenter(mark: SlotsMark, index: number): Point3;
+
+### build/solids.chunk.d.ts#slotCounts
+declare function slotCounts(mark: SlotsMark): Readonly<Record<CapacityState, number>>;
+
+### build/solids.chunk.d.ts#slotRows
+declare function slotRows(mark: SlotsMark): number;
+
+### build/solids.chunk.d.ts#slotStates
+declare function slotStates(counts: {
+  readonly total: number;
+  readonly used: number;
+  readonly held?: number | undefined;
+}): readonly CapacityState[];
+
+### build/solids.chunk.d.ts#transformCapacity
+declare function transformCapacity(marks: readonly CapacityMark[], transform: Transform3): readonly CapacityMark[];
 
 ### build/space.chunk.d.ts#GLOBE_POLAR
 declare const GLOBE_POLAR: {
