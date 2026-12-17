@@ -1,6 +1,7 @@
-import { dot3, length3, type Point3 } from "@mark1russell7/layout-contract";
-import { LEVELS } from "./levels.ts";
-import type { Frame, Mark } from "./mark.ts";
+import type { Mark } from "./mark.ts";
+import { DIRECTION_TOLERANCE, markProbe } from "./probe.ts";
+
+export { DIRECTION_TOLERANCE };
 
 /**
  * These are the codes of the faults of a mark:
@@ -49,12 +50,6 @@ export interface MarkFault {
 }
 
 /**
- * The tolerance of a direction. A unit vector has the length 1 with this tolerance.
- * Two directions are at a right angle when their dot product is 0 with this tolerance.
- */
-export const DIRECTION_TOLERANCE = 1e-6;
-
-/**
  * This function gives the faults of a list of marks, in the sequence of the list. A list with no fault gives an empty list.
  * It examines the values that the types do not hold: finite numbers, unit vectors, sizes, the grid of a field and the names.
  * A producer of marks uses it as a gate in its tests, and a viewer uses it on a list that it did not make.
@@ -66,43 +61,8 @@ export function checkMarks(marks: readonly Mark[]): readonly MarkFault[] {
     const fault = (code: MarkFaultCode, part: string, message: string): void => {
       faults.push({ code, index, record: mark.record, part, message });
     };
-    const finite = (part: string, value: number): boolean => {
-      if (Number.isFinite(value)) return true;
-      fault("number", part, `${part} is not a finite number: ${String(value)}`);
-      return false;
-    };
-    const point = (part: string, value: Point3): boolean => {
-      const x = finite(`${part}.x`, value.x);
-      const y = finite(`${part}.y`, value.y);
-      const z = finite(`${part}.z`, value.z);
-      return x && y && z;
-    };
-    const direction = (part: string, value: Point3): boolean => {
-      if (!point(part, value)) return false;
-      const length = length3(value);
-      if (Math.abs(length - 1) <= DIRECTION_TOLERANCE) return true;
-      fault("direction", part, `${part} is not a unit vector: its length is ${String(length)}`);
-      return false;
-    };
-    const frame = (part: string, value: Frame): boolean => {
-      const at = point(`${part}.at`, value.at);
-      const out = direction(`${part}.out`, value.out);
-      return at && out;
-    };
-    const positive = (part: string, value: number): void => {
-      if (finite(part, value) && value <= 0) fault("size", part, `${part} is not more than 0: ${String(value)}`);
-    };
-    const count = (part: string, value: number): boolean => {
-      if (Number.isInteger(value) && value >= 1) return true;
-      fault("grid", part, `${part} is not a whole number of 1 or more: ${String(value)}`);
-      return false;
-    };
-
-    if (mark.record === "") fault("name", "record", "the mark has no record name");
-    if (mark.kind === "") fault("name", "kind", "the mark has no kind");
-    if (!(LEVELS as readonly string[]).includes(mark.level)) fault("level", "level", `the level is not known: ${String(mark.level)}`);
-    if (mark.label.trim() === "") fault("label", "label", "the mark has no label");
-    else if (/[\r\n]/.test(mark.label)) fault("label", "label", "the label has more than one line");
+    const { finite, point, frame, face, positive, count, base } = markProbe(fault);
+    base(mark);
 
     switch (mark.type) {
       case "point":
@@ -124,12 +84,7 @@ export function checkMarks(marks: readonly Mark[]): readonly MarkFault[] {
         }
         break;
       case "field": {
-        const hasFrame = frame("frame", mark.frame);
-        const hasAcross = direction("across", mark.across);
-        if (hasFrame && hasAcross) {
-          const dot = dot3(mark.frame.out, mark.across);
-          if (Math.abs(dot) > DIRECTION_TOLERANCE) fault("angle", "across", `across is not at a right angle to frame.out: their dot product is ${String(dot)}`);
-        }
+        face(mark.frame, mark.across);
         positive("cell", mark.cell);
         const hasColumns = count("columns", mark.columns);
         const hasRows = count("rows", mark.rows);

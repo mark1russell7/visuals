@@ -135,7 +135,7 @@ export function fieldValue(field: FieldMark, column: number, row: number): numbe
 }
 
 /** This function gives a frame after a transform. The point gets the transform, and the direction gets only its rotation. */
-function transformFrame(frame: Frame, transform: Transform3): Frame {
+export function transformFrame(frame: Frame, transform: Transform3): Frame {
   return { at: transformPoint3(transform, frame.at), out: rotatePoint3(transform.rotation, frame.out) };
 }
 

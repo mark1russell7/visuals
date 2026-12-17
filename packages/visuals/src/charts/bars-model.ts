@@ -2,6 +2,7 @@ import type { Point, Rect } from "@mark1russell7/layout-contract";
 import { axisPart, axisText, niceAxis, valueText, type ChartAxis } from "./axis.ts";
 import { TEXT_GAP, TICK_GAP } from "./dom.ts";
 import { X_TICK_SPACE, Y_TICK_SPACE, stepCount, ticksAcross, ticksUp, type ChartSize, type ChartTick } from "./frame.ts";
+import { estimateWidth, shorterText } from "../text-fit.ts";
 import { CHART_WORDS, type ChartWords } from "./words.ts";
 
 /** One value with its name. It is a row of the shape `categories` of `@mark1russell7/splay/shapes`, after its check, with a series as an option. */
@@ -361,29 +362,11 @@ const VALUE_GAP = 4;
 /** The largest part of the width of a chart that the names of flat bars use. */
 const NAME_PART = 0.4;
 
-/** This function estimates the width of a text, in CSS pixels. A wide letter has the height of the text. */
-const estimate = (text: string): number => [...text].reduce((sum, letter) => sum + ((letter.codePointAt(0) ?? 0) < 0x1100 ? 7.5 : 13), 0);
-
 /** This function gives the measure of a picture. A browser gives the width 0 for a picture that is not in view. */
 const measureOf =
   (options: BarsPictureOptions): ((text: string) => number) =>
   (text) =>
-    options.measure?.(text) || estimate(text);
-
-/** This function makes a text shorter until it fits in a width. A width with no space for one letter gives an empty text. */
-function shorter(text: string, width: number, measure: (text: string) => number): string {
-  if (measure(text) <= width) return text;
-  const letters = [...text];
-  const cut = (count: number): string => `${letters.slice(0, count).join("").trimEnd()}…`;
-  // The search gives the largest count of letters that fits.
-  let low = 0, high = letters.length - 1;
-  while (low < high) {
-    const middle = (low + high + 1) >> 1;
-    if (measure(cut(middle)) <= width) low = middle;
-    else high = middle - 1;
-  }
-  return low > 0 && measure(cut(low)) <= width ? cut(low) : "";
-}
+    options.measure?.(text) || estimateWidth(text);
 
 /** This function tells if two boxes are nearer than a gap. */
 const near = (a: Rect, b: Rect, gap: number): boolean => a.x < b.x + b.w + gap && b.x < a.x + a.w + gap && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -516,7 +499,7 @@ export function barsPicture(set: BarsSet, size: ChartSize, options: BarsPictureO
   const foot = plot.y + plot.h + TICK_GAP + LINE / 2;
   const nameLabels = names.flatMap((name, at) => {
     const middle = (flat ? plot.y : plot.x) + (at + 0.5) * slot;
-    const text = shorter(name, flat ? plot.x - space(below) - TICK_GAP : slot - VALUE_GAP, measure);
+    const text = shorterText(name, flat ? plot.x - space(below) - TICK_GAP : slot - VALUE_GAP, measure);
     if (text === "") return [];
     return [flat ? label(text, plot.x - space(below) - TICK_GAP, middle, "end") : label(text, middle, foot + (below > 0 ? LINE + VALUE_GAP : 0), "middle")];
   });
