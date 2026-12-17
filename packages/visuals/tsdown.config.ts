@@ -50,6 +50,9 @@ const JS_COMMENTS = { legal: true, annotation: true, jsdoc: false } as const;
  */
 const BUNDLED = "@mark1russell7/optional/read";
 
+/** The package of the two escape functions of the flat pictures. The build copies only their code, so a user does not install the package. */
+const BUNDLED_TEXT = "@mark1russell7/text";
+
 /** The start of a doc comment. */
 const DOC_COMMENT = "/**";
 
@@ -120,6 +123,8 @@ export default defineConfig({
     "src/globe-still.ts",
     "src/marks.ts",
     "src/markers.ts",
+    "src/capacity.ts",
+    "src/capacity-stage.ts",
     "src/scrubber.ts",
     "src/labels.ts",
     "src/graph.ts",
@@ -143,7 +148,7 @@ export default defineConfig({
   sourcemap: true,
   dts: true,
   publint: true,
-  deps: { alwaysBundle: [BUNDLED], onlyBundle: ["@mark1russell7/optional"] },
+  deps: { alwaysBundle: [BUNDLED, BUNDLED_TEXT], onlyBundle: ["@mark1russell7/optional", BUNDLED_TEXT] },
   outputOptions: { comments: JS_COMMENTS },
   hooks: {
     "build:done": ({ chunks }) => {

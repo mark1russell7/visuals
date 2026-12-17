@@ -300,12 +300,18 @@ importers:
       '@mark1russell7/cue':
         specifier: ^2.0.0
         version: 2.1.5
+      '@mark1russell7/rigor-generators':
+        specifier: ^0.2.9
+        version: 0.2.10
       '@mark1russell7/rigor-testkit':
         specifier: ^0.2.16
         version: 0.2.16(fast-check@4.11.0)(vitest@5.1.2)
       '@mark1russell7/splay':
         specifier: ^0.2.8
         version: 0.2.9
+      '@mark1russell7/text':
+        specifier: ^0.0.38
+        version: 0.0.38
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.11

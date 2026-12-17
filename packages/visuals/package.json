@@ -38,6 +38,8 @@
     "./globe-still": "./src/globe-still.ts",
     "./marks": "./src/marks.ts",
     "./markers": "./src/markers.ts",
+    "./capacity": "./src/capacity.ts",
+    "./capacity-stage": "./src/capacity-stage.ts",
     "./scrubber": "./src/scrubber.ts",
     "./scrubber.css": "./styles/scrubber.css",
     "./labels": "./src/labels.ts",
@@ -83,8 +85,10 @@
   },
   "devDependencies": {
     "@mark1russell7/cue": "^2.0.0",
+    "@mark1russell7/rigor-generators": "^0.2.9",
     "@mark1russell7/rigor-testkit": "^0.2.16",
     "@mark1russell7/splay": "^0.2.8",
+    "@mark1russell7/text": "^0.0.38",
     "@types/node": "^26.6.5",
     "@types/three": "^0.187.0",
     "@vitest/coverage-v8": "^5.0.3",
@@ -131,6 +135,16 @@
         "types": "./build/markers.d.ts",
         "import": "./build/markers.js",
         "default": "./build/markers.js"
+      },
+      "./capacity": {
+        "types": "./build/capacity.d.ts",
+        "import": "./build/capacity.js",
+        "default": "./build/capacity.js"
+      },
+      "./capacity-stage": {
+        "types": "./build/capacity-stage.d.ts",
+        "import": "./build/capacity-stage.js",
+        "default": "./build/capacity-stage.js"
       },
       "./scrubber": {
         "types": "./build/scrubber.d.ts",
