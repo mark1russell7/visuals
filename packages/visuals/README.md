@@ -2,13 +2,15 @@
 
 3D stages for data. A stage is one canvas of three.js with a camera that a person moves. The content of the stage is your data.
 
-The package has eleven entries and three style sheets:
+The package has the entries and the three style sheets of this list:
 
 - The entry `.` has the camera maths and the model of a replay. It needs no browser, and it does not need `three`.
 - The entry `/marks` has the marks that a viewer draws, as plain data. It needs no browser, and it does not need `three`.
 - The entry `/three` has the stage. It needs the package `three`, version 0.187.0 or later.
 - The entry `/globe` has a content that shows the Earth as a globe, with areas and points on it. It also needs `three`.
 - The entry `/markers` has a content that draws the marks on a stage. It also needs `three`.
+- The entry `/capacity` has the marks of a capacity and of its work, as plain data and as flat pictures in SVG. It needs no browser, and it does not need `three`.
+- The entry `/capacity-stage` has a content that draws these marks on a stage. It also needs `three`.
 - The entry `/scrubber` has a control that sets the time of a picture. It needs a browser, and it does not need `three`.
 - The file `/scrubber.css` is the style sheet of the scrubber.
 - The entry `/labels` has the labels of a stage: a short text next to a point, as an element of the page. It needs a browser.
@@ -28,7 +30,7 @@ The package has eleven entries and three style sheets:
 npm install @mark1russell7/visuals three
 ```
 
-A package that uses only the entries `.`, `/marks`, `/scrubber`, `/graph`, `/slabs` and `/charts` does not install `three`.
+A package that uses only the entries `.`, `/marks`, `/capacity`, `/scrubber`, `/graph`, `/slabs` and `/charts` does not install `three`.
 
 ## A stage
 
@@ -623,6 +625,124 @@ stage?.refresh();
 - `signReach` gives the radius of a sign with its line. Give it to the field `clear` of a label.
 - The pick of a field gives the mark. `fieldValue` reads the value of a cell.
 - The content draws the marks in the space of the stage. `transformMarks` moves the marks of a different space into it.
+
+## The marks of a capacity
+
+The entry `/capacity` has five marks for a computer and its work, or for a different thing with a capacity. Each mark is plain data with a record name, a kind, a level and a label, as each mark of the entry `/marks`.
+
+| Mark | Data | Picture |
+| --- | --- | --- |
+| `block` | A box, a capacity, and the amounts that are used and held | One stack of three parts: used, held and free, with a gap of 2 pixels |
+| `slots` | A grid of cells, each used, held or free | One cell for each place |
+| `dial` | A value from 0 to 1, and a limit when there is one | A ring with a fill, a needle and a limit mark |
+| `belt` | A path, a speed, and items with the time at which each enters | Items that move from the first point to the last point |
+| `beam` | Two ends, a width and a rate | A line with pulses that go from one end to the other end |
+
+```ts
+import { beltPlaces, blockFill, capacityText, checkCapacity, drawCapacity, type BeltMark, type BlockMark, type CapacityColors } from "@mark1russell7/visuals/capacity";
+
+const up = { x: 0, y: 1, z: 0 };
+const memory: BlockMark = {
+  type: "block",
+  record: "computer-1:memory",
+  kind: "memory",
+  level: "ok",
+  label: "Memory",
+  frame: { at: { x: 0, y: 0, z: 0 }, out: up }, // the center of the base, and the direction in which the stack grows
+  across: { x: 1, y: 0, z: 0 },
+  width: 1,
+  depth: 1,
+  height: 2,
+  capacity: 32,
+  used: 12,
+  held: 4,
+  unit: "GB",
+};
+const queue: BeltMark = {
+  type: "belt",
+  record: "queue",
+  kind: "queue",
+  level: "near",
+  label: "Queue",
+  path: [
+    { at: { x: 2, y: 0, z: 0 }, out: up },
+    { at: { x: 6, y: 0, z: 0 }, out: up },
+  ],
+  width: 0.5,
+  speed: 2,
+  items: [
+    { id: "job-1", enter: 0 },
+    { id: "job-2", enter: 1 },
+  ],
+};
+
+checkCapacity([memory, queue]); // => []: the list has no fault
+blockFill(memory).free; // => 16
+beltPlaces(queue, 1.5).map(({ item, distance }) => [item.id, distance]); // => [["job-1", 3], ["job-2", 1]]
+capacityText(memory).state; // => "12 GB used, 4 GB held, 16 GB free of 32 GB"
+
+const colors: CapacityColors = {
+  levels: { unknown: "#55677a", ok: "#1f5fa8", near: "#c9740a", over: "#b81d3a" },
+  held: "#7a5aa8",
+  free: "#6b7280",
+  track: "#c3c7cd",
+  accent: "#16181d",
+};
+// The flat picture, for a list on a phone or for a page with no WebGL 2.
+const { svg } = drawCapacity(memory, colors, { width: 280 });
+```
+
+- The time is an input in seconds, and the model reads no clock. The same time always gives the same picture.
+- An item enters a belt at its time `enter`. It leaves at the time of `beltLeave`: its start, and the length of the path divided by the speed.
+- A block with more in it than its capacity has no free part. Its text tells the amount that is too much.
+- A picture shows 8 pulses for each second at most. The text of a beam gives its real rate.
+- `slotStates` makes the cells of a grid from counts. `transformCapacity` gives the marks in a different space.
+- `checkCapacity` gives the faults of a list, as `checkMarks` does. Use it as a gate in the tests of a producer.
+- `drawCapacity` gives the SVG as a text, its size and the words in it. The option `words` replaces the English words.
+
+No state is in the color alone:
+
+- The sign of each level has its own shape, and the picture has the word of the level.
+- In the flat picture, a used part is solid, a held part has a hatch, and a free part has only its line.
+- On a stage, a held part is thinner than a used part, and a free part is clear. A used cell of a grid is tall, and a free cell is flat.
+
+## The marks of a capacity on a stage
+
+```ts
+import { fitView } from "@mark1russell7/visuals";
+import { capacitySigns, capacityView, type CapacityMark } from "@mark1russell7/visuals/capacity";
+import { createCapacity, type CapacityTheme } from "@mark1russell7/visuals/capacity-stage";
+import { createMarkers, type MarkersTheme } from "@mark1russell7/visuals/markers";
+import type { Mark } from "@mark1russell7/visuals/marks";
+import { createStage, stackContents } from "@mark1russell7/visuals/three";
+
+const marks = [memory, queue];
+const theme: CapacityTheme & MarkersTheme = { ...colors, sky: "#ffffff", ground: "#808080", halo: "#ffffff", field: ["#eef4f1", "#1d7f69"] };
+const start = performance.now();
+const capacity = createCapacity(marks, { clock: () => (performance.now() - start) / 1000 });
+
+const stage = createStage<CapacityMark | Mark, CapacityTheme & MarkersTheme>(box, {
+  // The signs give the shape of each level.
+  content: stackContents<CapacityMark | Mark, CapacityTheme & MarkersTheme>([capacity, createMarkers(capacitySigns(marks))]),
+  theme,
+  label: "A computer and its queue",
+  views: { home: fitView({ polar: 1, azimuth: 0.5 }), queue: capacityView([queue], { polar: 0.9, azimuth: 0 }) },
+  home: "home",
+  onSelect: (mark) => console.log(mark?.record),
+});
+
+// New values in the same picture.
+capacity.setMarks([{ ...memory, used: 20 }, queue]);
+stage?.refresh();
+```
+
+- The option `clock` gives the time of each picture. The stage makes the next picture while an item or a pulse moves.
+- With no clock, `setTime` sets the time. Use it for a replay, then start `refresh` of the stage.
+- For a person who asks for less motion, the stage starts no picture by itself. Each picture then shows the places of its time.
+- The stage sets the light and the dark theme with `setTheme`. The flat picture takes the same record of colors.
+- A pick gives the mark and its distance. A record with a highlight gets a line around it in the color `accent`.
+- `show` hides the marks of a kind, and `capacityView` makes a view of some marks only.
+- The gap of a block is 2 pixels at each distance. The content calculates the blocks again only when the camera moves.
 
 ## A board of slabs
 
