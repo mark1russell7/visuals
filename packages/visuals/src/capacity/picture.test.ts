@@ -139,7 +139,8 @@ describe("drawCapacity", () => {
 
   it("escapes each text of a mark, and refuses a color that is not safe", () => {
     const { svg } = drawCapacity({ ...BLOCK, record: 'a"><script>', label: "<b>&", unit: "<i>" }, colors);
-    expect(svg).not.toMatch(/<(script|b|i)>/u);
+    const tags = (text: string): Set<string> => new Set([...text.matchAll(/<\/?([^\s/>]+)/gu)].map(([, name]) => name ?? ""));
+    expect(tags(svg)).toEqual(tags(drawCapacity(BLOCK, colors).svg));
     expect(svg).toContain("&lt;b&gt;&amp;");
     expect(() => drawCapacity(BLOCK, { ...colors, held: '"/><script>' })).toThrow(RangeError);
   });
