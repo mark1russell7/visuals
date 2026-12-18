@@ -68,6 +68,14 @@ describe("the limit of the axis of the values", () => {
     expect(barsOmissions(barsSet(ONE), { values: { max: 20 } })).toEqual([{ part: "values.max", message: "values.max is below the highest value: 20 is below 30" }]);
   });
 
+  it("is a part that the chart does not draw when each value is 0 and the limit is 0, because the axis then has no length", () => {
+    const zeros: BarsData = { items: [{ name: "Build", value: 0 }, { name: "Test", value: 0 }] };
+    const model = barsModel(zeros, { size: SIZE, values: { max: 0 } });
+    expect(model.axis.min).toBe(0);
+    expect(model.axis.max).toBeGreaterThan(0);
+    expect(barsOmissions(barsSet(zeros), { values: { max: 0 } })).toEqual([{ part: "values.max", message: "values.max is not above the start of the axis: 0 is not above 0" }]);
+  });
+
   it("keeps each bar and each reference line in the plot, for any data, lines and limit", () => {
     const value = fc.double({ min: -1e6, max: 1e6, noNaN: true });
     const anyCase = fc.record({
@@ -149,6 +157,14 @@ describe("the select of a bar", () => {
     expect(selected).toEqual([]);
     plot.dispatchEvent(Object.assign(new Event("click"), { clientX: 630, clientY: 40 }));
     expect(selected).toEqual([{ names: ["Lint"], series: null }]);
+  });
+
+  it("tells the keys of the select to a screen reader only when the chart has onSelect", () => {
+    expect(selecting().one("visuals-bars-range").getAttribute("aria-keyshortcuts")).toBe("Enter Space");
+    expect(mounted({}).one("visuals-bars-range").getAttribute("aria-keyshortcuts")).toBe("Enter Space");
+    const host = fakeHost(640);
+    createBars(host as unknown as HTMLElement, { label: "Jobs", data: ONE });
+    expect(host.all("visuals-bars-range")[0]!.getAttribute("aria-keyshortcuts")).toBeNull();
   });
 
   it("selects the chosen bar with the key Enter or Space, and not with an arrow key", () => {

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { fakeHost } from "../../test/fake-page.ts";
 import { mountBars } from "./bars-mount.ts";
 import { mountLine } from "./line-mount.ts";
-import { CHART_LOGGER, CHART_LOG_ATTRIBUTES, CHART_OMISSION_MESSAGE, logOmissions } from "./log.ts";
+import { CHART_LOGGER, CHART_LOG_ATTRIBUTES, CHART_OMISSION_MESSAGE, logOmissions, type ChartLogger } from "./log.ts";
 
 const DAY = 86_400_000;
 const ROWS = { points: [{ series: "Open", time: 0, value: 3 }, { series: "Open", time: DAY, value: 5 }] };
@@ -58,6 +58,30 @@ describe("the log record of a part that a chart does not draw", () => {
       const records = await telemetry.logRecords();
       expect(records.map((record) => [record.attributes[CHART_LOG_ATTRIBUTES.kind], record.attributes[CHART_LOG_ATTRIBUTES.part]])).toEqual([["bars", "marked"]]);
     });
+  });
+
+  it("goes to the logger of the page when the chart has one, and not to otel-ts", async () => {
+    const telemetry = capture();
+    const warnings: [string, Readonly<Record<string, string>>][] = [];
+    const logger: ChartLogger = { warn: (message, attributes) => warnings.push([message, attributes]) };
+    mountBars(fakeHost() as unknown as HTMLElement, { props: { label: "Jobs", values: { max: 0 } }, rows: { items: [{ name: "Build", value: 0 }] }, logger });
+    mountLine(fakeHost() as unknown as HTMLElement, { props: { label: "Open items", dashed: ["Plan"] }, rows: ROWS, logger });
+    await vi.waitFor(() => {
+      expect(warnings.map(([message, attributes]) => [message, attributes[CHART_LOG_ATTRIBUTES.kind], attributes[CHART_LOG_ATTRIBUTES.part], attributes[CHART_LOG_ATTRIBUTES.reason]])).toEqual([
+        [CHART_OMISSION_MESSAGE, "bars", "values.max", "values.max is not above the start of the axis: 0 is not above 0"],
+        [CHART_OMISSION_MESSAGE, "line", "dashed[0]", "dashed[0] names a series that the data does not have: Plan"],
+      ]);
+    });
+    expect(await telemetry.logRecords()).toEqual([]);
+  });
+
+  it("does not stop a chart when the logger of the page throws", async () => {
+    const logger: ChartLogger = {
+      warn: () => {
+        throw new Error("The logger is closed.");
+      },
+    };
+    await expect(logOmissions("line", "Open items", [{ part: "dashed[0]", message: "dashed[0] names a series that the data does not have: Plan" }], logger)).resolves.toBeUndefined();
   });
 
   it("does not come from a chart that draws each part of its options", async () => {

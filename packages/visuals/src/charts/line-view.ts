@@ -3,7 +3,7 @@ import { axisPart, type AxisRule, type ChartAxis } from "./axis.ts";
 import { KEY_LINE, TICK_GAP, chartElements, followChoice, followSize, leftFor, setAttribute as set, thinTexts } from "./dom.ts";
 import { linesAcross, nearestAt, pixel as fmt, type ChartTick } from "./frame.ts";
 import { LINE_INSET, LINE_WORDS, checkLine, lineFormat, lineNames, lineOmissions, linePicture, lineReadout, lineSet, lineText, lineTimeAt, type LineChoice, type LineData, type LineFault, type LineFormat, type LineModel, type LinePictureOptions, type LineWords } from "./line-model.ts";
-import { omissionLog } from "./log.ts";
+import { omissionLog, type ChartLogger } from "./log.ts";
 
 /**
  * The parts of the look of a line chart that change with its data.
@@ -32,6 +32,11 @@ export interface LineOptions extends LineLook {
    * A page gives the time to `setTime` of a second chart. Then the two charts show one time.
    */
   readonly onTime?: ((time: number | undefined) => void) | undefined;
+  /**
+   * The logger of the warnings about the parts of the options that the chart does not draw. Give the logger of the page, for example `diagnostics` of otel-ts.
+   * With no logger, the warnings go to otel-ts in Node, and nowhere in a browser.
+   */
+  readonly logger?: ChartLogger | undefined;
 }
 
 /** The view of a line chart in a page. It has a legend, the picture with a line at the chosen time, and a readout of that time. */
@@ -94,7 +99,7 @@ export function createLine(container: HTMLElement, options: LineOptions): LineVi
     return sign(line);
   };
   /** This function logs the parts of the options that the chart does not draw, when they change. */
-  const logOmissions = omissionLog("line");
+  const logOmissions = omissionLog("line", options.logger);
   const bandSign = (series: number): SVGSVGElement => sign(shape("rect", "visuals-line-band", { x: 0, y: 1, width: 16, height: 8, rx: 2, "data-series": series }));
 
   const element = make("div", "visuals-chart visuals-line");

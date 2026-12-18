@@ -1,5 +1,6 @@
 import type { BarsData, BarsDirection } from "./bars-model.ts";
 import { createBars, type BarsLook, type BarsPick } from "./bars-view.ts";
+import type { ChartLogger } from "./log.ts";
 import type { AxisLimits, ChartReference } from "./parts.ts";
 
 /** The props of the bar chart in a page document. Each prop is optional, and `BARS_RECORD` has their JSON Schema. */
@@ -33,6 +34,17 @@ export interface BarsPicked {
   readonly series: string | null;
 }
 
+/** The payload of the event `select` of a bar chart: the names and the series of the selected bar. A select always has a bar, so its names are not `null`. */
+export interface BarsSelected {
+  /** The names of the bar: one name, or each name of the bar of the other names. */
+  readonly names: readonly string[];
+  /** The name of the series, or `null` when the data has no name of a series. */
+  readonly series: string | null;
+}
+
+/** An event of a bar chart with its payload: `pick` with `BarsPicked`, or `select` with `BarsSelected`. */
+export type BarsEvent = [event: "pick", payload: BarsPicked] | [event: "select", payload: BarsSelected];
+
 /** The input of `mountBars`: the props and the rows of a block of a page, and the function that gets the events. */
 export interface BarsMountInput {
   readonly props?: BarsProps | null | undefined;
@@ -42,7 +54,9 @@ export interface BarsMountInput {
    * This function gets each event of the chart. The event `pick` comes when a person chooses a bar or leaves the chart.
    * The event `select` comes after a click on a bar, or the key Enter or Space on the chosen bar.
    */
-  readonly emit?: ((event: "pick" | "select", payload: BarsPicked) => void) | undefined;
+  readonly emit?: ((...event: BarsEvent) => void) | undefined;
+  /** The logger of the warnings about the parts of the props that the chart does not draw. With no logger, the warnings go to otel-ts in Node, and nowhere in a browser. */
+  readonly logger?: ChartLogger | undefined;
 }
 
 /** A bar chart that a host of components put in its page. */
@@ -78,11 +92,13 @@ export function mountBars(element: HTMLElement, input: BarsMountInput): BarsMoun
   const view = createBars(element, {
     ...lookOf(input.props),
     data: input.rows ?? NO_DATA,
+    logger: input.logger,
     onBar: (bar: BarsPick | undefined) => {
       input.emit?.("pick", bar ?? NO_BAR);
     },
     onSelect: (bar: BarsPick) => {
-      input.emit?.("select", bar);
+      const selected: BarsSelected = { names: bar.names, series: bar.series };
+      input.emit?.("select", selected);
     },
   });
   return {

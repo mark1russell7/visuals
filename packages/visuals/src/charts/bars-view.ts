@@ -1,6 +1,6 @@
 import type { Rect } from "@mark1russell7/layout-contract";
 import { KEY_LINE, chartElements, followChoice, followSize, setAttribute as set } from "./dom.ts";
-import { omissionLog } from "./log.ts";
+import { omissionLog, type ChartLogger } from "./log.ts";
 import { linesAcross, pixel as fmt, type ChartSize } from "./frame.ts";
 import {
   BARS_WORDS,
@@ -63,7 +63,15 @@ export interface BarsOptions extends BarsLook {
    * A pointer that only moves over a bar does not select it. With this function, the plot shows a pointer for a click.
    */
   readonly onSelect?: ((bar: BarsPick) => void) | undefined;
+  /**
+   * The logger of the warnings about the parts of the options that the chart does not draw. Give the logger of the page, for example `diagnostics` of otel-ts.
+   * With no logger, the warnings go to otel-ts in Node, and nowhere in a browser.
+   */
+  readonly logger?: ChartLogger | undefined;
 }
+
+/** The keys that select the chosen bar, in the form of the attribute `aria-keyshortcuts`. */
+const SELECT_KEYS = "Enter Space";
 
 /** The view of a bar chart in a page. It has a legend, the picture, and a readout of the chosen bar. */
 export interface BarsView {
@@ -158,7 +166,7 @@ export function createBars(container: HTMLElement, options: BarsOptions): BarsVi
   /** This function gives the sign of a reference line. */
   const referenceSign = (index: number): SVGSVGElement => sign(shape("path", "visuals-bars-reference", bars.references[index]?.alert === true ? { d: KEY_LINE, "data-alert": "" } : { d: KEY_LINE }));
   /** This function logs the parts of the options that the chart does not draw, when they change. */
-  const logOmissions = omissionLog("bars");
+  const logOmissions = omissionLog("bars", options.logger);
   const seriesName = (series: number): string => bars.series[series] || words.value;
 
   /** The state of the data: data with a fault and data with no item have no picture. */
@@ -180,6 +188,9 @@ export function createBars(container: HTMLElement, options: BarsOptions): BarsVi
     const references = now !== "ready" ? [] : bars.references.map((line, index) => entry(referenceSign(index), line.name));
     legend.replaceChildren(...entries, ...references);
     element.toggleAttribute("data-select", options.onSelect !== undefined);
+    // A screen reader tells the keys that select the chosen bar.
+    if (options.onSelect === undefined) range.removeAttribute("aria-keyshortcuts");
+    else range.setAttribute("aria-keyshortcuts", SELECT_KEYS);
     void logOmissions(look.label ?? "", now === "ready" ? barsOmissions(bars, look) : []);
     range.max = String(Math.max(0, stops.length - 1));
     range.disabled = now !== "ready";

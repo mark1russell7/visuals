@@ -61,8 +61,11 @@ export interface UsedLimits {
  * This function gives the limits of an axis that a chart uses for the values from `low` to `high`.
  * A limit that is not a finite number, or that cuts a value, is not used. `part` is the name of the limits in the options, for example `values`.
  * With no value, the low end is `Infinity` and the high end is `-Infinity`. Then the chart uses each finite limit, if the start is before the end.
+ *
+ * `floor` is the floor of the axis, for example 0 for a count. With no `min`, an axis of values at the floor starts at the floor.
+ * Then a `max` at the floor gives an axis with no length, so the chart does not use it.
  */
-export function usedLimits(limits: AxisLimits | undefined, low: number, high: number, part: string): UsedLimits {
+export function usedLimits(limits: AxisLimits | undefined, low: number, high: number, part: string, floor?: number): UsedLimits {
   const omissions: ChartOmission[] = [];
   const check = (end: "min" | "max"): number | undefined => {
     const value = limits?.[end];
@@ -78,6 +81,10 @@ export function usedLimits(limits: AxisLimits | undefined, low: number, high: nu
   let max = check("max");
   if (min !== undefined && max !== undefined && !(min < max)) {
     omissions.push({ part: `${part}.max`, message: `${part}.max is not above ${part}.min: ${String(max)} is not above ${String(min)}` });
+    max = undefined;
+  } else if (min === undefined && max !== undefined && floor !== undefined && low >= floor && !(max > floor)) {
+    // Each value is at the floor, so the axis starts at the floor.
+    omissions.push({ part: `${part}.max`, message: `${part}.max is not above the start of the axis: ${String(max)} is not above ${String(floor)}` });
     max = undefined;
   }
   return { min, max, omissions };

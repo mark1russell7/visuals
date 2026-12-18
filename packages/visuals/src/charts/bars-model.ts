@@ -218,14 +218,17 @@ export interface BarsForm {
   readonly values?: AxisLimits | undefined;
 }
 
+/** The floor of the axis of the values of a bar chart. A bar starts at 0. */
+const BARS_FLOOR = 0;
+
 /**
  * This function gives the axis of the values. The axis always has the value 0, because a person compares the lengths of the bars.
  * A stack has two sums: the values above 0 on one side of the zero, and the values below 0 on the other side.
  */
 function axisOf(set: BarsSet, form: BarsForm, count?: number): ChartAxis {
   const { low, high } = extentOf(set, form);
-  const { min, max } = usedLimits(form.values, low, high, "values");
-  return fixedAxis(niceAxis(Math.min(low, min ?? 0), Math.max(high, max ?? 0), count, { floor: 0, whole: form.whole }), min, max);
+  const { min, max } = usedLimits(form.values, low, high, "values", BARS_FLOOR);
+  return fixedAxis(niceAxis(Math.min(low, min ?? 0), Math.max(high, max ?? 0), count, { floor: BARS_FLOOR, whole: form.whole }), min, max);
 }
 
 /** This function gives the range of the values of a bar chart, with the value 0, the ends of each stack and each reference line. */
@@ -272,7 +275,7 @@ export function barsOmissions(set: BarsSet, options: BarsForm & BarsChoice = {})
     ...referenceOmissions(options.references),
     ...(options.marked === undefined ? [] : named("marked", options.marked)),
     ...Object.keys(options.notes ?? {}).flatMap((name) => named(`notes[${JSON.stringify(name)}]`, name)),
-    ...usedLimits(options.values, low, high, "values").omissions,
+    ...usedLimits(options.values, low, high, "values", BARS_FLOOR).omissions,
   ];
 }
 

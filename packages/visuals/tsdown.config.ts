@@ -17,17 +17,19 @@ import { defineConfig } from "tsdown";
  * The entry `./charts` gives each view together, for a page with a bundler. It has no budget, and the build tells its size.
  */
 const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
-  // Measured: 42,392 bytes on 2026-12-18, with no doc comments. 42,392 × 1.1 = 46,631. The model places each text, so the view needs no second layout.
+  // Measured: 43,263 bytes on 2026-12-18, with no doc comments. 43,263 × 1.1 = 47,590. The model places each text, so the view needs no second layout.
   // The earlier measure was 32,920 bytes on 2026-12-15. The view now draws reference lines, a marked bar and notes, selects a bar and records each part that it does not draw.
-  ["charts/bars", 46_700],
+  // The records go to the logger of the page. Only in Node, the view loads the logger of otel-ts.
+  ["charts/bars", 47_600],
   // Measured: 25,752 bytes on 2026-12-12, with no doc comments. 25,752 × 1.1 = 28,327.
   ["charts/fan", 28_400],
   // Measured: 28,326 bytes on 2026-12-12, with no doc comments. 28,326 × 1.1 = 31,159.
   ["charts/lanes", 31_200],
   // Measured: 25,645 bytes on 2026-12-12, with no doc comments. 25,645 × 1.1 = 28,210.
-  // Measured: 41,294 bytes on 2026-12-18, with no doc comments. 41,294 × 1.1 = 45,423. The view has two plots and an axis of the time.
+  // Measured: 41,872 bytes on 2026-12-18, with no doc comments. 41,872 × 1.1 = 46,060. The view has two plots and an axis of the time.
   // The earlier measure was 33,501 bytes on 2026-12-15. The view now draws reference lines, dashed series and axis limits, and records each part that it does not draw.
-  ["charts/line", 45_500],
+  // The records go to the logger of the page. Only in Node, the view loads the logger of otel-ts.
+  ["charts/line", 46_100],
   ["charts/queue", 28_300],
   // Measured: 28,332 bytes on 2026-12-12, with no doc comments. 28,332 × 1.1 = 31,166.
   ["charts/ranges", 31_200],
@@ -62,6 +64,7 @@ const DOC_COMMENT = "/**";
 interface BuiltCode {
   readonly code: string;
   readonly imports: readonly string[];
+  readonly dynamicImports: readonly string[];
 }
 
 /** The measure of a file of the build with its imports: the bytes, the files, and if one of the files has a doc comment. */
@@ -94,10 +97,11 @@ function loadOf(code: ReadonlyMap<string, BuiltCode>, file: string): Load {
 
 /**
  * This function gives the packages that an entry of the build imports, also through its chunks.
+ * It reads the static imports and the dynamic imports. A page with no bundler cannot load a package by its name in either.
  * The entry of a view imports no package, so a page with no bundler loads it.
  */
 function packagesOf(code: ReadonlyMap<string, BuiltCode>, file: string): string[] {
-  const imports = loadOf(code, file).files.flatMap((name) => code.get(name)?.imports ?? []);
+  const imports = loadOf(code, file).files.flatMap((name) => [...(code.get(name)?.imports ?? []), ...(code.get(name)?.dynamicImports ?? [])]);
   return [...new Set(imports.filter((name) => !code.has(name)))];
 }
 

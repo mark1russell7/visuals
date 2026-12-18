@@ -17,6 +17,18 @@ describe("usedLimits", () => {
     expect(usedLimits({ min: 5, max: 5 }, Infinity, -Infinity, "times")).toMatchObject({ min: 5, max: undefined });
   });
 
+  it("does not use a max at the floor when each value is at the floor, because the axis then has no length", () => {
+    expect(usedLimits({ max: 0 }, 0, 0, "values", 0)).toEqual({
+      min: undefined,
+      max: undefined,
+      omissions: [{ part: "values.max", message: "values.max is not above the start of the axis: 0 is not above 0" }],
+    });
+    // A value above the floor, a value below the floor, or a min, gives the axis a length.
+    expect(usedLimits({ max: 5 }, 5, 5, "values", 0)).toMatchObject({ max: 5, omissions: [] });
+    expect(usedLimits({ max: 0 }, -5, 0, "values", 0)).toMatchObject({ max: 0, omissions: [] });
+    expect(usedLimits({ min: -1, max: 0 }, 0, 0, "values", 0)).toMatchObject({ min: -1, max: 0, omissions: [] });
+  });
+
   it("never gives a start above the lowest value or an end below the highest value", () => {
     const number = fc.double({ min: -1e9, max: 1e9, noNaN: true });
     fc.assert(

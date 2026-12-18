@@ -543,7 +543,7 @@ interface LineScope {
 function scopeOf(set: LineSet, options: LinePictureOptions): LineScope {
   const { low, high } = extentOf(set);
   const zero = options.zero === true && set.times.length > 0;
-  const values = usedLimits(options.values, zero ? Math.min(0, low) : low, zero ? Math.max(0, high) : high, "values");
+  const values = usedLimits(options.values, zero ? Math.min(0, low) : low, zero ? Math.max(0, high) : high, "values", options.floor);
   const found = usedLimits(options.times, set.times[0] ?? Infinity, set.times[set.times.length - 1] ?? -Infinity, "times");
   // A limit of the time is a time of a date.
   const date = (end: "min" | "max"): ChartOmission[] => {

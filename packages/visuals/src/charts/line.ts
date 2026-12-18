@@ -42,7 +42,7 @@ export {
   type LineTexts,
   type LineWords,
 } from "./line-model.ts";
-export { CHART_LOGGER, CHART_LOG_ATTRIBUTES, CHART_OMISSION_MESSAGE } from "./log.ts";
+export { CHART_LOGGER, CHART_LOG_ATTRIBUTES, CHART_OMISSION_MESSAGE, type ChartLogger } from "./log.ts";
 export { type AxisLimits, type ChartOmission, type ChartReference } from "./parts.ts";
 export { mountLine, type LineMount, type LineMountInput, type LineProps } from "./line-mount.ts";
 export { createLine, type LineLook, type LineOptions, type LineView } from "./line-view.ts";
