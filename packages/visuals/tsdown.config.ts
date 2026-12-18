@@ -57,6 +57,12 @@ const BUNDLED = "@mark1russell7/optional/read";
 /** The package of the two escape functions of the flat pictures. The build copies only their code, so a user does not install the package. */
 const BUNDLED_TEXT = "@mark1russell7/text";
 
+/** The name of the module of the logs of otel-ts. A view loads it with a dynamic import, only in Node. */
+const OTEL_LOG = "@mark1russell7/otel-ts/log";
+
+/** The comments that tell Vite and webpack not to resolve the dynamic import of `OTEL_LOG` in a page that bundles a view. */
+const IGNORE_COMMENTS = ["/* @vite-ignore */", "/* webpackIgnore: true */"] as const;
+
 /** The start of a doc comment. */
 const DOC_COMMENT = "/**";
 
@@ -103,6 +109,21 @@ function loadOf(code: ReadonlyMap<string, BuiltCode>, file: string): Load {
 function packagesOf(code: ReadonlyMap<string, BuiltCode>, file: string): string[] {
   const imports = loadOf(code, file).files.flatMap((name) => [...(code.get(name)?.imports ?? []), ...(code.get(name)?.dynamicImports ?? [])]);
   return [...new Set(imports.filter((name) => !code.has(name)))];
+}
+
+/**
+ * This function gives the faults of the dynamic import of the logger of otel-ts.
+ * A fault is a `.js` file with the name of the module and no comment that tells a bundler not to resolve it.
+ */
+function ignoreFaults(code: ReadonlyMap<string, BuiltCode>): string[] {
+  const faults: string[] = [];
+  for (const [file, chunk] of code) {
+    if (!file.endsWith(".js") || !chunk.code.includes(OTEL_LOG)) continue;
+    for (const comment of IGNORE_COMMENTS) {
+      if (!chunk.code.includes(comment)) faults.push(`The file ${file} loads ${OTEL_LOG} with no comment ${comment}. A bundler of a page then tries to resolve it.`);
+    }
+  }
+  return faults;
 }
 
 /**
@@ -171,7 +192,7 @@ export default defineConfig({
       const packages = [...VIEW_BUDGETS.keys()].flatMap((entry) =>
         packagesOf(code, `${entry}.js`).map((name) => `The entry ./${entry} imports the package ${name}. A page with no bundler cannot load it.`),
       );
-      const faults = [...over, ...packages, ...commentFaults(code, [...VIEW_BUDGETS.keys(), CHARTS_ENTRY])];
+      const faults = [...over, ...packages, ...commentFaults(code, [...VIEW_BUDGETS.keys(), CHARTS_ENTRY]), ...ignoreFaults(code)];
       if (faults.length > 0) throw new Error(faults.join("\n"));
     },
   },

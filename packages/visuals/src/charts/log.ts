@@ -34,6 +34,7 @@ type LogModule = typeof import("@mark1russell7/otel-ts/log");
  * The name of the module of the logs of otel-ts, for the logger of Node.
  * The name is in a variable, so the build does not keep the bare name of a package in a view.
  * A page with no bundler cannot load a package by its bare name.
+ * The comments in the import tell Vite and webpack not to resolve the import, so a page that bundles a view builds with no warning.
  */
 const OTEL_LOG: string = "@mark1russell7/otel-ts/log";
 
@@ -48,7 +49,7 @@ const inNode = (): boolean => typeof (globalThis as { process?: { versions?: { n
  */
 const logModule = (): Promise<LogModule | undefined> =>
   (loaded ??= inNode()
-    ? (import(/* @vite-ignore */ OTEL_LOG) as Promise<LogModule>).then(
+    ? (import(/* @vite-ignore */ /* webpackIgnore: true */ OTEL_LOG) as Promise<LogModule>).then(
         (log) => log,
         () => undefined,
       )
