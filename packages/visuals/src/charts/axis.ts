@@ -155,3 +155,13 @@ export function valueText(axis: ChartAxis, value: number): string {
   }
   return fixed(value, most);
 }
+
+/**
+ * This function gives an axis with fixed ends: `min` and `max` replace the ends of `axis`, and the ticks out of the new range go.
+ * Give it ends that are in the range of `axis`, or near it. An end with no value keeps the end of `axis`. A range with no length gives `axis`.
+ */
+export function fixedAxis(axis: ChartAxis, min: number = axis.min, max: number = axis.max): ChartAxis {
+  if (!(min < max)) return axis;
+  const slack = axis.step * 1e-9;
+  return { min, max, step: axis.step, ticks: axis.ticks.filter((tick) => tick >= min - slack && tick <= max + slack) };
+}

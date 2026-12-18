@@ -1,4 +1,5 @@
 import type { LineData, LinePair } from "./line-model.ts";
+import type { AxisLimits, ChartReference } from "./parts.ts";
 import { createLine, type LineLook } from "./line-view.ts";
 
 /** The props of the line chart in a page document. Each prop is optional, and `LINE_RECORD` has their JSON Schema. */
@@ -13,6 +14,14 @@ export interface LineProps {
   readonly whole?: boolean | undefined;
   /** The names of two series. The chart shows the first series minus the second series below the lines. */
   readonly difference?: LinePair | undefined;
+  /** The reference lines, for example a target and a limit. They are dashed, and they are not series. */
+  readonly references?: readonly ChartReference[] | undefined;
+  /** The names of the series with a dashed line. */
+  readonly dashed?: readonly string[] | undefined;
+  /** The start and the end of the axis of the time, in milliseconds. A limit does not cut a point. */
+  readonly times?: AxisLimits | undefined;
+  /** The start and the end of the axis of the values. A limit does not cut a value. */
+  readonly values?: AxisLimits | undefined;
 }
 
 /** The input of `mountLine`: the props and the rows of a block of a page, and the function that gets the events. */
@@ -41,6 +50,10 @@ const lookOf = (props: LineProps | null | undefined): LineLook & { readonly labe
   floor: props?.floor,
   whole: props?.whole,
   difference: props?.difference,
+  references: props?.references,
+  dashed: props?.dashed,
+  times: props?.times,
+  values: props?.values,
 });
 
 /**

@@ -1,5 +1,6 @@
 import type { BarsData, BarsDirection } from "./bars-model.ts";
 import { createBars, type BarsLook, type BarsPick } from "./bars-view.ts";
+import type { AxisLimits, ChartReference } from "./parts.ts";
 
 /** The props of the bar chart in a page document. Each prop is optional, and `BARS_RECORD` has their JSON Schema. */
 export interface BarsProps {
@@ -15,6 +16,14 @@ export interface BarsProps {
   readonly direction?: BarsDirection | "auto" | undefined;
   /** With `true`, each tick of the values is a whole number. */
   readonly whole?: boolean | undefined;
+  /** The reference lines across the bars, for example a target and a limit. */
+  readonly references?: readonly ChartReference[] | undefined;
+  /** The name of the marked bar. The other bars have less color. */
+  readonly marked?: string | undefined;
+  /** A note for each name. The readout, the table and the text for a screen reader show it. */
+  readonly notes?: Readonly<Record<string, string>> | undefined;
+  /** The start and the end of the axis of the values. A limit does not cut a bar. */
+  readonly values?: AxisLimits | undefined;
 }
 
 /** The payload of the event `pick` of a bar chart: the names and the series of the chosen bar. The names are `null` when a person leaves the chart. */
@@ -29,8 +38,11 @@ export interface BarsMountInput {
   readonly props?: BarsProps | null | undefined;
   /** The rows: data of the shape `categories` after its check. */
   readonly rows?: BarsData | null | undefined;
-  /** This function gets each event of the chart. */
-  readonly emit?: ((event: "pick", payload: BarsPicked) => void) | undefined;
+  /**
+   * This function gets each event of the chart. The event `pick` comes when a person chooses a bar or leaves the chart.
+   * The event `select` comes after a click on a bar, or the key Enter or Space on the chosen bar.
+   */
+  readonly emit?: ((event: "pick" | "select", payload: BarsPicked) => void) | undefined;
 }
 
 /** A bar chart that a host of components put in its page. */
@@ -52,6 +64,10 @@ const lookOf = (props: BarsProps | null | undefined): BarsLook & { readonly labe
   sort: props?.sort,
   direction: props?.direction,
   whole: props?.whole,
+  references: props?.references,
+  marked: props?.marked,
+  notes: props?.notes,
+  values: props?.values,
 });
 
 /**
@@ -64,6 +80,9 @@ export function mountBars(element: HTMLElement, input: BarsMountInput): BarsMoun
     data: input.rows ?? NO_DATA,
     onBar: (bar: BarsPick | undefined) => {
       input.emit?.("pick", bar ?? NO_BAR);
+    },
+    onSelect: (bar: BarsPick) => {
+      input.emit?.("select", bar);
     },
   });
   return {

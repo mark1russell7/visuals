@@ -2,13 +2,14 @@ import type { Rect } from "@mark1russell7/layout-contract";
 import { axisPart, type AxisRule, type ChartAxis } from "./axis.ts";
 import { KEY_LINE, TICK_GAP, chartElements, followChoice, followSize, leftFor, setAttribute as set, thinTexts } from "./dom.ts";
 import { linesAcross, nearestAt, pixel as fmt, type ChartTick } from "./frame.ts";
-import { LINE_INSET, LINE_WORDS, checkLine, lineFormat, lineNames, linePicture, lineReadout, lineSet, lineText, lineTimeAt, type LineData, type LineDifferenceChoice, type LineFault, type LineFormat, type LineModel, type LineWords } from "./line-model.ts";
+import { LINE_INSET, LINE_WORDS, checkLine, lineFormat, lineNames, lineOmissions, linePicture, lineReadout, lineSet, lineText, lineTimeAt, type LineChoice, type LineData, type LineFault, type LineFormat, type LineModel, type LinePictureOptions, type LineWords } from "./line-model.ts";
+import { omissionLog } from "./log.ts";
 
 /**
- * The parts of the look of a line chart that change with its data: the difference curve, the texts and the axis of the values.
+ * The parts of the look of a line chart that change with its data: the difference curve, the reference lines, the dashed series, the texts and the axes.
  * The rules of the axis of the values are `floor` and `whole`: a count has the floor 0 and whole ticks.
  */
-export interface LineLook extends AxisRule, LineDifferenceChoice {
+export interface LineLook extends AxisRule, LineChoice, Pick<LinePictureOptions, "dashed" | "times" | "values"> {
   /** The name of the chart for a person who does not see it. A look with no name keeps the name of the chart. */
   readonly label?: string | undefined;
   /** The texts of the numbers: the ticks, the readout and the text for a screen reader. */
@@ -79,7 +80,20 @@ export function createLine(container: HTMLElement, options: LineOptions): LineVi
   let left = LINE_INSET.left;
   let chosen: number | undefined;
 
-  const lineSign = (series: number): SVGSVGElement => sign(shape("path", "visuals-line-line", { d: KEY_LINE, "data-series": series }));
+  /** This function gives the sign of a series. A dashed series has a dashed sign. */
+  const lineSign = (series: number): SVGSVGElement => {
+    const line = shape("path", "visuals-line-line", { d: KEY_LINE, "data-series": series });
+    if (look.dashed?.includes(lines.series[series - 1]?.name ?? "") === true) line.setAttribute("data-dash", "");
+    return sign(line);
+  };
+  /** This function gives the sign of a reference line. */
+  const referenceSign = (index: number): SVGSVGElement => {
+    const line = shape("path", "visuals-line-reference", { d: KEY_LINE });
+    if (lines.references[index]?.alert === true) line.setAttribute("data-alert", "");
+    return sign(line);
+  };
+  /** This function logs the parts of the options that the chart does not draw, when they change. */
+  const logOmissions = omissionLog("line");
   const bandSign = (series: number): SVGSVGElement => sign(shape("rect", "visuals-line-band", { x: 0, y: 1, width: 16, height: 8, rx: 2, "data-series": series }));
 
   const element = make("div", "visuals-chart visuals-line");
@@ -114,10 +128,12 @@ export function createLine(container: HTMLElement, options: LineOptions): LineVi
     set(range, "aria-label", look.label ?? "");
     // The plot of the difference gives the picture more height.
     element.toggleAttribute("data-difference", now === "ready" && lines.difference !== undefined && lines.difference.points.length > 0);
-    // One line with no band needs no legend: the name of the chart tells what it is.
-    const single = names.series.length === 1 && names.bands[0] === undefined;
+    // One line with no band and no reference line needs no legend: the name of the chart tells what it is.
+    const single = names.series.length === 1 && names.bands[0] === undefined && names.references.length === 0;
     const entries = now !== "ready" || single ? [] : names.series.flatMap((name, at) => [entry(lineSign(at + 1), name), ...[names.bands[at]].flatMap((band) => (band === undefined ? [] : [entry(bandSign(at + 1), band)]))]);
-    legend.replaceChildren(...entries);
+    const references = now !== "ready" ? [] : names.references.map((name, at) => entry(referenceSign(at), name));
+    legend.replaceChildren(...entries, ...references);
+    void logOmissions(look.label ?? "", now === "ready" ? lineOmissions(lines, look) : []);
     range.max = String(Math.max(0, lines.times.length - 1));
     range.disabled = now !== "ready";
     if (!(Number(range.value) < lines.times.length)) range.value = "0";
@@ -146,8 +162,15 @@ export function createLine(container: HTMLElement, options: LineOptions): LineVi
       ...values,
       ...times,
       ...next.lines.flatMap((line, at) => (line.band === "" ? [] : [shape("path", "visuals-line-band", { d: line.band, "data-series": at + 1 })])),
+      // A reference line is below the lines of the data, and its name is above them.
+      ...next.references.map((line) => shape("path", "visuals-line-reference", line.alert ? { d: line.path, "data-alert": "" } : { d: line.path })),
       // A line has the color of the surface around it. Thus a person sees the line on the bands.
-      ...next.lines.flatMap((line, at) => [shape("path", "visuals-line-halo", { d: line.path }), shape("path", "visuals-line-line", { d: line.path, "data-series": at + 1 })]),
+      ...next.lines.flatMap((line, at) => [shape("path", "visuals-line-halo", { d: line.path }), shape("path", "visuals-line-line", line.dashed ? { d: line.path, "data-series": at + 1, "data-dash": "" } : { d: line.path, "data-series": at + 1 })]),
+      ...next.references.map((line) => {
+        const name = shape("text", "visuals-line-reference-name", { x: fmt(line.label.x), y: fmt(line.label.y), "text-anchor": "end" });
+        name.textContent = line.name;
+        return name;
+      }),
       ...(below === undefined ? [] : [head, grid(below.plot, below.yTicks), zero(below.plot, below.zero), shape("path", "visuals-line-line", { d: below.path, "data-series": "difference" })]),
       cross,
     );
