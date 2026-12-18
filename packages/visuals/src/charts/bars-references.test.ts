@@ -167,6 +167,16 @@ describe("the select of a bar", () => {
     expect(host.all("visuals-bars-range")[0]!.getAttribute("aria-keyshortcuts")).toBeNull();
   });
 
+  it("does not tell the keys of a select or show a pointer for a click in a mounted chart with no function emit", () => {
+    const host = fakeHost(640);
+    mountBars(host as unknown as HTMLElement, { props: {}, rows: ONE });
+    expect(host.all("visuals-bars-range")[0]!.getAttribute("aria-keyshortcuts")).toBeNull();
+    // The style sheet shows a pointer over the plot only for a chart with the attribute data-select.
+    expect(host.all("visuals-bars")[0]!.getAttribute("data-select")).toBeNull();
+    // A key Enter on the chosen bar does not throw.
+    host.all("visuals-bars-range")[0]!.dispatchEvent(Object.assign(new Event("keydown", { cancelable: true }), { key: "Enter" }));
+  });
+
   it("selects the chosen bar with the key Enter or Space, and not with an arrow key", () => {
     const { selected, one } = selecting();
     const range = one("visuals-bars-range");

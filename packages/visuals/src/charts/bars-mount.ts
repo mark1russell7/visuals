@@ -53,6 +53,7 @@ export interface BarsMountInput {
   /**
    * This function gets each event of the chart. The event `pick` comes when a person chooses a bar or leaves the chart.
    * The event `select` comes after a click on a bar, or the key Enter or Space on the chosen bar.
+   * With no function, the chart does not tell the keys of a select, and it does not show a pointer for a click.
    */
   readonly emit?: ((...event: BarsEvent) => void) | undefined;
   /** The logger of the warnings about the parts of the props that the chart does not draw. With no logger, the warnings go to otel-ts in Node, and nowhere in a browser. */
@@ -89,17 +90,22 @@ const lookOf = (props: BarsProps | null | undefined): BarsLook & { readonly labe
  * The host gives the data and the props, and it gets the events. The colors follow the property `color-scheme` of the page.
  */
 export function mountBars(element: HTMLElement, input: BarsMountInput): BarsMount {
+  const { emit } = input;
   const view = createBars(element, {
     ...lookOf(input.props),
     data: input.rows ?? NO_DATA,
     logger: input.logger,
     onBar: (bar: BarsPick | undefined) => {
-      input.emit?.("pick", bar ?? NO_BAR);
+      emit?.("pick", bar ?? NO_BAR);
     },
-    onSelect: (bar: BarsPick) => {
-      const selected: BarsSelected = { names: bar.names, series: bar.series };
-      input.emit?.("select", selected);
-    },
+    // With no function emit, nothing gets a select. So the chart does not tell the keys of a select, and it does not show a pointer for a click.
+    onSelect:
+      emit === undefined
+        ? undefined
+        : (bar: BarsPick) => {
+            const selected: BarsSelected = { names: bar.names, series: bar.series };
+            emit("select", selected);
+          },
   });
   return {
     update(rows, props): void {
