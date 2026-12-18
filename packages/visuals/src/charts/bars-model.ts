@@ -1,7 +1,8 @@
 import type { Point, Rect } from "@mark1russell7/layout-contract";
-import { axisPart, axisText, niceAxis, valueText, type ChartAxis } from "./axis.ts";
+import { axisPart, axisText, fixedAxis, niceAxis, valueText, type ChartAxis } from "./axis.ts";
 import { TEXT_GAP, TICK_GAP } from "./dom.ts";
-import { X_TICK_SPACE, Y_TICK_SPACE, stepCount, ticksAcross, ticksUp, type ChartSize, type ChartTick } from "./frame.ts";
+import { X_TICK_SPACE, Y_TICK_SPACE, linesAcross, pixel, stepCount, ticksAcross, ticksUp, type ChartSize, type ChartTick } from "./frame.ts";
+import { drawnReferences, referenceOmissions, usedLimits, type AxisLimits, type ChartOmission, type ChartReference } from "./parts.ts";
 import { estimateWidth, shorterText } from "../text-fit.ts";
 import { CHART_WORDS, type ChartWords } from "./words.ts";
 
@@ -99,6 +100,8 @@ export interface BarsCategory {
   readonly cells: readonly (BarsCell | undefined)[];
   /** The sum of the values of the series. */
   readonly total: number;
+  /** The note of the category, from `notes` of the choice. The category of the other names has no note. */
+  readonly note: string | undefined;
 }
 
 /** The data of a bar chart by category, in the sequence that a picture needs. `barsSet` makes it. */
@@ -106,6 +109,10 @@ export interface BarsSet {
   /** The names of the series, in the sequence of their first items. The series of the items with no name of a series has an empty name. */
   readonly series: readonly string[];
   readonly categories: readonly BarsCategory[];
+  /** The index of the marked category, or `undefined` when the chart has no marked bar. */
+  readonly marked: number | undefined;
+  /** The reference lines that the chart draws, in the sequence of the choice. */
+  readonly references: readonly ChartReference[];
 }
 
 /** The choice of the categories of a bar chart. */
@@ -117,6 +124,12 @@ export interface BarsChoice {
   readonly limit?: number | undefined;
   /** The sequence of the categories: the sequence of the data, or the largest value first. The default is `data`. */
   readonly sort?: "data" | "value" | undefined;
+  /** The reference lines across the bars, for example a target and a limit. Each line is dashed, with its name at its end. */
+  readonly references?: readonly ChartReference[] | undefined;
+  /** The name of the marked category, for example the current item. Its bars keep their color, and the other bars have less color. */
+  readonly marked?: string | undefined;
+  /** A note for each name, for example the reason for a large value. The readout, the table and the text for a screen reader show it. */
+  readonly notes?: Readonly<Record<string, string>> | undefined;
 }
 
 /**
@@ -138,7 +151,9 @@ export function barsSet(data: BarsData, choice: BarsChoice = {}): BarsSet {
       const own = items.filter((at) => (data.items[at]!.series ?? "") === group);
       return own.length === 0 ? undefined : { value: sum(own), items: own };
     });
-    return { names, other, cells, total: sum(items) };
+    const name = names[0];
+    const note = !other && name !== undefined && choice.notes !== undefined && Object.hasOwn(choice.notes, name) ? choice.notes[name] : undefined;
+    return { names, other, cells, total: sum(items), note: note === undefined || note.trim() === "" ? undefined : note };
   };
   const all = [...byName.keys()].map((name) => category([name], false));
   const limit = Math.max(2, Math.floor(choice.limit ?? BARS_LIMIT));
@@ -149,7 +164,9 @@ export function barsSet(data: BarsData, choice: BarsChoice = {}): BarsSet {
   const shown = all.filter((item) => kept.has(item));
   if (choice.sort === "value") shown.sort((a, b) => b.total - a.total);
   const rest = all.filter((item) => !kept.has(item)).flatMap((item) => item.names);
-  return { series, categories: rest.length === 0 ? shown : [...shown, category(rest, true)] };
+  const categories = rest.length === 0 ? shown : [...shown, category(rest, true)];
+  const marked = choice.marked === undefined ? -1 : categories.findIndex((item) => !item.other && item.names[0] === choice.marked);
+  return { series, categories, marked: marked < 0 ? undefined : marked, references: drawnReferences(choice.references) };
 }
 
 /** The functions that give the texts of the numbers of a bar chart. A page gives them for a unit or a different language. */
@@ -168,6 +185,10 @@ export interface BarsWords extends ChartWords {
   readonly other: (count: number) => string;
   /** The name of the sum of the series of a category. */
   readonly total: string;
+  /** The word that tells a person who does not see the chart that a bar is marked. */
+  readonly marked: string;
+  /** The head of the column of the notes in the table. */
+  readonly note: string;
 }
 
 /** The English words of a bar chart. */
@@ -177,6 +198,8 @@ export const BARS_WORDS: BarsWords = {
   name: "Name",
   other: (count) => `Other (${String(count)})`,
   total: "Total",
+  marked: "Marked",
+  note: "Note",
 };
 
 /** This function gives the name of a category. */
@@ -191,13 +214,25 @@ export interface BarsForm {
   readonly stacked?: boolean | undefined;
   /** With `true`, each tick of the values is a whole number. Use it for a count. The default is `false`. */
   readonly whole?: boolean | undefined;
+  /** The start and the end of the axis of the values. A limit makes the axis longer: it does not cut a bar or a reference line. */
+  readonly values?: AxisLimits | undefined;
 }
+
+/** The floor of the axis of the values of a bar chart. A bar starts at 0. */
+const BARS_FLOOR = 0;
 
 /**
  * This function gives the axis of the values. The axis always has the value 0, because a person compares the lengths of the bars.
  * A stack has two sums: the values above 0 on one side of the zero, and the values below 0 on the other side.
  */
 function axisOf(set: BarsSet, form: BarsForm, count?: number): ChartAxis {
+  const { low, high } = extentOf(set, form);
+  const { min, max } = usedLimits(form.values, low, high, "values", BARS_FLOOR);
+  return fixedAxis(niceAxis(Math.min(low, min ?? 0), Math.max(high, max ?? 0), count, { floor: BARS_FLOOR, whole: form.whole }), min, max);
+}
+
+/** This function gives the range of the values of a bar chart, with the value 0, the ends of each stack and each reference line. */
+function extentOf(set: BarsSet, form: BarsForm): { readonly low: number; readonly high: number } {
   let low = 0, high = 0;
   for (const { cells } of set.categories) {
     let below = 0, above = 0;
@@ -209,7 +244,39 @@ function axisOf(set: BarsSet, form: BarsForm, count?: number): ChartAxis {
     low = Math.min(low, below);
     high = Math.max(high, above);
   }
-  return niceAxis(low, high, count, { floor: 0, whole: form.whole });
+  if (set.categories.length > 0) {
+    for (const { value } of set.references) {
+      low = Math.min(low, value);
+      high = Math.max(high, value);
+    }
+  }
+  return { low, high };
+}
+
+/**
+ * This function gives the parts of the options of a bar chart that its picture does not draw, with the reason. Data with no item gives an empty list.
+ * The parts are a reference line with an empty name or with no finite value, and a limit that cuts a bar.
+ * A marked name or a note with no bar of its own is also a part.
+ * A name in the bar of the other names has no bar of its own. The view logs the parts as warnings through otel-ts.
+ */
+export function barsOmissions(set: BarsSet, options: BarsForm & BarsChoice = {}): readonly ChartOmission[] {
+  if (set.categories.length === 0) return [];
+  /** This function tells why a name has no bar of its own, or gives `undefined` for a name with a bar. */
+  const why = (name: string): string | undefined => {
+    const category = set.categories.find((item) => item.names.includes(name));
+    return category === undefined ? "the data does not have it" : category.other ? "it is in the bar of the other names" : undefined;
+  };
+  const named = (part: string, name: string): ChartOmission[] => {
+    const reason = why(name);
+    return reason === undefined ? [] : [{ part, message: `${part} names a bar that the chart does not draw, because ${reason}: ${name}` }];
+  };
+  const { low, high } = extentOf(set, options);
+  return [
+    ...referenceOmissions(options.references),
+    ...(options.marked === undefined ? [] : named("marked", options.marked)),
+    ...Object.keys(options.notes ?? {}).flatMap((name) => named(`notes[${JSON.stringify(name)}]`, name)),
+    ...usedLimits(options.values, low, high, "values", BARS_FLOOR).omissions,
+  ];
 }
 
 /**
@@ -232,22 +299,31 @@ export function barText(set: BarsSet, category: number, series: number, form: Ba
   const text = barsFormat(set, form.format);
   const name = barsName(here, words);
   const value = text(cell.value);
-  if (set.series.length === 1) return `${words.item(name, value)}.`;
+  const more = extraText(set, category, words);
+  if (set.series.length === 1) return `${words.item(name, value)}.${more}`;
   const total = form.stacked === true && here.cells.filter((item) => item !== undefined).length > 1 ? ` ${words.item(words.total, text(here.total))}.` : "";
-  return `${name}. ${words.item(seriesName(set.series[series] ?? "", words), value)}.${total}`;
+  return `${name}. ${words.item(seriesName(set.series[series] ?? "", words), value)}.${total}${more}`;
 }
 
-/** This function gives each bar of a chart as one text, for a screen reader. */
+/** This function gives the mark and the note of a category as a text that starts with a space, or an empty text. */
+function extraText(set: BarsSet, category: number, words: BarsWords): string {
+  const note = set.categories[category]?.note;
+  return `${set.marked === category ? ` ${words.marked}.` : ""}${note === undefined ? "" : ` ${note.trim().replace(/[.]$/, "")}.`}`;
+}
+
+/** This function gives each bar of a chart as one text, for a screen reader. The text has the mark, the notes and the value of each reference line too. */
 export function barsText(set: BarsSet, format: BarsFormat = {}, words: BarsWords = BARS_WORDS): string {
   const text = barsFormat(set, format);
-  return set.categories
-    .map((category) => {
+  return [
+    ...set.categories.map((category, index) => {
       const name = barsName(category, words);
-      if (set.series.length === 1) return `${words.item(name, text(category.total))}.`;
+      const more = extraText(set, index, words);
+      if (set.series.length === 1) return `${words.item(name, text(category.total))}.${more}`;
       const values = category.cells.flatMap((cell, at) => (cell === undefined ? [] : [words.item(seriesName(set.series[at] ?? "", words), text(cell.value))]));
-      return `${name}. ${values.join(". ")}.`;
-    })
-    .join(" ");
+      return `${name}. ${values.join(". ")}.${more}`;
+    }),
+    ...(set.categories.length === 0 ? [] : set.references.map((line) => `${words.item(line.name, text(line.value))}.`)),
+  ].join(" ");
 }
 
 /** The table of a bar chart: the head of each column, and one row of texts for each name. */
@@ -259,13 +335,16 @@ export interface BarsTable {
 /**
  * This function gives the table of a bar chart, with one row for each name. A page shows it as the table view of the chart.
  * The table has each name of the data, also when the chart puts some names in one bar.
+ * With a note or a marked name in `choice`, the table has a last column with the notes and the mark.
  */
-export function barsTable(data: BarsData, format: BarsFormat = {}, words: BarsWords = BARS_WORDS): BarsTable {
-  const set = barsSet(data, { limit: Infinity });
+export function barsTable(data: BarsData, format: BarsFormat = {}, words: BarsWords = BARS_WORDS, choice: BarsChoice = {}): BarsTable {
+  const set = barsSet(data, { ...choice, limit: Infinity });
   const text = barsFormat(set, format);
+  const notes = set.categories.map((category, index) => [set.marked === index ? words.marked : "", category.note ?? ""].filter((part) => part !== "").join(". "));
+  const noted = notes.some((note) => note !== "");
   return {
-    head: [words.name, ...set.series.map((name) => seriesName(name, words))],
-    rows: set.categories.map((category) => [barsName(category, words), ...category.cells.map((cell) => (cell === undefined ? "" : text(cell.value)))]),
+    head: [words.name, ...set.series.map((name) => seriesName(name, words)), ...(noted ? [words.note] : [])],
+    rows: set.categories.map((category, index) => [barsName(category, words), ...category.cells.map((cell) => (cell === undefined ? "" : text(cell.value))), ...(noted ? [notes[index] ?? ""] : [])]),
   };
 }
 
@@ -314,6 +393,24 @@ export interface Bar {
   readonly to: number;
   /** This value is true for a bar that has its end free: no bar of the same stack is after it. */
   readonly last: boolean;
+  /** This value is true for a bar of the marked category. */
+  readonly marked: boolean;
+}
+
+/** One reference line in the picture of a bar chart. */
+export interface BarsReferenceMark {
+  /** The index of the line in `references` of the set. */
+  readonly index: number;
+  readonly name: string;
+  readonly value: number;
+  /** This value is true for a line with the color of an alert. */
+  readonly alert: boolean;
+  /** The place of the line: a `y` for bars that go up, and an `x` for flat bars. */
+  readonly at: number;
+  /** The path of the line, across the bars. */
+  readonly path: string;
+  /** The name of the line at its end. Bars that go up have it at the right side of the plot, and flat bars have it above the plot. */
+  readonly label: BarsLabel;
 }
 
 /** The model of a bar chart: the geometry of each part, in CSS pixels. The origin is the top left corner, and `y` goes down. */
@@ -336,6 +433,8 @@ export interface BarsModel {
   readonly values: readonly BarsLabel[];
   /** The texts of the ticks. Some texts go when they have no space. */
   readonly ticks: readonly BarsLabel[];
+  /** The reference lines. A chart with no bar has none. */
+  readonly references: readonly BarsReferenceMark[];
 }
 
 /** The height of a text of the chart, in CSS pixels. */
@@ -431,7 +530,9 @@ export function barsPicture(set: BarsSet, size: ChartSize, options: BarsPictureO
   if (flat) {
     const column = Math.min(widest(names, measure), Math.max(0, size.width) * NAME_PART);
     const left = Math.ceil(column) + TICK_GAP + space(below);
-    plot = { x: left, y: ROW_GAP / 2, w: Math.max(0, size.width - left - Math.max(TEXT_GAP, space(above))), h: count * row };
+    // The names of the reference lines are above the plot.
+    const top = ROW_GAP / 2 + (set.references.length > 0 && count > 0 ? LINE + VALUE_GAP : 0);
+    plot = { x: left, y: top, w: Math.max(0, size.width - left - Math.max(TEXT_GAP, space(above))), h: count * row };
     axis = axisFor(plot.w, X_TICK_SPACE);
   } else {
     const top = LINE + VALUE_GAP, foot = LINE + TICK_GAP + (below > 0 ? LINE + VALUE_GAP : 0);
@@ -467,7 +568,7 @@ export function barsPicture(set: BarsSet, size: ChartSize, options: BarsPictureO
       if (less) down += lengthOf(cell.value);
       else up += lengthOf(cell.value);
       const from = stacked ? laneAt(at, 0) - (slot - pitch) / 2 : laneAt(at, lane);
-      return [{ category: at, series, value: cell.value, items: cell.items, box, from, to: from + (stacked ? slot : pitch) }];
+      return [{ category: at, series, value: cell.value, items: cell.items, box, from, to: from + (stacked ? slot : pitch), marked: set.marked === at }];
     });
     return made.map((bar, index) => ({ ...bar, last: !stacked || !made.slice(index + 1).some((other) => other.value !== 0 && other.value < 0 === bar.value < 0) }));
   });
@@ -506,6 +607,23 @@ export function barsPicture(set: BarsSet, size: ChartSize, options: BarsPictureO
 
   const write = options.format?.value ?? ((value: number): string => axisText(axis, value));
   const marks = count === 0 ? [] : flat ? ticksAcross(axis, plot, write) : ticksUp(axis, plot, write);
+  const references = (count === 0 ? [] : set.references).map((line, index): BarsReferenceMark => {
+    const at = flat ? plot.x + axisPart(axis, line.value) * length : plot.y + (1 - axisPart(axis, line.value)) * length;
+    const w = measure(line.name);
+    // The name of a line across flat bars is above the plot, in the picture. The name of a line across bars that go up is at the right side, above the line.
+    const name = flat
+      ? label(line.name, Math.min(size.width - w / 2, Math.max(w / 2, at)), plot.y - VALUE_GAP - LINE / 2, "middle")
+      : label(line.name, plot.x + plot.w, at - VALUE_GAP - LINE / 2, "end");
+    return {
+      index,
+      name: line.name,
+      value: line.value,
+      alert: line.alert === true,
+      at,
+      path: flat ? `M${pixel(at)} ${pixel(plot.y)}V${pixel(plot.y + plot.h)}` : linesAcross(plot, [at]),
+      label: name,
+    };
+  });
   return {
     size: flat ? { width: size.width, height: count === 0 ? 0 : foot + LINE / 2 } : size,
     direction,
@@ -517,6 +635,7 @@ export function barsPicture(set: BarsSet, size: ChartSize, options: BarsPictureO
     names: nameLabels,
     values,
     ticks: thin(marks.map((tick) => (flat ? label(tick.text, tick.at, foot, tick.align) : label(tick.text, plot.x - TICK_GAP, tick.at, "end")))),
+    references,
   };
 }
 

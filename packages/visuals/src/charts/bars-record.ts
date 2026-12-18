@@ -5,7 +5,7 @@
  */
 export const BARS_RECORD = {
   id: "chart.bars",
-  version: "1.0.0",
+  version: "1.1.0",
   kind: "chart",
   places: ["page"],
   title: "Bar chart",
@@ -25,6 +25,28 @@ export const BARS_RECORD = {
       sort: { enum: ["data", "value"], description: "The sequence of the names: the sequence of the data, or the largest value first." },
       direction: { enum: ["auto", "up", "flat"], description: "The direction of the bars. With auto, the bars are flat on a narrow chart, and where a name does not fit." },
       whole: { type: "boolean", description: "With true, each tick of the values is a whole number." },
+      references: {
+        type: "array",
+        items: {
+          type: "object",
+          additionalProperties: false,
+          required: ["name", "value"],
+          properties: {
+            name: { type: "string", minLength: 1 },
+            value: { type: "number" },
+            alert: { type: "boolean", description: "With true, the line has the color of an alert." },
+          },
+        },
+        description: "The reference lines across the bars, for example a target and a limit. Each line is dashed, with its name at its end.",
+      },
+      marked: { type: "string", minLength: 1, description: "The name of the marked bar. The other bars have less color." },
+      notes: { type: "object", additionalProperties: { type: "string" }, description: "A note for each name. The readout, the table and the text for a screen reader show it." },
+      values: {
+        type: "object",
+        additionalProperties: false,
+        properties: { min: { type: "number" }, max: { type: "number" } },
+        description: "The start and the end of the axis of the values. A limit makes the axis longer, and it does not cut a bar.",
+      },
     },
   },
   actions: [
@@ -37,6 +59,16 @@ export const BARS_RECORD = {
         properties: { names: { type: ["array", "null"], items: { type: "string" } }, series: { type: ["string", "null"] } },
       },
       says: "A person chose a bar, or left the chart.",
+    },
+    {
+      event: "select",
+      payload: {
+        type: "object",
+        additionalProperties: false,
+        required: ["names", "series"],
+        properties: { names: { type: "array", items: { type: "string" } }, series: { type: ["string", "null"] } },
+      },
+      says: "A person selected a bar with a click, or with the key Enter or Space.",
     },
   ],
   module: { href: "/shared/visuals/charts/bars.js", export: "mountBars" },
@@ -60,12 +92,17 @@ export const BARS_RECORD = {
     fit: [
       { props: {}, rows: { items: [{ name: "Build", value: 3 }] } },
       { props: { stacked: true, limit: 5, sort: "value", direction: "flat", whole: true }, rows: { items: [{ name: "Build", value: 3, series: "Linux" }, { name: "Build", value: 4, series: "Windows" }] } },
+      {
+        props: { references: [{ name: "Target", value: 5 }, { name: "Limit", value: 8, alert: true }], marked: "Test", notes: { Test: "Two runs" }, values: { max: 10 } },
+        rows: { items: [{ name: "Build", value: 3 }, { name: "Test", value: 6 }] },
+      },
     ],
     misfit: [
       { props: {}, rows: { items: [{ name: "Build", value: "three" }] }, field: "/rows/items/0/value" },
       { props: { limit: 1 }, rows: { items: [{ name: "Build", value: 3 }] }, field: "/props/limit" },
       { props: { direction: "down" }, rows: { items: [{ name: "Build", value: 3 }] }, field: "/props/direction" },
       { props: { colour: "red" }, rows: { items: [{ name: "Build", value: 3 }] }, field: "/props/colour" },
+      { props: { notes: { Build: 3 } }, rows: { items: [{ name: "Build", value: 3 }] }, field: "/props/notes/Build" },
     ],
   },
 } as const;

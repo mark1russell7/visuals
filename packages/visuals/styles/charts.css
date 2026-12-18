@@ -4,15 +4,15 @@
  * A chart takes its font and the color of its text from the page. A page changes a color with these custom properties,
  * on the chart or on an element around it:
  *
- *   --chart-ink       the texts of the legend and of the readout
- *   --chart-quiet     the texts of the axes, the names in the readout, and the line of the chosen step
+ *   --chart-ink       the texts of the legend and of the readout, and the names of the reference lines
+ *   --chart-quiet     the texts of the axes, the names in the readout, the line of the chosen step, and the reference lines
  *   --chart-line      the lines of the grid
- *   --chart-surface   the color behind the chart: the ring of a dot and of a line, and the line between two bars of a stack
+ *   --chart-surface   the color behind the chart: the ring of a dot, of a line and of the name of a reference line, and the line between two bars of a stack
  *   --chart-focus     the outline of the picture that has the keyboard
  *   --chart-series-1  the first series: the bands and the middle line of a fan, the first line of a line chart, the first group of lanes and of a queue, the bars of range cards, and the first series of a bar chart
  *   --chart-series-2  the second series: the first line of a fan, the second line of a line chart, the second group of lanes and of a queue, and the second series of a bar chart
  *   --chart-series-3  the third series: the second line of a fan, the third line of a line chart, the third group of lanes and of a queue, and the third series of a bar chart
- *   --chart-alert     the hatch of lanes, where the bars hold more than the capacity, and the aging bar of an aged item of a queue
+ *   --chart-alert     the hatch of lanes, where the bars hold more than the capacity, the aging bar of an aged item of a queue, and a reference line of an alert
  *   --chart-height    the height of the picture
  *   --chart-lane-height  the height of one lane of lanes, when the page gives no --chart-height
  *   --chart-queue-rows   the count of the rows of chips of a queue, when the page gives no --chart-height
@@ -355,6 +355,11 @@
   stroke-width: 5px;
 }
 
+/* A dashed series, for example a plan. The dashes are longer than the dashes of a reference line. */
+.visuals-line-line[data-dash] {
+  stroke-dasharray: 7 6;
+}
+
 /* The name of the difference curve, above its plot. */
 .visuals-line-head {
   fill: var(--_ink);
@@ -364,6 +369,33 @@
 
 .visuals-line-cross {
   pointer-events: none;
+}
+
+/*
+ * A reference line: a fixed value with a name, for example a target or a limit. It is dashed, so a person does not read it as a series.
+ * A line of an alert has the color of an alert. Its name has a ring of the color of the surface, so it stays clear on a line.
+ */
+.visuals-line-reference,
+.visuals-bars-reference {
+  fill: none;
+  stroke: var(--_quiet);
+  stroke-width: 1.5px;
+  stroke-dasharray: 4 3;
+}
+
+.visuals-line-reference[data-alert],
+.visuals-bars-reference[data-alert] {
+  stroke: var(--_alert);
+}
+
+.visuals-line-reference-name,
+.visuals-chart-tick.visuals-bars-reference-name {
+  fill: var(--_ink);
+  font-size: 0.75rem;
+  paint-order: stroke;
+  stroke: var(--_surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
 }
 
 .visuals-line-cross:not([data-on]) {
@@ -456,6 +488,24 @@
 
 .visuals-bars-picture:has([data-on]) .visuals-bars-mark:not([data-on]) {
   opacity: 0.45;
+}
+
+/* With no chosen bar, the marked bar keeps its color, and each other bar has less color. The name of the marked bar is bold. */
+.visuals-bars-picture[data-marked="true"]:not(:has([data-on])) .visuals-bars-mark:not([data-marked]) {
+  opacity: 0.55;
+}
+
+.visuals-chart-tick.visuals-bars-name[data-marked] {
+  font-weight: 600;
+}
+
+/* A chart that selects a bar with a click shows a pointer for a click. */
+.visuals-bars[data-select] .visuals-bars-plot {
+  cursor: pointer;
+}
+
+.visuals-bars-note {
+  color: var(--_quiet);
 }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -17,15 +17,19 @@ import { defineConfig } from "tsdown";
  * The entry `./charts` gives each view together, for a page with a bundler. It has no budget, and the build tells its size.
  */
 const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
-  // Measured: 32,920 bytes on 2026-12-15, with no doc comments. 32,920 × 1.1 = 36,212. The model places each text, so the view needs no second layout.
-  ["charts/bars", 36_300],
+  // Measured: 43,263 bytes on 2026-12-18, with no doc comments. 43,263 × 1.1 = 47,590. The model places each text, so the view needs no second layout.
+  // The earlier measure was 32,920 bytes on 2026-12-15. The view now draws reference lines, a marked bar and notes, selects a bar and records each part that it does not draw.
+  // The records go to the logger of the page. Only in Node, the view loads the logger of otel-ts.
+  ["charts/bars", 47_600],
   // Measured: 25,752 bytes on 2026-12-12, with no doc comments. 25,752 × 1.1 = 28,327.
   ["charts/fan", 28_400],
   // Measured: 28,326 bytes on 2026-12-12, with no doc comments. 28,326 × 1.1 = 31,159.
   ["charts/lanes", 31_200],
   // Measured: 25,645 bytes on 2026-12-12, with no doc comments. 25,645 × 1.1 = 28,210.
-  // Measured: 33,501 bytes on 2026-12-15, with no doc comments. 33,501 × 1.1 = 36,852. The view has two plots and an axis of the time.
-  ["charts/line", 36_900],
+  // Measured: 41,872 bytes on 2026-12-18, with no doc comments. 41,872 × 1.1 = 46,060. The view has two plots and an axis of the time.
+  // The earlier measure was 33,501 bytes on 2026-12-15. The view now draws reference lines, dashed series and axis limits, and records each part that it does not draw.
+  // The records go to the logger of the page. Only in Node, the view loads the logger of otel-ts.
+  ["charts/line", 46_100],
   ["charts/queue", 28_300],
   // Measured: 28,332 bytes on 2026-12-12, with no doc comments. 28,332 × 1.1 = 31,166.
   ["charts/ranges", 31_200],
@@ -53,6 +57,12 @@ const BUNDLED = "@mark1russell7/optional/read";
 /** The package of the two escape functions of the flat pictures. The build copies only their code, so a user does not install the package. */
 const BUNDLED_TEXT = "@mark1russell7/text";
 
+/** The name of the module of the logs of otel-ts. A view loads it with a dynamic import, only in Node. */
+const OTEL_LOG = "@mark1russell7/otel-ts/log";
+
+/** The comments that tell Vite and webpack not to resolve the dynamic import of `OTEL_LOG` in a page that bundles a view. */
+const IGNORE_COMMENTS = ["/* @vite-ignore */", "/* webpackIgnore: true */"] as const;
+
 /** The start of a doc comment. */
 const DOC_COMMENT = "/**";
 
@@ -60,6 +70,7 @@ const DOC_COMMENT = "/**";
 interface BuiltCode {
   readonly code: string;
   readonly imports: readonly string[];
+  readonly dynamicImports: readonly string[];
 }
 
 /** The measure of a file of the build with its imports: the bytes, the files, and if one of the files has a doc comment. */
@@ -92,11 +103,27 @@ function loadOf(code: ReadonlyMap<string, BuiltCode>, file: string): Load {
 
 /**
  * This function gives the packages that an entry of the build imports, also through its chunks.
+ * It reads the static imports and the dynamic imports. A page with no bundler cannot load a package by its name in either.
  * The entry of a view imports no package, so a page with no bundler loads it.
  */
 function packagesOf(code: ReadonlyMap<string, BuiltCode>, file: string): string[] {
-  const imports = loadOf(code, file).files.flatMap((name) => code.get(name)?.imports ?? []);
+  const imports = loadOf(code, file).files.flatMap((name) => [...(code.get(name)?.imports ?? []), ...(code.get(name)?.dynamicImports ?? [])]);
   return [...new Set(imports.filter((name) => !code.has(name)))];
+}
+
+/**
+ * This function gives the faults of the dynamic import of the logger of otel-ts.
+ * A fault is a `.js` file with the name of the module and no comment that tells a bundler not to resolve it.
+ */
+function ignoreFaults(code: ReadonlyMap<string, BuiltCode>): string[] {
+  const faults: string[] = [];
+  for (const [file, chunk] of code) {
+    if (!file.endsWith(".js") || !chunk.code.includes(OTEL_LOG)) continue;
+    for (const comment of IGNORE_COMMENTS) {
+      if (!chunk.code.includes(comment)) faults.push(`The file ${file} loads ${OTEL_LOG} with no comment ${comment}. A bundler of a page then tries to resolve it.`);
+    }
+  }
+  return faults;
 }
 
 /**
@@ -165,7 +192,7 @@ export default defineConfig({
       const packages = [...VIEW_BUDGETS.keys()].flatMap((entry) =>
         packagesOf(code, `${entry}.js`).map((name) => `The entry ./${entry} imports the package ${name}. A page with no bundler cannot load it.`),
       );
-      const faults = [...over, ...packages, ...commentFaults(code, [...VIEW_BUDGETS.keys(), CHARTS_ENTRY])];
+      const faults = [...over, ...packages, ...commentFaults(code, [...VIEW_BUDGETS.keys(), CHARTS_ENTRY]), ...ignoreFaults(code)];
       if (faults.length > 0) throw new Error(faults.join("\n"));
     },
   },

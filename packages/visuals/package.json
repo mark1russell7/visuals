@@ -73,7 +73,8 @@
   "dependencies": {
     "@mark1russell7/geo": "^0.5.0",
     "@mark1russell7/layout-contract": "^0.12.0",
-    "@mark1russell7/optional": "^1.7.0"
+    "@mark1russell7/optional": "^1.7.0",
+    "@mark1russell7/otel-ts": "^0.16.9"
   },
   "peerDependencies": {
     "three": ">=0.187.0"
@@ -89,6 +90,11 @@
     "@mark1russell7/rigor-testkit": "^0.2.16",
     "@mark1russell7/splay": "^0.2.8",
     "@mark1russell7/text": "^0.0.38",
+    "@opentelemetry/api": "^1.10.0",
+    "@opentelemetry/api-logs": "^0.223.0",
+    "@opentelemetry/sdk-logs": "^3.2.0",
+    "@opentelemetry/sdk-metrics": "^3.2.0",
+    "@opentelemetry/sdk-trace": "^3.2.0",
     "@types/node": "^26.6.5",
     "@types/three": "^0.187.0",
     "@vitest/coverage-v8": "^5.0.3",
@@ -99,7 +105,7 @@
     "vitest": "^5.0.3"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22.15.0"
   },
   "publishConfig": {
     "access": "public",

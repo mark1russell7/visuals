@@ -1,6 +1,7 @@
 import type { Point, Rect } from "@mark1russell7/layout-contract";
-import { axisText, niceAxis, valueText, type AxisRule, type ChartAxis } from "./axis.ts";
-import { X_TICK_SPACE, Y_TICK_SPACE, nearestAt, pathOf, placeIn, plotOf, stepCount, ticksAcross, ticksUp, type ChartInset, type ChartSize, type ChartTick } from "./frame.ts";
+import { axisText, fixedAxis, niceAxis, valueText, type AxisRule, type ChartAxis } from "./axis.ts";
+import { X_TICK_SPACE, Y_TICK_SPACE, linesAcross, nearestAt, pathOf, placeIn, plotOf, stepCount, ticksAcross, ticksUp, type ChartInset, type ChartSize, type ChartTick } from "./frame.ts";
+import { drawnReferences, referenceOmissions, usedLimits, type AxisLimits, type ChartOmission, type ChartReference, type UsedLimits } from "./parts.ts";
 import { TIME_LIMIT, timeAxis, timeTexts, timeTicks, type TimeAxis } from "./time-axis.ts";
 import { CHART_WORDS, type ChartWords } from "./words.ts";
 
@@ -88,12 +89,23 @@ export interface LineSet {
   /** Each time that a series has, in increasing order and one time only. */
   readonly times: readonly number[];
   readonly difference: LineDifference | undefined;
+  /** The reference lines that the chart draws, in the sequence of the choice. A reference line is not a series, so `LINE_SERIES_LIMIT` does not count it. */
+  readonly references: readonly ChartReference[];
 }
 
 /** The choice of the difference curve of a line chart. */
 export interface LineDifferenceChoice {
   /** The names of the two series of the difference curve. With no names, the chart has no difference curve. */
   readonly difference?: LinePair | undefined;
+}
+
+/** The choice of the parts of a line chart that come from the data and from the page: the difference curve and the reference lines. */
+export interface LineChoice extends LineDifferenceChoice {
+  /**
+   * The reference lines, for example a target and a limit. Each line is dashed, and its name is at its end, in the legend and in the table.
+   * A line with an empty name, or with a value that is not a finite number, is not drawn: `lineOmissions` tells it.
+   */
+  readonly references?: readonly ChartReference[] | undefined;
 }
 
 /** This function tells if a field of a row has no value. A row from a JSON document has `null` for a field with no value. */
@@ -104,7 +116,7 @@ const absent = (value: unknown): value is null | undefined => value === undefine
  * It examines the values that the types do not hold: finite numbers, the times, the bands and the names.
  * Data with no point has no fault: it is a chart with no data.
  */
-export function checkLine(data: LineData, choice: LineDifferenceChoice = {}): readonly LineFault[] {
+export function checkLine(data: LineData, choice: LineChoice = {}): readonly LineFault[] {
   const faults: LineFault[] = [];
   const fault = (code: LineFaultCode, part: string, message: string): void => {
     faults.push({ code, part, message });
@@ -190,7 +202,7 @@ function differenceOf(names: LinePair, first: LineSeries, second: LineSeries): L
  * This function gives the data of a line chart by series, with the points of each series in the sequence of the time.
  * Give it data with no fault: `checkLine` tells the faults.
  */
-export function lineSet(data: LineData, choice: LineDifferenceChoice = {}): LineSet {
+export function lineSet(data: LineData, choice: LineChoice = {}): LineSet {
   const groups = new Map<string, LineKnot[]>();
   for (const { time, value, series, lo, hi } of data.points) {
     const name = series ?? "";
@@ -204,6 +216,7 @@ export function lineSet(data: LineData, choice: LineDifferenceChoice = {}): Line
     series,
     times: increasing(data.points.map((point) => point.time)),
     difference: choice.difference !== undefined && first !== undefined && second !== undefined ? differenceOf(choice.difference, first, second) : undefined,
+    references: drawnReferences(choice.references),
   };
 }
 
@@ -250,6 +263,8 @@ export interface LineNames {
   /** The name of the band of each series. A series with no band has no name here. */
   readonly bands: readonly (string | undefined)[];
   readonly difference: string | undefined;
+  /** The name of each reference line. */
+  readonly references: readonly string[];
 }
 
 /** This function gives the names of the parts of a line chart. */
@@ -260,12 +275,18 @@ export function lineNames(set: LineSet, words: LineWords = LINE_WORDS): LineName
     series: set.series.map((series) => nameOf(series.name)),
     bands: set.series.map((series) => (series.knots.some((knot) => knot.band !== undefined) ? words.band(nameOf(series.name)) : undefined)),
     difference: pair && words.difference(nameOf(pair[0]), nameOf(pair[1])),
+    references: set.references.map((line) => line.name),
   };
 }
 
-/** The range of the values of a line chart, with the two ends of each band. */
+/** The range of the values of a line chart, with the two ends of each band and the value of each reference line. A set with no time has no range. */
 function extentOf(set: LineSet): { readonly low: number; readonly high: number } {
   let low = Infinity, high = -Infinity;
+  if (set.times.length === 0) return { low, high };
+  for (const { value } of set.references) {
+    low = Math.min(low, value);
+    high = Math.max(high, value);
+  }
   for (const series of set.series) {
     for (const { value, band } of series.knots) {
       low = Math.min(low, value, band?.from ?? value);
@@ -327,7 +348,7 @@ export function lineReadout(set: LineSet, index: number): LineReadout | undefine
 
 /**
  * This function gives the values of a line chart at one time as one text, for a person who does not see the chart.
- * The text has the time, each line with a value at the time, its band, and the difference.
+ * The text has the time, each line with a value at the time, its band, the difference, and the value of each reference line.
  */
 export function lineText(set: LineSet, readout: LineReadout, format: LineFormat = {}, words: LineWords = LINE_WORDS): string {
   const names = lineNames(set, words);
@@ -339,6 +360,7 @@ export function lineText(set: LineSet, readout: LineReadout, format: LineFormat 
     if (knot.band !== undefined) parts.push(words.item(names.bands[at] ?? "", words.span(text.y(knot.band.from), text.y(knot.band.to))));
   });
   if (readout.difference !== undefined) parts.push(words.item(names.difference ?? "", text.difference(readout.difference)));
+  set.references.forEach((line, at) => parts.push(words.item(names.references[at] ?? "", text.y(line.value))));
   return `${parts.join(". ")}.`;
 }
 
@@ -350,7 +372,7 @@ export interface LineTable {
 
 /**
  * This function gives the table of a line chart, with one row for each time. A page shows it as the table view of the chart.
- * A row has the value and the band of each series, and the difference. A series with no point at a time has an empty text in that row.
+ * A row has the value and the band of each series, the difference, and the value of each reference line. A series with no point at a time has an empty text in that row.
  * The table has each series of the data, also when the data has more series than a picture can have.
  */
 export function lineTable(set: LineSet, format: LineFormat = {}, words: LineWords = LINE_WORDS): LineTable {
@@ -365,6 +387,9 @@ export function lineTable(set: LineSet, format: LineFormat = {}, words: LineWord
     }
   });
   if (set.difference !== undefined) columns.push({ head: names.difference ?? "", cells: new Map(set.difference.points.map((point) => [point.time, text.difference(point.value)])) });
+  set.references.forEach((line, at) => {
+    columns.push({ head: names.references[at] ?? "", cells: new Map(set.times.map((time) => [time, text.y(line.value)])) });
+  });
   return {
     head: [words.time, ...columns.map((column) => column.head)],
     rows: set.times.map((time) => [text.x(time), ...columns.map((column) => column.cells.get(time) ?? "")]),
@@ -388,10 +413,16 @@ export interface LinePictureOptions extends AxisRule {
   readonly format?: LineFormat | undefined;
   /** With `true`, the axis of the values has the value 0. The default is `false`: the axis has the range of the values. */
   readonly zero?: boolean | undefined;
+  /** The names of the series with a dashed line, for example a plan or a scope. A name that the data does not have is not drawn: `lineOmissions` tells it. */
+  readonly dashed?: readonly string[] | undefined;
+  /** The start and the end of the axis of the time, in milliseconds after 1970-01-01, 00:00 UTC. A limit makes the axis longer, and it does not cut a point. */
+  readonly times?: AxisLimits | undefined;
+  /** The start and the end of the axis of the values. A limit makes the axis longer, and it does not cut a value, a band or a reference line. */
+  readonly values?: AxisLimits | undefined;
 }
 
 /** The options of the model of a line chart. */
-export interface LineModelOptions extends LinePictureOptions, LineDifferenceChoice {
+export interface LineModelOptions extends LinePictureOptions, LineChoice {
   readonly size: ChartSize;
 }
 
@@ -412,6 +443,24 @@ export interface LineMark {
   readonly edges: readonly LineEdge[];
   /** The closed path of the band. A band has one part for each run of points with a band. A series with no band has an empty path. */
   readonly band: string;
+  /** This value is true for a series with a dashed line. */
+  readonly dashed: boolean;
+}
+
+/** The geometry of one reference line. */
+export interface LineReferenceMark {
+  /** The index of the line in `references` of the set. */
+  readonly index: number;
+  readonly name: string;
+  readonly value: number;
+  /** This value is true for a line with the color of an alert. */
+  readonly alert: boolean;
+  /** The `y` of the line. */
+  readonly y: number;
+  /** The path of the line, across the plot. */
+  readonly path: string;
+  /** The place of the end of the name: at the right side of the plot, above the line, or below a line near the top. */
+  readonly label: Point;
 }
 
 /** The plot of the difference curve, below the plot of the lines. It has the same axis of the time, and its own axis of the values. */
@@ -444,13 +493,15 @@ export interface LineModel {
   readonly times: readonly number[];
   /** The `y` of the value 0, when the axis of the values has values below 0 and above 0. */
   readonly zero: number | undefined;
+  /** The geometry of each reference line. A chart with no data has none. */
+  readonly references: readonly LineReferenceMark[];
 }
 
 /** The half of the width of the band of one point with no neighbor, in CSS pixels. */
 const ALONE = 3;
 
 /** This function gives the geometry of one series in a plot. */
-function markOf(series: LineSeries, plot: Rect, place: (point: Point) => Point): LineMark {
+function markOf(series: LineSeries, plot: Rect, place: (point: Point) => Point, dashed: boolean): LineMark {
   const places: Point[] = [];
   const edges: LineEdge[] = [];
   const runs: LineEdge[][] = [];
@@ -473,7 +524,56 @@ function markOf(series: LineSeries, plot: Rect, place: (point: Point) => Point):
     const wide = edgesOfRun.length > 1 ? edgesOfRun : [-ALONE, ALONE].map((move) => ({ ...only, x: Math.min(plot.x + plot.w, Math.max(plot.x, only.x + move)) }));
     return `${pathOf([...wide.map((edge) => ({ x: edge.x, y: edge.top })), ...wide.map((edge) => ({ x: edge.x, y: edge.bottom })).reverse()])}Z`;
   };
-  return { places, path: pathOf(places), edges, band: runs.map(closed).join("") };
+  return { places, path: pathOf(places), edges, band: runs.map(closed).join(""), dashed };
+}
+
+/** The space between a reference line and its name, in CSS pixels. */
+const NAME_GAP = 4;
+
+/** The height of the name of a reference line, in CSS pixels. A line nearer than this to the top of the plot has its name below it. */
+const NAME_HEIGHT = 14;
+
+/** The limits of the two axes of a line chart that the chart uses, with the limits that it does not use. */
+interface LineScope {
+  readonly times: UsedLimits;
+  readonly values: UsedLimits;
+}
+
+/** This function gives the limits of the axes that a picture uses. A limit that cuts a value of the data is not used. */
+function scopeOf(set: LineSet, options: LinePictureOptions): LineScope {
+  const { low, high } = extentOf(set);
+  const zero = options.zero === true && set.times.length > 0;
+  const values = usedLimits(options.values, zero ? Math.min(0, low) : low, zero ? Math.max(0, high) : high, "values", options.floor);
+  const found = usedLimits(options.times, set.times[0] ?? Infinity, set.times[set.times.length - 1] ?? -Infinity, "times");
+  // A limit of the time is a time of a date.
+  const date = (end: "min" | "max"): ChartOmission[] => {
+    const value = found[end];
+    return value === undefined || Math.abs(value) <= TIME_LIMIT ? [] : [{ part: `times.${end}`, message: `times.${end} is not a time of a date: ${String(value)}` }];
+  };
+  const far = [...date("min"), ...date("max")];
+  const times: UsedLimits = far.length === 0 ? found : { min: date("min").length > 0 ? undefined : found.min, max: date("max").length > 0 ? undefined : found.max, omissions: [...found.omissions, ...far] };
+  return { times, values };
+}
+
+/**
+ * This function gives the parts of the options of a line chart that its picture does not draw, with the reason. Data with no time gives an empty list.
+ * The parts are a reference line with an empty name or with no finite value, and a limit that cuts a value.
+ * A dashed name that the data does not have is also a part.
+ * The view logs them as warnings through otel-ts.
+ */
+export function lineOmissions(set: LineSet, options: LinePictureOptions & LineChoice = {}): readonly ChartOmission[] {
+  if (set.times.length === 0) return [];
+  const names = new Set(set.series.map((series) => series.name));
+  const scope = scopeOf(set, options);
+  return [
+    ...referenceOmissions(options.references),
+    ...(options.dashed ?? []).flatMap((name, at): ChartOmission[] => {
+      const part = `dashed[${String(at)}]`;
+      return names.has(name) ? [] : [{ part, message: `${part} names a series that the data does not have: ${name}` }];
+    }),
+    ...scope.times.omissions,
+    ...scope.values.omissions,
+  ];
 }
 
 /**
@@ -489,9 +589,13 @@ export function linePicture(set: LineSet, size: ChartSize, options: LinePictureO
   const empty = set.times.length === 0;
   const { low, high } = extentOf(set);
   const zero = options.zero === true;
-  const x = timeAxis(set.times[0] ?? Number.NaN, set.times[set.times.length - 1] ?? Number.NaN, stepCount(plot.w, X_TICK_SPACE, 10));
-  const y = niceAxis(zero ? Math.min(0, low) : low, zero ? Math.max(0, high) : high, stepCount(plot.h, Y_TICK_SPACE, 8), options);
+  const scope = scopeOf(set, options);
+  const x = timeAxis(scope.times.min ?? set.times[0] ?? Number.NaN, scope.times.max ?? set.times[set.times.length - 1] ?? Number.NaN, stepCount(plot.w, X_TICK_SPACE, 10));
+  const { min, max } = scope.values;
+  const lowest = Math.min(zero ? Math.min(0, low) : low, min ?? Infinity), highest = Math.max(zero ? Math.max(0, high) : high, max ?? -Infinity);
+  const y = fixedAxis(niceAxis(lowest, highest, stepCount(plot.h, Y_TICK_SPACE, 8), options), min, max);
   const place = (point: Point): Point => placeIn(plot, x, y, point);
+  const dashed = new Set(options.dashed);
   const write = options.format?.y;
 
   const below = (data: LineDifference): LineDifferencePlot => {
@@ -515,10 +619,25 @@ export function linePicture(set: LineSet, size: ChartSize, options: LinePictureO
     y,
     xTicks: empty ? [] : ticksAcross(x, plot, options.format?.x ?? timeTicks(x.unit)),
     yTicks: empty ? [] : ticksUp(y, plot, write ?? ((value) => axisText(y, value))),
-    lines: set.series.map((series) => markOf(series, plot, place)),
+    lines: set.series.map((series) => markOf(series, plot, place, dashed.has(series.name))),
     difference: difference && below(difference),
     times: set.times.map((time) => place({ x: time, y: y.min }).x),
     zero: !empty && y.min < 0 && y.max > 0 ? place({ x: x.min, y: 0 }).y : undefined,
+    references: empty
+      ? []
+      : set.references.map((line, index): LineReferenceMark => {
+          const at = place({ x: x.min, y: line.value }).y;
+          const below = at - plot.y < NAME_HEIGHT + NAME_GAP;
+          return {
+            index,
+            name: line.name,
+            value: line.value,
+            alert: line.alert === true,
+            y: at,
+            path: linesAcross(plot, [at]),
+            label: { x: plot.x + plot.w, y: below ? at + NAME_GAP + NAME_HEIGHT - 3 : at - NAME_GAP },
+          };
+        }),
   };
 }
 

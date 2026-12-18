@@ -488,6 +488,7 @@ startTitle: build/orbits.d.ts#startTitle
 
 ## ./charts (build/charts.d.ts): names
 
+type AxisLimits: build/log.chunk.d.ts#AxisLimits
 type AxisRule: build/axis.chunk.d.ts#AxisRule
 BARS_FAULT_CODES: build/bars.chunk.d.ts#BARS_FAULT_CODES
 BARS_LIMIT: build/bars.chunk.d.ts#BARS_LIMIT
@@ -501,6 +502,7 @@ type BarsCell: build/bars.chunk.d.ts#BarsCell
 type BarsChoice: build/bars.chunk.d.ts#BarsChoice
 type BarsData: build/bars.chunk.d.ts#BarsData
 type BarsDirection: build/bars.chunk.d.ts#BarsDirection
+type BarsEvent: build/bars.chunk.d.ts#BarsEvent
 type BarsFault: build/bars.chunk.d.ts#BarsFault
 type BarsFaultCode: build/bars.chunk.d.ts#BarsFaultCode
 type BarsForm: build/bars.chunk.d.ts#BarsForm
@@ -516,16 +518,24 @@ type BarsPick: build/bars.chunk.d.ts#BarsPick
 type BarsPicked: build/bars.chunk.d.ts#BarsPicked
 type BarsPictureOptions: build/bars.chunk.d.ts#BarsPictureOptions
 type BarsProps: build/bars.chunk.d.ts#BarsProps
+type BarsReferenceMark: build/bars.chunk.d.ts#BarsReferenceMark
+type BarsSelected: build/bars.chunk.d.ts#BarsSelected
 type BarsSet: build/bars.chunk.d.ts#BarsSet
 type BarsTable: build/bars.chunk.d.ts#BarsTable
 type BarsView: build/bars.chunk.d.ts#BarsView
 type BarsWords: build/bars.chunk.d.ts#BarsWords
-CHART_WORDS: build/words.chunk.d.ts#CHART_WORDS
+CHART_LOGGER: build/log.chunk.d.ts#CHART_LOGGER
+CHART_LOG_ATTRIBUTES: build/log.chunk.d.ts#CHART_LOG_ATTRIBUTES
+CHART_OMISSION_MESSAGE: build/log.chunk.d.ts#CHART_OMISSION_MESSAGE
+CHART_WORDS: build/log.chunk.d.ts#CHART_WORDS
 type ChartAxis: build/axis.chunk.d.ts#ChartAxis
 type ChartInset: build/frame.chunk.d.ts#ChartInset
+type ChartLogger: build/log.chunk.d.ts#ChartLogger
+type ChartOmission: build/log.chunk.d.ts#ChartOmission
+type ChartReference: build/log.chunk.d.ts#ChartReference
 type ChartSize: build/frame.chunk.d.ts#ChartSize
 type ChartTick: build/frame.chunk.d.ts#ChartTick
-type ChartWords: build/words.chunk.d.ts#ChartWords
+type ChartWords: build/log.chunk.d.ts#ChartWords
 FAN_FAULT_CODES: build/fan.chunk.d.ts#FAN_FAULT_CODES
 FAN_INSET: build/fan.chunk.d.ts#FAN_INSET
 FAN_LINE_LIMIT: build/fan.chunk.d.ts#FAN_LINE_LIMIT
@@ -576,6 +586,7 @@ type LanesTexts: build/lanes.chunk.d.ts#LanesTexts
 type LanesView: build/lanes.chunk.d.ts#LanesView
 type LanesWords: build/lanes.chunk.d.ts#LanesWords
 type LineBand: build/line.chunk.d.ts#LineBand
+type LineChoice: build/line.chunk.d.ts#LineChoice
 type LineData: build/line.chunk.d.ts#LineData
 type LineDifference: build/line.chunk.d.ts#LineDifference
 type LineDifferenceChoice: build/line.chunk.d.ts#LineDifferenceChoice
@@ -598,6 +609,7 @@ type LinePictureOptions: build/line.chunk.d.ts#LinePictureOptions
 type LinePoint: build/line.chunk.d.ts#LinePoint
 type LineProps: build/line.chunk.d.ts#LineProps
 type LineReadout: build/line.chunk.d.ts#LineReadout
+type LineReferenceMark: build/line.chunk.d.ts#LineReferenceMark
 type LineSeries: build/line.chunk.d.ts#LineSeries
 type LineSet: build/line.chunk.d.ts#LineSet
 type LineTable: build/line.chunk.d.ts#LineTable
@@ -671,6 +683,7 @@ type ShapeTableWords: build/table.chunk.d.ts#ShapeTableWords
 TIME_LIMIT: build/line.chunk.d.ts#TIME_LIMIT
 type TimeAxis: build/line.chunk.d.ts#TimeAxis
 type TimeUnit: build/line.chunk.d.ts#TimeUnit
+type UsedLimits: build/log.chunk.d.ts#UsedLimits
 axisPart: build/axis.chunk.d.ts#axisPart
 axisText: build/axis.chunk.d.ts#axisText
 barAt: build/bars.chunk.d.ts#barAt
@@ -679,6 +692,7 @@ barsDirection: build/bars.chunk.d.ts#barsDirection
 barsFormat: build/bars.chunk.d.ts#barsFormat
 barsModel: build/bars.chunk.d.ts#barsModel
 barsName: build/bars.chunk.d.ts#barsName
+barsOmissions: build/bars.chunk.d.ts#barsOmissions
 barsPicture: build/bars.chunk.d.ts#barsPicture
 barsSet: build/bars.chunk.d.ts#barsSet
 barsTable: build/bars.chunk.d.ts#barsTable
@@ -696,6 +710,7 @@ createLine: build/line.chunk.d.ts#createLine
 createQueue: build/queue.chunk.d.ts#createQueue
 createRangeCards: build/ranges.chunk.d.ts#createRangeCards
 createShapeTable: build/table.chunk.d.ts#createShapeTable
+drawnReferences: build/log.chunk.d.ts#drawnReferences
 fanBands: build/fan.chunk.d.ts#fanBands
 fanFormat: build/fan.chunk.d.ts#fanFormat
 fanLinePicture: build/fan.chunk.d.ts#fanLinePicture
@@ -707,6 +722,7 @@ fanReadout: build/fan.chunk.d.ts#fanReadout
 fanStepAt: build/fan.chunk.d.ts#fanStepAt
 fanTable: build/fan.chunk.d.ts#fanTable
 fanText: build/fan.chunk.d.ts#fanText
+fixedAxis: build/axis.chunk.d.ts#fixedAxis
 laneBarState: build/lanes.chunk.d.ts#laneBarState
 laneBarText: build/lanes.chunk.d.ts#laneBarText
 laneLoad: build/lanes.chunk.d.ts#laneLoad
@@ -723,6 +739,7 @@ lineAt: build/line.chunk.d.ts#lineAt
 lineFormat: build/line.chunk.d.ts#lineFormat
 lineModel: build/line.chunk.d.ts#lineModel
 lineNames: build/line.chunk.d.ts#lineNames
+lineOmissions: build/line.chunk.d.ts#lineOmissions
 linePicture: build/line.chunk.d.ts#linePicture
 lineReadout: build/line.chunk.d.ts#lineReadout
 lineSet: build/line.chunk.d.ts#lineSet
@@ -730,6 +747,7 @@ lineTable: build/line.chunk.d.ts#lineTable
 lineText: build/line.chunk.d.ts#lineText
 lineTimeAt: build/line.chunk.d.ts#lineTimeAt
 lineValue: build/fan.chunk.d.ts#lineValue
+logOmissions: build/log.chunk.d.ts#logOmissions
 mountBars: build/bars.chunk.d.ts#mountBars
 mountLine: build/line.chunk.d.ts#mountLine
 niceAxis: build/axis.chunk.d.ts#niceAxis
@@ -754,6 +772,7 @@ rangeStripHeight: build/ranges.chunk.d.ts#rangeStripHeight
 rangeTable: build/ranges.chunk.d.ts#rangeTable
 rangeText: build/ranges.chunk.d.ts#rangeText
 rangeValuesText: build/ranges.chunk.d.ts#rangeValuesText
+referenceOmissions: build/log.chunk.d.ts#referenceOmissions
 shapeCellText: build/table.chunk.d.ts#shapeCellText
 shapeTableGaps: build/table.chunk.d.ts#shapeTableGaps
 tableOf: build/table.chunk.d.ts#tableOf
@@ -762,10 +781,12 @@ tightAxis: build/axis.chunk.d.ts#tightAxis
 timeAxis: build/line.chunk.d.ts#timeAxis
 timeTexts: build/line.chunk.d.ts#timeTexts
 timeTicks: build/line.chunk.d.ts#timeTicks
+usedLimits: build/log.chunk.d.ts#usedLimits
 valueText: build/axis.chunk.d.ts#valueText
 
 ## ./charts/bars (build/charts/bars.d.ts): names
 
+type AxisLimits: build/log.chunk.d.ts#AxisLimits
 BARS_FAULT_CODES: build/bars.chunk.d.ts#BARS_FAULT_CODES
 BARS_LIMIT: build/bars.chunk.d.ts#BARS_LIMIT
 BARS_NARROW: build/bars.chunk.d.ts#BARS_NARROW
@@ -778,6 +799,7 @@ type BarsCell: build/bars.chunk.d.ts#BarsCell
 type BarsChoice: build/bars.chunk.d.ts#BarsChoice
 type BarsData: build/bars.chunk.d.ts#BarsData
 type BarsDirection: build/bars.chunk.d.ts#BarsDirection
+type BarsEvent: build/bars.chunk.d.ts#BarsEvent
 type BarsFault: build/bars.chunk.d.ts#BarsFault
 type BarsFaultCode: build/bars.chunk.d.ts#BarsFaultCode
 type BarsForm: build/bars.chunk.d.ts#BarsForm
@@ -793,16 +815,25 @@ type BarsPick: build/bars.chunk.d.ts#BarsPick
 type BarsPicked: build/bars.chunk.d.ts#BarsPicked
 type BarsPictureOptions: build/bars.chunk.d.ts#BarsPictureOptions
 type BarsProps: build/bars.chunk.d.ts#BarsProps
+type BarsReferenceMark: build/bars.chunk.d.ts#BarsReferenceMark
+type BarsSelected: build/bars.chunk.d.ts#BarsSelected
 type BarsSet: build/bars.chunk.d.ts#BarsSet
 type BarsTable: build/bars.chunk.d.ts#BarsTable
 type BarsView: build/bars.chunk.d.ts#BarsView
 type BarsWords: build/bars.chunk.d.ts#BarsWords
+CHART_LOGGER: build/log.chunk.d.ts#CHART_LOGGER
+CHART_LOG_ATTRIBUTES: build/log.chunk.d.ts#CHART_LOG_ATTRIBUTES
+CHART_OMISSION_MESSAGE: build/log.chunk.d.ts#CHART_OMISSION_MESSAGE
+type ChartLogger: build/log.chunk.d.ts#ChartLogger
+type ChartOmission: build/log.chunk.d.ts#ChartOmission
+type ChartReference: build/log.chunk.d.ts#ChartReference
 barAt: build/bars.chunk.d.ts#barAt
 barText: build/bars.chunk.d.ts#barText
 barsDirection: build/bars.chunk.d.ts#barsDirection
 barsFormat: build/bars.chunk.d.ts#barsFormat
 barsModel: build/bars.chunk.d.ts#barsModel
 barsName: build/bars.chunk.d.ts#barsName
+barsOmissions: build/bars.chunk.d.ts#barsOmissions
 barsPicture: build/bars.chunk.d.ts#barsPicture
 barsSet: build/bars.chunk.d.ts#barsSet
 barsTable: build/bars.chunk.d.ts#barsTable
@@ -818,19 +849,32 @@ LINE_RECORD: build/charts/catalog.d.ts#LINE_RECORD
 
 ## ./charts/core (build/charts/core.d.ts): names
 
+type AxisLimits: build/log.chunk.d.ts#AxisLimits
 type AxisRule: build/axis.chunk.d.ts#AxisRule
-CHART_WORDS: build/words.chunk.d.ts#CHART_WORDS
+CHART_LOGGER: build/log.chunk.d.ts#CHART_LOGGER
+CHART_LOG_ATTRIBUTES: build/log.chunk.d.ts#CHART_LOG_ATTRIBUTES
+CHART_OMISSION_MESSAGE: build/log.chunk.d.ts#CHART_OMISSION_MESSAGE
+CHART_WORDS: build/log.chunk.d.ts#CHART_WORDS
 type ChartAxis: build/axis.chunk.d.ts#ChartAxis
 type ChartInset: build/frame.chunk.d.ts#ChartInset
+type ChartLogger: build/log.chunk.d.ts#ChartLogger
+type ChartOmission: build/log.chunk.d.ts#ChartOmission
+type ChartReference: build/log.chunk.d.ts#ChartReference
 type ChartSize: build/frame.chunk.d.ts#ChartSize
 type ChartTick: build/frame.chunk.d.ts#ChartTick
-type ChartWords: build/words.chunk.d.ts#ChartWords
+type ChartWords: build/log.chunk.d.ts#ChartWords
+type UsedLimits: build/log.chunk.d.ts#UsedLimits
 axisPart: build/axis.chunk.d.ts#axisPart
 axisText: build/axis.chunk.d.ts#axisText
+drawnReferences: build/log.chunk.d.ts#drawnReferences
+fixedAxis: build/axis.chunk.d.ts#fixedAxis
+logOmissions: build/log.chunk.d.ts#logOmissions
 niceAxis: build/axis.chunk.d.ts#niceAxis
 plotOf: build/frame.chunk.d.ts#plotOf
+referenceOmissions: build/log.chunk.d.ts#referenceOmissions
 tickStep: build/axis.chunk.d.ts#tickStep
 tightAxis: build/axis.chunk.d.ts#tightAxis
+usedLimits: build/log.chunk.d.ts#usedLimits
 valueText: build/axis.chunk.d.ts#valueText
 
 ## ./charts/fan (build/charts/fan.d.ts): names
@@ -914,11 +958,19 @@ lanesText: build/lanes.chunk.d.ts#lanesText
 
 ## ./charts/line (build/charts/line.d.ts): names
 
+type AxisLimits: build/log.chunk.d.ts#AxisLimits
+CHART_LOGGER: build/log.chunk.d.ts#CHART_LOGGER
+CHART_LOG_ATTRIBUTES: build/log.chunk.d.ts#CHART_LOG_ATTRIBUTES
+CHART_OMISSION_MESSAGE: build/log.chunk.d.ts#CHART_OMISSION_MESSAGE
+type ChartLogger: build/log.chunk.d.ts#ChartLogger
+type ChartOmission: build/log.chunk.d.ts#ChartOmission
+type ChartReference: build/log.chunk.d.ts#ChartReference
 LINE_FAULT_CODES: build/line.chunk.d.ts#LINE_FAULT_CODES
 LINE_INSET: build/line.chunk.d.ts#LINE_INSET
 LINE_SERIES_LIMIT: build/line.chunk.d.ts#LINE_SERIES_LIMIT
 LINE_WORDS: build/line.chunk.d.ts#LINE_WORDS
 type LineBand: build/line.chunk.d.ts#LineBand
+type LineChoice: build/line.chunk.d.ts#LineChoice
 type LineData: build/line.chunk.d.ts#LineData
 type LineDifference: build/line.chunk.d.ts#LineDifference
 type LineDifferenceChoice: build/line.chunk.d.ts#LineDifferenceChoice
@@ -941,6 +993,7 @@ type LinePictureOptions: build/line.chunk.d.ts#LinePictureOptions
 type LinePoint: build/line.chunk.d.ts#LinePoint
 type LineProps: build/line.chunk.d.ts#LineProps
 type LineReadout: build/line.chunk.d.ts#LineReadout
+type LineReferenceMark: build/line.chunk.d.ts#LineReferenceMark
 type LineSeries: build/line.chunk.d.ts#LineSeries
 type LineSet: build/line.chunk.d.ts#LineSet
 type LineTable: build/line.chunk.d.ts#LineTable
@@ -956,6 +1009,7 @@ lineAt: build/line.chunk.d.ts#lineAt
 lineFormat: build/line.chunk.d.ts#lineFormat
 lineModel: build/line.chunk.d.ts#lineModel
 lineNames: build/line.chunk.d.ts#lineNames
+lineOmissions: build/line.chunk.d.ts#lineOmissions
 linePicture: build/line.chunk.d.ts#linePicture
 lineReadout: build/line.chunk.d.ts#lineReadout
 lineSet: build/line.chunk.d.ts#lineSet
@@ -1094,6 +1148,9 @@ declare function axisPart(axis: ChartAxis, value: number): number;
 ### build/axis.chunk.d.ts#axisText
 declare function axisText(axis: ChartAxis, value: number): string;
 
+### build/axis.chunk.d.ts#fixedAxis
+declare function fixedAxis(axis: ChartAxis, min?: number, max?: number): ChartAxis;
+
 ### build/axis.chunk.d.ts#niceAxis
 declare function niceAxis(low: number, high: number, count?: number, rule?: AxisRule): ChartAxis;
 
@@ -1131,6 +1188,7 @@ interface Bar {
   readonly from: number;
   readonly to: number;
   readonly last: boolean;
+  readonly marked: boolean;
 }
 
 ### build/bars.chunk.d.ts#BarItem
@@ -1146,6 +1204,7 @@ interface BarsCategory {
   readonly other: boolean;
   readonly cells: readonly (BarsCell | undefined)[];
   readonly total: number;
+  readonly note: string | undefined;
 }
 
 ### build/bars.chunk.d.ts#BarsCell
@@ -1158,6 +1217,9 @@ interface BarsCell {
 interface BarsChoice {
   readonly limit?: number | undefined;
   readonly sort?: "data" | "value" | undefined;
+  readonly references?: readonly ChartReference[] | undefined;
+  readonly marked?: string | undefined;
+  readonly notes?: Readonly<Record<string, string>> | undefined;
 }
 
 ### build/bars.chunk.d.ts#BarsData
@@ -1167,6 +1229,9 @@ interface BarsData {
 
 ### build/bars.chunk.d.ts#BarsDirection
 type BarsDirection = "up" | "flat";
+
+### build/bars.chunk.d.ts#BarsEvent
+type BarsEvent = [event: "pick", payload: BarsPicked] | [event: "select", payload: BarsSelected];
 
 ### build/bars.chunk.d.ts#BarsFault
 interface BarsFault {
@@ -1182,6 +1247,7 @@ type BarsFaultCode = (typeof BARS_FAULT_CODES)[number];
 interface BarsForm {
   readonly stacked?: boolean | undefined;
   readonly whole?: boolean | undefined;
+  readonly values?: AxisLimits | undefined;
 }
 
 ### build/bars.chunk.d.ts#BarsFormat
@@ -1217,6 +1283,7 @@ interface BarsModel {
   readonly names: readonly BarsLabel[];
   readonly values: readonly BarsLabel[];
   readonly ticks: readonly BarsLabel[];
+  readonly references: readonly BarsReferenceMark[];
 }
 
 ### build/bars.chunk.d.ts#BarsModelOptions
@@ -1234,7 +1301,8 @@ interface BarsMount {
 interface BarsMountInput {
   readonly props?: BarsProps | null | undefined;
   readonly rows?: BarsData | null | undefined;
-  readonly emit?: ((event: "pick", payload: BarsPicked) => void) | undefined;
+  readonly emit?: ((...event: BarsEvent) => void) | undefined;
+  readonly logger?: ChartLogger | undefined;
 }
 
 ### build/bars.chunk.d.ts#BarsOptions
@@ -1243,6 +1311,8 @@ interface BarsOptions extends BarsLook {
   readonly data: BarsData;
   readonly words?: Partial<BarsWords> | undefined;
   readonly onBar?: ((bar: BarsPick | undefined) => void) | undefined;
+  readonly onSelect?: ((bar: BarsPick) => void) | undefined;
+  readonly logger?: ChartLogger | undefined;
 }
 
 ### build/bars.chunk.d.ts#BarsPick
@@ -1273,12 +1343,35 @@ interface BarsProps {
   readonly sort?: "data" | "value" | undefined;
   readonly direction?: BarsDirection | "auto" | undefined;
   readonly whole?: boolean | undefined;
+  readonly references?: readonly ChartReference[] | undefined;
+  readonly marked?: string | undefined;
+  readonly notes?: Readonly<Record<string, string>> | undefined;
+  readonly values?: AxisLimits | undefined;
+}
+
+### build/bars.chunk.d.ts#BarsReferenceMark
+interface BarsReferenceMark {
+  readonly index: number;
+  readonly name: string;
+  readonly value: number;
+  readonly alert: boolean;
+  readonly at: number;
+  readonly path: string;
+  readonly label: BarsLabel;
+}
+
+### build/bars.chunk.d.ts#BarsSelected
+interface BarsSelected {
+  readonly names: readonly string[];
+  readonly series: string | null;
 }
 
 ### build/bars.chunk.d.ts#BarsSet
 interface BarsSet {
   readonly series: readonly string[];
   readonly categories: readonly BarsCategory[];
+  readonly marked: number | undefined;
+  readonly references: readonly ChartReference[];
 }
 
 ### build/bars.chunk.d.ts#BarsTable
@@ -1304,6 +1397,8 @@ interface BarsWords extends ChartWords {
   readonly name: string;
   readonly other: (count: number) => string;
   readonly total: string;
+  readonly marked: string;
+  readonly note: string;
 }
 
 ### build/bars.chunk.d.ts#barAt
@@ -1326,6 +1421,9 @@ declare function barsModel(data: BarsData, options: BarsModelOptions): BarsModel
 ### build/bars.chunk.d.ts#barsName
 declare const barsName: (category: BarsCategory, words?: BarsWords) => string;
 
+### build/bars.chunk.d.ts#barsOmissions
+declare function barsOmissions(set: BarsSet, options?: BarsForm & BarsChoice): readonly ChartOmission[];
+
 ### build/bars.chunk.d.ts#barsPicture
 declare function barsPicture(set: BarsSet, size: ChartSize, options?: BarsPictureOptions): BarsModel;
 
@@ -1333,7 +1431,7 @@ declare function barsPicture(set: BarsSet, size: ChartSize, options?: BarsPictur
 declare function barsSet(data: BarsData, choice?: BarsChoice): BarsSet;
 
 ### build/bars.chunk.d.ts#barsTable
-declare function barsTable(data: BarsData, format?: BarsFormat, words?: BarsWords): BarsTable;
+declare function barsTable(data: BarsData, format?: BarsFormat, words?: BarsWords, choice?: BarsChoice): BarsTable;
 
 ### build/bars.chunk.d.ts#barsText
 declare function barsText(set: BarsSet, format?: BarsFormat, words?: BarsWords): string;
@@ -1487,7 +1585,7 @@ export declare function checkCapacity(marks: readonly CapacityMark[]): readonly 
 ### build/charts/catalog.d.ts#BARS_RECORD
 export declare const BARS_RECORD: {
   readonly id: "chart.bars";
-  readonly version: "1.0.0";
+  readonly version: "1.1.0";
   readonly kind: "chart";
   readonly places: readonly ["page"];
   readonly title: "Bar chart";
@@ -1530,6 +1628,53 @@ export declare const BARS_RECORD: {
         readonly type: "boolean";
         readonly description: "With true, each tick of the values is a whole number.";
       };
+      readonly references: {
+        readonly type: "array";
+        readonly items: {
+          readonly type: "object";
+          readonly additionalProperties: false;
+          readonly required: readonly ["name", "value"];
+          readonly properties: {
+            readonly name: {
+              readonly type: "string";
+              readonly minLength: 1;
+            };
+            readonly value: {
+              readonly type: "number";
+            };
+            readonly alert: {
+              readonly type: "boolean";
+              readonly description: "With true, the line has the color of an alert.";
+            };
+          };
+        };
+        readonly description: "The reference lines across the bars, for example a target and a limit. Each line is dashed, with its name at its end.";
+      };
+      readonly marked: {
+        readonly type: "string";
+        readonly minLength: 1;
+        readonly description: "The name of the marked bar. The other bars have less color.";
+      };
+      readonly notes: {
+        readonly type: "object";
+        readonly additionalProperties: {
+          readonly type: "string";
+        };
+        readonly description: "A note for each name. The readout, the table and the text for a screen reader show it.";
+      };
+      readonly values: {
+        readonly type: "object";
+        readonly additionalProperties: false;
+        readonly properties: {
+          readonly min: {
+            readonly type: "number";
+          };
+          readonly max: {
+            readonly type: "number";
+          };
+        };
+        readonly description: "The start and the end of the axis of the values. A limit makes the axis longer, and it does not cut a bar.";
+      };
     };
   };
   readonly actions: readonly [{
@@ -1551,6 +1696,25 @@ export declare const BARS_RECORD: {
       };
     };
     readonly says: "A person chose a bar, or left the chart.";
+  }, {
+    readonly event: "select";
+    readonly payload: {
+      readonly type: "object";
+      readonly additionalProperties: false;
+      readonly required: readonly ["names", "series"];
+      readonly properties: {
+        readonly names: {
+          readonly type: "array";
+          readonly items: {
+            readonly type: "string";
+          };
+        };
+        readonly series: {
+          readonly type: readonly ["string", "null"];
+        };
+      };
+    };
+    readonly says: "A person selected a bar with a click, or with the key Enter or Space.";
   }];
   readonly module: {
     readonly href: "/shared/visuals/charts/bars.js";
@@ -1620,6 +1784,33 @@ export declare const BARS_RECORD: {
           readonly series: "Windows";
         }];
       };
+    }, {
+      readonly props: {
+        readonly references: readonly [{
+          readonly name: "Target";
+          readonly value: 5;
+        }, {
+          readonly name: "Limit";
+          readonly value: 8;
+          readonly alert: true;
+        }];
+        readonly marked: "Test";
+        readonly notes: {
+          readonly Test: "Two runs";
+        };
+        readonly values: {
+          readonly max: 10;
+        };
+      };
+      readonly rows: {
+        readonly items: readonly [{
+          readonly name: "Build";
+          readonly value: 3;
+        }, {
+          readonly name: "Test";
+          readonly value: 6;
+        }];
+      };
     }];
     readonly misfit: readonly [{
       readonly props: {};
@@ -1663,6 +1854,19 @@ export declare const BARS_RECORD: {
         }];
       };
       readonly field: "/props/colour";
+    }, {
+      readonly props: {
+        readonly notes: {
+          readonly Build: 3;
+        };
+      };
+      readonly rows: {
+        readonly items: readonly [{
+          readonly name: "Build";
+          readonly value: 3;
+        }];
+      };
+      readonly field: "/props/notes/Build";
     }];
   };
 };
@@ -1670,11 +1874,11 @@ export declare const BARS_RECORD: {
 ### build/charts/catalog.d.ts#LINE_RECORD
 export declare const LINE_RECORD: {
   readonly id: "chart.line";
-  readonly version: "1.0.0";
+  readonly version: "1.1.0";
   readonly kind: "chart";
   readonly places: readonly ["page"];
   readonly title: "Line chart";
-  readonly hint: "Values over time: one to three lines, the band around a line, and the difference of two lines.";
+  readonly hint: "Values over time: one to three lines, the band around a line, the difference of two lines, and dashed reference lines.";
   readonly icon: readonly ["M4 4v16h16", "M7 15l4-5 4 3 5-7"];
   readonly layer: "chart";
   readonly order: 10;
@@ -1714,6 +1918,63 @@ export declare const LINE_RECORD: {
         readonly uniqueItems: true;
         readonly description: "The names of two series. The chart shows the first series minus the second series below the lines.";
       };
+      readonly references: {
+        readonly type: "array";
+        readonly items: {
+          readonly type: "object";
+          readonly additionalProperties: false;
+          readonly required: readonly ["name", "value"];
+          readonly properties: {
+            readonly name: {
+              readonly type: "string";
+              readonly minLength: 1;
+            };
+            readonly value: {
+              readonly type: "number";
+            };
+            readonly alert: {
+              readonly type: "boolean";
+              readonly description: "With true, the line has the color of an alert.";
+            };
+          };
+        };
+        readonly description: "The reference lines, for example a target and a limit. Each line is dashed, with its name at its end. A reference line is not a series.";
+      };
+      readonly dashed: {
+        readonly type: "array";
+        readonly items: {
+          readonly type: "string";
+          readonly minLength: 1;
+        };
+        readonly uniqueItems: true;
+        readonly description: "The names of the series with a dashed line, for example a plan.";
+      };
+      readonly times: {
+        readonly type: "object";
+        readonly additionalProperties: false;
+        readonly properties: {
+          readonly min: {
+            readonly type: "number";
+          };
+          readonly max: {
+            readonly type: "number";
+          };
+        };
+        readonly description: "The start and the end of the axis of the time, in milliseconds. A limit makes the axis longer, and it does not cut a point.";
+      };
+      readonly values: {
+        readonly type: "object";
+        readonly additionalProperties: false;
+        readonly properties: {
+          readonly min: {
+            readonly type: "number";
+          };
+          readonly max: {
+            readonly type: "number";
+          };
+        };
+        readonly description: "The start and the end of the axis of the values. A limit makes the axis longer, and it does not cut a value.";
+      };
     };
   };
   readonly actions: readonly [{
@@ -1738,7 +1999,7 @@ export declare const LINE_RECORD: {
     readonly words: readonly ["trend", "time", "history", "line"];
     readonly weight: 3;
   }, {
-    readonly words: readonly ["forecast", "range", "band", "plan", "actual", "difference"];
+    readonly words: readonly ["forecast", "range", "band", "plan", "actual", "difference", "target", "limit"];
     readonly weight: 2;
   }];
   readonly preview: {
@@ -1804,6 +2065,39 @@ export declare const LINE_RECORD: {
           readonly value: 2;
         }];
       };
+    }, {
+      readonly props: {
+        readonly references: readonly [{
+          readonly name: "Target";
+          readonly value: 2;
+        }, {
+          readonly name: "Limit";
+          readonly value: 4;
+          readonly alert: true;
+        }];
+        readonly dashed: readonly ["Plan"];
+        readonly times: {
+          readonly max: 120_000;
+        };
+        readonly values: {
+          readonly max: 5;
+        };
+      };
+      readonly rows: {
+        readonly points: readonly [{
+          readonly time: 0;
+          readonly value: 1;
+          readonly series: "Plan";
+        }, {
+          readonly time: 60_000;
+          readonly value: 2;
+          readonly series: "Plan";
+        }, {
+          readonly time: 0;
+          readonly value: 1;
+          readonly series: "Actual";
+        }];
+      };
     }];
     readonly misfit: readonly [{
       readonly props: {};
@@ -1836,6 +2130,20 @@ export declare const LINE_RECORD: {
         }];
       };
       readonly field: "/props/colour";
+    }, {
+      readonly props: {
+        readonly references: readonly [{
+          readonly name: "Limit";
+          readonly value: "high";
+        }];
+      };
+      readonly rows: {
+        readonly points: readonly [{
+          readonly time: "2026-12-01";
+          readonly value: 1;
+        }];
+      };
+      readonly field: "/props/references/0/value";
     }];
   };
 };
@@ -3352,6 +3660,11 @@ interface LineBand {
   readonly to: number;
 }
 
+### build/line.chunk.d.ts#LineChoice
+interface LineChoice extends LineDifferenceChoice {
+  readonly references?: readonly ChartReference[] | undefined;
+}
+
 ### build/line.chunk.d.ts#LineData
 interface LineData {
   readonly points: readonly LinePoint[];
@@ -3412,7 +3725,7 @@ interface LineKnot {
 }
 
 ### build/line.chunk.d.ts#LineLook
-interface LineLook extends AxisRule, LineDifferenceChoice {
+interface LineLook extends AxisRule, LineChoice, Pick<LinePictureOptions, "dashed" | "times" | "values"> {
   readonly label?: string | undefined;
   readonly format?: LineFormat | undefined;
   readonly zero?: boolean | undefined;
@@ -3424,6 +3737,7 @@ interface LineMark {
   readonly path: string;
   readonly edges: readonly LineEdge[];
   readonly band: string;
+  readonly dashed: boolean;
 }
 
 ### build/line.chunk.d.ts#LineModel
@@ -3438,10 +3752,11 @@ interface LineModel {
   readonly difference: LineDifferencePlot | undefined;
   readonly times: readonly number[];
   readonly zero: number | undefined;
+  readonly references: readonly LineReferenceMark[];
 }
 
 ### build/line.chunk.d.ts#LineModelOptions
-interface LineModelOptions extends LinePictureOptions, LineDifferenceChoice {
+interface LineModelOptions extends LinePictureOptions, LineChoice {
   readonly size: ChartSize;
 }
 
@@ -3458,6 +3773,7 @@ interface LineMountInput {
   readonly emit?: ((event: "pick", payload: {
     readonly time: number | null;
   }) => void) | undefined;
+  readonly logger?: ChartLogger | undefined;
 }
 
 ### build/line.chunk.d.ts#LineNames
@@ -3465,6 +3781,7 @@ interface LineNames {
   readonly series: readonly string[];
   readonly bands: readonly (string | undefined)[];
   readonly difference: string | undefined;
+  readonly references: readonly string[];
 }
 
 ### build/line.chunk.d.ts#LineOptions
@@ -3473,6 +3790,7 @@ interface LineOptions extends LineLook {
   readonly data: LineData;
   readonly words?: Partial<LineWords> | undefined;
   readonly onTime?: ((time: number | undefined) => void) | undefined;
+  readonly logger?: ChartLogger | undefined;
 }
 
 ### build/line.chunk.d.ts#LinePair
@@ -3483,6 +3801,9 @@ interface LinePictureOptions extends AxisRule {
   readonly inset?: Partial<ChartInset> | undefined;
   readonly format?: LineFormat | undefined;
   readonly zero?: boolean | undefined;
+  readonly dashed?: readonly string[] | undefined;
+  readonly times?: AxisLimits | undefined;
+  readonly values?: AxisLimits | undefined;
 }
 
 ### build/line.chunk.d.ts#LinePoint
@@ -3501,6 +3822,10 @@ interface LineProps {
   readonly floor?: number | undefined;
   readonly whole?: boolean | undefined;
   readonly difference?: LinePair | undefined;
+  readonly references?: readonly ChartReference[] | undefined;
+  readonly dashed?: readonly string[] | undefined;
+  readonly times?: AxisLimits | undefined;
+  readonly values?: AxisLimits | undefined;
 }
 
 ### build/line.chunk.d.ts#LineReadout
@@ -3509,6 +3834,17 @@ interface LineReadout {
   readonly time: number;
   readonly values: readonly (LineKnot | undefined)[];
   readonly difference: number | undefined;
+}
+
+### build/line.chunk.d.ts#LineReferenceMark
+interface LineReferenceMark {
+  readonly index: number;
+  readonly name: string;
+  readonly value: number;
+  readonly alert: boolean;
+  readonly y: number;
+  readonly path: string;
+  readonly label: Point;
 }
 
 ### build/line.chunk.d.ts#LineSeries
@@ -3522,6 +3858,7 @@ interface LineSet {
   readonly series: readonly LineSeries[];
   readonly times: readonly number[];
   readonly difference: LineDifference | undefined;
+  readonly references: readonly ChartReference[];
 }
 
 ### build/line.chunk.d.ts#LineTable
@@ -3568,7 +3905,7 @@ interface TimeAxis extends ChartAxis {
 type TimeUnit = "ms" | "second" | "minute" | "hour" | "day" | "month" | "year";
 
 ### build/line.chunk.d.ts#checkLine
-declare function checkLine(data: LineData, choice?: LineDifferenceChoice): readonly LineFault[];
+declare function checkLine(data: LineData, choice?: LineChoice): readonly LineFault[];
 
 ### build/line.chunk.d.ts#createLine
 declare function createLine(container: HTMLElement, options: LineOptions): LineView;
@@ -3585,6 +3922,9 @@ declare function lineModel(data: LineData, options: LineModelOptions): LineModel
 ### build/line.chunk.d.ts#lineNames
 declare function lineNames(set: LineSet, words?: LineWords): LineNames;
 
+### build/line.chunk.d.ts#lineOmissions
+declare function lineOmissions(set: LineSet, options?: LinePictureOptions & LineChoice): readonly ChartOmission[];
+
 ### build/line.chunk.d.ts#linePicture
 declare function linePicture(set: LineSet, size: ChartSize, options?: LinePictureOptions): LineModel;
 
@@ -3592,7 +3932,7 @@ declare function linePicture(set: LineSet, size: ChartSize, options?: LinePictur
 declare function lineReadout(set: LineSet, index: number): LineReadout | undefined;
 
 ### build/line.chunk.d.ts#lineSet
-declare function lineSet(data: LineData, choice?: LineDifferenceChoice): LineSet;
+declare function lineSet(data: LineData, choice?: LineChoice): LineSet;
 
 ### build/line.chunk.d.ts#lineTable
 declare function lineTable(set: LineSet, format?: LineFormat, words?: LineWords): LineTable;
@@ -3614,6 +3954,74 @@ declare function timeTexts(times: readonly number[]): (time: number) => string;
 
 ### build/line.chunk.d.ts#timeTicks
 declare function timeTicks(unit: TimeUnit): (time: number) => string;
+
+### build/log.chunk.d.ts#AxisLimits
+interface AxisLimits {
+  readonly min?: number | undefined;
+  readonly max?: number | undefined;
+}
+
+### build/log.chunk.d.ts#CHART_LOGGER
+declare const CHART_LOGGER = "@mark1russell7/visuals/charts";
+
+### build/log.chunk.d.ts#CHART_LOG_ATTRIBUTES
+declare const CHART_LOG_ATTRIBUTES: {
+  readonly kind: "visuals.chart.kind";
+  readonly label: "visuals.chart.label";
+  readonly part: "visuals.chart.part";
+  readonly reason: "visuals.chart.reason";
+};
+
+### build/log.chunk.d.ts#CHART_OMISSION_MESSAGE
+declare const CHART_OMISSION_MESSAGE = "The chart does not draw a part of its options.";
+
+### build/log.chunk.d.ts#CHART_WORDS
+declare const CHART_WORDS: ChartWords;
+
+### build/log.chunk.d.ts#ChartLogger
+interface ChartLogger {
+  warn(message: string, attributes: Readonly<Record<string, string>>): void;
+}
+
+### build/log.chunk.d.ts#ChartOmission
+interface ChartOmission {
+  readonly part: string;
+  readonly message: string;
+}
+
+### build/log.chunk.d.ts#ChartReference
+interface ChartReference {
+  readonly name: string;
+  readonly value: number;
+  readonly alert?: boolean | undefined;
+}
+
+### build/log.chunk.d.ts#ChartWords
+interface ChartWords {
+  readonly span: (from: string, to: string) => string;
+  readonly item: (name: string, value: string) => string;
+  readonly empty: string;
+  readonly fault: (message: string) => string;
+}
+
+### build/log.chunk.d.ts#UsedLimits
+interface UsedLimits {
+  readonly min: number | undefined;
+  readonly max: number | undefined;
+  readonly omissions: readonly ChartOmission[];
+}
+
+### build/log.chunk.d.ts#drawnReferences
+declare function drawnReferences(references: readonly ChartReference[] | undefined): readonly ChartReference[];
+
+### build/log.chunk.d.ts#logOmissions
+declare function logOmissions(kind: string, label: string, omissions: readonly ChartOmission[], logger?: ChartLogger): Promise<void>;
+
+### build/log.chunk.d.ts#referenceOmissions
+declare function referenceOmissions(references: readonly ChartReference[] | undefined): readonly ChartOmission[];
+
+### build/log.chunk.d.ts#usedLimits
+declare function usedLimits(limits: AxisLimits | undefined, low: number, high: number, part: string, floor?: number): UsedLimits;
 
 ### build/mark.chunk.d.ts#FieldMark
 interface FieldMark extends MarkBase {
@@ -5108,14 +5516,3 @@ export declare function slabContent<B extends SlabBox, I>(board: SlabBoard<B, I>
 
 ### build/three.d.ts#stackContents
 export declare function stackContents<P, T extends StageTheme = StageTheme>(contents: readonly [StageContent<P, T>, ...StageContent<P, T>[]]): StageContent<P, T>;
-
-### build/words.chunk.d.ts#CHART_WORDS
-declare const CHART_WORDS: ChartWords;
-
-### build/words.chunk.d.ts#ChartWords
-interface ChartWords {
-  readonly span: (from: string, to: string) => string;
-  readonly item: (name: string, value: string) => string;
-  readonly empty: string;
-  readonly fault: (message: string) => string;
-}

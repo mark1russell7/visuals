@@ -9,6 +9,7 @@ export {
   lineFormat,
   lineModel,
   lineNames,
+  lineOmissions,
   linePicture,
   lineReadout,
   lineSet,
@@ -16,6 +17,7 @@ export {
   lineText,
   lineTimeAt,
   type LineBand,
+  type LineChoice,
   type LineData,
   type LineDifference,
   type LineDifferenceChoice,
@@ -33,12 +35,15 @@ export {
   type LinePictureOptions,
   type LinePoint,
   type LineReadout,
+  type LineReferenceMark,
   type LineSeries,
   type LineSet,
   type LineTable,
   type LineTexts,
   type LineWords,
 } from "./line-model.ts";
+export { CHART_LOGGER, CHART_LOG_ATTRIBUTES, CHART_OMISSION_MESSAGE, type ChartLogger } from "./log.ts";
+export { type AxisLimits, type ChartOmission, type ChartReference } from "./parts.ts";
 export { mountLine, type LineMount, type LineMountInput, type LineProps } from "./line-mount.ts";
 export { createLine, type LineLook, type LineOptions, type LineView } from "./line-view.ts";
 export { TIME_LIMIT, timeAxis, timeTexts, timeTicks, type TimeAxis, type TimeUnit } from "./time-axis.ts";

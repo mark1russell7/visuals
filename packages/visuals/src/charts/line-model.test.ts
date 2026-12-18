@@ -320,7 +320,7 @@ describe("the texts of a line chart", () => {
   it("uses the words and the texts of the page", () => {
     const words = { ...LINE_WORDS, value: "Wert", band: (name: string) => `${name} (Band)` };
     const one = lineSet({ points: [{ time: 0, value: 1, lo: 0, hi: 2 }] });
-    expect(lineNames(one, words)).toEqual({ series: ["Wert"], bands: ["Wert (Band)"], difference: undefined });
+    expect(lineNames(one, words)).toEqual({ series: ["Wert"], bands: ["Wert (Band)"], difference: undefined, references: [] });
     const text = lineFormat(set, { x: String, y: (value) => `${String(value)} h` });
     expect([text.x(5), text.y(2), text.difference(2), text.difference(-2), text.difference(0)]).toEqual(["5", "2 h", "+2 h", "-2 h", "0 h"]);
   });

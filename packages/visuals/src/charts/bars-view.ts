@@ -1,5 +1,6 @@
 import type { Rect } from "@mark1russell7/layout-contract";
-import { chartElements, followChoice, followSize, setAttribute as set } from "./dom.ts";
+import { KEY_LINE, chartElements, followChoice, followSize, setAttribute as set } from "./dom.ts";
+import { omissionLog, type ChartLogger } from "./log.ts";
 import { linesAcross, pixel as fmt, type ChartSize } from "./frame.ts";
 import {
   BARS_WORDS,
@@ -8,6 +9,7 @@ import {
   barsDirection,
   barsFormat,
   barsName,
+  barsOmissions,
   barsPicture,
   barsSet,
   barsText,
@@ -25,7 +27,10 @@ import {
   type BarsWords,
 } from "./bars-model.ts";
 
-/** The parts of the look of a bar chart that change with its data: the form, the choice of the categories and the texts. */
+/**
+ * The parts of the look of a bar chart that change with its data.
+ * They are the form, the choice of the categories, the reference lines, the marked bar, the notes and the texts.
+ */
 export interface BarsLook extends BarsForm, BarsChoice {
   /** The name of the chart for a person who does not see it. A look with no name keeps the name of the chart. */
   readonly label?: string | undefined;
@@ -51,9 +56,22 @@ export interface BarsOptions extends BarsLook {
   readonly data: BarsData;
   /** The words of the chart. The default is `BARS_WORDS`. */
   readonly words?: Partial<BarsWords> | undefined;
-  /** This function starts after a person chooses a bar with a pointer or a key, or leaves the chart. */
+  /** This function starts after a person chooses a bar with a pointer or a key, or leaves the chart. A pointer that moves over a bar chooses it. */
   readonly onBar?: ((bar: BarsPick | undefined) => void) | undefined;
+  /**
+   * This function starts after a person selects a bar. A click or a tap on the bar selects it, and so does Enter or Space on the chosen bar.
+   * A pointer that only moves over a bar does not select it. With this function, the plot shows a pointer for a click.
+   */
+  readonly onSelect?: ((bar: BarsPick) => void) | undefined;
+  /**
+   * The logger of the warnings about the parts of the options that the chart does not draw. Give the logger of the page, for example `diagnostics` of otel-ts.
+   * With no logger, the warnings go to otel-ts in Node, and nowhere in a browser.
+   */
+  readonly logger?: ChartLogger | undefined;
 }
+
+/** The keys that select the chosen bar, in the form of the attribute `aria-keyshortcuts`. */
+const SELECT_KEYS = "Enter Space";
 
 /** The view of a bar chart in a page. It has a legend, the picture, and a readout of the chosen bar. */
 export interface BarsView {
@@ -145,6 +163,10 @@ export function createBars(container: HTMLElement, options: BarsOptions): BarsVi
   let marks: readonly SVGPathElement[] = [];
 
   const barSign = (series: number): SVGSVGElement => sign(shape("rect", "visuals-bars-mark", { x: 3, y: 0, width: 10, height: 10, rx: 2, "data-series": series + 1 }));
+  /** This function gives the sign of a reference line. */
+  const referenceSign = (index: number): SVGSVGElement => sign(shape("path", "visuals-bars-reference", bars.references[index]?.alert === true ? { d: KEY_LINE, "data-alert": "" } : { d: KEY_LINE }));
+  /** This function logs the parts of the options that the chart does not draw, when they change. */
+  const logOmissions = omissionLog("bars", options.logger);
   const seriesName = (series: number): string => bars.series[series] || words.value;
 
   /** The state of the data: data with a fault and data with no item have no picture. */
@@ -156,13 +178,20 @@ export function createBars(container: HTMLElement, options: BarsOptions): BarsVi
     set(element, "data-state", now);
     set(element, "aria-label", look.label ?? "");
     set(range, "aria-label", look.label ?? "");
-    // One series needs no legend: the name of the chart tells what it is.
-    const entries = now !== "ready" || bars.series.length === 1 ? [] : bars.series.map((_, series) => {
+    const entry = (part: SVGSVGElement, name: string): HTMLLIElement => {
       const item = make("li", "visuals-chart-entry");
-      item.append(barSign(series), seriesName(series));
+      item.append(part, name);
       return item;
-    });
-    legend.replaceChildren(...entries);
+    };
+    // One series needs no legend: the name of the chart tells what it is. A reference line has an entry.
+    const entries = now !== "ready" || bars.series.length === 1 ? [] : bars.series.map((_, series) => entry(barSign(series), seriesName(series)));
+    const references = now !== "ready" ? [] : bars.references.map((line, index) => entry(referenceSign(index), line.name));
+    legend.replaceChildren(...entries, ...references);
+    element.toggleAttribute("data-select", options.onSelect !== undefined);
+    // A screen reader tells the keys that select the chosen bar.
+    if (options.onSelect === undefined) range.removeAttribute("aria-keyshortcuts");
+    else range.setAttribute("aria-keyshortcuts", SELECT_KEYS);
+    void logOmissions(look.label ?? "", now === "ready" ? barsOmissions(bars, look) : []);
     range.max = String(Math.max(0, stops.length - 1));
     range.disabled = now !== "ready";
     if (!(Number(range.value) < stops.length)) range.value = "0";
@@ -195,7 +224,8 @@ export function createBars(container: HTMLElement, options: BarsOptions): BarsVi
       text.textContent = item.text;
       return text;
     };
-    marks = next.bars.map((bar) => shape("path", "visuals-bars-mark", { d: outline(bar, flat), "data-series": bar.series + 1 }));
+    marks = next.bars.map((bar) => shape("path", "visuals-bars-mark", bar.marked ? { d: outline(bar, flat), "data-series": bar.series + 1, "data-marked": "" } : { d: outline(bar, flat), "data-series": bar.series + 1 }));
+    set(svg, "data-marked", String(bars.marked !== undefined));
     // Two bars of one stack have a thin line of the color of the surface between them.
     const seams = next.bars.filter(({ box, value }) => look.stacked === true && Math.abs((flat ? (value < 0 ? box.x + box.w : box.x) : value < 0 ? box.y : box.y + box.h) - next.zero) > 0.5);
     const seam = seams.map(({ box, value }) => (flat ? linesDown(box, [value < 0 ? box.x + box.w : box.x]) : linesAcross(box, [value < 0 ? box.y : box.y + box.h]))).join("");
@@ -205,8 +235,16 @@ export function createBars(container: HTMLElement, options: BarsOptions): BarsVi
       shape("path", "visuals-bars-seam", { d: seam }),
       // The line of the value 0 is on the bars, because each bar starts at it.
       shape("path", "visuals-chart-zero", { d: across(next.plot, [next.zero]) }),
+      // A reference line is on the bars, so a person compares each bar with it.
+      ...next.references.map((line) => shape("path", "visuals-bars-reference", line.alert ? { d: line.path, "data-alert": "" } : { d: line.path })),
+      ...next.references.map((line) => label(" visuals-bars-reference-name")(line.label)),
       ...next.ticks.map(label("")),
-      ...next.names.map(label(" visuals-bars-name")),
+      ...next.names.map((item, at) => {
+        const name = label(" visuals-bars-name")(item);
+        // The model gives a name for each category with space for its name. The index of a name is thus the index of its category only when each name has a text.
+        if (bars.marked !== undefined && next.names.length === bars.categories.length && at === bars.marked) name.setAttribute("data-marked", "");
+        return name;
+      }),
       ...next.values.map(label(" visuals-bars-value")),
       ring,
       probe,
@@ -266,10 +304,13 @@ export function createBars(container: HTMLElement, options: BarsOptions): BarsVi
     name.textContent = barsName(category, words);
     const single = bars.series.length === 1;
     const total = look.stacked === true && category.cells.filter((cell) => cell !== undefined).length > 1;
+    const note = make("span", "visuals-bars-note");
+    note.textContent = [bars.marked === stop.category ? words.marked : "", category.note ?? ""].filter((part) => part !== "").join(". ");
     readout.replaceChildren(
       name,
       item(category.cells[stop.series]?.value ?? 0, barSign(stop.series), ...(single ? [] : [`${seriesName(stop.series)} `])),
       ...(total ? [item(category.total, `${words.total} `)] : []),
+      ...(note.textContent === "" ? [] : [note]),
     );
   }
 
@@ -297,17 +338,42 @@ export function createBars(container: HTMLElement, options: BarsOptions): BarsVi
     if (tell) options.onBar?.(pickOf(next));
   }
 
-  const unchoose = followChoice(
-    plot,
-    range,
+  /** This function gives the bar below a pointer. */
+  const under = (event: MouseEvent): number | undefined => {
+    const box = svg.getBoundingClientRect();
+    return model && barAt(model, { x: event.clientX - box.left, y: event.clientY - box.top });
+  };
+  const unchoose = followChoice(plot, range, under, () => chosen, (index) => {
+    choose(index, true);
+  });
+
+  /** This function selects a bar: it starts `onSelect` with the names and the series of the bar. */
+  function select(index: number | undefined): void {
+    const pick = state() === "ready" ? pickOf(index) : undefined;
+    if (pick !== undefined) options.onSelect?.(pick);
+  }
+  const selects = new AbortController();
+  plot.addEventListener(
+    "click",
     (event) => {
-      const box = svg.getBoundingClientRect();
-      return model && barAt(model, { x: event.clientX - box.left, y: event.clientY - box.top });
-    },
-    () => chosen,
-    (index) => {
+      const index = under(event);
       choose(index, true);
+      select(index);
     },
+    { signal: selects.signal },
+  );
+  range.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      if (options.onSelect === undefined) return;
+      // The key Space scrolls the page by default.
+      event.preventDefault();
+      const index = Number(range.value);
+      choose(index, true);
+      select(index);
+    },
+    { signal: selects.signal },
   );
 
   range.value = "0";
@@ -346,6 +412,7 @@ export function createBars(container: HTMLElement, options: BarsOptions): BarsVi
       unfollow();
       unfollow = undefined;
       unchoose();
+      selects.abort();
       element.remove();
     },
   };

@@ -5,11 +5,11 @@
  */
 export const LINE_RECORD = {
   id: "chart.line",
-  version: "1.0.0",
+  version: "1.1.0",
   kind: "chart",
   places: ["page"],
   title: "Line chart",
-  hint: "Values over time: one to three lines, the band around a line, and the difference of two lines.",
+  hint: "Values over time: one to three lines, the band around a line, the difference of two lines, and dashed reference lines.",
   icon: ["M4 4v16h16", "M7 15l4-5 4 3 5-7"],
   layer: "chart",
   order: 10,
@@ -31,6 +31,33 @@ export const LINE_RECORD = {
         uniqueItems: true,
         description: "The names of two series. The chart shows the first series minus the second series below the lines.",
       },
+      references: {
+        type: "array",
+        items: {
+          type: "object",
+          additionalProperties: false,
+          required: ["name", "value"],
+          properties: {
+            name: { type: "string", minLength: 1 },
+            value: { type: "number" },
+            alert: { type: "boolean", description: "With true, the line has the color of an alert." },
+          },
+        },
+        description: "The reference lines, for example a target and a limit. Each line is dashed, with its name at its end. A reference line is not a series.",
+      },
+      dashed: { type: "array", items: { type: "string", minLength: 1 }, uniqueItems: true, description: "The names of the series with a dashed line, for example a plan." },
+      times: {
+        type: "object",
+        additionalProperties: false,
+        properties: { min: { type: "number" }, max: { type: "number" } },
+        description: "The start and the end of the axis of the time, in milliseconds. A limit makes the axis longer, and it does not cut a point.",
+      },
+      values: {
+        type: "object",
+        additionalProperties: false,
+        properties: { min: { type: "number" }, max: { type: "number" } },
+        description: "The start and the end of the axis of the values. A limit makes the axis longer, and it does not cut a value.",
+      },
     },
   },
   actions: [
@@ -43,7 +70,7 @@ export const LINE_RECORD = {
   module: { href: "/shared/visuals/charts/line.js", export: "mountLine" },
   fits: [
     { words: ["trend", "time", "history", "line"], weight: 3 },
-    { words: ["forecast", "range", "band", "plan", "actual", "difference"], weight: 2 },
+    { words: ["forecast", "range", "band", "plan", "actual", "difference", "target", "limit"], weight: 2 },
   ],
   preview: {
     props: { label: "The plan and the real progress", difference: ["Plan", "Actual"] },
@@ -59,11 +86,19 @@ export const LINE_RECORD = {
     },
   },
   tests: {
-    fit: [{ props: {}, rows: { points: [{ time: "2026-12-01T10:00:00Z", value: 3 }] } }, { props: { zero: true, floor: 0, whole: true }, rows: { points: [{ time: 0, value: 1 }, { time: 60_000, value: 2 }] } }],
+    fit: [
+      { props: {}, rows: { points: [{ time: "2026-12-01T10:00:00Z", value: 3 }] } },
+      { props: { zero: true, floor: 0, whole: true }, rows: { points: [{ time: 0, value: 1 }, { time: 60_000, value: 2 }] } },
+      {
+        props: { references: [{ name: "Target", value: 2 }, { name: "Limit", value: 4, alert: true }], dashed: ["Plan"], times: { max: 120_000 }, values: { max: 5 } },
+        rows: { points: [{ time: 0, value: 1, series: "Plan" }, { time: 60_000, value: 2, series: "Plan" }, { time: 0, value: 1, series: "Actual" }] },
+      },
+    ],
     misfit: [
       { props: {}, rows: { points: [{ time: "2026-12-01", value: "ten" }] }, field: "/rows/points/0/value" },
       { props: { difference: ["Plan"] }, rows: { points: [{ time: "2026-12-01", value: 1 }] }, field: "/props/difference" },
       { props: { colour: "red" }, rows: { points: [{ time: "2026-12-01", value: 1 }] }, field: "/props/colour" },
+      { props: { references: [{ name: "Limit", value: "high" }] }, rows: { points: [{ time: "2026-12-01", value: 1 }] }, field: "/props/references/0/value" },
     ],
   },
 } as const;

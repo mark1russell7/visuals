@@ -1,5 +1,7 @@
 import type { LineData, LinePair } from "./line-model.ts";
+import type { AxisLimits, ChartReference } from "./parts.ts";
 import { createLine, type LineLook } from "./line-view.ts";
+import type { ChartLogger } from "./log.ts";
 
 /** The props of the line chart in a page document. Each prop is optional, and `LINE_RECORD` has their JSON Schema. */
 export interface LineProps {
@@ -13,6 +15,14 @@ export interface LineProps {
   readonly whole?: boolean | undefined;
   /** The names of two series. The chart shows the first series minus the second series below the lines. */
   readonly difference?: LinePair | undefined;
+  /** The reference lines, for example a target and a limit. They are dashed, and they are not series. */
+  readonly references?: readonly ChartReference[] | undefined;
+  /** The names of the series with a dashed line. */
+  readonly dashed?: readonly string[] | undefined;
+  /** The start and the end of the axis of the time, in milliseconds. A limit does not cut a point. */
+  readonly times?: AxisLimits | undefined;
+  /** The start and the end of the axis of the values. A limit does not cut a value. */
+  readonly values?: AxisLimits | undefined;
 }
 
 /** The input of `mountLine`: the props and the rows of a block of a page, and the function that gets the events. */
@@ -22,6 +32,8 @@ export interface LineMountInput {
   readonly rows?: LineData | null | undefined;
   /** This function gets each event of the chart. The event `pick` has the chosen time, or `null` when a person leaves the chart. */
   readonly emit?: ((event: "pick", payload: { readonly time: number | null }) => void) | undefined;
+  /** The logger of the warnings about the parts of the props that the chart does not draw. With no logger, the warnings go to otel-ts in Node, and nowhere in a browser. */
+  readonly logger?: ChartLogger | undefined;
 }
 
 /** A line chart that a host of components put in its page. */
@@ -41,6 +53,10 @@ const lookOf = (props: LineProps | null | undefined): LineLook & { readonly labe
   floor: props?.floor,
   whole: props?.whole,
   difference: props?.difference,
+  references: props?.references,
+  dashed: props?.dashed,
+  times: props?.times,
+  values: props?.values,
 });
 
 /**
@@ -51,6 +67,7 @@ export function mountLine(element: HTMLElement, input: LineMountInput): LineMoun
   const view = createLine(element, {
     ...lookOf(input.props),
     data: input.rows ?? NO_DATA,
+    logger: input.logger,
     onTime: (time) => {
       input.emit?.("pick", { time: time ?? null });
     },
