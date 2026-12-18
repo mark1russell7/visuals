@@ -1347,6 +1347,7 @@ The fifth chart of the entry `/charts` is the line chart: values over time. It h
 A series can have a band around its line, for example the range of a forecast. Two series can have a difference curve in a plot of its own below the lines.
 
 ```ts
+import { diagnostics } from "@mark1russell7/otel-ts/log";
 import { checkLine, createLine, lineAt, lineSet, lineTable, type LineData } from "@mark1russell7/visuals/charts/line";
 import "@mark1russell7/visuals/charts.css";
 
@@ -1376,6 +1377,14 @@ const chart = createLine(document.body, {
   label: "The plan and the real progress",
   data,
   difference,
+  // Two dashed reference lines. They are not series.
+  references: [
+    { name: "Target", value: 45 },
+    { name: "Limit", value: 60, alert: true },
+  ],
+  dashed: ["Plan"],
+  values: { min: 0, max: 70 },
+  logger: diagnostics("my-page"),
   onTime: (time) => {
     console.log(time);
   },
@@ -1398,6 +1407,14 @@ chart.setData({ points: data.points.slice(0, 2) }, { difference: undefined });
 - `onTime` gets each time that a person chooses, and `setTime` sets the time from the page. Two charts thus show one time.
 - `lineTable` gives the values as rows of texts. A page shows them as the table view of the chart.
 - The axis of the values has the range of the data. The option `zero` adds the value 0. With `floor`, the axis does not start below a value.
+- The option `references` gives reference lines, for example a target and a limit. Each line has a `name`, a `value` and an optional `alert`.
+- A reference line is dashed, and its name is at its right end. The legend, the table and the text for a screen reader have it.
+- A reference line is not a series, so it does not count toward `LINE_SERIES_LIMIT`. A line with `alert: true` has the color `--chart-alert`.
+- The option `dashed` gives the names of the series with a dashed line, for example a plan or a scope. Its dashes are longer than the dashes of a reference line.
+- The options `times` and `values` give the `min` and the `max` of each axis. A limit makes an axis longer. It does not cut a point or a reference line.
+- `lineOmissions` gives each part of the options that the chart does not draw, with the reason. Examples are a limit that cuts a value and an unknown dashed name.
+- The view logs each such part one time as a warning to the option `logger`. Give the logger of the page, for example `diagnostics` of otel-ts.
+- With no `logger`, the warnings go to `diagnostics` of `@mark1russell7/otel-ts/log` in Node, and nowhere in a browser.
 - The words of the chart are English. The option `words` gives the words of a different language.
 - The chart writes no inline style and no inline script, so it works under a strict content security policy.
 
@@ -1441,8 +1458,16 @@ const chart = createBars(document.body, {
   data,
   stacked: true,
   whole: true,
+  references: [{ name: "Target", value: 50 }],
+  marked: "Test",
+  notes: { Docs: "Cached" },
+  values: { max: 100 },
   onBar: (bar) => {
     console.log(bar?.names, bar?.series);
+  },
+  // A click, a tap, or Enter or Space on the chosen bar.
+  onSelect: (bar) => {
+    console.log("selected", bar.names);
   },
 });
 
@@ -1462,11 +1487,21 @@ chart.setData({ items: data.items.slice(0, 3) });
 - The chart has an `input` of the type `range` with one stop for each bar. The arrow keys and a screen reader go through the bars. The key `Escape` removes the chosen bar.
 - `barText` gives the text of one bar, and `barsText` gives the chart as one text.
 - `onBar` gets each bar that a person chooses, and `setBar` sets the bar from the page.
+- `onSelect` gets the bar of a click or a tap, and the chosen bar after Enter or Space. A pointer that only moves over a bar does not select it.
+- With `onSelect`, the plot shows a pointer for a click, and the slider has `aria-keyshortcuts="Enter Space"` for a screen reader.
+- The option `references` gives reference lines across the bars, as in the line chart. They work for bars that go up and for flat bars.
+- The option `values` gives the `min` and the `max` of the axis of the values. A limit makes the axis longer. It does not cut a bar or a reference line.
+- With each value at 0, a `max` of 0 gives an axis with no length. The chart does not use it, and `barsOmissions` tells it.
+- The option `marked` gives the name of one bar. The other bars have less color, and the name of the marked bar is bold. The text and the table say "Marked".
+- The option `notes` gives a note for a bar, by its name. The readout, the text and a "Note" column of the table show it.
+- `barsOmissions` gives each part of the options that the chart does not draw. The view logs each part to the option `logger`, as the line chart does.
 - `barsTable` gives the values as rows of texts, with each name of the data. A page shows them as the table view of the chart.
 - The words of the chart are English. The option `words` gives the words of a different language.
 - The chart writes no inline style and no inline script, so it works under a strict content security policy.
 
 The entry `/charts/catalog` has `BARS_RECORD`, the record of this chart. It names the shape `categories`, the JSON Schema of the props, and `mountBars` as the live component.
+`mountBars` gives the event `pick` with `BarsPicked`, and the event `select` with `BarsSelected`. A select always has the names of its bar, not `null`.
+`mountLine` and `mountBars` also take the input `logger`.
 
 ## The table of a shape
 
@@ -1529,15 +1564,15 @@ The default colors of the series follow the property `color-scheme` of the page.
 
 | Variable | What it sets | Default |
 | --- | --- | --- |
-| `--chart-ink` | The color of the texts of the legend and of the readout. | The color of the text |
-| `--chart-quiet` | The color of the texts of the axes, of the names in the readout, and of the line at the chosen step. | 68% of the color of the text |
+| `--chart-ink` | The color of the texts of the legend and of the readout, and of the names of the reference lines. | The color of the text |
+| `--chart-quiet` | The color of the texts of the axes, of the names in the readout, of the line at the chosen step, of the reference lines and of the notes of bars. | 68% of the color of the text |
 | `--chart-line` | The color of the lines of the grid. | 16% of the color of the text |
-| `--chart-surface` | The color in the ring of a dot and of a line, and between two bars of a stack. Give it the color behind the chart. | `Canvas` |
+| `--chart-surface` | The color in the ring of a dot, of a line and of the name of a reference line, and between two bars of a stack. Give it the color behind the chart. | `Canvas` |
 | `--chart-focus` | The color of the outline of the picture that has the keyboard. | `Highlight` |
 | `--chart-series-1` | The color of the bands and of the middle line of a fan, of the first group of lanes and of a queue, of the bars of range cards, and of the first series of a line chart and of a bar chart. | A blue |
 | `--chart-series-2` | The color of the first line on top of a fan, of the second group of lanes and of a queue, and of the second series of a line chart and of a bar chart. | An orange |
 | `--chart-series-3` | The color of the second line on top of a fan, of the third group of lanes and of a queue, and of the third series of a line chart and of a bar chart. | A green |
-| `--chart-alert` | The color of the hatch of lanes, where the bars hold more than the capacity, and of the bar of an aged item of a queue. | A red |
+| `--chart-alert` | The color of the hatch of lanes, where the bars hold more than the capacity, of the bar of an aged item of a queue, and of a reference line with `alert: true`. | A red |
 | `--chart-height` | The height of the picture. | `15rem` for a fan |
 | `--chart-lane-height` | The height of one lane, for lanes with no `--chart-height`. | `10rem` |
 | `--chart-queue-rows` | The count of the rows of chips of a queue with no `--chart-height`. One row is 29 pixels high. | `4` |

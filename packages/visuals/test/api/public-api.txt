@@ -502,6 +502,7 @@ type BarsCell: build/bars.chunk.d.ts#BarsCell
 type BarsChoice: build/bars.chunk.d.ts#BarsChoice
 type BarsData: build/bars.chunk.d.ts#BarsData
 type BarsDirection: build/bars.chunk.d.ts#BarsDirection
+type BarsEvent: build/bars.chunk.d.ts#BarsEvent
 type BarsFault: build/bars.chunk.d.ts#BarsFault
 type BarsFaultCode: build/bars.chunk.d.ts#BarsFaultCode
 type BarsForm: build/bars.chunk.d.ts#BarsForm
@@ -518,6 +519,7 @@ type BarsPicked: build/bars.chunk.d.ts#BarsPicked
 type BarsPictureOptions: build/bars.chunk.d.ts#BarsPictureOptions
 type BarsProps: build/bars.chunk.d.ts#BarsProps
 type BarsReferenceMark: build/bars.chunk.d.ts#BarsReferenceMark
+type BarsSelected: build/bars.chunk.d.ts#BarsSelected
 type BarsSet: build/bars.chunk.d.ts#BarsSet
 type BarsTable: build/bars.chunk.d.ts#BarsTable
 type BarsView: build/bars.chunk.d.ts#BarsView
@@ -528,6 +530,7 @@ CHART_OMISSION_MESSAGE: build/log.chunk.d.ts#CHART_OMISSION_MESSAGE
 CHART_WORDS: build/log.chunk.d.ts#CHART_WORDS
 type ChartAxis: build/axis.chunk.d.ts#ChartAxis
 type ChartInset: build/frame.chunk.d.ts#ChartInset
+type ChartLogger: build/log.chunk.d.ts#ChartLogger
 type ChartOmission: build/log.chunk.d.ts#ChartOmission
 type ChartReference: build/log.chunk.d.ts#ChartReference
 type ChartSize: build/frame.chunk.d.ts#ChartSize
@@ -796,6 +799,7 @@ type BarsCell: build/bars.chunk.d.ts#BarsCell
 type BarsChoice: build/bars.chunk.d.ts#BarsChoice
 type BarsData: build/bars.chunk.d.ts#BarsData
 type BarsDirection: build/bars.chunk.d.ts#BarsDirection
+type BarsEvent: build/bars.chunk.d.ts#BarsEvent
 type BarsFault: build/bars.chunk.d.ts#BarsFault
 type BarsFaultCode: build/bars.chunk.d.ts#BarsFaultCode
 type BarsForm: build/bars.chunk.d.ts#BarsForm
@@ -812,6 +816,7 @@ type BarsPicked: build/bars.chunk.d.ts#BarsPicked
 type BarsPictureOptions: build/bars.chunk.d.ts#BarsPictureOptions
 type BarsProps: build/bars.chunk.d.ts#BarsProps
 type BarsReferenceMark: build/bars.chunk.d.ts#BarsReferenceMark
+type BarsSelected: build/bars.chunk.d.ts#BarsSelected
 type BarsSet: build/bars.chunk.d.ts#BarsSet
 type BarsTable: build/bars.chunk.d.ts#BarsTable
 type BarsView: build/bars.chunk.d.ts#BarsView
@@ -819,6 +824,7 @@ type BarsWords: build/bars.chunk.d.ts#BarsWords
 CHART_LOGGER: build/log.chunk.d.ts#CHART_LOGGER
 CHART_LOG_ATTRIBUTES: build/log.chunk.d.ts#CHART_LOG_ATTRIBUTES
 CHART_OMISSION_MESSAGE: build/log.chunk.d.ts#CHART_OMISSION_MESSAGE
+type ChartLogger: build/log.chunk.d.ts#ChartLogger
 type ChartOmission: build/log.chunk.d.ts#ChartOmission
 type ChartReference: build/log.chunk.d.ts#ChartReference
 barAt: build/bars.chunk.d.ts#barAt
@@ -851,6 +857,7 @@ CHART_OMISSION_MESSAGE: build/log.chunk.d.ts#CHART_OMISSION_MESSAGE
 CHART_WORDS: build/log.chunk.d.ts#CHART_WORDS
 type ChartAxis: build/axis.chunk.d.ts#ChartAxis
 type ChartInset: build/frame.chunk.d.ts#ChartInset
+type ChartLogger: build/log.chunk.d.ts#ChartLogger
 type ChartOmission: build/log.chunk.d.ts#ChartOmission
 type ChartReference: build/log.chunk.d.ts#ChartReference
 type ChartSize: build/frame.chunk.d.ts#ChartSize
@@ -955,6 +962,7 @@ type AxisLimits: build/log.chunk.d.ts#AxisLimits
 CHART_LOGGER: build/log.chunk.d.ts#CHART_LOGGER
 CHART_LOG_ATTRIBUTES: build/log.chunk.d.ts#CHART_LOG_ATTRIBUTES
 CHART_OMISSION_MESSAGE: build/log.chunk.d.ts#CHART_OMISSION_MESSAGE
+type ChartLogger: build/log.chunk.d.ts#ChartLogger
 type ChartOmission: build/log.chunk.d.ts#ChartOmission
 type ChartReference: build/log.chunk.d.ts#ChartReference
 LINE_FAULT_CODES: build/line.chunk.d.ts#LINE_FAULT_CODES
@@ -1222,6 +1230,9 @@ interface BarsData {
 ### build/bars.chunk.d.ts#BarsDirection
 type BarsDirection = "up" | "flat";
 
+### build/bars.chunk.d.ts#BarsEvent
+type BarsEvent = [event: "pick", payload: BarsPicked] | [event: "select", payload: BarsSelected];
+
 ### build/bars.chunk.d.ts#BarsFault
 interface BarsFault {
   readonly code: BarsFaultCode;
@@ -1290,7 +1301,8 @@ interface BarsMount {
 interface BarsMountInput {
   readonly props?: BarsProps | null | undefined;
   readonly rows?: BarsData | null | undefined;
-  readonly emit?: ((event: "pick" | "select", payload: BarsPicked) => void) | undefined;
+  readonly emit?: ((...event: BarsEvent) => void) | undefined;
+  readonly logger?: ChartLogger | undefined;
 }
 
 ### build/bars.chunk.d.ts#BarsOptions
@@ -1300,6 +1312,7 @@ interface BarsOptions extends BarsLook {
   readonly words?: Partial<BarsWords> | undefined;
   readonly onBar?: ((bar: BarsPick | undefined) => void) | undefined;
   readonly onSelect?: ((bar: BarsPick) => void) | undefined;
+  readonly logger?: ChartLogger | undefined;
 }
 
 ### build/bars.chunk.d.ts#BarsPick
@@ -1345,6 +1358,12 @@ interface BarsReferenceMark {
   readonly at: number;
   readonly path: string;
   readonly label: BarsLabel;
+}
+
+### build/bars.chunk.d.ts#BarsSelected
+interface BarsSelected {
+  readonly names: readonly string[];
+  readonly series: string | null;
 }
 
 ### build/bars.chunk.d.ts#BarsSet
@@ -3754,6 +3773,7 @@ interface LineMountInput {
   readonly emit?: ((event: "pick", payload: {
     readonly time: number | null;
   }) => void) | undefined;
+  readonly logger?: ChartLogger | undefined;
 }
 
 ### build/line.chunk.d.ts#LineNames
@@ -3770,6 +3790,7 @@ interface LineOptions extends LineLook {
   readonly data: LineData;
   readonly words?: Partial<LineWords> | undefined;
   readonly onTime?: ((time: number | undefined) => void) | undefined;
+  readonly logger?: ChartLogger | undefined;
 }
 
 ### build/line.chunk.d.ts#LinePair
@@ -3957,6 +3978,11 @@ declare const CHART_OMISSION_MESSAGE = "The chart does not draw a part of its op
 ### build/log.chunk.d.ts#CHART_WORDS
 declare const CHART_WORDS: ChartWords;
 
+### build/log.chunk.d.ts#ChartLogger
+interface ChartLogger {
+  warn(message: string, attributes: Readonly<Record<string, string>>): void;
+}
+
 ### build/log.chunk.d.ts#ChartOmission
 interface ChartOmission {
   readonly part: string;
@@ -3989,13 +4015,13 @@ interface UsedLimits {
 declare function drawnReferences(references: readonly ChartReference[] | undefined): readonly ChartReference[];
 
 ### build/log.chunk.d.ts#logOmissions
-declare function logOmissions(kind: string, label: string, omissions: readonly ChartOmission[]): Promise<void>;
+declare function logOmissions(kind: string, label: string, omissions: readonly ChartOmission[], logger?: ChartLogger): Promise<void>;
 
 ### build/log.chunk.d.ts#referenceOmissions
 declare function referenceOmissions(references: readonly ChartReference[] | undefined): readonly ChartOmission[];
 
 ### build/log.chunk.d.ts#usedLimits
-declare function usedLimits(limits: AxisLimits | undefined, low: number, high: number, part: string): UsedLimits;
+declare function usedLimits(limits: AxisLimits | undefined, low: number, high: number, part: string, floor?: number): UsedLimits;
 
 ### build/mark.chunk.d.ts#FieldMark
 interface FieldMark extends MarkBase {
