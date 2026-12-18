@@ -11,14 +11,14 @@ const DAY = 86_400_000;
 const START = Date.UTC(2026, 11, 1);
 const SIZE = { width: 480, height: 320 };
 
-/** The chart of a tracker page: two series of the data, a target line and a limit line. */
-const TRACKER: LineData = {
+/** A chart with two series of the data, a target line and a limit line. */
+const TARGET_AND_LIMIT: LineData = {
   points: [0, 1, 2, 3].flatMap((day): LinePoint[] => [
     { series: "Open", time: START + day * DAY, value: 10 + day * 2 },
     { series: "Done", time: START + day * DAY, value: day * 3 },
   ]),
 };
-const TRACKER_PROPS: LineProps = {
+const TARGET_AND_LIMIT_PROPS: LineProps = {
   label: "Open and done items",
   references: [
     { name: "Target", value: 12 },
@@ -27,7 +27,7 @@ const TRACKER_PROPS: LineProps = {
 };
 
 /** This function mounts a line chart in a new page, and gives the function that finds a part. */
-function mounted(props: LineProps, rows: LineData = TRACKER) {
+function mounted(props: LineProps, rows: LineData = TARGET_AND_LIMIT) {
   const host = fakeHost();
   const mount = mountLine(host as unknown as HTMLElement, { props, rows });
   return { host, mount, one: (name: string): FakeElement => host.all(name)[0]! };
@@ -43,9 +43,9 @@ function cssRule(selector: string): string {
 /** This function tells if a `y` is in a plot, with the error of a binary number. */
 const within = (plot: Rect, y: number): boolean => y >= plot.y - 1e-6 && y <= plot.y + plot.h + 1e-6;
 
-describe("the tracker chart: two series, a target line and a limit line", () => {
+describe("two series with a target line and a limit line", () => {
   it("draws the four lines, and the two reference lines are dashed", () => {
-    const { one } = mounted(TRACKER_PROPS);
+    const { one } = mounted(TARGET_AND_LIMIT_PROPS);
     const picture = one("visuals-line-picture");
     expect(one("visuals-line").getAttribute("data-state")).toBe("ready");
     // The two lines of the data.
@@ -64,7 +64,7 @@ describe("the tracker chart: two series, a target line and a limit line", () => 
   });
 
   it("puts each reference line in the plot, also a line above each value", () => {
-    const model = lineModel(TRACKER, { size: SIZE, references: TRACKER_PROPS.references });
+    const model = lineModel(TARGET_AND_LIMIT, { size: SIZE, references: TARGET_AND_LIMIT_PROPS.references });
     expect(model.lines).toHaveLength(2);
     expect(model.references.map((line) => [line.name, line.value, line.alert])).toEqual([
       ["Target", 12, false],
@@ -78,7 +78,7 @@ describe("the tracker chart: two series, a target line and a limit line", () => 
   });
 
   it("has the reference lines in the table and in the text for a screen reader", () => {
-    const set = lineSet(TRACKER, TRACKER_PROPS);
+    const set = lineSet(TARGET_AND_LIMIT, TARGET_AND_LIMIT_PROPS);
     expect(lineNames(set).references).toEqual(["Target", "Limit"]);
     const table = lineTable(set);
     expect(table.head).toEqual(["Time", "Open", "Done", "Target", "Limit"]);
@@ -100,7 +100,7 @@ describe("reference lines are not series", () => {
 
   it("are not drawn with an empty name or with no finite value, and lineOmissions tells each one", () => {
     const references = [{ name: "Target", value: 12 }, { name: " ", value: 3 }, { name: "Limit", value: Number.NaN }];
-    const set = lineSet(TRACKER, { references });
+    const set = lineSet(TARGET_AND_LIMIT, { references });
     expect(set.references.map((line) => line.name)).toEqual(["Target"]);
     expect(lineOmissions(set, { references }).map((omission) => omission.part)).toEqual(["references[1]", "references[2]"]);
   });
@@ -108,7 +108,7 @@ describe("reference lines are not series", () => {
 
 describe("a dashed series", () => {
   it("has a dashed line in the picture and in the legend", () => {
-    const model = lineModel(TRACKER, { size: SIZE, dashed: ["Open"] });
+    const model = lineModel(TARGET_AND_LIMIT, { size: SIZE, dashed: ["Open"] });
     expect(model.lines.map((line) => line.dashed)).toEqual([true, false]);
     const { one } = mounted({ dashed: ["Open"] });
     expect(one("visuals-line-picture").all("visuals-line-line").map((line) => line.getAttribute("data-dash"))).toEqual(["", null]);
@@ -117,7 +117,7 @@ describe("a dashed series", () => {
   });
 
   it("is a part that the chart does not draw when the data has no such series", () => {
-    const set = lineSet(TRACKER);
+    const set = lineSet(TARGET_AND_LIMIT);
     expect(lineOmissions(set, { dashed: ["Plan"] })).toEqual([{ part: "dashed[0]", message: "dashed[0] names a series that the data does not have: Plan" }]);
   });
 });
@@ -125,24 +125,24 @@ describe("a dashed series", () => {
 describe("the limits of the axes", () => {
   it("start and end the axis of the time at the limits", () => {
     const min = START - DAY, max = START + 10 * DAY;
-    const model = lineModel(TRACKER, { size: SIZE, times: { min, max } });
+    const model = lineModel(TARGET_AND_LIMIT, { size: SIZE, times: { min, max } });
     expect([model.x.min, model.x.max]).toEqual([min, max]);
     // The first point is one day after the start of the axis.
     expect(model.lines[0]!.places[0]!.x).toBeGreaterThan(model.plot.x);
-    expect(lineOmissions(lineSet(TRACKER), { times: { min, max } })).toEqual([]);
+    expect(lineOmissions(lineSet(TARGET_AND_LIMIT), { times: { min, max } })).toEqual([]);
   });
 
   it("end the axis of the values at the limit, with no tick above it", () => {
-    const model = lineModel(TRACKER, { size: SIZE, values: { max: 25 } });
+    const model = lineModel(TARGET_AND_LIMIT, { size: SIZE, values: { max: 25 } });
     expect(model.y.max).toBe(25);
     expect(model.y.ticks.every((tick) => tick <= 25)).toBe(true);
     expect(model.yTicks.length).toBeGreaterThan(1);
   });
 
   it("do not cut a value: a limit inside the data is not used, and lineOmissions tells it", () => {
-    const set = lineSet(TRACKER);
+    const set = lineSet(TARGET_AND_LIMIT);
     const options = { times: { min: START + DAY }, values: { max: 12 } };
-    const model = lineModel(TRACKER, { size: SIZE, ...options });
+    const model = lineModel(TARGET_AND_LIMIT, { size: SIZE, ...options });
     expect(model.x.min).toBe(START);
     expect(model.y.max).toBeGreaterThanOrEqual(16);
     expect(lineOmissions(set, options).map((omission) => omission.part)).toEqual(["times.min", "values.max"]);
@@ -150,9 +150,9 @@ describe("the limits of the axes", () => {
 
   it("do not cut a reference line", () => {
     const options = { references: [{ name: "Limit", value: 30 }], values: { max: 20 } };
-    const model = lineModel(TRACKER, { size: SIZE, ...options });
+    const model = lineModel(TARGET_AND_LIMIT, { size: SIZE, ...options });
     expect(model.y.max).toBeGreaterThanOrEqual(30);
-    expect(lineOmissions(lineSet(TRACKER, options), options).map((omission) => omission.part)).toEqual(["values.max"]);
+    expect(lineOmissions(lineSet(TARGET_AND_LIMIT, options), options).map((omission) => omission.part)).toEqual(["values.max"]);
   });
 
   it("put each point and each reference line in the plot, for any data, lines and limits", () => {
