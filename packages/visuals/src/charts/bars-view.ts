@@ -27,7 +27,10 @@ import {
   type BarsWords,
 } from "./bars-model.ts";
 
-/** The parts of the look of a bar chart that change with its data: the form, the choice of the categories, the reference lines, the marked bar, the notes and the texts. */
+/**
+ * The parts of the look of a bar chart that change with its data.
+ * They are the form, the choice of the categories, the reference lines, the marked bar, the notes and the texts.
+ */
 export interface BarsLook extends BarsForm, BarsChoice {
   /** The name of the chart for a person who does not see it. A look with no name keeps the name of the chart. */
   readonly label?: string | undefined;
@@ -56,7 +59,7 @@ export interface BarsOptions extends BarsLook {
   /** This function starts after a person chooses a bar with a pointer or a key, or leaves the chart. A pointer that moves over a bar chooses it. */
   readonly onBar?: ((bar: BarsPick | undefined) => void) | undefined;
   /**
-   * This function starts after a person selects a bar: a click or a tap on the bar, or the key Enter or Space on the chosen bar.
+   * This function starts after a person selects a bar. A click or a tap on the bar selects it, and so does Enter or Space on the chosen bar.
    * A pointer that only moves over a bar does not select it. With this function, the plot shows a pointer for a click.
    */
   readonly onSelect?: ((bar: BarsPick) => void) | undefined;

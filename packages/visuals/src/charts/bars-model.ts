@@ -252,7 +252,8 @@ function extentOf(set: BarsSet, form: BarsForm): { readonly low: number; readonl
 
 /**
  * This function gives the parts of the options of a bar chart that its picture does not draw, with the reason. Data with no item gives an empty list.
- * The parts are a reference line with an empty name or with no finite value, a marked name or a note with no bar of its own, and a limit that cuts a bar.
+ * The parts are a reference line with an empty name or with no finite value, and a limit that cuts a bar.
+ * A marked name or a note with no bar of its own is also a part.
  * A name in the bar of the other names has no bar of its own. The view logs the parts as warnings through otel-ts.
  */
 export function barsOmissions(set: BarsSet, options: BarsForm & BarsChoice = {}): readonly ChartOmission[] {
@@ -405,7 +406,7 @@ export interface BarsReferenceMark {
   readonly at: number;
   /** The path of the line, across the bars. */
   readonly path: string;
-  /** The name of the line at its end: at the right side of the plot for bars that go up, and above the plot for flat bars. */
+  /** The name of the line at its end. Bars that go up have it at the right side of the plot, and flat bars have it above the plot. */
   readonly label: BarsLabel;
 }
 

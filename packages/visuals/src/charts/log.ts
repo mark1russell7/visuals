@@ -48,7 +48,7 @@ export async function logOmissions(kind: string, label: string, omissions: reado
 
 /**
  * This function gives a function that logs the omissions of one chart only when they change. A chart that draws again with the same options logs nothing.
- * The function that it gives returns the promise of `logOmissions`.
+ * The function that it gives also gives the promise of `logOmissions`.
  */
 export function omissionLog(kind: string): (label: string, omissions: readonly ChartOmission[]) => Promise<void> {
   let last = "";

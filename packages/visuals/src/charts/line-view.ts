@@ -6,7 +6,8 @@ import { LINE_INSET, LINE_WORDS, checkLine, lineFormat, lineNames, lineOmissions
 import { omissionLog } from "./log.ts";
 
 /**
- * The parts of the look of a line chart that change with its data: the difference curve, the reference lines, the dashed series, the texts and the axes.
+ * The parts of the look of a line chart that change with its data.
+ * They are the difference curve, the reference lines, the dashed series, the texts and the axes.
  * The rules of the axis of the values are `floor` and `whole`: a count has the floor 0 and whole ticks.
  */
 export interface LineLook extends AxisRule, LineChoice, Pick<LinePictureOptions, "dashed" | "times" | "values"> {

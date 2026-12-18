@@ -2,7 +2,7 @@
  * The parts that more than one chart shares: reference lines, the limits of an axis, and the parts that a chart does not draw.
  *
  * A chart follows one rule for these parts: each value of the data is in the plot.
- * A limit thus makes an axis longer, and it never cuts a value. A limit that cuts a value is a part that the chart does not draw.
+ * A limit thus makes an axis longer, and it does not cut a value. A limit that cuts a value is a part that the chart does not draw.
  */
 
 /** A reference line of a chart: a fixed value with a name, for example a target or a limit. It is not a series, so it has no color of a series. */
@@ -35,7 +35,10 @@ export function drawnReferences(references: readonly ChartReference[] | undefine
   return (references ?? []).filter((line) => line.name.trim() !== "" && Number.isFinite(line.value));
 }
 
-/** This function gives a reference line for each line that a chart does not draw: a line with an empty name, or a value that is not a finite number. */
+/**
+ * This function gives an omission for each reference line that a chart does not draw.
+ * Such a line has an empty name, or its value is not a finite number.
+ */
 export function referenceOmissions(references: readonly ChartReference[] | undefined): readonly ChartOmission[] {
   return (references ?? []).flatMap((line, at): ChartOmission[] => {
     const part = `references[${String(at)}]`;
@@ -57,7 +60,7 @@ export interface UsedLimits {
 /**
  * This function gives the limits of an axis that a chart uses for the values from `low` to `high`.
  * A limit that is not a finite number, or that cuts a value, is not used. `part` is the name of the limits in the options, for example `values`.
- * With no value, the low end is `Infinity` and the high end is `-Infinity`: each finite limit is then used, if the start is before the end.
+ * With no value, the low end is `Infinity` and the high end is `-Infinity`. Then the chart uses each finite limit, if the start is before the end.
  */
 export function usedLimits(limits: AxisLimits | undefined, low: number, high: number, part: string): UsedLimits {
   const omissions: ChartOmission[] = [];

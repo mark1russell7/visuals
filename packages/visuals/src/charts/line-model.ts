@@ -557,7 +557,8 @@ function scopeOf(set: LineSet, options: LinePictureOptions): LineScope {
 
 /**
  * This function gives the parts of the options of a line chart that its picture does not draw, with the reason. Data with no time gives an empty list.
- * The parts are a reference line with an empty name or with no finite value, a dashed name that the data does not have, and a limit that cuts a value.
+ * The parts are a reference line with an empty name or with no finite value, and a limit that cuts a value.
+ * A dashed name that the data does not have is also a part.
  * The view logs them as warnings through otel-ts.
  */
 export function lineOmissions(set: LineSet, options: LinePictureOptions & LineChoice = {}): readonly ChartOmission[] {
