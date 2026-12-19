@@ -1,4 +1,5 @@
 // The gates of the build that `tsdown.config.ts` starts. No entry of the package imports this file.
+import { escapeRegExp } from "@mark1russell7/text";
 
 /** The name of the module of the logs of otel-ts. A view loads it with a dynamic import, only in Node. */
 export const OTEL_LOG = "@mark1russell7/otel-ts/log";
@@ -63,9 +64,6 @@ export function dynamicImportTexts(code: string): string[] {
 
 /** This function removes the comments from the text of an import, and gives the rest with no spaces at its ends. */
 const withoutComments = (text: string): string => text.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "").trim();
-
-/** This function escapes a text for a regular expression. */
-const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /**
  * This function tells if the text of an import loads `module`: the name of the module as a string,

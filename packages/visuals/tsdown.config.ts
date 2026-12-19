@@ -21,7 +21,8 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // Measured: 43,328 bytes on 2026-12-18, with no doc comments. 43,328 × 1.1 = 47,661. The model places each text, so the view needs no second layout.
   // The earlier measure was 32,920 bytes on 2026-12-15. The view now draws reference lines, a marked bar and notes, selects a bar and records each part that it does not draw.
   // The records go to the logger of the page. Only in Node, the view loads the logger of otel-ts.
-  // The measure is 46,742 bytes on 2026-12-19, with the shared selection. The budget stays at 43,328 × 1.1, because the entry fits.
+  // The measure was 46,742 bytes on 2026-12-19, with the shared selection.
+  // The measure is 47,271 bytes at the end of 2026-12-19. The budget stays at 43,328 × 1.1, because the entry fits.
   ["charts/bars", 47_700],
   // Measured: 7,543 bytes on 2026-12-19, with no doc comments. 7,543 × 1.1 = 8,297. The fit chip: a sign of the shape of its tone and its word.
   ["charts/chips", 8_300],
@@ -45,7 +46,8 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // The measure was 41,899 bytes on 2026-12-18. The view now has a selection that it shares with other viewers, with the dots of the selected points.
   // The earlier measure was 33,501 bytes on 2026-12-15. The view now draws reference lines, dashed series and axis limits, and records each part that it does not draw.
   // The records go to the logger of the page. Only in Node, the view loads the logger of otel-ts.
-  // The measure is 50,258 bytes on 2026-12-19, with a span and the metrics of each render. The budget stays, because the entry fits.
+  // The measure was 50,258 bytes on 2026-12-19, with a span and the metrics of each render.
+  // The measure is 50,977 bytes at the end of 2026-12-19. The budget stays, because the entry fits.
   ["charts/line", 51_400],
   ["charts/queue", 28_300],
   // Measured: 28,332 bytes on 2026-12-12, with no doc comments. 28,332 × 1.1 = 31,166.
