@@ -193,6 +193,10 @@ export function createFloorPanels(container: HTMLElement, options: FloorPanelsOp
     readonly line: SVGElement;
     /** The element that had the focus before the panel opened. */
     before: Element | null;
+    /** This value is true while the panel has no picture. A hidden element cannot take the focus. */
+    off: boolean;
+    /** This value is true for a panel that must take the focus when it shows for the first time. */
+    wantsFocus: boolean;
   }
   const open: Open[] = [];
   const byElement = new Map<Element, Open>();
@@ -224,12 +228,22 @@ export function createFloorPanels(container: HTMLElement, options: FloorPanelsOp
 
   /** This function draws one panel and its line for the camera of the last picture. */
   const draw = (panel: Open): void => {
-    if (camera === undefined) return;
+    // Before the first picture the panel has no place: it stays hidden, not flat at the top left.
+    if (camera === undefined) {
+      panel.off = true;
+      panel.element.classList.add("visuals-floor-off");
+      return;
+    }
     const { view, projection, width, height } = camera;
     const matrix = floorMatrix(panel.box, level, unit, view, projection, width, height);
     const [from, to] = leaderLine(panel.mark, panel.box).map((end) => screenPoint({ x: end.x, y: level, z: end.y }, view, projection, width, height));
     // A panel behind the camera has no picture. It keeps its focus and its content.
-    panel.element.classList.toggle("visuals-floor-off", matrix === undefined);
+    panel.off = matrix === undefined;
+    panel.element.classList.toggle("visuals-floor-off", panel.off);
+    if (!panel.off && panel.wantsFocus) {
+      panel.wantsFocus = false;
+      panel.element.focus({ preventScroll: true });
+    }
     if (matrix !== undefined) panel.element.style.transform = `matrix3d(${matrix.map(css).join(", ")})`;
     panel.line.setAttribute("d", from === undefined || to === undefined ? "" : `M${css(from.x)} ${css(from.y)}L${css(to.x)} ${css(to.y)}`);
   };
@@ -321,7 +335,7 @@ export function createFloorPanels(container: HTMLElement, options: FloorPanelsOp
     head.className = "visuals-floor-head";
     head.append(title, pinButton, closeButton);
     const frame = page.createElement("section");
-    frame.className = "visuals-floor-panel";
+    frame.className = "visuals-floor-panel visuals-floor-off";
     frame.setAttribute("role", "dialog");
     frame.setAttribute("aria-labelledby", id);
     frame.setAttribute("tabindex", "-1");
@@ -341,6 +355,8 @@ export function createFloorPanels(container: HTMLElement, options: FloorPanelsOp
       asked: from.width ?? options.width ?? FLOOR_WIDTH,
       line,
       before: (container.getRootNode() as Document | ShadowRoot).activeElement,
+      off: true,
+      wantsFocus: false,
       pin(on): void {
         panel.pinned = on;
         pinButton.setAttribute("aria-pressed", String(on));
@@ -409,7 +425,11 @@ export function createFloorPanels(container: HTMLElement, options: FloorPanelsOp
       draw(panel);
       if (old === undefined) observer.observe(panel.element);
       status.textContent = words.opened(from.title);
-      if (from.focus !== false) panel.element.focus({ preventScroll: true });
+      if (from.focus !== false) {
+        panel.element.focus({ preventScroll: true });
+        // A hidden panel cannot take the focus. It takes it when it shows.
+        panel.wantsFocus = panel.off;
+      }
       if (from.glide !== false) panel.frame();
       if (old === undefined) options.onOpen?.(panel);
       return panel;

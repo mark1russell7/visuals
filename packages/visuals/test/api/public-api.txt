@@ -315,6 +315,7 @@ type FloorPlace: build/floor.d.ts#FloorPlace
 type FloorPlaceOptions: build/floor.d.ts#FloorPlaceOptions
 type FloorViewOptions: build/floor.d.ts#FloorViewOptions
 type FloorWords: build/floor.d.ts#FloorWords
+type LeaderSide: build/leader.chunk.d.ts#LeaderSide
 createFloorPanels: build/floor.d.ts#createFloorPanels
 floorCorners: build/floor.d.ts#floorCorners
 floorMatrix: build/floor.d.ts#floorMatrix

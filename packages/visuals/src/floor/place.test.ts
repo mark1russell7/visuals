@@ -1,12 +1,12 @@
 import type { Rect } from "@mark1russell7/layout-contract";
+import { seedOf } from "@mark1russell7/rigor-generators";
 import { uniformDouble } from "@mark1russell7/rigor-testkit/arbitrary";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { FLOOR_GAP, floorRect, isFloorFree, placeFloorPanel } from "./place.ts";
 
 /** The seed of each property. A failure thus comes again at each run. */
-const SEED = 20_261_219;
-const RUNS = { seed: SEED, numRuns: 300 } as const;
+const RUNS = { seed: seedOf("floor/place"), numRuns: 300 } as const;
 
 /** The space between two rectangles on the axis where it is larger. It is negative for two rectangles with a common area. */
 const space = (a: Rect, b: Rect): number => Math.max(a.x - b.x - b.w, b.x - a.x - a.w, a.y - b.y - b.h, b.y - a.y - a.h);

@@ -274,4 +274,44 @@ describe("createFloorPanels", () => {
     panel.anchor([{ x: before.x, y: 0, z: before.y }, { x: before.x + 1, y: 0, z: before.y + 1 }]);
     expect(panel.box).not.toEqual(before);
   });
+
+  it("hides a panel before the first picture, and gives it the focus when it shows", () => {
+    start();
+    const panel = open("a");
+    const element = fake(panel.element);
+    const focus = vi.spyOn(element, "focus");
+    expect(element.className).toContain("visuals-floor-off");
+    picture(floor!.content);
+    expect(element.className).not.toContain("visuals-floor-off");
+    expect(focus).toHaveBeenCalledTimes(1);
+    // The panel takes the focus one time only.
+    picture(floor!.content);
+    expect(focus).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves no node of a panel and no line after a close", () => {
+    start();
+    const panel = open("a");
+    const lines = part(floor!.element, "visuals-floor-lines");
+    expect(fake(floor!.element).children).toContain(fake(panel.element));
+    expect(lines.children).toHaveLength(1);
+    panel.close();
+    expect(fake(floor!.element).children).not.toContain(fake(panel.element));
+    expect(lines.children).toHaveLength(0);
+  });
+
+  it("does nothing for the key Escape after dispose", () => {
+    const add = vi.spyOn(root, "addEventListener");
+    const remove = vi.spyOn(root, "removeEventListener");
+    start();
+    open("a");
+    const onKey = add.mock.calls.find(([type]) => type === "keydown")?.[1];
+    expect(onKey).toBeDefined();
+    floor!.dispose();
+    expect(remove.mock.calls.some(([type, listener]) => type === "keydown" && listener === onKey)).toBe(true);
+    const before = log.length;
+    root.send("keydown", "Escape");
+    expect(log).toHaveLength(before);
+    expect(root.children).not.toContain(fake(floor!.element));
+  });
 });

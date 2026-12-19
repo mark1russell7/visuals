@@ -77,6 +77,8 @@
 .visuals-floor-off {
   opacity: 0;
   pointer-events: none;
+  /* A hidden element leaves the tab order, and the focus cannot reach it. */
+  visibility: hidden;
 }
 
 .visuals-floor-head {

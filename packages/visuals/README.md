@@ -15,7 +15,7 @@ The package has the entries and the four style sheets of this list:
 - The file `/scrubber.css` is the style sheet of the scrubber.
 - The entry `/labels` has the labels of a stage: a short text next to a point, as an element of the page. It needs a browser.
 - The file `/labels.css` is the style sheet of the labels.
-- The entry `/floor` has the panels on the floor of a stage: HTML that lies next to a mark, with a line to the mark. It needs a browser.
+- The entry `/floor` has the panels on the floor of a stage: HTML that lies next to a mark, with a line to the mark. The layer needs a browser. Its pure functions run in Node.
 - The file `/floor.css` is the style sheet of the panels.
 - The entry `/graph` has the stage of a flat picture, for example a graph of boxes and edges. It does not need `three`.
 - The entry `/slabs` has a board of slabs as data, its probe, its views and its still picture as SVG. It does not need `three`.

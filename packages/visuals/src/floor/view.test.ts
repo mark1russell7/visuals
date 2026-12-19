@@ -1,3 +1,4 @@
+import { seedOf } from "@mark1russell7/rigor-generators";
 import { uniformDouble } from "@mark1russell7/rigor-testkit/arbitrary";
 import { PerspectiveCamera } from "three";
 import fc from "fast-check";
@@ -9,7 +10,7 @@ import { floorMatrix } from "./matrix.ts";
 import { placeFloorPanel } from "./place.ts";
 import { floorCorners, floorView } from "./view.ts";
 
-const RUNS = { seed: 20_261_219, numRuns: 200 } as const;
+const RUNS = { seed: seedOf("floor/view"), numRuns: 200 } as const;
 const UNIT = 0.03;
 
 /** The matrices of a three.js camera at a place. */
@@ -108,5 +109,14 @@ describe("floorMatrix", () => {
   it("gives no matrix for a panel with a corner behind the camera", () => {
     const { view, projection } = cameraAt({ target: { x: 0, y: 0, z: 0 }, polar: 1.4, azimuth: 0, distance: 10 }, 1);
     expect(floorMatrix({ x: -1, y: 0, w: 2, h: 30 }, 0, UNIT, view, projection, 400, 400)).toBeUndefined();
+  });
+
+  it("gives no matrix for a panel in front of the camera but nearer than the near plane", () => {
+    // The eye is 0.05 above the floor and the near plane is 0.1 away: each corner has a positive depth, and no corner is in view.
+    const { view, projection } = cameraAt({ target: { x: 0, y: 0, z: 0 }, polar: 0.05, azimuth: 0, distance: 0.05 }, 1);
+    expect(floorMatrix({ x: -0.1, y: -0.1, w: 0.2, h: 0.2 }, 0, UNIT, view, projection, 400, 400)).toBeUndefined();
+    // The same panel at a distance of 10 gets a matrix.
+    const far = cameraAt({ target: { x: 0, y: 0, z: 0 }, polar: 0.05, azimuth: 0, distance: 10 }, 1);
+    expect(floorMatrix({ x: -0.1, y: -0.1, w: 0.2, h: 0.2 }, 0, UNIT, far.view, far.projection, 400, 400)).toBeDefined();
   });
 });

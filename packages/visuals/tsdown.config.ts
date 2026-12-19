@@ -44,6 +44,9 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
 /** The entry that gives each view together. */
 const CHARTS_ENTRY = "charts";
 
+/** The entries with no budget that a page with no bundler loads from a CDN. They import no package. */
+const NO_PACKAGE: readonly string[] = ["floor"];
+
 /**
  * The comments of the built JavaScript. The `.js` files have no doc comments, so a page loads only code.
  * The `.d.ts` files keep the doc comments for the editor of a user.
@@ -193,7 +196,7 @@ export default defineConfig({
       }
       sizes.push(`The entry ./${CHARTS_ENTRY} has ${String(loadOf(code, `${CHARTS_ENTRY}.js`).bytes)} bytes of JavaScript. It has no budget: each view has its own.`);
       console.log(sizes.join("\n"));
-      const packages = [...VIEW_BUDGETS.keys()].flatMap((entry) =>
+      const packages = [...VIEW_BUDGETS.keys(), ...NO_PACKAGE].flatMap((entry) =>
         packagesOf(code, `${entry}.js`).map((name) => `The entry ./${entry} imports the package ${name}. A page with no bundler cannot load it.`),
       );
       const faults = [...over, ...packages, ...commentFaults(code, [...VIEW_BUDGETS.keys(), CHARTS_ENTRY]), ...ignoreFaults(code)];

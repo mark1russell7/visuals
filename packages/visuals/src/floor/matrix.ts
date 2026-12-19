@@ -1,9 +1,10 @@
 import type { Rect } from "@mark1russell7/layout-contract";
 
-/** A point of the picture before the division by its depth. The depth is positive for a point in front of the camera. */
+/** A point of the picture before the division by its depth. The depth is positive for a point in front of the camera. The point is in front of the near plane when `z` is at least `-w`. */
 interface Clip {
   readonly x: number;
   readonly y: number;
+  readonly z: number;
   readonly w: number;
 }
 
@@ -22,7 +23,7 @@ function product(a: ArrayLike<number>, b: ArrayLike<number>): number[] {
 
 /**
  * This function gives the 16 numbers of the CSS function `matrix3d` that puts an element flat on the floor of a stage.
- * It gives `undefined` when a corner of the element is not in front of the camera.
+ * It gives `undefined` when a corner of the element is behind the camera or nearer than its near plane.
  *
  * - `box` is the rectangle of the element on the floor: `x` and `w` along the axis x, `y` and `h` along the axis z. `level` is the height of the floor.
  * - `unit` is the length of one CSS pixel of the element, in the unit of the stage.
@@ -43,9 +44,13 @@ export function floorMatrix(
   const all = product(projection, view);
   const clip = (x: number, y: number, z: number, w: number): Clip => {
     const row = (at: number): number => (all[at] ?? 0) * x + (all[at + 4] ?? 0) * y + (all[at + 8] ?? 0) * z + (all[at + 12] ?? 0) * w;
-    return { x: row(0), y: row(1), w: row(3) };
+    return { x: row(0), y: row(1), z: row(2), w: row(3) };
   };
-  for (const x of [box.x, box.x + box.w]) for (const z of [box.y, box.y + box.h]) if (!(clip(x, level, z, 1).w > 0)) return undefined;
+  for (const x of [box.x, box.x + box.w]) for (const z of [box.y, box.y + box.h]) {
+      const corner = clip(x, level, z, 1);
+      // A corner behind the camera, or nearer than the near plane, gives no picture: the quad would be huge.
+      if (!(corner.w > 0 && corner.z >= -corner.w)) return undefined;
+    }
   const start = clip(box.x, level, box.y, 1);
   // One column of the matrix: the change of the picture for one CSS pixel along an axis of the element, or the corner of the element.
   const column = (part: Clip): number[] => [((part.x + part.w) / 2) * width, ((part.w - part.y) / 2) * height, 0, part.w].map((value) => value / start.w);
