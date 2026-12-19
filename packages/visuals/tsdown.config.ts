@@ -29,7 +29,8 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // Measured: 48,737 bytes on 2026-12-19, with no doc comments. 48,737 × 1.1 = 53,611.
   // It includes the table view of `./charts/table`, about 17,000 bytes: the chart shows the table when it has no picture.
   // It also includes the strongly connected components of `@mark1russell7/collections/graph`, which find the loops of a flow.
-  ["charts/flow", 53_700],
+  // Measured: 56,084 bytes on 2026-12-19, with no doc comments. 56,084 × 1.1 = 61,692. The table view in the flow now has the link cell and the render telemetry.
+  ["charts/flow", 61_700],
   // Measured: 27,815 bytes on 2026-12-19, with no doc comments. 27,815 × 1.1 = 30,597.
   ["charts/heat", 30_600],
   // Measured: 10,423 bytes on 2026-12-19, with no doc comments. 10,423 × 1.1 = 11,465. The held bar: a text with each value and a thin bar.
@@ -53,7 +54,8 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // Measured: 21,391 bytes on 2026-12-19. 21,391 × 1.1 = 23,530. The view now has a selection that it shares with other viewers, with the keys of its rows.
   // Measured: 23,456 bytes on 2026-12-19. 23,456 × 1.1 = 25,802. The view now shows a link in each cell of a column of the kind `link`.
   // Measured: 24,951 bytes on 2026-12-19. 24,951 × 1.1 = 27,446. The view now records a span and the metrics of each render, when the page gives its telemetry.
-  ["charts/table", 27_500],
+  // Measured: 27,506 bytes on 2026-12-19, with no doc comments. 27,506 × 1.1 = 30,257. The view has the link cell and the render telemetry together.
+  ["charts/table", 30_300],
 ]);
 
 /** The entry that gives each view together. */

@@ -568,11 +568,10 @@ CHART_LOGGER: build/log.chunk.d.ts#CHART_LOGGER
 CHART_LOG_ATTRIBUTES: build/log.chunk.d.ts#CHART_LOG_ATTRIBUTES
 CHART_METRICS: build/telemetry.chunk.d.ts#CHART_METRICS
 CHART_OMISSION_MESSAGE: build/log.chunk.d.ts#CHART_OMISSION_MESSAGE
-CHART_WORDS: build/words.chunk.d.ts#CHART_WORDS
 CHART_RENDER_ATTRIBUTES: build/telemetry.chunk.d.ts#CHART_RENDER_ATTRIBUTES
 CHART_RENDER_SPAN: build/telemetry.chunk.d.ts#CHART_RENDER_SPAN
 CHART_SCOPE: build/telemetry.chunk.d.ts#CHART_SCOPE
-CHART_WORDS: build/log.chunk.d.ts#CHART_WORDS
+CHART_WORDS: build/words.chunk.d.ts#CHART_WORDS
 type ChartAttributes: build/telemetry.chunk.d.ts#ChartAttributes
 type ChartAxis: build/axis.chunk.d.ts#ChartAxis
 type ChartCounter: build/telemetry.chunk.d.ts#ChartCounter
@@ -591,9 +590,8 @@ type ChartSize: build/frame.chunk.d.ts#ChartSize
 type ChartSpan: build/telemetry.chunk.d.ts#ChartSpan
 type ChartTelemetry: build/telemetry.chunk.d.ts#ChartTelemetry
 type ChartTick: build/frame.chunk.d.ts#ChartTick
-type ChartWords: build/words.chunk.d.ts#ChartWords
 type ChartTracer: build/telemetry.chunk.d.ts#ChartTracer
-type ChartWords: build/log.chunk.d.ts#ChartWords
+type ChartWords: build/words.chunk.d.ts#ChartWords
 FAN_FAULT_CODES: build/fan.chunk.d.ts#FAN_FAULT_CODES
 FAN_INSET: build/fan.chunk.d.ts#FAN_INSET
 FAN_LINE_LIMIT: build/fan.chunk.d.ts#FAN_LINE_LIMIT
@@ -626,18 +624,6 @@ type FitChip: build/chips.chunk.d.ts#FitChip
 type FitChipOptions: build/chips.chunk.d.ts#FitChipOptions
 type FitChipView: build/chips.chunk.d.ts#FitChipView
 type FitTone: build/chips.chunk.d.ts#FitTone
-HELD_FAULT_CODES: build/held.chunk.d.ts#HELD_FAULT_CODES
-HELD_WORDS: build/held.chunk.d.ts#HELD_WORDS
-type HeldBar: build/held.chunk.d.ts#HeldBar
-type HeldBarLook: build/held.chunk.d.ts#HeldBarLook
-type HeldBarOptions: build/held.chunk.d.ts#HeldBarOptions
-type HeldBarView: build/held.chunk.d.ts#HeldBarView
-type HeldFault: build/held.chunk.d.ts#HeldFault
-type HeldFaultCode: build/held.chunk.d.ts#HeldFaultCode
-type HeldFormat: build/held.chunk.d.ts#HeldFormat
-type HeldPicture: build/held.chunk.d.ts#HeldPicture
-type HeldState: build/held.chunk.d.ts#HeldState
-type HeldWords: build/held.chunk.d.ts#HeldWords
 type FlowBand: build/flow.chunk.d.ts#FlowBand
 type FlowData: build/flow.chunk.d.ts#FlowData
 type FlowFault: build/flow.chunk.d.ts#FlowFault
@@ -660,6 +646,8 @@ HEAT_ROW: build/heat.chunk.d.ts#HEAT_ROW
 HEAT_STEPS: build/heat.chunk.d.ts#HEAT_STEPS
 HEAT_STEP_RANGE: build/heat.chunk.d.ts#HEAT_STEP_RANGE
 HEAT_WORDS: build/heat.chunk.d.ts#HEAT_WORDS
+HELD_FAULT_CODES: build/held.chunk.d.ts#HELD_FAULT_CODES
+HELD_WORDS: build/held.chunk.d.ts#HELD_WORDS
 type HeatCell: build/heat.chunk.d.ts#HeatCell
 type HeatData: build/heat.chunk.d.ts#HeatData
 type HeatEvent: build/heat.chunk.d.ts#HeatEvent
@@ -685,6 +673,16 @@ type HeatSet: build/heat.chunk.d.ts#HeatSet
 type HeatStep: build/heat.chunk.d.ts#HeatStep
 type HeatView: build/heat.chunk.d.ts#HeatView
 type HeatWords: build/heat.chunk.d.ts#HeatWords
+type HeldBar: build/held.chunk.d.ts#HeldBar
+type HeldBarLook: build/held.chunk.d.ts#HeldBarLook
+type HeldBarOptions: build/held.chunk.d.ts#HeldBarOptions
+type HeldBarView: build/held.chunk.d.ts#HeldBarView
+type HeldFault: build/held.chunk.d.ts#HeldFault
+type HeldFaultCode: build/held.chunk.d.ts#HeldFaultCode
+type HeldFormat: build/held.chunk.d.ts#HeldFormat
+type HeldPicture: build/held.chunk.d.ts#HeldPicture
+type HeldState: build/held.chunk.d.ts#HeldState
+type HeldWords: build/held.chunk.d.ts#HeldWords
 LANES_FAULT_CODES: build/lanes.chunk.d.ts#LANES_FAULT_CODES
 LANES_GAP: build/lanes.chunk.d.ts#LANES_GAP
 LANES_GROUP_LIMIT: build/lanes.chunk.d.ts#LANES_GROUP_LIMIT
@@ -841,9 +839,9 @@ barsTable: build/bars.chunk.d.ts#barsTable
 barsText: build/bars.chunk.d.ts#barsText
 checkBars: build/bars.chunk.d.ts#checkBars
 checkFan: build/fan.chunk.d.ts#checkFan
-checkHeld: build/held.chunk.d.ts#checkHeld
 checkFlow: build/flow.chunk.d.ts#checkFlow
 checkHeat: build/heat.chunk.d.ts#checkHeat
+checkHeld: build/held.chunk.d.ts#checkHeld
 checkLanes: build/lanes.chunk.d.ts#checkLanes
 checkLine: build/line.chunk.d.ts#checkLine
 checkQueue: build/queue.chunk.d.ts#checkQueue
@@ -851,9 +849,9 @@ checkRanges: build/ranges.chunk.d.ts#checkRanges
 createBars: build/bars.chunk.d.ts#createBars
 createFan: build/fan.chunk.d.ts#createFan
 createFitChip: build/chips.chunk.d.ts#createFitChip
-createHeldBar: build/held.chunk.d.ts#createHeldBar
 createFlow: build/flow.chunk.d.ts#createFlow
 createHeat: build/heat.chunk.d.ts#createHeat
+createHeldBar: build/held.chunk.d.ts#createHeldBar
 createLanes: build/lanes.chunk.d.ts#createLanes
 createLine: build/line.chunk.d.ts#createLine
 createQueue: build/queue.chunk.d.ts#createQueue
@@ -874,10 +872,6 @@ fanTable: build/fan.chunk.d.ts#fanTable
 fanText: build/fan.chunk.d.ts#fanText
 fitChipOf: build/chips.chunk.d.ts#fitChipOf
 fixedAxis: build/axis.chunk.d.ts#fixedAxis
-heldPicture: build/held.chunk.d.ts#heldPicture
-heldScale: build/held.chunk.d.ts#heldScale
-heldValueText: build/held.chunk.d.ts#heldValueText
-isShapeLink: build/table.chunk.d.ts#isShapeLink
 flowBandAt: build/flow.chunk.d.ts#flowBandAt
 flowBandPath: build/flow.chunk.d.ts#flowBandPath
 flowFormat: build/flow.chunk.d.ts#flowFormat
@@ -896,6 +890,10 @@ heatPicture: build/heat.chunk.d.ts#heatPicture
 heatScale: build/heat.chunk.d.ts#heatScale
 heatSet: build/heat.chunk.d.ts#heatSet
 heatStep: build/heat.chunk.d.ts#heatStep
+heldPicture: build/held.chunk.d.ts#heldPicture
+heldScale: build/held.chunk.d.ts#heldScale
+heldValueText: build/held.chunk.d.ts#heldValueText
+isShapeLink: build/table.chunk.d.ts#isShapeLink
 laneBarState: build/lanes.chunk.d.ts#laneBarState
 laneBarText: build/lanes.chunk.d.ts#laneBarText
 laneLoad: build/lanes.chunk.d.ts#laneLoad
@@ -923,9 +921,9 @@ lineTimeAt: build/line.chunk.d.ts#lineTimeAt
 lineValue: build/fan.chunk.d.ts#lineValue
 logOmissions: build/log.chunk.d.ts#logOmissions
 mountBars: build/bars.chunk.d.ts#mountBars
-mountLanes: build/lanes.chunk.d.ts#mountLanes
 mountFlow: build/flow.chunk.d.ts#mountFlow
 mountHeat: build/heat.chunk.d.ts#mountHeat
+mountLanes: build/lanes.chunk.d.ts#mountLanes
 mountLine: build/line.chunk.d.ts#mountLine
 niceAxis: build/axis.chunk.d.ts#niceAxis
 plotOf: build/frame.chunk.d.ts#plotOf
@@ -1030,9 +1028,9 @@ mountBars: build/bars.chunk.d.ts#mountBars
 ## ./charts/catalog (build/charts/catalog.d.ts): names
 
 BARS_RECORD: build/charts/catalog.d.ts#BARS_RECORD
-LANES_RECORD: build/charts/catalog.d.ts#LANES_RECORD
 FLOW_RECORD: build/charts/catalog.d.ts#FLOW_RECORD
 HEAT_RECORD: build/charts/catalog.d.ts#HEAT_RECORD
+LANES_RECORD: build/charts/catalog.d.ts#LANES_RECORD
 LINE_RECORD: build/charts/catalog.d.ts#LINE_RECORD
 
 ## ./charts/chips (build/charts/chips.d.ts): names
@@ -1054,11 +1052,10 @@ CHART_LOGGER: build/log.chunk.d.ts#CHART_LOGGER
 CHART_LOG_ATTRIBUTES: build/log.chunk.d.ts#CHART_LOG_ATTRIBUTES
 CHART_METRICS: build/telemetry.chunk.d.ts#CHART_METRICS
 CHART_OMISSION_MESSAGE: build/log.chunk.d.ts#CHART_OMISSION_MESSAGE
-CHART_WORDS: build/words.chunk.d.ts#CHART_WORDS
 CHART_RENDER_ATTRIBUTES: build/telemetry.chunk.d.ts#CHART_RENDER_ATTRIBUTES
 CHART_RENDER_SPAN: build/telemetry.chunk.d.ts#CHART_RENDER_SPAN
 CHART_SCOPE: build/telemetry.chunk.d.ts#CHART_SCOPE
-CHART_WORDS: build/log.chunk.d.ts#CHART_WORDS
+CHART_WORDS: build/words.chunk.d.ts#CHART_WORDS
 type ChartAttributes: build/telemetry.chunk.d.ts#ChartAttributes
 type ChartAxis: build/axis.chunk.d.ts#ChartAxis
 type ChartCounter: build/telemetry.chunk.d.ts#ChartCounter
@@ -1077,9 +1074,8 @@ type ChartSize: build/frame.chunk.d.ts#ChartSize
 type ChartSpan: build/telemetry.chunk.d.ts#ChartSpan
 type ChartTelemetry: build/telemetry.chunk.d.ts#ChartTelemetry
 type ChartTick: build/frame.chunk.d.ts#ChartTick
-type ChartWords: build/words.chunk.d.ts#ChartWords
 type ChartTracer: build/telemetry.chunk.d.ts#ChartTracer
-type ChartWords: build/log.chunk.d.ts#ChartWords
+type ChartWords: build/words.chunk.d.ts#ChartWords
 SELECTION_WORDS: build/selection.chunk.d.ts#SELECTION_WORDS
 type Selection: build/selection.chunk.d.ts#Selection
 type SelectionWords: build/selection.chunk.d.ts#SelectionWords
@@ -1137,25 +1133,6 @@ fanTable: build/fan.chunk.d.ts#fanTable
 fanText: build/fan.chunk.d.ts#fanText
 lineValue: build/fan.chunk.d.ts#lineValue
 
-## ./charts/held (build/charts/held.d.ts): names
-
-HELD_FAULT_CODES: build/held.chunk.d.ts#HELD_FAULT_CODES
-HELD_WORDS: build/held.chunk.d.ts#HELD_WORDS
-type HeldBar: build/held.chunk.d.ts#HeldBar
-type HeldBarLook: build/held.chunk.d.ts#HeldBarLook
-type HeldBarOptions: build/held.chunk.d.ts#HeldBarOptions
-type HeldBarView: build/held.chunk.d.ts#HeldBarView
-type HeldFault: build/held.chunk.d.ts#HeldFault
-type HeldFaultCode: build/held.chunk.d.ts#HeldFaultCode
-type HeldFormat: build/held.chunk.d.ts#HeldFormat
-type HeldPicture: build/held.chunk.d.ts#HeldPicture
-type HeldState: build/held.chunk.d.ts#HeldState
-type HeldWords: build/held.chunk.d.ts#HeldWords
-checkHeld: build/held.chunk.d.ts#checkHeld
-createHeldBar: build/held.chunk.d.ts#createHeldBar
-heldPicture: build/held.chunk.d.ts#heldPicture
-heldScale: build/held.chunk.d.ts#heldScale
-heldValueText: build/held.chunk.d.ts#heldValueText
 ## ./charts/flow (build/charts/flow.d.ts): names
 
 CHART_FAULT_MESSAGE: build/log.chunk.d.ts#CHART_FAULT_MESSAGE
@@ -1194,6 +1171,7 @@ flowNames: build/flow.chunk.d.ts#flowNames
 flowNodeAt: build/flow.chunk.d.ts#flowNodeAt
 flowText: build/flow.chunk.d.ts#flowText
 mountFlow: build/flow.chunk.d.ts#mountFlow
+
 ## ./charts/heat (build/charts/heat.d.ts): names
 
 CHART_LOGGER: build/log.chunk.d.ts#CHART_LOGGER
@@ -1245,6 +1223,26 @@ heatScale: build/heat.chunk.d.ts#heatScale
 heatSet: build/heat.chunk.d.ts#heatSet
 heatStep: build/heat.chunk.d.ts#heatStep
 mountHeat: build/heat.chunk.d.ts#mountHeat
+
+## ./charts/held (build/charts/held.d.ts): names
+
+HELD_FAULT_CODES: build/held.chunk.d.ts#HELD_FAULT_CODES
+HELD_WORDS: build/held.chunk.d.ts#HELD_WORDS
+type HeldBar: build/held.chunk.d.ts#HeldBar
+type HeldBarLook: build/held.chunk.d.ts#HeldBarLook
+type HeldBarOptions: build/held.chunk.d.ts#HeldBarOptions
+type HeldBarView: build/held.chunk.d.ts#HeldBarView
+type HeldFault: build/held.chunk.d.ts#HeldFault
+type HeldFaultCode: build/held.chunk.d.ts#HeldFaultCode
+type HeldFormat: build/held.chunk.d.ts#HeldFormat
+type HeldPicture: build/held.chunk.d.ts#HeldPicture
+type HeldState: build/held.chunk.d.ts#HeldState
+type HeldWords: build/held.chunk.d.ts#HeldWords
+checkHeld: build/held.chunk.d.ts#checkHeld
+createHeldBar: build/held.chunk.d.ts#createHeldBar
+heldPicture: build/held.chunk.d.ts#heldPicture
+heldScale: build/held.chunk.d.ts#heldScale
+heldValueText: build/held.chunk.d.ts#heldValueText
 
 ## ./charts/lanes (build/charts/lanes.d.ts): names
 
@@ -2265,19 +2263,6 @@ export declare const BARS_RECORD: {
   };
 };
 
-### build/charts/catalog.d.ts#LANES_RECORD
-export declare const LANES_RECORD: {
-  readonly id: "chart.lanes";
-  readonly version: "1.0.0";
-  readonly kind: "chart";
-  readonly places: readonly ["page"];
-  readonly title: "Lanes";
-  readonly hint: "Spans of time as bars on one axis of the time, each in its lane. Spans of one time in a lane are one above the other.";
-  readonly icon: readonly ["M4 4v16h16", "M7 8h7", "M11 12h8", "M8 16h5"];
-  readonly layer: "chart";
-  readonly order: 30;
-  readonly accepts: readonly [{
-    readonly shape: "lanes";
 ### build/charts/catalog.d.ts#FLOW_RECORD
 export declare const FLOW_RECORD: {
   readonly id: "chart.flow";
@@ -2291,6 +2276,153 @@ export declare const FLOW_RECORD: {
   readonly order: 40;
   readonly accepts: readonly [{
     readonly shape: "flow";
+    readonly min: 1;
+  }];
+  readonly props: {
+    readonly $schema: "https://json-schema.org/draft/2020-12/schema";
+    readonly type: "object";
+    readonly additionalProperties: false;
+    readonly properties: {
+      readonly label: {
+        readonly type: "string";
+        readonly minLength: 1;
+        readonly description: "The name of the chart for a person who does not see it.";
+      };
+    };
+  };
+  readonly actions: readonly [{
+    readonly event: "pick";
+    readonly payload: {
+      readonly type: "object";
+      readonly additionalProperties: false;
+      readonly required: readonly ["source", "target", "amount"];
+      readonly properties: {
+        readonly source: {
+          readonly type: readonly ["string", "null"];
+        };
+        readonly target: {
+          readonly type: readonly ["string", "null"];
+        };
+        readonly amount: {
+          readonly type: readonly ["number", "null"];
+        };
+      };
+    };
+    readonly says: "A person chose a band, or left the chart.";
+  }];
+  readonly module: {
+    readonly href: "/shared/visuals/charts/flow.js";
+    readonly export: "mountFlow";
+  };
+  readonly fits: readonly [{
+    readonly words: readonly ["flow", "source", "target", "budget", "where"];
+    readonly weight: 3;
+  }, {
+    readonly words: readonly ["sankey", "transfer", "split", "use", "spend"];
+    readonly weight: 2;
+  }];
+  readonly preview: {
+    readonly props: {
+      readonly label: "The budget by source and use";
+    };
+    readonly rows: {
+      readonly links: readonly [{
+        readonly source: "Taxes";
+        readonly target: "Budget";
+        readonly amount: 70;
+      }, {
+        readonly source: "Fees";
+        readonly target: "Budget";
+        readonly amount: 30;
+      }, {
+        readonly source: "Budget";
+        readonly target: "Schools";
+        readonly amount: 45;
+      }, {
+        readonly source: "Budget";
+        readonly target: "Roads";
+        readonly amount: 35;
+      }, {
+        readonly source: "Budget";
+        readonly target: "Parks";
+        readonly amount: 20;
+      }];
+    };
+  };
+  readonly tests: {
+    readonly fit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly links: readonly [{
+          readonly source: "Taxes";
+          readonly target: "Schools";
+          readonly amount: 3;
+        }];
+      };
+    }, {
+      readonly props: {
+        readonly label: "Money";
+      };
+      readonly rows: {
+        readonly links: readonly [{
+          readonly source: "Taxes";
+          readonly target: "Budget";
+          readonly amount: 3;
+        }, {
+          readonly source: "Budget";
+          readonly target: "Roads";
+          readonly amount: 0;
+        }];
+      };
+    }];
+    readonly misfit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly links: readonly [{
+          readonly source: "Taxes";
+          readonly target: "Schools";
+          readonly amount: "three";
+        }];
+      };
+      readonly field: "/rows/links/0/amount";
+    }, {
+      readonly props: {};
+      readonly rows: {
+        readonly links: readonly [{
+          readonly source: "Taxes";
+          readonly target: "Schools";
+          readonly amount: -1;
+        }];
+      };
+      readonly field: "/rows/links/0/amount";
+    }, {
+      readonly props: {
+        readonly label: "";
+      };
+      readonly rows: {
+        readonly links: readonly [{
+          readonly source: "Taxes";
+          readonly target: "Schools";
+          readonly amount: 3;
+        }];
+      };
+      readonly field: "/props/label";
+    }, {
+      readonly props: {
+        readonly colour: "red";
+      };
+      readonly rows: {
+        readonly links: readonly [{
+          readonly source: "Taxes";
+          readonly target: "Schools";
+          readonly amount: 3;
+        }];
+      };
+      readonly field: "/props/colour";
+    }];
+  };
+};
+
 ### build/charts/catalog.d.ts#HEAT_RECORD
 export declare const HEAT_RECORD: {
   readonly id: "chart.heat";
@@ -2316,17 +2448,6 @@ export declare const HEAT_RECORD: {
         readonly minLength: 1;
         readonly description: "The name of the chart for a person who does not see it.";
       };
-      readonly now: {
-        readonly type: "number";
-        readonly description: "The time of the present, in milliseconds. The chart has a line there.";
-      };
-      readonly from: {
-        readonly type: "number";
-        readonly description: "The first time that the chart shows, in milliseconds. The default is the first start.";
-      };
-      readonly to: {
-        readonly type: "number";
-        readonly description: "The last time that the chart shows, in milliseconds. It is after from. The default is the last end.";
       readonly steps: {
         readonly type: "integer";
         readonly minimum: 2;
@@ -2344,13 +2465,6 @@ export declare const HEAT_RECORD: {
     readonly payload: {
       readonly type: "object";
       readonly additionalProperties: false;
-      readonly required: readonly ["row", "lane"];
-      readonly properties: {
-        readonly row: {
-          readonly type: readonly ["integer", "null"];
-          readonly minimum: 0;
-        };
-        readonly lane: {
       readonly required: readonly ["row", "column"];
       readonly properties: {
         readonly row: {
@@ -2361,41 +2475,6 @@ export declare const HEAT_RECORD: {
         };
       };
     };
-    readonly says: "A person chose a span, or left the chart.";
-  }];
-  readonly module: {
-    readonly href: "/shared/visuals/charts/lanes.js";
-    readonly export: "mountLanes";
-  };
-  readonly fits: readonly [{
-    readonly words: readonly ["lane", "lanes", "timeline", "schedule", "span", "spans", "booking", "bookings"];
-    readonly weight: 3;
-  }, {
-    readonly words: readonly ["when", "shift", "session", "overlap", "busy", "occupied"];
-      readonly required: readonly ["source", "target", "amount"];
-      readonly properties: {
-        readonly source: {
-          readonly type: readonly ["string", "null"];
-        };
-        readonly target: {
-          readonly type: readonly ["string", "null"];
-        };
-        readonly amount: {
-          readonly type: readonly ["number", "null"];
-        };
-      };
-    };
-    readonly says: "A person chose a band, or left the chart.";
-  }];
-  readonly module: {
-    readonly href: "/shared/visuals/charts/flow.js";
-    readonly export: "mountFlow";
-  };
-  readonly fits: readonly [{
-    readonly words: readonly ["flow", "source", "target", "budget", "where"];
-    readonly weight: 3;
-  }, {
-    readonly words: readonly ["sankey", "transfer", "split", "use", "spend"];
     readonly says: "A person chose a cell, or left the chart.";
   }, {
     readonly event: "select";
@@ -2427,47 +2506,6 @@ export declare const HEAT_RECORD: {
   }];
   readonly preview: {
     readonly props: {
-      readonly label: "The bookings of two rooms";
-    };
-    readonly rows: {
-      readonly spans: readonly [{
-        readonly lane: "Main hall";
-        readonly start: "2026-12-05T09:00:00Z";
-        readonly end: "2026-12-05T10:30:00Z";
-        readonly label: "Yoga";
-      }, {
-        readonly lane: "Main hall";
-        readonly start: "2026-12-05T11:00:00Z";
-        readonly end: "2026-12-05T13:00:00Z";
-        readonly label: "Food bank";
-      }, {
-        readonly lane: "Small room";
-        readonly start: "2026-12-05T09:30:00Z";
-        readonly end: "2026-12-05T12:00:00Z";
-        readonly label: "Chess club";
-      readonly label: "The budget by source and use";
-    };
-    readonly rows: {
-      readonly links: readonly [{
-        readonly source: "Taxes";
-        readonly target: "Budget";
-        readonly amount: 70;
-      }, {
-        readonly source: "Fees";
-        readonly target: "Budget";
-        readonly amount: 30;
-      }, {
-        readonly source: "Budget";
-        readonly target: "Schools";
-        readonly amount: 45;
-      }, {
-        readonly source: "Budget";
-        readonly target: "Roads";
-        readonly amount: 35;
-      }, {
-        readonly source: "Budget";
-        readonly target: "Parks";
-        readonly amount: 20;
       readonly label: "Jobs of each step on each system";
       readonly whole: true;
     };
@@ -2499,18 +2537,179 @@ export declare const HEAT_RECORD: {
     readonly fit: readonly [{
       readonly props: {};
       readonly rows: {
-        readonly spans: readonly [{
-          readonly lane: "Main hall";
-          readonly start: "2026-12-05";
-          readonly end: "2026-12-07";
-        readonly links: readonly [{
-          readonly source: "Taxes";
-          readonly target: "Schools";
-          readonly amount: 3;
         readonly cells: readonly [{
           readonly row: "Mon";
           readonly column: "09:00";
           readonly value: 3;
+        }];
+      };
+    }, {
+      readonly props: {
+        readonly label: "Jobs";
+        readonly steps: 3;
+        readonly whole: true;
+      };
+      readonly rows: {
+        readonly cells: readonly [{
+          readonly row: "Mon";
+          readonly column: "09:00";
+          readonly value: 3;
+        }, {
+          readonly row: "Tue";
+          readonly column: "09:00";
+          readonly value: 7;
+        }];
+      };
+    }];
+    readonly misfit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly cells: readonly [{
+          readonly row: "Mon";
+          readonly column: "09:00";
+          readonly value: "three";
+        }];
+      };
+      readonly field: "/rows/cells/0/value";
+    }, {
+      readonly props: {
+        readonly steps: 1;
+      };
+      readonly rows: {
+        readonly cells: readonly [{
+          readonly row: "Mon";
+          readonly column: "09:00";
+          readonly value: 3;
+        }];
+      };
+      readonly field: "/props/steps";
+    }, {
+      readonly props: {
+        readonly steps: 9;
+      };
+      readonly rows: {
+        readonly cells: readonly [{
+          readonly row: "Mon";
+          readonly column: "09:00";
+          readonly value: 3;
+        }];
+      };
+      readonly field: "/props/steps";
+    }, {
+      readonly props: {
+        readonly colour: "red";
+      };
+      readonly rows: {
+        readonly cells: readonly [{
+          readonly row: "Mon";
+          readonly column: "09:00";
+          readonly value: 3;
+        }];
+      };
+      readonly field: "/props/colour";
+    }];
+  };
+};
+
+### build/charts/catalog.d.ts#LANES_RECORD
+export declare const LANES_RECORD: {
+  readonly id: "chart.lanes";
+  readonly version: "1.0.0";
+  readonly kind: "chart";
+  readonly places: readonly ["page"];
+  readonly title: "Lanes";
+  readonly hint: "Spans of time as bars on one axis of the time, each in its lane. Spans of one time in a lane are one above the other.";
+  readonly icon: readonly ["M4 4v16h16", "M7 8h7", "M11 12h8", "M8 16h5"];
+  readonly layer: "chart";
+  readonly order: 30;
+  readonly accepts: readonly [{
+    readonly shape: "lanes";
+    readonly min: 1;
+  }];
+  readonly props: {
+    readonly $schema: "https://json-schema.org/draft/2020-12/schema";
+    readonly type: "object";
+    readonly additionalProperties: false;
+    readonly properties: {
+      readonly label: {
+        readonly type: "string";
+        readonly minLength: 1;
+        readonly description: "The name of the chart for a person who does not see it.";
+      };
+      readonly now: {
+        readonly type: "number";
+        readonly description: "The time of the present, in milliseconds. The chart has a line there.";
+      };
+      readonly from: {
+        readonly type: "number";
+        readonly description: "The first time that the chart shows, in milliseconds. The default is the first start.";
+      };
+      readonly to: {
+        readonly type: "number";
+        readonly description: "The last time that the chart shows, in milliseconds. It is after from. The default is the last end.";
+      };
+    };
+  };
+  readonly actions: readonly [{
+    readonly event: "pick";
+    readonly payload: {
+      readonly type: "object";
+      readonly additionalProperties: false;
+      readonly required: readonly ["row", "lane"];
+      readonly properties: {
+        readonly row: {
+          readonly type: readonly ["integer", "null"];
+          readonly minimum: 0;
+        };
+        readonly lane: {
+          readonly type: readonly ["string", "null"];
+        };
+      };
+    };
+    readonly says: "A person chose a span, or left the chart.";
+  }];
+  readonly module: {
+    readonly href: "/shared/visuals/charts/lanes.js";
+    readonly export: "mountLanes";
+  };
+  readonly fits: readonly [{
+    readonly words: readonly ["lane", "lanes", "timeline", "schedule", "span", "spans", "booking", "bookings"];
+    readonly weight: 3;
+  }, {
+    readonly words: readonly ["when", "shift", "session", "overlap", "busy", "occupied"];
+    readonly weight: 2;
+  }];
+  readonly preview: {
+    readonly props: {
+      readonly label: "The bookings of two rooms";
+    };
+    readonly rows: {
+      readonly spans: readonly [{
+        readonly lane: "Main hall";
+        readonly start: "2026-12-05T09:00:00Z";
+        readonly end: "2026-12-05T10:30:00Z";
+        readonly label: "Yoga";
+      }, {
+        readonly lane: "Main hall";
+        readonly start: "2026-12-05T11:00:00Z";
+        readonly end: "2026-12-05T13:00:00Z";
+        readonly label: "Food bank";
+      }, {
+        readonly lane: "Small room";
+        readonly start: "2026-12-05T09:30:00Z";
+        readonly end: "2026-12-05T12:00:00Z";
+        readonly label: "Chess club";
+      }];
+    };
+  };
+  readonly tests: {
+    readonly fit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly spans: readonly [{
+          readonly lane: "Main hall";
+          readonly start: "2026-12-05";
+          readonly end: "2026-12-07";
         }];
       };
     }, {
@@ -2529,30 +2728,6 @@ export declare const HEAT_RECORD: {
           readonly lane: "A";
           readonly start: 30_000;
           readonly end: 90_000;
-        readonly label: "Money";
-      };
-      readonly rows: {
-        readonly links: readonly [{
-          readonly source: "Taxes";
-          readonly target: "Budget";
-          readonly amount: 3;
-        }, {
-          readonly source: "Budget";
-          readonly target: "Roads";
-          readonly amount: 0;
-        readonly label: "Jobs";
-        readonly steps: 3;
-        readonly whole: true;
-      };
-      readonly rows: {
-        readonly cells: readonly [{
-          readonly row: "Mon";
-          readonly column: "09:00";
-          readonly value: 3;
-        }, {
-          readonly row: "Tue";
-          readonly column: "09:00";
-          readonly value: 7;
         }];
       };
     }];
@@ -2597,66 +2772,6 @@ export declare const HEAT_RECORD: {
         }];
       };
       readonly field: "/props/now";
-        readonly links: readonly [{
-          readonly source: "Taxes";
-          readonly target: "Schools";
-          readonly amount: "three";
-        }];
-      };
-      readonly field: "/rows/links/0/amount";
-    }, {
-      readonly props: {};
-      readonly rows: {
-        readonly links: readonly [{
-          readonly source: "Taxes";
-          readonly target: "Schools";
-          readonly amount: -1;
-        }];
-      };
-      readonly field: "/rows/links/0/amount";
-    }, {
-      readonly props: {
-        readonly label: "";
-      };
-      readonly rows: {
-        readonly links: readonly [{
-          readonly source: "Taxes";
-          readonly target: "Schools";
-          readonly amount: 3;
-        }];
-      };
-      readonly field: "/props/label";
-        readonly cells: readonly [{
-          readonly row: "Mon";
-          readonly column: "09:00";
-          readonly value: "three";
-        }];
-      };
-      readonly field: "/rows/cells/0/value";
-    }, {
-      readonly props: {
-        readonly steps: 1;
-      };
-      readonly rows: {
-        readonly cells: readonly [{
-          readonly row: "Mon";
-          readonly column: "09:00";
-          readonly value: 3;
-        }];
-      };
-      readonly field: "/props/steps";
-    }, {
-      readonly props: {
-        readonly steps: 9;
-      };
-      readonly rows: {
-        readonly cells: readonly [{
-          readonly row: "Mon";
-          readonly column: "09:00";
-          readonly value: 3;
-        }];
-      };
-      readonly field: "/props/steps";
     }, {
       readonly props: {
         readonly colour: "red";
@@ -2666,14 +2781,6 @@ export declare const HEAT_RECORD: {
           readonly lane: "A";
           readonly start: 0;
           readonly end: 1;
-        readonly links: readonly [{
-          readonly source: "Taxes";
-          readonly target: "Schools";
-          readonly amount: 3;
-        readonly cells: readonly [{
-          readonly row: "Mon";
-          readonly column: "09:00";
-          readonly value: 3;
         }];
       };
       readonly field: "/props/colour";
@@ -2958,6 +3065,9 @@ export declare const LINE_RECORD: {
   };
 };
 
+### build/charts/otel.d.ts#chartTelemetry
+export declare function chartTelemetry(): ChartTelemetry;
+
 ### build/chips.chunk.d.ts#FIT_SIGNS
 declare const FIT_SIGNS: Readonly<Record<FitTone, string>>;
 
@@ -2995,8 +3105,6 @@ declare function fitChipOf(chip: FitChip): {
   readonly chip: FitChip;
   readonly faults: readonly ChartOmission[];
 };
-### build/charts/otel.d.ts#chartTelemetry
-export declare function chartTelemetry(): ChartTelemetry;
 
 ### build/extent.chunk.d.ts#FIELD_OF_VIEW
 declare const FIELD_OF_VIEW = 32;
@@ -4441,45 +4549,6 @@ export declare function zoomLimitsFor(bounds: Rect, area: Rect, limits?: ZoomLim
 ### build/graph.d.ts#zoomView
 export declare function zoomView(view: PictureView, at: Point, factor: number, limits?: ZoomLimits): PictureView;
 
-### build/held.chunk.d.ts#HELD_FAULT_CODES
-declare const HELD_FAULT_CODES: readonly ["value", "up-to"];
-
-### build/held.chunk.d.ts#HELD_WORDS
-declare const HELD_WORDS: HeldWords;
-
-### build/held.chunk.d.ts#HeldBar
-interface HeldBar {
-  readonly held: number;
-  readonly need: number;
-  readonly upTo?: number | undefined;
-}
-
-### build/held.chunk.d.ts#HeldBarLook
-interface HeldBarLook {
-  readonly label?: string | undefined;
-  readonly scale?: number | undefined;
-  readonly format?: HeldFormat | undefined;
-}
-
-### build/held.chunk.d.ts#HeldBarOptions
-interface HeldBarOptions extends HeldBarLook {
-  readonly label: string;
-  readonly bar: HeldBar;
-  readonly words?: Partial<HeldWords> | undefined;
-  readonly logger?: ChartLogger | undefined;
-}
-
-### build/held.chunk.d.ts#HeldBarView
-interface HeldBarView {
-  readonly element: HTMLElement;
-  picture(): HeldPicture;
-  setData(bar: HeldBar, look?: HeldBarLook): void;
-  dispose(): void;
-}
-
-### build/held.chunk.d.ts#HeldFault
-interface HeldFault {
-  readonly code: HeldFaultCode;
 ### build/heat.chunk.d.ts#HEAT_FAULT_CODES
 declare const HEAT_FAULT_CODES: readonly ["number", "name", "pair"];
 
@@ -4531,55 +4600,6 @@ interface HeatFault {
   readonly message: string;
 }
 
-### build/held.chunk.d.ts#HeldFaultCode
-type HeldFaultCode = (typeof HELD_FAULT_CODES)[number];
-
-### build/held.chunk.d.ts#HeldFormat
-type HeldFormat = (value: number) => string;
-
-### build/held.chunk.d.ts#HeldPicture
-interface HeldPicture {
-  readonly state: HeldState;
-  readonly held: number;
-  readonly upTo: number;
-  readonly need: number;
-  readonly gap: {
-    readonly from: number;
-    readonly to: number;
-  } | undefined;
-  readonly short: number;
-  readonly spare: number;
-  readonly text: string;
-  readonly faults: readonly HeldFault[];
-}
-
-### build/held.chunk.d.ts#HeldState
-type HeldState = "short" | "met" | "fault";
-
-### build/held.chunk.d.ts#HeldWords
-interface HeldWords {
-  readonly of: (held: string, need: string) => string;
-  readonly upTo: (most: string) => string;
-  readonly short: (gap: string) => string;
-  readonly spare: (more: string) => string;
-  readonly met: string;
-  readonly fault: (message: string) => string;
-}
-
-### build/held.chunk.d.ts#checkHeld
-declare function checkHeld(bar: HeldBar): readonly HeldFault[];
-
-### build/held.chunk.d.ts#createHeldBar
-declare function createHeldBar(container: HTMLElement, options: HeldBarOptions): HeldBarView;
-
-### build/held.chunk.d.ts#heldPicture
-declare function heldPicture(bar: HeldBar, scale?: number, format?: HeldFormat, words?: HeldWords): HeldPicture;
-
-### build/held.chunk.d.ts#heldScale
-declare function heldScale(bars: readonly HeldBar[]): number;
-
-### build/held.chunk.d.ts#heldValueText
-declare const heldValueText: HeldFormat;
 ### build/heat.chunk.d.ts#HeatFaultCode
 type HeatFaultCode = (typeof HEAT_FAULT_CODES)[number];
 
@@ -4767,6 +4787,99 @@ declare function heatStep(scale: HeatScale, value: number): number | undefined;
 
 ### build/heat.chunk.d.ts#mountHeat
 declare function mountHeat(element: HTMLElement, input: HeatMountInput): HeatMount;
+
+### build/held.chunk.d.ts#HELD_FAULT_CODES
+declare const HELD_FAULT_CODES: readonly ["value", "up-to"];
+
+### build/held.chunk.d.ts#HELD_WORDS
+declare const HELD_WORDS: HeldWords;
+
+### build/held.chunk.d.ts#HeldBar
+interface HeldBar {
+  readonly held: number;
+  readonly need: number;
+  readonly upTo?: number | undefined;
+}
+
+### build/held.chunk.d.ts#HeldBarLook
+interface HeldBarLook {
+  readonly label?: string | undefined;
+  readonly scale?: number | undefined;
+  readonly format?: HeldFormat | undefined;
+}
+
+### build/held.chunk.d.ts#HeldBarOptions
+interface HeldBarOptions extends HeldBarLook {
+  readonly label: string;
+  readonly bar: HeldBar;
+  readonly words?: Partial<HeldWords> | undefined;
+  readonly logger?: ChartLogger | undefined;
+}
+
+### build/held.chunk.d.ts#HeldBarView
+interface HeldBarView {
+  readonly element: HTMLElement;
+  picture(): HeldPicture;
+  setData(bar: HeldBar, look?: HeldBarLook): void;
+  dispose(): void;
+}
+
+### build/held.chunk.d.ts#HeldFault
+interface HeldFault {
+  readonly code: HeldFaultCode;
+  readonly part: string;
+  readonly message: string;
+}
+
+### build/held.chunk.d.ts#HeldFaultCode
+type HeldFaultCode = (typeof HELD_FAULT_CODES)[number];
+
+### build/held.chunk.d.ts#HeldFormat
+type HeldFormat = (value: number) => string;
+
+### build/held.chunk.d.ts#HeldPicture
+interface HeldPicture {
+  readonly state: HeldState;
+  readonly held: number;
+  readonly upTo: number;
+  readonly need: number;
+  readonly gap: {
+    readonly from: number;
+    readonly to: number;
+  } | undefined;
+  readonly short: number;
+  readonly spare: number;
+  readonly text: string;
+  readonly faults: readonly HeldFault[];
+}
+
+### build/held.chunk.d.ts#HeldState
+type HeldState = "short" | "met" | "fault";
+
+### build/held.chunk.d.ts#HeldWords
+interface HeldWords {
+  readonly of: (held: string, need: string) => string;
+  readonly upTo: (most: string) => string;
+  readonly short: (gap: string) => string;
+  readonly spare: (more: string) => string;
+  readonly met: string;
+  readonly fault: (message: string) => string;
+}
+
+### build/held.chunk.d.ts#checkHeld
+declare function checkHeld(bar: HeldBar): readonly HeldFault[];
+
+### build/held.chunk.d.ts#createHeldBar
+declare function createHeldBar(container: HTMLElement, options: HeldBarOptions): HeldBarView;
+
+### build/held.chunk.d.ts#heldPicture
+declare function heldPicture(bar: HeldBar, scale?: number, format?: HeldFormat, words?: HeldWords): HeldPicture;
+
+### build/held.chunk.d.ts#heldScale
+declare function heldScale(bars: readonly HeldBar[]): number;
+
+### build/held.chunk.d.ts#heldValueText
+declare const heldValueText: HeldFormat;
 
 ### build/highlight.chunk.d.ts#CLICK_DISTANCE
 declare const CLICK_DISTANCE = 4;
@@ -5612,7 +5725,6 @@ interface UsedLimits {
 declare function drawnReferences(references: readonly ChartReference[] | undefined): readonly ChartReference[];
 
 ### build/log.chunk.d.ts#logOmissions
-declare function logOmissions(kind: string, label: string, omissions: readonly ChartOmission[], logger?: ChartLogger, body?: string): Promise<void>;
 declare function logOmissions(kind: string, label: string, omissions: readonly ChartOmission[], logger?: ChartLogger, message?: string): Promise<void>;
 
 ### build/log.chunk.d.ts#referenceOmissions
