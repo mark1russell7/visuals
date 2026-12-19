@@ -152,6 +152,11 @@
         <output id="lanes-now-text" for="lanes-now"></output>
       </label>
       <p class="hint">Move the present, and each planned bar starts at its time. Point at a bar, or give the chart the focus and press an arrow key.</p>
+      <p class="lanes-title">The rooms of a community hall on Saturday, 5 December, in UTC</p>
+      <div id="bookings" class="lanes">
+        <noscript><p class="note">The chart needs JavaScript.</p></noscript>
+      </div>
+      <p class="note">Sample data. The chart gets only rows with a lane, a start, an end and a text.</p>
     </div>
 
     <div class="panel">
@@ -648,6 +653,25 @@ chart.setQueue(next);</code></pre>
       <li>A queue with levels has a head at the start of each run of a level, with the count of its items.</li>
       <li>The plot has a fixed height. The items that have no space are one text at the end, so a long queue has few elements.</li>
       <li>Each chart has an entry: <code>/charts/bars</code>, <code>/charts/fan</code>, <code>/charts/lanes</code>, <code>/charts/line</code>, <code>/charts/queue</code> and <code>/charts/ranges</code>. A page with no bundler loads only the chart that it shows.</li>
+    </ul>
+
+    <h2>Show rows of spans as lanes</h2>
+<pre><code>import { mountLanes } from "@mark1russell7/visuals/charts/lanes";
+import "@mark1russell7/visuals/charts.css";
+
+// Each row has a lane, a start and an end. The times are in milliseconds since 1970.
+const rows = {
+  spans: [
+    { lane: "Main hall", label: "Yoga", start: Date.UTC(2026, 11, 5, 9), end: Date.UTC(2026, 11, 5, 10) },
+    { lane: "Small room", label: "Chess club", start: Date.UTC(2026, 11, 5, 9), end: Date.UTC(2026, 11, 5, 12) },
+  ],
+};
+
+mountLanes(document.querySelector("#rooms"), { rows, props: { label: "The bookings of the rooms" } });</code></pre>
+    <ul class="points">
+      <li>The rows have the shape <code>lanes</code> of splay. A catalog of components finds this chart for that shape.</li>
+      <li>Spans of one time in a lane are one above the other. The times of the axis are in UTC.</li>
+      <li>A chart that cannot draw its rows shows them as a table.</li>
     </ul>
 
     <h2>Compare spreads in cards</h2>

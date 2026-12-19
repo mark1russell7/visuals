@@ -1608,6 +1608,46 @@ The entry `/charts/catalog` has `BARS_RECORD`, the record of this chart. It name
 `mountBars` gives the event `pick` with `BarsPicked`, and the event `select` with `BarsSelected`. A select always has the names of its bar, not `null`.
 `mountLine` and `mountBars` also take the input `logger`.
 
+## Lanes from rows of spans
+
+The lanes also draw the data of the shape `lanes` of `@mark1russell7/splay/shapes`, with no code for the data.
+The data has one list, `spans`. Each row has a `lane`, a `start`, an `end` and an optional `label`.
+
+```ts
+import { lanesOfSpans, mountLanes } from "@mark1russell7/visuals/charts/lanes";
+import "@mark1russell7/visuals/charts.css";
+
+const rows = {
+  spans: [
+    { lane: "Main hall", start: 0, end: 3_600_000, label: "Yoga" },
+    { lane: "Small room", start: 1_800_000, end: 7_200_000 },
+  ],
+};
+
+lanesOfSpans(rows).lanes.lanes.map((lane) => lane.name); // => ["Main hall", "Small room"]
+
+const mount = mountLanes(document.body, {
+  rows,
+  props: { label: "The bookings of the rooms" },
+  emit: (event, { row, lane }) => console.log(event, row, lane),
+});
+mount.update({ spans: rows.spans.slice(1) }, { label: "The bookings of the small room" });
+mount.destroy();
+```
+
+- The times are in milliseconds since 1970, as the check of the shape gives them. The chart shows them in UTC.
+- Each row has one bar in its lane. The lanes are in the sequence of their first rows.
+- A bar has the label of its row, or "Span" and the number of its row. Each bar has the size 1.
+- The props `now`, `from` and `to` are optional times.
+- The event `pick` gives the index of the row and its lane.
+- A chart that cannot draw shows the table of the shape, and the logger gets one warning.
+  That occurs for a row with a fault and for more lanes than `LANES_MOUNT_LIMIT`.
+
+The entry `/charts/catalog` has `LANES_RECORD`, the record of this chart. It names the shape `lanes`, the JSON Schema of the props, and `mountLanes` as the live component.
+
+With `utc: true`, the data of `createLanes` also has times in milliseconds, with dates and ticks at full units in UTC.
+With `whole: true`, each tick of the sizes is a whole number.
+
 ## The table of a shape
 
 The entry `/charts/table` gives the data of a chart as columns and rows. The data has one of the shapes of `@mark1russell7/splay/shapes`, for example `time-series`, `graph` or `matrix`.
@@ -1710,14 +1750,14 @@ Each chart has an entry of its own. A page with no bundler loads only the chart 
 | --- | --- |
 | `/charts/bars` | The bar chart: its data, its check, its picture, its view and its mount function. |
 | `/charts/fan` | The fan: its data, its check, its picture and its view. |
-| `/charts/lanes` | The lanes: their data, their check, their picture and their view. |
+| `/charts/lanes` | The lanes: their data, their check, their picture, their view and their mount function. |
 | `/charts/line` | The line chart: its data, its check, its picture, its view and its mount function. |
 | `/charts/queue` | The queue: its data, its check, its picture and its view. |
 | `/charts/ranges` | The range cards: their data, their check, their picture and their view. |
 | `/charts/table` | The table of each data shape: its columns, its rows and its view. |
 | `/charts/core` | The parts that the charts share: the axes, the frame of a plot, the shared words and the selection of many viewers. |
 | `/charts` | Each name of the eight entries above. A page with a bundler imports from it. |
-| `/charts/catalog` | The records of the charts for a catalog of components. The line chart and the bar chart have a record. |
+| `/charts/catalog` | The records of the charts for a catalog of components. The line chart, the bar chart and the lanes have a record. |
 
 - The build measures the JavaScript of each chart: its entry and the shared files that the entry loads.
 - Each chart has its own budget in `tsdown.config.ts`, and the build stops above a budget.
