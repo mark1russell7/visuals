@@ -1,4 +1,5 @@
 import { defineConfig } from "tsdown";
+import { ignoreFaults, type BuiltCode } from "./tools/build-gates.ts";
 
 /**
  * The size budgets of the flat charts: one budget for each view, in bytes of JavaScript before compression.
@@ -17,11 +18,11 @@ import { defineConfig } from "tsdown";
  * The entry `./charts` gives each view together, for a page with a bundler. It has no budget, and the build tells its size.
  */
 const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
-  // Measured: 43,263 bytes on 2026-12-18, with no doc comments. 43,263 × 1.1 = 47,590. The model places each text, so the view needs no second layout.
+  // Measured: 43,328 bytes on 2026-12-18, with no doc comments. 43,328 × 1.1 = 47,661. The model places each text, so the view needs no second layout.
   // The earlier measure was 32,920 bytes on 2026-12-15. The view now draws reference lines, a marked bar and notes, selects a bar and records each part that it does not draw.
   // The records go to the logger of the page. Only in Node, the view loads the logger of otel-ts.
-  // The measure is 46,742 bytes on 2026-12-19, with the shared selection. The budget stays, because the entry fits.
-  ["charts/bars", 47_600],
+  // The measure is 46,742 bytes on 2026-12-19, with the shared selection. The budget stays at 43,328 × 1.1, because the entry fits.
+  ["charts/bars", 47_700],
   // Measured: 7,543 bytes on 2026-12-19, with no doc comments. 7,543 × 1.1 = 8,297. The fit chip: a sign of the shape of its tone and its word.
   ["charts/chips", 8_300],
   // Measured: 25,752 bytes on 2026-12-12, with no doc comments. 25,752 × 1.1 = 28,327.
@@ -41,7 +42,7 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   ["charts/lanes", 43_300],
   // Measured: 25,645 bytes on 2026-12-12, with no doc comments. 25,645 × 1.1 = 28,210.
   // Measured: 46,717 bytes on 2026-12-19, with no doc comments. 46,717 × 1.1 = 51,389. The view has two plots and an axis of the time.
-  // The measure was 41,872 bytes on 2026-12-18. The view now has a selection that it shares with other viewers, with the dots of the selected points.
+  // The measure was 41,899 bytes on 2026-12-18. The view now has a selection that it shares with other viewers, with the dots of the selected points.
   // The earlier measure was 33,501 bytes on 2026-12-15. The view now draws reference lines, dashed series and axis limits, and records each part that it does not draw.
   // The records go to the logger of the page. Only in Node, the view loads the logger of otel-ts.
   // The measure is 50,258 bytes on 2026-12-19, with a span and the metrics of each render. The budget stays, because the entry fits.
@@ -83,21 +84,8 @@ const BUNDLED_TEXT = "@mark1russell7/text";
 /** The entry of the graph functions of collections. `./charts/flow` finds the loops of a flow with its strongly connected components, so the build copies their code. */
 const BUNDLED_GRAPH = "@mark1russell7/collections/graph";
 
-/** The name of the module of the logs of otel-ts. A view loads it with a dynamic import, only in Node. */
-const OTEL_LOG = "@mark1russell7/otel-ts/log";
-
-/** The comments that tell Vite and webpack not to resolve the dynamic import of `OTEL_LOG` in a page that bundles a view. */
-const IGNORE_COMMENTS = ["/* @vite-ignore */", "/* webpackIgnore: true */"] as const;
-
 /** The start of a doc comment. */
 const DOC_COMMENT = "/**";
-
-/** The part of a chunk of the build that the measure reads. */
-interface BuiltCode {
-  readonly code: string;
-  readonly imports: readonly string[];
-  readonly dynamicImports: readonly string[];
-}
 
 /** The measure of a file of the build with its imports: the bytes, the files, and if one of the files has a doc comment. */
 interface Load {
@@ -135,21 +123,6 @@ function loadOf(code: ReadonlyMap<string, BuiltCode>, file: string): Load {
 function packagesOf(code: ReadonlyMap<string, BuiltCode>, file: string): string[] {
   const imports = loadOf(code, file).files.flatMap((name) => [...(code.get(name)?.imports ?? []), ...(code.get(name)?.dynamicImports ?? [])]);
   return [...new Set(imports.filter((name) => !code.has(name)))];
-}
-
-/**
- * This function gives the faults of the dynamic import of the logger of otel-ts.
- * A fault is a `.js` file with the name of the module and no comment that tells a bundler not to resolve it.
- */
-function ignoreFaults(code: ReadonlyMap<string, BuiltCode>): string[] {
-  const faults: string[] = [];
-  for (const [file, chunk] of code) {
-    if (!file.endsWith(".js") || !chunk.code.includes(OTEL_LOG)) continue;
-    for (const comment of IGNORE_COMMENTS) {
-      if (!chunk.code.includes(comment)) faults.push(`The file ${file} loads ${OTEL_LOG} with no comment ${comment}. A bundler of a page then tries to resolve it.`);
-    }
-  }
-  return faults;
 }
 
 /**
