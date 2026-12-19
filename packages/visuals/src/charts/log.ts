@@ -18,6 +18,9 @@ export const CHART_LOG_ATTRIBUTES = {
 /** The body of the warning about a part that a chart does not draw. The attributes have the part and the reason. */
 export const CHART_OMISSION_MESSAGE = "The chart does not draw a part of its options.";
 
+/** The body of the warning about data that a chart cannot draw, for example a flow with a loop. The attributes have the part and the reason. */
+export const CHART_FAULT_MESSAGE = "The chart has no picture of its data.";
+
 /**
  * The logger of the warnings of a chart. The logger of `diagnostics` of `@mark1russell7/otel-ts/log` is such a logger.
  * A page gives its logger to the chart, so the warnings go to the telemetry of the page.
@@ -60,14 +63,16 @@ const logModule = (): Promise<LogModule | undefined> =>
  * With no `logger`, the warnings go to `diagnostics` of `@mark1russell7/otel-ts/log` in Node, and nowhere in a browser.
  * The record of otel-ts has the trace context. The program chooses the SDK: with no SDK, the records go nowhere.
  * The function does not throw, and it gives a promise that ends after the records.
+ *
+ * `message` is the body of each record. The default is `CHART_OMISSION_MESSAGE`.
  */
-export async function logOmissions(kind: string, label: string, omissions: readonly ChartOmission[], logger?: ChartLogger): Promise<void> {
+export async function logOmissions(kind: string, label: string, omissions: readonly ChartOmission[], logger?: ChartLogger, message: string = CHART_OMISSION_MESSAGE): Promise<void> {
   if (omissions.length === 0) return;
   // Each call gets the logger of otel-ts again, so the records go to the provider that the program has now.
   const log = logger ?? (await logModule())?.diagnostics(CHART_LOGGER);
-  for (const { part, message } of omissions) {
+  for (const { part, message: reason } of omissions) {
     try {
-      log?.warn(CHART_OMISSION_MESSAGE, { [CHART_LOG_ATTRIBUTES.kind]: kind, [CHART_LOG_ATTRIBUTES.label]: label, [CHART_LOG_ATTRIBUTES.part]: part, [CHART_LOG_ATTRIBUTES.reason]: message });
+      log?.warn(message, { [CHART_LOG_ATTRIBUTES.kind]: kind, [CHART_LOG_ATTRIBUTES.label]: label, [CHART_LOG_ATTRIBUTES.part]: part, [CHART_LOG_ATTRIBUTES.reason]: reason });
     } catch {
       // A logger of a page that throws does not stop the chart.
     }
@@ -77,13 +82,14 @@ export async function logOmissions(kind: string, label: string, omissions: reado
 /**
  * This function gives a function that logs the omissions of one chart only when they change. A chart that draws again with the same options logs nothing.
  * The function that it gives also gives the promise of `logOmissions`. `logger` is the logger of the page, if it has one.
+ * `message` is the body of each record. The default is `CHART_OMISSION_MESSAGE`.
  */
-export function omissionLog(kind: string, logger?: ChartLogger): (label: string, omissions: readonly ChartOmission[]) => Promise<void> {
+export function omissionLog(kind: string, logger?: ChartLogger, message: string = CHART_OMISSION_MESSAGE): (label: string, omissions: readonly ChartOmission[]) => Promise<void> {
   let last = "";
   return (label, omissions) => {
     const key = JSON.stringify([label, omissions]);
     if (key === last) return Promise.resolve();
     last = key;
-    return logOmissions(kind, label, omissions, logger);
+    return logOmissions(kind, label, omissions, logger, message);
   };
 }

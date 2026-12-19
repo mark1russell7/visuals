@@ -9,9 +9,9 @@
  *   --chart-line      the lines of the grid
  *   --chart-surface   the color behind the chart: the ring of a dot, of a line and of the name of a reference line, and the line between two bars of a stack
  *   --chart-focus     the outline of the picture that has the keyboard
- *   --chart-series-1  the first series: the bands and the middle line of a fan, the first line of a line chart, the first group of lanes and of a queue, the bars of range cards, and the first series of a bar chart
- *   --chart-series-2  the second series: the first line of a fan, the second line of a line chart, the second group of lanes and of a queue, and the second series of a bar chart
- *   --chart-series-3  the third series: the second line of a fan, the third line of a line chart, the third group of lanes and of a queue, and the third series of a bar chart
+ *   --chart-series-1  the first series: the bands and the middle line of a fan, the bands from the first column of a flow, the first line of a line chart, the first group of lanes and of a queue, the bars of range cards, and the first series of a bar chart
+ *   --chart-series-2  the second series: the first line of a fan, the bands from the second column of a flow, the second line of a line chart, the second group of lanes and of a queue, and the second series of a bar chart
+ *   --chart-series-3  the third series: the second line of a fan, the bands from the third column of a flow, the third line of a line chart, the third group of lanes and of a queue, and the third series of a bar chart
  *   --chart-alert     the hatch of lanes, where the bars hold more than the capacity, the aging bar of an aged item of a queue, and a reference line of an alert
  *   --chart-height    the height of the picture
  *   --chart-lane-height  the height of one lane of lanes, when the page gives no --chart-height
@@ -85,6 +85,7 @@
 /* A steps axis goes from the left to the right in each language. A finger moves the page up and down, and the chart gets its move to the side. */
 .visuals-bars-plot,
 .visuals-fan-plot,
+.visuals-flow-plot,
 .visuals-lanes-plot,
 .visuals-line-plot,
 .visuals-queue-plot {
@@ -96,6 +97,7 @@
 
 /* The picture has the size of the plot, and one unit of the picture is one CSS pixel. */
 .visuals-fan-picture,
+.visuals-flow-picture,
 .visuals-lanes-picture,
 .visuals-line-picture,
 .visuals-queue-picture {
@@ -113,6 +115,7 @@
  */
 .visuals-bars-range,
 .visuals-fan-range,
+.visuals-flow-range,
 .visuals-lanes-range,
 .visuals-line-range,
 .visuals-queue-range,
@@ -133,6 +136,7 @@
 
 .visuals-bars-range:focus-visible + .visuals-bars-picture,
 .visuals-fan-range:focus-visible + .visuals-fan-picture,
+.visuals-flow-range:focus-visible + .visuals-flow-picture,
 .visuals-lanes-range:focus-visible + .visuals-lanes-picture,
 .visuals-line-range:focus-visible + .visuals-line-picture,
 .visuals-queue-range:focus-visible + .visuals-queue-picture {
@@ -143,6 +147,7 @@
 
 .visuals-bars-message,
 .visuals-fan-message,
+.visuals-flow-message,
 .visuals-lanes-message,
 .visuals-line-message,
 .visuals-queue-message {
@@ -159,6 +164,7 @@
 
 .visuals-bars-message[hidden],
 .visuals-fan-message[hidden],
+.visuals-flow-message[hidden],
 .visuals-lanes-message[hidden],
 .visuals-line-message[hidden],
 .visuals-queue-message[hidden] {
@@ -238,6 +244,7 @@
 /* The readout: the chosen step, then the value of each part. It keeps its height with no step, so the page below does not move. */
 .visuals-bars-readout,
 .visuals-fan-readout,
+.visuals-flow-readout,
 .visuals-lanes-readout,
 .visuals-line-readout,
 .visuals-queue-readout,
@@ -588,6 +595,7 @@
 
 /* The chart as one text. A person does not see it, and a screen reader reads it. */
 .visuals-bars-summary,
+.visuals-flow-summary,
 .visuals-lanes-summary,
 .visuals-queue-summary,
 .visuals-ranges-summary,
@@ -1138,4 +1146,70 @@
   .visuals-line-line[data-series="3"] {
     stroke-dasharray: 1 4;
   }
+}
+
+/*
+ * Flow. Each band goes from a source to a target, and its width is its amount. A band has the color of the column of its source.
+ * The bands are a thin layer of color, so a person sees the bands below a band. The chosen band has its full color.
+ */
+.visuals-flow-band {
+  --_band: var(--_series-1);
+  fill: light-dark(color-mix(in srgb, var(--_band) 38%, transparent), color-mix(in srgb, var(--_band) 48%, transparent));
+  stroke: none;
+}
+
+.visuals-flow-band[data-series="2"] {
+  --_band: var(--_series-2);
+}
+
+.visuals-flow-band[data-series="3"] {
+  --_band: var(--_series-3);
+}
+
+.visuals-flow-band[data-on] {
+  fill: var(--_band);
+}
+
+.visuals-flow-picture:has([data-on]) .visuals-flow-band:not([data-on]) {
+  opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .visuals-flow-band {
+    transition: opacity 120ms ease-out;
+  }
+}
+
+/* A node has the color of the text, so a node and a band of one color stay two parts. */
+.visuals-flow-node {
+  fill: var(--_ink);
+  stroke: none;
+  pointer-events: none;
+}
+
+/* The name of a node is on the surface: a ring of the surface keeps it clear on a band. */
+.visuals-flow-name {
+  fill: var(--_ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--_surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.visuals-flow-amount {
+  fill: var(--_quiet);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The table of the links is the fallback of a flow with no picture. */
+.visuals-flow-table {
+  margin: 0.5rem 0 0;
+}
+
+.visuals-flow-table[hidden] {
+  display: none;
 }
