@@ -1,4 +1,8 @@
+import { createPrinter } from "@mark1russell7/text/print";
 import { defineConfig, type UserConfig } from "tsdown";
+
+/** The printer of the sizes that the build tells to a person. */
+const PRINTER = createPrinter({ out: process.stdout, err: process.stderr });
 
 /**
  * The size budgets of the flat charts: one budget for each view, in bytes of JavaScript before compression.
@@ -234,7 +238,7 @@ export default defineConfig([
           (bytes > budget ? over : sizes).push(text);
         }
         sizes.push(`The entry ./${CHARTS_ENTRY} has ${String(loadOf(code, `${CHARTS_ENTRY}.js`).bytes)} bytes of JavaScript. It has no budget: each view has its own.`);
-        console.log(sizes.join("\n"));
+        for (const text of sizes) PRINTER.line(text);
         const packages = [...VIEW_BUDGETS.keys(), ...NO_PACKAGE].flatMap((entry) =>
           packagesOf(code, `${entry}.js`).map((name) => `The entry ./${entry} imports the package ${name}. A page with no bundler cannot load it.`),
         );
@@ -251,7 +255,7 @@ export default defineConfig([
     hooks: {
       "build:done": ({ chunks }) => {
         const code = codeOf(chunks);
-        console.log(`The entry ./${BUNDLE_ENTRY} has ${String(loadOf(code, `${BUNDLE_ENTRY}.js`).bytes)} bytes of JavaScript in one file. Its budget is ${String(BUNDLE_BUDGET)} bytes.`);
+        PRINTER.line(`The entry ./${BUNDLE_ENTRY} has ${String(loadOf(code, `${BUNDLE_ENTRY}.js`).bytes)} bytes of JavaScript in one file. Its budget is ${String(BUNDLE_BUDGET)} bytes.`);
         const faults = bundleFaults(code);
         if (faults.length > 0) throw new Error(faults.join("\n"));
       },
