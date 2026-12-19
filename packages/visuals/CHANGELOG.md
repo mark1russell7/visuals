@@ -1,5 +1,31 @@
 # @mark1russell7/visuals
 
+## 0.7.0
+
+### Minor Changes
+
+- 6ab10ed: The charts have three new parts for a table of options: a held bar, a fit chip and a link cell.
+  
+  - The new entry `./charts/held` has the held bar: the amount that a person holds against the amount that they need. The bar has the held part, an optional part up to the best case, a tick at the need and a dashed gap to the need. A text above the bar tells each value. `heldPicture` gives the picture with no browser, `heldScale` gives one scale for the bars of a table, and `createHeldBar` makes the view.
+  - The new entry `./charts/chips` has the fit chip: a word and a tone of the status palette (`good`, `warning`, `serious`, `critical` or `unknown`). Each tone has a sign of a different shape, so a color is never the only source. `createFitChip` makes the view.
+  - The table of a shape has the new column kind `link`. A cell of such a column is a `ShapeLink` with an address and a text, and the view shows it as a link. A link to an other site opens in a new tab with no access to the page. An address with an other scheme, for example `javascript:`, stays as a text. In the shape `table`, a field with records `{ href, text }` gives a column of the kind `link`.
+  - The style sheet has the status palette: `--chart-good`, `--chart-warning`, `--chart-serious` and `--chart-critical`.
+  - The held bar and the fit chip log a warning for values with a fault, as the other charts do. Each new entry has its own size budget.
+  
+  This change is breaking for some users of the types: `ShapeTableKind` has the new member `link`, and `ShapeCell` has the new member `ShapeLink`. A `Record` of each kind, or a test of each kind of a cell, needs a branch for them.
+
+### Patch Changes
+
+- cd97b40: The README now tells why the bar chart cuts a long name with a function of this package. The truncation of `@mark1russell7/text` adds 2,156 bytes to the entry `/charts/bars`, which then breaks its budget.
+- 88a8c17: The line chart and the table of a shape record each render when the page gives the option `telemetry`. Each render gets the span `visuals.chart.render` with the kind, the cause, the state and the count of the marks. It also gets a point of the count `visuals.chart.renders` and of the time `visuals.chart.render.duration`. The new entry `/charts/otel` has `chartTelemetry`, which gives the tracer and the meter from the providers that otel-ts registers. `mountLine` takes the same input `telemetry`. With no telemetry, a render records nothing. `@opentelemetry/api` is now a dependency, for the entry `/charts/otel` only.
+- 88a8c17: The new entry `/charts/heat` has a heat map of the shape `matrix`: one value for each pair of a row and a column. `heatModel` gives the cells, the color scale with its steps, the legend and the names, with no browser. Each pair has one cell, and a larger value does not have a lighter step. The style sheet has seven colors of different lightness from `--chart-heat-low` to `--chart-heat-high`, so a person who does not see each color reads the scale. `createHeat` draws the cells as a grid with a stop of the keyboard on each cell. `mountHeat` and `HEAT_RECORD` of `/charts/catalog` put it in a page document.
+- 88a8c17: The new entry `./charts/flow` draws data of the shape `flow`: each amount is a band from its source to its target, between columns of nodes. `flowModel` gives the columns, the heights and the bands, with few crossings. Data with a loop gives the fault `cycle`. `createFlow` names the source, the target and the amount of the chosen band. It shows the table of the links when it has no picture.
+  
+  `FLOW_RECORD` is the record of the chart in the catalog. `logOmissions` and `omissionLog` get an optional body of the record, and `CHART_FAULT_MESSAGE` is the body for data that a chart cannot draw.
+- 88a8c17: The lanes chart draws the data of the shape `lanes` of splay: rows with a lane, a start, an end and an optional label. `mountLanes` puts the chart in an element, and `LANES_RECORD` in `/charts/catalog` is its record for a catalog of components. `lanesOfSpans` is the map from the rows to the lanes. A chart that cannot draw its data shows the table of the shape.
+  
+  The data of the lanes has two new optional fields. With `utc: true`, the times are in milliseconds since 1970, with dates and ticks at full units in UTC. With `whole: true`, each tick of the sizes is a whole number.
+
 ## 0.6.3
 
 ### Patch Changes
