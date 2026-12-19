@@ -1,5 +1,6 @@
 import { byId, copyText, setupTheme } from "@mark1russell7/site-pages/chrome";
 import { startBars } from "./bars-demo.ts";
+import { startBookings } from "./bookings-demo.ts";
 import { startDemo } from "./demo.ts";
 import { startFan } from "./fan-demo.ts";
 import { startLanes } from "./lanes-demo.ts";
@@ -47,6 +48,8 @@ startFan({
   read: byId("fan-read"),
   table: byId("fan-table"),
 });
+
+startBookings(byId("bookings"));
 
 startLanes({
   picture: byId("lanes"),
