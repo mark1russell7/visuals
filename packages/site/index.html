@@ -214,6 +214,31 @@
     </div>
   </section>
 
+  <section class="plate plate-heat" aria-label="A live heat map">
+    <div class="title">
+      <h2>Values by row and column</h2>
+      <p class="lead">A heat map shows one value for each pair of a row and a column, as the color of a cell. Each step of the scale has a different lightness.</p>
+    </div>
+
+    <div class="chart">
+      <div id="heat-views" class="views" role="group" aria-label="Samples of the heat map"></div>
+      <p id="heat-title" class="heat-title"></p>
+      <div id="heat" class="heat">
+        <noscript><p class="note">The chart needs JavaScript.</p></noscript>
+      </div>
+      <p class="hint">Point at a cell, or give a cell the focus and press an arrow key.</p>
+    </div>
+
+    <div class="panel">
+      <p id="heat-read" class="heat-read"></p>
+      <details id="heat-data" class="heat-data">
+        <summary>The values as a table</summary>
+        <div id="heat-table" class="heat-table scroll-cue" role="region" aria-label="The values of the heat map" tabindex="0"></div>
+      </details>
+      <p class="note">Sample data. Each value of the cells is made up.</p>
+    </div>
+  </section>
+
   <section class="plate plate-linked" aria-label="Three viewers with one selection">
     <div class="title">
       <h2>One selection in three viewers</h2>
@@ -647,7 +672,7 @@ chart.setQueue(next);</code></pre>
       <li>The area of a chip grows with the size of its item. A <code>scale</code> keeps the width of a size when the largest item goes.</li>
       <li>A queue with levels has a head at the start of each run of a level, with the count of its items.</li>
       <li>The plot has a fixed height. The items that have no space are one text at the end, so a long queue has few elements.</li>
-      <li>Each chart has an entry: <code>/charts/bars</code>, <code>/charts/fan</code>, <code>/charts/lanes</code>, <code>/charts/line</code>, <code>/charts/queue</code> and <code>/charts/ranges</code>. A page with no bundler loads only the chart that it shows.</li>
+      <li>Each chart has an entry: <code>/charts/bars</code>, <code>/charts/fan</code>, <code>/charts/heat</code>, <code>/charts/lanes</code>, <code>/charts/line</code>, <code>/charts/queue</code> and <code>/charts/ranges</code>. A page with no bundler loads only the chart that it shows.</li>
     </ul>
 
     <h2>Compare spreads in cards</h2>
