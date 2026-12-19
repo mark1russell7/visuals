@@ -1608,6 +1608,16 @@ The entry `/charts/catalog` has `BARS_RECORD`, the record of this chart. It name
 `mountBars` gives the event `pick` with `BarsPicked`, and the event `select` with `BarsSelected`. A select always has the names of its bar, not `null`.
 `mountLine` and `mountBars` also take the input `logger`.
 
+### The cut of a long name
+
+The home of truncation is `@mark1russell7/text`. This chart cuts a long name with its own function, in `src/text-fit.ts`.
+
+- `truncate` of `@mark1russell7/text/length` adds 2,156 bytes to `/charts/bars`: from 46,742 to 48,898 bytes on 2026-12-19.
+- The budget of the entry is 47,600 bytes, and only a new part of the view can raise it.
+- `truncate` cuts to a count of units, not to a width. Thus the search for the width stays in this package in each case.
+- The local cut keeps each code point whole, not each grapheme. It can cut a flag in two, or remove a combining accent.
+- Measure again when `@mark1russell7/text` has a smaller cut, or when the view gets a larger budget.
+
 ## The table of a shape
 
 The entry `/charts/table` gives the data of a chart as columns and rows. The data has one of the shapes of `@mark1russell7/splay/shapes`, for example `time-series`, `graph` or `matrix`.
