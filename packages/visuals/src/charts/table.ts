@@ -18,4 +18,5 @@ export {
   type ShapeTablePartSpec,
   type ShapeTableSpec,
 } from "./shape-table-model.ts";
-export { SHAPE_TABLE_WORDS, createShapeTable, type ShapeTableLook, type ShapeTableOptions, type ShapeTableView, type ShapeTableWords } from "./shape-table-view.ts";
+export { SHAPE_TABLE_WORDS, createShapeTable, type ShapeTableLook, type ShapeTableOptions, type ShapeTableRow, type ShapeTableView, type ShapeTableWords } from "./shape-table-view.ts";
+export { SELECTION_WORDS, createSelection, type ChartSelection, type Selection, type SelectionWords } from "./selection.ts";

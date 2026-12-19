@@ -191,3 +191,37 @@ export function followChoice(
     stop.abort();
   };
 }
+
+/**
+ * This function connects a click and the keys of a chart to its picks. A click picks the item below it, or no item.
+ * With `keys`, Enter and Space on the slider pick its item, and Escape starts `clear`.
+ * The function that it gives removes the listeners.
+ */
+export function followPicks(
+  plot: HTMLElement,
+  range: HTMLInputElement,
+  under: (event: MouseEvent) => number | undefined,
+  pick: (index: number | undefined, event: MouseEvent | KeyboardEvent) => void,
+  clear: () => void,
+  keys: boolean,
+): () => void {
+  const stop = new AbortController();
+  const on = { signal: stop.signal };
+  plot.addEventListener("click", (event) => void pick(under(event), event), on);
+  if (keys) {
+    range.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key === "Escape") clear();
+        if (event.key !== "Enter" && event.key !== " ") return;
+        // The key Space scrolls the page by default.
+        event.preventDefault();
+        pick(Number(range.value), event);
+      },
+      on,
+    );
+  }
+  return () => {
+    stop.abort();
+  };
+}

@@ -415,6 +415,21 @@
   stroke-width: 2px;
 }
 
+/* With a selection, the lines have less color, and each point with a selected record has a dot. A point with only some selected records has an empty dot. */
+.visuals-line-picture[data-selection] .visuals-line-line,
+.visuals-line-picture[data-selection] .visuals-line-band {
+  opacity: 0.35;
+}
+
+.visuals-line-picked {
+  pointer-events: none;
+}
+
+.visuals-line-dot[data-selected="some"] {
+  fill: var(--_surface);
+  stroke: var(--_mark);
+}
+
 /* The plot of the difference gives the picture more height, so the lines keep theirs. */
 .visuals-line[data-difference] .visuals-line-plot {
   height: var(--chart-height, 21rem);
@@ -486,21 +501,31 @@
   stroke-width: 3px;
 }
 
-.visuals-bars-picture:has([data-on]) .visuals-bars-mark:not([data-on]) {
+.visuals-bars-picture:not([data-selection]):has([data-on]) .visuals-bars-mark:not([data-on]) {
   opacity: 0.45;
 }
 
 /* With no chosen bar, the marked bar keeps its color, and each other bar has less color. The name of the marked bar is bold. */
-.visuals-bars-picture[data-marked="true"]:not(:has([data-on])) .visuals-bars-mark:not([data-marked]) {
+.visuals-bars-picture[data-marked="true"]:not([data-selection], :has([data-on])) .visuals-bars-mark:not([data-marked]) {
   opacity: 0.55;
+}
+
+/* With a selection, the bars with a selected record keep their color. A bar with only some selected records has less color, and each other bar has the least. */
+.visuals-bars-picture[data-selection] .visuals-bars-mark:not([data-selected]) {
+  opacity: 0.25;
+}
+
+.visuals-bars-picture[data-selection] .visuals-bars-mark[data-selected="some"] {
+  opacity: 0.6;
 }
 
 .visuals-chart-tick.visuals-bars-name[data-marked] {
   font-weight: 600;
 }
 
-/* A chart that selects a bar with a click shows a pointer for a click. */
-.visuals-bars[data-select] .visuals-bars-plot {
+/* A chart that selects with a click shows a pointer for a click. */
+.visuals-bars[data-select] .visuals-bars-plot,
+.visuals-line[data-select] .visuals-line-plot {
   cursor: pointer;
 }
 
@@ -972,6 +997,33 @@
   white-space: nowrap;
 }
 
+/* The rows of a table with a selection. A selected row has a layer of the color of the first series and a bar at its start, so the color is not the only sign. */
+.visuals-table-row[aria-selected] {
+  cursor: pointer;
+}
+
+.visuals-table-row[aria-selected]:hover {
+  background: color-mix(in srgb, var(--_ink) 6%, transparent);
+}
+
+.visuals-table-row[data-selected] {
+  background: color-mix(in srgb, var(--_series-1) 18%, transparent);
+  box-shadow: inset 3px 0 0 var(--_series-1);
+}
+
+.visuals-table-row[data-selected="some"] {
+  background: color-mix(in srgb, var(--_series-1) 8%, transparent);
+}
+
+.visuals-table-row[aria-selected] > .visuals-table-head {
+  padding-inline-start: 0.5rem;
+}
+
+.visuals-table-row:focus-visible {
+  outline: 2px solid var(--_focus);
+  outline-offset: -2px;
+}
+
 .visuals-table-message {
   margin: 0 0 0.75rem;
   color: var(--_quiet);
@@ -1045,6 +1097,26 @@
 
   .visuals-bars-ring {
     stroke: Highlight;
+  }
+
+  /* A selected bar, dot and row have the color of a selection of the system. */
+  .visuals-bars-mark[data-selected],
+  .visuals-line-dot[data-selected="all"] {
+    fill: Highlight;
+    stroke: Highlight;
+  }
+
+  .visuals-line-dot[data-selected="some"] {
+    stroke: Highlight;
+  }
+
+  .visuals-table-row[data-selected] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .visuals-table-row[data-selected]:focus-visible {
+    outline-style: dashed;
   }
 
   /* The border of a band tells it from the surface. */

@@ -41,3 +41,4 @@ export { CHART_LOGGER, CHART_LOG_ATTRIBUTES, CHART_OMISSION_MESSAGE, type ChartL
 export { type AxisLimits, type ChartOmission, type ChartReference } from "./parts.ts";
 export { mountBars, type BarsEvent, type BarsMount, type BarsMountInput, type BarsPicked, type BarsProps, type BarsSelected } from "./bars-mount.ts";
 export { createBars, type BarsLook, type BarsOptions, type BarsPick, type BarsView } from "./bars-view.ts";
+export { SELECTION_WORDS, createSelection, type ChartSelection, type Selection, type SelectionWords } from "./selection.ts";
