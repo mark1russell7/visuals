@@ -299,6 +299,9 @@ importers:
       '@mark1russell7/otel-ts':
         specifier: ^0.16.9
         version: 0.16.9(@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/resources@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-metrics@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/semantic-conventions@1.45.0)
+      '@opentelemetry/api':
+        specifier: ^1.10.0
+        version: 1.10.0
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.0.0
@@ -315,9 +318,6 @@ importers:
       '@mark1russell7/text':
         specifier: ^0.0.38
         version: 0.0.38
-      '@opentelemetry/api':
-        specifier: ^1.10.0
-        version: 1.10.0
       '@opentelemetry/api-logs':
         specifier: ^0.223.0
         version: 0.223.0

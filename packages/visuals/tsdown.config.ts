@@ -31,6 +31,7 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // The measure was 41,872 bytes on 2026-12-18. The view now has a selection that it shares with other viewers, with the dots of the selected points.
   // The earlier measure was 33,501 bytes on 2026-12-15. The view now draws reference lines, dashed series and axis limits, and records each part that it does not draw.
   // The records go to the logger of the page. Only in Node, the view loads the logger of otel-ts.
+  // The measure is 50,258 bytes on 2026-12-19, with a span and the metrics of each render. The budget stays, because the entry fits.
   ["charts/line", 51_400],
   ["charts/queue", 28_300],
   // Measured: 28,332 bytes on 2026-12-12, with no doc comments. 28,332 × 1.1 = 31,166.
@@ -38,7 +39,8 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // Measured: 16,067 bytes on 2026-12-15, with no doc comments. It includes the code of `@mark1russell7/optional/read`.
   // The first measure was 15,242 bytes, and 15,242 × 1.1 = 16,766.
   // Measured: 21,391 bytes on 2026-12-19. 21,391 × 1.1 = 23,530. The view now has a selection that it shares with other viewers, with the keys of its rows.
-  ["charts/table", 23_600],
+  // Measured: 24,951 bytes on 2026-12-19. 24,951 × 1.1 = 27,446. The view now records a span and the metrics of each render, when the page gives its telemetry.
+  ["charts/table", 27_500],
 ]);
 
 /** The entry that gives each view together. */
@@ -171,6 +173,7 @@ export default defineConfig({
     "src/charts/fan.ts",
     "src/charts/lanes.ts",
     "src/charts/line.ts",
+    "src/charts/otel.ts",
     "src/charts/queue.ts",
     "src/charts/ranges.ts",
     "src/charts/table.ts",

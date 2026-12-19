@@ -1,6 +1,7 @@
 import { chartElements, hasFocus, setAttribute as set, tabStop } from "./dom.ts";
 import { PICK_KEYS, markSelected, pickKeys, selectedPart, type ChartSelection } from "./selection.ts";
 import { shapeCellText, tableOf, type ShapeCell, type ShapeTable, type ShapeTableColumn, type ShapeTablePart } from "./shape-table-model.ts";
+import { renderTelemetry, type ChartRenderFacts, type ChartTelemetry } from "./telemetry.ts";
 import { CHART_WORDS } from "./words.ts";
 
 /** The words of the table of a shape. */
@@ -51,6 +52,11 @@ export interface ShapeTableOptions {
    * A click, or Enter or Space on a row, selects its records. With Shift, it adds them. Escape clears the selection, and the arrow keys go through the rows.
    */
   readonly selection?: ChartSelection<ShapeTableRow> | undefined;
+  /**
+   * The tracer and the meter of the page. Each render gets a span and a point of the metrics of the render. `chartTelemetry` of `./charts/otel` gives them.
+   * With no telemetry, a render records nothing.
+   */
+  readonly telemetry?: ChartTelemetry | undefined;
 }
 
 /** The view of the table of a shape in a page. It has one table for each part of the shape. */
@@ -185,11 +191,15 @@ export function createShapeTable(container: HTMLElement, options: ShapeTableOpti
     return box;
   }
 
+  /** This function records each render with a span and the metrics of the render. */
+  const render = renderTelemetry("table", options.telemetry);
+
   /** This function shows the tables, and the message for data with a fault or with no row. A part with no row has no table. */
-  function draw(): void {
+  function draw(): ChartRenderFacts {
     const filled = table.parts.filter((part) => part.rows.length > 0);
     const fault = table.faults[0];
-    set(element, "data-state", fault !== undefined ? "fault" : filled.length === 0 ? "empty" : "ready");
+    const state = fault !== undefined ? "fault" : filled.length === 0 ? "empty" : "ready";
+    set(element, "data-state", state);
     set(element, "aria-label", label);
     message.hidden = fault === undefined && filled.length > 0;
     message.textContent = fault !== undefined ? words.fault(fault.message) : filled.length === 0 ? words.empty : "";
@@ -204,10 +214,11 @@ export function createShapeTable(container: HTMLElement, options: ShapeTableOpti
       if (row !== undefined) stopAt(row, stop?.focus === true);
     }
     showSelection();
+    return { state, marks: filled.reduce((count, part) => count + part.rows.length, 0) };
   }
 
   container.append(element);
-  draw();
+  render("create", draw);
   const unlisten = selection?.model.listen(showSelection);
   let on = true;
 
@@ -218,7 +229,7 @@ export function createShapeTable(container: HTMLElement, options: ShapeTableOpti
       shape = look?.shape ?? shape;
       label = look?.label ?? label;
       table = tableOf(shape, data);
-      draw();
+      render("data", draw);
     },
     dispose(): void {
       if (!on) return;
