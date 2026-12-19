@@ -169,6 +169,31 @@
     </div>
   </section>
 
+  <section class="plate plate-graph" aria-label="A live graph and tree view">
+    <div class="title">
+      <h2>Nodes and edges</h2>
+      <p class="lead">A flat view shows a graph or a tree as boxes and arrows. The layout comes from ireko, and the arrows go around the boxes on the routes of highways.</p>
+    </div>
+
+    <div class="chart">
+      <div id="graph-views" class="views" role="group" aria-label="Samples of the graph view"></div>
+      <p id="graph-title" class="graph-title"></p>
+      <div id="graph" class="graph">
+        <noscript><p class="note">The chart needs JavaScript.</p></noscript>
+      </div>
+      <p class="hint">Click a box to see its edges. Or give the chart the focus and press an arrow key.</p>
+    </div>
+
+    <div class="panel">
+      <p id="graph-read" class="graph-read"></p>
+      <details class="graph-data">
+        <summary>The data as a table</summary>
+        <div id="graph-table" class="graph-table"></div>
+      </details>
+      <p class="note">Sample data. Each node and each edge is made up.</p>
+    </div>
+  </section>
+
   <section class="plate plate-line" aria-label="A live line chart">
     <div class="title">
       <h2>Values over time</h2>
@@ -555,6 +580,38 @@ chart.setLanes(next);</code></pre>
       <li>A hatch shows the time at which the bars hold more than the capacity of their lane.</li>
     </ul>
 
+    <h2>Show a graph or a tree</h2>
+<pre><code>import { checkGraph, createGraph } from "@mark1russell7/visuals/charts/graph";
+// A page with a bundler gives the router of highways. With no router, the edges get a router of ireko.
+import { graphRoutes } from "@mark1russell7/visuals/charts/graph-routes";
+import "@mark1russell7/visuals/charts.css";
+
+const input = {
+  shape: "graph",
+  data: {
+    nodes: [{ id: "web", label: "Web shop" }, { id: "api" }, { id: "db", label: "Database" }],
+    edges: [{ source: "web", target: "api" }, { source: "api", target: "db" }],
+  },
+};
+
+// Data with no fault gives an empty list.
+console.log(checkGraph(input));
+
+const chart = createGraph(document.querySelector("#host"), {
+  label: "The services of the shop",
+  input,
+  router: graphRoutes(),
+});
+
+// The same chart shows a tree. A node with no parent is a root.
+chart.setInput({ shape: "tree", data: { nodes: [{ id: "lead" }, { id: "web", parent: "lead" }] } });</code></pre>
+    <ul class="points">
+      <li>The view has no layout of its own. The boxes come from ireko, and the routes come from the router that the page gives.</li>
+      <li>The entry <code>/charts/graph</code> holds the code of ireko, so a page with no bundler loads it. The router of highways is in <code>/charts/graph-routes</code>.</li>
+      <li>Data with a fault, or with more than 400 nodes, shows its table in the place of the picture.</li>
+      <li>The chart has an <code>input</code> of the type <code>range</code>. A keyboard and a screen reader go through the nodes.</li>
+    </ul>
+
     <h2>Show values over time</h2>
 <pre><code>import { checkLine, createLine } from "@mark1russell7/visuals/charts/line";
 import "@mark1russell7/visuals/charts.css";
@@ -698,7 +755,7 @@ chart.setQueue(next);</code></pre>
       <li>The area of a chip grows with the size of its item. A <code>scale</code> keeps the width of a size when the largest item goes.</li>
       <li>A queue with levels has a head at the start of each run of a level, with the count of its items.</li>
       <li>The plot has a fixed height. The items that have no space are one text at the end, so a long queue has few elements.</li>
-      <li>Each chart has an entry: <code>/charts/bars</code>, <code>/charts/fan</code>, <code>/charts/heat</code>, <code>/charts/lanes</code>, <code>/charts/line</code>, <code>/charts/queue</code> and <code>/charts/ranges</code>. A page with no bundler loads only the chart that it shows.</li>
+      <li>Each chart has an entry: <code>/charts/bars</code>, <code>/charts/fan</code>, <code>/charts/graph</code>, <code>/charts/heat</code>, <code>/charts/lanes</code>, <code>/charts/line</code>, <code>/charts/queue</code> and <code>/charts/ranges</code>. A page with no bundler loads only the chart that it shows.</li>
     </ul>
 
     <h2>Show rows of spans as lanes</h2>
