@@ -1652,6 +1652,58 @@ view.setData({ ...data, edges: [] });
 - The view has a caption, a head for each column and a head for each row. A keyboard scrolls a wide table.
 - The view has no limit on its rows. For many thousands of rows, give it a part of the data.
 - `SHAPE_TABLES` has the table of each shape. `shapeTableGaps` compares it with a registry of shapes, and it names each shape that has no table.
+- A column of the kind `link` shows a link in each cell. In the shape `table`, a field with records `{ href, text }` gives such a column.
+- A link has an `http:` or `https:` address, or a path or a fragment of the same site. Each other address stays as a text, with no link.
+- A link to an other site opens in a new tab, with no access to the page. `shapeLinkOf` and `shapeLinkHref` read a link with the same rules.
+
+```ts
+const sellers = { rows: [{ item: "Power bank", seller: { href: "https://shop.example/pack", text: "Shop" } }] };
+createShapeTable(document.body, { label: "The sellers", shape: "table", data: sellers });
+```
+
+## The held bar
+
+The entry `/charts/held` gives a thin bar of an amount that a person holds against the amount that they need.
+The bar has the held part and a tick at the need. It can also have a part up to the best case, and a dashed gap to the need.
+
+```ts
+import { createHeldBar, heldScale } from "@mark1russell7/visuals/charts/held";
+import "@mark1russell7/visuals/charts.css";
+
+const bars = [
+  { held: 2.1, upTo: 4, need: 6 },
+  { held: 8, need: 6 },
+];
+const scale = heldScale(bars);
+const hours = (value: number) => `${value.toFixed(1)} h`;
+
+for (const [at, bar] of bars.entries()) {
+  createHeldBar(document.body, { label: `Option ${String(at + 1)}`, bar, scale, format: hours });
+}
+// The texts are "2.1 h of 6.0 h, up to 4.0 h, 3.9 h short" and "8.0 h of 6.0 h, 2.0 h spare".
+```
+
+- The text above the bar tells each value, so the bar is not the only source. A screen reader reads the text and skips the picture.
+- Give the same `scale` to each bar of a table. Then the same length is the same amount in each row. `heldScale` gives the largest value of the bars.
+- `heldPicture` gives the fractions of the parts and the text with no browser. `checkHeld` gives the faults of the values.
+- Values with a fault show the fault and no picture. The view logs a warning with the fault, as the other charts do.
+
+## The fit chip
+
+The entry `/charts/chips` gives a chip with the word of a fit and a tone of the status palette: `good`, `warning`, `serious`, `critical` or `unknown`.
+
+```ts
+import { createFitChip } from "@mark1russell7/visuals/charts/chips";
+import "@mark1russell7/visuals/charts.css";
+
+const chip = createFitChip(document.body, { chip: { word: "fits at idle", tone: "warning" } });
+chip.setChip({ word: "does not fit", tone: "critical" });
+```
+
+- The word has the color of the text. Only the sign has the color of the tone.
+- Each tone has a sign of a different shape: a check, a triangle, a diamond, a cross and a ring. Thus the color is not the only source.
+- A chip with no word gets the word of its tone. A tone that the palette does not have gives the tone `unknown`, and the view logs a warning.
+- A tone is a state. A chart does not use the color of a tone for a series.
 
 ## One selection in many viewers
 
@@ -1719,14 +1771,16 @@ Each chart has an entry of its own. A page with no bundler loads only the chart 
 | Entry | What it has |
 | --- | --- |
 | `/charts/bars` | The bar chart: its data, its check, its picture, its view and its mount function. |
+| `/charts/chips` | The fit chip: its tones, the signs of the tones and its view. |
 | `/charts/fan` | The fan: its data, its check, its picture and its view. |
+| `/charts/held` | The held bar: its values, its check, its picture and its view. |
 | `/charts/lanes` | The lanes: their data, their check, their picture and their view. |
 | `/charts/line` | The line chart: its data, its check, its picture, its view and its mount function. |
 | `/charts/queue` | The queue: its data, its check, its picture and its view. |
 | `/charts/ranges` | The range cards: their data, their check, their picture and their view. |
 | `/charts/table` | The table of each data shape: its columns, its rows and its view. |
 | `/charts/core` | The parts that the charts share: the axes, the frame of a plot, the shared words and the selection of many viewers. |
-| `/charts` | Each name of the eight entries above. A page with a bundler imports from it. |
+| `/charts` | Each name of the ten entries above. A page with a bundler imports from it. |
 | `/charts/catalog` | The records of the charts for a catalog of components. The line chart and the bar chart have a record. |
 
 - The build measures the JavaScript of each chart: its entry and the shared files that the entry loads.
@@ -1747,6 +1801,10 @@ The default colors of the series follow the property `color-scheme` of the page.
 | `--chart-series-2` | The color of the first line on top of a fan, of the second group of lanes and of a queue, and of the second series of a line chart and of a bar chart. | An orange |
 | `--chart-series-3` | The color of the second line on top of a fan, of the third group of lanes and of a queue, and of the third series of a line chart and of a bar chart. | A green |
 | `--chart-alert` | The color of the hatch of lanes, where the bars hold more than the capacity, of the bar of an aged item of a queue, and of a reference line with `alert: true`. | A red |
+| `--chart-good` | The status palette: the color of the sign of a fit chip of the tone `good`. | A green |
+| `--chart-warning` | The color of the sign of a fit chip of the tone `warning`. | A yellow |
+| `--chart-serious` | The color of the sign of a fit chip of the tone `serious`. | An orange |
+| `--chart-critical` | The color of the sign of a fit chip of the tone `critical`, and of the gap of a held bar. | `--chart-alert` |
 | `--chart-height` | The height of the picture. | `15rem` for a fan |
 | `--chart-lane-height` | The height of one lane, for lanes with no `--chart-height`. | `10rem` |
 | `--chart-queue-rows` | The count of the rows of chips of a queue with no `--chart-height`. One row is 29 pixels high. | `4` |

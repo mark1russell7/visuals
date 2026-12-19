@@ -6,8 +6,11 @@
  */
 import { fieldOf, isRecord, type Fields } from "@mark1russell7/optional/read";
 
-/** The kind of the values of a column. The kind `value` is for a column of records with any fields: its values have more than one kind. */
-export type ShapeTableKind = "number" | "text" | "key" | "time" | "point" | "value";
+/**
+ * The kind of the values of a column. The kind `value` is for a column of records with any fields: its values have more than one kind.
+ * The kind `link` is for a column of addresses: each cell is a link with its text.
+ */
+export type ShapeTableKind = "number" | "text" | "key" | "time" | "point" | "link" | "value";
 
 /** A column of the table of a shape, before the function reads the data. */
 export interface ShapeTableField {
@@ -46,10 +49,19 @@ export interface ShapePoint {
 }
 
 /**
+ * A link in a cell: its address and its text. The address is an `http:` or `https:` address, or a path or a fragment of the same site.
+ * A cell has no link with an other address, for example a `javascript:` address. Such a value stays in its cell as a text.
+ */
+export interface ShapeLink {
+  readonly href: string;
+  readonly text: string;
+}
+
+/**
  * The value of a cell. A time is in milliseconds since 1970-01-01T00:00:00Z. A value that the row does not have is `null`.
  * Each cell is a JSON value. A value of a wrong kind stays in its cell, as its text when it is a record or a list.
  */
-export type ShapeCell = string | number | boolean | ShapePoint | null;
+export type ShapeCell = string | number | boolean | ShapePoint | ShapeLink | null;
 
 /** A column of a table. */
 export interface ShapeTableColumn {
@@ -181,6 +193,43 @@ export function shapeTableGaps(shapes: readonly ShapeRecord[]): readonly string[
 
 const isPoint = (value: unknown): value is ShapePoint => isRecord(value) && Number.isFinite(value["lat"]) && Number.isFinite(value["lon"]);
 
+/** A path or a fragment of the same site: it starts with one `/`, or with `#`, `?` or `./`. A start of `//` is the address of an other site. */
+const SAME_SITE = /^(\/(?!\/)|#|\?|\.\/)/;
+
+/** A backslash, a space or a control character. A browser reads `/\` and `/<tab>/` as `//`, the start of the address of an other site. */
+const UNSAFE = /[\\\s\u0000-\u001f\u007f]/;
+
+/**
+ * This function gives the address of a link, or `undefined` when a page cannot open it safely.
+ * It keeps an `http:` or `https:` address, and a path or a fragment of the same site. It refuses each other scheme, for example `javascript:` and `data:`.
+ */
+export function shapeLinkHref(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const text = value.trim();
+  if (SAME_SITE.test(text)) return UNSAFE.test(text) ? undefined : text;
+  if (!/^https?:\/\//i.test(text)) return undefined;
+  try {
+    return new URL(text).href;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * This function reads a link: a text with an address, or a record with the field `href` and an optional field `text`. A record with no text gets its address as its text.
+ * A value that is not a safe link gives `undefined`.
+ */
+export function shapeLinkOf(value: unknown): ShapeLink | undefined {
+  const record = isRecord(value);
+  const href = shapeLinkHref(record ? value["href"] : value);
+  if (href === undefined) return undefined;
+  const text = record && typeof value["text"] === "string" && value["text"].trim() !== "" ? value["text"] : href;
+  return { href, text };
+}
+
+/** This function tells if a value is a link record of a table with any fields: a record with a text in the field `href`. */
+const isLinkRecord = (value: unknown): boolean => isRecord(value) && typeof value["href"] === "string";
+
 /** An ISO 8601 date, or an ISO 8601 date and time with a zone. A time with no zone is not one instant. */
 const ISO_TIME = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2}))?$/;
 
@@ -202,6 +251,12 @@ function cellOf(value: unknown, kind: ShapeTableKind): ShapeCell {
     return Number.isNaN(time) ? value : time;
   }
   if (kind === "point" && isPoint(value)) return { lat: value.lat, lon: value.lon };
+  if (kind === "link") {
+    const link = shapeLinkOf(value);
+    if (link !== undefined) return link;
+    // A link with an address that a page cannot open safely stays as its text, with no link.
+    if (isRecord(value) && typeof value["href"] === "string") return typeof value["text"] === "string" ? value["text"] : value["href"];
+  }
   if (typeof value === "string" || typeof value === "boolean" || Number.isFinite(value)) return value as string | number | boolean;
   return valueText(value);
 }
@@ -212,7 +267,7 @@ function columnsOf(rows: readonly Fields[]): readonly ShapeTableColumn[] {
   for (const row of rows) {
     for (const [field, value] of Object.entries(row)) {
       const last = kinds.get(field);
-      const kind = value === undefined || value === null ? last : typeof value === "string" ? "text" : Number.isFinite(value) ? "number" : "value";
+      const kind = value === undefined || value === null ? last : typeof value === "string" ? "text" : Number.isFinite(value) ? "number" : isLinkRecord(value) ? "link" : "value";
       kinds.set(field, last === undefined || last === kind ? kind : "value");
     }
   }
@@ -266,9 +321,13 @@ function timeText(time: number): string {
   return `${day} ${clock.replace(/(:00)?\.000Z$|Z$/, "")} UTC`;
 }
 
-/** This function gives the text of a cell. A value that the row does not have gives an empty text. A number keeps each of its digits. */
+/** This function tells if a cell is a link. */
+export const isShapeLink = (cell: ShapeCell): cell is ShapeLink => typeof cell === "object" && cell !== null && "href" in cell;
+
+/** This function gives the text of a cell. A value that the row does not have gives an empty text. A number keeps each of its digits. A link gives its text. */
 export function shapeCellText(cell: ShapeCell, column: ShapeTableColumn): string {
   if (cell === null) return "";
+  if (isShapeLink(cell)) return cell.text;
   if (typeof cell === "object") return `${String(cell.lat)}, ${String(cell.lon)}`;
   return column.kind === "time" && typeof cell === "number" ? timeText(cell) : String(cell);
 }

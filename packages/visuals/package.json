@@ -52,8 +52,10 @@
     "./charts": "./src/charts.ts",
     "./charts/bars": "./src/charts/bars.ts",
     "./charts/catalog": "./src/charts/catalog.ts",
+    "./charts/chips": "./src/charts/chips.ts",
     "./charts/core": "./src/charts/core.ts",
     "./charts/fan": "./src/charts/fan.ts",
+    "./charts/held": "./src/charts/held.ts",
     "./charts/lanes": "./src/charts/lanes.ts",
     "./charts/line": "./src/charts/line.ts",
     "./charts/queue": "./src/charts/queue.ts",
@@ -202,6 +204,11 @@
         "import": "./build/charts/catalog.js",
         "default": "./build/charts/catalog.js"
       },
+      "./charts/chips": {
+        "types": "./build/charts/chips.d.ts",
+        "import": "./build/charts/chips.js",
+        "default": "./build/charts/chips.js"
+      },
       "./charts/core": {
         "types": "./build/charts/core.d.ts",
         "import": "./build/charts/core.js",
@@ -211,6 +218,11 @@
         "types": "./build/charts/fan.d.ts",
         "import": "./build/charts/fan.js",
         "default": "./build/charts/fan.js"
+      },
+      "./charts/held": {
+        "types": "./build/charts/held.d.ts",
+        "import": "./build/charts/held.js",
+        "default": "./build/charts/held.js"
       },
       "./charts/lanes": {
         "types": "./build/charts/lanes.d.ts",

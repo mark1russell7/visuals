@@ -566,7 +566,7 @@ type BarsWords: build/bars.chunk.d.ts#BarsWords
 CHART_LOGGER: build/log.chunk.d.ts#CHART_LOGGER
 CHART_LOG_ATTRIBUTES: build/log.chunk.d.ts#CHART_LOG_ATTRIBUTES
 CHART_OMISSION_MESSAGE: build/log.chunk.d.ts#CHART_OMISSION_MESSAGE
-CHART_WORDS: build/log.chunk.d.ts#CHART_WORDS
+CHART_WORDS: build/words.chunk.d.ts#CHART_WORDS
 type ChartAxis: build/axis.chunk.d.ts#ChartAxis
 type ChartInset: build/frame.chunk.d.ts#ChartInset
 type ChartLogger: build/log.chunk.d.ts#ChartLogger
@@ -575,11 +575,13 @@ type ChartReference: build/log.chunk.d.ts#ChartReference
 type ChartSelection: build/selection.chunk.d.ts#ChartSelection
 type ChartSize: build/frame.chunk.d.ts#ChartSize
 type ChartTick: build/frame.chunk.d.ts#ChartTick
-type ChartWords: build/log.chunk.d.ts#ChartWords
+type ChartWords: build/words.chunk.d.ts#ChartWords
 FAN_FAULT_CODES: build/fan.chunk.d.ts#FAN_FAULT_CODES
 FAN_INSET: build/fan.chunk.d.ts#FAN_INSET
 FAN_LINE_LIMIT: build/fan.chunk.d.ts#FAN_LINE_LIMIT
 FAN_WORDS: build/fan.chunk.d.ts#FAN_WORDS
+FIT_SIGNS: build/chips.chunk.d.ts#FIT_SIGNS
+FIT_TONES: build/chips.chunk.d.ts#FIT_TONES
 type Fan: build/fan.chunk.d.ts#Fan
 type FanBandLevels: build/fan.chunk.d.ts#FanBandLevels
 type FanFault: build/fan.chunk.d.ts#FanFault
@@ -597,6 +599,22 @@ type FanTable: build/fan.chunk.d.ts#FanTable
 type FanTexts: build/fan.chunk.d.ts#FanTexts
 type FanView: build/fan.chunk.d.ts#FanView
 type FanWords: build/fan.chunk.d.ts#FanWords
+type FitChip: build/chips.chunk.d.ts#FitChip
+type FitChipOptions: build/chips.chunk.d.ts#FitChipOptions
+type FitChipView: build/chips.chunk.d.ts#FitChipView
+type FitTone: build/chips.chunk.d.ts#FitTone
+HELD_FAULT_CODES: build/held.chunk.d.ts#HELD_FAULT_CODES
+HELD_WORDS: build/held.chunk.d.ts#HELD_WORDS
+type HeldBar: build/held.chunk.d.ts#HeldBar
+type HeldBarLook: build/held.chunk.d.ts#HeldBarLook
+type HeldBarOptions: build/held.chunk.d.ts#HeldBarOptions
+type HeldBarView: build/held.chunk.d.ts#HeldBarView
+type HeldFault: build/held.chunk.d.ts#HeldFault
+type HeldFaultCode: build/held.chunk.d.ts#HeldFaultCode
+type HeldFormat: build/held.chunk.d.ts#HeldFormat
+type HeldPicture: build/held.chunk.d.ts#HeldPicture
+type HeldState: build/held.chunk.d.ts#HeldState
+type HeldWords: build/held.chunk.d.ts#HeldWords
 LANES_FAULT_CODES: build/lanes.chunk.d.ts#LANES_FAULT_CODES
 LANES_GAP: build/lanes.chunk.d.ts#LANES_GAP
 LANES_GROUP_LIMIT: build/lanes.chunk.d.ts#LANES_GROUP_LIMIT
@@ -708,6 +726,7 @@ SHAPE_TABLE_WORDS: build/table.chunk.d.ts#SHAPE_TABLE_WORDS
 type Selection: build/selection.chunk.d.ts#Selection
 type SelectionWords: build/selection.chunk.d.ts#SelectionWords
 type ShapeCell: build/table.chunk.d.ts#ShapeCell
+type ShapeLink: build/table.chunk.d.ts#ShapeLink
 type ShapePoint: build/table.chunk.d.ts#ShapePoint
 type ShapeRecord: build/table.chunk.d.ts#ShapeRecord
 type ShapeTable: build/table.chunk.d.ts#ShapeTable
@@ -743,12 +762,15 @@ barsTable: build/bars.chunk.d.ts#barsTable
 barsText: build/bars.chunk.d.ts#barsText
 checkBars: build/bars.chunk.d.ts#checkBars
 checkFan: build/fan.chunk.d.ts#checkFan
+checkHeld: build/held.chunk.d.ts#checkHeld
 checkLanes: build/lanes.chunk.d.ts#checkLanes
 checkLine: build/line.chunk.d.ts#checkLine
 checkQueue: build/queue.chunk.d.ts#checkQueue
 checkRanges: build/ranges.chunk.d.ts#checkRanges
 createBars: build/bars.chunk.d.ts#createBars
 createFan: build/fan.chunk.d.ts#createFan
+createFitChip: build/chips.chunk.d.ts#createFitChip
+createHeldBar: build/held.chunk.d.ts#createHeldBar
 createLanes: build/lanes.chunk.d.ts#createLanes
 createLine: build/line.chunk.d.ts#createLine
 createQueue: build/queue.chunk.d.ts#createQueue
@@ -767,7 +789,12 @@ fanReadout: build/fan.chunk.d.ts#fanReadout
 fanStepAt: build/fan.chunk.d.ts#fanStepAt
 fanTable: build/fan.chunk.d.ts#fanTable
 fanText: build/fan.chunk.d.ts#fanText
+fitChipOf: build/chips.chunk.d.ts#fitChipOf
 fixedAxis: build/axis.chunk.d.ts#fixedAxis
+heldPicture: build/held.chunk.d.ts#heldPicture
+heldScale: build/held.chunk.d.ts#heldScale
+heldValueText: build/held.chunk.d.ts#heldValueText
+isShapeLink: build/table.chunk.d.ts#isShapeLink
 laneBarState: build/lanes.chunk.d.ts#laneBarState
 laneBarText: build/lanes.chunk.d.ts#laneBarText
 laneLoad: build/lanes.chunk.d.ts#laneLoad
@@ -819,6 +846,8 @@ rangeText: build/ranges.chunk.d.ts#rangeText
 rangeValuesText: build/ranges.chunk.d.ts#rangeValuesText
 referenceOmissions: build/log.chunk.d.ts#referenceOmissions
 shapeCellText: build/table.chunk.d.ts#shapeCellText
+shapeLinkHref: build/table.chunk.d.ts#shapeLinkHref
+shapeLinkOf: build/table.chunk.d.ts#shapeLinkOf
 shapeTableGaps: build/table.chunk.d.ts#shapeTableGaps
 tableOf: build/table.chunk.d.ts#tableOf
 tickStep: build/axis.chunk.d.ts#tickStep
@@ -897,6 +926,17 @@ mountBars: build/bars.chunk.d.ts#mountBars
 BARS_RECORD: build/charts/catalog.d.ts#BARS_RECORD
 LINE_RECORD: build/charts/catalog.d.ts#LINE_RECORD
 
+## ./charts/chips (build/charts/chips.d.ts): names
+
+FIT_SIGNS: build/chips.chunk.d.ts#FIT_SIGNS
+FIT_TONES: build/chips.chunk.d.ts#FIT_TONES
+type FitChip: build/chips.chunk.d.ts#FitChip
+type FitChipOptions: build/chips.chunk.d.ts#FitChipOptions
+type FitChipView: build/chips.chunk.d.ts#FitChipView
+type FitTone: build/chips.chunk.d.ts#FitTone
+createFitChip: build/chips.chunk.d.ts#createFitChip
+fitChipOf: build/chips.chunk.d.ts#fitChipOf
+
 ## ./charts/core (build/charts/core.d.ts): names
 
 type AxisLimits: build/log.chunk.d.ts#AxisLimits
@@ -904,7 +944,7 @@ type AxisRule: build/axis.chunk.d.ts#AxisRule
 CHART_LOGGER: build/log.chunk.d.ts#CHART_LOGGER
 CHART_LOG_ATTRIBUTES: build/log.chunk.d.ts#CHART_LOG_ATTRIBUTES
 CHART_OMISSION_MESSAGE: build/log.chunk.d.ts#CHART_OMISSION_MESSAGE
-CHART_WORDS: build/log.chunk.d.ts#CHART_WORDS
+CHART_WORDS: build/words.chunk.d.ts#CHART_WORDS
 type ChartAxis: build/axis.chunk.d.ts#ChartAxis
 type ChartInset: build/frame.chunk.d.ts#ChartInset
 type ChartLogger: build/log.chunk.d.ts#ChartLogger
@@ -913,7 +953,7 @@ type ChartReference: build/log.chunk.d.ts#ChartReference
 type ChartSelection: build/selection.chunk.d.ts#ChartSelection
 type ChartSize: build/frame.chunk.d.ts#ChartSize
 type ChartTick: build/frame.chunk.d.ts#ChartTick
-type ChartWords: build/log.chunk.d.ts#ChartWords
+type ChartWords: build/words.chunk.d.ts#ChartWords
 SELECTION_WORDS: build/selection.chunk.d.ts#SELECTION_WORDS
 type Selection: build/selection.chunk.d.ts#Selection
 type SelectionWords: build/selection.chunk.d.ts#SelectionWords
@@ -969,6 +1009,26 @@ fanStepAt: build/fan.chunk.d.ts#fanStepAt
 fanTable: build/fan.chunk.d.ts#fanTable
 fanText: build/fan.chunk.d.ts#fanText
 lineValue: build/fan.chunk.d.ts#lineValue
+
+## ./charts/held (build/charts/held.d.ts): names
+
+HELD_FAULT_CODES: build/held.chunk.d.ts#HELD_FAULT_CODES
+HELD_WORDS: build/held.chunk.d.ts#HELD_WORDS
+type HeldBar: build/held.chunk.d.ts#HeldBar
+type HeldBarLook: build/held.chunk.d.ts#HeldBarLook
+type HeldBarOptions: build/held.chunk.d.ts#HeldBarOptions
+type HeldBarView: build/held.chunk.d.ts#HeldBarView
+type HeldFault: build/held.chunk.d.ts#HeldFault
+type HeldFaultCode: build/held.chunk.d.ts#HeldFaultCode
+type HeldFormat: build/held.chunk.d.ts#HeldFormat
+type HeldPicture: build/held.chunk.d.ts#HeldPicture
+type HeldState: build/held.chunk.d.ts#HeldState
+type HeldWords: build/held.chunk.d.ts#HeldWords
+checkHeld: build/held.chunk.d.ts#checkHeld
+createHeldBar: build/held.chunk.d.ts#createHeldBar
+heldPicture: build/held.chunk.d.ts#heldPicture
+heldScale: build/held.chunk.d.ts#heldScale
+heldValueText: build/held.chunk.d.ts#heldValueText
 
 ## ./charts/lanes (build/charts/lanes.d.ts): names
 
@@ -1166,6 +1226,7 @@ SHAPE_TABLE_WORDS: build/table.chunk.d.ts#SHAPE_TABLE_WORDS
 type Selection: build/selection.chunk.d.ts#Selection
 type SelectionWords: build/selection.chunk.d.ts#SelectionWords
 type ShapeCell: build/table.chunk.d.ts#ShapeCell
+type ShapeLink: build/table.chunk.d.ts#ShapeLink
 type ShapePoint: build/table.chunk.d.ts#ShapePoint
 type ShapeRecord: build/table.chunk.d.ts#ShapeRecord
 type ShapeTable: build/table.chunk.d.ts#ShapeTable
@@ -1184,7 +1245,10 @@ type ShapeTableView: build/table.chunk.d.ts#ShapeTableView
 type ShapeTableWords: build/table.chunk.d.ts#ShapeTableWords
 createSelection: build/selection.chunk.d.ts#createSelection
 createShapeTable: build/table.chunk.d.ts#createShapeTable
+isShapeLink: build/table.chunk.d.ts#isShapeLink
 shapeCellText: build/table.chunk.d.ts#shapeCellText
+shapeLinkHref: build/table.chunk.d.ts#shapeLinkHref
+shapeLinkOf: build/table.chunk.d.ts#shapeLinkOf
 shapeTableGaps: build/table.chunk.d.ts#shapeTableGaps
 tableOf: build/table.chunk.d.ts#tableOf
 
@@ -2214,6 +2278,44 @@ export declare const LINE_RECORD: {
       readonly field: "/props/references/0/value";
     }];
   };
+};
+
+### build/chips.chunk.d.ts#FIT_SIGNS
+declare const FIT_SIGNS: Readonly<Record<FitTone, string>>;
+
+### build/chips.chunk.d.ts#FIT_TONES
+declare const FIT_TONES: readonly ["good", "warning", "serious", "critical", "unknown"];
+
+### build/chips.chunk.d.ts#FitChip
+interface FitChip {
+  readonly word: string;
+  readonly tone: FitTone;
+}
+
+### build/chips.chunk.d.ts#FitChipOptions
+interface FitChipOptions {
+  readonly chip: FitChip;
+  readonly logger?: ChartLogger | undefined;
+}
+
+### build/chips.chunk.d.ts#FitChipView
+interface FitChipView {
+  readonly element: HTMLElement;
+  chip(): FitChip;
+  setChip(chip: FitChip): void;
+  dispose(): void;
+}
+
+### build/chips.chunk.d.ts#FitTone
+type FitTone = (typeof FIT_TONES)[number];
+
+### build/chips.chunk.d.ts#createFitChip
+declare function createFitChip(container: HTMLElement, options: FitChipOptions): FitChipView;
+
+### build/chips.chunk.d.ts#fitChipOf
+declare function fitChipOf(chip: FitChip): {
+  readonly chip: FitChip;
+  readonly faults: readonly ChartOmission[];
 };
 
 ### build/extent.chunk.d.ts#FIELD_OF_VIEW
@@ -3488,6 +3590,99 @@ export declare function zoomLimitsFor(bounds: Rect, area: Rect, limits?: ZoomLim
 ### build/graph.d.ts#zoomView
 export declare function zoomView(view: PictureView, at: Point, factor: number, limits?: ZoomLimits): PictureView;
 
+### build/held.chunk.d.ts#HELD_FAULT_CODES
+declare const HELD_FAULT_CODES: readonly ["value", "up-to"];
+
+### build/held.chunk.d.ts#HELD_WORDS
+declare const HELD_WORDS: HeldWords;
+
+### build/held.chunk.d.ts#HeldBar
+interface HeldBar {
+  readonly held: number;
+  readonly need: number;
+  readonly upTo?: number | undefined;
+}
+
+### build/held.chunk.d.ts#HeldBarLook
+interface HeldBarLook {
+  readonly label?: string | undefined;
+  readonly scale?: number | undefined;
+  readonly format?: HeldFormat | undefined;
+}
+
+### build/held.chunk.d.ts#HeldBarOptions
+interface HeldBarOptions extends HeldBarLook {
+  readonly label: string;
+  readonly bar: HeldBar;
+  readonly words?: Partial<HeldWords> | undefined;
+  readonly logger?: ChartLogger | undefined;
+}
+
+### build/held.chunk.d.ts#HeldBarView
+interface HeldBarView {
+  readonly element: HTMLElement;
+  picture(): HeldPicture;
+  setData(bar: HeldBar, look?: HeldBarLook): void;
+  dispose(): void;
+}
+
+### build/held.chunk.d.ts#HeldFault
+interface HeldFault {
+  readonly code: HeldFaultCode;
+  readonly part: string;
+  readonly message: string;
+}
+
+### build/held.chunk.d.ts#HeldFaultCode
+type HeldFaultCode = (typeof HELD_FAULT_CODES)[number];
+
+### build/held.chunk.d.ts#HeldFormat
+type HeldFormat = (value: number) => string;
+
+### build/held.chunk.d.ts#HeldPicture
+interface HeldPicture {
+  readonly state: HeldState;
+  readonly held: number;
+  readonly upTo: number;
+  readonly need: number;
+  readonly gap: {
+    readonly from: number;
+    readonly to: number;
+  } | undefined;
+  readonly short: number;
+  readonly spare: number;
+  readonly text: string;
+  readonly faults: readonly HeldFault[];
+}
+
+### build/held.chunk.d.ts#HeldState
+type HeldState = "short" | "met" | "fault";
+
+### build/held.chunk.d.ts#HeldWords
+interface HeldWords {
+  readonly of: (held: string, need: string) => string;
+  readonly upTo: (most: string) => string;
+  readonly short: (gap: string) => string;
+  readonly spare: (more: string) => string;
+  readonly met: string;
+  readonly fault: (message: string) => string;
+}
+
+### build/held.chunk.d.ts#checkHeld
+declare function checkHeld(bar: HeldBar): readonly HeldFault[];
+
+### build/held.chunk.d.ts#createHeldBar
+declare function createHeldBar(container: HTMLElement, options: HeldBarOptions): HeldBarView;
+
+### build/held.chunk.d.ts#heldPicture
+declare function heldPicture(bar: HeldBar, scale?: number, format?: HeldFormat, words?: HeldWords): HeldPicture;
+
+### build/held.chunk.d.ts#heldScale
+declare function heldScale(bars: readonly HeldBar[]): number;
+
+### build/held.chunk.d.ts#heldValueText
+declare const heldValueText: HeldFormat;
+
 ### build/highlight.chunk.d.ts#CLICK_DISTANCE
 declare const CLICK_DISTANCE = 4;
 
@@ -4236,9 +4431,6 @@ declare const CHART_LOG_ATTRIBUTES: {
 ### build/log.chunk.d.ts#CHART_OMISSION_MESSAGE
 declare const CHART_OMISSION_MESSAGE = "The chart does not draw a part of its options.";
 
-### build/log.chunk.d.ts#CHART_WORDS
-declare const CHART_WORDS: ChartWords;
-
 ### build/log.chunk.d.ts#ChartLogger
 interface ChartLogger {
   warn(message: string, attributes: Readonly<Record<string, string>>): void;
@@ -4255,14 +4447,6 @@ interface ChartReference {
   readonly name: string;
   readonly value: number;
   readonly alert?: boolean | undefined;
-}
-
-### build/log.chunk.d.ts#ChartWords
-interface ChartWords {
-  readonly span: (from: string, to: string) => string;
-  readonly item: (name: string, value: string) => string;
-  readonly empty: string;
-  readonly fault: (message: string) => string;
 }
 
 ### build/log.chunk.d.ts#UsedLimits
@@ -5647,7 +5831,13 @@ declare const SHAPE_TABLE_FAULT_CODES: readonly ["shape", "data", "part", "row"]
 declare const SHAPE_TABLE_WORDS: ShapeTableWords;
 
 ### build/table.chunk.d.ts#ShapeCell
-type ShapeCell = string | number | boolean | ShapePoint | null;
+type ShapeCell = string | number | boolean | ShapePoint | ShapeLink | null;
+
+### build/table.chunk.d.ts#ShapeLink
+interface ShapeLink {
+  readonly href: string;
+  readonly text: string;
+}
 
 ### build/table.chunk.d.ts#ShapePoint
 interface ShapePoint {
@@ -5703,7 +5893,7 @@ interface ShapeTableField {
 }
 
 ### build/table.chunk.d.ts#ShapeTableKind
-type ShapeTableKind = "number" | "text" | "key" | "time" | "point" | "value";
+type ShapeTableKind = "number" | "text" | "key" | "time" | "point" | "link" | "value";
 
 ### build/table.chunk.d.ts#ShapeTableLook
 interface ShapeTableLook {
@@ -5767,8 +5957,17 @@ interface ShapeTableWords {
 ### build/table.chunk.d.ts#createShapeTable
 declare function createShapeTable(container: HTMLElement, options: ShapeTableOptions): ShapeTableView;
 
+### build/table.chunk.d.ts#isShapeLink
+declare const isShapeLink: (cell: ShapeCell) => cell is ShapeLink;
+
 ### build/table.chunk.d.ts#shapeCellText
 declare function shapeCellText(cell: ShapeCell, column: ShapeTableColumn): string;
+
+### build/table.chunk.d.ts#shapeLinkHref
+declare function shapeLinkHref(value: unknown): string | undefined;
+
+### build/table.chunk.d.ts#shapeLinkOf
+declare function shapeLinkOf(value: unknown): ShapeLink | undefined;
 
 ### build/table.chunk.d.ts#shapeTableGaps
 declare function shapeTableGaps(shapes: readonly ShapeRecord[]): readonly string[];
@@ -5813,3 +6012,14 @@ export declare function slabContent<B extends SlabBox, I>(board: SlabBoard<B, I>
 
 ### build/three.d.ts#stackContents
 export declare function stackContents<P, T extends StageTheme = StageTheme>(contents: readonly [StageContent<P, T>, ...StageContent<P, T>[]]): StageContent<P, T>;
+
+### build/words.chunk.d.ts#CHART_WORDS
+declare const CHART_WORDS: ChartWords;
+
+### build/words.chunk.d.ts#ChartWords
+interface ChartWords {
+  readonly span: (from: string, to: string) => string;
+  readonly item: (name: string, value: string) => string;
+  readonly empty: string;
+  readonly fault: (message: string) => string;
+}
