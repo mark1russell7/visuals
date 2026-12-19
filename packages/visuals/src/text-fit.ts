@@ -1,7 +1,10 @@
 /** This function estimates the width of a text, in CSS pixels. A wide letter has the height of the text. */
 export const estimateWidth: (text: string) => number = (text) => [...text].reduce((sum, letter) => sum + ((letter.codePointAt(0) ?? 0) < 0x1100 ? 7.5 : 13), 0);
 
-/** This function makes a text shorter until it fits in a width. A width with no space for one letter gives an empty text. */
+/**
+ * This function makes a text shorter until it fits in a width. A width with no space for one letter gives an empty text.
+ * The README of this package, at "The cut of a long name", tells why the cut is not `truncate` of `@mark1russell7/text`.
+ */
 export function shorterText(text: string, width: number, measure: (text: string) => number): string {
   if (measure(text) <= width) return text;
   const letters = [...text];
