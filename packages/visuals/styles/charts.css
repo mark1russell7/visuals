@@ -1049,6 +1049,12 @@
  * The held bar: a text with each value, and a thin bar below it. The text tells each value, so the bar is never the only source.
  * The track is a light step of the color of the held part. The gap to the need has a dashed border in the color of a critical state.
  */
+/* A chart is a size container, but a held bar and a chip take their width from their content, for example in a cell of a table. */
+.visuals-held,
+.visuals-chip {
+  container-type: normal;
+}
+
 .visuals-held {
   display: grid;
   gap: 0.25rem;
