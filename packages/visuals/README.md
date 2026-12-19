@@ -24,6 +24,7 @@ The package has the entries and the four style sheets of this list:
 - Each chart has an entry of its own: `/charts/bars`, `/charts/fan`, `/charts/lanes`, `/charts/line`, `/charts/queue` and `/charts/ranges`. The entry `/charts/core` has their shared parts.
 - The entry `/charts/catalog` has the records of the charts for a catalog of components, as plain data.
 - The entry `/charts/table` gives the data of each shape of `@mark1russell7/splay/shapes` as a table. It is the table view of a chart.
+- The entry `/charts/bundle` gives the bar chart, the line chart, their shared parts and the table view in one file, with no three.js.
 - The file `/charts.css` is the style sheet of the charts.
 
 ## Install
@@ -1716,12 +1717,15 @@ Each chart has an entry of its own. A page with no bundler loads only the chart 
 | `/charts/ranges` | The range cards: their data, their check, their picture and their view. |
 | `/charts/table` | The table of each data shape: its columns, its rows and its view. |
 | `/charts/core` | The parts that the charts share: the axes, the frame of a plot, the shared words and the selection of many viewers. |
+| `/charts/bundle` | The names of `/charts/bars`, `/charts/line`, `/charts/core` and `/charts/table` in one file. A page with no bundler loads one file for these charts. |
 | `/charts` | Each name of the eight entries above. A page with a bundler imports from it. |
 | `/charts/catalog` | The records of the charts for a catalog of components. The line chart and the bar chart have a record. |
 
 - The build measures the JavaScript of each chart: its entry and the shared files that the entry loads.
 - Each chart has its own budget in `tsdown.config.ts`, and the build stops above a budget.
 - A new chart comes with its own entry and its own budget.
+- The build makes `/charts/bundle` in a pass of its own. The file imports no other file and no package, and it has its own budget.
+- A test fails when a module of `/charts/bundle` imports three.js.
 
 The style sheet is plain CSS. A chart takes its font and the color of its text from the page.
 The default colors of the series follow the property `color-scheme` of the page.
