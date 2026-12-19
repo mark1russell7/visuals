@@ -1,5 +1,12 @@
 # @mark1russell7/visuals
 
+## 0.6.1
+
+### Patch Changes
+
+- 43b0f14: The bar chart, the line chart and the table share a selection. `createSelection` makes a set of record keys with `set`, `add`, `clear` and `listen`. With the new option `selection`, a selection in one viewer highlights the same records in the others, with a pointer and with the keyboard.
+- c7799af: The lanes draw a thin bar that ended as a solid bar. Before, a bar that ended and had a width of less than about 2 pixels looked like a planned bar: a ghost with a border of dashes. A thin bar in a chart with no `now` is solid too.
+
 ## 0.6.0
 
 ### Minor Changes
