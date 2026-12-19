@@ -13,6 +13,10 @@
  *   --chart-series-2  the second series: the first line of a fan, the second line of a line chart, the second group of lanes and of a queue, and the second series of a bar chart
  *   --chart-series-3  the third series: the second line of a fan, the third line of a line chart, the third group of lanes and of a queue, and the third series of a bar chart
  *   --chart-alert     the hatch of lanes, where the bars hold more than the capacity, the aging bar of an aged item of a queue, and a reference line of an alert
+ *   --chart-good      the status palette: the sign of a fit chip of the tone good. A tone is a state, never a series
+ *   --chart-warning   the sign of a fit chip of the tone warning
+ *   --chart-serious   the sign of a fit chip of the tone serious
+ *   --chart-critical  the sign of a fit chip of the tone critical, and the gap of a held bar. The default is --chart-alert
  *   --chart-height    the height of the picture
  *   --chart-lane-height  the height of one lane of lanes, when the page gives no --chart-height
  *   --chart-queue-rows   the count of the rows of chips of a queue, when the page gives no --chart-height
@@ -31,6 +35,10 @@
   --_series-2: var(--chart-series-2, light-dark(#f47230, #e76624));
   --_series-3: var(--chart-series-3, light-dark(#00b894, #00a888));
   --_alert: var(--chart-alert, #dc3c3d);
+  --_good: var(--chart-good, #0aac23);
+  --_warning: var(--chart-warning, #fbb315);
+  --_serious: var(--chart-serious, #f18a59);
+  --_critical: var(--chart-critical, var(--_alert));
   container-type: inline-size;
   color: var(--_ink);
   text-align: start;
@@ -1038,6 +1046,126 @@
 }
 
 /*
+ * The held bar: a text with each value, and a thin bar below it. The text tells each value, so the bar is never the only source.
+ * The track is a light step of the color of the held part. The gap to the need has a dashed border in the color of a critical state.
+ */
+.visuals-held {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 7rem;
+}
+
+.visuals-held-text {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.visuals-held-picture {
+  display: block;
+  width: 100%;
+  height: 14px;
+  overflow: visible;
+}
+
+.visuals-held[data-state="fault"] .visuals-held-picture {
+  display: none;
+}
+
+.visuals-held-track {
+  fill: color-mix(in srgb, var(--_series-1) 16%, var(--_surface));
+}
+
+.visuals-held-up-to {
+  fill: color-mix(in srgb, var(--_series-1) 45%, var(--_surface));
+}
+
+.visuals-held-held {
+  fill: var(--_series-1);
+}
+
+.visuals-held-gap {
+  fill: color-mix(in srgb, var(--_critical) 14%, transparent);
+  stroke: var(--_critical);
+  stroke-width: 1px;
+  stroke-dasharray: 3 2;
+}
+
+.visuals-held-need {
+  stroke: var(--_ink);
+  stroke-width: 2px;
+  stroke-linecap: round;
+}
+
+/*
+ * The fit chip: a sign in the color of its tone, and its word in the color of the text.
+ * Each tone has a sign of a different shape, so the color is never the only source.
+ */
+.visuals-chip {
+  --_tone: var(--_quiet);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.0625rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--_tone) 55%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--_tone) 12%, var(--_surface));
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.visuals-chip[data-tone="good"] {
+  --_tone: var(--_good);
+}
+
+.visuals-chip[data-tone="warning"] {
+  --_tone: var(--_warning);
+}
+
+.visuals-chip[data-tone="serious"] {
+  --_tone: var(--_serious);
+}
+
+.visuals-chip[data-tone="critical"] {
+  --_tone: var(--_critical);
+}
+
+.visuals-chip-sign {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  overflow: visible;
+}
+
+.visuals-chip-shape {
+  fill: var(--_tone);
+  stroke: var(--_tone);
+  stroke-width: 1.75px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The check, the cross and the ring are lines. */
+.visuals-chip[data-tone="good"] .visuals-chip-shape,
+.visuals-chip[data-tone="critical"] .visuals-chip-shape,
+.visuals-chip[data-tone="unknown"] .visuals-chip-shape {
+  fill: none;
+}
+
+/* The link of a cell. A long address breaks at each character, so it does not make the table wider. */
+.visuals-table-link {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+
+.visuals-table-link:focus-visible {
+  outline: 2px solid var(--_focus);
+  outline-offset: 1px;
+}
+
+/*
  * With the colors of the system, each part has the color of the text. A dash pattern then tells the lines apart.
  * The sign of a line in the legend has the same pattern.
  */
@@ -1052,6 +1180,31 @@
     --_series-2: CanvasText;
     --_series-3: CanvasText;
     --_alert: CanvasText;
+    --_good: CanvasText;
+    --_warning: CanvasText;
+    --_serious: CanvasText;
+    --_critical: CanvasText;
+  }
+
+  /* The track of a held bar has only its border. The best case is gray, and the held part has the color of the text. */
+  .visuals-held-track {
+    fill: Canvas;
+    stroke: GrayText;
+    stroke-width: 1px;
+  }
+
+  .visuals-held-up-to {
+    fill: GrayText;
+  }
+
+  .visuals-held-gap {
+    fill: none;
+  }
+
+  /* A chip has the colors of the system. Its sign and its word tell the tone. */
+  .visuals-chip {
+    border-color: CanvasText;
+    background: Canvas;
   }
 
   /* A ghost has only its border of dashes. The readout and the table tell the group of a bar. */

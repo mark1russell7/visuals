@@ -22,8 +22,12 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // The records go to the logger of the page. Only in Node, the view loads the logger of otel-ts.
   // The measure is 46,742 bytes on 2026-12-19, with the shared selection. The budget stays, because the entry fits.
   ["charts/bars", 47_600],
+  // Measured: 7,543 bytes on 2026-12-19, with no doc comments. 7,543 × 1.1 = 8,297. The fit chip: a sign of the shape of its tone and its word.
+  ["charts/chips", 8_300],
   // Measured: 25,752 bytes on 2026-12-12, with no doc comments. 25,752 × 1.1 = 28,327.
   ["charts/fan", 28_400],
+  // Measured: 10,423 bytes on 2026-12-19, with no doc comments. 10,423 × 1.1 = 11,465. The held bar: a text with each value and a thin bar.
+  ["charts/held", 11_500],
   // Measured: 28,326 bytes on 2026-12-12, with no doc comments. 28,326 × 1.1 = 31,159.
   ["charts/lanes", 31_200],
   // Measured: 25,645 bytes on 2026-12-12, with no doc comments. 25,645 × 1.1 = 28,210.
@@ -38,7 +42,8 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // Measured: 16,067 bytes on 2026-12-15, with no doc comments. It includes the code of `@mark1russell7/optional/read`.
   // The first measure was 15,242 bytes, and 15,242 × 1.1 = 16,766.
   // Measured: 21,391 bytes on 2026-12-19. 21,391 × 1.1 = 23,530. The view now has a selection that it shares with other viewers, with the keys of its rows.
-  ["charts/table", 23_600],
+  // Measured: 23,456 bytes on 2026-12-19. 23,456 × 1.1 = 25,802. The view now shows a link in each cell of a column of the kind `link`.
+  ["charts/table", 25_900],
 ]);
 
 /** The entry that gives each view together. */
@@ -167,8 +172,10 @@ export default defineConfig({
     "src/charts.ts",
     "src/charts/bars.ts",
     "src/charts/catalog.ts",
+    "src/charts/chips.ts",
     "src/charts/core.ts",
     "src/charts/fan.ts",
+    "src/charts/held.ts",
     "src/charts/lanes.ts",
     "src/charts/line.ts",
     "src/charts/queue.ts",
