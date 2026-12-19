@@ -1,0 +1,153 @@
+/*
+ * The style sheet of the floor panels of @mark1russell7/visuals.
+ *
+ * The layer of the panels fills its container, above the picture of the stage and its labels. Give the container `position: relative`.
+ * A panel takes its font from the page. A page changes the look with these custom properties,
+ * on the layer or on an element around it:
+ *
+ *   --floor-ink      the text
+ *   --floor-surface  the color behind the text
+ *   --floor-edge     the outline of a panel
+ *   --floor-line     the leader line from a mark to its panel
+ *   --floor-accent   the focus, and the edge of a pinned panel
+ *   --floor-size     the size of the text
+ *   --floor-radius   the radius of the corners of a panel
+ *
+ * Each panel has the name of its record in `data-record`. A pinned panel has the class `visuals-floor-pinned`.
+ * The layer sets the place, the width and the largest height of each panel.
+ */
+.visuals-floor {
+  --_ink: var(--floor-ink, CanvasText);
+  --_surface: var(--floor-surface, Canvas);
+  --_edge: var(--floor-edge, color-mix(in srgb, var(--_ink) 30%, transparent));
+  --_line: var(--floor-line, color-mix(in srgb, var(--_ink) 70%, transparent));
+  --_accent: var(--floor-accent, Highlight);
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  /* With `clip`, a move of the focus does not scroll the layer. */
+  overflow: clip;
+  contain: layout paint;
+  /* The pointer goes through the layer to the picture, but not through a panel. */
+  pointer-events: none;
+}
+
+.visuals-floor-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.visuals-floor-line {
+  fill: none;
+  stroke: var(--_line);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.visuals-floor-panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  transform-origin: 0 0;
+  border: 1px solid var(--_edge);
+  border-radius: var(--floor-radius, 0.5rem);
+  background: var(--_surface);
+  color: var(--_ink);
+  font-size: var(--floor-size, 0.875rem);
+  line-height: 1.45;
+  pointer-events: auto;
+  user-select: text;
+}
+
+.visuals-floor-panel:focus-visible {
+  outline: 2px solid var(--_accent);
+  outline-offset: 2px;
+}
+
+.visuals-floor-pinned {
+  border-color: var(--_accent);
+}
+
+/* A panel behind the camera. It keeps its place in the sequence of the focus. */
+.visuals-floor-off {
+  opacity: 0;
+  pointer-events: none;
+  /* A hidden element leaves the tab order, and the focus cannot reach it. */
+  visibility: hidden;
+}
+
+.visuals-floor-head {
+  display: flex;
+  flex: none;
+  align-items: start;
+  gap: 0.25rem;
+  padding: 0.5rem 0.5rem 0.25rem 0.75rem;
+}
+
+.visuals-floor-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding-block: 0.25rem;
+  font-size: 1.1em;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.visuals-floor-button {
+  flex: none;
+  min-width: 2.75rem;
+  min-height: 2rem;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 0.375rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.visuals-floor-button:hover {
+  border-color: var(--_edge);
+}
+
+.visuals-floor-button:focus-visible {
+  outline: 2px solid var(--_accent);
+  outline-offset: 1px;
+}
+
+.visuals-floor-button[aria-pressed="true"] {
+  border-color: var(--_accent);
+}
+
+.visuals-floor-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0 0.75rem 0.75rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+
+/* A touch screen needs larger buttons. */
+@media (pointer: coarse) {
+  .visuals-floor-button {
+    min-height: 2.75rem;
+  }
+}
+
+/* The sentence that a screen reader says for a new panel. */
+.visuals-floor-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
