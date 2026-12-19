@@ -533,6 +533,7 @@ type ChartInset: build/frame.chunk.d.ts#ChartInset
 type ChartLogger: build/log.chunk.d.ts#ChartLogger
 type ChartOmission: build/log.chunk.d.ts#ChartOmission
 type ChartReference: build/log.chunk.d.ts#ChartReference
+type ChartSelection: build/selection.chunk.d.ts#ChartSelection
 type ChartSize: build/frame.chunk.d.ts#ChartSize
 type ChartTick: build/frame.chunk.d.ts#ChartTick
 type ChartWords: build/log.chunk.d.ts#ChartWords
@@ -661,9 +662,12 @@ type RangeTable: build/ranges.chunk.d.ts#RangeTable
 type RangeValueTexts: build/ranges.chunk.d.ts#RangeValueTexts
 type RangeValues: build/ranges.chunk.d.ts#RangeValues
 type RangeWords: build/ranges.chunk.d.ts#RangeWords
+SELECTION_WORDS: build/selection.chunk.d.ts#SELECTION_WORDS
 SHAPE_TABLES: build/table.chunk.d.ts#SHAPE_TABLES
 SHAPE_TABLE_FAULT_CODES: build/table.chunk.d.ts#SHAPE_TABLE_FAULT_CODES
 SHAPE_TABLE_WORDS: build/table.chunk.d.ts#SHAPE_TABLE_WORDS
+type Selection: build/selection.chunk.d.ts#Selection
+type SelectionWords: build/selection.chunk.d.ts#SelectionWords
 type ShapeCell: build/table.chunk.d.ts#ShapeCell
 type ShapePoint: build/table.chunk.d.ts#ShapePoint
 type ShapeRecord: build/table.chunk.d.ts#ShapeRecord
@@ -677,6 +681,7 @@ type ShapeTableLook: build/table.chunk.d.ts#ShapeTableLook
 type ShapeTableOptions: build/table.chunk.d.ts#ShapeTableOptions
 type ShapeTablePart: build/table.chunk.d.ts#ShapeTablePart
 type ShapeTablePartSpec: build/table.chunk.d.ts#ShapeTablePartSpec
+type ShapeTableRow: build/table.chunk.d.ts#ShapeTableRow
 type ShapeTableSpec: build/table.chunk.d.ts#ShapeTableSpec
 type ShapeTableView: build/table.chunk.d.ts#ShapeTableView
 type ShapeTableWords: build/table.chunk.d.ts#ShapeTableWords
@@ -709,6 +714,7 @@ createLanes: build/lanes.chunk.d.ts#createLanes
 createLine: build/line.chunk.d.ts#createLine
 createQueue: build/queue.chunk.d.ts#createQueue
 createRangeCards: build/ranges.chunk.d.ts#createRangeCards
+createSelection: build/selection.chunk.d.ts#createSelection
 createShapeTable: build/table.chunk.d.ts#createShapeTable
 drawnReferences: build/log.chunk.d.ts#drawnReferences
 fanBands: build/fan.chunk.d.ts#fanBands
@@ -827,6 +833,10 @@ CHART_OMISSION_MESSAGE: build/log.chunk.d.ts#CHART_OMISSION_MESSAGE
 type ChartLogger: build/log.chunk.d.ts#ChartLogger
 type ChartOmission: build/log.chunk.d.ts#ChartOmission
 type ChartReference: build/log.chunk.d.ts#ChartReference
+type ChartSelection: build/selection.chunk.d.ts#ChartSelection
+SELECTION_WORDS: build/selection.chunk.d.ts#SELECTION_WORDS
+type Selection: build/selection.chunk.d.ts#Selection
+type SelectionWords: build/selection.chunk.d.ts#SelectionWords
 barAt: build/bars.chunk.d.ts#barAt
 barText: build/bars.chunk.d.ts#barText
 barsDirection: build/bars.chunk.d.ts#barsDirection
@@ -840,6 +850,7 @@ barsTable: build/bars.chunk.d.ts#barsTable
 barsText: build/bars.chunk.d.ts#barsText
 checkBars: build/bars.chunk.d.ts#checkBars
 createBars: build/bars.chunk.d.ts#createBars
+createSelection: build/selection.chunk.d.ts#createSelection
 mountBars: build/bars.chunk.d.ts#mountBars
 
 ## ./charts/catalog (build/charts/catalog.d.ts): names
@@ -860,12 +871,17 @@ type ChartInset: build/frame.chunk.d.ts#ChartInset
 type ChartLogger: build/log.chunk.d.ts#ChartLogger
 type ChartOmission: build/log.chunk.d.ts#ChartOmission
 type ChartReference: build/log.chunk.d.ts#ChartReference
+type ChartSelection: build/selection.chunk.d.ts#ChartSelection
 type ChartSize: build/frame.chunk.d.ts#ChartSize
 type ChartTick: build/frame.chunk.d.ts#ChartTick
 type ChartWords: build/log.chunk.d.ts#ChartWords
+SELECTION_WORDS: build/selection.chunk.d.ts#SELECTION_WORDS
+type Selection: build/selection.chunk.d.ts#Selection
+type SelectionWords: build/selection.chunk.d.ts#SelectionWords
 type UsedLimits: build/log.chunk.d.ts#UsedLimits
 axisPart: build/axis.chunk.d.ts#axisPart
 axisText: build/axis.chunk.d.ts#axisText
+createSelection: build/selection.chunk.d.ts#createSelection
 drawnReferences: build/log.chunk.d.ts#drawnReferences
 fixedAxis: build/axis.chunk.d.ts#fixedAxis
 logOmissions: build/log.chunk.d.ts#logOmissions
@@ -965,6 +981,7 @@ CHART_OMISSION_MESSAGE: build/log.chunk.d.ts#CHART_OMISSION_MESSAGE
 type ChartLogger: build/log.chunk.d.ts#ChartLogger
 type ChartOmission: build/log.chunk.d.ts#ChartOmission
 type ChartReference: build/log.chunk.d.ts#ChartReference
+type ChartSelection: build/selection.chunk.d.ts#ChartSelection
 LINE_FAULT_CODES: build/line.chunk.d.ts#LINE_FAULT_CODES
 LINE_INSET: build/line.chunk.d.ts#LINE_INSET
 LINE_SERIES_LIMIT: build/line.chunk.d.ts#LINE_SERIES_LIMIT
@@ -1000,11 +1017,15 @@ type LineTable: build/line.chunk.d.ts#LineTable
 type LineTexts: build/line.chunk.d.ts#LineTexts
 type LineView: build/line.chunk.d.ts#LineView
 type LineWords: build/line.chunk.d.ts#LineWords
+SELECTION_WORDS: build/selection.chunk.d.ts#SELECTION_WORDS
+type Selection: build/selection.chunk.d.ts#Selection
+type SelectionWords: build/selection.chunk.d.ts#SelectionWords
 TIME_LIMIT: build/line.chunk.d.ts#TIME_LIMIT
 type TimeAxis: build/line.chunk.d.ts#TimeAxis
 type TimeUnit: build/line.chunk.d.ts#TimeUnit
 checkLine: build/line.chunk.d.ts#checkLine
 createLine: build/line.chunk.d.ts#createLine
+createSelection: build/selection.chunk.d.ts#createSelection
 lineAt: build/line.chunk.d.ts#lineAt
 lineFormat: build/line.chunk.d.ts#lineFormat
 lineModel: build/line.chunk.d.ts#lineModel
@@ -1098,9 +1119,13 @@ rangeValuesText: build/ranges.chunk.d.ts#rangeValuesText
 
 ## ./charts/table (build/charts/table.d.ts): names
 
+type ChartSelection: build/selection.chunk.d.ts#ChartSelection
+SELECTION_WORDS: build/selection.chunk.d.ts#SELECTION_WORDS
 SHAPE_TABLES: build/table.chunk.d.ts#SHAPE_TABLES
 SHAPE_TABLE_FAULT_CODES: build/table.chunk.d.ts#SHAPE_TABLE_FAULT_CODES
 SHAPE_TABLE_WORDS: build/table.chunk.d.ts#SHAPE_TABLE_WORDS
+type Selection: build/selection.chunk.d.ts#Selection
+type SelectionWords: build/selection.chunk.d.ts#SelectionWords
 type ShapeCell: build/table.chunk.d.ts#ShapeCell
 type ShapePoint: build/table.chunk.d.ts#ShapePoint
 type ShapeRecord: build/table.chunk.d.ts#ShapeRecord
@@ -1114,9 +1139,11 @@ type ShapeTableLook: build/table.chunk.d.ts#ShapeTableLook
 type ShapeTableOptions: build/table.chunk.d.ts#ShapeTableOptions
 type ShapeTablePart: build/table.chunk.d.ts#ShapeTablePart
 type ShapeTablePartSpec: build/table.chunk.d.ts#ShapeTablePartSpec
+type ShapeTableRow: build/table.chunk.d.ts#ShapeTableRow
 type ShapeTableSpec: build/table.chunk.d.ts#ShapeTableSpec
 type ShapeTableView: build/table.chunk.d.ts#ShapeTableView
 type ShapeTableWords: build/table.chunk.d.ts#ShapeTableWords
+createSelection: build/selection.chunk.d.ts#createSelection
 createShapeTable: build/table.chunk.d.ts#createShapeTable
 shapeCellText: build/table.chunk.d.ts#shapeCellText
 shapeTableGaps: build/table.chunk.d.ts#shapeTableGaps
@@ -1303,6 +1330,7 @@ interface BarsMountInput {
   readonly rows?: BarsData | null | undefined;
   readonly emit?: ((...event: BarsEvent) => void) | undefined;
   readonly logger?: ChartLogger | undefined;
+  readonly selection?: ChartSelection<BarItem> | undefined;
 }
 
 ### build/bars.chunk.d.ts#BarsOptions
@@ -1312,6 +1340,7 @@ interface BarsOptions extends BarsLook {
   readonly words?: Partial<BarsWords> | undefined;
   readonly onBar?: ((bar: BarsPick | undefined) => void) | undefined;
   readonly onSelect?: ((bar: BarsPick) => void) | undefined;
+  readonly selection?: ChartSelection<BarItem> | undefined;
   readonly logger?: ChartLogger | undefined;
 }
 
@@ -3774,6 +3803,7 @@ interface LineMountInput {
     readonly time: number | null;
   }) => void) | undefined;
   readonly logger?: ChartLogger | undefined;
+  readonly selection?: ChartSelection<LinePoint> | undefined;
 }
 
 ### build/line.chunk.d.ts#LineNames
@@ -3790,6 +3820,7 @@ interface LineOptions extends LineLook {
   readonly data: LineData;
   readonly words?: Partial<LineWords> | undefined;
   readonly onTime?: ((time: number | undefined) => void) | undefined;
+  readonly selection?: ChartSelection<LinePoint> | undefined;
   readonly logger?: ChartLogger | undefined;
 }
 
@@ -4879,6 +4910,35 @@ export declare function tickPath(places: readonly number[], top: number, bottom:
 ### build/scrubber.d.ts#tickPlaces
 export declare function tickPlaces(span: TimeSpan, times: readonly number[]): readonly number[];
 
+### build/selection.chunk.d.ts#ChartSelection
+interface ChartSelection<Row> {
+  readonly model: Selection;
+  readonly keys: (row: Row, index: number) => readonly string[];
+  readonly words?: Partial<SelectionWords> | undefined;
+}
+
+### build/selection.chunk.d.ts#SELECTION_WORDS
+declare const SELECTION_WORDS: SelectionWords;
+
+### build/selection.chunk.d.ts#Selection
+interface Selection {
+  keys(): ReadonlySet<string>;
+  has(key: string): boolean;
+  set(keys: Iterable<string>): void;
+  add(keys: Iterable<string>): void;
+  clear(): void;
+  listen(listener: (keys: ReadonlySet<string>) => void): () => void;
+}
+
+### build/selection.chunk.d.ts#SelectionWords
+interface SelectionWords {
+  readonly all: string;
+  readonly some: string;
+}
+
+### build/selection.chunk.d.ts#createSelection
+declare function createSelection(keys?: Iterable<string>): Selection;
+
 ### build/slabs.d.ts#FaceColors
 interface FaceColors {
   readonly top: string;
@@ -5428,6 +5488,7 @@ interface ShapeTableOptions {
   readonly label: string;
   readonly cell?: ((value: ShapeCell, column: ShapeTableColumn) => string | undefined) | undefined;
   readonly words?: Partial<ShapeTableWords> | undefined;
+  readonly selection?: ChartSelection<ShapeTableRow> | undefined;
 }
 
 ### build/table.chunk.d.ts#ShapeTablePart
@@ -5444,6 +5505,12 @@ interface ShapeTablePartSpec {
   readonly title: string;
   readonly optional?: boolean;
   readonly columns: readonly ShapeTableField[];
+}
+
+### build/table.chunk.d.ts#ShapeTableRow
+interface ShapeTableRow {
+  readonly part: string;
+  readonly cells: readonly ShapeCell[];
 }
 
 ### build/table.chunk.d.ts#ShapeTableSpec

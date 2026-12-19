@@ -54,7 +54,9 @@ export class FakeElement extends EventTarget {
   getRootNode(): object {
     return this.ownerDocument;
   }
+  /** This function gives the focus to the element, as a browser does: the page has it as `activeElement`. */
   focus(): void {
+    Object.assign(this.ownerDocument, { activeElement: this });
     this.dispatchEvent(new Event("focus"));
   }
   /** This function gives each element below this element that has a class. */

@@ -97,6 +97,19 @@ describe("the home page", () => {
     expect(page).toMatch(/id="bars-table" class="[^"]*\bscroll-cue\b/);
   });
 
+  it("shows how to link the viewers of one page", () => {
+    expect(page).toContain('import { createSelection } from "@mark1russell7/visuals/charts/core";');
+    expect(page).toContain("const model = createSelection();");
+  });
+
+  it("has three linked viewers, tells their keys, and tells that the jobs are sample data", () => {
+    const ids = [...entry.matchAll(/byId(?:<[^>]+>)?\("(linked[^"]*)"\)/g)].map((match) => match[1]);
+    expect(ids).toHaveLength(5);
+    expect(page).toContain("Press Enter to select it, Shift and Enter to add it, and Escape to clear.");
+    expect(page).toContain("Sample data. Each job of the three viewers is made up.");
+    expect(page).toMatch(/id="linked-count" class="linked-count" role="status"/);
+  });
+
   it("shows how to put a queue in a page, from the entry of that chart", () => {
     expect(page).toContain('import { checkQueue, createQueue } from "@mark1russell7/visuals/charts/queue";');
     expect(page).toContain("chart.setQueue(next);");

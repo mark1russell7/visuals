@@ -1,4 +1,5 @@
-import { chartElements, setAttribute as set } from "./dom.ts";
+import { chartElements, hasFocus, setAttribute as set, tabStop } from "./dom.ts";
+import { PICK_KEYS, markSelected, pickKeys, selectedPart, type ChartSelection } from "./selection.ts";
 import { shapeCellText, tableOf, type ShapeCell, type ShapeTable, type ShapeTableColumn, type ShapeTablePart } from "./shape-table-model.ts";
 import { CHART_WORDS } from "./words.ts";
 
@@ -27,6 +28,12 @@ export interface ShapeTableLook {
   readonly label?: string | undefined;
 }
 
+/** One row of the table of a shape: the key of its part, and its cells in the sequence of the columns. */
+export interface ShapeTableRow {
+  readonly part: string;
+  readonly cells: readonly ShapeCell[];
+}
+
 /** The options of the view of the table of a shape. */
 export interface ShapeTableOptions {
   /** The id of the shape of the data: a key of `SHAPE_TABLES`. */
@@ -39,6 +46,11 @@ export interface ShapeTableOptions {
   readonly cell?: ((value: ShapeCell, column: ShapeTableColumn) => string | undefined) | undefined;
   /** The words of the view. The default is `SHAPE_TABLE_WORDS`. */
   readonly words?: Partial<ShapeTableWords> | undefined;
+  /**
+   * The selection that the table shares with other viewers. A row with a selected record is highlighted. The index of a row is its place in its part.
+   * A click, or Enter or Space on a row, selects its records. With Shift, it adds them. Escape clears the selection, and the arrow keys go through the rows.
+   */
+  readonly selection?: ChartSelection<ShapeTableRow> | undefined;
 }
 
 /** The view of the table of a shape in a page. It has one table for each part of the shape. */
@@ -63,6 +75,7 @@ export interface ShapeTableView {
 export function createShapeTable(container: HTMLElement, options: ShapeTableOptions): ShapeTableView {
   const { make } = chartElements(container.ownerDocument);
   const words: ShapeTableWords = { ...SHAPE_TABLE_WORDS, ...options.words };
+  const { selection } = options;
   let { shape, label } = options;
   let table = tableOf(shape, options.data);
 
@@ -71,6 +84,55 @@ export function createShapeTable(container: HTMLElement, options: ShapeTableOpti
   const message = make("p", "visuals-table-message");
   const parts = make("div", "visuals-table-parts");
   element.append(message, parts);
+
+  /** One row of the page with a selection: its element, the key of its part, and the keys of its records. */
+  interface Line {
+    readonly line: HTMLTableRowElement;
+    readonly part: string;
+    readonly keys: readonly string[];
+  }
+  let shown: Line[] = [];
+
+  /** This function shows the selected rows. A screen reader tells a row with only selected records as selected. */
+  function showSelection(): void {
+    if (selection === undefined) return;
+    for (const { line, keys } of shown) {
+      const part = selectedPart(selection.model, keys);
+      set(line, "aria-selected", String(part === "all"));
+      markSelected(line, part);
+    }
+  }
+
+  /** This function gives the tab stop of a part to one of its rows. Each other row of the part gets the focus from the arrow keys. */
+  function stopAt(row: Line, focus: boolean): void {
+    tabStop(shown.filter(({ part }) => part === row.part).map(({ line }) => line), row.line, focus);
+  }
+
+  /** This function connects a row to the selection. The listeners go with the element of the row. */
+  function connect(row: Line, shared: ChartSelection<ShapeTableRow>): void {
+    const { line, part, keys } = row;
+    line.addEventListener("mousedown", (event) => {
+      // A click with Shift selects the text between two rows by default.
+      if (event.shiftKey) event.preventDefault();
+    });
+    line.addEventListener("click", (event) => {
+      // A person who marks a text to copy it does not pick its row.
+      if (!event.shiftKey && line.ownerDocument.getSelection?.()?.isCollapsed === false) return;
+      stopAt(row, true);
+      pickKeys(shared.model, keys, event);
+    });
+    line.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") shared.model.clear();
+      const rows = shown.filter((item) => item.part === part);
+      const at = rows.indexOf(row);
+      const next = event.key === "ArrowDown" ? rows[at + 1] : event.key === "ArrowUp" ? rows[at - 1] : undefined;
+      const pick = event.key === "Enter" || event.key === " ";
+      // These keys scroll the page by default.
+      if (next !== undefined || pick) event.preventDefault();
+      if (next !== undefined) stopAt(next, true);
+      if (pick) pickKeys(shared.model, keys, event);
+    });
+  }
 
   /** This function makes the table of a part. The box of the table scrolls, and a keyboard can scroll it. */
   function makePart(part: ShapeTablePart): HTMLElement {
@@ -88,7 +150,7 @@ export function createShapeTable(container: HTMLElement, options: ShapeTableOpti
     const top = make("thead", "visuals-table-top");
     top.append(names);
     const body = make("tbody", "visuals-table-body");
-    const lines = part.rows.map((row) => {
+    const lines = part.rows.map((row, index) => {
       const line = make("tr", "visuals-table-row");
       const cells = part.columns.map((column, at) => {
         const value = row[at] ?? null;
@@ -100,11 +162,21 @@ export function createShapeTable(container: HTMLElement, options: ShapeTableOpti
         return cell;
       });
       line.append(...cells);
+      if (selection !== undefined) {
+        const item: Line = { line, part: part.name, keys: selection.keys({ part: part.name, cells: row }, index) };
+        shown.push(item);
+        connect(item, selection);
+      }
       return line;
     });
     for (const line of lines) body.append(line);
     const grid = make("table", "visuals-table-grid");
     grid.append(caption, top, body);
+    if (selection !== undefined) {
+      grid.setAttribute("role", "grid");
+      grid.setAttribute("aria-multiselectable", "true");
+      grid.setAttribute("aria-keyshortcuts", PICK_KEYS);
+    }
     const box = make("div", "visuals-table-box");
     box.setAttribute("role", "region");
     box.setAttribute("tabindex", "0");
@@ -121,11 +193,22 @@ export function createShapeTable(container: HTMLElement, options: ShapeTableOpti
     set(element, "aria-label", label);
     message.hidden = fault === undefined && filled.length > 0;
     message.textContent = fault !== undefined ? words.fault(fault.message) : filled.length === 0 ? words.empty : "";
+    // The tab stop of a part, and the focus, stay at the records of their row. New data makes new rows.
+    const stops = shown.filter(({ line }) => line.getAttribute("tabindex") === "0").map(({ line, part: name, keys }) => ({ name, key: keys[0], focus: hasFocus(line) }));
+    shown = [];
     parts.replaceChildren(...filled.map(makePart));
+    for (const { name } of selection === undefined ? [] : filled) {
+      const stop = stops.find((item) => item.name === name);
+      const rows = shown.filter((item) => item.part === name);
+      const row = rows.find(({ keys }) => stop?.key !== undefined && keys[0] === stop.key) ?? rows[0];
+      if (row !== undefined) stopAt(row, stop?.focus === true);
+    }
+    showSelection();
   }
 
   container.append(element);
   draw();
+  const unlisten = selection?.model.listen(showSelection);
   let on = true;
 
   return {
@@ -140,6 +223,7 @@ export function createShapeTable(container: HTMLElement, options: ShapeTableOpti
     dispose(): void {
       if (!on) return;
       on = false;
+      unlisten?.();
       element.remove();
     },
   };

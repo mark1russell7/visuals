@@ -130,6 +130,15 @@ export function hasFocus(element: Element): boolean {
 }
 
 /**
+ * This function gives the one tab stop of a list to one of its items. The arrow keys of the list give the focus to the other items.
+ * With `focus`, the item also gets the focus.
+ */
+export function tabStop(items: readonly HTMLElement[], item: HTMLElement, focus: boolean): void {
+  for (const one of items) setAttribute(one, "tabindex", one === item ? "0" : "-1");
+  if (focus) item.focus();
+}
+
+/**
  * This function connects the pointer and the keys of a chart to its choice: the index of one item of the chart.
  * A pointer chooses the item that `under` gives. The slider `range` gives the items to a keyboard and to a screen reader.
  * The key `Escape` and the loss of the focus remove the choice. A click or a tap in the plot keeps the focus, so its item stays.

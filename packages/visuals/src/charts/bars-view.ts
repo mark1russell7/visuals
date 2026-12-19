@@ -2,6 +2,7 @@ import type { Rect } from "@mark1russell7/layout-contract";
 import { KEY_LINE, chartElements, followChoice, followSize, setAttribute as set } from "./dom.ts";
 import { omissionLog, type ChartLogger } from "./log.ts";
 import { linesAcross, pixel as fmt, type ChartSize } from "./frame.ts";
+import { PICK_KEYS, followPicks, markSelected, pickKeys, selectedPart, selectedText, type ChartSelection } from "./selection.ts";
 import {
   BARS_WORDS,
   barAt,
@@ -15,6 +16,7 @@ import {
   barsText,
   checkBars,
   type Bar,
+  type BarItem,
   type BarsChoice,
   type BarsData,
   type BarsDirection,
@@ -63,6 +65,11 @@ export interface BarsOptions extends BarsLook {
    * A pointer that only moves over a bar does not select it. With this function, the plot shows a pointer for a click.
    */
   readonly onSelect?: ((bar: BarsPick) => void) | undefined;
+  /**
+   * The selection that the chart shares with other viewers. A bar with a selected record is highlighted, and each other bar has less color.
+   * A click, or Enter or Space on the chosen bar, selects the records of the bar. With Shift, it adds them. Escape clears the selection.
+   */
+  readonly selection?: ChartSelection<BarItem> | undefined;
   /**
    * The logger of the warnings about the parts of the options that the chart does not draw. Give the logger of the page, for example `diagnostics` of otel-ts.
    * With no logger, the warnings go to otel-ts in Node, and nowhere in a browser.
@@ -121,6 +128,9 @@ const linesDown = (plot: Rect, xs: readonly number[]): string => xs.map((x) => `
 export function createBars(container: HTMLElement, options: BarsOptions): BarsView {
   const { make, shape, sign } = chartElements(container.ownerDocument);
   const words: BarsWords = { ...BARS_WORDS, ...options.words };
+  const { onSelect, selection } = options;
+  /** With a function or a selection that gets a pick, a click and the keys select a bar. */
+  const picks = onSelect !== undefined || selection !== undefined;
   let data = options.data;
   // The options have each part of the first look.
   let look: BarsLook = options;
@@ -137,6 +147,12 @@ export function createBars(container: HTMLElement, options: BarsOptions): BarsVi
   /** This function gives the stops in the sequence of the bars of the model. */
   const stopsOf = (): readonly Stop[] => bars.categories.flatMap(({ cells }, category) => cells.flatMap((cell, series) => (cell === undefined ? [] : [{ category, series }])));
   let stops = stopsOf();
+  /** This function gives the keys of the records behind each bar. The bar of the other names has the records of each of them. */
+  const recordsOf = (): readonly (readonly string[])[] => {
+    if (selection === undefined) return [];
+    return stops.map(({ category, series }) => (bars.categories[category]?.cells[series]?.items ?? []).flatMap((at) => [data.items[at]].flatMap((item) => (item === undefined ? [] : selection.keys(item, at)))));
+  };
+  let records = recordsOf();
 
   const element = make("div", "visuals-chart visuals-bars");
   element.setAttribute("role", "group");
@@ -187,10 +203,9 @@ export function createBars(container: HTMLElement, options: BarsOptions): BarsVi
     const entries = now !== "ready" || bars.series.length === 1 ? [] : bars.series.map((_, series) => entry(barSign(series), seriesName(series)));
     const references = now !== "ready" ? [] : bars.references.map((line, index) => entry(referenceSign(index), line.name));
     legend.replaceChildren(...entries, ...references);
-    element.toggleAttribute("data-select", options.onSelect !== undefined);
+    element.toggleAttribute("data-select", picks);
     // A screen reader tells the keys that select the chosen bar.
-    if (options.onSelect === undefined) range.removeAttribute("aria-keyshortcuts");
-    else range.setAttribute("aria-keyshortcuts", SELECT_KEYS);
+    if (picks) range.setAttribute("aria-keyshortcuts", selection === undefined ? SELECT_KEYS : PICK_KEYS);
     void logOmissions(look.label ?? "", now === "ready" ? barsOmissions(bars, look) : []);
     range.max = String(Math.max(0, stops.length - 1));
     range.disabled = now !== "ready";
@@ -276,10 +291,17 @@ export function createBars(container: HTMLElement, options: BarsOptions): BarsVi
     show();
   }
 
-  /** This function shows the chosen bar: its border, the readout, and the text of the slider. */
+  /** This function shows the chosen bar and the selected bars: the border, the readout, and the text of the slider. */
   function show(): void {
     const here = state() === "ready" ? stops[Number(range.value)] : undefined;
-    set(range, "aria-valuetext", here === undefined ? (message.textContent ?? "") : barText(bars, here.category, here.series, look, words));
+    const text = here === undefined ? (message.textContent ?? "") : barText(bars, here.category, here.series, look, words);
+    set(range, "aria-valuetext", here === undefined || selection === undefined ? text : selectedText(text, selectedPart(selection.model, records[Number(range.value)] ?? []), selection.words));
+    if (selection !== undefined) {
+      svg.toggleAttribute("data-selection", selection.model.keys().size > 0);
+      marks.forEach((mark, index) => {
+        markSelected(mark, selectedPart(selection.model, records[index] ?? []));
+      });
+    }
     marks.forEach((mark, index) => {
       mark.toggleAttribute("data-on", index === chosen);
     });
@@ -347,34 +369,21 @@ export function createBars(container: HTMLElement, options: BarsOptions): BarsVi
     choose(index, true);
   });
 
-  /** This function selects a bar: it starts `onSelect` with the names and the series of the bar. */
-  function select(index: number | undefined): void {
-    const pick = state() === "ready" ? pickOf(index) : undefined;
-    if (pick !== undefined) options.onSelect?.(pick);
-  }
-  const selects = new AbortController();
-  plot.addEventListener(
-    "click",
-    (event) => {
-      const index = under(event);
+  const unpick = followPicks(
+    plot,
+    range,
+    under,
+    (index, event) => {
       choose(index, true);
-      select(index);
+      const pick = state() === "ready" ? pickOf(index) : undefined;
+      // The selection changes first, so `onSelect` reads the new keys.
+      if (selection !== undefined) pickKeys(selection.model, pick === undefined ? [] : (records[index ?? 0] ?? []), event);
+      if (pick !== undefined) onSelect?.(pick);
     },
-    { signal: selects.signal },
+    () => selection?.model.clear(),
+    picks,
   );
-  range.addEventListener(
-    "keydown",
-    (event) => {
-      if (event.key !== "Enter" && event.key !== " ") return;
-      if (options.onSelect === undefined) return;
-      // The key Space scrolls the page by default.
-      event.preventDefault();
-      const index = Number(range.value);
-      choose(index, true);
-      select(index);
-    },
-    { signal: selects.signal },
-  );
+  const unlisten = selection?.model.listen(show);
 
   range.value = "0";
   container.append(element);
@@ -397,6 +406,7 @@ export function createBars(container: HTMLElement, options: BarsOptions): BarsVi
       faults = checkBars(data);
       bars = barsSet(data, look);
       stops = stopsOf();
+      records = recordsOf();
       const index = indexOf(here);
       chosen = kept && state() === "ready" ? index : undefined;
       drawFrame();
@@ -412,7 +422,8 @@ export function createBars(container: HTMLElement, options: BarsOptions): BarsVi
       unfollow();
       unfollow = undefined;
       unchoose();
-      selects.abort();
+      unpick();
+      unlisten?.();
       element.remove();
     },
   };

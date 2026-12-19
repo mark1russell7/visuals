@@ -4,6 +4,7 @@ import { startDemo } from "./demo.ts";
 import { startFan } from "./fan-demo.ts";
 import { startLanes } from "./lanes-demo.ts";
 import { startLine } from "./line-demo.ts";
+import { startLinked } from "./linked-demo.ts";
 import { startQueue } from "./queue-demo.ts";
 import { startRanges } from "./ranges-demo.ts";
 import { startRoom } from "./room.ts";
@@ -71,6 +72,14 @@ startBars({
   views: byId("bars-views"),
   read: byId("bars-read"),
   table: byId("bars-table"),
+});
+
+startLinked({
+  steps: byId("linked-steps"),
+  hours: byId("linked-hours"),
+  jobs: byId("linked-jobs"),
+  count: byId("linked-count"),
+  clear: byId("linked-clear"),
 });
 
 startQueue({

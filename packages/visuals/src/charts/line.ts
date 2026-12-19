@@ -47,3 +47,4 @@ export { type AxisLimits, type ChartOmission, type ChartReference } from "./part
 export { mountLine, type LineMount, type LineMountInput, type LineProps } from "./line-mount.ts";
 export { createLine, type LineLook, type LineOptions, type LineView } from "./line-view.ts";
 export { TIME_LIMIT, timeAxis, timeTexts, timeTicks, type TimeAxis, type TimeUnit } from "./time-axis.ts";
+export { SELECTION_WORDS, createSelection, type ChartSelection, type Selection, type SelectionWords } from "./selection.ts";

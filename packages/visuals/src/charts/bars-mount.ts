@@ -1,6 +1,7 @@
-import type { BarsData, BarsDirection } from "./bars-model.ts";
+import type { BarItem, BarsData, BarsDirection } from "./bars-model.ts";
 import { createBars, type BarsLook, type BarsPick } from "./bars-view.ts";
 import type { ChartLogger } from "./log.ts";
+import type { ChartSelection } from "./selection.ts";
 import type { AxisLimits, ChartReference } from "./parts.ts";
 
 /** The props of the bar chart in a page document. Each prop is optional, and `BARS_RECORD` has their JSON Schema. */
@@ -58,6 +59,8 @@ export interface BarsMountInput {
   readonly emit?: ((...event: BarsEvent) => void) | undefined;
   /** The logger of the warnings about the parts of the props that the chart does not draw. With no logger, the warnings go to otel-ts in Node, and nowhere in a browser. */
   readonly logger?: ChartLogger | undefined;
+  /** The selection that the chart shares with other viewers of the page. */
+  readonly selection?: ChartSelection<BarItem> | undefined;
 }
 
 /** A bar chart that a host of components put in its page. */
@@ -95,6 +98,7 @@ export function mountBars(element: HTMLElement, input: BarsMountInput): BarsMoun
     ...lookOf(input.props),
     data: input.rows ?? NO_DATA,
     logger: input.logger,
+    selection: input.selection,
     onBar: (bar: BarsPick | undefined) => {
       emit?.("pick", bar ?? NO_BAR);
     },

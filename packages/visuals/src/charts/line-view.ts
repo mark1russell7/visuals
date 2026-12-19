@@ -2,8 +2,9 @@ import type { Rect } from "@mark1russell7/layout-contract";
 import { axisPart, type AxisRule, type ChartAxis } from "./axis.ts";
 import { KEY_LINE, TICK_GAP, chartElements, followChoice, followSize, leftFor, setAttribute as set, thinTexts } from "./dom.ts";
 import { linesAcross, nearestAt, pixel as fmt, type ChartTick } from "./frame.ts";
-import { LINE_INSET, LINE_WORDS, checkLine, lineFormat, lineNames, lineOmissions, linePicture, lineReadout, lineSet, lineText, lineTimeAt, type LineChoice, type LineData, type LineFault, type LineFormat, type LineModel, type LinePictureOptions, type LineWords } from "./line-model.ts";
+import { LINE_INSET, LINE_WORDS, checkLine, lineFormat, lineNames, lineOmissions, linePicture, lineReadout, lineSet, lineText, lineTimeAt, type LineChoice, type LineData, type LineFault, type LineFormat, type LineModel, type LinePictureOptions, type LinePoint, type LineWords } from "./line-model.ts";
 import { omissionLog, type ChartLogger } from "./log.ts";
+import { PICK_KEYS, followPicks, markSelected, pickKeys, selectedPart, selectedText, type ChartSelection } from "./selection.ts";
 
 /**
  * The parts of the look of a line chart that change with its data.
@@ -33,6 +34,11 @@ export interface LineOptions extends LineLook {
    */
   readonly onTime?: ((time: number | undefined) => void) | undefined;
   /**
+   * The selection that the chart shares with other viewers. A point with a selected record has a dot, and the lines have less color.
+   * A click, or Enter or Space on the chosen time, selects the records of each point at that time. With Shift, it adds them. Escape clears the selection.
+   */
+  readonly selection?: ChartSelection<LinePoint> | undefined;
+  /**
    * The logger of the warnings about the parts of the options that the chart does not draw. Give the logger of the page, for example `diagnostics` of otel-ts.
    * With no logger, the warnings go to otel-ts in Node, and nowhere in a browser.
    */
@@ -60,6 +66,9 @@ export interface LineView {
 /** The radius of the dot of a line at the chosen time, in CSS pixels. */
 const DOT = 4;
 
+/** The radius of the dot of a selected point, in CSS pixels. It is larger, so the dot of the chosen time does not hide it. */
+const PICKED_DOT = 5.5;
+
 /** The space between the name of the difference curve and its plot, in CSS pixels. */
 const HEAD_GAP = 12;
 
@@ -85,6 +94,24 @@ export function createLine(container: HTMLElement, options: LineOptions): LineVi
   /** The space for the texts of the axes of the values. The view measures the texts after it draws them. */
   let left = LINE_INSET.left;
   let chosen: number | undefined;
+  const { selection } = options;
+  /** One point of the data: the index of its time, its series from 1, and the keys of its records. */
+  interface Spot {
+    readonly at: number;
+    readonly series: number;
+    readonly value: number;
+    readonly keys: readonly string[];
+  }
+  /** This function gives the points of the data with the keys of their records. */
+  const spotsOf = (): readonly Spot[] => {
+    if (selection === undefined) return [];
+    const times = new Map(lines.times.map((time, at) => [time, at]));
+    const series = new Map(lines.series.map(({ name }, at) => [name, at + 1]));
+    return data.points.map((point, index) => ({ at: times.get(point.time) ?? 0, series: series.get(point.series ?? "") ?? 1, value: point.value, keys: selection.keys(point, index) }));
+  };
+  let spots = spotsOf();
+  /** This function gives the keys of the records at one time. */
+  const recordsAt = (at: number | undefined): readonly string[] => spots.flatMap((spot) => (spot.at === at ? spot.keys : []));
 
   /** This function gives the sign of a series. A dashed series has a dashed sign. */
   const lineSign = (series: number): SVGSVGElement => {
@@ -149,6 +176,8 @@ export function createLine(container: HTMLElement, options: LineOptions): LineVi
 
   /** The line and the dots of the chosen time. The style sheet shows them only with the attribute `data-on`. */
   const cross = shape("g", "visuals-line-cross");
+  /** The dots of the points with a selected record. */
+  const picked = shape("g", "visuals-line-picked");
 
   /** This function puts the parts of a model in the page, and gives the texts of the axes. */
   function paint(next: LineModel): { readonly values: readonly SVGTextElement[]; readonly times: readonly SVGTextElement[] } {
@@ -178,6 +207,7 @@ export function createLine(container: HTMLElement, options: LineOptions): LineVi
         return name;
       }),
       ...(below === undefined ? [] : [head, grid(below.plot, below.yTicks), zero(below.plot, below.zero), shape("path", "visuals-line-line", { d: below.path, "data-series": "difference" })]),
+      picked,
       cross,
     );
     return { values, times };
@@ -189,6 +219,7 @@ export function createLine(container: HTMLElement, options: LineOptions): LineVi
     if (state() !== "ready" || size.width <= 0 || size.height <= 0) {
       model = undefined;
       svg.replaceChildren();
+      showSelection();
       show();
       return;
     }
@@ -203,14 +234,35 @@ export function createLine(container: HTMLElement, options: LineOptions): LineVi
       texts = paint(model);
     }
     thinTexts(texts.times);
+    showSelection();
     show();
+  }
+
+  /** This function gives the place of a value in a plot, in CSS pixels. */
+  const placeOf = (box: Rect, axis: ChartAxis, value: number): number => box.y + (1 - axisPart(axis, value)) * box.h;
+
+  /** This function shows the points with a selected record as dots. The dot is empty when only some records of the point are selected. */
+  function showSelection(): void {
+    if (selection === undefined) return;
+    svg.toggleAttribute("data-selection", selection.model.keys().size > 0);
+    picked.replaceChildren(
+      ...spots.flatMap(({ at, series, value, keys }) => {
+        const part = selectedPart(selection.model, keys);
+        const x = model?.times[at];
+        if (model === undefined || x === undefined || part === undefined) return [];
+        const dot = shape("circle", "visuals-line-dot", { cx: fmt(x), cy: fmt(placeOf(model.plot, model.y, value)), r: PICKED_DOT, "data-series": series });
+        markSelected(dot, part);
+        return [dot];
+      }),
+    );
   }
 
   /** This function shows the chosen time: the line and the dots in the picture, the readout, and the text of the slider. */
   function show(): void {
     const ready = state() === "ready";
     const here = ready ? lineReadout(lines, Number(range.value)) : undefined;
-    set(range, "aria-valuetext", here === undefined ? (message.textContent ?? "") : lineText(lines, here, look.format, words));
+    const told = here === undefined ? (message.textContent ?? "") : lineText(lines, here, look.format, words);
+    set(range, "aria-valuetext", here === undefined || selection === undefined ? told : selectedText(told, selectedPart(selection.model, recordsAt(here.index)), selection.words));
     const values = ready && chosen !== undefined ? lineReadout(lines, chosen) : undefined;
     if (values === undefined) {
       cross.removeAttribute("data-on");
@@ -240,12 +292,11 @@ export function createLine(container: HTMLElement, options: LineOptions): LineVi
     const { plot: box, difference: below, y: axis } = model;
     const x = model.times[values.index] ?? box.x;
     const dot = (y: number, series: number | string): SVGCircleElement => shape("circle", "visuals-line-dot", { cx: fmt(x), cy: fmt(y), r: DOT, "data-series": series });
-    const y = (place: Rect, scale: ChartAxis, value: number): number => place.y + (1 - axisPart(scale, value)) * place.h;
     const foot = below?.plot ?? box;
     cross.replaceChildren(
       shape("path", "visuals-line-rule", { d: `M${fmt(x)} ${fmt(box.y)}V${fmt(foot.y + foot.h)}` }),
-      ...values.values.flatMap((knot, series) => (knot === undefined ? [] : [dot(y(box, axis, knot.value), series + 1)])),
-      ...(below === undefined || values.difference === undefined ? [] : [dot(y(below.plot, below.y, values.difference), "difference")]),
+      ...values.values.flatMap((knot, series) => (knot === undefined ? [] : [dot(placeOf(box, axis, knot.value), series + 1)])),
+      ...(below === undefined || values.difference === undefined ? [] : [dot(placeOf(below.plot, below.y, values.difference), "difference")]),
     );
     cross.setAttribute("data-on", "");
   }
@@ -260,15 +311,42 @@ export function createLine(container: HTMLElement, options: LineOptions): LineVi
     if (tell) options.onTime?.(next === undefined ? undefined : lines.times[next]);
   }
 
+  /** This function gives the time that is nearest to a pointer. */
+  const under = (event: MouseEvent): number | undefined => model && lineTimeAt(model, event.clientX - svg.getBoundingClientRect().left);
   const unchoose = followChoice(
     plot,
     range,
-    (event) => model && lineTimeAt(model, event.clientX - svg.getBoundingClientRect().left),
+    under,
     () => chosen,
     (index) => {
       choose(index, true);
     },
   );
+
+  const unpick =
+    selection &&
+    followPicks(
+      plot,
+      range,
+      under,
+      (index, event) => {
+        choose(index, true);
+        pickKeys(selection.model, state() === "ready" ? recordsAt(index) : [], event);
+      },
+      () => {
+        selection.model.clear();
+      },
+      true,
+    );
+  const unlisten = selection?.model.listen(() => {
+    showSelection();
+    show();
+  });
+  if (selection !== undefined) {
+    element.toggleAttribute("data-select", true);
+    // A screen reader tells the keys that select the chosen time.
+    range.setAttribute("aria-keyshortcuts", PICK_KEYS);
+  }
 
   range.value = "0";
   container.append(element);
@@ -292,6 +370,7 @@ export function createLine(container: HTMLElement, options: LineOptions): LineVi
       lines = lineSet(data, look);
       names = lineNames(lines, words);
       format = lineFormat(lines, look.format);
+      spots = spotsOf();
       const index = here === undefined ? -1 : lines.times.indexOf(here);
       chosen = kept === undefined || index < 0 || state() !== "ready" ? undefined : index;
       drawFrame();
@@ -307,6 +386,8 @@ export function createLine(container: HTMLElement, options: LineOptions): LineVi
       unfollow();
       unfollow = undefined;
       unchoose();
+      unpick?.();
+      unlisten?.();
       element.remove();
     },
   };

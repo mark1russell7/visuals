@@ -857,6 +857,42 @@ barsClear("change");
 click(barsSample("groups"));
 check("the first sample of the bar chart comes back", await until(() => barsRows().length === 4 && barsParts("mark").length === 10 && text(BARS_READOUT) === ""), [barsRows().length, barsParts("mark").length]);
 
+// The linked viewers: a bar chart, a line chart and a table with one selection. A pick in one of them highlights the same jobs in the others.
+$("#linked-steps")?.scrollIntoView();
+const linkedMarks = (): readonly (string | null)[] => $$("#linked-steps .visuals-bars-picture .visuals-bars-mark").map((mark) => mark.getAttribute("data-selected"));
+const linkedDots = (): readonly (string | null)[] => $$("#linked-hours .visuals-line-picked .visuals-line-dot").map((dot) => dot.getAttribute("data-selected"));
+const linkedJobs = (): readonly string[] => $$("#linked-jobs .visuals-table-row[data-selected]").map((row) => row.querySelector("th")?.textContent ?? "");
+const linkedKey = (element: Element | null, key: string, shiftKey = false): unknown => element?.dispatchEvent(new KeyboardEvent("keydown", { key, shiftKey, bubbles: true, cancelable: true }));
+const linkedEmpty = (): boolean => linkedMarks().every((part) => part === null) && linkedDots().length === 0 && linkedJobs().length === 0 && text("#linked-count").startsWith("No job is selected.");
+check("the page shows the three linked viewers", await until(() => linkedMarks().length === 4 && $$("#linked-jobs .visuals-table-row").length === 12 && $("#linked-hours .visuals-line-line") !== null, 8000), [linkedMarks().length, $$("#linked-jobs .visuals-table-row").length]);
+check("no job is selected before a pick", linkedEmpty(), text("#linked-count"));
+{
+  const plot = $("#linked-steps .visuals-bars-plot");
+  const docs = $$("#linked-steps .visuals-bars-picture .visuals-bars-mark")[3]?.getBoundingClientRect();
+  if (plot !== null && docs !== undefined) press(plot, "mouse", docs.left + docs.width / 2, docs.top + docs.height / 2);
+  check("a click on a bar highlights its jobs in the line chart and in the table", await until(() => linkedDots().join() === "some,some" && linkedJobs().join() === "docs-10,docs-12"), [linkedMarks(), linkedDots(), linkedJobs()]);
+  check("the page tells the count of the selected jobs", text("#linked-count") === "2 of 12 jobs selected, with 13 minutes.", text("#linked-count"));
+  unfocus();
+  const [on, off] = [3, 0].map((at) => $$("#linked-steps .visuals-bars-picture .visuals-bars-mark")[at]);
+  check("a bar with no selected job has less color", await until(() => on !== undefined && off !== undefined && Number(getComputedStyle(off).opacity) < 0.5 && Number(getComputedStyle(on).opacity) > 0.9), [on, off].map((bar) => bar && getComputedStyle(bar).opacity));
+}
+linkedKey($("#linked-hours .visuals-line-range"), "Enter");
+check("Enter on a time highlights its jobs in the bars and in the table", await until(() => linkedMarks().join() === "some,some,," && linkedJobs().join() === "build-8,test-8"), [linkedMarks(), linkedJobs()]);
+{
+  const rows = $$("#linked-jobs .visuals-table-row");
+  rows[0]?.focus();
+  linkedKey(rows[0] ?? null, "ArrowDown");
+  check("the arrow keys go through the rows of the table", document.activeElement === rows[1], document.activeElement?.className);
+  linkedKey(rows[2] ?? null, "Enter", true);
+  check("Shift and Enter on a row add its job", await until(() => linkedJobs().join() === "build-8,test-8,build-9"), linkedJobs());
+  linkedKey(rows[2] ?? null, "Escape");
+  check("Escape clears the selection in each viewer", await until(linkedEmpty), [linkedMarks(), linkedDots(), linkedJobs()]);
+  rows[1]?.click();
+  check("a click on a row highlights its job", await until(() => linkedJobs().join() === "test-8" && linkedDots().join() === "some"), [linkedJobs(), linkedDots()]);
+}
+click("#linked-clear");
+check("the button clears the selection in each viewer", await until(linkedEmpty), [linkedMarks(), linkedDots(), linkedJobs()]);
+
 // The chart of a queue: the queue of the entry `charts/queue`. Its slider gives the jobs to a keyboard, and the pointer finds the chip below it.
 $("#queue")?.scrollIntoView();
 const QUEUE = "#queue .visuals-queue";

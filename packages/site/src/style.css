@@ -535,11 +535,12 @@ button {
   }
 }
 
-/* The forecast, the lanes, the line chart, the bar chart, the queue and the range cards: the fourth to the ninth plate. A wide page puts their charts at the left, as the globe is. */
+/* The forecast, the lanes, the line chart, the bar chart, the linked viewers, the queue and the range cards: the fourth to the tenth plate. A wide page puts their charts at the left, as the globe is. */
 .plate-bars,
 .plate-fan,
 .plate-lanes,
 .plate-line,
+.plate-linked,
 .plate-queue,
 .plate-ranges {
   margin-top: 4rem;
@@ -549,6 +550,7 @@ button {
 .plate-fan h2,
 .plate-lanes h2,
 .plate-line h2,
+.plate-linked h2,
 .plate-queue h2,
 .plate-ranges h2 {
   margin-top: 0;
@@ -559,6 +561,7 @@ button {
 .fan,
 .lanes,
 .line,
+.linked,
 .queue,
 .ranges {
   --chart-ink: var(--ink);
@@ -582,6 +585,23 @@ button {
   --chart-height: clamp(14rem, 40vh, 19rem);
 }
 
+/* The two linked charts are one below the other, so each of them is low. A person then sees the two of them together. */
+.linked {
+  --chart-height: clamp(9rem, 22vh, 12rem);
+}
+
+/* The line with the count of the selected jobs. It keeps its height, so the table below it does not move. */
+.linked-count {
+  min-height: 1.6em;
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.plate-linked .views {
+  margin-bottom: 0.75rem;
+}
+
 /* The hatch of the lanes has the color of the level `over` of the page. Each lane has the same height at each count of lanes. */
 .lanes {
   --chart-alert: var(--level-over);
@@ -599,6 +619,7 @@ button {
 .fan-title,
 .lanes-title,
 .line-title,
+.linked-title,
 .queue-title,
 .ranges-title {
   min-height: 1.6em;
@@ -611,6 +632,7 @@ button {
 .plate-fan .views,
 .plate-lanes .views,
 .plate-line .views,
+.plate-linked .views,
 .plate-queue .views,
 .plate-ranges .views {
   justify-content: flex-start;
@@ -631,6 +653,7 @@ button {
 .plate-fan .hint,
 .plate-lanes .hint,
 .plate-line .hint,
+.plate-linked .hint,
 .plate-queue .hint,
 .plate-ranges .hint {
   text-align: start;
