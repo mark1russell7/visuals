@@ -1538,6 +1538,65 @@ view.setData({ ...data, edges: [] });
 - The view has no limit on its rows. For many thousands of rows, give it a part of the data.
 - `SHAPE_TABLES` has the table of each shape. `shapeTableGaps` compares it with a registry of shapes, and it names each shape that has no table.
 
+## One selection in many viewers
+
+The bar chart, the line chart and the table can share one selection. A selection in one viewer then highlights the same records in the others.
+The selection is a set of record keys with no framework. Each viewer tells the keys of the records behind its marks.
+
+```ts
+import { createBars } from "@mark1russell7/visuals/charts/bars";
+import { createSelection } from "@mark1russell7/visuals/charts/core";
+import { createLine } from "@mark1russell7/visuals/charts/line";
+import { createShapeTable } from "@mark1russell7/visuals/charts/table";
+import "@mark1russell7/visuals/charts.css";
+
+const jobs = [
+  { id: "build-0", step: "Build", time: 0, minutes: 6 },
+  { id: "test-0", step: "Test", time: 0, minutes: 14 },
+  { id: "build-1", step: "Build", time: 3_600_000, minutes: 9 },
+];
+const idsOf = (keep: (job: (typeof jobs)[number]) => boolean) => jobs.filter(keep).map((job) => job.id);
+
+const model = createSelection();
+
+createBars(document.body, {
+  label: "Minutes of each step",
+  data: { items: [{ name: "Build", value: 15 }, { name: "Test", value: 14 }] },
+  selection: { model, keys: (item) => idsOf((job) => job.step === item.name) },
+});
+createLine(document.body, {
+  label: "Minutes of each hour",
+  data: { points: [{ time: 0, value: 20 }, { time: 3_600_000, value: 9 }] },
+  selection: { model, keys: (point) => idsOf((job) => job.time === point.time) },
+});
+createShapeTable(document.body, {
+  label: "Jobs",
+  shape: "table",
+  data: { rows: jobs },
+  selection: { model, keys: ({ cells }) => [String(cells[0])] },
+});
+
+// The page reads and changes the same selection.
+const stop = model.listen((keys) => {
+  console.log([...keys]);
+});
+model.set(["build-0"]);
+model.add(["test-0"]);
+model.clear();
+stop();
+```
+
+- `set` replaces the keys, `add` adds keys, and `clear` removes each key. A listener starts only after a change.
+- A click on a bar, a time or a row selects its records. A second click on the same mark clears the selection, and so does a click on an empty place of the bar chart.
+- With Shift, Ctrl or Cmd, a click adds the records of the mark. It removes them when each of them is selected.
+- With the keyboard, the arrow keys choose a bar, a time or a row. Enter or Space selects it, Shift and Enter add it, and Escape clears the selection.
+- A mark with only some selected records has a weaker highlight: a bar with less color, an empty dot or a paler row.
+- A time of the line chart selects the records of each series at that time.
+- With a selection, the table has the role `grid`, and each row tells a screen reader if it is selected. The text of the slider of a chart ends with "Selected" or "Partly selected".
+- The option `words` of a selection gives these two words in a different language. `SELECTION_WORDS` has the English words.
+- New data keeps the selection. A key that no viewer has stays in the set until the page removes it.
+- `mountBars` and `mountLine` take the same input `selection`.
+
 ## The entries and the colors of the charts
 
 Each chart has an entry of its own. A page with no bundler loads only the chart that it shows.
@@ -1551,7 +1610,7 @@ Each chart has an entry of its own. A page with no bundler loads only the chart 
 | `/charts/queue` | The queue: its data, its check, its picture and its view. |
 | `/charts/ranges` | The range cards: their data, their check, their picture and their view. |
 | `/charts/table` | The table of each data shape: its columns, its rows and its view. |
-| `/charts/core` | The parts that the charts share: the axes, the frame of a plot and the shared words. |
+| `/charts/core` | The parts that the charts share: the axes, the frame of a plot, the shared words and the selection of many viewers. |
 | `/charts` | Each name of the eight entries above. A page with a bundler imports from it. |
 | `/charts/catalog` | The records of the charts for a catalog of components. The line chart and the bar chart have a record. |
 

@@ -1,4 +1,4 @@
-import { chartElements, hasFocus, setAttribute as set } from "./dom.ts";
+import { chartElements, hasFocus, setAttribute as set, tabStop } from "./dom.ts";
 import { PICK_KEYS, markSelected, pickKeys, selectedPart, type ChartSelection } from "./selection.ts";
 import { shapeCellText, tableOf, type ShapeCell, type ShapeTable, type ShapeTableColumn, type ShapeTablePart } from "./shape-table-model.ts";
 import { CHART_WORDS } from "./words.ts";
@@ -105,8 +105,7 @@ export function createShapeTable(container: HTMLElement, options: ShapeTableOpti
 
   /** This function gives the tab stop of a part to one of its rows. Each other row of the part gets the focus from the arrow keys. */
   function stopAt(row: Line, focus: boolean): void {
-    for (const { line, part } of shown) if (part === row.part) set(line, "tabindex", line === row.line ? "0" : "-1");
-    if (focus) row.line.focus();
+    tabStop(shown.filter(({ part }) => part === row.part).map(({ line }) => line), row.line, focus);
   }
 
   /** This function connects a row to the selection. The listeners go with the element of the row. */

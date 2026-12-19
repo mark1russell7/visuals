@@ -79,7 +79,7 @@ export interface ChartSelection<Row> {
   readonly model: Selection;
   /**
    * This function gives the keys of the records behind a row of the data. `index` is the place of the row in the data.
-   * A row that is the sum of many records has many keys, and a row with no key is never selected.
+   * A row that is the sum of many records has many keys, and a row with no key has no highlight.
    */
   readonly keys: (row: Row, index: number) => readonly string[];
   /** The words of a mark with selected records. The default is `SELECTION_WORDS`. */
@@ -128,3 +128,37 @@ export function pickKeys(model: Selection, keys: readonly string[], event: PickE
 
 /** The keys of a pick on the slider of a chart with a selection, in the form of the attribute `aria-keyshortcuts`. */
 export const PICK_KEYS = "Enter Space Shift+Enter Escape";
+
+/**
+ * This function connects a click and the keys of a chart to its picks. A click picks the item below it, or no item.
+ * With `keys`, Enter and Space on the slider pick its item, and Escape starts `clear`.
+ * The function that it gives removes the listeners.
+ */
+export function followPicks(
+  plot: HTMLElement,
+  range: HTMLInputElement,
+  under: (event: MouseEvent) => number | undefined,
+  pick: (index: number | undefined, event: MouseEvent | KeyboardEvent) => void,
+  clear: () => void,
+  keys: boolean,
+): () => void {
+  const stop = new AbortController();
+  const on = { signal: stop.signal };
+  plot.addEventListener("click", (event) => void pick(under(event), event), on);
+  if (keys) {
+    range.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key === "Escape") clear();
+        if (event.key !== "Enter" && event.key !== " ") return;
+        // The key Space scrolls the page by default.
+        event.preventDefault();
+        pick(Number(range.value), event);
+      },
+      on,
+    );
+  }
+  return () => {
+    stop.abort();
+  };
+}

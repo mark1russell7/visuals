@@ -20,22 +20,25 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // Measured: 43,263 bytes on 2026-12-18, with no doc comments. 43,263 × 1.1 = 47,590. The model places each text, so the view needs no second layout.
   // The earlier measure was 32,920 bytes on 2026-12-15. The view now draws reference lines, a marked bar and notes, selects a bar and records each part that it does not draw.
   // The records go to the logger of the page. Only in Node, the view loads the logger of otel-ts.
+  // The measure is 46,742 bytes on 2026-12-19, with the shared selection. The budget stays, because the entry fits.
   ["charts/bars", 47_600],
   // Measured: 25,752 bytes on 2026-12-12, with no doc comments. 25,752 × 1.1 = 28,327.
   ["charts/fan", 28_400],
   // Measured: 28,326 bytes on 2026-12-12, with no doc comments. 28,326 × 1.1 = 31,159.
   ["charts/lanes", 31_200],
   // Measured: 25,645 bytes on 2026-12-12, with no doc comments. 25,645 × 1.1 = 28,210.
-  // Measured: 41,872 bytes on 2026-12-18, with no doc comments. 41,872 × 1.1 = 46,060. The view has two plots and an axis of the time.
+  // Measured: 46,717 bytes on 2026-12-19, with no doc comments. 46,717 × 1.1 = 51,389. The view has two plots and an axis of the time.
+  // The measure was 41,872 bytes on 2026-12-18. The view now has a selection that it shares with other viewers, with the dots of the selected points.
   // The earlier measure was 33,501 bytes on 2026-12-15. The view now draws reference lines, dashed series and axis limits, and records each part that it does not draw.
   // The records go to the logger of the page. Only in Node, the view loads the logger of otel-ts.
-  ["charts/line", 46_100],
+  ["charts/line", 51_400],
   ["charts/queue", 28_300],
   // Measured: 28,332 bytes on 2026-12-12, with no doc comments. 28,332 × 1.1 = 31,166.
   ["charts/ranges", 31_200],
   // Measured: 16,067 bytes on 2026-12-15, with no doc comments. It includes the code of `@mark1russell7/optional/read`.
-  // The first measure was 15,242 bytes, and 15,242 × 1.1 = 16,766. The budget stays at that value, because the entry fits.
-  ["charts/table", 16_800],
+  // The first measure was 15,242 bytes, and 15,242 × 1.1 = 16,766.
+  // Measured: 21,391 bytes on 2026-12-19. 21,391 × 1.1 = 23,530. The view now has a selection that it shares with other viewers, with the keys of its rows.
+  ["charts/table", 23_600],
 ]);
 
 /** The entry that gives each view together. */

@@ -130,6 +130,15 @@ export function hasFocus(element: Element): boolean {
 }
 
 /**
+ * This function gives the one tab stop of a list to one of its items. The arrow keys of the list give the focus to the other items.
+ * With `focus`, the item also gets the focus.
+ */
+export function tabStop(items: readonly HTMLElement[], item: HTMLElement, focus: boolean): void {
+  for (const one of items) setAttribute(one, "tabindex", one === item ? "0" : "-1");
+  if (focus) item.focus();
+}
+
+/**
  * This function connects the pointer and the keys of a chart to its choice: the index of one item of the chart.
  * A pointer chooses the item that `under` gives. The slider `range` gives the items to a keyboard and to a screen reader.
  * The key `Escape` and the loss of the focus remove the choice. A click or a tap in the plot keeps the focus, so its item stays.
@@ -187,40 +196,6 @@ export function followChoice(
     },
     on,
   );
-  return () => {
-    stop.abort();
-  };
-}
-
-/**
- * This function connects a click and the keys of a chart to its picks. A click picks the item below it, or no item.
- * With `keys`, Enter and Space on the slider pick its item, and Escape starts `clear`.
- * The function that it gives removes the listeners.
- */
-export function followPicks(
-  plot: HTMLElement,
-  range: HTMLInputElement,
-  under: (event: MouseEvent) => number | undefined,
-  pick: (index: number | undefined, event: MouseEvent | KeyboardEvent) => void,
-  clear: () => void,
-  keys: boolean,
-): () => void {
-  const stop = new AbortController();
-  const on = { signal: stop.signal };
-  plot.addEventListener("click", (event) => void pick(under(event), event), on);
-  if (keys) {
-    range.addEventListener(
-      "keydown",
-      (event) => {
-        if (event.key === "Escape") clear();
-        if (event.key !== "Enter" && event.key !== " ") return;
-        // The key Space scrolls the page by default.
-        event.preventDefault();
-        pick(Number(range.value), event);
-      },
-      on,
-    );
-  }
   return () => {
     stop.abort();
   };

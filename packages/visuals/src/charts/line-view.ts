@@ -1,10 +1,10 @@
 import type { Rect } from "@mark1russell7/layout-contract";
 import { axisPart, type AxisRule, type ChartAxis } from "./axis.ts";
-import { KEY_LINE, TICK_GAP, chartElements, followChoice, followPicks, followSize, leftFor, setAttribute as set, thinTexts } from "./dom.ts";
+import { KEY_LINE, TICK_GAP, chartElements, followChoice, followSize, leftFor, setAttribute as set, thinTexts } from "./dom.ts";
 import { linesAcross, nearestAt, pixel as fmt, type ChartTick } from "./frame.ts";
 import { LINE_INSET, LINE_WORDS, checkLine, lineFormat, lineNames, lineOmissions, linePicture, lineReadout, lineSet, lineText, lineTimeAt, type LineChoice, type LineData, type LineFault, type LineFormat, type LineModel, type LinePictureOptions, type LinePoint, type LineWords } from "./line-model.ts";
 import { omissionLog, type ChartLogger } from "./log.ts";
-import { PICK_KEYS, markSelected, pickKeys, selectedPart, selectedText, type ChartSelection } from "./selection.ts";
+import { PICK_KEYS, followPicks, markSelected, pickKeys, selectedPart, selectedText, type ChartSelection } from "./selection.ts";
 
 /**
  * The parts of the look of a line chart that change with its data.
@@ -95,7 +95,7 @@ export function createLine(container: HTMLElement, options: LineOptions): LineVi
   let left = LINE_INSET.left;
   let chosen: number | undefined;
   const { selection } = options;
-  /** One point of the data: its times index, its series from 1, and the keys of its records. */
+  /** One point of the data: the index of its time, its series from 1, and the keys of its records. */
   interface Spot {
     readonly at: number;
     readonly series: number;
@@ -241,7 +241,7 @@ export function createLine(container: HTMLElement, options: LineOptions): LineVi
   /** This function gives the place of a value in a plot, in CSS pixels. */
   const placeOf = (box: Rect, axis: ChartAxis, value: number): number => box.y + (1 - axisPart(axis, value)) * box.h;
 
-  /** This function shows the selected points: a full dot for a point with only selected records, and an empty dot for a point with some of them. */
+  /** This function shows the points with a selected record as dots. The dot is empty when only some records of the point are selected. */
   function showSelection(): void {
     if (selection === undefined) return;
     svg.toggleAttribute("data-selection", selection.model.keys().size > 0);

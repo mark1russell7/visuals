@@ -1,8 +1,8 @@
 import type { Rect } from "@mark1russell7/layout-contract";
-import { KEY_LINE, chartElements, followChoice, followPicks, followSize, setAttribute as set } from "./dom.ts";
+import { KEY_LINE, chartElements, followChoice, followSize, setAttribute as set } from "./dom.ts";
 import { omissionLog, type ChartLogger } from "./log.ts";
 import { linesAcross, pixel as fmt, type ChartSize } from "./frame.ts";
-import { PICK_KEYS, markSelected, pickKeys, selectedPart, selectedText, type ChartSelection } from "./selection.ts";
+import { PICK_KEYS, followPicks, markSelected, pickKeys, selectedPart, selectedText, type ChartSelection } from "./selection.ts";
 import {
   BARS_WORDS,
   barAt,
