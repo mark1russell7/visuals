@@ -67,7 +67,11 @@ export interface ObservedCall<T> {
   readonly output: (result: T) => Counts;
 }
 
-/** This function starts the plain function in an active span and records the metrics and the log record of the call. An error goes to the caller unchanged. */
+/**
+ * This function starts the plain function in an active span and records the metrics and the log record of the call. An error goes to the caller unchanged.
+ *
+ * This helper is a copy of the helper of `@procedures/scheduler`. Its home is `@procedures/client`: https://github.com/mark1russell7/client/issues/1014
+ */
 export function observed<T>(call: ObservedCall<T>, run: () => T): T {
   const procedure = call.path.join(".");
   const started = performance.now();
