@@ -205,7 +205,7 @@ export function createHeat(container: HTMLElement, options: HeatOptions): HeatVi
       table.replaceChildren();
       legend.replaceChildren();
     }
-    if (focused >= 0) cells[stop]?.focus();
+    if (focused >= 0) focusCell(stop);
     show();
   }
 

@@ -106,6 +106,15 @@ describe("createHeat", () => {
     expect(cells().filter((cell) => cell.getAttribute("data-on") === "")).toHaveLength(1);
   });
 
+  it("keeps the focus on its cell after new data with a different sequence", () => {
+    const { view, cells, host } = made();
+    cells()[0]!.dispatchEvent(key("ArrowRight"));
+    view.setData({ cells: [...JOBS.cells].reverse() });
+    const focused = (host.ownerDocument as { activeElement: unknown }).activeElement;
+    expect(focused).toBe(cells().find((cell) => cell.getAttribute("aria-label") === "Build, Windows: 21"));
+    expect(cells().filter((cell) => cell.getAttribute("tabindex") === "0")).toEqual([focused]);
+  });
+
   it("shows the first fault of the data, and no cell", () => {
     const { one, cells, view } = made({ cells: [{ row: "A", column: "B", value: Number.NaN }] });
     expect(one("visuals-heat").getAttribute("data-state")).toBe("fault");
