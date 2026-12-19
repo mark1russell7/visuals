@@ -30,6 +30,8 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // It includes the table view of `./charts/table`, about 17,000 bytes: the chart shows the table when it has no picture.
   // It also includes the strongly connected components of `@mark1russell7/collections/graph`, which find the loops of a flow.
   ["charts/flow", 53_700],
+  // Measured: 27,815 bytes on 2026-12-19, with no doc comments. 27,815 × 1.1 = 30,597.
+  ["charts/heat", 30_600],
   // Measured: 10,423 bytes on 2026-12-19, with no doc comments. 10,423 × 1.1 = 11,465. The held bar: a text with each value and a thin bar.
   ["charts/held", 11_500],
   // Measured: 39,329 bytes on 2026-12-19, with no doc comments. 39,329 × 1.1 = 43,262. The view now draws the data of the shape `lanes`:
@@ -187,6 +189,7 @@ export default defineConfig({
     "src/charts/core.ts",
     "src/charts/fan.ts",
     "src/charts/flow.ts",
+    "src/charts/heat.ts",
     "src/charts/held.ts",
     "src/charts/lanes.ts",
     "src/charts/line.ts",

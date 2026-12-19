@@ -654,6 +654,37 @@ type FlowProps: build/flow.chunk.d.ts#FlowProps
 type FlowView: build/flow.chunk.d.ts#FlowView
 type FlowViewOptions: build/flow.chunk.d.ts#FlowViewOptions
 type FlowWords: build/flow.chunk.d.ts#FlowWords
+HEAT_FAULT_CODES: build/heat.chunk.d.ts#HEAT_FAULT_CODES
+HEAT_LEVELS: build/heat.chunk.d.ts#HEAT_LEVELS
+HEAT_ROW: build/heat.chunk.d.ts#HEAT_ROW
+HEAT_STEPS: build/heat.chunk.d.ts#HEAT_STEPS
+HEAT_STEP_RANGE: build/heat.chunk.d.ts#HEAT_STEP_RANGE
+HEAT_WORDS: build/heat.chunk.d.ts#HEAT_WORDS
+type HeatCell: build/heat.chunk.d.ts#HeatCell
+type HeatData: build/heat.chunk.d.ts#HeatData
+type HeatEvent: build/heat.chunk.d.ts#HeatEvent
+type HeatFault: build/heat.chunk.d.ts#HeatFault
+type HeatFaultCode: build/heat.chunk.d.ts#HeatFaultCode
+type HeatFormat: build/heat.chunk.d.ts#HeatFormat
+type HeatItem: build/heat.chunk.d.ts#HeatItem
+type HeatLabel: build/heat.chunk.d.ts#HeatLabel
+type HeatLegendEntry: build/heat.chunk.d.ts#HeatLegendEntry
+type HeatLook: build/heat.chunk.d.ts#HeatLook
+type HeatModel: build/heat.chunk.d.ts#HeatModel
+type HeatModelOptions: build/heat.chunk.d.ts#HeatModelOptions
+type HeatMount: build/heat.chunk.d.ts#HeatMount
+type HeatMountInput: build/heat.chunk.d.ts#HeatMountInput
+type HeatOptions: build/heat.chunk.d.ts#HeatOptions
+type HeatPick: build/heat.chunk.d.ts#HeatPick
+type HeatPicked: build/heat.chunk.d.ts#HeatPicked
+type HeatPictureOptions: build/heat.chunk.d.ts#HeatPictureOptions
+type HeatProps: build/heat.chunk.d.ts#HeatProps
+type HeatScale: build/heat.chunk.d.ts#HeatScale
+type HeatScaleOptions: build/heat.chunk.d.ts#HeatScaleOptions
+type HeatSet: build/heat.chunk.d.ts#HeatSet
+type HeatStep: build/heat.chunk.d.ts#HeatStep
+type HeatView: build/heat.chunk.d.ts#HeatView
+type HeatWords: build/heat.chunk.d.ts#HeatWords
 LANES_FAULT_CODES: build/lanes.chunk.d.ts#LANES_FAULT_CODES
 LANES_GAP: build/lanes.chunk.d.ts#LANES_GAP
 LANES_GROUP_LIMIT: build/lanes.chunk.d.ts#LANES_GROUP_LIMIT
@@ -812,6 +843,7 @@ checkBars: build/bars.chunk.d.ts#checkBars
 checkFan: build/fan.chunk.d.ts#checkFan
 checkHeld: build/held.chunk.d.ts#checkHeld
 checkFlow: build/flow.chunk.d.ts#checkFlow
+checkHeat: build/heat.chunk.d.ts#checkHeat
 checkLanes: build/lanes.chunk.d.ts#checkLanes
 checkLine: build/line.chunk.d.ts#checkLine
 checkQueue: build/queue.chunk.d.ts#checkQueue
@@ -821,6 +853,7 @@ createFan: build/fan.chunk.d.ts#createFan
 createFitChip: build/chips.chunk.d.ts#createFitChip
 createHeldBar: build/held.chunk.d.ts#createHeldBar
 createFlow: build/flow.chunk.d.ts#createFlow
+createHeat: build/heat.chunk.d.ts#createHeat
 createLanes: build/lanes.chunk.d.ts#createLanes
 createLine: build/line.chunk.d.ts#createLine
 createQueue: build/queue.chunk.d.ts#createQueue
@@ -853,6 +886,16 @@ flowModel: build/flow.chunk.d.ts#flowModel
 flowNames: build/flow.chunk.d.ts#flowNames
 flowNodeAt: build/flow.chunk.d.ts#flowNodeAt
 flowText: build/flow.chunk.d.ts#flowText
+heatAt: build/heat.chunk.d.ts#heatAt
+heatFormat: build/heat.chunk.d.ts#heatFormat
+heatLegend: build/heat.chunk.d.ts#heatLegend
+heatLevel: build/heat.chunk.d.ts#heatLevel
+heatModel: build/heat.chunk.d.ts#heatModel
+heatOmissions: build/heat.chunk.d.ts#heatOmissions
+heatPicture: build/heat.chunk.d.ts#heatPicture
+heatScale: build/heat.chunk.d.ts#heatScale
+heatSet: build/heat.chunk.d.ts#heatSet
+heatStep: build/heat.chunk.d.ts#heatStep
 laneBarState: build/lanes.chunk.d.ts#laneBarState
 laneBarText: build/lanes.chunk.d.ts#laneBarText
 laneLoad: build/lanes.chunk.d.ts#laneLoad
@@ -882,6 +925,7 @@ logOmissions: build/log.chunk.d.ts#logOmissions
 mountBars: build/bars.chunk.d.ts#mountBars
 mountLanes: build/lanes.chunk.d.ts#mountLanes
 mountFlow: build/flow.chunk.d.ts#mountFlow
+mountHeat: build/heat.chunk.d.ts#mountHeat
 mountLine: build/line.chunk.d.ts#mountLine
 niceAxis: build/axis.chunk.d.ts#niceAxis
 plotOf: build/frame.chunk.d.ts#plotOf
@@ -988,6 +1032,7 @@ mountBars: build/bars.chunk.d.ts#mountBars
 BARS_RECORD: build/charts/catalog.d.ts#BARS_RECORD
 LANES_RECORD: build/charts/catalog.d.ts#LANES_RECORD
 FLOW_RECORD: build/charts/catalog.d.ts#FLOW_RECORD
+HEAT_RECORD: build/charts/catalog.d.ts#HEAT_RECORD
 LINE_RECORD: build/charts/catalog.d.ts#LINE_RECORD
 
 ## ./charts/chips (build/charts/chips.d.ts): names
@@ -1149,6 +1194,57 @@ flowNames: build/flow.chunk.d.ts#flowNames
 flowNodeAt: build/flow.chunk.d.ts#flowNodeAt
 flowText: build/flow.chunk.d.ts#flowText
 mountFlow: build/flow.chunk.d.ts#mountFlow
+## ./charts/heat (build/charts/heat.d.ts): names
+
+CHART_LOGGER: build/log.chunk.d.ts#CHART_LOGGER
+CHART_LOG_ATTRIBUTES: build/log.chunk.d.ts#CHART_LOG_ATTRIBUTES
+CHART_OMISSION_MESSAGE: build/log.chunk.d.ts#CHART_OMISSION_MESSAGE
+type ChartLogger: build/log.chunk.d.ts#ChartLogger
+type ChartOmission: build/log.chunk.d.ts#ChartOmission
+HEAT_FAULT_CODES: build/heat.chunk.d.ts#HEAT_FAULT_CODES
+HEAT_LEVELS: build/heat.chunk.d.ts#HEAT_LEVELS
+HEAT_ROW: build/heat.chunk.d.ts#HEAT_ROW
+HEAT_STEPS: build/heat.chunk.d.ts#HEAT_STEPS
+HEAT_STEP_RANGE: build/heat.chunk.d.ts#HEAT_STEP_RANGE
+HEAT_WORDS: build/heat.chunk.d.ts#HEAT_WORDS
+type HeatCell: build/heat.chunk.d.ts#HeatCell
+type HeatData: build/heat.chunk.d.ts#HeatData
+type HeatEvent: build/heat.chunk.d.ts#HeatEvent
+type HeatFault: build/heat.chunk.d.ts#HeatFault
+type HeatFaultCode: build/heat.chunk.d.ts#HeatFaultCode
+type HeatFormat: build/heat.chunk.d.ts#HeatFormat
+type HeatItem: build/heat.chunk.d.ts#HeatItem
+type HeatLabel: build/heat.chunk.d.ts#HeatLabel
+type HeatLegendEntry: build/heat.chunk.d.ts#HeatLegendEntry
+type HeatLook: build/heat.chunk.d.ts#HeatLook
+type HeatModel: build/heat.chunk.d.ts#HeatModel
+type HeatModelOptions: build/heat.chunk.d.ts#HeatModelOptions
+type HeatMount: build/heat.chunk.d.ts#HeatMount
+type HeatMountInput: build/heat.chunk.d.ts#HeatMountInput
+type HeatOptions: build/heat.chunk.d.ts#HeatOptions
+type HeatPick: build/heat.chunk.d.ts#HeatPick
+type HeatPicked: build/heat.chunk.d.ts#HeatPicked
+type HeatPictureOptions: build/heat.chunk.d.ts#HeatPictureOptions
+type HeatProps: build/heat.chunk.d.ts#HeatProps
+type HeatScale: build/heat.chunk.d.ts#HeatScale
+type HeatScaleOptions: build/heat.chunk.d.ts#HeatScaleOptions
+type HeatSet: build/heat.chunk.d.ts#HeatSet
+type HeatStep: build/heat.chunk.d.ts#HeatStep
+type HeatView: build/heat.chunk.d.ts#HeatView
+type HeatWords: build/heat.chunk.d.ts#HeatWords
+checkHeat: build/heat.chunk.d.ts#checkHeat
+createHeat: build/heat.chunk.d.ts#createHeat
+heatAt: build/heat.chunk.d.ts#heatAt
+heatFormat: build/heat.chunk.d.ts#heatFormat
+heatLegend: build/heat.chunk.d.ts#heatLegend
+heatLevel: build/heat.chunk.d.ts#heatLevel
+heatModel: build/heat.chunk.d.ts#heatModel
+heatOmissions: build/heat.chunk.d.ts#heatOmissions
+heatPicture: build/heat.chunk.d.ts#heatPicture
+heatScale: build/heat.chunk.d.ts#heatScale
+heatSet: build/heat.chunk.d.ts#heatSet
+heatStep: build/heat.chunk.d.ts#heatStep
+mountHeat: build/heat.chunk.d.ts#mountHeat
 
 ## ./charts/lanes (build/charts/lanes.d.ts): names
 
@@ -2195,6 +2291,19 @@ export declare const FLOW_RECORD: {
   readonly order: 40;
   readonly accepts: readonly [{
     readonly shape: "flow";
+### build/charts/catalog.d.ts#HEAT_RECORD
+export declare const HEAT_RECORD: {
+  readonly id: "chart.heat";
+  readonly version: "1.0.0";
+  readonly kind: "chart";
+  readonly places: readonly ["page"];
+  readonly title: "Heat map";
+  readonly hint: "One value for each pair of a row and a column, as the color of a cell. A legend tells the range of each color.";
+  readonly icon: readonly ["M4 4h16v16H4z", "M4 10h16", "M4 15h16", "M10 4v16", "M15 4v16"];
+  readonly layer: "chart";
+  readonly order: 30;
+  readonly accepts: readonly [{
+    readonly shape: "matrix";
     readonly min: 1;
   }];
   readonly props: {
@@ -2218,6 +2327,15 @@ export declare const FLOW_RECORD: {
       readonly to: {
         readonly type: "number";
         readonly description: "The last time that the chart shows, in milliseconds. It is after from. The default is the last end.";
+      readonly steps: {
+        readonly type: "integer";
+        readonly minimum: 2;
+        readonly maximum: 6;
+        readonly description: "The count of the steps of the color scale. The scale has this count or one more. The default is 5.";
+      };
+      readonly whole: {
+        readonly type: "boolean";
+        readonly description: "With true, the end of each step is a whole number.";
       };
     };
   };
@@ -2233,6 +2351,12 @@ export declare const FLOW_RECORD: {
           readonly minimum: 0;
         };
         readonly lane: {
+      readonly required: readonly ["row", "column"];
+      readonly properties: {
+        readonly row: {
+          readonly type: readonly ["string", "null"];
+        };
+        readonly column: {
           readonly type: readonly ["string", "null"];
         };
       };
@@ -2272,6 +2396,33 @@ export declare const FLOW_RECORD: {
     readonly weight: 3;
   }, {
     readonly words: readonly ["sankey", "transfer", "split", "use", "spend"];
+    readonly says: "A person chose a cell, or left the chart.";
+  }, {
+    readonly event: "select";
+    readonly payload: {
+      readonly type: "object";
+      readonly additionalProperties: false;
+      readonly required: readonly ["row", "column"];
+      readonly properties: {
+        readonly row: {
+          readonly type: "string";
+        };
+        readonly column: {
+          readonly type: "string";
+        };
+      };
+    };
+    readonly says: "A person selected a cell with a click, or with the key Enter or Space.";
+  }];
+  readonly module: {
+    readonly href: "/shared/visuals/charts/heat.js";
+    readonly export: "mountHeat";
+  };
+  readonly fits: readonly [{
+    readonly words: readonly ["heat", "matrix", "grid", "pair", "cross"];
+    readonly weight: 3;
+  }, {
+    readonly words: readonly ["row", "column", "hour", "day", "density", "pattern"];
     readonly weight: 2;
   }];
   readonly preview: {
@@ -2317,6 +2468,30 @@ export declare const FLOW_RECORD: {
         readonly source: "Budget";
         readonly target: "Parks";
         readonly amount: 20;
+      readonly label: "Jobs of each step on each system";
+      readonly whole: true;
+    };
+    readonly rows: {
+      readonly cells: readonly [{
+        readonly row: "Build";
+        readonly column: "Linux";
+        readonly value: 42;
+      }, {
+        readonly row: "Build";
+        readonly column: "Windows";
+        readonly value: 21;
+      }, {
+        readonly row: "Test";
+        readonly column: "Linux";
+        readonly value: 64;
+      }, {
+        readonly row: "Test";
+        readonly column: "Windows";
+        readonly value: 33;
+      }, {
+        readonly row: "Docs";
+        readonly column: "Linux";
+        readonly value: 12;
       }];
     };
   };
@@ -2332,6 +2507,10 @@ export declare const FLOW_RECORD: {
           readonly source: "Taxes";
           readonly target: "Schools";
           readonly amount: 3;
+        readonly cells: readonly [{
+          readonly row: "Mon";
+          readonly column: "09:00";
+          readonly value: 3;
         }];
       };
     }, {
@@ -2361,6 +2540,19 @@ export declare const FLOW_RECORD: {
           readonly source: "Budget";
           readonly target: "Roads";
           readonly amount: 0;
+        readonly label: "Jobs";
+        readonly steps: 3;
+        readonly whole: true;
+      };
+      readonly rows: {
+        readonly cells: readonly [{
+          readonly row: "Mon";
+          readonly column: "09:00";
+          readonly value: 3;
+        }, {
+          readonly row: "Tue";
+          readonly column: "09:00";
+          readonly value: 7;
         }];
       };
     }];
@@ -2434,6 +2626,37 @@ export declare const FLOW_RECORD: {
         }];
       };
       readonly field: "/props/label";
+        readonly cells: readonly [{
+          readonly row: "Mon";
+          readonly column: "09:00";
+          readonly value: "three";
+        }];
+      };
+      readonly field: "/rows/cells/0/value";
+    }, {
+      readonly props: {
+        readonly steps: 1;
+      };
+      readonly rows: {
+        readonly cells: readonly [{
+          readonly row: "Mon";
+          readonly column: "09:00";
+          readonly value: 3;
+        }];
+      };
+      readonly field: "/props/steps";
+    }, {
+      readonly props: {
+        readonly steps: 9;
+      };
+      readonly rows: {
+        readonly cells: readonly [{
+          readonly row: "Mon";
+          readonly column: "09:00";
+          readonly value: 3;
+        }];
+      };
+      readonly field: "/props/steps";
     }, {
       readonly props: {
         readonly colour: "red";
@@ -2447,6 +2670,10 @@ export declare const FLOW_RECORD: {
           readonly source: "Taxes";
           readonly target: "Schools";
           readonly amount: 3;
+        readonly cells: readonly [{
+          readonly row: "Mon";
+          readonly column: "09:00";
+          readonly value: 3;
         }];
       };
       readonly field: "/props/colour";
@@ -4253,6 +4480,53 @@ interface HeldBarView {
 ### build/held.chunk.d.ts#HeldFault
 interface HeldFault {
   readonly code: HeldFaultCode;
+### build/heat.chunk.d.ts#HEAT_FAULT_CODES
+declare const HEAT_FAULT_CODES: readonly ["number", "name", "pair"];
+
+### build/heat.chunk.d.ts#HEAT_LEVELS
+declare const HEAT_LEVELS = 7;
+
+### build/heat.chunk.d.ts#HEAT_ROW
+declare const HEAT_ROW = 28;
+
+### build/heat.chunk.d.ts#HEAT_STEPS
+declare const HEAT_STEPS = 5;
+
+### build/heat.chunk.d.ts#HEAT_STEP_RANGE
+declare const HEAT_STEP_RANGE: {
+  readonly min: 2;
+  readonly max: 6;
+};
+
+### build/heat.chunk.d.ts#HEAT_WORDS
+declare const HEAT_WORDS: HeatWords;
+
+### build/heat.chunk.d.ts#HeatCell
+interface HeatCell {
+  readonly row: number;
+  readonly column: number;
+  readonly value: number | undefined;
+  readonly item: number | undefined;
+  readonly step: number | undefined;
+  readonly level: number | undefined;
+  readonly strong: boolean;
+  readonly box: Rect;
+  readonly text: string;
+  readonly fits: boolean;
+  readonly label: string;
+}
+
+### build/heat.chunk.d.ts#HeatData
+interface HeatData {
+  readonly cells: readonly HeatItem[];
+}
+
+### build/heat.chunk.d.ts#HeatEvent
+type HeatEvent = [event: "pick", payload: HeatPicked] | [event: "select", payload: HeatPick];
+
+### build/heat.chunk.d.ts#HeatFault
+interface HeatFault {
+  readonly code: HeatFaultCode;
   readonly part: string;
   readonly message: string;
 }
@@ -4306,6 +4580,193 @@ declare function heldScale(bars: readonly HeldBar[]): number;
 
 ### build/held.chunk.d.ts#heldValueText
 declare const heldValueText: HeldFormat;
+### build/heat.chunk.d.ts#HeatFaultCode
+type HeatFaultCode = (typeof HEAT_FAULT_CODES)[number];
+
+### build/heat.chunk.d.ts#HeatFormat
+interface HeatFormat {
+  readonly value?: ((value: number) => string) | undefined;
+}
+
+### build/heat.chunk.d.ts#HeatItem
+interface HeatItem {
+  readonly row: string;
+  readonly column: string;
+  readonly value: number;
+}
+
+### build/heat.chunk.d.ts#HeatLabel
+interface HeatLabel {
+  readonly text: string;
+  readonly name: string;
+  readonly x: number;
+  readonly y: number;
+  readonly align: ChartTick["align"];
+  readonly box: Rect;
+}
+
+### build/heat.chunk.d.ts#HeatLegendEntry
+interface HeatLegendEntry {
+  readonly step: number;
+  readonly level: number;
+  readonly text: string;
+}
+
+### build/heat.chunk.d.ts#HeatLook
+interface HeatLook extends HeatScaleOptions {
+  readonly label?: string | undefined;
+  readonly format?: HeatFormat | undefined;
+}
+
+### build/heat.chunk.d.ts#HeatModel
+interface HeatModel {
+  readonly size: ChartSize;
+  readonly plot: Rect;
+  readonly scale: HeatScale;
+  readonly cells: readonly HeatCell[];
+  readonly rows: readonly HeatLabel[];
+  readonly columns: readonly HeatLabel[];
+  readonly legend: readonly HeatLegendEntry[];
+}
+
+### build/heat.chunk.d.ts#HeatModelOptions
+interface HeatModelOptions extends HeatPictureOptions {
+  readonly size: ChartSize;
+}
+
+### build/heat.chunk.d.ts#HeatMount
+interface HeatMount {
+  update(rows: HeatData | null | undefined, props?: HeatProps | null): void;
+  destroy(): void;
+}
+
+### build/heat.chunk.d.ts#HeatMountInput
+interface HeatMountInput {
+  readonly props?: HeatProps | null | undefined;
+  readonly rows?: HeatData | null | undefined;
+  readonly emit?: ((...event: HeatEvent) => void) | undefined;
+  readonly logger?: ChartLogger | undefined;
+}
+
+### build/heat.chunk.d.ts#HeatOptions
+interface HeatOptions extends HeatLook {
+  readonly label: string;
+  readonly data: HeatData;
+  readonly words?: Partial<HeatWords> | undefined;
+  readonly onCell?: ((cell: HeatPick | undefined) => void) | undefined;
+  readonly onSelect?: ((cell: HeatPick) => void) | undefined;
+  readonly logger?: ChartLogger | undefined;
+}
+
+### build/heat.chunk.d.ts#HeatPick
+interface HeatPick {
+  readonly row: string;
+  readonly column: string;
+}
+
+### build/heat.chunk.d.ts#HeatPicked
+interface HeatPicked {
+  readonly row: string | null;
+  readonly column: string | null;
+}
+
+### build/heat.chunk.d.ts#HeatPictureOptions
+interface HeatPictureOptions extends HeatScaleOptions {
+  readonly format?: HeatFormat | undefined;
+  readonly words?: HeatWords | undefined;
+  readonly measure?: ((text: string) => number) | undefined;
+}
+
+### build/heat.chunk.d.ts#HeatProps
+interface HeatProps {
+  readonly label?: string | undefined;
+  readonly steps?: number | undefined;
+  readonly whole?: boolean | undefined;
+}
+
+### build/heat.chunk.d.ts#HeatScale
+interface HeatScale {
+  readonly axis: ChartAxis;
+  readonly steps: readonly HeatStep[];
+}
+
+### build/heat.chunk.d.ts#HeatScaleOptions
+interface HeatScaleOptions {
+  readonly steps?: number | undefined;
+  readonly whole?: boolean | undefined;
+}
+
+### build/heat.chunk.d.ts#HeatSet
+interface HeatSet {
+  readonly rows: readonly string[];
+  readonly columns: readonly string[];
+  readonly items: readonly (readonly (number | undefined)[])[];
+}
+
+### build/heat.chunk.d.ts#HeatStep
+interface HeatStep {
+  readonly index: number;
+  readonly level: number;
+  readonly from: number;
+  readonly to: number;
+}
+
+### build/heat.chunk.d.ts#HeatView
+interface HeatView {
+  readonly element: HTMLElement;
+  data(): HeatData;
+  faults(): readonly HeatFault[];
+  model(): HeatModel | undefined;
+  setData(data: HeatData, look?: HeatLook): void;
+  cell(): HeatPick | undefined;
+  setCell(cell: HeatPick | undefined): void;
+  dispose(): void;
+}
+
+### build/heat.chunk.d.ts#HeatWords
+interface HeatWords extends ChartWords {
+  readonly none: string;
+  readonly cell: (row: string, column: string, value: string) => string;
+}
+
+### build/heat.chunk.d.ts#checkHeat
+declare function checkHeat(data: HeatData): readonly HeatFault[];
+
+### build/heat.chunk.d.ts#createHeat
+declare function createHeat(container: HTMLElement, options: HeatOptions): HeatView;
+
+### build/heat.chunk.d.ts#heatAt
+declare function heatAt(model: HeatModel, place: Point): number | undefined;
+
+### build/heat.chunk.d.ts#heatFormat
+declare function heatFormat(scale: HeatScale, format?: HeatFormat): (value: number) => string;
+
+### build/heat.chunk.d.ts#heatLegend
+declare function heatLegend(scale: HeatScale, format?: HeatFormat, words?: HeatWords): readonly HeatLegendEntry[];
+
+### build/heat.chunk.d.ts#heatLevel
+declare function heatLevel(index: number, count: number): number;
+
+### build/heat.chunk.d.ts#heatModel
+declare function heatModel(data: HeatData, options: HeatModelOptions): HeatModel;
+
+### build/heat.chunk.d.ts#heatOmissions
+declare function heatOmissions(options?: HeatScaleOptions): readonly ChartOmission[];
+
+### build/heat.chunk.d.ts#heatPicture
+declare function heatPicture(data: HeatData, set: HeatSet, size: ChartSize, options?: HeatPictureOptions): HeatModel;
+
+### build/heat.chunk.d.ts#heatScale
+declare function heatScale(values: readonly number[], options?: HeatScaleOptions): HeatScale;
+
+### build/heat.chunk.d.ts#heatSet
+declare function heatSet(data: HeatData): HeatSet;
+
+### build/heat.chunk.d.ts#heatStep
+declare function heatStep(scale: HeatScale, value: number): number | undefined;
+
+### build/heat.chunk.d.ts#mountHeat
+declare function mountHeat(element: HTMLElement, input: HeatMountInput): HeatMount;
 
 ### build/highlight.chunk.d.ts#CLICK_DISTANCE
 declare const CLICK_DISTANCE = 4;

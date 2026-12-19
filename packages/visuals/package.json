@@ -56,6 +56,7 @@
     "./charts/core": "./src/charts/core.ts",
     "./charts/fan": "./src/charts/fan.ts",
     "./charts/flow": "./src/charts/flow.ts",
+    "./charts/heat": "./src/charts/heat.ts",
     "./charts/held": "./src/charts/held.ts",
     "./charts/lanes": "./src/charts/lanes.ts",
     "./charts/line": "./src/charts/line.ts",
@@ -226,6 +227,11 @@
         "types": "./build/charts/flow.d.ts",
         "import": "./build/charts/flow.js",
         "default": "./build/charts/flow.js"
+      },
+      "./charts/heat": {
+        "types": "./build/charts/heat.d.ts",
+        "import": "./build/charts/heat.js",
+        "default": "./build/charts/heat.js"
       },
       "./charts/held": {
         "types": "./build/charts/held.d.ts",

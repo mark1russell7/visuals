@@ -12,6 +12,8 @@
  *   --chart-series-1  the first series: the bands and the middle line of a fan, the bands from the first column of a flow, the first line of a line chart, the first group of lanes and of a queue, the bars of range cards, and the first series of a bar chart
  *   --chart-series-2  the second series: the first line of a fan, the bands from the second column of a flow, the second line of a line chart, the second group of lanes and of a queue, and the second series of a bar chart
  *   --chart-series-3  the third series: the second line of a fan, the bands from the third column of a flow, the third line of a line chart, the third group of lanes and of a queue, and the third series of a bar chart
+ *   --chart-heat-low  the lightest color of the scale of a heat map. The other colors mix it with --chart-heat-high
+ *   --chart-heat-high the strongest color of the scale of a heat map. Each step of the scale has a different lightness
  *   --chart-alert     the hatch of lanes, where the bars hold more than the capacity, the aging bar of an aged item of a queue, and a reference line of an alert
  *   --chart-good      the status palette: the sign of a fit chip of the tone good. A tone is a state, never a series
  *   --chart-warning   the sign of a fit chip of the tone warning
@@ -39,6 +41,8 @@
   --_warning: var(--chart-warning, #fbb315);
   --_serious: var(--chart-serious, #f18a59);
   --_critical: var(--chart-critical, var(--_alert));
+  --_heat-low: var(--chart-heat-low, light-dark(#eef4fb, #172435));
+  --_heat-high: var(--chart-heat-high, light-dark(#08306b, #c6dbef));
   container-type: inline-size;
   color: var(--_ink);
   text-align: start;
@@ -1180,6 +1184,134 @@
 }
 
 /*
+ * The heat map: a grid of cells with the names of the rows and of the columns as its heads.
+ * The scale has seven colors from --chart-heat-low to --chart-heat-high. Each color mixes more of the strong color, so the lightness changes at each step.
+ * A person who does not see each color thus reads the scale. A larger level never has a lighter color.
+ */
+.visuals-heat [data-level="1"] {
+  --_heat: var(--_heat-low);
+}
+
+.visuals-heat [data-level="2"] {
+  --_heat: color-mix(in oklab, var(--_heat-high) 17%, var(--_heat-low));
+}
+
+.visuals-heat [data-level="3"] {
+  --_heat: color-mix(in oklab, var(--_heat-high) 33%, var(--_heat-low));
+}
+
+.visuals-heat [data-level="4"] {
+  --_heat: color-mix(in oklab, var(--_heat-high) 50%, var(--_heat-low));
+}
+
+.visuals-heat [data-level="5"] {
+  --_heat: color-mix(in oklab, var(--_heat-high) 67%, var(--_heat-low));
+}
+
+.visuals-heat [data-level="6"] {
+  --_heat: color-mix(in oklab, var(--_heat-high) 83%, var(--_heat-low));
+}
+
+.visuals-heat [data-level="7"] {
+  --_heat: var(--_heat-high);
+}
+
+.visuals-heat-plot {
+  position: relative;
+  direction: ltr;
+}
+
+/* The columns have equal widths. The first column has the width of the names of the rows, from the model. */
+.visuals-heat-grid {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 1px;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.visuals-heat-head,
+.visuals-heat-name {
+  overflow: hidden;
+  color: var(--_quiet);
+  font-weight: normal;
+  white-space: nowrap;
+}
+
+.visuals-heat-head {
+  padding: 0 0 0.25rem;
+  text-align: center;
+}
+
+.visuals-heat-name {
+  padding: 0 0.375rem 0 0;
+  text-align: end;
+}
+
+.visuals-heat-cell {
+  height: 28px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--_heat, transparent);
+  color: var(--_ink);
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* The number on a strong color has the color of the surface, so it stays clear. */
+.visuals-heat-cell[data-strong] {
+  color: var(--_surface);
+}
+
+/* A pair with no value has no color, and a thin border tells its place. */
+.visuals-heat-cell:not([data-level]) {
+  box-shadow: inset 0 0 0 1px var(--_line);
+}
+
+.visuals-heat-cell[data-on] {
+  box-shadow: inset 0 0 0 2px var(--_ink);
+}
+
+.visuals-heat-cell:focus-visible {
+  outline: 2px solid var(--_focus);
+  outline-offset: 1px;
+}
+
+.visuals-heat[data-select] .visuals-heat-cell {
+  cursor: pointer;
+}
+
+.visuals-heat-swatch {
+  fill: var(--_heat);
+}
+
+.visuals-heat-probe {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.visuals-heat-message {
+  margin: 0 0 0.75rem;
+  color: var(--_quiet);
+  font-size: 0.875rem;
+}
+
+.visuals-heat-message[hidden] {
+  display: none;
+}
+
+.visuals-heat-readout {
+  min-height: 1.5em;
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+}
+
+/*
  * With the colors of the system, each part has the color of the text. A dash pattern then tells the lines apart.
  * The sign of a line in the legend has the same pattern.
  */
@@ -1198,6 +1330,8 @@
     --_warning: CanvasText;
     --_serious: CanvasText;
     --_critical: CanvasText;
+    --_heat-low: Canvas;
+    --_heat-high: CanvasText;
   }
 
   /* The track of a held bar has only its border. The best case is gray, and the held part has the color of the text. */
@@ -1219,6 +1353,24 @@
   .visuals-chip {
     border-color: CanvasText;
     background: Canvas;
+  }
+
+  /* The cells and the signs keep the scale of the system colors, so the lightness still tells the steps. */
+  .visuals-heat-cell,
+  .visuals-heat-swatch {
+    forced-color-adjust: none;
+  }
+
+  .visuals-heat-cell:not([data-strong]) {
+    color: CanvasText;
+  }
+
+  .visuals-heat-cell[data-strong] {
+    color: Canvas;
+  }
+
+  .visuals-heat-cell[data-on] {
+    box-shadow: inset 0 0 0 2px Highlight;
   }
 
   /* A ghost has only its border of dashes. The readout and the table tell the group of a bar. */

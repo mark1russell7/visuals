@@ -104,6 +104,15 @@ describe("the home page", () => {
     expect(page).toMatch(/id="bars-table" class="[^"]*\bscroll-cue\b/);
   });
 
+  it("has the heat map with its table view, and tells that the chart is sample data", () => {
+    const ids = [...entry.matchAll(/byId(?:<[^>]+>)?\("(heat[^"]*)"\)/g)].map((match) => match[1]);
+    expect(ids).toHaveLength(5);
+    expect(page).toContain("Sample data. Each value of the cells is made up.");
+    expect(page).toContain("<code>/charts/heat</code>");
+    // The check of the site needs the cue on the box of a table that scrolls to the side.
+    expect(page).toMatch(/id="heat-table" class="[^"]*\bscroll-cue\b/);
+  });
+
   it("shows how to link the viewers of one page", () => {
     expect(page).toContain('import { createSelection } from "@mark1russell7/visuals/charts/core";');
     expect(page).toContain("const model = createSelection();");
