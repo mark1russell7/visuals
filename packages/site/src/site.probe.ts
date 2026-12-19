@@ -259,10 +259,40 @@ check("a mark of the list is selected", await until(() => pressed(OUTLET) === "t
 check("the room names the selected mark", text("#room-readout") === "Outlet 3: 1900 W of 1440 W", text("#room-readout"));
 check("a selection in the room keeps the line of the globe", text("#readout") === "", text("#readout"));
 
+// The panel of a record lies on the floor of the room, next to its mark. It is HTML, so its input gets a text.
+const panels = (): HTMLElement[] => $$("#room .visuals-floor-panel");
+if (room !== null) {
+  const flat = (): boolean => panels()[0]?.style.transform.startsWith("matrix3d(") === true;
+  check("a selected mark opens its panel on the floor", await until(() => panels().length === 1 && flat(), 8000), panels().length);
+  check("the panel has the name of its mark", text("#room .visuals-floor-title") === "Outlet 3", text("#room .visuals-floor-title"));
+  const input = $("#room .visuals-floor-body input")!;
+  input.scrollIntoView({ block: "center" });
+  await wait(MOVE_WAIT);
+  await frames(2);
+  const view = $("#room")!.getBoundingClientRect();
+  const box = panels()[0]!.getBoundingClientRect();
+  const inView = box.left >= view.left - 1 && box.right <= view.right + 1 && box.top >= view.top - 1 && box.bottom <= view.bottom + 1;
+  check("the picture shows all of the panel", inView, [box.left - view.left, box.top - view.top, box.width, box.height, view.width, view.height]);
+  if (view.width <= 480) check("the panel has the width of a narrow picture", box.width >= view.width * 0.8, [box.width, view.width]);
+  const seen = input.getBoundingClientRect();
+  check("the pointer gets to the input of the panel", document.elementFromPoint(seen.left + seen.width / 2, seen.top + seen.height / 2) === input, [seen.left, seen.top]);
+  const line = $("#room .visuals-floor-line")?.getAttribute("d") ?? "";
+  check("a leader line goes from the mark to the panel", line.startsWith("M"), line);
+  input.focus();
+  input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+  check("Escape closes the panel and removes the selection", await until(() => panels().length === 0 && pressed(OUTLET) === "false"), panels().length);
+  await wait(MOVE_WAIT);
+  click(OUTLET);
+}
+
 click(OUTLETS);
 check("the legend of the room hides the marks of a kind", await until(() => roomRows() === 4 && pressed(OUTLETS) === "false"), roomRows());
 check("a hidden mark is not selected", $$('#room-records .record[aria-pressed="true"]').length === 0 && text("#room-readout") === "", text("#room-readout"));
 if (room !== null) check("the legend of the room also hides the names of the outlets", await until(() => outletNames().length === 0), outletNames().length);
+check("a hidden mark has no panel", panels().length === 0, panels().length);
+// The camera goes back to the first view after the last panel closes. The pointer checks below need that view.
+await wait(MOVE_WAIT);
+await frames(2);
 click(OUTLETS);
 check("the legend of the room shows the marks of the kind again", await until(() => roomRows() === 8 && pressed(OUTLETS) === "true"), roomRows());
 
