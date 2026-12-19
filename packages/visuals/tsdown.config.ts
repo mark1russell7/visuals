@@ -157,6 +157,7 @@ export default defineConfig({
     "src/capacity-stage.ts",
     "src/scrubber.ts",
     "src/labels.ts",
+    "src/floor.ts",
     "src/graph.ts",
     "src/slabs.ts",
     "src/orbits.ts",

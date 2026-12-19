@@ -44,6 +44,8 @@
     "./scrubber.css": "./styles/scrubber.css",
     "./labels": "./src/labels.ts",
     "./labels.css": "./styles/labels.css",
+    "./floor": "./src/floor.ts",
+    "./floor.css": "./styles/floor.css",
     "./graph": "./src/graph.ts",
     "./slabs": "./src/slabs.ts",
     "./orbits": "./src/orbits.ts",
@@ -164,6 +166,12 @@
         "default": "./build/labels.js"
       },
       "./labels.css": "./styles/labels.css",
+      "./floor": {
+        "types": "./build/floor.d.ts",
+        "import": "./build/floor.js",
+        "default": "./build/floor.js"
+      },
+      "./floor.css": "./styles/floor.css",
       "./graph": {
         "types": "./build/graph.d.ts",
         "import": "./build/graph.js",

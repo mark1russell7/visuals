@@ -2,7 +2,7 @@
 
 3D stages for data. A stage is one canvas of three.js with a camera that a person moves. The content of the stage is your data.
 
-The package has the entries and the three style sheets of this list:
+The package has the entries and the four style sheets of this list:
 
 - The entry `.` has the camera maths and the model of a replay. It needs no browser, and it does not need `three`.
 - The entry `/marks` has the marks that a viewer draws, as plain data. It needs no browser, and it does not need `three`.
@@ -15,6 +15,8 @@ The package has the entries and the three style sheets of this list:
 - The file `/scrubber.css` is the style sheet of the scrubber.
 - The entry `/labels` has the labels of a stage: a short text next to a point, as an element of the page. It needs a browser.
 - The file `/labels.css` is the style sheet of the labels.
+- The entry `/floor` has the panels on the floor of a stage: HTML that lies next to a mark, with a line to the mark. It needs a browser.
+- The file `/floor.css` is the style sheet of the panels.
 - The entry `/graph` has the stage of a flat picture, for example a graph of boxes and edges. It does not need `three`.
 - The entry `/slabs` has a board of slabs as data, its probe, its views and its still picture as SVG. It does not need `three`.
 - The entry `/orbits` has the marks that move around a ball, and a title that rolls. It also needs `three`.
@@ -429,6 +431,63 @@ The style sheet is plain CSS. A label takes its font from the page.
 | `--labels-size` | The size of the text. | `0.8125rem` |
 
 Each text has the kind of its label in `data-kind` and its side in `data-side`. A style sheet of the page gives each kind a look.
+
+## Panels on the floor
+
+The entry `/floor` shows the details of a mark in the scene. A panel lies on the floor next to its mark, and a thin line goes from the mark to the panel.
+
+```ts
+import { createFloorPanels } from "@mark1russell7/visuals/floor";
+import { createStage, stackContents } from "@mark1russell7/visuals/three";
+import "@mark1russell7/visuals/floor.css";
+
+const floor = createFloorPanels(box, {
+  glide: (view) => stage.setView(view),
+  onClose: (panel, cause, open) => {
+    if (open === 0) stage.setView("home");
+  },
+});
+const stage = createStage(box, {
+  content: stackContents([room, floor.content]),
+  onSelect: (pick) => {
+    if (pick === undefined) floor.closeLoose();
+    else floor.open({ anchor: { record: pick.record, corners: cornersOf(pick) }, title: pick.name, body: detailsOf(pick) });
+  },
+  // The theme, the label and the views of the stage.
+});
+```
+
+- The floor is the plane with the height `level` on the axis y. The front of the scene is the positive z side.
+- A panel is HTML. So a person selects its text, its links and inputs work, and a screen reader reads it as a dialog.
+- A panel does not cover its mark or another open panel at any time. It also keeps off the marks of `avoid`, if it has a different place near its mark.
+- The camera moves to the mark and its panel. If the text then becomes too small, the camera stays near and shows all of the panel.
+- A new panel replaces each panel that is not pinned. Each panel has a button that pins it.
+- The key Escape closes the panel with the focus, or the last panel that is not pinned. The focus then goes back to its earlier element.
+- In a picture of 600 pixels or less, a panel has the width of the picture, and the camera looks down to it. `narrow` changes this limit.
+- `insets` gives the parts of the picture that the controls of the page cover. The camera keeps the panel off them.
+- `unit` is the length of one CSS pixel of a panel in the unit of the scene. Set it from the size of your marks.
+- A stage disposes its content at each `setContent`. The panels stay open, so put `floor.content` in the new stack.
+- The layer writes no inline style attribute, so it works under a strict content security policy.
+
+`placeFloorPanel` is the pure function of the place, `floorMatrix` gives the CSS matrix of a panel, and `floorView` gives the view. A test in Node.js uses the same functions.
+
+```ts
+import { placeFloorPanel } from "@mark1russell7/visuals/floor";
+
+// A panel of 10 by 8 units for a mark of 10 by 10 units. On the floor, `y` and `h` are along the axis z.
+placeFloorPanel({ x: 0, y: 0, w: 10, h: 10 }, { width: 10, height: 8 }, { gap: 1 });
+// => { box: { x: 0, y: 11, w: 10, h: 8 }, line: [{ x: 5, y: 10 }, { x: 5, y: 11 }] }
+```
+
+| Variable | What it sets | Default |
+| --- | --- | --- |
+| `--floor-ink` | The color of the text. | `CanvasText` |
+| `--floor-surface` | The color behind the text. | `Canvas` |
+| `--floor-edge` | The color of the outline. | 30% of the color of the text |
+| `--floor-line` | The color of the line to the mark. | 70% of the color of the text |
+| `--floor-accent` | The color of the focus and of the outline of a pinned panel. | `Highlight` |
+| `--floor-size` | The size of the text. | `0.875rem` |
+| `--floor-radius` | The radius of the corners. | `0.5rem` |
 
 ## A scrubber
 
