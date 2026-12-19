@@ -2,6 +2,7 @@ import { byId, copyText, setupTheme } from "@mark1russell7/site-pages/chrome";
 import { startBars } from "./bars-demo.ts";
 import { startDemo } from "./demo.ts";
 import { startFan } from "./fan-demo.ts";
+import { startFlow } from "./flow-demo.ts";
 import { startLanes } from "./lanes-demo.ts";
 import { startLine } from "./line-demo.ts";
 import { startLinked } from "./linked-demo.ts";
@@ -72,6 +73,13 @@ startBars({
   views: byId("bars-views"),
   read: byId("bars-read"),
   table: byId("bars-table"),
+});
+
+startFlow({
+  picture: byId("flow"),
+  title: byId("flow-title"),
+  views: byId("flow-views"),
+  read: byId("flow-read"),
 });
 
 startLinked({
