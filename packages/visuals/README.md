@@ -20,8 +20,8 @@ The package has the entries and the four style sheets of this list:
 - The entry `/graph` has the stage of a flat picture, for example a graph of boxes and edges. It does not need `three`.
 - The entry `/slabs` has a board of slabs as data, its probe, its views and its still picture as SVG. It does not need `three`.
 - The entry `/orbits` has the marks that move around a ball, and a title that rolls. It also needs `three`.
-- The entry `/charts` has the flat charts of a page. It does not need `three`. The charts are a fan for a forecast, lanes of work, a queue, range cards, a line chart and a bar chart.
-- Each chart has an entry of its own: `/charts/bars`, `/charts/fan`, `/charts/lanes`, `/charts/line`, `/charts/queue` and `/charts/ranges`. The entry `/charts/core` has their shared parts.
+- The entry `/charts` has the flat charts of a page. It does not need `three`. The charts are a fan for a forecast, lanes of work, a queue, range cards, a line chart, a bar chart and a heat map.
+- Each chart has an entry of its own: `/charts/bars`, `/charts/fan`, `/charts/heat`, `/charts/lanes`, `/charts/line`, `/charts/queue` and `/charts/ranges`. The entry `/charts/core` has their shared parts.
 - The entry `/charts/catalog` has the records of the charts for a catalog of components, as plain data.
 - The entry `/charts/table` gives the data of each shape of `@mark1russell7/splay/shapes` as a table. It is the table view of a chart.
 - The file `/charts.css` is the style sheet of the charts.
@@ -1608,6 +1608,55 @@ The entry `/charts/catalog` has `BARS_RECORD`, the record of this chart. It name
 `mountBars` gives the event `pick` with `BarsPicked`, and the event `select` with `BarsSelected`. A select always has the names of its bar, not `null`.
 `mountLine` and `mountBars` also take the input `logger`.
 
+## Heat map
+
+The seventh chart of the entry `/charts` is the heat map: one value for each pair of a row and a column. It draws the shape `matrix` of `@mark1russell7/splay/shapes`.
+A group by two columns of a table gives this data.
+
+```ts
+import { checkHeat, createHeat, heatModel, type HeatData } from "@mark1russell7/visuals/charts/heat";
+import "@mark1russell7/visuals/charts.css";
+
+const data: HeatData = {
+  cells: [
+    { row: "Build", column: "Linux", value: 42 },
+    { row: "Build", column: "Windows", value: 21 },
+    { row: "Test", column: "Linux", value: 64 },
+    { row: "Test", column: "Windows", value: 33 },
+    { row: "Docs", column: "Linux", value: 12 },
+  ],
+};
+
+checkHeat(data); // => []
+const model = heatModel(data, { size: { width: 640, height: 0 }, whole: true });
+model.cells.length; // => 6: the pair Docs and Windows has a cell with no value
+model.legend.map((entry) => entry.text); // => ["0 to 20", "20 to 40", "40 to 60", "60 to 80"]
+
+const view = createHeat(document.body, {
+  label: "Jobs of each step on each system",
+  data,
+  whole: true,
+  onCell: (cell) => console.log(cell?.row, cell?.column),
+  onSelect: (cell) => console.log("selected", cell.row, cell.column),
+});
+view.setCell({ row: "Test", column: "Linux" });
+```
+
+- Each pair of a row and a column has one cell. A pair with no item has a cell with no color, and its text is "No value".
+- The color of a cell comes from the step of its value. The ends of the steps are round numbers, and the option `steps` gives their count, from 2 to 6.
+- The style sheet has seven colors from `--chart-heat-low` to `--chart-heat-high`. Each color has a different lightness, so a person who does not see each color reads the scale.
+- A larger value does not have a lighter color. A property test holds this rule.
+- A cell shows its number when the number fits. The number on a strong color has the color of the surface.
+- The cells are a grid with a head for each row and each column. Each cell is a stop of the keyboard. The arrow keys, Home, End, Page Up and Page Down move between the cells.
+- A screen reader reads the row, the column and the value of each cell. A name that does not fit is shorter, and a screen reader reads the full name.
+- Enter, Space or a click selects a cell, and Escape removes the choice.
+- `heatOmissions` gives a count of steps that the chart does not use. The view logs it to the option `logger`, as the line chart does.
+- The table view of the chart is `tableOf("matrix", data)` of the entry `/charts/table`.
+- The chart writes no inline style and no inline script, so it works under a strict content security policy.
+
+The entry `/charts/catalog` has `HEAT_RECORD`, the record of this chart. It names the shape `matrix`, the JSON Schema of the props, and `mountHeat` as the live component.
+`mountHeat` gives the event `pick` with `HeatPicked`, and the event `select` with the row and the column of the cell.
+
 ## The table of a shape
 
 The entry `/charts/table` gives the data of a chart as columns and rows. The data has one of the shapes of `@mark1russell7/splay/shapes`, for example `time-series`, `graph` or `matrix`.
@@ -1710,14 +1759,15 @@ Each chart has an entry of its own. A page with no bundler loads only the chart 
 | --- | --- |
 | `/charts/bars` | The bar chart: its data, its check, its picture, its view and its mount function. |
 | `/charts/fan` | The fan: its data, its check, its picture and its view. |
+| `/charts/heat` | The heat map: its data, its check, its scale, its picture, its view and its mount function. |
 | `/charts/lanes` | The lanes: their data, their check, their picture and their view. |
 | `/charts/line` | The line chart: its data, its check, its picture, its view and its mount function. |
 | `/charts/queue` | The queue: its data, its check, its picture and its view. |
 | `/charts/ranges` | The range cards: their data, their check, their picture and their view. |
 | `/charts/table` | The table of each data shape: its columns, its rows and its view. |
 | `/charts/core` | The parts that the charts share: the axes, the frame of a plot, the shared words and the selection of many viewers. |
-| `/charts` | Each name of the eight entries above. A page with a bundler imports from it. |
-| `/charts/catalog` | The records of the charts for a catalog of components. The line chart and the bar chart have a record. |
+| `/charts` | Each name of the nine entries above. A page with a bundler imports from it. |
+| `/charts/catalog` | The records of the charts for a catalog of components. The line chart, the bar chart and the heat map have a record. |
 
 - The build measures the JavaScript of each chart: its entry and the shared files that the entry loads.
 - Each chart has its own budget in `tsdown.config.ts`, and the build stops above a budget.
@@ -1736,6 +1786,8 @@ The default colors of the series follow the property `color-scheme` of the page.
 | `--chart-series-1` | The color of the bands and of the middle line of a fan, of the first group of lanes and of a queue, of the bars of range cards, and of the first series of a line chart and of a bar chart. | A blue |
 | `--chart-series-2` | The color of the first line on top of a fan, of the second group of lanes and of a queue, and of the second series of a line chart and of a bar chart. | An orange |
 | `--chart-series-3` | The color of the second line on top of a fan, of the third group of lanes and of a queue, and of the third series of a line chart and of a bar chart. | A green |
+| `--chart-heat-low` | The lightest color of the scale of a heat map. | A pale blue |
+| `--chart-heat-high` | The strongest color of the scale of a heat map. The other colors mix the two colors. | A dark blue, and a pale blue on a dark surface |
 | `--chart-alert` | The color of the hatch of lanes, where the bars hold more than the capacity, of the bar of an aged item of a queue, and of a reference line with `alert: true`. | A red |
 | `--chart-height` | The height of the picture. | `15rem` for a fan |
 | `--chart-lane-height` | The height of one lane, for lanes with no `--chart-height`. | `10rem` |

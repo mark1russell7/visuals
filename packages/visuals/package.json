@@ -54,6 +54,7 @@
     "./charts/catalog": "./src/charts/catalog.ts",
     "./charts/core": "./src/charts/core.ts",
     "./charts/fan": "./src/charts/fan.ts",
+    "./charts/heat": "./src/charts/heat.ts",
     "./charts/lanes": "./src/charts/lanes.ts",
     "./charts/line": "./src/charts/line.ts",
     "./charts/queue": "./src/charts/queue.ts",
@@ -211,6 +212,11 @@
         "types": "./build/charts/fan.d.ts",
         "import": "./build/charts/fan.js",
         "default": "./build/charts/fan.js"
+      },
+      "./charts/heat": {
+        "types": "./build/charts/heat.d.ts",
+        "import": "./build/charts/heat.js",
+        "default": "./build/charts/heat.js"
       },
       "./charts/lanes": {
         "types": "./build/charts/lanes.d.ts",
