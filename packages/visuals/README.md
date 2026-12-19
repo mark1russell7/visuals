@@ -1804,6 +1804,30 @@ stop();
 - New data keeps the selection. A key that no viewer has stays in the set until the page removes it.
 - `mountBars` and `mountLine` take the same input `selection`.
 
+## The telemetry of a render
+
+The line chart and the table of a shape record each render with a span and two metrics. The page gives them its tracer and its meter.
+
+```ts
+import { init } from "@mark1russell7/otel-ts";
+import { createLine } from "@mark1russell7/visuals/charts/line";
+import { chartTelemetry } from "@mark1russell7/visuals/charts/otel";
+
+init({ serviceName: "my-page" });
+const telemetry = chartTelemetry();
+
+createLine(document.body, { label: "Open items", data: { points: [{ time: 0, value: 3 }] }, telemetry });
+```
+
+- A view imports no package, so the page gives the option `telemetry`. `chartTelemetry` of the entry `/charts/otel` gives it from the providers that otel-ts registers.
+- Each render gets the span `visuals.chart.render`. Its attributes are the kind, the cause, the state and the count of the marks.
+- The cause is `create`, `data` or `size`. The state is `ready`, `empty` or `fault`.
+- Each render gets a point of `visuals.chart.renders` and of `visuals.chart.render.duration`, in seconds. Their attributes are the kind, the cause and the state.
+- A render that throws has the status `ERROR`, the event `exception` and the attribute `error.type` on its span and its points.
+- No signal has the name of the chart or a text of its data.
+- An error of the tracer or the meter of the page does not stop the chart. With no telemetry, a render records nothing.
+- `mountLine` takes the same input `telemetry`. `CHART_METRICS`, `CHART_RENDER_SPAN` and `CHART_RENDER_ATTRIBUTES` give the names.
+
 ## The entries and the colors of the charts
 
 Each chart has an entry of its own. A page with no bundler loads only the chart that it shows.
@@ -1821,6 +1845,7 @@ Each chart has an entry of its own. A page with no bundler loads only the chart 
 | `/charts/table` | The table of each data shape: its columns, its rows and its view. |
 | `/charts/core` | The parts that the charts share: the axes, the frame of a plot, the shared words and the selection of many viewers. |
 | `/charts` | Each name of the ten entries above. A page with a bundler imports from it. |
+| `/charts/otel` | `chartTelemetry`: the tracer and the meter of the charts from the providers of the page. It imports `@opentelemetry/api`. |
 | `/charts/catalog` | The records of the charts for a catalog of components. The line chart, the bar chart and the lanes have a record. |
 
 - The build measures the JavaScript of each chart: its entry and the shared files that the entry loads.

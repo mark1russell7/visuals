@@ -1,0 +1,31 @@
+# @procedures/visuals
+
+The data of the charts of `@mark1russell7/visuals` as procedures of `@procedures/client`. A page, a CLI or an MCP client gets the data of a chart with one JSON call.
+
+| Procedure | Input | Output | Plain function |
+| --- | --- | --- | --- |
+| `charts.table` | `{ shape, data }` | The tables of the shape: the columns with their kinds, the rows and the faults. | `tableOf` of `/charts/table` |
+| `charts.line` | `{ data, difference?, references? }` | The head and the rows of the table of a line chart, and the faults of its data. | `lineTable` and `checkLine` of `/charts/line` |
+
+```ts
+import { createRegistry, invokePath, outputValue } from "@procedures/client";
+import { chartsModule } from "@procedures/visuals";
+
+const registry = createRegistry(chartsModule);
+const path = ["charts", "table"];
+const data = { nodes: [{ id: "web" }, { id: "db" }], edges: [{ source: "web", target: "db" }] };
+const table = outputValue(await invokePath(path, { shape: "graph", data }, { registry }), path);
+```
+
+- Each procedure gives the same value as its plain function. A test compares them on random data.
+- A procedure has no effect. Data with a fault gives the faults in the output, not a refusal.
+- An input of a wrong form, for example a time that is a text, gets the code `VALIDATION_ERROR`.
+- The import of the package registers nothing. A host gives `chartsModule` to its registry. The import of `./register` registers the procedures in the global registry.
+
+## Telemetry
+
+- Each call gets the span `charts.<name> model`, inside the span of the call. It has the counts of the input and of the output.
+- Each call gets a point of `visuals.charts.calls` and of `visuals.charts.call.duration`, in seconds. A failed call has the attribute `error.type`.
+- Each call gets a log record of otel-ts in the trace of the span.
+- No signal has a text of the data of a chart.
+- The host registers the providers. With no provider, each signal is a no-op.

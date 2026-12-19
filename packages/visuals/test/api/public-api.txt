@@ -565,17 +565,34 @@ type BarsView: build/bars.chunk.d.ts#BarsView
 type BarsWords: build/bars.chunk.d.ts#BarsWords
 CHART_LOGGER: build/log.chunk.d.ts#CHART_LOGGER
 CHART_LOG_ATTRIBUTES: build/log.chunk.d.ts#CHART_LOG_ATTRIBUTES
+CHART_METRICS: build/telemetry.chunk.d.ts#CHART_METRICS
 CHART_OMISSION_MESSAGE: build/log.chunk.d.ts#CHART_OMISSION_MESSAGE
 CHART_WORDS: build/words.chunk.d.ts#CHART_WORDS
+CHART_RENDER_ATTRIBUTES: build/telemetry.chunk.d.ts#CHART_RENDER_ATTRIBUTES
+CHART_RENDER_SPAN: build/telemetry.chunk.d.ts#CHART_RENDER_SPAN
+CHART_SCOPE: build/telemetry.chunk.d.ts#CHART_SCOPE
+CHART_WORDS: build/log.chunk.d.ts#CHART_WORDS
+type ChartAttributes: build/telemetry.chunk.d.ts#ChartAttributes
 type ChartAxis: build/axis.chunk.d.ts#ChartAxis
+type ChartCounter: build/telemetry.chunk.d.ts#ChartCounter
+type ChartHistogram: build/telemetry.chunk.d.ts#ChartHistogram
 type ChartInset: build/frame.chunk.d.ts#ChartInset
 type ChartLogger: build/log.chunk.d.ts#ChartLogger
+type ChartMeter: build/telemetry.chunk.d.ts#ChartMeter
+type ChartMetricOptions: build/telemetry.chunk.d.ts#ChartMetricOptions
 type ChartOmission: build/log.chunk.d.ts#ChartOmission
 type ChartReference: build/log.chunk.d.ts#ChartReference
+type ChartRender: build/telemetry.chunk.d.ts#ChartRender
+type ChartRenderCause: build/telemetry.chunk.d.ts#ChartRenderCause
+type ChartRenderFacts: build/telemetry.chunk.d.ts#ChartRenderFacts
 type ChartSelection: build/selection.chunk.d.ts#ChartSelection
 type ChartSize: build/frame.chunk.d.ts#ChartSize
+type ChartSpan: build/telemetry.chunk.d.ts#ChartSpan
+type ChartTelemetry: build/telemetry.chunk.d.ts#ChartTelemetry
 type ChartTick: build/frame.chunk.d.ts#ChartTick
 type ChartWords: build/words.chunk.d.ts#ChartWords
+type ChartTracer: build/telemetry.chunk.d.ts#ChartTracer
+type ChartWords: build/log.chunk.d.ts#ChartWords
 FAN_FAULT_CODES: build/fan.chunk.d.ts#FAN_FAULT_CODES
 FAN_INSET: build/fan.chunk.d.ts#FAN_INSET
 FAN_LINE_LIMIT: build/fan.chunk.d.ts#FAN_LINE_LIMIT
@@ -856,6 +873,7 @@ rangeTable: build/ranges.chunk.d.ts#rangeTable
 rangeText: build/ranges.chunk.d.ts#rangeText
 rangeValuesText: build/ranges.chunk.d.ts#rangeValuesText
 referenceOmissions: build/log.chunk.d.ts#referenceOmissions
+renderTelemetry: build/telemetry.chunk.d.ts#renderTelemetry
 shapeCellText: build/table.chunk.d.ts#shapeCellText
 shapeLinkHref: build/table.chunk.d.ts#shapeLinkHref
 shapeLinkOf: build/table.chunk.d.ts#shapeLinkOf
@@ -955,17 +973,34 @@ type AxisLimits: build/log.chunk.d.ts#AxisLimits
 type AxisRule: build/axis.chunk.d.ts#AxisRule
 CHART_LOGGER: build/log.chunk.d.ts#CHART_LOGGER
 CHART_LOG_ATTRIBUTES: build/log.chunk.d.ts#CHART_LOG_ATTRIBUTES
+CHART_METRICS: build/telemetry.chunk.d.ts#CHART_METRICS
 CHART_OMISSION_MESSAGE: build/log.chunk.d.ts#CHART_OMISSION_MESSAGE
 CHART_WORDS: build/words.chunk.d.ts#CHART_WORDS
+CHART_RENDER_ATTRIBUTES: build/telemetry.chunk.d.ts#CHART_RENDER_ATTRIBUTES
+CHART_RENDER_SPAN: build/telemetry.chunk.d.ts#CHART_RENDER_SPAN
+CHART_SCOPE: build/telemetry.chunk.d.ts#CHART_SCOPE
+CHART_WORDS: build/log.chunk.d.ts#CHART_WORDS
+type ChartAttributes: build/telemetry.chunk.d.ts#ChartAttributes
 type ChartAxis: build/axis.chunk.d.ts#ChartAxis
+type ChartCounter: build/telemetry.chunk.d.ts#ChartCounter
+type ChartHistogram: build/telemetry.chunk.d.ts#ChartHistogram
 type ChartInset: build/frame.chunk.d.ts#ChartInset
 type ChartLogger: build/log.chunk.d.ts#ChartLogger
+type ChartMeter: build/telemetry.chunk.d.ts#ChartMeter
+type ChartMetricOptions: build/telemetry.chunk.d.ts#ChartMetricOptions
 type ChartOmission: build/log.chunk.d.ts#ChartOmission
 type ChartReference: build/log.chunk.d.ts#ChartReference
+type ChartRender: build/telemetry.chunk.d.ts#ChartRender
+type ChartRenderCause: build/telemetry.chunk.d.ts#ChartRenderCause
+type ChartRenderFacts: build/telemetry.chunk.d.ts#ChartRenderFacts
 type ChartSelection: build/selection.chunk.d.ts#ChartSelection
 type ChartSize: build/frame.chunk.d.ts#ChartSize
+type ChartSpan: build/telemetry.chunk.d.ts#ChartSpan
+type ChartTelemetry: build/telemetry.chunk.d.ts#ChartTelemetry
 type ChartTick: build/frame.chunk.d.ts#ChartTick
 type ChartWords: build/words.chunk.d.ts#ChartWords
+type ChartTracer: build/telemetry.chunk.d.ts#ChartTracer
+type ChartWords: build/log.chunk.d.ts#ChartWords
 SELECTION_WORDS: build/selection.chunk.d.ts#SELECTION_WORDS
 type Selection: build/selection.chunk.d.ts#Selection
 type SelectionWords: build/selection.chunk.d.ts#SelectionWords
@@ -979,6 +1014,7 @@ logOmissions: build/log.chunk.d.ts#logOmissions
 niceAxis: build/axis.chunk.d.ts#niceAxis
 plotOf: build/frame.chunk.d.ts#plotOf
 referenceOmissions: build/log.chunk.d.ts#referenceOmissions
+renderTelemetry: build/telemetry.chunk.d.ts#renderTelemetry
 tickStep: build/axis.chunk.d.ts#tickStep
 tightAxis: build/axis.chunk.d.ts#tightAxis
 usedLimits: build/log.chunk.d.ts#usedLimits
@@ -1099,11 +1135,24 @@ mountLanes: build/lanes.chunk.d.ts#mountLanes
 type AxisLimits: build/log.chunk.d.ts#AxisLimits
 CHART_LOGGER: build/log.chunk.d.ts#CHART_LOGGER
 CHART_LOG_ATTRIBUTES: build/log.chunk.d.ts#CHART_LOG_ATTRIBUTES
+CHART_METRICS: build/telemetry.chunk.d.ts#CHART_METRICS
 CHART_OMISSION_MESSAGE: build/log.chunk.d.ts#CHART_OMISSION_MESSAGE
+CHART_RENDER_ATTRIBUTES: build/telemetry.chunk.d.ts#CHART_RENDER_ATTRIBUTES
+CHART_RENDER_SPAN: build/telemetry.chunk.d.ts#CHART_RENDER_SPAN
+CHART_SCOPE: build/telemetry.chunk.d.ts#CHART_SCOPE
+type ChartAttributes: build/telemetry.chunk.d.ts#ChartAttributes
+type ChartCounter: build/telemetry.chunk.d.ts#ChartCounter
+type ChartHistogram: build/telemetry.chunk.d.ts#ChartHistogram
 type ChartLogger: build/log.chunk.d.ts#ChartLogger
+type ChartMeter: build/telemetry.chunk.d.ts#ChartMeter
+type ChartMetricOptions: build/telemetry.chunk.d.ts#ChartMetricOptions
 type ChartOmission: build/log.chunk.d.ts#ChartOmission
 type ChartReference: build/log.chunk.d.ts#ChartReference
+type ChartRenderCause: build/telemetry.chunk.d.ts#ChartRenderCause
 type ChartSelection: build/selection.chunk.d.ts#ChartSelection
+type ChartSpan: build/telemetry.chunk.d.ts#ChartSpan
+type ChartTelemetry: build/telemetry.chunk.d.ts#ChartTelemetry
+type ChartTracer: build/telemetry.chunk.d.ts#ChartTracer
 LINE_FAULT_CODES: build/line.chunk.d.ts#LINE_FAULT_CODES
 LINE_INSET: build/line.chunk.d.ts#LINE_INSET
 LINE_SERIES_LIMIT: build/line.chunk.d.ts#LINE_SERIES_LIMIT
@@ -1163,6 +1212,15 @@ mountLine: build/line.chunk.d.ts#mountLine
 timeAxis: build/line.chunk.d.ts#timeAxis
 timeTexts: build/line.chunk.d.ts#timeTexts
 timeTicks: build/line.chunk.d.ts#timeTicks
+
+## ./charts/otel (build/charts/otel.d.ts): names
+
+CHART_METRICS: build/telemetry.chunk.d.ts#CHART_METRICS
+CHART_RENDER_ATTRIBUTES: build/telemetry.chunk.d.ts#CHART_RENDER_ATTRIBUTES
+CHART_RENDER_SPAN: build/telemetry.chunk.d.ts#CHART_RENDER_SPAN
+CHART_SCOPE: build/telemetry.chunk.d.ts#CHART_SCOPE
+type ChartTelemetry: build/telemetry.chunk.d.ts#ChartTelemetry
+chartTelemetry: build/charts/otel.d.ts#chartTelemetry
 
 ## ./charts/queue (build/charts/queue.d.ts): names
 
@@ -1241,7 +1299,20 @@ rangeValuesText: build/ranges.chunk.d.ts#rangeValuesText
 
 ## ./charts/table (build/charts/table.d.ts): names
 
+CHART_METRICS: build/telemetry.chunk.d.ts#CHART_METRICS
+CHART_RENDER_ATTRIBUTES: build/telemetry.chunk.d.ts#CHART_RENDER_ATTRIBUTES
+CHART_RENDER_SPAN: build/telemetry.chunk.d.ts#CHART_RENDER_SPAN
+CHART_SCOPE: build/telemetry.chunk.d.ts#CHART_SCOPE
+type ChartAttributes: build/telemetry.chunk.d.ts#ChartAttributes
+type ChartCounter: build/telemetry.chunk.d.ts#ChartCounter
+type ChartHistogram: build/telemetry.chunk.d.ts#ChartHistogram
+type ChartMeter: build/telemetry.chunk.d.ts#ChartMeter
+type ChartMetricOptions: build/telemetry.chunk.d.ts#ChartMetricOptions
+type ChartRenderCause: build/telemetry.chunk.d.ts#ChartRenderCause
 type ChartSelection: build/selection.chunk.d.ts#ChartSelection
+type ChartSpan: build/telemetry.chunk.d.ts#ChartSpan
+type ChartTelemetry: build/telemetry.chunk.d.ts#ChartTelemetry
+type ChartTracer: build/telemetry.chunk.d.ts#ChartTracer
 SELECTION_WORDS: build/selection.chunk.d.ts#SELECTION_WORDS
 SHAPE_TABLES: build/table.chunk.d.ts#SHAPE_TABLES
 SHAPE_TABLE_FAULT_CODES: build/table.chunk.d.ts#SHAPE_TABLE_FAULT_CODES
@@ -2517,6 +2588,8 @@ declare function fitChipOf(chip: FitChip): {
   readonly chip: FitChip;
   readonly faults: readonly ChartOmission[];
 };
+### build/charts/otel.d.ts#chartTelemetry
+export declare function chartTelemetry(): ChartTelemetry;
 
 ### build/extent.chunk.d.ts#FIELD_OF_VIEW
 declare const FIELD_OF_VIEW = 32;
@@ -4490,6 +4563,7 @@ interface LineMountInput {
     readonly time: number | null;
   }) => void) | undefined;
   readonly logger?: ChartLogger | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
   readonly selection?: ChartSelection<LinePoint> | undefined;
 }
 
@@ -4509,6 +4583,7 @@ interface LineOptions extends LineLook {
   readonly onTime?: ((time: number | undefined) => void) | undefined;
   readonly selection?: ChartSelection<LinePoint> | undefined;
   readonly logger?: ChartLogger | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
 }
 
 ### build/line.chunk.d.ts#LinePair
@@ -6171,6 +6246,7 @@ interface ShapeTableOptions {
   readonly cell?: ((value: ShapeCell, column: ShapeTableColumn) => string | undefined) | undefined;
   readonly words?: Partial<ShapeTableWords> | undefined;
   readonly selection?: ChartSelection<ShapeTableRow> | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
 }
 
 ### build/table.chunk.d.ts#ShapeTablePart
@@ -6236,6 +6312,94 @@ declare function shapeTableGaps(shapes: readonly ShapeRecord[]): readonly string
 
 ### build/table.chunk.d.ts#tableOf
 declare function tableOf(shape: string, data: unknown): ShapeTable;
+
+### build/telemetry.chunk.d.ts#CHART_METRICS
+declare const CHART_METRICS: {
+  readonly renders: "visuals.chart.renders";
+  readonly duration: "visuals.chart.render.duration";
+};
+
+### build/telemetry.chunk.d.ts#CHART_RENDER_ATTRIBUTES
+declare const CHART_RENDER_ATTRIBUTES: {
+  readonly kind: "visuals.chart.kind";
+  readonly cause: "visuals.chart.cause";
+  readonly state: "visuals.chart.state";
+  readonly marks: "visuals.chart.marks";
+  readonly error: "error.type";
+};
+
+### build/telemetry.chunk.d.ts#CHART_RENDER_SPAN
+declare const CHART_RENDER_SPAN = "visuals.chart.render";
+
+### build/telemetry.chunk.d.ts#CHART_SCOPE
+declare const CHART_SCOPE = "@mark1russell7/visuals/charts";
+
+### build/telemetry.chunk.d.ts#ChartAttributes
+type ChartAttributes = Readonly<Record<string, string | number>>;
+
+### build/telemetry.chunk.d.ts#ChartCounter
+interface ChartCounter {
+  add(value: number, attributes?: ChartAttributes): void;
+}
+
+### build/telemetry.chunk.d.ts#ChartHistogram
+interface ChartHistogram {
+  record(value: number, attributes?: ChartAttributes): void;
+}
+
+### build/telemetry.chunk.d.ts#ChartMeter
+interface ChartMeter {
+  createCounter(name: string, options?: ChartMetricOptions): ChartCounter;
+  createHistogram(name: string, options?: ChartMetricOptions): ChartHistogram;
+}
+
+### build/telemetry.chunk.d.ts#ChartMetricOptions
+interface ChartMetricOptions {
+  readonly unit?: string;
+  readonly description?: string;
+  readonly advice?: {
+    readonly explicitBucketBoundaries?: number[];
+  };
+}
+
+### build/telemetry.chunk.d.ts#ChartRender
+type ChartRender = (cause: ChartRenderCause, run: () => ChartRenderFacts) => void;
+
+### build/telemetry.chunk.d.ts#ChartRenderCause
+type ChartRenderCause = "create" | "data" | "size";
+
+### build/telemetry.chunk.d.ts#ChartRenderFacts
+interface ChartRenderFacts {
+  readonly state: string;
+  readonly marks: number;
+}
+
+### build/telemetry.chunk.d.ts#ChartSpan
+interface ChartSpan {
+  setAttributes(attributes: ChartAttributes): unknown;
+  setStatus(status: {
+    readonly code: number;
+    readonly message?: string;
+  }): unknown;
+  recordException(exception: Error | string): unknown;
+  end(): void;
+}
+
+### build/telemetry.chunk.d.ts#ChartTelemetry
+interface ChartTelemetry {
+  readonly tracer?: ChartTracer | undefined;
+  readonly meter?: ChartMeter | undefined;
+}
+
+### build/telemetry.chunk.d.ts#ChartTracer
+interface ChartTracer {
+  startSpan(name: string, options?: {
+    readonly attributes?: ChartAttributes;
+  }): ChartSpan;
+}
+
+### build/telemetry.chunk.d.ts#renderTelemetry
+declare function renderTelemetry(kind: string, telemetry: ChartTelemetry | undefined): ChartRender;
 
 ### build/theme.chunk.d.ts#StageTheme
 interface StageTheme {
