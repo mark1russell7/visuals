@@ -12,6 +12,7 @@ const VALUES: Readonly<Record<ShapeTableKind, fc.Arbitrary<unknown>>> = {
   key: fc.oneof(fc.string({ minLength: 1 }), fc.integer()),
   time: fc.oneof(fc.integer({ min: 0, max: 4e12 }), fc.date({ noInvalidDate: true, min: new Date(0), max: new Date(4e12) }).map((date) => date.toISOString())),
   point: fc.record({ lat: fc.double({ min: -90, max: 90, noNaN: true }), lon: fc.double({ min: -180, max: 180, noNaN: true }) }),
+  link: fc.record({ href: fc.webUrl(), text: fc.string({ minLength: 1 }) }),
   value: fc.oneof(fc.string(), fc.integer(), fc.boolean(), fc.constant(null)),
 };
 
