@@ -20,8 +20,8 @@ The package has the entries and the four style sheets of this list:
 - The entry `/graph` has the stage of a flat picture, for example a graph of boxes and edges. It does not need `three`.
 - The entry `/slabs` has a board of slabs as data, its probe, its views and its still picture as SVG. It does not need `three`.
 - The entry `/orbits` has the marks that move around a ball, and a title that rolls. It also needs `three`.
-- The entry `/charts` has the flat charts of a page. It does not need `three`. The charts are a fan for a forecast, lanes of work, a queue, range cards, a line chart, a bar chart and a heat map.
-- Each chart has an entry of its own: `/charts/bars`, `/charts/fan`, `/charts/heat`, `/charts/lanes`, `/charts/line`, `/charts/queue` and `/charts/ranges`. The entry `/charts/core` has their shared parts.
+- The entry `/charts` has the flat charts of a page. It does not need `three`. The charts are a fan for a forecast, lanes of work, a queue, range cards, a line chart, a bar chart and a heat map. A view of a graph or a tree is also in the entry.
+- Each chart has an entry of its own: `/charts/bars`, `/charts/fan`, `/charts/graph`, `/charts/heat`, `/charts/lanes`, `/charts/line`, `/charts/queue` and `/charts/ranges`. The entry `/charts/core` has their shared parts.
 - The entry `/charts/catalog` has the records of the charts for a catalog of components, as plain data.
 - The entry `/charts/table` gives the data of each shape of `@mark1russell7/splay/shapes` as a table. It is the table view of a chart.
 - The file `/charts.css` is the style sheet of the charts.
@@ -1708,6 +1708,58 @@ view.setCell({ row: "Test", column: "Linux" });
 
 The entry `/charts/catalog` has `HEAT_RECORD`, the record of this chart. It names the shape `matrix`, the JSON Schema of the props, and `mountHeat` as the live component.
 `mountHeat` gives the event `pick` with `HeatPicked`, and the event `select` with the row and the column of the cell.
+
+## Graph and tree
+
+The entry `/charts/graph` draws the data of the shapes `graph` and `tree` of `@mark1russell7/splay` as boxes and routed edges.
+The view has no layout of its own. The boxes come from [`ireko`](https://www.npmjs.com/package/ireko), and the routes come from a router that the page gives.
+
+```ts
+import { checkGraph, createGraph, graphPicture, graphPictureFaults, type GraphInput } from "@mark1russell7/visuals/charts/graph";
+import { graphRoutes } from "@mark1russell7/visuals/charts/graph-routes";
+import "@mark1russell7/visuals/charts.css";
+
+const input: GraphInput = {
+  shape: "graph",
+  data: {
+    nodes: [{ id: "web", label: "Web shop" }, { id: "api" }, { id: "db", label: "Database" }],
+    edges: [{ source: "web", target: "api" }, { source: "api", target: "db" }],
+  },
+};
+
+checkGraph(input); // => []
+
+// The picture as plain data, with no browser: a box for each node and a route for each edge.
+const { picture } = graphPicture(input, { router: graphRoutes() });
+picture?.nodes.length; // => 3
+graphPictureFaults(picture!, 3); // => []
+
+const chart = createGraph(document.body, {
+  label: "The services of the shop",
+  input,
+  router: graphRoutes(),
+  onNode: (index) => {
+    console.log(index);
+  },
+});
+
+// A tree: a node with no parent is a root, and each root has its own tree.
+chart.setInput({ shape: "tree", data: { nodes: [{ id: "lead" }, { id: "web", parent: "lead" }] } }, { direction: "right" });
+```
+
+- A graph gets the strategy `layers` of `ireko`, and each tree gets the strategy `tree`. The option `direction` puts the edges down or to the right.
+- `graphRoutes` of the entry `/charts/graph-routes` gives the corner router of `@mark1russell7/highways`. Each edge then goes around the boxes. With no router, the edges get the router `avoid` of `ireko`.
+- `@mark1russell7/highways` is an optional peer dependency. Install it only for the entry `/charts/graph-routes`.
+- The entry `/charts/graph` holds the code of `ireko`, so a page with no bundler loads it. It has its own size budget. The router has approximately 1 MB of code, so it is not in this entry.
+- `graphPictureFaults` gives the faults of a picture: a node with no box, two boxes that overlap, or an edge off its two boxes. The tests and the view use it.
+- `checkGraph` gives the faults of the data: an id two times, an edge to a missing node, a cycle of parents, or over 400 nodes. The view then shows the fault and the table of the data.
+- A label that is longer than 32 characters ends with `…` in its box. The readout and the table show the full label.
+- The view does not draw an edge from a node to itself. It logs each part that it does not draw, the findings of `ireko` and the faults of the data to the option `logger`.
+- A click on a box or the slider chooses a node. The readout shows its edges, and the edges of the chosen node have more color.
+- The view writes no inline style and no inline script.
+
+The entry `/charts/catalog` has `GRAPH_RECORD` and `TREE_RECORD`. They name the shapes `graph` and `tree`, and `mountGraph` and `mountTree` as the live components.
+`mountGraph` and `mountTree` give the event `pick` with `GraphPicked`, and they also take the inputs `logger` and `router`.
 
 ## The table of a shape
 

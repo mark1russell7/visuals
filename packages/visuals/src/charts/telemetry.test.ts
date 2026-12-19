@@ -2,6 +2,8 @@ import { captureTelemetry } from "@mark1russell7/rigor-testkit/otel";
 import { SpanStatusCode } from "@opentelemetry/api";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { fakeHost } from "../../test/fake-page.ts";
+import { mountTree } from "./graph-mount.ts";
+import { createGraph } from "./graph-view.ts";
 import { mountLine } from "./line-mount.ts";
 import { createLine } from "./line-view.ts";
 import { chartTelemetry } from "./otel.ts";
@@ -73,6 +75,32 @@ describe("the telemetry of the render of a line chart", () => {
     createLine(fakeHost() as unknown as HTMLElement, { label: PRIVATE, data: POINTS });
     expect(await renderSpans()).toEqual([]);
     expect(await renderPoints()).toEqual([]);
+  });
+});
+
+describe("the telemetry of the render of a graph view", () => {
+  it("gives one span for the first render, with the count of the boxes and the routes, and no label of the data", async () => {
+    createGraph(fakeHost() as unknown as HTMLElement, { label: PRIVATE, input: { shape: "graph", data: GRAPH }, telemetry: chartTelemetry() });
+    const spans = await renderSpans();
+    expect(spans[0]?.attributes).toEqual({ "visuals.chart.kind": "graph", "visuals.chart.cause": "create", "visuals.chart.state": "ready", "visuals.chart.marks": 3 });
+    expect(JSON.stringify(spans.map((span) => span.attributes))).not.toContain(PRIVATE);
+    expect((await renderPoints()).map((point) => point.attributes["visuals.chart.kind"])).toEqual(["graph", "graph"]);
+  });
+
+  it("gives a span with the cause data and the state fault for data that it cannot draw", async () => {
+    const view = createGraph(fakeHost() as unknown as HTMLElement, { label: PRIVATE, input: { shape: "graph", data: GRAPH }, telemetry: chartTelemetry() });
+    view.setInput({ shape: "graph", data: { nodes: [{ id: "a" }], edges: [{ source: "a", target: "z" }] } });
+    const spans = await renderSpans();
+    const facts = spans.filter((span) => span.attributes["visuals.chart.kind"] === "graph").map((span) => [span.attributes["visuals.chart.cause"], span.attributes["visuals.chart.state"], span.attributes["visuals.chart.marks"]]);
+    expect(facts).toEqual([
+      ["create", "ready", 3],
+      ["data", "fault", 0],
+    ]);
+  });
+
+  it("comes from a tree view that a host mounts with the telemetry of the page", async () => {
+    mountTree(fakeHost() as unknown as HTMLElement, { rows: { nodes: [{ id: "a" }, { id: "b", parent: "a" }] }, telemetry: chartTelemetry() });
+    expect((await renderSpans()).map((span) => span.attributes["visuals.chart.kind"])).toEqual(["graph"]);
   });
 });
 
