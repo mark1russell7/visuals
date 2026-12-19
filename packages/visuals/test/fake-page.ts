@@ -10,6 +10,12 @@ export class FakeElement extends EventTarget {
   disabled = false;
   hidden = false;
   className = "";
+  /** The classes of the element. Only `add` is here, because the views use no other part of it. */
+  readonly classList = {
+    add: (name: string): void => {
+      this.setAttribute("class", [this.getAttribute("class") ?? this.className, name].filter((part) => part !== "").join(" "));
+    },
+  };
   readonly clientWidth: number;
   readonly clientHeight = 320;
   readonly ownerDocument: object;

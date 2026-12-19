@@ -1199,6 +1199,7 @@ chart.setLanes({ ...lanes, now: 75 });
 - A bar has the height of its size. Bars of the same time are one above the other, and `laneStack` gives their bases.
 - A bar keeps one base for all its time. A bar that runs does not move when a plan changes.
 - With `now`, the picture has a line at the present. A bar is solid before the line and a ghost after it.
+- A bar that ended is solid at each width. A bar with almost no width gets a width of one pixel.
 - A lane with a `capacity` has a dashed line there. A hatch shows each span in which the bars hold more.
 - `laneOver` gives those spans as data. It counts the planned bars, so a span after the present tells that the plan does not fit.
 - The head of a lane tells its load at the present: the sum of the bars that run.

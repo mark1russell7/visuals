@@ -195,7 +195,8 @@ export function createLanes(container: HTMLElement, options: LanesOptions): Lane
     for (const bar of next.bars) {
       const from = bar.box.x + BAR_GAP / 2;
       const to = Math.max(from + 1, bar.box.x + bar.box.w - BAR_GAP / 2);
-      const split = Math.max(from, Math.min(to, bar.ghost));
+      // A thin bar has its floor width after its end. So a bar that ended, or a bar with no state, is solid to `to` and has no ghost.
+      const split = bar.state === "done" || bar.state === undefined ? to : Math.max(from, Math.min(to, bar.ghost));
       const part = (name: string, start: number, end: number): readonly SVGElement[] =>
         end - start < 0.5 ? [] : [shape("rect", `visuals-lanes-${name}`, { x: fmt(start), y: fmt(bar.box.y + BAR_GAP / 2), width: fmt(end - start), height: fmt(Math.max(1, bar.box.h - BAR_GAP)), rx: 2, "data-series": bar.group + 1 })];
       const mark = shape("g", "visuals-lanes-mark");
