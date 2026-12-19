@@ -1,6 +1,7 @@
 import type { Point, Rect } from "@mark1russell7/layout-contract";
 import { axisPart, axisText, niceAxis, tightAxis, valueText, type ChartAxis } from "./axis.ts";
 import { plotOf, stepCount, ticksAcross, ticksUp, type ChartInset, type ChartSize, type ChartTick } from "./frame.ts";
+import { TIME_LIMIT, timeAxis, timeTexts, timeTicks, type TimeAxis } from "./time-axis.ts";
 import { CHART_WORDS } from "./words.ts";
 
 /** One bar of a lane: the part of the resource of the lane that one piece of work holds for a time. */
@@ -41,6 +42,13 @@ export interface Lanes {
   readonly from?: number | undefined;
   /** The last time that the picture shows. The default is the last time of the bars. */
   readonly to?: number | undefined;
+  /**
+   * With `true`, each time is in milliseconds after 1970-01-01, 00:00 UTC. The ticks of the time are then at full units in UTC.
+   * The default texts of the times are dates. The default is `false`: a time is a number in the unit of the producer.
+   */
+  readonly utc?: boolean | undefined;
+  /** With `true`, each tick of the sizes is a whole number. Use it when each size is a count. The default is `false`. */
+  readonly whole?: boolean | undefined;
 }
 
 /**
@@ -51,7 +59,7 @@ export const LANES_GROUP_LIMIT = 3;
 
 /**
  * These are the codes of the faults of lanes:
- * - `number`: a number is not finite.
+ * - `number`: a number is not finite, or a time of lanes with `utc` is not a time of a date.
  * - `order`: the end of a bar is before its start, or `to` is not after `from`.
  * - `size`: the size of a bar or the capacity of a lane is not more than 0.
  * - `name`: a lane, a bar or a group has no name, or two lanes or two groups have one name.
@@ -89,6 +97,13 @@ export function checkLanes(lanes: Lanes): readonly LanesFault[] {
     fault("number", part, `${part} is not a finite number: ${String(value)}`);
     return false;
   };
+  /** A time is a finite number. With `utc`, it is also a time that a date can have. */
+  const time = (part: string, value: number | undefined): boolean => {
+    if (!finite(part, value)) return false;
+    if (lanes.utc !== true || value === undefined || Math.abs(value) <= TIME_LIMIT) return true;
+    fault("number", part, `${part} is not a time of a date: ${String(value)}`);
+    return false;
+  };
   /** A size is a finite number above 0. */
   const size = (part: string, value: number | undefined): void => {
     if (finite(part, value) && value !== undefined && value <= 0) fault("size", part, `${part} is not more than 0: ${String(value)}`);
@@ -104,9 +119,9 @@ export function checkLanes(lanes: Lanes): readonly LanesFault[] {
   groups.forEach((group, at) => {
     name(`groups[${String(at)}]`, group, groups.slice(0, at));
   });
-  finite("now", lanes.now);
-  const from = finite("from", lanes.from);
-  if (finite("to", lanes.to) && from && lanes.from !== undefined && lanes.to !== undefined && lanes.to <= lanes.from) fault("order", "to", `to is not more than from: ${String(lanes.to)} after ${String(lanes.from)}`);
+  time("now", lanes.now);
+  const from = time("from", lanes.from);
+  if (time("to", lanes.to) && from && lanes.from !== undefined && lanes.to !== undefined && lanes.to <= lanes.from) fault("order", "to", `to is not more than from: ${String(lanes.to)} after ${String(lanes.from)}`);
 
   const names = lanes.lanes.map((lane) => lane.name);
   lanes.lanes.forEach((lane, at) => {
@@ -116,8 +131,8 @@ export function checkLanes(lanes: Lanes): readonly LanesFault[] {
     lane.bars.forEach((bar, index) => {
       const item = `${part}.bars[${String(index)}]`;
       name(`${item}.name`, bar.name);
-      const start = finite(`${item}.start`, bar.start);
-      if (finite(`${item}.end`, bar.end) && start && bar.end < bar.start) fault("order", `${item}.end`, `${item}.end is before its start: ${String(bar.end)} after ${String(bar.start)}`);
+      const start = time(`${item}.start`, bar.start);
+      if (time(`${item}.end`, bar.end) && start && bar.end < bar.start) fault("order", `${item}.end`, `${item}.end is before its start: ${String(bar.end)} after ${String(bar.start)}`);
       size(`${item}.size`, bar.size);
       const group = bar.group ?? 0;
       if (!Number.isInteger(group) || group < 0 || group >= Math.max(1, groups.length)) fault("group", `${item}.group`, `${item}.group is not the index of a group: ${String(group)}`);
@@ -221,13 +236,21 @@ function rangeOf(lanes: Lanes): LaneSpan {
 /**
  * This function gives the two functions of the texts of lanes. A function that `format` does not have gets a default.
  * A default text has the decimals that its number needs, and at most two more than a tick of an axis of five steps.
+ * With `utc`, the default text of a time is its date in UTC, with the smallest unit that one of the times needs.
  */
 export function lanesFormat(lanes: Lanes, format: LanesFormat = {}): LanesTexts {
   if (format.x !== undefined && format.y !== undefined) return { x: format.x, y: format.y };
   const range = rangeOf(lanes);
   const x = tightAxis(range.from, range.to);
   const y = lanes.lanes.map((lane) => niceAxis(0, Math.max(lane.capacity ?? 0, ...lane.bars.map(sizeOf))));
-  return { x: format.x ?? ((time) => valueText(x, time)), y: format.y ?? ((size, lane) => valueText(y[lane] ?? x, size)) };
+  return { x: format.x ?? (lanes.utc === true ? datesOf(lanes) : (time) => valueText(x, time)), y: format.y ?? ((size, lane) => valueText(y[lane] ?? x, size)) };
+}
+
+/** This function gives the texts of the times of lanes with `utc`. */
+function datesOf(lanes: Lanes): (time: number) => string {
+  const times = lanes.lanes.flatMap((lane) => lane.bars.flatMap((bar) => [bar.start, bar.end]));
+  for (const time of [lanes.now, lanes.from, lanes.to]) if (time !== undefined) times.push(time);
+  return timeTexts(times);
 }
 
 /** The words of lanes. A page in a different language gives its own words. */
@@ -448,11 +471,13 @@ export function lanesPicture(lanes: Lanes, size: ChartSize, options: LanesPictur
   const count = lanes.lanes.length;
   const height = Math.max(0, (frame.h - LANES_GAP * (count - 1)) / Math.max(1, count));
   const range = rangeOf(lanes);
-  const x = tightAxis(range.from, range.to, stepCount(frame.w, X_TICK_SPACE, 10));
+  const steps = stepCount(frame.w, X_TICK_SPACE, 10);
+  const calendar: TimeAxis | undefined = lanes.utc === true ? timeAxis(range.from, range.to, steps) : undefined;
+  const x = calendar ?? tightAxis(range.from, range.to, steps);
   const empty = !Number.isFinite(range.from) || !Number.isFinite(range.to) || range.from > range.to;
   /** The place of a time in the picture. A time out of the picture is at the border of the plot. */
   const across = (time: number): number => frame.x + Math.max(0, Math.min(1, axisPart(x, time))) * frame.w;
-  const xText = options.format?.x ?? ((time: number): string => axisText(x, time));
+  const xText = options.format?.x ?? (calendar === undefined ? (time: number): string => axisText(x, time) : timeTicks(calendar.unit));
   const now = lanes.now;
   const bars: LaneBarPicture[] = [];
   let index = 0;
@@ -461,7 +486,7 @@ export function lanesPicture(lanes: Lanes, size: ChartSize, options: LanesPictur
     const plot = { x: frame.x, y: frame.y + at * (height + LANES_GAP), w: frame.w, h: height };
     const bases = laneStack(lane.bars);
     const top = Math.max(lane.capacity ?? 0, ...lane.bars.map((bar, order) => (bases[order] ?? 0) + sizeOf(bar)));
-    const y = niceAxis(0, top > 0 ? top : 1, stepCount(height, Y_TICK_SPACE, 6));
+    const y = niceAxis(0, top > 0 ? top : 1, stepCount(height, Y_TICK_SPACE, 6), { whole: lanes.whole });
     const up = (value: number): number => plot.y + (1 - axisPart(y, value)) * plot.h;
     lane.bars.forEach((bar, order) => {
       index += 1;

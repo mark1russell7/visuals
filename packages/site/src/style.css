@@ -552,9 +552,64 @@ button {
   }
 }
 
-/* The forecast, the lanes, the line chart, the bar chart, the linked viewers, the queue and the range cards: the fourth to the tenth plate. A wide page puts their charts at the left, as the globe is. */
+/* The heat map. Its plate has the parts of the other charts, with the colors of the page. */
+.plate-heat {
+  margin-top: 4rem;
+}
+
+.plate-heat h2 {
+  margin-top: 0;
+}
+
+.heat {
+  --chart-ink: var(--ink);
+  --chart-quiet: var(--quiet);
+  --chart-line: var(--line);
+  --chart-surface: var(--page);
+  --chart-focus: var(--link);
+}
+
+.heat-title {
+  min-height: 1.6em;
+  margin: 1rem 0 0.5rem;
+  font-weight: 600;
+  text-align: start;
+}
+
+.plate-heat .views,
+.plate-heat .hint {
+  justify-content: flex-start;
+  text-align: start;
+}
+
+.plate-heat .views button[aria-pressed="true"] {
+  border-color: var(--link);
+  box-shadow: inset 0 0 0 1px var(--link);
+}
+
+.heat-read {
+  margin: 0;
+}
+
+.heat-data {
+  margin-top: 1rem;
+}
+
+.heat-data summary {
+  width: fit-content;
+  padding: 0.375rem 0;
+  cursor: pointer;
+}
+
+.heat-table.scroll-cue {
+  --scroll-cue-bg: var(--page);
+  margin-top: 0.5rem;
+}
+
+/* The forecast, the lanes, the line chart, the bar chart, the flow chart, the linked viewers, the queue and the range cards: the fourth to the eleventh plate. A wide page puts their charts at the left, as the globe is. */
 .plate-bars,
 .plate-fan,
+.plate-flow,
 .plate-lanes,
 .plate-line,
 .plate-linked,
@@ -565,6 +620,7 @@ button {
 
 .plate-bars h2,
 .plate-fan h2,
+.plate-flow h2,
 .plate-lanes h2,
 .plate-line h2,
 .plate-linked h2,
@@ -576,6 +632,7 @@ button {
 /* A chart of the package, with the colors of the page. The colors of its series are the colors of the package. */
 .bars,
 .fan,
+.flow,
 .lanes,
 .line,
 .linked,
@@ -599,6 +656,11 @@ button {
 
 /* The height of the bars that go up. Flat bars have the height of their rows. */
 .bars {
+  --chart-height: clamp(14rem, 40vh, 19rem);
+}
+
+/* The flow has the height of the bars. */
+.flow {
   --chart-height: clamp(14rem, 40vh, 19rem);
 }
 
@@ -634,6 +696,7 @@ button {
 /* The title of a chart: the quantity and its unit. It keeps its height before the chart starts. */
 .bars-title,
 .fan-title,
+.flow-title,
 .lanes-title,
 .line-title,
 .linked-title,
@@ -647,6 +710,7 @@ button {
 
 .plate-bars .views,
 .plate-fan .views,
+.plate-flow .views,
 .plate-lanes .views,
 .plate-line .views,
 .plate-linked .views,
@@ -658,6 +722,7 @@ button {
 /* One sample is in the chart. Its button has the color of a selection. */
 .plate-bars .views button[aria-pressed="true"],
 .plate-fan .views button[aria-pressed="true"],
+.plate-flow .views button[aria-pressed="true"],
 .plate-lanes .views button[aria-pressed="true"],
 .plate-line .views button[aria-pressed="true"],
 .plate-queue .views button[aria-pressed="true"],
@@ -668,6 +733,7 @@ button {
 
 .plate-bars .hint,
 .plate-fan .hint,
+.plate-flow .hint,
 .plate-lanes .hint,
 .plate-line .hint,
 .plate-linked .hint,
@@ -678,6 +744,7 @@ button {
 
 .bars-read,
 .fan-read,
+.flow-read,
 .lanes-read,
 .line-read,
 .queue-read,

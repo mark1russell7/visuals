@@ -26,15 +26,25 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   ["charts/chips", 8_300],
   // Measured: 25,752 bytes on 2026-12-12, with no doc comments. 25,752 × 1.1 = 28,327.
   ["charts/fan", 28_400],
+  // Measured: 48,737 bytes on 2026-12-19, with no doc comments. 48,737 × 1.1 = 53,611.
+  // It includes the table view of `./charts/table`, about 17,000 bytes: the chart shows the table when it has no picture.
+  // It also includes the strongly connected components of `@mark1russell7/collections/graph`, which find the loops of a flow.
+  // Measured: 56,084 bytes on 2026-12-19, with no doc comments. 56,084 × 1.1 = 61,692. The table view in the flow now has the link cell and the render telemetry.
+  ["charts/flow", 61_700],
+  // Measured: 27,815 bytes on 2026-12-19, with no doc comments. 27,815 × 1.1 = 30,597.
+  ["charts/heat", 30_600],
   // Measured: 10,423 bytes on 2026-12-19, with no doc comments. 10,423 × 1.1 = 11,465. The held bar: a text with each value and a thin bar.
   ["charts/held", 11_500],
-  // Measured: 28,326 bytes on 2026-12-12, with no doc comments. 28,326 × 1.1 = 31,159.
-  ["charts/lanes", 31_200],
+  // Measured: 39,329 bytes on 2026-12-19, with no doc comments. 39,329 × 1.1 = 43,262. The view now draws the data of the shape `lanes`:
+  // the map to the lanes, `mountLanes`, the axis of the time in UTC and the logger. A page loads the code of the table only for data that the chart cannot draw.
+  // The earlier measure was 28,326 bytes on 2026-12-12.
+  ["charts/lanes", 43_300],
   // Measured: 25,645 bytes on 2026-12-12, with no doc comments. 25,645 × 1.1 = 28,210.
   // Measured: 46,717 bytes on 2026-12-19, with no doc comments. 46,717 × 1.1 = 51,389. The view has two plots and an axis of the time.
   // The measure was 41,872 bytes on 2026-12-18. The view now has a selection that it shares with other viewers, with the dots of the selected points.
   // The earlier measure was 33,501 bytes on 2026-12-15. The view now draws reference lines, dashed series and axis limits, and records each part that it does not draw.
   // The records go to the logger of the page. Only in Node, the view loads the logger of otel-ts.
+  // The measure is 50,258 bytes on 2026-12-19, with a span and the metrics of each render. The budget stays, because the entry fits.
   ["charts/line", 51_400],
   ["charts/queue", 28_300],
   // Measured: 28,332 bytes on 2026-12-12, with no doc comments. 28,332 × 1.1 = 31,166.
@@ -43,7 +53,9 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // The first measure was 15,242 bytes, and 15,242 × 1.1 = 16,766.
   // Measured: 21,391 bytes on 2026-12-19. 21,391 × 1.1 = 23,530. The view now has a selection that it shares with other viewers, with the keys of its rows.
   // Measured: 23,456 bytes on 2026-12-19. 23,456 × 1.1 = 25,802. The view now shows a link in each cell of a column of the kind `link`.
-  ["charts/table", 25_900],
+  // Measured: 24,951 bytes on 2026-12-19. 24,951 × 1.1 = 27,446. The view now records a span and the metrics of each render, when the page gives its telemetry.
+  // Measured: 27,506 bytes on 2026-12-19, with no doc comments. 27,506 × 1.1 = 30,257. The view has the link cell and the render telemetry together.
+  ["charts/table", 30_300],
 ]);
 
 /** The entry that gives each view together. */
@@ -67,6 +79,9 @@ const BUNDLED = "@mark1russell7/optional/read";
 
 /** The package of the two escape functions of the flat pictures. The build copies only their code, so a user does not install the package. */
 const BUNDLED_TEXT = "@mark1russell7/text";
+
+/** The entry of the graph functions of collections. `./charts/flow` finds the loops of a flow with its strongly connected components, so the build copies their code. */
+const BUNDLED_GRAPH = "@mark1russell7/collections/graph";
 
 /** The name of the module of the logs of otel-ts. A view loads it with a dynamic import, only in Node. */
 const OTEL_LOG = "@mark1russell7/otel-ts/log";
@@ -175,9 +190,12 @@ export default defineConfig({
     "src/charts/chips.ts",
     "src/charts/core.ts",
     "src/charts/fan.ts",
+    "src/charts/flow.ts",
+    "src/charts/heat.ts",
     "src/charts/held.ts",
     "src/charts/lanes.ts",
     "src/charts/line.ts",
+    "src/charts/otel.ts",
     "src/charts/queue.ts",
     "src/charts/ranges.ts",
     "src/charts/table.ts",
@@ -189,7 +207,7 @@ export default defineConfig({
   sourcemap: true,
   dts: true,
   publint: true,
-  deps: { alwaysBundle: [BUNDLED, BUNDLED_TEXT], onlyBundle: ["@mark1russell7/optional", BUNDLED_TEXT] },
+  deps: { alwaysBundle: [BUNDLED, BUNDLED_TEXT, BUNDLED_GRAPH], onlyBundle: ["@mark1russell7/optional", BUNDLED_TEXT, "@mark1russell7/collections"] },
   outputOptions: { comments: JS_COMMENTS },
   hooks: {
     "build:done": ({ chunks }) => {

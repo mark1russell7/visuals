@@ -24,3 +24,4 @@ export {
 } from "./shape-table-model.ts";
 export { SHAPE_TABLE_WORDS, createShapeTable, type ShapeTableLook, type ShapeTableOptions, type ShapeTableRow, type ShapeTableView, type ShapeTableWords } from "./shape-table-view.ts";
 export { SELECTION_WORDS, createSelection, type ChartSelection, type Selection, type SelectionWords } from "./selection.ts";
+export { CHART_METRICS, CHART_RENDER_ATTRIBUTES, CHART_RENDER_SPAN, CHART_SCOPE, type ChartAttributes, type ChartCounter, type ChartHistogram, type ChartMeter, type ChartMetricOptions, type ChartRenderCause, type ChartSpan, type ChartTelemetry, type ChartTracer } from "./telemetry.ts";

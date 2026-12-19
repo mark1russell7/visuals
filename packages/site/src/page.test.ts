@@ -71,6 +71,13 @@ describe("the home page", () => {
     expect(page).toMatch(/id="lanes-table" class="[^"]*\bscroll-cue\b/);
   });
 
+  it("has the flow chart, and tells that the chart is sample data", () => {
+    const ids = [...entry.matchAll(/byId(?:<[^>]+>)?\("(flow[^"]*)"\)/g)].map((match) => match[1]);
+    expect(ids).toHaveLength(4);
+    for (const id of ids) expect(page).toContain(`id="${String(id)}"`);
+    expect(page).toContain("Sample data. Each amount of the flow is made up.");
+  });
+
   it("shows how to put a line chart in a page, from the entry of that chart", () => {
     expect(page).toContain('import { checkLine, createLine } from "@mark1russell7/visuals/charts/line";');
     expect(page).toContain("chart.setData(next);");
@@ -95,6 +102,15 @@ describe("the home page", () => {
     expect(page).toContain("Sample data. Each value of the bars is made up.");
     // The check of the site needs the cue on the box of a table that scrolls to the side.
     expect(page).toMatch(/id="bars-table" class="[^"]*\bscroll-cue\b/);
+  });
+
+  it("has the heat map with its table view, and tells that the chart is sample data", () => {
+    const ids = [...entry.matchAll(/byId(?:<[^>]+>)?\("(heat[^"]*)"\)/g)].map((match) => match[1]);
+    expect(ids).toHaveLength(5);
+    expect(page).toContain("Sample data. Each value of the cells is made up.");
+    expect(page).toContain("<code>/charts/heat</code>");
+    // The check of the site needs the cue on the box of a table that scrolls to the side.
+    expect(page).toMatch(/id="heat-table" class="[^"]*\bscroll-cue\b/);
   });
 
   it("shows how to link the viewers of one page", () => {

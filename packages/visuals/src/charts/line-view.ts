@@ -5,6 +5,7 @@ import { linesAcross, nearestAt, pixel as fmt, type ChartTick } from "./frame.ts
 import { LINE_INSET, LINE_WORDS, checkLine, lineFormat, lineNames, lineOmissions, linePicture, lineReadout, lineSet, lineText, lineTimeAt, type LineChoice, type LineData, type LineFault, type LineFormat, type LineModel, type LinePictureOptions, type LinePoint, type LineWords } from "./line-model.ts";
 import { omissionLog, type ChartLogger } from "./log.ts";
 import { PICK_KEYS, followPicks, markSelected, pickKeys, selectedPart, selectedText, type ChartSelection } from "./selection.ts";
+import { renderTelemetry, type ChartRenderFacts, type ChartTelemetry } from "./telemetry.ts";
 
 /**
  * The parts of the look of a line chart that change with its data.
@@ -43,6 +44,11 @@ export interface LineOptions extends LineLook {
    * With no logger, the warnings go to otel-ts in Node, and nowhere in a browser.
    */
   readonly logger?: ChartLogger | undefined;
+  /**
+   * The tracer and the meter of the page. Each render gets a span and a point of the metrics of the render. `chartTelemetry` of `./charts/otel` gives them.
+   * With no telemetry, a render records nothing.
+   */
+  readonly telemetry?: ChartTelemetry | undefined;
 }
 
 /** The view of a line chart in a page. It has a legend, the picture with a line at the chosen time, and a readout of that time. */
@@ -147,6 +153,9 @@ export function createLine(container: HTMLElement, options: LineOptions): LineVi
 
   /** The state of the data: data with a fault and data with no point have no picture. */
   const state = (): "ready" | "empty" | "fault" => (faults.length > 0 ? "fault" : lines.times.length === 0 ? "empty" : "ready");
+  /** This function records each render with a span and the metrics of the render. */
+  const render = renderTelemetry("line", options.telemetry);
+  const facts = (): ChartRenderFacts => ({ state: state(), marks: data.points.length });
 
   /** This function shows the parts of the chart that do not change with its size: the name, the legend, the slider and the message. */
   function drawFrame(): void {
@@ -350,11 +359,23 @@ export function createLine(container: HTMLElement, options: LineOptions): LineVi
 
   range.value = "0";
   container.append(element);
-  drawFrame();
-  draw();
+  render("create", () => {
+    drawFrame();
+    draw();
+    return facts();
+  });
 
   // The picture has the width of its container. A new width gives new ticks, and the texts keep their size.
-  let unfollow: (() => void) | undefined = followSize(plot, () => model?.size, draw);
+  let unfollow: (() => void) | undefined = followSize(
+    plot,
+    () => model?.size,
+    () => {
+      render("size", () => {
+        draw();
+        return facts();
+      });
+    },
+  );
 
   return {
     element,
@@ -373,9 +394,12 @@ export function createLine(container: HTMLElement, options: LineOptions): LineVi
       spots = spotsOf();
       const index = here === undefined ? -1 : lines.times.indexOf(here);
       chosen = kept === undefined || index < 0 || state() !== "ready" ? undefined : index;
-      drawFrame();
-      range.value = String(Math.max(0, index));
-      draw();
+      render("data", () => {
+        drawFrame();
+        range.value = String(Math.max(0, index));
+        draw();
+        return facts();
+      });
     },
     time: () => (chosen === undefined ? undefined : lines.times[chosen]),
     setTime(time): void {

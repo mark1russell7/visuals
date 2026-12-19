@@ -20,8 +20,8 @@ The package has the entries and the four style sheets of this list:
 - The entry `/graph` has the stage of a flat picture, for example a graph of boxes and edges. It does not need `three`.
 - The entry `/slabs` has a board of slabs as data, its probe, its views and its still picture as SVG. It does not need `three`.
 - The entry `/orbits` has the marks that move around a ball, and a title that rolls. It also needs `three`.
-- The entry `/charts` has the flat charts of a page. It does not need `three`. The charts are a fan for a forecast, lanes of work, a queue, range cards, a line chart and a bar chart.
-- Each chart has an entry of its own: `/charts/bars`, `/charts/fan`, `/charts/lanes`, `/charts/line`, `/charts/queue` and `/charts/ranges`. The entry `/charts/core` has their shared parts.
+- The entry `/charts` has the flat charts of a page. It does not need `three`. The charts are a fan for a forecast, lanes of work, a queue, range cards, a line chart, a bar chart and a heat map.
+- Each chart has an entry of its own: `/charts/bars`, `/charts/fan`, `/charts/heat`, `/charts/lanes`, `/charts/line`, `/charts/queue` and `/charts/ranges`. The entry `/charts/core` has their shared parts.
 - The entry `/charts/catalog` has the records of the charts for a catalog of components, as plain data.
 - The entry `/charts/table` gives the data of each shape of `@mark1russell7/splay/shapes` as a table. It is the table view of a chart.
 - The file `/charts.css` is the style sheet of the charts.
@@ -1618,6 +1618,97 @@ The home of truncation is `@mark1russell7/text`. This chart cuts a long name wit
 - The local cut keeps each code point whole, not each grapheme. It can cut a flag in two, or remove a combining accent.
 - Measure again when `@mark1russell7/text` has a smaller cut, or when the view gets a larger budget.
 
+The flow chart cuts the name of a node with the same function, so that the name and its amount stay in the picture.
+
+## Lanes from rows of spans
+
+The lanes also draw the data of the shape `lanes` of `@mark1russell7/splay/shapes`, with no code for the data.
+The data has one list, `spans`. Each row has a `lane`, a `start`, an `end` and an optional `label`.
+
+```ts
+import { lanesOfSpans, mountLanes } from "@mark1russell7/visuals/charts/lanes";
+import "@mark1russell7/visuals/charts.css";
+
+const rows = {
+  spans: [
+    { lane: "Main hall", start: 0, end: 3_600_000, label: "Yoga" },
+    { lane: "Small room", start: 1_800_000, end: 7_200_000 },
+  ],
+};
+
+lanesOfSpans(rows).lanes.lanes.map((lane) => lane.name); // => ["Main hall", "Small room"]
+
+const mount = mountLanes(document.body, {
+  rows,
+  props: { label: "The bookings of the rooms" },
+  emit: (event, { row, lane }) => console.log(event, row, lane),
+});
+mount.update({ spans: rows.spans.slice(1) }, { label: "The bookings of the small room" });
+mount.destroy();
+```
+
+- The times are in milliseconds since 1970, as the check of the shape gives them. The chart shows them in UTC.
+- Each row has one bar in its lane. The lanes are in the sequence of their first rows.
+- A bar has the label of its row, or "Span" and the number of its row. Each bar has the size 1.
+- The props `now`, `from` and `to` are optional times.
+- The event `pick` gives the index of the row and its lane.
+- A chart that cannot draw shows the table of the shape, and the logger gets one warning.
+  That occurs for a row with a fault and for more lanes than `LANES_MOUNT_LIMIT`.
+
+The entry `/charts/catalog` has `LANES_RECORD`, the record of this chart. It names the shape `lanes`, the JSON Schema of the props, and `mountLanes` as the live component.
+
+With `utc: true`, the data of `createLanes` also has times in milliseconds, with dates and ticks at full units in UTC.
+With `whole: true`, each tick of the sizes is a whole number.
+
+## Heat map
+
+The entry `/charts` also has the heat map: one value for each pair of a row and a column. It draws the shape `matrix` of `@mark1russell7/splay/shapes`.
+A group by two columns of a table gives this data.
+
+```ts
+import { checkHeat, createHeat, heatModel, type HeatData } from "@mark1russell7/visuals/charts/heat";
+import "@mark1russell7/visuals/charts.css";
+
+const data: HeatData = {
+  cells: [
+    { row: "Build", column: "Linux", value: 42 },
+    { row: "Build", column: "Windows", value: 21 },
+    { row: "Test", column: "Linux", value: 64 },
+    { row: "Test", column: "Windows", value: 33 },
+    { row: "Docs", column: "Linux", value: 12 },
+  ],
+};
+
+checkHeat(data); // => []
+const model = heatModel(data, { size: { width: 640, height: 0 }, whole: true });
+model.cells.length; // => 6: the pair Docs and Windows has a cell with no value
+model.legend.map((entry) => entry.text); // => ["0 to 20", "20 to 40", "40 to 60", "60 to 80"]
+
+const view = createHeat(document.body, {
+  label: "Jobs of each step on each system",
+  data,
+  whole: true,
+  onCell: (cell) => console.log(cell?.row, cell?.column),
+  onSelect: (cell) => console.log("selected", cell.row, cell.column),
+});
+view.setCell({ row: "Test", column: "Linux" });
+```
+
+- Each pair of a row and a column has one cell. A pair with no item has a cell with no color, and its text is "No value".
+- The color of a cell comes from the step of its value. The ends of the steps are round numbers, and the option `steps` gives their count, from 2 to 6.
+- The style sheet has seven colors from `--chart-heat-low` to `--chart-heat-high`. Each color has a different lightness, so a person who does not see each color reads the scale.
+- A larger value does not have a lighter color. A property test holds this rule.
+- A cell shows its number when the number fits. The number on a strong color has the color of the surface.
+- The cells are a grid with a head for each row and each column. Each cell is a stop of the keyboard. The arrow keys, Home, End, Page Up and Page Down move between the cells.
+- A screen reader reads the row, the column and the value of each cell. A name that does not fit is shorter, and a screen reader reads the full name.
+- Enter, Space or a click selects a cell, and Escape removes the choice.
+- `heatOmissions` gives a count of steps that the chart does not use. The view logs it to the option `logger`, as the line chart does.
+- The table view of the chart is `tableOf("matrix", data)` of the entry `/charts/table`.
+- The chart writes no inline style and no inline script, so it works under a strict content security policy.
+
+The entry `/charts/catalog` has `HEAT_RECORD`, the record of this chart. It names the shape `matrix`, the JSON Schema of the props, and `mountHeat` as the live component.
+`mountHeat` gives the event `pick` with `HeatPicked`, and the event `select` with the row and the column of the cell.
+
 ## The table of a shape
 
 The entry `/charts/table` gives the data of a chart as columns and rows. The data has one of the shapes of `@mark1russell7/splay/shapes`, for example `time-series`, `graph` or `matrix`.
@@ -1764,6 +1855,30 @@ stop();
 - New data keeps the selection. A key that no viewer has stays in the set until the page removes it.
 - `mountBars` and `mountLine` take the same input `selection`.
 
+## The telemetry of a render
+
+The line chart and the table of a shape record each render with a span and two metrics. The page gives them its tracer and its meter.
+
+```ts
+import { init } from "@mark1russell7/otel-ts";
+import { createLine } from "@mark1russell7/visuals/charts/line";
+import { chartTelemetry } from "@mark1russell7/visuals/charts/otel";
+
+init({ serviceName: "my-page" });
+const telemetry = chartTelemetry();
+
+createLine(document.body, { label: "Open items", data: { points: [{ time: 0, value: 3 }] }, telemetry });
+```
+
+- A view imports no package, so the page gives the option `telemetry`. `chartTelemetry` of the entry `/charts/otel` gives it from the providers that otel-ts registers.
+- Each render gets the span `visuals.chart.render`. Its attributes are the kind, the cause, the state and the count of the marks.
+- The cause is `create`, `data` or `size`. The state is `ready`, `empty` or `fault`.
+- Each render gets a point of `visuals.chart.renders` and of `visuals.chart.render.duration`, in seconds. Their attributes are the kind, the cause and the state.
+- A render that throws has the status `ERROR`, the event `exception` and the attribute `error.type` on its span and its points.
+- No signal has the name of the chart or a text of its data.
+- An error of the tracer or the meter of the page does not stop the chart. With no telemetry, a render records nothing.
+- `mountLine` takes the same input `telemetry`. `CHART_METRICS`, `CHART_RENDER_SPAN` and `CHART_RENDER_ATTRIBUTES` give the names.
+
 ## The entries and the colors of the charts
 
 Each chart has an entry of its own. A page with no bundler loads only the chart that it shows.
@@ -1773,15 +1888,18 @@ Each chart has an entry of its own. A page with no bundler loads only the chart 
 | `/charts/bars` | The bar chart: its data, its check, its picture, its view and its mount function. |
 | `/charts/chips` | The fit chip: its tones, the signs of the tones and its view. |
 | `/charts/fan` | The fan: its data, its check, its picture and its view. |
+| `/charts/flow` | The flow chart: its data, its check, its picture, its view and its mount function. |
+| `/charts/heat` | The heat map: its data, its check, its scale, its picture, its view and its mount function. |
 | `/charts/held` | The held bar: its values, its check, its picture and its view. |
-| `/charts/lanes` | The lanes: their data, their check, their picture and their view. |
+| `/charts/lanes` | The lanes: their data, their check, their picture, their view and their mount function. |
 | `/charts/line` | The line chart: its data, its check, its picture, its view and its mount function. |
 | `/charts/queue` | The queue: its data, its check, its picture and its view. |
 | `/charts/ranges` | The range cards: their data, their check, their picture and their view. |
 | `/charts/table` | The table of each data shape: its columns, its rows and its view. |
 | `/charts/core` | The parts that the charts share: the axes, the frame of a plot, the shared words and the selection of many viewers. |
-| `/charts` | Each name of the ten entries above. A page with a bundler imports from it. |
-| `/charts/catalog` | The records of the charts for a catalog of components. The line chart and the bar chart have a record. |
+| `/charts` | Each name of the twelve entries above. A page with a bundler imports from it. |
+| `/charts/otel` | `chartTelemetry`: the tracer and the meter of the charts from the providers of the page. It imports `@opentelemetry/api`. |
+| `/charts/catalog` | The records of the charts for a catalog of components. The line chart, the bar chart, the flow chart, the heat map and the lanes have a record. |
 
 - The build measures the JavaScript of each chart: its entry and the shared files that the entry loads.
 - Each chart has its own budget in `tsdown.config.ts`, and the build stops above a budget.
@@ -1800,6 +1918,8 @@ The default colors of the series follow the property `color-scheme` of the page.
 | `--chart-series-1` | The color of the bands and of the middle line of a fan, of the first group of lanes and of a queue, of the bars of range cards, and of the first series of a line chart and of a bar chart. | A blue |
 | `--chart-series-2` | The color of the first line on top of a fan, of the second group of lanes and of a queue, and of the second series of a line chart and of a bar chart. | An orange |
 | `--chart-series-3` | The color of the second line on top of a fan, of the third group of lanes and of a queue, and of the third series of a line chart and of a bar chart. | A green |
+| `--chart-heat-low` | The lightest color of the scale of a heat map. | A pale blue |
+| `--chart-heat-high` | The strongest color of the scale of a heat map. The other colors mix the two colors. | A dark blue, and a pale blue on a dark surface |
 | `--chart-alert` | The color of the hatch of lanes, where the bars hold more than the capacity, of the bar of an aged item of a queue, and of a reference line with `alert: true`. | A red |
 | `--chart-good` | The status palette: the color of the sign of a fit chip of the tone `good`. | A green |
 | `--chart-warning` | The color of the sign of a fit chip of the tone `warning`. | A yellow |

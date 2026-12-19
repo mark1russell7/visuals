@@ -3,6 +3,7 @@ import type { AxisLimits, ChartReference } from "./parts.ts";
 import { createLine, type LineLook } from "./line-view.ts";
 import type { ChartLogger } from "./log.ts";
 import type { ChartSelection } from "./selection.ts";
+import type { ChartTelemetry } from "./telemetry.ts";
 
 /** The props of the line chart in a page document. Each prop is optional, and `LINE_RECORD` has their JSON Schema. */
 export interface LineProps {
@@ -35,6 +36,8 @@ export interface LineMountInput {
   readonly emit?: ((event: "pick", payload: { readonly time: number | null }) => void) | undefined;
   /** The logger of the warnings about the parts of the props that the chart does not draw. With no logger, the warnings go to otel-ts in Node, and nowhere in a browser. */
   readonly logger?: ChartLogger | undefined;
+  /** The tracer and the meter of the page, for a span and the metrics of each render. With no telemetry, a render records nothing. */
+  readonly telemetry?: ChartTelemetry | undefined;
   /** The selection that the chart shares with other viewers of the page. */
   readonly selection?: ChartSelection<LinePoint> | undefined;
 }
@@ -71,6 +74,7 @@ export function mountLine(element: HTMLElement, input: LineMountInput): LineMoun
     ...lookOf(input.props),
     data: input.rows ?? NO_DATA,
     logger: input.logger,
+    telemetry: input.telemetry,
     selection: input.selection,
     onTime: (time) => {
       input.emit?.("pick", { time: time ?? null });
