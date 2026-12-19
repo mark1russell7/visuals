@@ -214,6 +214,31 @@
     </div>
   </section>
 
+  <section class="plate plate-linked" aria-label="Three viewers with one selection">
+    <div class="title">
+      <h2>One selection in three viewers</h2>
+      <p class="lead">A bar chart, a line chart and a table show the same jobs. Select a bar, and the same jobs are highlighted in the line and in the table.</p>
+    </div>
+
+    <div class="chart">
+      <p class="linked-title">Minutes of each step</p>
+      <div id="linked-steps" class="linked">
+        <noscript><p class="note">The chart needs JavaScript.</p></noscript>
+      </div>
+      <p class="linked-title">Minutes of the jobs that start in each hour</p>
+      <div id="linked-hours" class="linked"></div>
+      <p class="hint">Click a bar, a time or a row. Hold Shift to add to the selection. A click on the same mark clears it.</p>
+      <p class="hint">With a keyboard, press Tab to go to a viewer and an arrow key to choose a mark. Press Enter to select it, Shift and Enter to add it, and Escape to clear.</p>
+    </div>
+
+    <div class="panel">
+      <p id="linked-count" class="linked-count" role="status"></p>
+      <div class="views"><button id="linked-clear" type="button">Clear the selection</button></div>
+      <div id="linked-jobs" class="linked"></div>
+      <p class="note">Sample data. Each job of the three viewers is made up.</p>
+    </div>
+  </section>
+
   <section class="plate plate-queue" aria-label="A live chart of a queue">
     <div class="title">
       <h2>A queue that waits</h2>
@@ -548,6 +573,44 @@ chart.setData(next);</code></pre>
       <li>The axis always has the value 0, so the length of a bar is in proportion to its value.</li>
       <li>The chart shows 12 names or fewer. One last bar has the sum of the other names. The option <code>limit</code> changes the count.</li>
       <li>The bars are flat on a narrow page, and where a name does not fit below its bar.</li>
+    </ul>
+
+    <h2>Link the viewers of one page</h2>
+<pre><code>import { createBars } from "@mark1russell7/visuals/charts/bars";
+import { createSelection } from "@mark1russell7/visuals/charts/core";
+import { createShapeTable } from "@mark1russell7/visuals/charts/table";
+import "@mark1russell7/visuals/charts.css";
+
+const jobs = [
+  { id: "build-8", step: "Build", minutes: 6 },
+  { id: "build-9", step: "Build", minutes: 9 },
+  { id: "test-8", step: "Test", minutes: 14 },
+];
+
+// The selection is a set of keys. Each viewer tells the keys of the records behind its marks.
+const model = createSelection();
+
+createBars(document.querySelector("#steps"), {
+  label: "Minutes of each step",
+  data: { items: [{ name: "Build", value: 15 }, { name: "Test", value: 14 }] },
+  selection: { model, keys: (item) =&gt; jobs.filter((job) =&gt; job.step === item.name).map((job) =&gt; job.id) },
+});
+
+createShapeTable(document.querySelector("#jobs"), {
+  label: "Jobs",
+  shape: "table",
+  data: { rows: jobs },
+  selection: { model, keys: ({ cells }) =&gt; [String(cells[0])] },
+});
+
+// The page reads and changes the same selection.
+model.listen((keys) =&gt; console.log([...keys]));
+model.set(["build-8"]);
+model.clear();</code></pre>
+    <ul class="points">
+      <li>The bar chart, the line chart and the table have the option <code>selection</code>. Viewers with the same model highlight the same records.</li>
+      <li>A mark with only some selected records has a weaker highlight than a mark with only selected records.</li>
+      <li>Enter and Space select the chosen mark. Shift and Enter add it, and Escape clears the selection.</li>
     </ul>
 
     <h2>Show a queue</h2>
