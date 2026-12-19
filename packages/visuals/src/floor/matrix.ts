@@ -1,4 +1,4 @@
-import type { Rect } from "@mark1russell7/layout-contract";
+import type { Point, Rect } from "@mark1russell7/layout-contract";
 
 /** A point of the picture before the division by its depth. The depth is positive for a point in front of the camera. The point is in front of the near plane when `z` is at least `-w`. */
 interface Clip {
@@ -55,4 +55,11 @@ export function floorMatrix(
   // One column of the matrix: the change of the picture for one CSS pixel along an axis of the element, or the corner of the element.
   const column = (part: Clip): number[] => [((part.x + part.w) / 2) * width, ((part.w - part.y) / 2) * height, 0, part.w].map((value) => value / start.w);
   return [...column(clip(unit, 0, 0, 0)), ...column(clip(0, 0, unit, 0)), 0, 0, 1, 0, ...column(start)];
+}
+
+/** This function gives the point of the picture for a point of the element that has the matrix of `floorMatrix`. Each length is in CSS pixels. */
+export function floorPoint(matrix: readonly number[], x: number, y: number): Point {
+  const row = (at: number): number => (matrix[at] ?? 0) * x + (matrix[at + 4] ?? 0) * y + (matrix[at + 12] ?? 0);
+  const depth = row(3);
+  return { x: row(0) / depth, y: row(1) / depth };
 }

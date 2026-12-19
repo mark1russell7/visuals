@@ -265,6 +265,9 @@ if (room !== null) {
   const flat = (): boolean => panels()[0]?.style.transform.startsWith("matrix3d(") === true;
   check("a selected mark opens its panel on the floor", await until(() => panels().length === 1 && flat(), 8000), panels().length);
   check("the panel has the name of its mark", text("#room .visuals-floor-title") === "Outlet 3", text("#room .visuals-floor-title"));
+  check("the panel has a sheet with the reading of its mark", text("#room .visuals-floor-value") === "1900 W of 1440 W", text("#room .visuals-floor-value"));
+  const sign = $("#room .visuals-floor-sign")?.getAttribute("aria-label");
+  check("the reading over its limit has a sign with a name", sign === "Problem", sign);
   const input = $("#room .visuals-floor-body input")!;
   input.scrollIntoView({ block: "center" });
   await wait(MOVE_WAIT);
@@ -273,11 +276,26 @@ if (room !== null) {
   const box = panels()[0]!.getBoundingClientRect();
   const inView = box.left >= view.left - 1 && box.right <= view.right + 1 && box.top >= view.top - 1 && box.bottom <= view.bottom + 1;
   check("the picture shows all of the panel", inView, [box.left - view.left, box.top - view.top, box.width, box.height, view.width, view.height]);
+  const far = $("#room .visuals-floor-read");
+  check("a panel that a person can read shows its content, and not its far line", far !== null && getComputedStyle(far).display === "none" && getComputedStyle(input).visibility === "visible", panels()[0]!.className);
   if (view.width <= 480) check("the panel has the width of a narrow picture", box.width >= view.width * 0.8, [box.width, view.width]);
   const seen = input.getBoundingClientRect();
   check("the pointer gets to the input of the panel", document.elementFromPoint(seen.left + seen.width / 2, seen.top + seen.height / 2) === input, [seen.left, seen.top]);
   const line = $("#room .visuals-floor-line")?.getAttribute("d") ?? "";
   check("a leader line goes from the mark to the panel", line.startsWith("M"), line);
+  // The view of all of the room is far from the panel on most screens. The far line then takes the place of the content, and a click on it brings the camera back.
+  click('#room-views button[data-view="corner"]');
+  await wait(MOVE_WAIT);
+  await frames(2);
+  const isFar = panels()[0]!.classList.contains("visuals-floor-far");
+  const shown = [getComputedStyle(far!).display !== "none", getComputedStyle(input).visibility === "visible"];
+  check("the panel shows its far line or its content, and not the two together", shown[0] === isFar && shown[1] === !isFar, [isFar, ...shown]);
+  if (isFar) {
+    check("the far line has the name and the reading of the mark", far!.textContent === "Outlet 3 1900 W of 1440 W", far!.textContent);
+    far!.click();
+    check("a click on the far line brings the content back", await until(() => getComputedStyle(input).visibility === "visible", 4000), panels()[0]!.className);
+    await wait(MOVE_WAIT);
+  }
   input.focus();
   input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
   check("Escape closes the panel and removes the selection", await until(() => panels().length === 0 && pressed(OUTLET) === "false"), panels().length);

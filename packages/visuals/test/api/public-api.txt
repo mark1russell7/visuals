@@ -299,20 +299,28 @@ file ./labels.css: styles/labels.css
 
 ## ./floor (build/floor.d.ts): names
 
+FLOOR_FAR: build/floor.d.ts#FLOOR_FAR
 FLOOR_GAP: build/floor.d.ts#FLOOR_GAP
 FLOOR_NARROW: build/floor.d.ts#FLOOR_NARROW
+FLOOR_PINS: build/floor.d.ts#FLOOR_PINS
 FLOOR_SIDES: build/floor.d.ts#FLOOR_SIDES
 FLOOR_UNIT: build/floor.d.ts#FLOOR_UNIT
 FLOOR_WIDTH: build/floor.d.ts#FLOOR_WIDTH
 type FloorAnchor: build/floor.d.ts#FloorAnchor
+type FloorBody: build/floor.d.ts#FloorBody
 type FloorCloseCause: build/floor.d.ts#FloorCloseCause
 type FloorInsets: build/floor.d.ts#FloorInsets
 type FloorPanel: build/floor.d.ts#FloorPanel
 type FloorPanelOptions: build/floor.d.ts#FloorPanelOptions
+type FloorPanelState: build/floor.d.ts#FloorPanelState
 type FloorPanels: build/floor.d.ts#FloorPanels
 type FloorPanelsOptions: build/floor.d.ts#FloorPanelsOptions
 type FloorPlace: build/floor.d.ts#FloorPlace
 type FloorPlaceOptions: build/floor.d.ts#FloorPlaceOptions
+type FloorRow: build/floor.d.ts#FloorRow
+type FloorSheet: build/floor.d.ts#FloorSheet
+type FloorTone: build/floor.d.ts#FloorTone
+type FloorToneWords: build/floor.d.ts#FloorToneWords
 type FloorViewOptions: build/floor.d.ts#FloorViewOptions
 type FloorWords: build/floor.d.ts#FloorWords
 type LeaderSide: build/leader.chunk.d.ts#LeaderSide
@@ -2509,11 +2517,17 @@ declare function fanText(fan: Fan, readout: FanReadout, format?: FanFormat, word
 ### build/fan.chunk.d.ts#lineValue
 declare function lineValue(points: readonly Point[], x: number): number | undefined;
 
+### build/floor.d.ts#FLOOR_FAR
+export declare const FLOOR_FAR = 120;
+
 ### build/floor.d.ts#FLOOR_GAP
 export declare const FLOOR_GAP = .6;
 
 ### build/floor.d.ts#FLOOR_NARROW
 export declare const FLOOR_NARROW = 600;
+
+### build/floor.d.ts#FLOOR_PINS
+export declare const FLOOR_PINS = 4;
 
 ### build/floor.d.ts#FLOOR_SIDES
 export declare const FLOOR_SIDES: readonly LeaderSide[];
@@ -2529,6 +2543,9 @@ interface FloorAnchor {
   readonly record: string;
   readonly corners: readonly Point3[];
 }
+
+### build/floor.d.ts#FloorBody
+type FloorBody = Node | FloorSheet | readonly (Node | FloorSheet)[];
 
 ### build/floor.d.ts#FloorCloseCause
 type FloorCloseCause = "button" | "escape" | "replaced" | "call";
@@ -2548,8 +2565,10 @@ interface FloorPanel {
   readonly body: HTMLElement;
   readonly pinned: boolean;
   readonly box: Rect;
+  readonly side: LeaderSide;
+  readonly far: boolean;
   pin(on: boolean): void;
-  fill(title: string, body: Node | readonly Node[]): void;
+  fill(title: string, body: FloorBody, far?: string): void;
   anchor(corners: readonly Point3[]): void;
   frame(): void;
   close(cause?: FloorCloseCause): void;
@@ -2559,11 +2578,20 @@ interface FloorPanel {
 interface FloorPanelOptions {
   readonly anchor: FloorAnchor;
   readonly title: string;
-  readonly body: Node | readonly Node[];
+  readonly body: FloorBody;
+  readonly far?: string | undefined;
   readonly width?: number | undefined;
   readonly pinned?: boolean | undefined;
   readonly focus?: boolean | undefined;
   readonly glide?: boolean | undefined;
+}
+
+### build/floor.d.ts#FloorPanelState
+interface FloorPanelState {
+  readonly id: string;
+  readonly side: LeaderSide;
+  readonly pinned: boolean;
+  readonly scroll: number;
 }
 
 ### build/floor.d.ts#FloorPanels
@@ -2574,6 +2602,8 @@ interface FloorPanels {
   open(options: FloorPanelOptions): FloorPanel;
   panelOf(record: string): FloorPanel | undefined;
   closeLoose(cause?: FloorCloseCause): void;
+  state(): readonly FloorPanelState[];
+  restore(value: unknown): void;
   dispose(): void;
 }
 
@@ -2587,13 +2617,19 @@ interface FloorPanelsOptions {
   readonly gap?: number | undefined;
   readonly narrow?: number | undefined;
   readonly insets?: (() => FloorInsets) | undefined;
+  readonly farHeight?: number | undefined;
+  readonly maxPinned?: number | undefined;
+  readonly details?: ((record: string) => FloorPanelOptions | undefined) | undefined;
   readonly words?: Partial<FloorWords> | undefined;
   readonly onOpen?: ((panel: FloorPanel) => void) | undefined;
   readonly onClose?: ((panel: FloorPanel, cause: FloorCloseCause, open: number) => void) | undefined;
+  readonly onPin?: ((panel: FloorPanel) => void) | undefined;
+  readonly onPinLimit?: ((closed: FloorPanel, by: FloorPanel) => void) | undefined;
 }
 
 ### build/floor.d.ts#FloorPlace
 interface FloorPlace {
+  readonly side: LeaderSide;
   readonly box: Rect;
   readonly line: readonly [Point, Point];
 }
@@ -2606,6 +2642,25 @@ interface FloorPlaceOptions {
   readonly reach?: number | undefined;
   readonly sides?: readonly LeaderSide[] | undefined;
 }
+
+### build/floor.d.ts#FloorRow
+interface FloorRow {
+  readonly label: string;
+  readonly value: string | number;
+  readonly unit?: string | undefined;
+  readonly tone?: FloorTone | undefined;
+}
+
+### build/floor.d.ts#FloorSheet
+interface FloorSheet {
+  readonly rows: readonly FloorRow[];
+}
+
+### build/floor.d.ts#FloorTone
+type FloorTone = "ok" | "warn" | "bad" | "none";
+
+### build/floor.d.ts#FloorToneWords
+type FloorToneWords = Readonly<Record<Exclude<FloorTone, "none">, string>>;
 
 ### build/floor.d.ts#FloorViewOptions
 interface FloorViewOptions {
@@ -2624,6 +2679,9 @@ interface FloorWords {
   readonly close: string;
   readonly pin: string;
   readonly opened: (title: string) => string;
+  readonly unpinned: (title: string) => string;
+  readonly read: string;
+  readonly tones: FloorToneWords;
 }
 
 ### build/floor.d.ts#createFloorPanels

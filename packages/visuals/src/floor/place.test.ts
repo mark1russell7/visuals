@@ -3,7 +3,7 @@ import { seedOf } from "@mark1russell7/rigor-generators";
 import { uniformDouble } from "@mark1russell7/rigor-testkit/arbitrary";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { FLOOR_GAP, floorRect, isFloorFree, placeFloorPanel } from "./place.ts";
+import { FLOOR_GAP, FLOOR_SIDES, floorRect, floorSide, isFloorFree, placeFloorPanel } from "./place.ts";
 
 /** The seed of each property. A failure thus comes again at each run. */
 const RUNS = { seed: seedOf("floor/place"), numRuns: 300 } as const;
@@ -58,6 +58,18 @@ describe("placeFloorPanel", () => {
     );
   });
 
+  it("puts a panel on the side that the caller asks for, also with no place in its reach", () => {
+    fc.assert(
+      fc.property(rect, size, fc.array(rect, { maxLength: 8 }), fc.constantFrom(...FLOOR_SIDES, "above" as const), (mark, wanted, panels, side) => {
+        const place = placeFloorPanel(mark, wanted, { panels, sides: [side] });
+        expect(place.side).toBe(side);
+        expect(floorSide(mark, place.box, side)).toBe(side);
+        expect(isFloorFree(place.box, mark, panels)).toBe(true);
+      }),
+      RUNS,
+    );
+  });
+
   const mark = { x: 0, y: 0, w: 10, h: 10 };
   const wanted = { width: 10, height: 8 };
 
@@ -77,11 +89,39 @@ describe("placeFloorPanel", () => {
     expect(box.y).toBeCloseTo(6 + FLOOR_GAP);
   });
 
+  it("goes out on the side that the caller asks for when no place is in its reach", () => {
+    const wall = { x: -100, y: -100, w: 200, h: 200 };
+    const at = (side: "right" | "left" | "above"): Rect => placeFloorPanel(mark, wanted, { panels: [wall], sides: [side] }).box;
+    expect(at("right").x).toBe(100 + FLOOR_GAP);
+    expect(at("left").x).toBe(-100 - FLOOR_GAP - 10);
+    expect(at("above").y).toBe(-100 - FLOOR_GAP - 8);
+    // The front is the first choice when it is one of the sides.
+    expect(placeFloorPanel(mark, wanted, { panels: [wall], sides: ["right", "below"] }).side).toBe("below");
+  });
+
   it("goes in front of each open panel when no place is in its reach", () => {
     const wall = { x: -100, y: -100, w: 200, h: 200 };
     const { box, line } = placeFloorPanel(mark, wanted, { panels: [wall] });
     expect(box.y).toBe(100 + FLOOR_GAP);
     expect(line[0].y).toBe(10);
+  });
+});
+
+describe("floorSide", () => {
+  const mark = { x: 0, y: 0, w: 10, h: 10 };
+
+  it("gives the side of a panel", () => {
+    expect(floorSide(mark, { x: 0, y: 11, w: 10, h: 8 })).toBe("below");
+    expect(floorSide(mark, { x: 11, y: 0, w: 10, h: 8 })).toBe("right");
+    expect(floorSide(mark, { x: -11, y: 0, w: 10, h: 8 })).toBe("left");
+    expect(floorSide(mark, { x: 0, y: -9, w: 10, h: 8 })).toBe("above");
+  });
+
+  it("keeps the last side of a panel at a corner, while the panel is on that side", () => {
+    const corner = { x: 11, y: 11, w: 10, h: 8 };
+    expect(floorSide(mark, corner)).toBe("below");
+    expect(floorSide(mark, corner, "right")).toBe("right");
+    expect(floorSide(mark, corner, "left")).toBe("below");
   });
 });
 

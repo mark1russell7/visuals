@@ -24,8 +24,9 @@ export interface FloorPlaceOptions {
   readonly sides?: readonly LeaderSide[] | undefined;
 }
 
-/** The place of a panel on the floor: its rectangle, and the leader line from its mark. */
+/** The place of a panel on the floor: its side of the mark, its rectangle, and the leader line from its mark. */
 export interface FloorPlace {
+  readonly side: LeaderSide;
   readonly box: Rect;
   readonly line: readonly [Point, Point];
 }
@@ -67,26 +68,54 @@ export function isFloorFree(box: Rect, mark: Rect, panels: readonly Rect[], gap:
 }
 
 /**
+ * This function tells which side of its mark a panel is on. A panel at a corner of its mark is on two sides.
+ * It then keeps the side `last`. With no `last`, the side that comes first in `FLOOR_SIDES` is the result.
+ */
+export function floorSide(mark: Rect, box: Rect, last?: LeaderSide): LeaderSide {
+  const least = -Math.max(Math.abs(mark.x) + mark.w, Math.abs(mark.y) + mark.h, 1) * NEAR;
+  const space: Readonly<Record<LeaderSide, number>> = {
+    below: box.y - mark.y - mark.h,
+    right: box.x - mark.x - mark.w,
+    left: mark.x - box.x - box.w,
+    above: mark.y - box.y - box.h,
+  };
+  const sides: readonly LeaderSide[] = [...(last === undefined ? [] : [last]), ...FLOOR_SIDES, "above"];
+  return sides.find((side) => space[side] >= least) ?? last ?? "below";
+}
+
+/** This function gives the rectangle that is on a side of a mark and farther out than each open panel. */
+function beyond(side: LeaderSide, mark: Rect, size: { readonly width: number; readonly height: number }, panels: readonly Rect[], gap: number): Rect {
+  const all = [mark, ...panels];
+  const middle = { x: mark.x + mark.w / 2 - size.width / 2, y: mark.y + mark.h / 2 - size.height / 2, w: size.width, h: size.height };
+  if (side === "right") return { ...middle, x: Math.max(...all.map((one) => one.x + one.w)) + gap };
+  if (side === "left") return { ...middle, x: Math.min(...all.map((one) => one.x)) - gap - size.width };
+  if (side === "above") return { ...middle, y: Math.min(...all.map((one) => one.y)) - gap - size.height };
+  return { ...middle, y: Math.max(...all.map((one) => one.y + one.h)) + gap };
+}
+
+/**
  * This function gives a panel its place on the floor, next to its mark. The same input always gives the same place.
  *
  * - The panel does not cover its mark or an open panel at any time.
  * - The nearest place that also covers no other mark comes first. With no such place, the panel can cover a different mark.
  * - A panel with no place in its reach goes in front of its mark and of each open panel. Thus a panel always has a place.
+ *   When `sides` does not have the side `below`, that panel goes to the first side of `sides`, farther out than each open panel.
  * - The panel is in front of its mark or next to it, and not behind it.
  */
 export function placeFloorPanel(mark: Rect, size: { readonly width: number; readonly height: number }, options: FloorPlaceOptions = {}): FloorPlace {
   const { panels = [], avoid = [] } = options;
   const gap = Math.max(0, options.gap ?? FLOOR_GAP);
   const reach = Math.max(gap, options.reach ?? Math.max(size.width, size.height));
-  const places = { gap, reach, step: Math.min(size.width, size.height) / STEPS, sides: options.sides ?? FLOOR_SIDES, tries: Infinity };
+  const sides = options.sides ?? FLOOR_SIDES;
+  const places = { gap, reach, step: Math.min(size.width, size.height) / STEPS, sides, tries: Infinity };
   // A rectangle that holds the mark, for example the computer of a lease, is the ground of the mark. The panel cannot keep off it and stay near.
   const others = avoid.filter((other) => !near(other, mark, 0));
   const free = (box: Rect): boolean => isFloorFree(box, mark, panels, gap);
   const place =
     placeLeader(mark, size, ({ box }) => free(box) && others.every((other) => !near(box, other, 0)), places) ??
     placeLeader(mark, size, ({ box }) => free(box), places);
-  if (place !== undefined) return { box: place.box, line: place.line };
-  const front = Math.max(mark.y + mark.h, ...panels.map((panel) => panel.y + panel.h));
-  const box = { x: mark.x + mark.w / 2 - size.width / 2, y: front + gap, w: size.width, h: size.height };
-  return { box, line: leaderLine(mark, box) };
+  if (place !== undefined) return place;
+  const side = sides.includes("below") ? "below" : (sides[0] ?? "below");
+  const box = beyond(side, mark, size, panels, gap);
+  return { side, box, line: leaderLine(mark, box) };
 }

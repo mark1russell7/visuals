@@ -12,8 +12,13 @@
  *   --floor-accent   the focus, and the edge of a pinned panel
  *   --floor-size     the size of the text
  *   --floor-radius   the radius of the corners of a panel
+ *   --floor-far-size the size of the text of a panel that is far from the camera
+ *   --floor-ok       the sign of a value that is in order
+ *   --floor-warn     the sign of a value that is near a limit
+ *   --floor-bad      the sign of a value that is over a limit
  *
- * Each panel has the name of its record in `data-record`. A pinned panel has the class `visuals-floor-pinned`.
+ * Each panel has the name of its record in `data-record`. A pinned panel has the class `visuals-floor-pinned`,
+ * and a panel that is too far to read has the class `visuals-floor-far`. Each row of a sheet has its tone in `data-tone`.
  * The layer sets the place, the width and the largest height of each panel.
  */
 .visuals-floor {
@@ -132,6 +137,107 @@
   overflow: auto;
   overscroll-behavior: contain;
   overflow-wrap: anywhere;
+}
+
+/* A far panel keeps the size of its content, so it does not move. Its title and one value cover it in large letters. */
+.visuals-floor-far .visuals-floor-head,
+.visuals-floor-far .visuals-floor-body {
+  visibility: hidden;
+}
+
+.visuals-floor-read {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: baseline;
+  gap: 0 0.4em;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0 0.75rem;
+  border-radius: inherit;
+  font-size: var(--floor-far-size, 2.25rem);
+  line-height: 1.15;
+  text-align: start;
+}
+
+.visuals-floor-read[hidden] {
+  display: none;
+}
+
+.visuals-floor-read-title,
+.visuals-floor-read-value {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.visuals-floor-read-value {
+  font-weight: 700;
+}
+
+/* A sheet: one row for each name and its value. */
+.visuals-floor-sheet {
+  margin: 0;
+}
+
+.visuals-floor-sheet + *,
+* + .visuals-floor-sheet {
+  margin-top: 0.75rem;
+}
+
+.visuals-floor-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding-block: 0.25rem;
+}
+
+.visuals-floor-row + .visuals-floor-row {
+  border-top: 1px solid var(--_edge);
+}
+
+.visuals-floor-value {
+  margin: 0 0 0 auto;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.visuals-floor-number {
+  font-weight: 600;
+}
+
+/* The sign of a tone: a disc, a triangle or a square. The shape tells the tone to a person who does not see its color. */
+.visuals-floor-sign {
+  display: inline-block;
+  width: 0.65em;
+  height: 0.65em;
+  margin-inline-end: 0.4em;
+  background: var(--_tone);
+  forced-color-adjust: none;
+}
+
+.visuals-floor-row[data-tone="ok"] {
+  --_tone: var(--floor-ok, color-mix(in srgb, #16834a 80%, var(--_ink)));
+}
+
+.visuals-floor-row[data-tone="ok"] .visuals-floor-sign {
+  border-radius: 50%;
+}
+
+.visuals-floor-row[data-tone="warn"] {
+  --_tone: var(--floor-warn, color-mix(in srgb, #c77700 80%, var(--_ink)));
+}
+
+.visuals-floor-row[data-tone="warn"] .visuals-floor-sign {
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.visuals-floor-row[data-tone="bad"] {
+  --_tone: var(--floor-bad, color-mix(in srgb, #d03030 80%, var(--_ink)));
 }
 
 /* A touch screen needs larger buttons. */
