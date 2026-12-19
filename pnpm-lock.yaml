@@ -345,6 +345,9 @@ importers:
 
   packages/visuals:
     dependencies:
+      '@mark1russell7/collections':
+        specifier: ^0.12.1
+        version: 0.12.1
       '@mark1russell7/geo':
         specifier: ^0.5.0
         version: 0.5.29(zod@4.6.7)

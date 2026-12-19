@@ -55,6 +55,7 @@
     "./charts/chips": "./src/charts/chips.ts",
     "./charts/core": "./src/charts/core.ts",
     "./charts/fan": "./src/charts/fan.ts",
+    "./charts/flow": "./src/charts/flow.ts",
     "./charts/held": "./src/charts/held.ts",
     "./charts/lanes": "./src/charts/lanes.ts",
     "./charts/line": "./src/charts/line.ts",
@@ -76,6 +77,7 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
   },
   "dependencies": {
+    "@mark1russell7/collections": "^0.12.1",
     "@mark1russell7/geo": "^0.5.0",
     "@mark1russell7/layout-contract": "^0.12.0",
     "@mark1russell7/optional": "^1.7.0",
@@ -219,6 +221,11 @@
         "types": "./build/charts/fan.d.ts",
         "import": "./build/charts/fan.js",
         "default": "./build/charts/fan.js"
+      },
+      "./charts/flow": {
+        "types": "./build/charts/flow.d.ts",
+        "import": "./build/charts/flow.js",
+        "default": "./build/charts/flow.js"
       },
       "./charts/held": {
         "types": "./build/charts/held.d.ts",

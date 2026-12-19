@@ -1618,6 +1618,8 @@ The home of truncation is `@mark1russell7/text`. This chart cuts a long name wit
 - The local cut keeps each code point whole, not each grapheme. It can cut a flag in two, or remove a combining accent.
 - Measure again when `@mark1russell7/text` has a smaller cut, or when the view gets a larger budget.
 
+The flow chart cuts the name of a node with the same function, so that the name and its amount stay in the picture.
+
 ## Lanes from rows of spans
 
 The lanes also draw the data of the shape `lanes` of `@mark1russell7/splay/shapes`, with no code for the data.
@@ -1837,6 +1839,7 @@ Each chart has an entry of its own. A page with no bundler loads only the chart 
 | `/charts/bars` | The bar chart: its data, its check, its picture, its view and its mount function. |
 | `/charts/chips` | The fit chip: its tones, the signs of the tones and its view. |
 | `/charts/fan` | The fan: its data, its check, its picture and its view. |
+| `/charts/flow` | The flow chart: its data, its check, its picture, its view and its mount function. |
 | `/charts/held` | The held bar: its values, its check, its picture and its view. |
 | `/charts/lanes` | The lanes: their data, their check, their picture, their view and their mount function. |
 | `/charts/line` | The line chart: its data, its check, its picture, its view and its mount function. |
@@ -1844,9 +1847,9 @@ Each chart has an entry of its own. A page with no bundler loads only the chart 
 | `/charts/ranges` | The range cards: their data, their check, their picture and their view. |
 | `/charts/table` | The table of each data shape: its columns, its rows and its view. |
 | `/charts/core` | The parts that the charts share: the axes, the frame of a plot, the shared words and the selection of many viewers. |
-| `/charts` | Each name of the ten entries above. A page with a bundler imports from it. |
+| `/charts` | Each name of the eleven entries above. A page with a bundler imports from it. |
 | `/charts/otel` | `chartTelemetry`: the tracer and the meter of the charts from the providers of the page. It imports `@opentelemetry/api`. |
-| `/charts/catalog` | The records of the charts for a catalog of components. The line chart, the bar chart and the lanes have a record. |
+| `/charts/catalog` | The records of the charts for a catalog of components. The line chart, the bar chart, the flow chart and the lanes have a record. |
 
 - The build measures the JavaScript of each chart: its entry and the shared files that the entry loads.
 - Each chart has its own budget in `tsdown.config.ts`, and the build stops above a budget.

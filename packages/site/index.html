@@ -219,6 +219,27 @@
     </div>
   </section>
 
+  <section class="plate plate-flow" aria-label="A live flow chart">
+    <div class="title">
+      <h2>Where an amount goes</h2>
+      <p class="lead">A flat chart shows amounts that go from sources to targets. Each amount is a band, and the height of a node is its amount.</p>
+    </div>
+
+    <div class="chart">
+      <div id="flow-views" class="views" role="group" aria-label="Samples of the flow chart"></div>
+      <p id="flow-title" class="flow-title"></p>
+      <div id="flow" class="flow">
+        <noscript><p class="note">The chart needs JavaScript.</p></noscript>
+      </div>
+      <p class="hint">Point at a band, or give the chart the focus and press an arrow key.</p>
+    </div>
+
+    <div class="panel">
+      <p id="flow-read" class="flow-read"></p>
+      <p class="note">Sample data. Each amount of the flow is made up.</p>
+    </div>
+  </section>
+
   <section class="plate plate-linked" aria-label="Three viewers with one selection">
     <div class="title">
       <h2>One selection in three viewers</h2>

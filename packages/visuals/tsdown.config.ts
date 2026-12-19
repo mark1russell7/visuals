@@ -26,6 +26,10 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   ["charts/chips", 8_300],
   // Measured: 25,752 bytes on 2026-12-12, with no doc comments. 25,752 × 1.1 = 28,327.
   ["charts/fan", 28_400],
+  // Measured: 48,737 bytes on 2026-12-19, with no doc comments. 48,737 × 1.1 = 53,611.
+  // It includes the table view of `./charts/table`, about 17,000 bytes: the chart shows the table when it has no picture.
+  // It also includes the strongly connected components of `@mark1russell7/collections/graph`, which find the loops of a flow.
+  ["charts/flow", 53_700],
   // Measured: 10,423 bytes on 2026-12-19, with no doc comments. 10,423 × 1.1 = 11,465. The held bar: a text with each value and a thin bar.
   ["charts/held", 11_500],
   // Measured: 39,329 bytes on 2026-12-19, with no doc comments. 39,329 × 1.1 = 43,262. The view now draws the data of the shape `lanes`:
@@ -71,6 +75,9 @@ const BUNDLED = "@mark1russell7/optional/read";
 
 /** The package of the two escape functions of the flat pictures. The build copies only their code, so a user does not install the package. */
 const BUNDLED_TEXT = "@mark1russell7/text";
+
+/** The entry of the graph functions of collections. `./charts/flow` finds the loops of a flow with its strongly connected components, so the build copies their code. */
+const BUNDLED_GRAPH = "@mark1russell7/collections/graph";
 
 /** The name of the module of the logs of otel-ts. A view loads it with a dynamic import, only in Node. */
 const OTEL_LOG = "@mark1russell7/otel-ts/log";
@@ -179,6 +186,7 @@ export default defineConfig({
     "src/charts/chips.ts",
     "src/charts/core.ts",
     "src/charts/fan.ts",
+    "src/charts/flow.ts",
     "src/charts/held.ts",
     "src/charts/lanes.ts",
     "src/charts/line.ts",
@@ -194,7 +202,7 @@ export default defineConfig({
   sourcemap: true,
   dts: true,
   publint: true,
-  deps: { alwaysBundle: [BUNDLED, BUNDLED_TEXT], onlyBundle: ["@mark1russell7/optional", BUNDLED_TEXT] },
+  deps: { alwaysBundle: [BUNDLED, BUNDLED_TEXT, BUNDLED_GRAPH], onlyBundle: ["@mark1russell7/optional", BUNDLED_TEXT, "@mark1russell7/collections"] },
   outputOptions: { comments: JS_COMMENTS },
   hooks: {
     "build:done": ({ chunks }) => {

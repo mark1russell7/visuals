@@ -563,6 +563,7 @@ type BarsSet: build/bars.chunk.d.ts#BarsSet
 type BarsTable: build/bars.chunk.d.ts#BarsTable
 type BarsView: build/bars.chunk.d.ts#BarsView
 type BarsWords: build/bars.chunk.d.ts#BarsWords
+CHART_FAULT_MESSAGE: build/log.chunk.d.ts#CHART_FAULT_MESSAGE
 CHART_LOGGER: build/log.chunk.d.ts#CHART_LOGGER
 CHART_LOG_ATTRIBUTES: build/log.chunk.d.ts#CHART_LOG_ATTRIBUTES
 CHART_METRICS: build/telemetry.chunk.d.ts#CHART_METRICS
@@ -599,6 +600,11 @@ FAN_LINE_LIMIT: build/fan.chunk.d.ts#FAN_LINE_LIMIT
 FAN_WORDS: build/fan.chunk.d.ts#FAN_WORDS
 FIT_SIGNS: build/chips.chunk.d.ts#FIT_SIGNS
 FIT_TONES: build/chips.chunk.d.ts#FIT_TONES
+FLOW_FAULT_CODES: build/flow.chunk.d.ts#FLOW_FAULT_CODES
+FLOW_GAP: build/flow.chunk.d.ts#FLOW_GAP
+FLOW_INSET: build/flow.chunk.d.ts#FLOW_INSET
+FLOW_NODE_WIDTH: build/flow.chunk.d.ts#FLOW_NODE_WIDTH
+FLOW_WORDS: build/flow.chunk.d.ts#FLOW_WORDS
 type Fan: build/fan.chunk.d.ts#Fan
 type FanBandLevels: build/fan.chunk.d.ts#FanBandLevels
 type FanFault: build/fan.chunk.d.ts#FanFault
@@ -632,6 +638,22 @@ type HeldFormat: build/held.chunk.d.ts#HeldFormat
 type HeldPicture: build/held.chunk.d.ts#HeldPicture
 type HeldState: build/held.chunk.d.ts#HeldState
 type HeldWords: build/held.chunk.d.ts#HeldWords
+type FlowBand: build/flow.chunk.d.ts#FlowBand
+type FlowData: build/flow.chunk.d.ts#FlowData
+type FlowFault: build/flow.chunk.d.ts#FlowFault
+type FlowFaultCode: build/flow.chunk.d.ts#FlowFaultCode
+type FlowLink: build/flow.chunk.d.ts#FlowLink
+type FlowLook: build/flow.chunk.d.ts#FlowLook
+type FlowModel: build/flow.chunk.d.ts#FlowModel
+type FlowMount: build/flow.chunk.d.ts#FlowMount
+type FlowMountInput: build/flow.chunk.d.ts#FlowMountInput
+type FlowNode: build/flow.chunk.d.ts#FlowNode
+type FlowOptions: build/flow.chunk.d.ts#FlowOptions
+type FlowPicked: build/flow.chunk.d.ts#FlowPicked
+type FlowProps: build/flow.chunk.d.ts#FlowProps
+type FlowView: build/flow.chunk.d.ts#FlowView
+type FlowViewOptions: build/flow.chunk.d.ts#FlowViewOptions
+type FlowWords: build/flow.chunk.d.ts#FlowWords
 LANES_FAULT_CODES: build/lanes.chunk.d.ts#LANES_FAULT_CODES
 LANES_GAP: build/lanes.chunk.d.ts#LANES_GAP
 LANES_GROUP_LIMIT: build/lanes.chunk.d.ts#LANES_GROUP_LIMIT
@@ -789,6 +811,7 @@ barsText: build/bars.chunk.d.ts#barsText
 checkBars: build/bars.chunk.d.ts#checkBars
 checkFan: build/fan.chunk.d.ts#checkFan
 checkHeld: build/held.chunk.d.ts#checkHeld
+checkFlow: build/flow.chunk.d.ts#checkFlow
 checkLanes: build/lanes.chunk.d.ts#checkLanes
 checkLine: build/line.chunk.d.ts#checkLine
 checkQueue: build/queue.chunk.d.ts#checkQueue
@@ -797,6 +820,7 @@ createBars: build/bars.chunk.d.ts#createBars
 createFan: build/fan.chunk.d.ts#createFan
 createFitChip: build/chips.chunk.d.ts#createFitChip
 createHeldBar: build/held.chunk.d.ts#createHeldBar
+createFlow: build/flow.chunk.d.ts#createFlow
 createLanes: build/lanes.chunk.d.ts#createLanes
 createLine: build/line.chunk.d.ts#createLine
 createQueue: build/queue.chunk.d.ts#createQueue
@@ -821,6 +845,14 @@ heldPicture: build/held.chunk.d.ts#heldPicture
 heldScale: build/held.chunk.d.ts#heldScale
 heldValueText: build/held.chunk.d.ts#heldValueText
 isShapeLink: build/table.chunk.d.ts#isShapeLink
+flowBandAt: build/flow.chunk.d.ts#flowBandAt
+flowBandPath: build/flow.chunk.d.ts#flowBandPath
+flowFormat: build/flow.chunk.d.ts#flowFormat
+flowLinkTexts: build/flow.chunk.d.ts#flowLinkTexts
+flowModel: build/flow.chunk.d.ts#flowModel
+flowNames: build/flow.chunk.d.ts#flowNames
+flowNodeAt: build/flow.chunk.d.ts#flowNodeAt
+flowText: build/flow.chunk.d.ts#flowText
 laneBarState: build/lanes.chunk.d.ts#laneBarState
 laneBarText: build/lanes.chunk.d.ts#laneBarText
 laneLoad: build/lanes.chunk.d.ts#laneLoad
@@ -849,6 +881,7 @@ lineValue: build/fan.chunk.d.ts#lineValue
 logOmissions: build/log.chunk.d.ts#logOmissions
 mountBars: build/bars.chunk.d.ts#mountBars
 mountLanes: build/lanes.chunk.d.ts#mountLanes
+mountFlow: build/flow.chunk.d.ts#mountFlow
 mountLine: build/line.chunk.d.ts#mountLine
 niceAxis: build/axis.chunk.d.ts#niceAxis
 plotOf: build/frame.chunk.d.ts#plotOf
@@ -954,6 +987,7 @@ mountBars: build/bars.chunk.d.ts#mountBars
 
 BARS_RECORD: build/charts/catalog.d.ts#BARS_RECORD
 LANES_RECORD: build/charts/catalog.d.ts#LANES_RECORD
+FLOW_RECORD: build/charts/catalog.d.ts#FLOW_RECORD
 LINE_RECORD: build/charts/catalog.d.ts#LINE_RECORD
 
 ## ./charts/chips (build/charts/chips.d.ts): names
@@ -1077,6 +1111,44 @@ createHeldBar: build/held.chunk.d.ts#createHeldBar
 heldPicture: build/held.chunk.d.ts#heldPicture
 heldScale: build/held.chunk.d.ts#heldScale
 heldValueText: build/held.chunk.d.ts#heldValueText
+## ./charts/flow (build/charts/flow.d.ts): names
+
+CHART_FAULT_MESSAGE: build/log.chunk.d.ts#CHART_FAULT_MESSAGE
+CHART_LOGGER: build/log.chunk.d.ts#CHART_LOGGER
+CHART_LOG_ATTRIBUTES: build/log.chunk.d.ts#CHART_LOG_ATTRIBUTES
+type ChartLogger: build/log.chunk.d.ts#ChartLogger
+FLOW_FAULT_CODES: build/flow.chunk.d.ts#FLOW_FAULT_CODES
+FLOW_GAP: build/flow.chunk.d.ts#FLOW_GAP
+FLOW_INSET: build/flow.chunk.d.ts#FLOW_INSET
+FLOW_NODE_WIDTH: build/flow.chunk.d.ts#FLOW_NODE_WIDTH
+FLOW_WORDS: build/flow.chunk.d.ts#FLOW_WORDS
+type FlowBand: build/flow.chunk.d.ts#FlowBand
+type FlowData: build/flow.chunk.d.ts#FlowData
+type FlowFault: build/flow.chunk.d.ts#FlowFault
+type FlowFaultCode: build/flow.chunk.d.ts#FlowFaultCode
+type FlowLink: build/flow.chunk.d.ts#FlowLink
+type FlowLook: build/flow.chunk.d.ts#FlowLook
+type FlowModel: build/flow.chunk.d.ts#FlowModel
+type FlowMount: build/flow.chunk.d.ts#FlowMount
+type FlowMountInput: build/flow.chunk.d.ts#FlowMountInput
+type FlowNode: build/flow.chunk.d.ts#FlowNode
+type FlowOptions: build/flow.chunk.d.ts#FlowOptions
+type FlowPicked: build/flow.chunk.d.ts#FlowPicked
+type FlowProps: build/flow.chunk.d.ts#FlowProps
+type FlowView: build/flow.chunk.d.ts#FlowView
+type FlowViewOptions: build/flow.chunk.d.ts#FlowViewOptions
+type FlowWords: build/flow.chunk.d.ts#FlowWords
+checkFlow: build/flow.chunk.d.ts#checkFlow
+createFlow: build/flow.chunk.d.ts#createFlow
+flowBandAt: build/flow.chunk.d.ts#flowBandAt
+flowBandPath: build/flow.chunk.d.ts#flowBandPath
+flowFormat: build/flow.chunk.d.ts#flowFormat
+flowLinkTexts: build/flow.chunk.d.ts#flowLinkTexts
+flowModel: build/flow.chunk.d.ts#flowModel
+flowNames: build/flow.chunk.d.ts#flowNames
+flowNodeAt: build/flow.chunk.d.ts#flowNodeAt
+flowText: build/flow.chunk.d.ts#flowText
+mountFlow: build/flow.chunk.d.ts#mountFlow
 
 ## ./charts/lanes (build/charts/lanes.d.ts): names
 
@@ -2110,6 +2182,19 @@ export declare const LANES_RECORD: {
   readonly order: 30;
   readonly accepts: readonly [{
     readonly shape: "lanes";
+### build/charts/catalog.d.ts#FLOW_RECORD
+export declare const FLOW_RECORD: {
+  readonly id: "chart.flow";
+  readonly version: "1.0.0";
+  readonly kind: "chart";
+  readonly places: readonly ["page"];
+  readonly title: "Flow chart";
+  readonly hint: "Amounts that go from sources to targets, as bands between columns of nodes. The width of a band is its amount.";
+  readonly icon: readonly ["M4 5h2v6H4z", "M18 4h2v4h-2z", "M18 12h2v8h-2z", "M6 7c6 0 6-1 12-1", "M6 10c6 0 6 6 12 6"];
+  readonly layer: "chart";
+  readonly order: 40;
+  readonly accepts: readonly [{
+    readonly shape: "flow";
     readonly min: 1;
   }];
   readonly props: {
@@ -2163,6 +2248,30 @@ export declare const LANES_RECORD: {
     readonly weight: 3;
   }, {
     readonly words: readonly ["when", "shift", "session", "overlap", "busy", "occupied"];
+      readonly required: readonly ["source", "target", "amount"];
+      readonly properties: {
+        readonly source: {
+          readonly type: readonly ["string", "null"];
+        };
+        readonly target: {
+          readonly type: readonly ["string", "null"];
+        };
+        readonly amount: {
+          readonly type: readonly ["number", "null"];
+        };
+      };
+    };
+    readonly says: "A person chose a band, or left the chart.";
+  }];
+  readonly module: {
+    readonly href: "/shared/visuals/charts/flow.js";
+    readonly export: "mountFlow";
+  };
+  readonly fits: readonly [{
+    readonly words: readonly ["flow", "source", "target", "budget", "where"];
+    readonly weight: 3;
+  }, {
+    readonly words: readonly ["sankey", "transfer", "split", "use", "spend"];
     readonly weight: 2;
   }];
   readonly preview: {
@@ -2185,6 +2294,29 @@ export declare const LANES_RECORD: {
         readonly start: "2026-12-05T09:30:00Z";
         readonly end: "2026-12-05T12:00:00Z";
         readonly label: "Chess club";
+      readonly label: "The budget by source and use";
+    };
+    readonly rows: {
+      readonly links: readonly [{
+        readonly source: "Taxes";
+        readonly target: "Budget";
+        readonly amount: 70;
+      }, {
+        readonly source: "Fees";
+        readonly target: "Budget";
+        readonly amount: 30;
+      }, {
+        readonly source: "Budget";
+        readonly target: "Schools";
+        readonly amount: 45;
+      }, {
+        readonly source: "Budget";
+        readonly target: "Roads";
+        readonly amount: 35;
+      }, {
+        readonly source: "Budget";
+        readonly target: "Parks";
+        readonly amount: 20;
       }];
     };
   };
@@ -2196,6 +2328,10 @@ export declare const LANES_RECORD: {
           readonly lane: "Main hall";
           readonly start: "2026-12-05";
           readonly end: "2026-12-07";
+        readonly links: readonly [{
+          readonly source: "Taxes";
+          readonly target: "Schools";
+          readonly amount: 3;
         }];
       };
     }, {
@@ -2214,6 +2350,17 @@ export declare const LANES_RECORD: {
           readonly lane: "A";
           readonly start: 30_000;
           readonly end: 90_000;
+        readonly label: "Money";
+      };
+      readonly rows: {
+        readonly links: readonly [{
+          readonly source: "Taxes";
+          readonly target: "Budget";
+          readonly amount: 3;
+        }, {
+          readonly source: "Budget";
+          readonly target: "Roads";
+          readonly amount: 0;
         }];
       };
     }];
@@ -2258,6 +2405,35 @@ export declare const LANES_RECORD: {
         }];
       };
       readonly field: "/props/now";
+        readonly links: readonly [{
+          readonly source: "Taxes";
+          readonly target: "Schools";
+          readonly amount: "three";
+        }];
+      };
+      readonly field: "/rows/links/0/amount";
+    }, {
+      readonly props: {};
+      readonly rows: {
+        readonly links: readonly [{
+          readonly source: "Taxes";
+          readonly target: "Schools";
+          readonly amount: -1;
+        }];
+      };
+      readonly field: "/rows/links/0/amount";
+    }, {
+      readonly props: {
+        readonly label: "";
+      };
+      readonly rows: {
+        readonly links: readonly [{
+          readonly source: "Taxes";
+          readonly target: "Schools";
+          readonly amount: 3;
+        }];
+      };
+      readonly field: "/props/label";
     }, {
       readonly props: {
         readonly colour: "red";
@@ -2267,6 +2443,10 @@ export declare const LANES_RECORD: {
           readonly lane: "A";
           readonly start: 0;
           readonly end: 1;
+        readonly links: readonly [{
+          readonly source: "Taxes";
+          readonly target: "Schools";
+          readonly amount: 3;
         }];
       };
       readonly field: "/props/colour";
@@ -3082,6 +3262,177 @@ export declare function placeFloorPanel(mark: Rect, size: {
   readonly width: number;
   readonly height: number;
 }, options?: FloorPlaceOptions): FloorPlace;
+
+### build/flow.chunk.d.ts#FLOW_FAULT_CODES
+declare const FLOW_FAULT_CODES: readonly ["number", "amount", "name", "cycle"];
+
+### build/flow.chunk.d.ts#FLOW_GAP
+declare const FLOW_GAP = 12;
+
+### build/flow.chunk.d.ts#FLOW_INSET
+declare const FLOW_INSET: ChartInset;
+
+### build/flow.chunk.d.ts#FLOW_NODE_WIDTH
+declare const FLOW_NODE_WIDTH = 12;
+
+### build/flow.chunk.d.ts#FLOW_WORDS
+declare const FLOW_WORDS: FlowWords;
+
+### build/flow.chunk.d.ts#FlowBand
+interface FlowBand {
+  readonly index: number;
+  readonly source: number;
+  readonly target: number;
+  readonly amount: number;
+  readonly width: number;
+  readonly x0: number;
+  readonly x1: number;
+  readonly y0: number;
+  readonly y1: number;
+}
+
+### build/flow.chunk.d.ts#FlowData
+interface FlowData {
+  readonly links: readonly FlowLink[];
+}
+
+### build/flow.chunk.d.ts#FlowFault
+interface FlowFault {
+  readonly code: FlowFaultCode;
+  readonly part: string;
+  readonly message: string;
+}
+
+### build/flow.chunk.d.ts#FlowFaultCode
+type FlowFaultCode = (typeof FLOW_FAULT_CODES)[number];
+
+### build/flow.chunk.d.ts#FlowLink
+interface FlowLink {
+  readonly source: string;
+  readonly target: string;
+  readonly amount: number;
+}
+
+### build/flow.chunk.d.ts#FlowLook
+interface FlowLook {
+  readonly label?: string | undefined;
+  readonly format?: ((amount: number) => string) | undefined;
+}
+
+### build/flow.chunk.d.ts#FlowModel
+interface FlowModel {
+  readonly size: ChartSize;
+  readonly nodes: readonly FlowNode[];
+  readonly columns: readonly (readonly number[])[];
+  readonly bands: readonly FlowBand[];
+  readonly scale: number;
+  readonly crossings: number;
+}
+
+### build/flow.chunk.d.ts#FlowMount
+interface FlowMount {
+  update(rows: FlowData | null | undefined, props?: FlowProps | null): void;
+  destroy(): void;
+}
+
+### build/flow.chunk.d.ts#FlowMountInput
+interface FlowMountInput {
+  readonly props?: FlowProps | null | undefined;
+  readonly rows?: FlowData | null | undefined;
+  readonly emit?: ((event: "pick", payload: FlowPicked) => void) | undefined;
+  readonly logger?: ChartLogger | undefined;
+}
+
+### build/flow.chunk.d.ts#FlowNode
+interface FlowNode {
+  readonly name: string;
+  readonly column: number;
+  readonly in: number;
+  readonly out: number;
+  readonly value: number;
+  readonly box: Rect;
+}
+
+### build/flow.chunk.d.ts#FlowOptions
+interface FlowOptions {
+  readonly size?: ChartSize | undefined;
+  readonly inset?: Partial<ChartInset> | undefined;
+  readonly nodeWidth?: number | undefined;
+  readonly gap?: number | undefined;
+  readonly sweeps?: number | undefined;
+}
+
+### build/flow.chunk.d.ts#FlowPicked
+interface FlowPicked {
+  readonly source: string | null;
+  readonly target: string | null;
+  readonly amount: number | null;
+}
+
+### build/flow.chunk.d.ts#FlowProps
+interface FlowProps {
+  readonly label?: string | undefined;
+}
+
+### build/flow.chunk.d.ts#FlowView
+interface FlowView {
+  readonly element: HTMLElement;
+  data(): FlowData;
+  faults(): readonly FlowFault[];
+  setData(data: FlowData, look?: FlowLook): void;
+  link(): number | undefined;
+  setLink(index: number | undefined): void;
+  dispose(): void;
+}
+
+### build/flow.chunk.d.ts#FlowViewOptions
+interface FlowViewOptions extends FlowLook {
+  readonly label: string;
+  readonly data: FlowData;
+  readonly words?: Partial<FlowWords> | undefined;
+  readonly model?: Omit<FlowOptions, "size"> | undefined;
+  readonly logger?: ChartLogger | undefined;
+  readonly onLink?: ((index: number | undefined) => void) | undefined;
+}
+
+### build/flow.chunk.d.ts#FlowWords
+interface FlowWords extends ChartWords {
+  readonly link: (source: string, target: string, amount: string) => string;
+  readonly summary: (sources: number, targets: number, total: string) => string;
+}
+
+### build/flow.chunk.d.ts#checkFlow
+declare function checkFlow(data: FlowData): readonly FlowFault[];
+
+### build/flow.chunk.d.ts#createFlow
+declare function createFlow(container: HTMLElement, options: FlowViewOptions): FlowView;
+
+### build/flow.chunk.d.ts#flowBandAt
+declare function flowBandAt(model: FlowModel, point: Point): number | undefined;
+
+### build/flow.chunk.d.ts#flowBandPath
+declare function flowBandPath(band: FlowBand): string;
+
+### build/flow.chunk.d.ts#flowFormat
+declare function flowFormat(data: FlowData, format?: (amount: number) => string): (amount: number) => string;
+
+### build/flow.chunk.d.ts#flowLinkTexts
+declare function flowLinkTexts(data: FlowData, format?: (amount: number) => string, words?: FlowWords): readonly string[];
+
+### build/flow.chunk.d.ts#flowModel
+declare function flowModel(data: FlowData, options?: FlowOptions): Result<FlowModel, readonly FlowFault[]>;
+
+### build/flow.chunk.d.ts#flowNames
+declare function flowNames(data: FlowData): readonly string[];
+
+### build/flow.chunk.d.ts#flowNodeAt
+declare function flowNodeAt(model: FlowModel, point: Point): number | undefined;
+
+### build/flow.chunk.d.ts#flowText
+declare function flowText(model: FlowModel, format: (amount: number) => string, words?: FlowWords): string;
+
+### build/flow.chunk.d.ts#mountFlow
+declare function mountFlow(element: HTMLElement, input: FlowMountInput): FlowMount;
 
 ### build/frame.chunk.d.ts#ChartInset
 interface ChartInset {
@@ -4754,6 +5105,9 @@ interface AxisLimits {
   readonly max?: number | undefined;
 }
 
+### build/log.chunk.d.ts#CHART_FAULT_MESSAGE
+declare const CHART_FAULT_MESSAGE = "The chart has no picture of its data.";
+
 ### build/log.chunk.d.ts#CHART_LOGGER
 declare const CHART_LOGGER = "@mark1russell7/visuals/charts";
 
@@ -4798,6 +5152,7 @@ declare function drawnReferences(references: readonly ChartReference[] | undefin
 
 ### build/log.chunk.d.ts#logOmissions
 declare function logOmissions(kind: string, label: string, omissions: readonly ChartOmission[], logger?: ChartLogger, body?: string): Promise<void>;
+declare function logOmissions(kind: string, label: string, omissions: readonly ChartOmission[], logger?: ChartLogger, message?: string): Promise<void>;
 
 ### build/log.chunk.d.ts#referenceOmissions
 declare function referenceOmissions(references: readonly ChartReference[] | undefined): readonly ChartOmission[];
