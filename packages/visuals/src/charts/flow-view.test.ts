@@ -1,6 +1,7 @@
 import { captureTelemetry } from "@mark1russell7/rigor-testkit/otel";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fakeHost, type FakeElement } from "../../test/fake-page.ts";
+import { estimateWidth } from "../text-fit.ts";
 import type { FlowData } from "./flow-model.ts";
 import { mountFlow, type FlowPicked } from "./flow-mount.ts";
 import { createFlow } from "./flow-view.ts";
@@ -40,6 +41,29 @@ describe("createFlow", () => {
     expect(one(host, "visuals-flow").getAttribute("data-state")).toBe("ready");
     expect(one(host, "visuals-flow-table").hidden).toBe(true);
     expect(view.faults()).toEqual([]);
+  });
+
+  it("cuts a long name at the edge of a narrow picture, and keeps its amount whole", () => {
+    const width = 320;
+    const long: FlowData = {
+      links: [
+        { source: "Grants of the state for the schools", target: "General fund", amount: 70 },
+        { source: "General fund", target: "Public works of the city", amount: 45 },
+        { source: "Public works of the city", target: "Roads", amount: 45 },
+      ],
+    };
+    const host = fakeHost(width);
+    createFlow(host as unknown as HTMLElement, { label: "The budget", data: long });
+    const names = host.all("visuals-flow-name");
+    for (const name of names) {
+      const x = Number(name.getAttribute("x"));
+      const room = name.getAttribute("text-anchor") === "end" ? x : width - x;
+      expect(estimateWidth(name.textContent), name.textContent).toBeLessThanOrEqual(room);
+      expect(name.textContent).toMatch(/ (70|45)$/);
+    }
+    // A name with space for it stays whole.
+    expect(names.map((name) => name.textContent)).toContain("Roads 45");
+    expect(names.some((name) => name.textContent.includes("…"))).toBe(true);
   });
 
   it("names the source, the target and the amount of the chosen band, in the readout and in the slider", () => {

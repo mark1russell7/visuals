@@ -1618,6 +1618,8 @@ The home of truncation is `@mark1russell7/text`. This chart cuts a long name wit
 - The local cut keeps each code point whole, not each grapheme. It can cut a flag in two, or remove a combining accent.
 - Measure again when `@mark1russell7/text` has a smaller cut, or when the view gets a larger budget.
 
+The flow chart cuts the name of a node with the same function, so that the name and its amount stay in the picture.
+
 ## The table of a shape
 
 The entry `/charts/table` gives the data of a chart as columns and rows. The data has one of the shapes of `@mark1russell7/splay/shapes`, for example `time-series`, `graph` or `matrix`.

@@ -3,6 +3,7 @@ import { FLOW_WORDS, checkFlow, flowBandAt, flowBandPath, flowFormat, flowLinkTe
 import { pixel as fmt } from "./frame.ts";
 import { CHART_FAULT_MESSAGE, omissionLog, type ChartLogger } from "./log.ts";
 import { createShapeTable, type ShapeTableView } from "./shape-table-view.ts";
+import { estimateWidth, shorterText } from "../text-fit.ts";
 
 /** The parts of the look of a flow that change with the data. */
 export interface FlowLook {
@@ -51,6 +52,18 @@ export interface FlowView {
 
 /** The space between a node and its name, in CSS pixels. */
 const NAME_GAP = 6;
+
+/**
+ * This function cuts the name of a node until the name and its amount end inside the picture. The amount stays whole.
+ * A page with no layout gives no width of a text, so the function then estimates it.
+ */
+function fitName(element: SVGTextElement, name: string, amount: SVGTSpanElement, room: number): void {
+  const width = (candidate: string): number => {
+    element.replaceChildren(candidate, amount);
+    return element.getComputedTextLength?.() || estimateWidth(`${candidate}${amount.textContent ?? ""}`);
+  };
+  element.replaceChildren(shorterText(name, room, width), amount);
+}
 
 /**
  * This function makes the view of a flow in a container of a page. The style sheet `@mark1russell7/visuals/charts.css` draws it.
@@ -135,15 +148,19 @@ export function createFlow(container: HTMLElement, options: FlowViewOptions): Fl
     const last = model.columns.length - 1;
     marks = model.bands.map((band) => shape("path", "visuals-flow-band", { d: flowBandPath(band), "data-series": ((model?.nodes[band.source]?.column ?? 0) % 3) + 1 }));
     const nodes = model.nodes.map(({ box }) => shape("rect", "visuals-flow-node", { x: fmt(box.x), y: fmt(box.y), width: fmt(box.w), height: fmt(Math.max(1, box.h)) }));
+    const { width } = model.size;
     const names = model.nodes.map((node) => {
       const end = node.column === last && last > 0;
-      const name = shape("text", "visuals-flow-name", { x: fmt(end ? node.box.x - NAME_GAP : node.box.x + node.box.w + NAME_GAP), y: fmt(node.box.y + node.box.h / 2), dy: "0.32em", "text-anchor": end ? "end" : "start" });
+      const x = end ? node.box.x - NAME_GAP : node.box.x + node.box.w + NAME_GAP;
+      const element = shape("text", "visuals-flow-name", { x: fmt(x), y: fmt(node.box.y + node.box.h / 2), dy: "0.32em", "text-anchor": end ? "end" : "start" });
       const amount = shape("tspan", "visuals-flow-amount");
       amount.textContent = ` ${text(node.value)}`;
-      name.append(node.name, amount);
-      return name;
+      // A name in the last column ends at its node, and each other name starts after its node.
+      return { element, name: node.name, amount, room: end ? x : width - x };
     });
-    svg.replaceChildren(...marks, ...nodes, ...names);
+    svg.replaceChildren(...marks, ...nodes, ...names.map(({ element }) => element));
+    // A browser gives the width of a text only when the text is in the page.
+    for (const { element, name, amount, room } of names) fitName(element, name, amount, room);
     summary.textContent = flowText(model, text, words);
     show();
   }
