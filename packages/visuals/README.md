@@ -463,11 +463,52 @@ const stage = createStage(box, {
 - The camera moves to the mark and its panel. If the text then becomes too small, the camera stays near and shows all of the panel.
 - A new panel replaces each panel that is not pinned. Each panel has a button that pins it.
 - The key Escape closes the panel with the focus, or the last panel that is not pinned. The focus then goes back to its earlier element.
+- The layer keeps four pinned panels. One more pin closes the panel with the oldest pin, and `onPinLimit` tells which panel closed. `maxPinned` changes this limit.
+- A panel with less than 120 pixels of height in the picture is too far to read. It then shows its title and one value in large letters. A click on it brings the camera to the panel.
+- `farHeight` changes that limit, and 0 removes the far line. A short panel with letters of 0.6 of their size or more keeps its content.
 - In a picture of 600 pixels or less, a panel has the width of the picture, and the camera looks down to it. `narrow` changes this limit.
 - `insets` gives the parts of the picture that the controls of the page cover. The camera keeps the panel off them.
 - `unit` is the length of one CSS pixel of a panel in the unit of the scene. Set it from the size of your marks.
 - A stage disposes its content at each `setContent`. The panels stay open, so put `floor.content` in the new stack.
 - The layer writes no inline style attribute, so it works under a strict content security policy.
+
+A panel can have a sheet of names and values. Give the rows as data, and the panel makes the HTML. A sheet can be in a list with elements of the page.
+
+```ts
+floor.open({
+  anchor,
+  title: "Host 2",
+  body: {
+    rows: [
+      { label: "Memory", value: 71, unit: "%", tone: "warn" },
+      { label: "Virtual machines", value: 6 },
+    ],
+  },
+});
+```
+
+- The tone `ok`, `warn` or `bad` gives the value a sign with a color and a shape. A screen reader says the word of the tone. The default tone is `none`.
+- The far line has the value of the first row. `far` of `open` gives it a different text.
+- For new values, use `fill` of the panel with a new sheet.
+
+`state` gives the open panels as plain JSON, for example for the address of the page. `restore` opens them again. The option `details` gives the content of each panel.
+
+```ts
+const floor = createFloorPanels(box, {
+  details: (record) => {
+    const mark = marks.get(record);
+    return mark && { anchor: { record, corners: cornersOf(mark) }, title: mark.name, body: detailsOf(mark) };
+  },
+});
+
+floor.state();
+// => [{ id: "host-2", side: "right", pinned: true, scroll: 0 }]
+floor.restore(JSON.parse(text));
+```
+
+- `restore` ignores an `id` with no mark, and it closes each panel that is not in the value. A value that is not a list changes nothing.
+- `restore` does not move the focus or the camera. Each panel goes to its earlier side of the mark.
+- `onOpen`, `onClose` and `onPin` tell when the state changes. A scroll of a panel has no call of the layer.
 
 `placeFloorPanel` is the pure function of the place, `floorMatrix` gives the CSS matrix of a panel, and `floorView` gives the view. A test in Node.js uses the same functions.
 
@@ -476,7 +517,7 @@ import { placeFloorPanel } from "@mark1russell7/visuals/floor";
 
 // A panel of 10 by 8 units for a mark of 10 by 10 units. On the floor, `y` and `h` are along the axis z.
 placeFloorPanel({ x: 0, y: 0, w: 10, h: 10 }, { width: 10, height: 8 }, { gap: 1 });
-// => { box: { x: 0, y: 11, w: 10, h: 8 }, line: [{ x: 5, y: 10 }, { x: 5, y: 11 }] }
+// => { side: "below", box: { x: 0, y: 11, w: 10, h: 8 }, line: [{ x: 5, y: 10 }, { x: 5, y: 11 }] }
 ```
 
 | Variable | What it sets | Default |
@@ -488,6 +529,10 @@ placeFloorPanel({ x: 0, y: 0, w: 10, h: 10 }, { width: 10, height: 8 }, { gap: 1
 | `--floor-accent` | The color of the focus and of the outline of a pinned panel. | `Highlight` |
 | `--floor-size` | The size of the text. | `0.875rem` |
 | `--floor-radius` | The radius of the corners. | `0.5rem` |
+| `--floor-far-size` | The size of the text of a far panel. | `2.25rem` |
+| `--floor-ok` | The sign of a value that is in order. | Green |
+| `--floor-warn` | The sign of a value that is near a limit. | Orange |
+| `--floor-bad` | The sign of a value that is over a limit. | Red |
 
 ## A scrubber
 
