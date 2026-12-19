@@ -566,7 +566,7 @@ type BarsWords: build/bars.chunk.d.ts#BarsWords
 CHART_LOGGER: build/log.chunk.d.ts#CHART_LOGGER
 CHART_LOG_ATTRIBUTES: build/log.chunk.d.ts#CHART_LOG_ATTRIBUTES
 CHART_OMISSION_MESSAGE: build/log.chunk.d.ts#CHART_OMISSION_MESSAGE
-CHART_WORDS: build/log.chunk.d.ts#CHART_WORDS
+CHART_WORDS: build/words.chunk.d.ts#CHART_WORDS
 type ChartAxis: build/axis.chunk.d.ts#ChartAxis
 type ChartInset: build/frame.chunk.d.ts#ChartInset
 type ChartLogger: build/log.chunk.d.ts#ChartLogger
@@ -575,7 +575,7 @@ type ChartReference: build/log.chunk.d.ts#ChartReference
 type ChartSelection: build/selection.chunk.d.ts#ChartSelection
 type ChartSize: build/frame.chunk.d.ts#ChartSize
 type ChartTick: build/frame.chunk.d.ts#ChartTick
-type ChartWords: build/log.chunk.d.ts#ChartWords
+type ChartWords: build/words.chunk.d.ts#ChartWords
 FAN_FAULT_CODES: build/fan.chunk.d.ts#FAN_FAULT_CODES
 FAN_INSET: build/fan.chunk.d.ts#FAN_INSET
 FAN_LINE_LIMIT: build/fan.chunk.d.ts#FAN_LINE_LIMIT
@@ -601,6 +601,7 @@ LANES_FAULT_CODES: build/lanes.chunk.d.ts#LANES_FAULT_CODES
 LANES_GAP: build/lanes.chunk.d.ts#LANES_GAP
 LANES_GROUP_LIMIT: build/lanes.chunk.d.ts#LANES_GROUP_LIMIT
 LANES_INSET: build/lanes.chunk.d.ts#LANES_INSET
+LANES_MOUNT_LIMIT: build/lanes.chunk.d.ts#LANES_MOUNT_LIMIT
 LANES_WORDS: build/lanes.chunk.d.ts#LANES_WORDS
 LINE_FAULT_CODES: build/line.chunk.d.ts#LINE_FAULT_CODES
 LINE_INSET: build/line.chunk.d.ts#LINE_INSET
@@ -618,9 +619,13 @@ type LanesFault: build/lanes.chunk.d.ts#LanesFault
 type LanesFaultCode: build/lanes.chunk.d.ts#LanesFaultCode
 type LanesFormat: build/lanes.chunk.d.ts#LanesFormat
 type LanesLook: build/lanes.chunk.d.ts#LanesLook
+type LanesMount: build/lanes.chunk.d.ts#LanesMount
+type LanesMountInput: build/lanes.chunk.d.ts#LanesMountInput
 type LanesOptions: build/lanes.chunk.d.ts#LanesOptions
+type LanesPicked: build/lanes.chunk.d.ts#LanesPicked
 type LanesPicture: build/lanes.chunk.d.ts#LanesPicture
 type LanesPictureOptions: build/lanes.chunk.d.ts#LanesPictureOptions
+type LanesProps: build/lanes.chunk.d.ts#LanesProps
 type LanesTable: build/lanes.chunk.d.ts#LanesTable
 type LanesTexts: build/lanes.chunk.d.ts#LanesTexts
 type LanesView: build/lanes.chunk.d.ts#LanesView
@@ -724,6 +729,10 @@ type ShapeTableRow: build/table.chunk.d.ts#ShapeTableRow
 type ShapeTableSpec: build/table.chunk.d.ts#ShapeTableSpec
 type ShapeTableView: build/table.chunk.d.ts#ShapeTableView
 type ShapeTableWords: build/table.chunk.d.ts#ShapeTableWords
+type SpanLanes: build/lanes.chunk.d.ts#SpanLanes
+type SpanLanesOptions: build/lanes.chunk.d.ts#SpanLanesOptions
+type SpanRow: build/lanes.chunk.d.ts#SpanRow
+type SpanRows: build/lanes.chunk.d.ts#SpanRows
 TIME_LIMIT: build/line.chunk.d.ts#TIME_LIMIT
 type TimeAxis: build/line.chunk.d.ts#TimeAxis
 type TimeUnit: build/line.chunk.d.ts#TimeUnit
@@ -777,6 +786,7 @@ lanesBarAt: build/lanes.chunk.d.ts#lanesBarAt
 lanesBars: build/lanes.chunk.d.ts#lanesBars
 lanesFormat: build/lanes.chunk.d.ts#lanesFormat
 lanesHeads: build/lanes.chunk.d.ts#lanesHeads
+lanesOfSpans: build/lanes.chunk.d.ts#lanesOfSpans
 lanesPicture: build/lanes.chunk.d.ts#lanesPicture
 lanesTable: build/lanes.chunk.d.ts#lanesTable
 lanesText: build/lanes.chunk.d.ts#lanesText
@@ -794,6 +804,7 @@ lineTimeAt: build/line.chunk.d.ts#lineTimeAt
 lineValue: build/fan.chunk.d.ts#lineValue
 logOmissions: build/log.chunk.d.ts#logOmissions
 mountBars: build/bars.chunk.d.ts#mountBars
+mountLanes: build/lanes.chunk.d.ts#mountLanes
 mountLine: build/line.chunk.d.ts#mountLine
 niceAxis: build/axis.chunk.d.ts#niceAxis
 plotOf: build/frame.chunk.d.ts#plotOf
@@ -895,6 +906,7 @@ mountBars: build/bars.chunk.d.ts#mountBars
 ## ./charts/catalog (build/charts/catalog.d.ts): names
 
 BARS_RECORD: build/charts/catalog.d.ts#BARS_RECORD
+LANES_RECORD: build/charts/catalog.d.ts#LANES_RECORD
 LINE_RECORD: build/charts/catalog.d.ts#LINE_RECORD
 
 ## ./charts/core (build/charts/core.d.ts): names
@@ -904,7 +916,7 @@ type AxisRule: build/axis.chunk.d.ts#AxisRule
 CHART_LOGGER: build/log.chunk.d.ts#CHART_LOGGER
 CHART_LOG_ATTRIBUTES: build/log.chunk.d.ts#CHART_LOG_ATTRIBUTES
 CHART_OMISSION_MESSAGE: build/log.chunk.d.ts#CHART_OMISSION_MESSAGE
-CHART_WORDS: build/log.chunk.d.ts#CHART_WORDS
+CHART_WORDS: build/words.chunk.d.ts#CHART_WORDS
 type ChartAxis: build/axis.chunk.d.ts#ChartAxis
 type ChartInset: build/frame.chunk.d.ts#ChartInset
 type ChartLogger: build/log.chunk.d.ts#ChartLogger
@@ -913,7 +925,7 @@ type ChartReference: build/log.chunk.d.ts#ChartReference
 type ChartSelection: build/selection.chunk.d.ts#ChartSelection
 type ChartSize: build/frame.chunk.d.ts#ChartSize
 type ChartTick: build/frame.chunk.d.ts#ChartTick
-type ChartWords: build/log.chunk.d.ts#ChartWords
+type ChartWords: build/words.chunk.d.ts#ChartWords
 SELECTION_WORDS: build/selection.chunk.d.ts#SELECTION_WORDS
 type Selection: build/selection.chunk.d.ts#Selection
 type SelectionWords: build/selection.chunk.d.ts#SelectionWords
@@ -976,6 +988,7 @@ LANES_FAULT_CODES: build/lanes.chunk.d.ts#LANES_FAULT_CODES
 LANES_GAP: build/lanes.chunk.d.ts#LANES_GAP
 LANES_GROUP_LIMIT: build/lanes.chunk.d.ts#LANES_GROUP_LIMIT
 LANES_INSET: build/lanes.chunk.d.ts#LANES_INSET
+LANES_MOUNT_LIMIT: build/lanes.chunk.d.ts#LANES_MOUNT_LIMIT
 LANES_WORDS: build/lanes.chunk.d.ts#LANES_WORDS
 type Lane: build/lanes.chunk.d.ts#Lane
 type LaneBar: build/lanes.chunk.d.ts#LaneBar
@@ -989,13 +1002,21 @@ type LanesFault: build/lanes.chunk.d.ts#LanesFault
 type LanesFaultCode: build/lanes.chunk.d.ts#LanesFaultCode
 type LanesFormat: build/lanes.chunk.d.ts#LanesFormat
 type LanesLook: build/lanes.chunk.d.ts#LanesLook
+type LanesMount: build/lanes.chunk.d.ts#LanesMount
+type LanesMountInput: build/lanes.chunk.d.ts#LanesMountInput
 type LanesOptions: build/lanes.chunk.d.ts#LanesOptions
+type LanesPicked: build/lanes.chunk.d.ts#LanesPicked
 type LanesPicture: build/lanes.chunk.d.ts#LanesPicture
 type LanesPictureOptions: build/lanes.chunk.d.ts#LanesPictureOptions
+type LanesProps: build/lanes.chunk.d.ts#LanesProps
 type LanesTable: build/lanes.chunk.d.ts#LanesTable
 type LanesTexts: build/lanes.chunk.d.ts#LanesTexts
 type LanesView: build/lanes.chunk.d.ts#LanesView
 type LanesWords: build/lanes.chunk.d.ts#LanesWords
+type SpanLanes: build/lanes.chunk.d.ts#SpanLanes
+type SpanLanesOptions: build/lanes.chunk.d.ts#SpanLanesOptions
+type SpanRow: build/lanes.chunk.d.ts#SpanRow
+type SpanRows: build/lanes.chunk.d.ts#SpanRows
 checkLanes: build/lanes.chunk.d.ts#checkLanes
 createLanes: build/lanes.chunk.d.ts#createLanes
 laneBarState: build/lanes.chunk.d.ts#laneBarState
@@ -1007,9 +1028,11 @@ lanesBarAt: build/lanes.chunk.d.ts#lanesBarAt
 lanesBars: build/lanes.chunk.d.ts#lanesBars
 lanesFormat: build/lanes.chunk.d.ts#lanesFormat
 lanesHeads: build/lanes.chunk.d.ts#lanesHeads
+lanesOfSpans: build/lanes.chunk.d.ts#lanesOfSpans
 lanesPicture: build/lanes.chunk.d.ts#lanesPicture
 lanesTable: build/lanes.chunk.d.ts#lanesTable
 lanesText: build/lanes.chunk.d.ts#lanesText
+mountLanes: build/lanes.chunk.d.ts#mountLanes
 
 ## ./charts/line (build/charts/line.d.ts): names
 
@@ -1935,6 +1958,183 @@ export declare const BARS_RECORD: {
         }];
       };
       readonly field: "/props/notes/Build";
+    }];
+  };
+};
+
+### build/charts/catalog.d.ts#LANES_RECORD
+export declare const LANES_RECORD: {
+  readonly id: "chart.lanes";
+  readonly version: "1.0.0";
+  readonly kind: "chart";
+  readonly places: readonly ["page"];
+  readonly title: "Lanes";
+  readonly hint: "Spans of time as bars on one axis of the time, each in its lane. Spans of one time in a lane are one above the other.";
+  readonly icon: readonly ["M4 4v16h16", "M7 8h7", "M11 12h8", "M8 16h5"];
+  readonly layer: "chart";
+  readonly order: 30;
+  readonly accepts: readonly [{
+    readonly shape: "lanes";
+    readonly min: 1;
+  }];
+  readonly props: {
+    readonly $schema: "https://json-schema.org/draft/2020-12/schema";
+    readonly type: "object";
+    readonly additionalProperties: false;
+    readonly properties: {
+      readonly label: {
+        readonly type: "string";
+        readonly minLength: 1;
+        readonly description: "The name of the chart for a person who does not see it.";
+      };
+      readonly now: {
+        readonly type: "number";
+        readonly description: "The time of the present, in milliseconds. The chart has a line there.";
+      };
+      readonly from: {
+        readonly type: "number";
+        readonly description: "The first time that the chart shows, in milliseconds. The default is the first start.";
+      };
+      readonly to: {
+        readonly type: "number";
+        readonly description: "The last time that the chart shows, in milliseconds. It is after from. The default is the last end.";
+      };
+    };
+  };
+  readonly actions: readonly [{
+    readonly event: "pick";
+    readonly payload: {
+      readonly type: "object";
+      readonly additionalProperties: false;
+      readonly required: readonly ["row", "lane"];
+      readonly properties: {
+        readonly row: {
+          readonly type: readonly ["integer", "null"];
+          readonly minimum: 0;
+        };
+        readonly lane: {
+          readonly type: readonly ["string", "null"];
+        };
+      };
+    };
+    readonly says: "A person chose a span, or left the chart.";
+  }];
+  readonly module: {
+    readonly href: "/shared/visuals/charts/lanes.js";
+    readonly export: "mountLanes";
+  };
+  readonly fits: readonly [{
+    readonly words: readonly ["lane", "lanes", "timeline", "schedule", "span", "spans", "booking", "bookings"];
+    readonly weight: 3;
+  }, {
+    readonly words: readonly ["when", "shift", "session", "overlap", "busy", "occupied"];
+    readonly weight: 2;
+  }];
+  readonly preview: {
+    readonly props: {
+      readonly label: "The bookings of two rooms";
+    };
+    readonly rows: {
+      readonly spans: readonly [{
+        readonly lane: "Main hall";
+        readonly start: "2026-12-05T09:00:00Z";
+        readonly end: "2026-12-05T10:30:00Z";
+        readonly label: "Yoga";
+      }, {
+        readonly lane: "Main hall";
+        readonly start: "2026-12-05T11:00:00Z";
+        readonly end: "2026-12-05T13:00:00Z";
+        readonly label: "Food bank";
+      }, {
+        readonly lane: "Small room";
+        readonly start: "2026-12-05T09:30:00Z";
+        readonly end: "2026-12-05T12:00:00Z";
+        readonly label: "Chess club";
+      }];
+    };
+  };
+  readonly tests: {
+    readonly fit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly spans: readonly [{
+          readonly lane: "Main hall";
+          readonly start: "2026-12-05";
+          readonly end: "2026-12-07";
+        }];
+      };
+    }, {
+      readonly props: {
+        readonly now: 60_000;
+        readonly from: 0;
+        readonly to: 120_000;
+      };
+      readonly rows: {
+        readonly spans: readonly [{
+          readonly lane: "A";
+          readonly start: 0;
+          readonly end: 60_000;
+          readonly label: "First";
+        }, {
+          readonly lane: "A";
+          readonly start: 30_000;
+          readonly end: 90_000;
+        }];
+      };
+    }];
+    readonly misfit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly spans: readonly [{
+          readonly lane: "A";
+          readonly start: 0;
+          readonly end: "soon";
+        }];
+      };
+      readonly field: "/rows/spans/0/end";
+    }, {
+      readonly props: {};
+      readonly rows: {
+        readonly spans: readonly [{
+          readonly lane: "A";
+          readonly start: 2;
+          readonly end: 1;
+        }];
+      };
+      readonly field: "/rows/spans/0/end";
+    }, {
+      readonly props: {};
+      readonly rows: {
+        readonly spans: readonly [{
+          readonly start: 0;
+          readonly end: 1;
+        }];
+      };
+      readonly field: "/rows/spans/0/lane";
+    }, {
+      readonly props: {
+        readonly now: "noon";
+      };
+      readonly rows: {
+        readonly spans: readonly [{
+          readonly lane: "A";
+          readonly start: 0;
+          readonly end: 1;
+        }];
+      };
+      readonly field: "/props/now";
+    }, {
+      readonly props: {
+        readonly colour: "red";
+      };
+      readonly rows: {
+        readonly spans: readonly [{
+          readonly lane: "A";
+          readonly start: 0;
+          readonly end: 1;
+        }];
+      };
+      readonly field: "/props/colour";
     }];
   };
 };
@@ -3614,6 +3814,9 @@ declare const LANES_GROUP_LIMIT = 3;
 ### build/lanes.chunk.d.ts#LANES_INSET
 declare const LANES_INSET: ChartInset;
 
+### build/lanes.chunk.d.ts#LANES_MOUNT_LIMIT
+declare const LANES_MOUNT_LIMIT = 24;
+
 ### build/lanes.chunk.d.ts#LANES_WORDS
 declare const LANES_WORDS: LanesWords;
 
@@ -3680,6 +3883,8 @@ interface Lanes {
   readonly now?: number | undefined;
   readonly from?: number | undefined;
   readonly to?: number | undefined;
+  readonly utc?: boolean | undefined;
+  readonly whole?: boolean | undefined;
 }
 
 ### build/lanes.chunk.d.ts#LanesFault
@@ -3704,12 +3909,32 @@ interface LanesLook {
   readonly format?: LanesFormat | undefined;
 }
 
+### build/lanes.chunk.d.ts#LanesMount
+interface LanesMount {
+  update(rows: SpanRows | null | undefined, props?: LanesProps | null): void;
+  destroy(): void;
+}
+
+### build/lanes.chunk.d.ts#LanesMountInput
+interface LanesMountInput {
+  readonly props?: LanesProps | null | undefined;
+  readonly rows?: SpanRows | null | undefined;
+  readonly emit?: ((event: "pick", payload: LanesPicked) => void) | undefined;
+  readonly logger?: ChartLogger | undefined;
+}
+
 ### build/lanes.chunk.d.ts#LanesOptions
 interface LanesOptions extends LanesLook {
   readonly label: string;
   readonly lanes: Lanes;
   readonly words?: Partial<LanesWords> | undefined;
   readonly onBar?: ((index: number | undefined) => void) | undefined;
+}
+
+### build/lanes.chunk.d.ts#LanesPicked
+interface LanesPicked {
+  readonly row: number | null;
+  readonly lane: string | null;
 }
 
 ### build/lanes.chunk.d.ts#LanesPicture
@@ -3726,6 +3951,11 @@ interface LanesPicture {
 interface LanesPictureOptions {
   readonly inset?: Partial<ChartInset> | undefined;
   readonly format?: LanesFormat | undefined;
+}
+
+### build/lanes.chunk.d.ts#LanesProps
+interface LanesProps extends SpanLanesOptions {
+  readonly label?: string | undefined;
 }
 
 ### build/lanes.chunk.d.ts#LanesTable
@@ -3774,6 +4004,32 @@ interface LanesWords {
   readonly fault: (message: string) => string;
 }
 
+### build/lanes.chunk.d.ts#SpanLanes
+interface SpanLanes {
+  readonly lanes: Lanes;
+  readonly rows: readonly number[];
+}
+
+### build/lanes.chunk.d.ts#SpanLanesOptions
+interface SpanLanesOptions {
+  readonly now?: number | undefined;
+  readonly from?: number | undefined;
+  readonly to?: number | undefined;
+}
+
+### build/lanes.chunk.d.ts#SpanRow
+interface SpanRow {
+  readonly lane: string;
+  readonly start: number;
+  readonly end: number;
+  readonly label?: string | null | undefined;
+}
+
+### build/lanes.chunk.d.ts#SpanRows
+interface SpanRows {
+  readonly spans: readonly SpanRow[];
+}
+
 ### build/lanes.chunk.d.ts#checkLanes
 declare function checkLanes(lanes: Lanes): readonly LanesFault[];
 
@@ -3807,6 +4063,9 @@ declare function lanesFormat(lanes: Lanes, format?: LanesFormat): LanesTexts;
 ### build/lanes.chunk.d.ts#lanesHeads
 declare function lanesHeads(lanes: Lanes, format?: LanesFormat, words?: LanesWords): readonly string[];
 
+### build/lanes.chunk.d.ts#lanesOfSpans
+declare function lanesOfSpans(data: SpanRows, options?: SpanLanesOptions): SpanLanes;
+
 ### build/lanes.chunk.d.ts#lanesPicture
 declare function lanesPicture(lanes: Lanes, size: ChartSize, options?: LanesPictureOptions): LanesPicture;
 
@@ -3815,6 +4074,9 @@ declare function lanesTable(lanes: Lanes, format?: LanesFormat, words?: LanesWor
 
 ### build/lanes.chunk.d.ts#lanesText
 declare function lanesText(lanes: Lanes, format?: LanesFormat, words?: LanesWords): string;
+
+### build/lanes.chunk.d.ts#mountLanes
+declare function mountLanes(element: HTMLElement, input: LanesMountInput): LanesMount;
 
 ### build/leader.chunk.d.ts#LABEL_GAP
 declare const LABEL_GAP = 4;
@@ -4236,9 +4498,6 @@ declare const CHART_LOG_ATTRIBUTES: {
 ### build/log.chunk.d.ts#CHART_OMISSION_MESSAGE
 declare const CHART_OMISSION_MESSAGE = "The chart does not draw a part of its options.";
 
-### build/log.chunk.d.ts#CHART_WORDS
-declare const CHART_WORDS: ChartWords;
-
 ### build/log.chunk.d.ts#ChartLogger
 interface ChartLogger {
   warn(message: string, attributes: Readonly<Record<string, string>>): void;
@@ -4257,14 +4516,6 @@ interface ChartReference {
   readonly alert?: boolean | undefined;
 }
 
-### build/log.chunk.d.ts#ChartWords
-interface ChartWords {
-  readonly span: (from: string, to: string) => string;
-  readonly item: (name: string, value: string) => string;
-  readonly empty: string;
-  readonly fault: (message: string) => string;
-}
-
 ### build/log.chunk.d.ts#UsedLimits
 interface UsedLimits {
   readonly min: number | undefined;
@@ -4276,7 +4527,7 @@ interface UsedLimits {
 declare function drawnReferences(references: readonly ChartReference[] | undefined): readonly ChartReference[];
 
 ### build/log.chunk.d.ts#logOmissions
-declare function logOmissions(kind: string, label: string, omissions: readonly ChartOmission[], logger?: ChartLogger): Promise<void>;
+declare function logOmissions(kind: string, label: string, omissions: readonly ChartOmission[], logger?: ChartLogger, body?: string): Promise<void>;
 
 ### build/log.chunk.d.ts#referenceOmissions
 declare function referenceOmissions(references: readonly ChartReference[] | undefined): readonly ChartOmission[];
@@ -5813,3 +6064,14 @@ export declare function slabContent<B extends SlabBox, I>(board: SlabBoard<B, I>
 
 ### build/three.d.ts#stackContents
 export declare function stackContents<P, T extends StageTheme = StageTheme>(contents: readonly [StageContent<P, T>, ...StageContent<P, T>[]]): StageContent<P, T>;
+
+### build/words.chunk.d.ts#CHART_WORDS
+declare const CHART_WORDS: ChartWords;
+
+### build/words.chunk.d.ts#ChartWords
+interface ChartWords {
+  readonly span: (from: string, to: string) => string;
+  readonly item: (name: string, value: string) => string;
+  readonly empty: string;
+  readonly fault: (message: string) => string;
+}
