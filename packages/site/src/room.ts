@@ -1,6 +1,6 @@
 import { h, svg } from "@mark1russell7/site-pages/chrome";
 import { fitView } from "@mark1russell7/visuals";
-import { createFloorPanels, type FloorPanels } from "@mark1russell7/visuals/floor";
+import { createFloorPanels, type FloorPanels, type FloorTone } from "@mark1russell7/visuals/floor";
 import { createLabels, type StageLabel } from "@mark1russell7/visuals/labels";
 import { createMarkers, signReach } from "@mark1russell7/visuals/markers";
 import { LEVELS, levelShape, shapeRing, type FieldMark, type Level, type Mark } from "@mark1russell7/visuals/marks";
@@ -41,6 +41,9 @@ const PANEL_UNIT = 0.004;
 /** The width of a panel on the floor, in CSS pixels, and the largest width of a narrow picture. */
 const PANEL_WIDTH = 300;
 const NARROW = 480;
+
+/** The tone of a row of a panel for each level of a mark. */
+const TONES: Readonly<Record<Level, FloorTone>> = { unknown: "none", ok: "ok", near: "warn", over: "bad" };
 
 /** This function gives the points of a mark. A panel on the floor keeps off them. The light covers all of the floor, so its panel is in front of the room. */
 function cornersOf(mark: Mark): readonly RoomPoint[] {
@@ -83,6 +86,7 @@ export function startRoom(elements: RoomElements): void {
   /** The text of each record: of each mark, and of each box of the room. */
   const texts = new Map<string, string>([...ROOM_SOLIDS.map((solid): [string, string] => [solid.record, solid.label]), ...ROOM_MARKS.map((mark): [string, string] => [mark.record, mark.label])]);
   const kindOf = new Map(ROOM_MARKS.map((mark) => [mark.record, mark.kind]));
+  const levels = new Map(ROOM_MARKS.map((mark) => [mark.record, mark.level]));
 
   const solids = createSolids(ROOM, ROOM_SOLIDS);
   const markers = createMarkers(ROOM_MARKS);
@@ -214,7 +218,7 @@ export function startRoom(elements: RoomElements): void {
     else showPanel(record);
   }
 
-  /** This function opens the panel of a record on the floor of the room. Its content is HTML: a text that a person selects, and an input. */
+  /** This function opens the panel of a record on the floor of the room. Its content is a sheet with the reading, and an input. The far line of the panel has the reading. */
   function showPanel(record: string): void {
     const points = corners.get(record);
     if (stage === undefined || points === undefined) return;
@@ -222,7 +226,10 @@ export function startRoom(elements: RoomElements): void {
     floor.open({
       anchor: { record, corners: points },
       title: name,
-      body: [h("p", {}, detail ?? "A box of the room."), h("label", { class: "room-note" }, "A note ", h("input", { type: "text", name: "note", autocomplete: "off" }))],
+      body: [
+        detail === undefined ? h("p", {}, "A box of the room.") : { rows: [{ label: "Reading", value: detail, tone: TONES[levels.get(record) ?? "unknown"] }] },
+        h("label", { class: "room-note" }, "A note ", h("input", { type: "text", name: "note", autocomplete: "off" })),
+      ],
       // A press on a row of the list keeps the focus in the list.
       focus: elements.picture.contains(document.activeElement),
     });
