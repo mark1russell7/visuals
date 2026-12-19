@@ -1,11 +1,12 @@
 import { h, svg } from "@mark1russell7/site-pages/chrome";
 import { fitView } from "@mark1russell7/visuals";
+import { createFloorPanels, type FloorPanels, type FloorTone } from "@mark1russell7/visuals/floor";
 import { createLabels, type StageLabel } from "@mark1russell7/visuals/labels";
 import { createMarkers, signReach } from "@mark1russell7/visuals/markers";
 import { LEVELS, levelShape, shapeRing, type FieldMark, type Level, type Mark } from "@mark1russell7/visuals/marks";
-import { createStage, stackContents } from "@mark1russell7/visuals/three";
+import { createStage, stackContents, type Stage } from "@mark1russell7/visuals/three";
 import { onThemeChange, roomTheme } from "./colors.ts";
-import { LEVEL_NAMES, ROOM, ROOM_KINDS, ROOM_MARKS, ROOM_RECORDS, ROOM_SOLIDS, type RoomRecord, type RoomSolid } from "./room-sample.ts";
+import { LEVEL_NAMES, ROOM, ROOM_KINDS, ROOM_MARKS, ROOM_RECORDS, ROOM_SOLIDS, type RoomPoint, type RoomRecord, type RoomSolid } from "./room-sample.ts";
 import { createSolids, type RoomTheme } from "./room-solids.ts";
 
 /** The elements of the page that the room demo uses. */
@@ -33,6 +34,24 @@ type RoomPick = Mark | RoomSolid;
 
 /** The smallest distance between the name of a mark and an edge of the picture, in CSS pixels. */
 const NAME_EDGE = 2;
+
+/** The length of one CSS pixel of a panel on the floor, in meters. A panel of 300 pixels thus has a width of 1.2 m. */
+const PANEL_UNIT = 0.004;
+
+/** The width of a panel on the floor, in CSS pixels, and the largest width of a narrow picture. */
+const PANEL_WIDTH = 300;
+const NARROW = 480;
+
+/** The tone of a row of a panel for each level of a mark. */
+const TONES: Readonly<Record<Level, FloorTone>> = { unknown: "none", ok: "ok", near: "warn", over: "bad" };
+
+/** This function gives the points of a mark. A panel on the floor keeps off them. The light covers all of the floor, so its panel is in front of the room. */
+function cornersOf(mark: Mark): readonly RoomPoint[] {
+  if (mark.type === "point") return [mark.frame.at];
+  if (mark.type === "run") return mark.path.map((frame) => frame.at);
+  if (mark.type === "link") return [mark.from.at, mark.to.at];
+  return [{ x: 0, y: 0, z: 0 }, { x: ROOM.width, y: 0, z: ROOM.depth }];
+}
 
 /** This function makes the sign of a level: the shape that the picture draws for it, with the color of the level. */
 function levelSign(level: Level): SVGElement {
@@ -67,6 +86,7 @@ export function startRoom(elements: RoomElements): void {
   /** The text of each record: of each mark, and of each box of the room. */
   const texts = new Map<string, string>([...ROOM_SOLIDS.map((solid): [string, string] => [solid.record, solid.label]), ...ROOM_MARKS.map((mark): [string, string] => [mark.record, mark.label])]);
   const kindOf = new Map(ROOM_MARKS.map((mark) => [mark.record, mark.kind]));
+  const levels = new Map(ROOM_MARKS.map((mark) => [mark.record, mark.level]));
 
   const solids = createSolids(ROOM, ROOM_SOLIDS);
   const markers = createMarkers(ROOM_MARKS);
@@ -76,8 +96,25 @@ export function startRoom(elements: RoomElements): void {
     if (mark.type === "point" && mark.size === undefined) labels.push({ record: mark.record, at: mark.frame.at, text: name, kind: mark.kind, clear: signReach(mark.level) });
   }
   const names = createLabels(elements.picture, { labels, edge: NAME_EDGE });
-  const content = stackContents<RoomPick, RoomTheme>([solids, markers, names]);
-  const stage = createStage<RoomPick, RoomTheme>(elements.picture, {
+  /** The points of each record: the points of each mark, and the corners of each box. */
+  const corners = new Map<string, RoomPoint[]>(ROOM_MARKS.map((mark) => [mark.record, [...cornersOf(mark)]]));
+  for (const { record, low, high } of ROOM_SOLIDS) corners.set(record, [...(corners.get(record) ?? []), low, high]);
+  const boxes = [...new Set(ROOM_SOLIDS.map((solid) => solid.record))];
+  const floor: FloorPanels = createFloorPanels(elements.picture, {
+    unit: PANEL_UNIT,
+    width: PANEL_WIDTH,
+    narrow: NARROW,
+    gap: 0.08,
+    glide: (view) => stage?.setView(view),
+    avoid: (record) => boxes.flatMap((other) => (other === record ? [] : [corners.get(other) ?? []])),
+    onClose: (panel, cause, open) => {
+      if (cause === "replaced") return;
+      if (panel.record === selected) select(undefined);
+      if (open === 0) stage?.setView("corner");
+    },
+  });
+  const content = stackContents<RoomPick, RoomTheme>([solids, markers, names, floor.content]);
+  const stage: Stage<RoomPick, RoomTheme> | undefined = createStage<RoomPick, RoomTheme>(elements.picture, {
     content,
     theme: roomTheme(),
     label: "A sample room with marks: four outlets, a lamp, a cable and the light on the floor",
@@ -96,6 +133,7 @@ export function startRoom(elements: RoomElements): void {
   });
   if (stage === undefined) {
     content.dispose();
+    floor.dispose();
     elements.picture.hidden = true;
     elements.views.hidden = true;
     elements.hint.textContent = "This browser has no WebGL 2, so the page shows no picture of the room. The list has each mark.";
@@ -176,6 +214,25 @@ export function startRoom(elements: RoomElements): void {
     selected = record;
     stage?.select(record);
     paint();
+    if (record === undefined) floor.closeLoose();
+    else showPanel(record);
+  }
+
+  /** This function opens the panel of a record on the floor of the room. Its content is a sheet with the reading, and an input. The far line of the panel has the reading. */
+  function showPanel(record: string): void {
+    const points = corners.get(record);
+    if (stage === undefined || points === undefined) return;
+    const [name = record, detail] = (texts.get(record) ?? record).split(": ");
+    floor.open({
+      anchor: { record, corners: points },
+      title: name,
+      body: [
+        detail === undefined ? h("p", {}, "A box of the room.") : { rows: [{ label: "Reading", value: detail, tone: TONES[levels.get(record) ?? "unknown"] }] },
+        h("label", { class: "room-note" }, "A note ", h("input", { type: "text", name: "note", autocomplete: "off" })),
+      ],
+      // A press on a row of the list keeps the focus in the list.
+      focus: elements.picture.contains(document.activeElement),
+    });
   }
 
   /** This function shows the marks of the kinds that the legend has on. It starts after a change of the legend. */

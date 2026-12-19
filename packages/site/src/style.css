@@ -3,6 +3,7 @@
 @import "@fontsource/spectral/latin-600.css";
 @import "@mark1russell7/visuals/scrubber.css";
 @import "@mark1russell7/visuals/labels.css";
+@import "@mark1russell7/visuals/floor.css";
 @import "@mark1russell7/visuals/charts.css";
 @import "@mark1russell7/site-pages/scroll-cue.css";
 
@@ -489,9 +490,25 @@ button {
   --labels-ink: var(--ink);
   --labels-halo: var(--page);
   --labels-size: 0.875rem;
+  /* The panels on the floor, with the colors of the page. */
+  --floor-ink: var(--ink);
+  --floor-surface: var(--page);
+  --floor-edge: var(--line);
+  --floor-line: var(--quiet);
+  --floor-accent: var(--link);
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 3;
+}
+
+.room-note {
+  display: block;
+}
+
+.room-note input {
+  box-sizing: border-box;
+  width: 100%;
+  font: inherit;
 }
 
 /* The conversation: the third plate. Its picture is as wide as the page, so the card of a box has a column in the picture. */

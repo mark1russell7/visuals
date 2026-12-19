@@ -1,5 +1,17 @@
 # @mark1russell7/visuals
 
+## 0.6.3
+
+### Patch Changes
+
+- 0ee28f7: The panels of the entry `/floor` have four new parts. A panel that is too far to read shows its title and one value in place of its content: `farHeight` sets the limit, with a default of 120 pixels, and `far` of `open` gives the value. The layer keeps `maxPinned` pinned panels, with a default of 4: one more pin closes the panel with the oldest pin, and `onPinLimit` tells which one. `state` gives the open panels as plain JSON, and `restore` opens them again with the content from the option `details`. The body of a panel can be a sheet: rows of data with a label, a value, a unit and a tone. `onPin` tells about a new or a removed pin. `placeFloorPanel` also gives the side of the place, and with no free place it stays on a side of `sides`.
+
+## 0.6.2
+
+### Patch Changes
+
+- 26f7e3d: The new entry `/floor` has panels that lie on the floor of a stage, each next to its mark. `createFloorPanels` makes the layer, and `open` shows a panel with a title, HTML content and a leader line to its mark. A panel never covers its mark or another open panel, and the camera moves to the two. Several panels can stay pinned, and the key Escape closes a panel. In a narrow picture, the camera looks down to the panel, and the panel has the width of the picture. `placeFloorPanel`, `floorMatrix` and `floorView` are the pure functions of the place, the CSS matrix and the view. The style sheet is `/floor.css`.
+
 ## 0.6.1
 
 ### Patch Changes
