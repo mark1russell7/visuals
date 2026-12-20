@@ -1,13 +1,13 @@
 /**
- * The procedures of the charts: `charts.table`, `charts.line`, `charts.rollout` and `charts.dag`. Each procedure gives the value of the plain function of `@mark1russell7/visuals`.
+ * The procedures of the charts: `charts.table`, `charts.line`, `charts.rollout`, `charts.dag` and `charts.dagSpread`. Each procedure gives the value of the plain function of `@mark1russell7/visuals`.
  * A procedure has no effect, and the telemetry is in the wrapper only.
  */
-import { checkDag, criticalPath, dagKnee } from "@mark1russell7/visuals/charts/dag";
+import { checkDag, criticalPath, dagFinishOf, dagKnee, dagSpread } from "@mark1russell7/visuals/charts/dag";
 import { checkRollout, rolloutRows } from "@mark1russell7/visuals/charts/rollout";
 import { checkLine, lineSet, lineTable } from "@mark1russell7/visuals/charts/line";
 import { tableOf, type ShapeTable } from "@mark1russell7/visuals/charts/table";
 import { createProcedure, PURE_EFFECTS, type AnyProcedure } from "@procedures/client/browser";
-import { dagInputSchema, dagOutputSchema, lineInputSchema, lineOutputSchema, rolloutInputSchema, rolloutOutputSchema, tableInputSchema, tableOutputSchema, type DagInput, type DagOutput, type LineInput, type LineOutput, type RolloutInput, type RolloutOutput, type TableInput } from "./schemas.ts";
+import { dagInputSchema, dagOutputSchema, dagSpreadInputSchema, dagSpreadOutputSchema, type DagSpreadInput, type DagSpreadOutput, lineInputSchema, lineOutputSchema, rolloutInputSchema, rolloutOutputSchema, tableInputSchema, tableOutputSchema, type DagInput, type DagOutput, type LineInput, type LineOutput, type RolloutInput, type RolloutOutput, type TableInput } from "./schemas.ts";
 import { observed } from "./telemetry.ts";
 
 /** This function gives the count of the rows of each part of a table. */
@@ -100,5 +100,27 @@ export const chartsDag: AnyProcedure = createProcedure()
   )
   .build();
 
+/** The procedure `charts.dagSpread`: the result and the spread of the finish of the runs with one count of workers, with `dagFinishOf` and `dagSpread`. */
+export const chartsDagSpread: AnyProcedure = createProcedure()
+  .path(["charts", "dagSpread"])
+  .input(dagSpreadInputSchema)
+  .output(dagSpreadOutputSchema)
+  .meta({ description: "Give the quantiles, the critical shares and the spread of the finish of the runs of a task graph with one count of workers", output: "json", effects: PURE_EFFECTS })
+  .handler(
+    async (input: DagSpreadInput): Promise<DagSpreadOutput> =>
+      observed(
+        {
+          path: ["charts", "dagSpread"],
+          input: { "visuals.charts.runs": input.runs.length },
+          output: (result: DagSpreadOutput) => ({ "visuals.charts.bins": result.spread?.bins.length ?? 0 }),
+        },
+        () => {
+          const finish = dagFinishOf(input.workers, input.runs);
+          return { finish, spread: dagSpread(finish.ends ?? [], input.bins) ?? null };
+        },
+      ),
+  )
+  .build();
+
 /** The procedures of the package, in the order of their paths. */
-export const chartsProcedures: readonly AnyProcedure[] = [chartsDag, chartsLine, chartsRollout, chartsTable];
+export const chartsProcedures: readonly AnyProcedure[] = [chartsDag, chartsDagSpread, chartsLine, chartsRollout, chartsTable];

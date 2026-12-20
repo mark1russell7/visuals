@@ -1,5 +1,6 @@
 /** The tests of the procedures: each one gives the value of the plain function of visuals, and refuses a bad input. */
 import { seedOf } from "@mark1russell7/rigor-generators";
+import { dagFinishOf, dagSpread } from "@mark1russell7/visuals/charts/dag";
 import { checkLine, lineSet, lineTable, type LineData, type LinePoint } from "@mark1russell7/visuals/charts/line";
 import { SHAPE_TABLES, tableOf } from "@mark1russell7/visuals/charts/table";
 import { createRegistry, invokePath, outputValue } from "@procedures/client";
@@ -43,8 +44,8 @@ const lineDataArb: fc.Arbitrary<LineData> = fc
   }));
 
 describe("the procedures of the charts", () => {
-  it("are charts.dag, charts.line, charts.rollout and charts.table, each with no effect", () => {
-    expect(chartsProcedures.map((procedure) => procedure.path.join("."))).toEqual(["charts.dag", "charts.line", "charts.rollout", "charts.table"]);
+  it("are charts.dag, charts.dagSpread, charts.line, charts.rollout and charts.table, each with no effect", () => {
+    expect(chartsProcedures.map((procedure) => procedure.path.join("."))).toEqual(["charts.dag", "charts.dagSpread", "charts.line", "charts.rollout", "charts.table"]);
   });
 
   it("charts.table gives the value of tableOf for each shape", async () => {
@@ -67,6 +68,17 @@ describe("the procedures of the charts", () => {
         expect(await call("line", { data, ...choice })).toEqual(asJson(expected));
       }),
       { seed: seedOf("procedures/charts.line"), numRuns: 200 },
+    );
+  });
+
+  it("charts.dagSpread gives the values of dagFinishOf and dagSpread, and counts a run with no finish only in the shares", async () => {
+    const run = fc.record({ end: fc.oneof({ weight: 9, arbitrary: fc.integer({ min: 0, max: 400 }) }, { weight: 1, arbitrary: fc.constant(null) }), critical: fc.subarray(["core", "view", "ship"]) });
+    await fc.assert(
+      fc.asyncProperty(fc.integer({ min: 1, max: 6 }), fc.array(run, { maxLength: 40 }), fc.integer({ min: 1, max: 40 }), async (workers, runs, bins) => {
+        const finish = dagFinishOf(workers, runs);
+        expect(await call("dagSpread", { workers, runs, bins })).toEqual(asJson({ finish, spread: dagSpread(finish.ends ?? [], bins) ?? null }));
+      }),
+      { seed: seedOf("procedures/charts.dagSpread"), numRuns: 100 },
     );
   });
 
