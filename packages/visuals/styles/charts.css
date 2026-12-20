@@ -5,7 +5,7 @@
  * on the chart or on an element around it:
  *
  *   --chart-ink       the texts of the legend and of the readout, and the names of the reference lines
- *   --chart-quiet     the texts of the axes, the names in the readout, the line of the chosen step, and the reference lines
+ *   --chart-quiet     the texts of the axes, the names in the readout, the line of the chosen step, the reference lines, and the notes of bars
  *   --chart-line      the lines of the grid
  *   --chart-surface   the color behind the chart: the ring of a dot, of a line and of the name of a reference line, and the line between two bars of a stack
  *   --chart-focus     the outline of the picture that has the keyboard

@@ -1,0 +1,46 @@
+{
+  "packages": {
+    "charts": {
+      "dir": "packages/visuals",
+      "vitestConfig": "vitest.mutation.config.ts",
+      "mutate": [
+        "src/charts/**/*.ts",
+        "!src/charts/**/*.test.ts",
+        "!src/charts/bars.ts",
+        "!src/charts/catalog.ts",
+        "!src/charts/chips.ts",
+        "!src/charts/core.ts",
+        "!src/charts/fan.ts",
+        "!src/charts/flow.ts",
+        "!src/charts/heat.ts",
+        "!src/charts/held.ts",
+        "!src/charts/lanes.ts",
+        "!src/charts/line.ts",
+        "!src/charts/queue.ts",
+        "!src/charts/ranges.ts",
+        "!src/charts/table.ts"
+      ],
+      "parts": {
+        "bars": ["src/charts/bars-*.ts"],
+        "line": ["src/charts/line-*.ts", "src/charts/time-axis.ts"],
+        "flat": ["src/charts/fan-*.ts", "src/charts/lanes-*.ts", "src/charts/queue-*.ts", "src/charts/ranges-*.ts"],
+        "flow": ["src/charts/flow-*.ts", "src/charts/heat-*.ts", "src/charts/held-*.ts", "src/charts/fit-chip.ts"],
+        "shared": [
+          "src/charts/axis.ts",
+          "src/charts/dom.ts",
+          "src/charts/frame.ts",
+          "src/charts/log.ts",
+          "src/charts/otel.ts",
+          "src/charts/parts.ts",
+          "src/charts/selection.ts",
+          "src/charts/shape-table-*.ts",
+          "src/charts/telemetry.ts",
+          "src/charts/words.ts"
+        ]
+      },
+      "computedImports": {
+        "src/charts/log.ts": "it loads the logger of otel-ts by its package name, only in Node, so a page bundler does not resolve it. No test reaches a mutated file through it."
+      }
+    }
+  }
+}

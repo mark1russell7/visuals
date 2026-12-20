@@ -104,10 +104,11 @@
   "devDependencies": {
     "@mark1russell7/cue": "^2.0.0",
     "@mark1russell7/highways": "^0.20.0",
+    "@mark1russell7/rigor-bench": "^0.3.36",
     "@mark1russell7/rigor-generators": "^0.2.9",
     "@mark1russell7/rigor-testkit": "^0.2.16",
     "@mark1russell7/splay": "^0.2.8",
-    "@mark1russell7/text": "^0.0.38",
+    "@mark1russell7/text": "^0.0.39",
     "@opentelemetry/api-logs": "^0.223.0",
     "@opentelemetry/sdk-logs": "^3.2.0",
     "@opentelemetry/sdk-metrics": "^3.2.0",
