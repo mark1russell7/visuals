@@ -12,6 +12,7 @@
         "!src/charts/core.ts",
         "!src/charts/fan.ts",
         "!src/charts/flow.ts",
+        "!src/charts/graph.ts",
         "!src/charts/heat.ts",
         "!src/charts/held.ts",
         "!src/charts/lanes.ts",
@@ -25,6 +26,7 @@
         "line": ["src/charts/line-*.ts", "src/charts/time-axis.ts"],
         "flat": ["src/charts/fan-*.ts", "src/charts/lanes-*.ts", "src/charts/queue-*.ts", "src/charts/ranges-*.ts"],
         "flow": ["src/charts/flow-*.ts", "src/charts/heat-*.ts", "src/charts/held-*.ts", "src/charts/fit-chip.ts"],
+        "graph": ["src/charts/graph-*.ts"],
         "shared": [
           "src/charts/axis.ts",
           "src/charts/dom.ts",
