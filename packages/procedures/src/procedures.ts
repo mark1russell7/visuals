@@ -1,11 +1,13 @@
 /**
- * The procedures of the charts: `charts.table` and `charts.line`. Each procedure gives the value of the plain function of `@mark1russell7/visuals`.
+ * The procedures of the charts: `charts.table`, `charts.line`, `charts.rollout` and `charts.dag`. Each procedure gives the value of the plain function of `@mark1russell7/visuals`.
  * A procedure has no effect, and the telemetry is in the wrapper only.
  */
+import { checkDag, criticalPath, dagKnee } from "@mark1russell7/visuals/charts/dag";
+import { checkRollout, rolloutRows } from "@mark1russell7/visuals/charts/rollout";
 import { checkLine, lineSet, lineTable } from "@mark1russell7/visuals/charts/line";
 import { tableOf, type ShapeTable } from "@mark1russell7/visuals/charts/table";
 import { createProcedure, PURE_EFFECTS, type AnyProcedure } from "@procedures/client/browser";
-import { lineInputSchema, lineOutputSchema, tableInputSchema, tableOutputSchema, type LineInput, type LineOutput, type TableInput } from "./schemas.ts";
+import { dagInputSchema, dagOutputSchema, lineInputSchema, lineOutputSchema, rolloutInputSchema, rolloutOutputSchema, tableInputSchema, tableOutputSchema, type DagInput, type DagOutput, type LineInput, type LineOutput, type RolloutInput, type RolloutOutput, type TableInput } from "./schemas.ts";
 import { observed } from "./telemetry.ts";
 
 /** This function gives the count of the rows of each part of a table. */
@@ -52,5 +54,51 @@ export const chartsLine: AnyProcedure = createProcedure()
   )
   .build();
 
+/** The procedure `charts.rollout`: the table of the policies over the sampled futures, with the values of `rolloutRows`. */
+export const chartsRollout: AnyProcedure = createProcedure()
+  .path(["charts", "rollout"])
+  .input(rolloutInputSchema)
+  .output(rolloutOutputSchema)
+  .meta({ description: "Give the mean cost, the quantiles and the opportunity cost of each policy over sampled futures, at a cost weight", output: "json", effects: PURE_EFFECTS })
+  .handler(
+    async (input: RolloutInput): Promise<RolloutOutput> =>
+      observed(
+        {
+          path: ["charts", "rollout"],
+          input: { "visuals.charts.policies": input.rollout.policies.length },
+          output: (result: RolloutOutput) => ({ "visuals.charts.rows": result.rows.length, "visuals.charts.faults": result.faults.length }),
+        },
+        () => {
+          const faults = checkRollout(input.rollout, input.weight);
+          return { rows: faults.length > 0 ? [] : rolloutRows(input.rollout, input.weight), faults };
+        },
+      ),
+  )
+  .build();
+
+/** The procedure `charts.dag`: the critical path of a task graph for each count of workers, with `criticalPath` and `dagKnee`. */
+export const chartsDag: AnyProcedure = createProcedure()
+  .path(["charts", "dag"])
+  .input(dagInputSchema)
+  .output(dagOutputSchema)
+  .meta({ description: "Give the critical path of a task graph for each count of workers, and the count after which more workers save little", output: "json", effects: PURE_EFFECTS })
+  .handler(
+    async (input: DagInput): Promise<DagOutput> =>
+      observed(
+        {
+          path: ["charts", "dag"],
+          input: { "visuals.charts.tasks": input.dag.tasks.length },
+          output: (result: DagOutput) => ({ "visuals.charts.paths": result.paths.length, "visuals.charts.faults": result.faults.length }),
+        },
+        () => {
+          const faults = checkDag(input.dag);
+          if (faults.length > 0) return { paths: [], knee: null, faults };
+          const { tasks, finish } = input.dag;
+          return { paths: finish.map((result) => ({ workers: result.workers, path: criticalPath(tasks, result.critical) })), knee: dagKnee(finish) ?? null, faults };
+        },
+      ),
+  )
+  .build();
+
 /** The procedures of the package, in the order of their paths. */
-export const chartsProcedures: readonly AnyProcedure[] = [chartsLine, chartsTable];
+export const chartsProcedures: readonly AnyProcedure[] = [chartsDag, chartsLine, chartsRollout, chartsTable];

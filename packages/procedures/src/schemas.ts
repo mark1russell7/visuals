@@ -4,6 +4,8 @@
  */
 import type { LineData, LineFault, LineTable } from "@mark1russell7/visuals/charts/line";
 import type { ChartReference } from "@mark1russell7/visuals/charts/core";
+import type { Dag, DagFault } from "@mark1russell7/visuals/charts/dag";
+import type { Rollout, RolloutFault, RolloutRow } from "@mark1russell7/visuals/charts/rollout";
 import type { ShapeCell, ShapeTable, ShapeTableColumn, ShapeTableFault, ShapeTablePart } from "@mark1russell7/visuals/charts/table";
 import * as z from "zod";
 
@@ -79,4 +81,74 @@ export const lineOutputSchema: z.ZodType<LineOutput> = z.object({
   head: z.array(z.string()),
   rows: z.array(z.array(z.string())),
   faults: z.array(z.object({ code: z.enum(["number", "time", "band", "series", "difference"]), part: z.string(), message: z.string() })),
+});
+
+/** The input of `charts.rollout`: the policies over the sampled futures, and the cost weight of the delay. */
+export interface RolloutInput {
+  readonly rollout: Rollout;
+  readonly weight: number;
+}
+
+/** The schema of the input of `charts.rollout`. */
+export const rolloutInputSchema: z.ZodType<RolloutInput> = z
+  .object({
+    rollout: z.object({ policies: z.array(z.object({ id: z.string(), name: z.string(), delay: z.array(z.number()), wait: z.array(z.number()) })) }),
+    weight: z.number(),
+  })
+  .strict();
+
+/** The output of `charts.rollout`: the rows of `rolloutRows`, and the faults of `checkRollout`. Data with a fault has no row. */
+export interface RolloutOutput {
+  readonly rows: readonly RolloutRow[];
+  readonly faults: readonly RolloutFault[];
+}
+
+const rolloutRowSchema: z.ZodType<RolloutRow> = z.object({
+  id: z.string(),
+  name: z.string(),
+  delay: z.number(),
+  wait: z.number(),
+  cost: z.number(),
+  p10: z.number(),
+  p50: z.number(),
+  p90: z.number(),
+  regret: z.number(),
+  wins: z.number(),
+  best: z.boolean(),
+});
+
+/** The schema of the output of `charts.rollout`. */
+export const rolloutOutputSchema: z.ZodType<RolloutOutput> = z.object({
+  rows: z.array(rolloutRowSchema),
+  faults: z.array(z.object({ code: z.enum(["duplicate", "name", "length", "number", "weight"]), part: z.string(), message: z.string() })),
+});
+
+/** The input of `charts.dag`: a task graph and the results of its runs. */
+export interface DagInput {
+  readonly dag: Dag;
+}
+
+/** The schema of the input of `charts.dag`. */
+export const dagInputSchema: z.ZodType<DagInput> = z
+  .object({
+    dag: z.object({
+      tasks: z.array(z.object({ id: z.string(), name: z.string(), deps: z.array(z.string()).optional() })),
+      finish: z.array(z.object({ workers: z.number(), p10: z.number(), p50: z.number(), p90: z.number(), critical: z.record(z.string(), z.number()) })),
+    }),
+  })
+  .strict();
+
+/** The output of `charts.dag`: the critical path for each count of workers, the count after which more workers save little, and the faults. */
+export interface DagOutput {
+  readonly paths: readonly { readonly workers: number; readonly path: readonly string[] }[];
+  /** The value of `dagKnee`, or `null` for no such count. */
+  readonly knee: number | null;
+  readonly faults: readonly DagFault[];
+}
+
+/** The schema of the output of `charts.dag`. */
+export const dagOutputSchema: z.ZodType<DagOutput> = z.object({
+  paths: z.array(z.object({ workers: z.number(), path: z.array(z.string()) })),
+  knee: z.number().nullable(),
+  faults: z.array(z.object({ code: z.enum(["duplicate", "name", "dependency", "cycle", "workers", "quantiles", "share"]), part: z.string(), message: z.string() })),
 });

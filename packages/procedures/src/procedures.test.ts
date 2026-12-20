@@ -43,8 +43,8 @@ const lineDataArb: fc.Arbitrary<LineData> = fc
   }));
 
 describe("the procedures of the charts", () => {
-  it("are charts.line and charts.table, each with no effect", () => {
-    expect(chartsProcedures.map((procedure) => procedure.path.join("."))).toEqual(["charts.line", "charts.table"]);
+  it("are charts.dag, charts.line, charts.rollout and charts.table, each with no effect", () => {
+    expect(chartsProcedures.map((procedure) => procedure.path.join("."))).toEqual(["charts.dag", "charts.line", "charts.rollout", "charts.table"]);
   });
 
   it("charts.table gives the value of tableOf for each shape", async () => {
