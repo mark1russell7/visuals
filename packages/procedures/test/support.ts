@@ -7,13 +7,25 @@ const DAY = 86_400_000;
 
 /** One case for each procedure: a good input, the counts that its span has, and an input that the procedure refuses. */
 export interface ChartsCase {
-  readonly name: "table" | "line";
+  readonly name: "table" | "line" | "rollout" | "dag";
   readonly input: object;
   readonly counts: Readonly<Record<string, number>>;
   readonly refused: object;
 }
 
 export const CASES: readonly ChartsCase[] = [
+  {
+    name: "rollout",
+    input: { rollout: { policies: [{ id: "hold", name: PRIVATE_TEXT, delay: [1, 1], wait: [10, 30] }, { id: "fill", name: "Fill", delay: [5, 9], wait: [2, 2] }] }, weight: 1 },
+    counts: { "visuals.charts.policies": 2, "visuals.charts.rows": 2, "visuals.charts.faults": 0 },
+    refused: { rollout: { policies: [] } },
+  },
+  {
+    name: "dag",
+    input: { dag: { tasks: [{ id: "core", name: PRIVATE_TEXT }, { id: "ship", name: "Ship", deps: ["core"] }], finish: [{ workers: 1, p10: 2, p50: 3, p90: 4, critical: { core: 1, ship: 1 } }] } },
+    counts: { "visuals.charts.tasks": 2, "visuals.charts.paths": 1, "visuals.charts.faults": 0 },
+    refused: { dag: { tasks: [] } },
+  },
   {
     name: "table",
     input: { shape: "graph", data: { nodes: [{ id: "web", label: PRIVATE_TEXT }, { id: "db" }], edges: [{ source: "web", target: "db", weight: 3 }] } },

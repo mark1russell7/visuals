@@ -10,15 +10,19 @@
         "!src/charts/catalog.ts",
         "!src/charts/chips.ts",
         "!src/charts/core.ts",
+        "!src/charts/dag.ts",
         "!src/charts/fan.ts",
         "!src/charts/flow.ts",
         "!src/charts/graph.ts",
         "!src/charts/heat.ts",
         "!src/charts/held.ts",
         "!src/charts/lanes.ts",
+        "!src/charts/lenses.ts",
         "!src/charts/line.ts",
         "!src/charts/queue.ts",
         "!src/charts/ranges.ts",
+        "!src/charts/rollout.ts",
+        "!src/charts/stepper.ts",
         "!src/charts/table.ts"
       ],
       "parts": {
@@ -26,6 +30,7 @@
         "line": ["src/charts/line-*.ts", "src/charts/time-axis.ts"],
         "flat": ["src/charts/fan-*.ts", "src/charts/lanes-*.ts", "src/charts/queue-*.ts", "src/charts/ranges-*.ts"],
         "flow": ["src/charts/flow-*.ts", "src/charts/heat-*.ts", "src/charts/held-*.ts", "src/charts/fit-chip.ts"],
+        "scheduler": ["src/charts/dag-*.ts", "src/charts/lenses-*.ts", "src/charts/rollout-*.ts", "src/charts/stepper-*.ts"],
         "graph": ["src/charts/graph-*.ts"],
         "shared": [
           "src/charts/axis.ts",

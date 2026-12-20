@@ -1642,3 +1642,292 @@
 .visuals-flow-table[hidden] {
   display: none;
 }
+
+/* A lens bar: a row of named strategies, and the sentence of the chosen one. A narrow bar scrolls to the side. */
+.visuals-lenses-row {
+  display: flex;
+  gap: 0.375rem;
+  overflow-x: auto;
+  padding: 0.25rem;
+}
+
+.visuals-lenses-lens,
+.visuals-stepper button,
+.visuals-dag-task-name {
+  border: 1px solid var(--_line);
+  border-radius: 0.375rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.visuals-lenses-lens {
+  flex: none;
+  padding: 0.375rem 0.75rem;
+  white-space: nowrap;
+}
+
+.visuals-lenses-lens[aria-checked="true"] {
+  border-color: var(--_ink);
+  box-shadow: inset 0 0 0 1px var(--_ink);
+  font-weight: 700;
+}
+
+.visuals-lenses-say {
+  min-height: 1.5em;
+  margin: 0.25rem 0 0;
+  color: var(--_quiet);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.visuals-lenses button:focus-visible,
+.visuals-stepper button:focus-visible,
+.visuals-rollout-range:focus-visible,
+.visuals-rollout-scroll:focus-visible,
+.visuals-dag button:focus-visible {
+  outline: 2px solid var(--_focus);
+  outline-offset: 1px;
+}
+
+/* A tick stepper: its buttons and the text of its place. */
+.visuals-stepper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.visuals-stepper button {
+  min-width: 4.5rem;
+  padding: 0.375rem 0.75rem;
+}
+
+.visuals-stepper button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.visuals-stepper-status {
+  color: var(--_quiet);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A rollout: the control of the cost weight, one ridge for each policy, and the table. */
+.visuals-rollout-knob {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.visuals-rollout-range {
+  flex: 1;
+  min-width: 8rem;
+  accent-color: var(--_series-1);
+}
+
+.visuals-rollout-knob-value {
+  min-width: 3ch;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.visuals-rollout-plot {
+  margin-top: 0.5rem;
+}
+
+.visuals-rollout-picture {
+  display: block;
+  overflow: visible;
+}
+
+.visuals-rollout-ridge {
+  fill: color-mix(in srgb, var(--_series-1) 25%, transparent);
+  stroke: var(--_series-1);
+  stroke-width: 1.5px;
+}
+
+.visuals-rollout-ridge[data-best] {
+  fill: color-mix(in srgb, var(--_series-3) 40%, transparent);
+  stroke: var(--_series-3);
+  stroke-width: 2px;
+}
+
+.visuals-rollout-median {
+  stroke: var(--_ink);
+  stroke-width: 2px;
+}
+
+.visuals-rollout-name {
+  fill: var(--_ink);
+  font-size: 0.8125rem;
+}
+
+.visuals-rollout-name[data-best] {
+  font-weight: 700;
+}
+
+.visuals-rollout-note,
+.visuals-dag-note,
+.visuals-dag-knee {
+  margin: 0.25rem 0;
+  color: var(--_quiet);
+  font-size: 0.8125rem;
+}
+
+.visuals-rollout-note:empty,
+.visuals-dag-note:empty,
+.visuals-dag-knee:empty,
+.visuals-dag-head:empty,
+.visuals-dag-path:empty {
+  display: none;
+}
+
+.visuals-rollout-scroll {
+  overflow-x: auto;
+}
+
+.visuals-rollout-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.visuals-rollout-cell {
+  padding: 0.25rem 0.5rem;
+  border-bottom: 1px solid var(--_line);
+  text-align: end;
+  vertical-align: bottom;
+}
+
+.visuals-rollout-cell[scope="row"],
+.visuals-rollout-cell:first-child {
+  text-align: start;
+}
+
+/* A narrow page: the two parts of the cost go, so the table fits. The mean cost, its p90, the opportunity cost and the wins stay. */
+@container (max-width: 34rem) {
+  .visuals-rollout-cell {
+    padding-inline: 0.25rem;
+  }
+
+  .visuals-rollout-cell:nth-child(4),
+  .visuals-rollout-cell:nth-child(5) {
+    display: none;
+  }
+}
+
+.visuals-rollout-row[data-best] {
+  font-weight: 700;
+}
+
+/* A task graph: the finish of each count of workers, and the share of each task on the critical path. */
+.visuals-dag-head {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.visuals-dag-row,
+.visuals-dag-task {
+  display: grid;
+  grid-template-columns: minmax(6rem, 10rem) minmax(0, 1fr) minmax(3rem, max-content);
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.visuals-dag-row {
+  width: 100%;
+  padding: 0.25rem 0.375rem;
+  border: 1px solid transparent;
+  border-radius: 0.375rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+.visuals-dag-row[aria-checked="true"] {
+  border-color: var(--_ink);
+  font-weight: 700;
+}
+
+.visuals-dag-range-picture,
+.visuals-dag-share-picture {
+  display: block;
+  width: 100%;
+  height: 0.875rem;
+}
+
+.visuals-dag-track {
+  fill: var(--_line);
+}
+
+.visuals-dag-range {
+  fill: color-mix(in srgb, var(--_series-1) 55%, transparent);
+}
+
+.visuals-dag-median {
+  stroke: var(--_ink);
+  stroke-width: 2px;
+}
+
+.visuals-dag-value {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.visuals-dag-path {
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+}
+
+.visuals-dag-tasks {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.visuals-dag-task-name {
+  overflow: hidden;
+  padding: 0.25rem 0.5rem;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.visuals-dag-share {
+  fill: color-mix(in srgb, var(--_ink) 30%, transparent);
+}
+
+.visuals-dag-task[data-path] .visuals-dag-share {
+  fill: var(--_series-2);
+}
+
+.visuals-dag-task[data-path] .visuals-dag-task-name {
+  border-color: var(--_series-2);
+  font-weight: 700;
+}
+
+/* A narrow page: the value of a row goes below its bar. */
+@container (max-width: 26rem) {
+  .visuals-dag-row {
+    grid-template-columns: minmax(0, 6rem) minmax(0, 1fr);
+  }
+
+  .visuals-dag-row .visuals-dag-value {
+    grid-column: 1 / -1;
+    text-align: start;
+  }
+}

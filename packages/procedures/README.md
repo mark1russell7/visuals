@@ -6,6 +6,8 @@ The data of the charts of `@mark1russell7/visuals` as procedures of `@procedures
 | --- | --- | --- | --- |
 | `charts.table` | `{ shape, data }` | The tables of the shape: the columns with their kinds, the rows and the faults. | `tableOf` of `/charts/table` |
 | `charts.line` | `{ data, difference?, references? }` | The head and the rows of the table of a line chart, and the faults of its data. | `lineTable` and `checkLine` of `/charts/line` |
+| `charts.rollout` | `{ rollout, weight }` | The mean cost, the quantiles and the opportunity cost of each policy, and the faults. | `rolloutRows` and `checkRollout` of `/charts/rollout` |
+| `charts.dag` | `{ dag }` | The critical path for each count of workers, the knee and the faults. | `criticalPath`, `dagKnee` and `checkDag` of `/charts/dag` |
 
 ```ts
 import { createRegistry, invokePath, outputValue } from "@procedures/client";

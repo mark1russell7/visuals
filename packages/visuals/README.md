@@ -20,8 +20,9 @@ The package has the entries and the four style sheets of this list:
 - The entry `/graph` has the stage of a flat picture, for example a graph of boxes and edges. It does not need `three`.
 - The entry `/slabs` has a board of slabs as data, its probe, its views and its still picture as SVG. It does not need `three`.
 - The entry `/orbits` has the marks that move around a ball, and a title that rolls. It also needs `three`.
-- The entry `/charts` has the flat charts of a page. It does not need `three`. The charts are a fan for a forecast, lanes of work, a queue, range cards, a line chart, a bar chart and a heat map. A view of a graph or a tree is also in the entry.
+- The entry `/charts` has the flat charts of a page. It does not need `three`. The charts are a fan for a forecast, lanes of work, a queue, range cards, a line chart, a bar chart and a heat map. It also has a rollout of policies, the finish of a task graph and a view of a graph or a tree.
 - Each chart has an entry of its own: `/charts/bars`, `/charts/fan`, `/charts/graph`, `/charts/heat`, `/charts/lanes`, `/charts/line`, `/charts/queue` and `/charts/ranges`. The entry `/charts/core` has their shared parts.
+- The entries `/charts/lenses`, `/charts/stepper`, `/charts/rollout` and `/charts/dag` have the views of a scheduler.
 - The entry `/charts/catalog` has the records of the charts for a catalog of components, as plain data.
 - The entry `/charts/table` gives the data of each shape of `@mark1russell7/splay/shapes` as a table. It is the table view of a chart.
 - The file `/charts.css` is the style sheet of the charts.
@@ -571,8 +572,10 @@ const scrubber = createScrubber(document.body, {
 - `onChange` gets each new state. The control knows nothing about the picture, so it works with each stage and each page.
 - `setReplay`, `setTimes` and `setLabels` change the control from the page, for example after new data.
 - The control writes no inline style and no inline script, so it works under a strict content security policy.
+- For a person who asks for less motion, a replay does not start by itself. A replay then goes in steps of `STILL_STEP`, one second.
 
 The style sheet is plain CSS. A bundler takes it from the import. A page with no bundler links to the file of the package.
+A page that cannot load the file uses `adoptScrubberStyle(document)`. The entry then gives its own style sheet to the document.
 The control takes its font and the color of its text from the page.
 
 | Variable | What it sets | Default |
@@ -1101,6 +1104,7 @@ stage?.refresh();
 - A box with no room for its larger size stays as it is, with its name at its place.
 - In `plainLooks`, the name of a box with children keeps a height that a person can read, until the box is small on the screen.
 - In `plainLooks`, a box with children that has a highlight keeps its name at each size.
+- With the option `keepNames`, each box with no child keeps a readable name too, and the box becomes larger around it.
 - At the zoom 1 or less, the lines and the signs keep their size on the screen. Above it, they grow with the boxes.
 - The selected record and the records at it stay clear. Each other record has less color, and the colors change in a short time.
 - `setFocus` sets the records of the focus from the page. The option `focus: "none"` stops the focus of the selection.
@@ -1907,6 +1911,83 @@ stop();
 - The option `words` of a selection gives these two words in a different language. `SELECTION_WORDS` has the English words.
 - New data keeps the selection. A key that no viewer has stays in the set until the page removes it.
 - `mountBars` and `mountLine` take the same input `selection`.
+
+## A lens bar
+
+A lens bar is a row of named strategies, for example the rules for the order of a queue. A person chooses one.
+
+```ts
+import { createLensBar } from "@mark1russell7/visuals/charts/lenses";
+import { createSelection } from "@mark1russell7/visuals/charts/core";
+import "@mark1russell7/visuals/charts.css";
+
+const choice = createSelection(["fifo"]);
+const lenses = [{ id: "fifo", name: "FIFO", say: "The oldest job starts first." }, { id: "sjf", name: "Shortest first" }];
+createLensBar(document.querySelector("#order")!, { label: "The order of the queue", lenses, choice });
+choice.listen((keys) => console.log([...keys][0]));
+```
+
+- Give one choice to each bar of a page. Each bar then shows the same lens, and each view that listens changes with it.
+- The bar has one tab stop. The arrow keys, `Home` and `End` choose a lens.
+
+## A tick stepper
+
+The stepper plays a pure function that gives the next state from a state. The page draws each state.
+
+```ts
+import { createStepper } from "@mark1russell7/visuals/charts/stepper";
+
+createStepper(document.querySelector("#player")!, {
+  label: "The ticks of the queue",
+  start: 6,
+  tick: (waiting) => (waiting > 0 ? waiting - 1 : undefined),
+  draw: (waiting) => console.log(waiting),
+});
+```
+
+- The player has the buttons Play or Pause, Step and Reset. A tick function that gives `undefined` ends the process.
+- With `autoplay`, the player starts by itself. It waits for a person who asks for less motion.
+- A player out of view or on a hidden page does not tick.
+
+## A rollout of policies
+
+The rollout compares policies over the same sampled futures. Each future gives a delay and a wait for each policy.
+The cost is the weight times the delay, plus the wait.
+
+```ts
+import { createRollout } from "@mark1russell7/visuals/charts/rollout";
+
+const policies = [
+  { id: "hold", name: "Hold now", delay: [1, 1], wait: [10, 30] },
+  { id: "fill", name: "Fill freely", delay: [5, 9], wait: [2, 2] },
+];
+createRollout(document.querySelector("#rollout")!, { label: "The cost of each rule", rollout: { policies }, weight: 1 });
+```
+
+- Each policy is a ridge of its cost, with a line at the median. A control changes the weight.
+- The table gives the mean cost, the cost at p90 and the opportunity cost of each policy. It marks the lowest mean cost.
+- The opportunity cost is the mean cost above the best policy of the same future.
+- The page gives the results of its simulation. This entry has no simulator.
+
+## The finish of a task graph
+
+This view shows the finish time for each count of workers, and the critical path.
+
+```ts
+import { createDag } from "@mark1russell7/visuals/charts/dag";
+
+createDag(document.querySelector("#finish")!, {
+  label: "The finish of the release",
+  dag: {
+    tasks: [{ id: "core", name: "Core" }, { id: "ship", name: "Ship", deps: ["core"] }],
+    finish: [{ workers: 1, p10: 8, p50: 10, p90: 14, critical: { core: 1, ship: 1 } }],
+  },
+});
+```
+
+- Each row has a bar from p10 to p90 with a tick at the median. A person chooses a count of workers.
+- The chosen count gives the share of each task on the critical path, and the path itself.
+- The page gets the results from a Monte Carlo, for example `simulate` of `@mark1russell7/scheduler`. The view draws no picture of the graph.
 
 ## The telemetry of a render
 

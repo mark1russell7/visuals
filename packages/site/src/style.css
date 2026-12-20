@@ -615,7 +615,8 @@ button {
 .plate-line,
 .plate-linked,
 .plate-queue,
-.plate-ranges {
+.plate-ranges,
+.plate-scheduler {
   margin-top: 4rem;
 }
 
@@ -627,7 +628,8 @@ button {
 .plate-line h2,
 .plate-linked h2,
 .plate-queue h2,
-.plate-ranges h2 {
+.plate-ranges h2,
+.plate-scheduler h2 {
   margin-top: 0;
 }
 
@@ -640,7 +642,8 @@ button {
 .line,
 .linked,
 .queue,
-.ranges {
+.ranges,
+.scheduler {
   --chart-ink: var(--ink);
   --chart-quiet: var(--quiet);
   --chart-line: var(--line);
@@ -694,6 +697,20 @@ button {
 .queue {
   --chart-alert: var(--level-over);
   --chart-queue-rows: 6;
+}
+
+/* The views of the scheduler: a column of parts, with space between them. */
+.scheduler {
+  text-align: start;
+}
+
+.scheduler-queue {
+  min-height: 3.2em;
+  margin: 0.5rem 0;
+}
+
+.scheduler-part {
+  margin-top: 2rem;
 }
 
 /* The title of a chart: the quantity and its unit. It keeps its height before the chart starts. */

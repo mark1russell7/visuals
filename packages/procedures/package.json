@@ -3,7 +3,7 @@
   "name": "@procedures/visuals",
   "version": "0.0.0",
   "private": true,
-  "description": "The data of the charts of @mark1russell7/visuals as procedures: charts.table and charts.line as typed JSON calls, with a span, metrics and a log record for each call.",
+  "description": "The data of the charts of @mark1russell7/visuals as procedures: charts.table, charts.line, charts.rollout and charts.dag as typed JSON calls, with a span, metrics and a log record for each call.",
   "license": "MIT",
   "type": "module",
   "sideEffects": [

@@ -26,6 +26,8 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   ["charts/bars", 47_700],
   // Measured: 7,543 bytes on 2026-12-19, with no doc comments. 7,543 × 1.1 = 8,297. The fit chip: a sign of the shape of its tone and its word.
   ["charts/chips", 8_300],
+  // Measured: 23,367 bytes on 2026-12-20, with no doc comments. 23,367 × 1.1 = 25,703. It includes the strongly connected components of collections, which find a loop of the tasks.
+  ["charts/dag", 25_800],
   // Measured: 25,752 bytes on 2026-12-12, with no doc comments. 25,752 × 1.1 = 28,327.
   ["charts/fan", 28_400],
   // Measured: 48,737 bytes on 2026-12-19, with no doc comments. 48,737 × 1.1 = 53,611.
@@ -47,6 +49,8 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // the map to the lanes, `mountLanes`, the axis of the time in UTC and the logger. A page loads the code of the table only for data that the chart cannot draw.
   // The earlier measure was 28,326 bytes on 2026-12-12.
   ["charts/lanes", 43_300],
+  // Measured: 15,422 bytes on 2026-12-20, with no doc comments. 15,422 × 1.1 = 16,964. The lens bar, with its shared choice and the render telemetry.
+  ["charts/lenses", 17_000],
   // Measured: 25,645 bytes on 2026-12-12, with no doc comments. 25,645 × 1.1 = 28,210.
   // Measured: 46,717 bytes on 2026-12-19, with no doc comments. 46,717 × 1.1 = 51,389. The view has two plots and an axis of the time.
   // The measure was 41,899 bytes on 2026-12-18. The view now has a selection that it shares with other viewers, with the dots of the selected points.
@@ -58,6 +62,10 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   ["charts/queue", 28_300],
   // Measured: 28,332 bytes on 2026-12-12, with no doc comments. 28,332 × 1.1 = 31,166.
   ["charts/ranges", 31_200],
+  // Measured: 26,639 bytes on 2026-12-20, with no doc comments. 26,639 × 1.1 = 29,302. It includes the quantiles and the mean of `@mark1russell7/rigor-statistics`.
+  ["charts/rollout", 29_400],
+  // Measured: 18,436 bytes on 2026-12-20, with no doc comments. 18,436 × 1.1 = 20,279. The player of a tick function, with the check for less motion.
+  ["charts/stepper", 20_300],
   // Measured: 16,067 bytes on 2026-12-15, with no doc comments. It includes the code of `@mark1russell7/optional/read`.
   // The first measure was 15,242 bytes, and 15,242 × 1.1 = 16,766.
   // Measured: 21,391 bytes on 2026-12-19. 21,391 × 1.1 = 23,530. The view now has a selection that it shares with other viewers, with the keys of its rows.
@@ -92,6 +100,8 @@ const BUNDLED_TEXT = "@mark1russell7/text";
 /** The entry of the graph functions of collections. `./charts/flow` finds the loops of a flow with its strongly connected components, so the build copies their code. */
 const BUNDLED_GRAPH = "@mark1russell7/collections/graph";
 
+/** The package of the quantiles and the means of `./charts/rollout`. The build copies only their code. */
+const BUNDLED_STATISTICS = "@mark1russell7/rigor-statistics";
 /**
  * The layout engine of the graph view. `./charts/graph` uses it, so the build gives its code to the page.
  * The router of `@mark1russell7/highways` is not in the build: `./charts/graph-routes` imports the package, for a page with a bundler.
@@ -176,6 +186,7 @@ export default defineConfig({
     "src/charts/catalog.ts",
     "src/charts/chips.ts",
     "src/charts/core.ts",
+    "src/charts/dag.ts",
     "src/charts/fan.ts",
     "src/charts/flow.ts",
     "src/charts/graph.ts",
@@ -183,10 +194,13 @@ export default defineConfig({
     "src/charts/heat.ts",
     "src/charts/held.ts",
     "src/charts/lanes.ts",
+    "src/charts/lenses.ts",
     "src/charts/line.ts",
     "src/charts/otel.ts",
     "src/charts/queue.ts",
     "src/charts/ranges.ts",
+    "src/charts/rollout.ts",
+    "src/charts/stepper.ts",
     "src/charts/table.ts",
   ],
   outDir: "build",
@@ -197,8 +211,8 @@ export default defineConfig({
   dts: true,
   publint: true,
   deps: {
-    alwaysBundle: [BUNDLED, BUNDLED_TEXT, BUNDLED_GRAPH, BUNDLED_LAYOUT],
-    onlyBundle: ["@mark1russell7/optional", BUNDLED_TEXT, "@mark1russell7/collections", BUNDLED_LAYOUT],
+    alwaysBundle: [BUNDLED, BUNDLED_TEXT, BUNDLED_GRAPH, BUNDLED_STATISTICS, BUNDLED_LAYOUT],
+    onlyBundle: ["@mark1russell7/optional", BUNDLED_TEXT, "@mark1russell7/collections", BUNDLED_STATISTICS, BUNDLED_LAYOUT],
   },
   outputOptions: { comments: JS_COMMENTS },
   hooks: {
