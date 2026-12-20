@@ -24,7 +24,9 @@
     "webgl",
     "marks",
     "labels",
-    "charts"
+    "charts",
+    "graph",
+    "tree"
   ],
   "type": "module",
   "sideEffects": [
@@ -57,6 +59,8 @@
     "./charts/dag": "./src/charts/dag.ts",
     "./charts/fan": "./src/charts/fan.ts",
     "./charts/flow": "./src/charts/flow.ts",
+    "./charts/graph": "./src/charts/graph.ts",
+    "./charts/graph-routes": "./src/charts/graph-routes.ts",
     "./charts/heat": "./src/charts/heat.ts",
     "./charts/held": "./src/charts/held.ts",
     "./charts/lanes": "./src/charts/lanes.ts",
@@ -91,15 +95,20 @@
     "@opentelemetry/api": "^1.10.0"
   },
   "peerDependencies": {
+    "@mark1russell7/highways": "^0.20.0",
     "three": ">=0.187.0"
   },
   "peerDependenciesMeta": {
+    "@mark1russell7/highways": {
+      "optional": true
+    },
     "three": {
       "optional": true
     }
   },
   "devDependencies": {
     "@mark1russell7/cue": "^2.0.0",
+    "@mark1russell7/highways": "^0.20.0",
     "@mark1russell7/rigor-bench": "^0.3.36",
     "@mark1russell7/rigor-generators": "^0.2.9",
     "@mark1russell7/rigor-testkit": "^0.2.16",
@@ -113,6 +122,7 @@
     "@types/three": "^0.187.0",
     "@vitest/coverage-v8": "^5.0.3",
     "fast-check": "^4.10.2",
+    "ireko": "^0.2.11",
     "three": "^0.187.0",
     "tsdown": "^0.23.1",
     "typescript": "^7.0.2",
@@ -238,6 +248,16 @@
         "types": "./build/charts/flow.d.ts",
         "import": "./build/charts/flow.js",
         "default": "./build/charts/flow.js"
+      },
+      "./charts/graph": {
+        "types": "./build/charts/graph.d.ts",
+        "import": "./build/charts/graph.js",
+        "default": "./build/charts/graph.js"
+      },
+      "./charts/graph-routes": {
+        "types": "./build/charts/graph-routes.d.ts",
+        "import": "./build/charts/graph-routes.js",
+        "default": "./build/charts/graph-routes.js"
       },
       "./charts/heat": {
         "types": "./build/charts/heat.d.ts",

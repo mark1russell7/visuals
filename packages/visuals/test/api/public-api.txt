@@ -652,6 +652,38 @@ type FlowProps: build/flow.chunk.d.ts#FlowProps
 type FlowView: build/flow.chunk.d.ts#FlowView
 type FlowViewOptions: build/flow.chunk.d.ts#FlowViewOptions
 type FlowWords: build/flow.chunk.d.ts#FlowWords
+GRAPH_END_TOLERANCE: build/graph.chunk.d.ts#GRAPH_END_TOLERANCE
+GRAPH_FAULT_CODES: build/graph.chunk.d.ts#GRAPH_FAULT_CODES
+GRAPH_FONT_SIZE: build/graph.chunk.d.ts#GRAPH_FONT_SIZE
+GRAPH_INSET: build/graph.chunk.d.ts#GRAPH_INSET
+GRAPH_NODE_LIMIT: build/graph.chunk.d.ts#GRAPH_NODE_LIMIT
+GRAPH_PICTURE_FAULT_CODES: build/graph.chunk.d.ts#GRAPH_PICTURE_FAULT_CODES
+GRAPH_TEXT_LIMIT: build/graph.chunk.d.ts#GRAPH_TEXT_LIMIT
+GRAPH_WORDS: build/graph.chunk.d.ts#GRAPH_WORDS
+type GraphData: build/graph.chunk.d.ts#GraphData
+type GraphDirection: build/graph.chunk.d.ts#GraphDirection
+type GraphEdgePicture: build/graph.chunk.d.ts#GraphEdgePicture
+type GraphEdgeRow: build/graph.chunk.d.ts#GraphEdgeRow
+type GraphFault: build/graph.chunk.d.ts#GraphFault
+type GraphFaultCode: build/graph.chunk.d.ts#GraphFaultCode
+type GraphInput: build/graph.chunk.d.ts#GraphInput
+type GraphKey: build/graph.chunk.d.ts#GraphKey
+type GraphLayoutOptions: build/graph.chunk.d.ts#GraphLayoutOptions
+type GraphLook: build/graph.chunk.d.ts#GraphLook
+type GraphMount: build/graph.chunk.d.ts#GraphMount
+type GraphMountInput: build/graph.chunk.d.ts#GraphMountInput
+type GraphNodePicture: build/graph.chunk.d.ts#GraphNodePicture
+type GraphNodeRow: build/graph.chunk.d.ts#GraphNodeRow
+type GraphOptions: build/graph.chunk.d.ts#GraphOptions
+type GraphPicked: build/graph.chunk.d.ts#GraphPicked
+type GraphPicture: build/graph.chunk.d.ts#GraphPicture
+type GraphPictureFault: build/graph.chunk.d.ts#GraphPictureFault
+type GraphPictureFaultCode: build/graph.chunk.d.ts#GraphPictureFaultCode
+type GraphPoint: build/graph.chunk.d.ts#GraphPoint
+type GraphProps: build/graph.chunk.d.ts#GraphProps
+type GraphShape: build/graph.chunk.d.ts#GraphShape
+type GraphView: build/graph.chunk.d.ts#GraphView
+type GraphWords: build/graph.chunk.d.ts#GraphWords
 HEAT_FAULT_CODES: build/heat.chunk.d.ts#HEAT_FAULT_CODES
 HEAT_LEVELS: build/heat.chunk.d.ts#HEAT_LEVELS
 HEAT_ROW: build/heat.chunk.d.ts#HEAT_ROW
@@ -858,6 +890,8 @@ type TickPlace: build/stepper.chunk.d.ts#TickPlace
 type TickProcess: build/stepper.chunk.d.ts#TickProcess
 type TimeAxis: build/line.chunk.d.ts#TimeAxis
 type TimeUnit: build/line.chunk.d.ts#TimeUnit
+type TreeData: build/graph.chunk.d.ts#TreeData
+type TreeNodeRow: build/graph.chunk.d.ts#TreeNodeRow
 type UsedLimits: build/log.chunk.d.ts#UsedLimits
 axisPart: build/axis.chunk.d.ts#axisPart
 axisText: build/axis.chunk.d.ts#axisText
@@ -876,6 +910,7 @@ checkBars: build/bars.chunk.d.ts#checkBars
 checkDag: build/dag.chunk.d.ts#checkDag
 checkFan: build/fan.chunk.d.ts#checkFan
 checkFlow: build/flow.chunk.d.ts#checkFlow
+checkGraph: build/graph.chunk.d.ts#checkGraph
 checkHeat: build/heat.chunk.d.ts#checkHeat
 checkHeld: build/held.chunk.d.ts#checkHeld
 checkLanes: build/lanes.chunk.d.ts#checkLanes
@@ -891,6 +926,7 @@ createDag: build/dag.chunk.d.ts#createDag
 createFan: build/fan.chunk.d.ts#createFan
 createFitChip: build/chips.chunk.d.ts#createFitChip
 createFlow: build/flow.chunk.d.ts#createFlow
+createGraph: build/graph.chunk.d.ts#createGraph
 createHeat: build/heat.chunk.d.ts#createHeat
 createHeldBar: build/held.chunk.d.ts#createHeldBar
 createLanes: build/lanes.chunk.d.ts#createLanes
@@ -927,6 +963,8 @@ flowModel: build/flow.chunk.d.ts#flowModel
 flowNames: build/flow.chunk.d.ts#flowNames
 flowNodeAt: build/flow.chunk.d.ts#flowNodeAt
 flowText: build/flow.chunk.d.ts#flowText
+graphPicture: build/graph.chunk.d.ts#graphPicture
+graphPictureFaults: build/graph.chunk.d.ts#graphPictureFaults
 heatAt: build/heat.chunk.d.ts#heatAt
 heatFormat: build/heat.chunk.d.ts#heatFormat
 heatLegend: build/heat.chunk.d.ts#heatLegend
@@ -969,9 +1007,11 @@ lineValue: build/fan.chunk.d.ts#lineValue
 logOmissions: build/log.chunk.d.ts#logOmissions
 mountBars: build/bars.chunk.d.ts#mountBars
 mountFlow: build/flow.chunk.d.ts#mountFlow
+mountGraph: build/graph.chunk.d.ts#mountGraph
 mountHeat: build/heat.chunk.d.ts#mountHeat
 mountLanes: build/lanes.chunk.d.ts#mountLanes
 mountLine: build/line.chunk.d.ts#mountLine
+mountTree: build/graph.chunk.d.ts#mountTree
 niceAxis: build/axis.chunk.d.ts#niceAxis
 plotOf: build/frame.chunk.d.ts#plotOf
 queueAges: build/queue.chunk.d.ts#queueAges
@@ -1081,9 +1121,11 @@ mountBars: build/bars.chunk.d.ts#mountBars
 
 BARS_RECORD: build/charts/catalog.d.ts#BARS_RECORD
 FLOW_RECORD: build/charts/catalog.d.ts#FLOW_RECORD
+GRAPH_RECORD: build/charts/catalog.d.ts#GRAPH_RECORD
 HEAT_RECORD: build/charts/catalog.d.ts#HEAT_RECORD
 LANES_RECORD: build/charts/catalog.d.ts#LANES_RECORD
 LINE_RECORD: build/charts/catalog.d.ts#LINE_RECORD
+TREE_RECORD: build/charts/catalog.d.ts#TREE_RECORD
 
 ## ./charts/chips (build/charts/chips.d.ts): names
 
@@ -1240,6 +1282,54 @@ flowNames: build/flow.chunk.d.ts#flowNames
 flowNodeAt: build/flow.chunk.d.ts#flowNodeAt
 flowText: build/flow.chunk.d.ts#flowText
 mountFlow: build/flow.chunk.d.ts#mountFlow
+
+## ./charts/graph (build/charts/graph.d.ts): names
+
+GRAPH_END_TOLERANCE: build/graph.chunk.d.ts#GRAPH_END_TOLERANCE
+GRAPH_FAULT_CODES: build/graph.chunk.d.ts#GRAPH_FAULT_CODES
+GRAPH_FONT_SIZE: build/graph.chunk.d.ts#GRAPH_FONT_SIZE
+GRAPH_INSET: build/graph.chunk.d.ts#GRAPH_INSET
+GRAPH_NODE_LIMIT: build/graph.chunk.d.ts#GRAPH_NODE_LIMIT
+GRAPH_PICTURE_FAULT_CODES: build/graph.chunk.d.ts#GRAPH_PICTURE_FAULT_CODES
+GRAPH_TEXT_LIMIT: build/graph.chunk.d.ts#GRAPH_TEXT_LIMIT
+GRAPH_WORDS: build/graph.chunk.d.ts#GRAPH_WORDS
+type GraphData: build/graph.chunk.d.ts#GraphData
+type GraphDirection: build/graph.chunk.d.ts#GraphDirection
+type GraphEdgePicture: build/graph.chunk.d.ts#GraphEdgePicture
+type GraphEdgeRow: build/graph.chunk.d.ts#GraphEdgeRow
+type GraphFault: build/graph.chunk.d.ts#GraphFault
+type GraphFaultCode: build/graph.chunk.d.ts#GraphFaultCode
+type GraphInput: build/graph.chunk.d.ts#GraphInput
+type GraphKey: build/graph.chunk.d.ts#GraphKey
+type GraphLayoutOptions: build/graph.chunk.d.ts#GraphLayoutOptions
+type GraphLook: build/graph.chunk.d.ts#GraphLook
+type GraphMount: build/graph.chunk.d.ts#GraphMount
+type GraphMountInput: build/graph.chunk.d.ts#GraphMountInput
+type GraphNodePicture: build/graph.chunk.d.ts#GraphNodePicture
+type GraphNodeRow: build/graph.chunk.d.ts#GraphNodeRow
+type GraphOptions: build/graph.chunk.d.ts#GraphOptions
+type GraphPicked: build/graph.chunk.d.ts#GraphPicked
+type GraphPicture: build/graph.chunk.d.ts#GraphPicture
+type GraphPictureFault: build/graph.chunk.d.ts#GraphPictureFault
+type GraphPictureFaultCode: build/graph.chunk.d.ts#GraphPictureFaultCode
+type GraphPoint: build/graph.chunk.d.ts#GraphPoint
+type GraphProps: build/graph.chunk.d.ts#GraphProps
+type GraphShape: build/graph.chunk.d.ts#GraphShape
+type GraphView: build/graph.chunk.d.ts#GraphView
+type GraphWords: build/graph.chunk.d.ts#GraphWords
+type TreeData: build/graph.chunk.d.ts#TreeData
+type TreeNodeRow: build/graph.chunk.d.ts#TreeNodeRow
+checkGraph: build/graph.chunk.d.ts#checkGraph
+createGraph: build/graph.chunk.d.ts#createGraph
+graphPicture: build/graph.chunk.d.ts#graphPicture
+graphPictureFaults: build/graph.chunk.d.ts#graphPictureFaults
+mountGraph: build/graph.chunk.d.ts#mountGraph
+mountTree: build/graph.chunk.d.ts#mountTree
+
+## ./charts/graph-routes (build/charts/graph-routes.d.ts): names
+
+GRAPH_ROUTES_NAME: build/charts/graph-routes.d.ts#GRAPH_ROUTES_NAME
+graphRoutes: build/charts/graph-routes.d.ts#graphRoutes
 
 ## ./charts/heat (build/charts/heat.d.ts): names
 
@@ -2536,6 +2626,167 @@ export declare const FLOW_RECORD: {
   };
 };
 
+### build/charts/catalog.d.ts#GRAPH_RECORD
+export declare const GRAPH_RECORD: {
+  readonly id: "chart.graph";
+  readonly version: "1.0.0";
+  readonly kind: "chart";
+  readonly places: readonly ["page"];
+  readonly title: "Graph";
+  readonly hint: "Nodes as boxes and edges as arrows that go around the boxes. Data that does not fit shows as a table.";
+  readonly icon: readonly ["M4 4h6v4H4z", "M14 16h6v4h-6z", "M14 4h6v4h-6z", "M7 8v4h10v4", "M10 6h4"];
+  readonly layer: "chart";
+  readonly order: 60;
+  readonly accepts: readonly [{
+    readonly shape: "graph";
+    readonly min: 1;
+  }];
+  readonly props: {
+    readonly $schema: "https://json-schema.org/draft/2020-12/schema";
+    readonly type: "object";
+    readonly additionalProperties: false;
+    readonly properties: {
+      readonly label: {
+        readonly type: "string";
+        readonly minLength: 1;
+        readonly description: "The name of the chart for a person who does not see it.";
+      };
+      readonly direction: {
+        readonly enum: readonly ["down", "right"];
+        readonly description: "The direction of the edges: down, or to the right. The default is down.";
+      };
+    };
+  };
+  readonly actions: readonly [{
+    readonly event: "pick";
+    readonly payload: {
+      readonly type: "object";
+      readonly additionalProperties: false;
+      readonly required: readonly ["id"];
+      readonly properties: {
+        readonly id: {
+          readonly type: readonly ["string", "null"];
+        };
+      };
+    };
+    readonly says: "A person chose a node with a click or with the slider.";
+  }];
+  readonly module: {
+    readonly href: "/shared/visuals/charts/graph.js";
+    readonly export: "mountGraph";
+  };
+  readonly fits: readonly [{
+    readonly words: readonly ["graph", "network", "edge", "edges", "node", "nodes", "dependency", "dependencies"];
+    readonly weight: 3;
+  }, {
+    readonly words: readonly ["route", "link", "links", "connect", "map", "depends"];
+    readonly weight: 2;
+  }];
+  readonly preview: {
+    readonly props: {
+      readonly label: "The services of the system";
+    };
+    readonly rows: {
+      readonly nodes: readonly [{
+        readonly id: "web";
+        readonly label: "Web app";
+      }, {
+        readonly id: "api";
+        readonly label: "API";
+      }, {
+        readonly id: "db";
+        readonly label: "Database";
+      }, {
+        readonly id: "queue";
+        readonly label: "Queue";
+      }, {
+        readonly id: "worker";
+        readonly label: "Worker";
+      }];
+      readonly edges: readonly [{
+        readonly source: "web";
+        readonly target: "api";
+      }, {
+        readonly source: "api";
+        readonly target: "db";
+      }, {
+        readonly source: "api";
+        readonly target: "queue";
+      }, {
+        readonly source: "queue";
+        readonly target: "worker";
+      }, {
+        readonly source: "worker";
+        readonly target: "db";
+      }];
+    };
+  };
+  readonly tests: {
+    readonly fit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly nodes: readonly [{
+          readonly id: "a";
+        }];
+        readonly edges: readonly [];
+      };
+    }, {
+      readonly props: {
+        readonly label: "Jobs";
+        readonly direction: "right";
+      };
+      readonly rows: {
+        readonly nodes: readonly [{
+          readonly id: "a";
+        }, {
+          readonly id: 2;
+          readonly label: "B";
+        }];
+        readonly edges: readonly [{
+          readonly source: "a";
+          readonly target: 2;
+          readonly weight: 3;
+        }];
+      };
+    }];
+    readonly misfit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly nodes: readonly [{
+          readonly id: "a";
+        }];
+        readonly edges: readonly [{
+          readonly source: "a";
+          readonly target: "z";
+        }];
+      };
+      readonly field: "/rows/edges/0/target";
+    }, {
+      readonly props: {
+        readonly direction: "up";
+      };
+      readonly rows: {
+        readonly nodes: readonly [{
+          readonly id: "a";
+        }];
+        readonly edges: readonly [];
+      };
+      readonly field: "/props/direction";
+    }, {
+      readonly props: {
+        readonly colour: "red";
+      };
+      readonly rows: {
+        readonly nodes: readonly [{
+          readonly id: "a";
+        }];
+        readonly edges: readonly [];
+      };
+      readonly field: "/props/colour";
+    }];
+  };
+};
+
 ### build/charts/catalog.d.ts#HEAT_RECORD
 export declare const HEAT_RECORD: {
   readonly id: "chart.heat";
@@ -3177,6 +3428,140 @@ export declare const LINE_RECORD: {
     }];
   };
 };
+
+### build/charts/catalog.d.ts#TREE_RECORD
+export declare const TREE_RECORD: {
+  readonly id: "chart.tree";
+  readonly version: "1.0.0";
+  readonly kind: "chart";
+  readonly places: readonly ["page"];
+  readonly title: "Tree";
+  readonly hint: "Each node as a box below its parent, with a line from the parent to each child. Data that does not fit shows as a table.";
+  readonly icon: readonly ["M10 3h4v4h-4z", "M4 17h4v4H4z", "M16 17h4v4h-4z", "M12 7v5H6v5", "M12 12h6v5"];
+  readonly layer: "chart";
+  readonly order: 61;
+  readonly accepts: readonly [{
+    readonly shape: "tree";
+    readonly min: 1;
+  }];
+  readonly props: {
+    readonly $schema: "https://json-schema.org/draft/2020-12/schema";
+    readonly type: "object";
+    readonly additionalProperties: false;
+    readonly properties: {
+      readonly label: {
+        readonly type: "string";
+        readonly minLength: 1;
+        readonly description: "The name of the chart for a person who does not see it.";
+      };
+      readonly direction: {
+        readonly enum: readonly ["down", "right"];
+        readonly description: "The direction of the edges: down, or to the right. The default is down.";
+      };
+    };
+  };
+  readonly actions: readonly [{
+    readonly event: "pick";
+    readonly payload: {
+      readonly type: "object";
+      readonly additionalProperties: false;
+      readonly required: readonly ["id"];
+      readonly properties: {
+        readonly id: {
+          readonly type: readonly ["string", "null"];
+        };
+      };
+    };
+    readonly says: "A person chose a node with a click or with the slider.";
+  }];
+  readonly module: {
+    readonly href: "/shared/visuals/charts/graph.js";
+    readonly export: "mountTree";
+  };
+  readonly fits: readonly [{
+    readonly words: readonly ["tree", "hierarchy", "parent", "parents", "child", "children", "organization"];
+    readonly weight: 3;
+  }, {
+    readonly words: readonly ["root", "branch", "nested", "outline", "under"];
+    readonly weight: 2;
+  }];
+  readonly preview: {
+    readonly props: {
+      readonly label: "The teams of the company";
+    };
+    readonly rows: {
+      readonly nodes: readonly [{
+        readonly id: "lead";
+        readonly label: "Lead";
+      }, {
+        readonly id: "web";
+        readonly label: "Web";
+        readonly parent: "lead";
+      }, {
+        readonly id: "data";
+        readonly label: "Data";
+        readonly parent: "lead";
+      }, {
+        readonly id: "ui";
+        readonly label: "UI";
+        readonly parent: "web";
+      }, {
+        readonly id: "api";
+        readonly label: "API";
+        readonly parent: "web";
+      }];
+    };
+  };
+  readonly tests: {
+    readonly fit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly nodes: readonly [{
+          readonly id: "a";
+        }];
+      };
+    }, {
+      readonly props: {
+        readonly direction: "right";
+      };
+      readonly rows: {
+        readonly nodes: readonly [{
+          readonly id: "a";
+        }, {
+          readonly id: "b";
+          readonly parent: "a";
+          readonly value: 2;
+        }];
+      };
+    }];
+    readonly misfit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly nodes: readonly [{
+          readonly id: "a";
+          readonly parent: "z";
+        }];
+      };
+      readonly field: "/rows/nodes/0/parent";
+    }, {
+      readonly props: {
+        readonly direction: "left";
+      };
+      readonly rows: {
+        readonly nodes: readonly [{
+          readonly id: "a";
+        }];
+      };
+      readonly field: "/props/direction";
+    }];
+  };
+};
+
+### build/charts/graph-routes.d.ts#GRAPH_ROUTES_NAME
+export declare const GRAPH_ROUTES_NAME = "visuals-graph-corners";
+
+### build/charts/graph-routes.d.ts#graphRoutes
+export declare function graphRoutes(): GraphRouter;
 
 ### build/charts/otel.d.ts#chartTelemetry
 export declare function chartTelemetry(): ChartTelemetry;
@@ -4054,6 +4439,223 @@ export declare function regionSurface(region: Region, step: number, maxCorners?:
 
 ### build/globe.d.ts#surfaceSag
 export declare function surfaceSag(step: number): number;
+
+### build/graph.chunk.d.ts#GRAPH_END_TOLERANCE
+declare const GRAPH_END_TOLERANCE = .5;
+
+### build/graph.chunk.d.ts#GRAPH_FAULT_CODES
+declare const GRAPH_FAULT_CODES: readonly ["data", "id", "duplicate", "end", "parent", "cycle", "limit", "layout"];
+
+### build/graph.chunk.d.ts#GRAPH_FONT_SIZE
+declare const GRAPH_FONT_SIZE = 13;
+
+### build/graph.chunk.d.ts#GRAPH_INSET
+declare const GRAPH_INSET = 8;
+
+### build/graph.chunk.d.ts#GRAPH_NODE_LIMIT
+declare const GRAPH_NODE_LIMIT = 400;
+
+### build/graph.chunk.d.ts#GRAPH_PICTURE_FAULT_CODES
+declare const GRAPH_PICTURE_FAULT_CODES: readonly ["box", "overlap", "end"];
+
+### build/graph.chunk.d.ts#GRAPH_TEXT_LIMIT
+declare const GRAPH_TEXT_LIMIT = 32;
+
+### build/graph.chunk.d.ts#GRAPH_WORDS
+declare const GRAPH_WORDS: GraphWords;
+
+### build/graph.chunk.d.ts#GraphData
+interface GraphData {
+  readonly nodes: readonly GraphNodeRow[];
+  readonly edges: readonly GraphEdgeRow[];
+}
+
+### build/graph.chunk.d.ts#GraphDirection
+type GraphDirection = "down" | "right";
+
+### build/graph.chunk.d.ts#GraphEdgePicture
+interface GraphEdgePicture {
+  readonly index: number;
+  readonly source: number;
+  readonly target: number;
+  readonly points: readonly GraphPoint[];
+}
+
+### build/graph.chunk.d.ts#GraphEdgeRow
+interface GraphEdgeRow {
+  readonly source: GraphKey;
+  readonly target: GraphKey;
+  readonly weight?: number | null | undefined;
+}
+
+### build/graph.chunk.d.ts#GraphFault
+interface GraphFault {
+  readonly code: GraphFaultCode;
+  readonly part: string;
+  readonly message: string;
+}
+
+### build/graph.chunk.d.ts#GraphFaultCode
+type GraphFaultCode = (typeof GRAPH_FAULT_CODES)[number];
+
+### build/graph.chunk.d.ts#GraphInput
+type GraphInput = {
+  readonly shape: "graph";
+  readonly data: GraphData;
+} | {
+  readonly shape: "tree";
+  readonly data: TreeData;
+};
+
+### build/graph.chunk.d.ts#GraphKey
+type GraphKey = string | number;
+
+### build/graph.chunk.d.ts#GraphLayoutOptions
+interface GraphLayoutOptions {
+  readonly router?: GraphRouter | undefined;
+  readonly direction?: GraphDirection | undefined;
+}
+
+### build/graph.chunk.d.ts#GraphLook
+interface GraphLook {
+  readonly label?: string | undefined;
+  readonly direction?: GraphDirection | undefined;
+}
+
+### build/graph.chunk.d.ts#GraphMount
+interface GraphMount<Rows> {
+  update(rows: Rows | null | undefined, props?: GraphProps | null): void;
+  destroy(): void;
+}
+
+### build/graph.chunk.d.ts#GraphMountInput
+interface GraphMountInput<Rows> {
+  readonly props?: GraphProps | null | undefined;
+  readonly rows?: Rows | null | undefined;
+  readonly emit?: ((event: "pick", payload: GraphPicked) => void) | undefined;
+  readonly logger?: ChartLogger | undefined;
+  readonly router?: GraphLayoutOptions["router"];
+  readonly telemetry?: ChartTelemetry | undefined;
+}
+
+### build/graph.chunk.d.ts#GraphNodePicture
+interface GraphNodePicture {
+  readonly index: number;
+  readonly key: string;
+  readonly label: string;
+  readonly text: string;
+  readonly box: Rect;
+}
+
+### build/graph.chunk.d.ts#GraphNodeRow
+interface GraphNodeRow {
+  readonly id: GraphKey;
+  readonly label?: string | null | undefined;
+}
+
+### build/graph.chunk.d.ts#GraphOptions
+interface GraphOptions extends GraphLook {
+  readonly label: string;
+  readonly input: GraphInput;
+  readonly router?: GraphLayoutOptions["router"];
+  readonly words?: Partial<GraphWords> | undefined;
+  readonly logger?: ChartLogger | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
+  readonly onNode?: ((index: number | undefined) => void) | undefined;
+}
+
+### build/graph.chunk.d.ts#GraphPicked
+interface GraphPicked {
+  readonly id: string | null;
+}
+
+### build/graph.chunk.d.ts#GraphPicture
+interface GraphPicture {
+  readonly shape: GraphShape;
+  readonly nodes: readonly GraphNodePicture[];
+  readonly edges: readonly GraphEdgePicture[];
+  readonly width: number;
+  readonly height: number;
+  readonly omissions: readonly ChartOmission[];
+}
+
+### build/graph.chunk.d.ts#GraphPictureFault
+interface GraphPictureFault {
+  readonly code: GraphPictureFaultCode;
+  readonly message: string;
+}
+
+### build/graph.chunk.d.ts#GraphPictureFaultCode
+type GraphPictureFaultCode = (typeof GRAPH_PICTURE_FAULT_CODES)[number];
+
+### build/graph.chunk.d.ts#GraphPoint
+interface GraphPoint {
+  readonly x: number;
+  readonly y: number;
+}
+
+### build/graph.chunk.d.ts#GraphProps
+interface GraphProps {
+  readonly label?: string | undefined;
+  readonly direction?: GraphDirection | undefined;
+}
+
+### build/graph.chunk.d.ts#GraphShape
+type GraphShape = "graph" | "tree";
+
+### build/graph.chunk.d.ts#GraphView
+interface GraphView {
+  readonly element: HTMLElement;
+  input(): GraphInput;
+  faults(): readonly GraphFault[];
+  picture(): GraphPicture | undefined;
+  setInput(input: GraphInput, look?: GraphLook): void;
+  node(): number | undefined;
+  setNode(index: number | undefined): void;
+  dispose(): void;
+}
+
+### build/graph.chunk.d.ts#GraphWords
+interface GraphWords {
+  readonly empty: string;
+  readonly fault: (message: string) => string;
+  readonly summary: (nodes: number, edges: number, shape: GraphInput["shape"]) => string;
+  readonly node: (label: string, into: number, out: number, shape: GraphInput["shape"]) => string;
+}
+
+### build/graph.chunk.d.ts#TreeData
+interface TreeData {
+  readonly nodes: readonly TreeNodeRow[];
+}
+
+### build/graph.chunk.d.ts#TreeNodeRow
+interface TreeNodeRow {
+  readonly id: GraphKey;
+  readonly parent?: GraphKey | null | undefined;
+  readonly label?: string | null | undefined;
+  readonly value?: number | null | undefined;
+}
+
+### build/graph.chunk.d.ts#checkGraph
+declare function checkGraph(input: GraphInput): readonly GraphFault[];
+
+### build/graph.chunk.d.ts#createGraph
+declare function createGraph(container: HTMLElement, options: GraphOptions): GraphView;
+
+### build/graph.chunk.d.ts#graphPicture
+declare function graphPicture(input: GraphInput, options?: GraphLayoutOptions): {
+  readonly picture: GraphPicture | undefined;
+  readonly faults: readonly GraphFault[];
+};
+
+### build/graph.chunk.d.ts#graphPictureFaults
+declare function graphPictureFaults(picture: GraphPicture, nodes: number): readonly GraphPictureFault[];
+
+### build/graph.chunk.d.ts#mountGraph
+declare function mountGraph(element: HTMLElement, input: GraphMountInput<GraphData>): GraphMount<GraphData>;
+
+### build/graph.chunk.d.ts#mountTree
+declare function mountTree(element: HTMLElement, input: GraphMountInput<TreeData>): GraphMount<TreeData>;
 
 ### build/graph.d.ts#ARROW_SPREAD
 export declare const ARROW_SPREAD = .45;

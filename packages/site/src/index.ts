@@ -4,6 +4,7 @@ import { startBookings } from "./bookings-demo.ts";
 import { startDemo } from "./demo.ts";
 import { startFan } from "./fan-demo.ts";
 import { startFlow } from "./flow-demo.ts";
+import { startGraph } from "./graph-demo.ts";
 import { startHeat } from "./heat-demo.ts";
 import { startLanes } from "./lanes-demo.ts";
 import { startLine } from "./line-demo.ts";
@@ -62,6 +63,14 @@ startLanes({
   nowText: byId("lanes-now-text"),
   read: byId("lanes-read"),
   table: byId("lanes-table"),
+});
+
+startGraph({
+  picture: byId("graph"),
+  title: byId("graph-title"),
+  views: byId("graph-views"),
+  read: byId("graph-read"),
+  table: byId("graph-table"),
 });
 
 startLine({

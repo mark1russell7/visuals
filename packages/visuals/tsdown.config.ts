@@ -35,6 +35,12 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // It also includes the strongly connected components of `@mark1russell7/collections/graph`, which find the loops of a flow.
   // Measured: 56,084 bytes on 2026-12-19, with no doc comments. 56,084 × 1.1 = 61,692. The table view in the flow now has the link cell and the render telemetry.
   ["charts/flow", 61_700],
+  // Measured: 161,265 bytes on 2026-12-19, with no doc comments, and 43,533 bytes after gzip. 161,265 × 1.1 = 177,392.
+  // The view has its own entry and budget, because the layout engine `ireko` is approximately 105,000 bytes of it.
+  // A page that shows a different chart from its own entry does not load `ireko`.
+  // The router of `@mark1russell7/highways` is approximately 1,090,000 bytes, so it is not in this entry: `./charts/graph-routes` gives it to a page with a bundler.
+  // The first measure was 154,904 bytes. The view and the table view in the fallback now have the render telemetry.
+  ["charts/graph", 177_400],
   // Measured: 27,815 bytes on 2026-12-19, with no doc comments. 27,815 × 1.1 = 30,597.
   ["charts/heat", 30_600],
   // Measured: 10,423 bytes on 2026-12-19, with no doc comments. 10,423 × 1.1 = 11,465. The held bar: a text with each value and a thin bar.
@@ -96,6 +102,11 @@ const BUNDLED_GRAPH = "@mark1russell7/collections/graph";
 
 /** The package of the quantiles and the means of `./charts/rollout`. The build copies only their code. */
 const BUNDLED_STATISTICS = "@mark1russell7/rigor-statistics";
+/**
+ * The layout engine of the graph view. `./charts/graph` uses it, so the build gives its code to the page.
+ * The router of `@mark1russell7/highways` is not in the build: `./charts/graph-routes` imports the package, for a page with a bundler.
+ */
+const BUNDLED_LAYOUT = "ireko";
 
 /** The start of a doc comment. */
 const DOC_COMMENT = "/**";
@@ -178,6 +189,8 @@ export default defineConfig({
     "src/charts/dag.ts",
     "src/charts/fan.ts",
     "src/charts/flow.ts",
+    "src/charts/graph.ts",
+    "src/charts/graph-routes.ts",
     "src/charts/heat.ts",
     "src/charts/held.ts",
     "src/charts/lanes.ts",
@@ -197,7 +210,10 @@ export default defineConfig({
   sourcemap: true,
   dts: true,
   publint: true,
-  deps: { alwaysBundle: [BUNDLED, BUNDLED_TEXT, BUNDLED_GRAPH, BUNDLED_STATISTICS], onlyBundle: ["@mark1russell7/optional", BUNDLED_TEXT, "@mark1russell7/collections", BUNDLED_STATISTICS] },
+  deps: {
+    alwaysBundle: [BUNDLED, BUNDLED_TEXT, BUNDLED_GRAPH, BUNDLED_STATISTICS, BUNDLED_LAYOUT],
+    onlyBundle: ["@mark1russell7/optional", BUNDLED_TEXT, "@mark1russell7/collections", BUNDLED_STATISTICS, BUNDLED_LAYOUT],
+  },
   outputOptions: { comments: JS_COMMENTS },
   hooks: {
     "build:done": ({ chunks }) => {

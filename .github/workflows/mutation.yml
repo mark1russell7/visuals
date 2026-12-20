@@ -16,9 +16,9 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  # The plan job and one job for each of the 6 parts of the charts, then the gate job.
-  STATED_JOBS: 8
-  STATED_JOB_MINUTES: 300
+  # The plan job and one job for each of the 7 parts of the charts, then the gate job.
+  STATED_JOBS: 9
+  STATED_JOB_MINUTES: 360
   STATED_REASON: one runner for each part of the charts of visuals
 
 jobs:

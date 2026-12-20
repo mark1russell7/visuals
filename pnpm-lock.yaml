@@ -379,6 +379,9 @@ importers:
       '@mark1russell7/cue':
         specifier: ^2.0.0
         version: 2.1.5
+      '@mark1russell7/highways':
+        specifier: ^0.20.0
+        version: 0.20.0(zod@4.6.7)
       '@mark1russell7/rigor-bench':
         specifier: ^0.3.36
         version: 0.3.36(esbuild@0.28.2)
@@ -418,6 +421,9 @@ importers:
       fast-check:
         specifier: ^4.10.2
         version: 4.11.0
+      ireko:
+        specifier: ^0.2.11
+        version: 0.2.11
       three:
         specifier: ^0.187.0
         version: 0.187.0

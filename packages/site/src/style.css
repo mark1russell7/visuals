@@ -606,10 +606,11 @@ button {
   margin-top: 0.5rem;
 }
 
-/* The forecast, the lanes, the line chart, the bar chart, the flow chart, the linked viewers, the queue and the range cards: the fourth to the eleventh plate. A wide page puts their charts at the left, as the globe is. */
+/* The forecast, the lanes, the line chart, the bar chart, the flow chart, the graph, the linked viewers, the queue and the range cards: the fourth to the twelfth plate. A wide page puts their charts at the left, as the globe is. */
 .plate-bars,
 .plate-fan,
 .plate-flow,
+.plate-graph,
 .plate-lanes,
 .plate-line,
 .plate-linked,
@@ -622,6 +623,7 @@ button {
 .plate-bars h2,
 .plate-fan h2,
 .plate-flow h2,
+.plate-graph h2,
 .plate-lanes h2,
 .plate-line h2,
 .plate-linked h2,
@@ -635,6 +637,7 @@ button {
 .bars,
 .fan,
 .flow,
+.graph,
 .lanes,
 .line,
 .linked,
@@ -714,6 +717,7 @@ button {
 .bars-title,
 .fan-title,
 .flow-title,
+.graph-title,
 .lanes-title,
 .line-title,
 .linked-title,
@@ -728,6 +732,7 @@ button {
 .plate-bars .views,
 .plate-fan .views,
 .plate-flow .views,
+.plate-graph .views,
 .plate-lanes .views,
 .plate-line .views,
 .plate-linked .views,
@@ -740,6 +745,7 @@ button {
 .plate-bars .views button[aria-pressed="true"],
 .plate-fan .views button[aria-pressed="true"],
 .plate-flow .views button[aria-pressed="true"],
+.plate-graph .views button[aria-pressed="true"],
 .plate-lanes .views button[aria-pressed="true"],
 .plate-line .views button[aria-pressed="true"],
 .plate-queue .views button[aria-pressed="true"],
@@ -751,6 +757,7 @@ button {
 .plate-bars .hint,
 .plate-fan .hint,
 .plate-flow .hint,
+.plate-graph .hint,
 .plate-lanes .hint,
 .plate-line .hint,
 .plate-linked .hint,
@@ -762,6 +769,7 @@ button {
 .bars-read,
 .fan-read,
 .flow-read,
+.graph-read,
 .lanes-read,
 .line-read,
 .queue-read,
@@ -771,6 +779,7 @@ button {
 
 .bars-data,
 .fan-data,
+.graph-data,
 .lanes-data,
 .line-data,
 .queue-data,
@@ -780,6 +789,7 @@ button {
 
 .bars-data summary,
 .fan-data summary,
+.graph-data summary,
 .lanes-data summary,
 .line-data summary,
 .queue-data summary,

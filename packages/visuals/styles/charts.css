@@ -9,11 +9,12 @@
  *   --chart-line      the lines of the grid
  *   --chart-surface   the color behind the chart: the ring of a dot, of a line and of the name of a reference line, and the line between two bars of a stack
  *   --chart-focus     the outline of the picture that has the keyboard
- *   --chart-series-1  the first series: the bands and the middle line of a fan, the bands from the first column of a flow, the first line of a line chart, the first group of lanes and of a queue, the bars of range cards, and the first series of a bar chart
+ *   --chart-series-1  the first series: the boxes of a graph and the edges of its chosen node, the bands and the middle line of a fan, the bands from the first column of a flow, the first line of a line chart, the first group of lanes and of a queue, the bars of range cards, and the first series of a bar chart
  *   --chart-series-2  the second series: the first line of a fan, the bands from the second column of a flow, the second line of a line chart, the second group of lanes and of a queue, and the second series of a bar chart
  *   --chart-series-3  the third series: the second line of a fan, the bands from the third column of a flow, the third line of a line chart, the third group of lanes and of a queue, and the third series of a bar chart
  *   --chart-heat-low  the lightest color of the scale of a heat map. The other colors mix it with --chart-heat-high
  *   --chart-heat-high the strongest color of the scale of a heat map. Each step of the scale has a different lightness
+ *   --chart-graph-height  the largest height of the picture of a graph or a tree. A larger picture becomes smaller to fit
  *   --chart-alert     the hatch of lanes, where the bars hold more than the capacity, the aging bar of an aged item of a queue, and a reference line of an alert
  *   --chart-good      the status palette: the sign of a fit chip of the tone good. A tone is a state, never a series
  *   --chart-warning   the sign of a fit chip of the tone warning
@@ -608,6 +609,7 @@
 /* The chart as one text. A person does not see it, and a screen reader reads it. */
 .visuals-bars-summary,
 .visuals-flow-summary,
+.visuals-graph-summary,
 .visuals-lanes-summary,
 .visuals-queue-summary,
 .visuals-ranges-summary,
@@ -1312,10 +1314,126 @@
 }
 
 /*
+ * The graph view: a box for each node and a route for each edge. The layout gives the size of the picture.
+ * The picture becomes smaller to fit the width of the chart and --chart-graph-height. It does not become larger.
+ */
+.visuals-graph-plot {
+  position: relative;
+  direction: ltr;
+}
+
+.visuals-graph-plot[hidden],
+.visuals-graph-message[hidden],
+.visuals-graph-readout[hidden],
+.visuals-graph-table[hidden] {
+  display: none;
+}
+
+.visuals-graph-picture {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  max-height: var(--chart-graph-height, 32rem);
+  margin-inline: auto;
+  overflow: visible;
+}
+
+/* The slider of the browser is not visible. It gives the nodes to a keyboard and to a screen reader. */
+.visuals-graph-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  opacity: 0;
+  pointer-events: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.visuals-graph-range:focus-visible + .visuals-graph-picture {
+  border-radius: 0.125rem;
+  outline: 2px solid var(--_focus);
+  outline-offset: 2px;
+}
+
+.visuals-graph-box {
+  fill: var(--_surface);
+  stroke: var(--_series-1);
+  stroke-width: 1.5px;
+}
+
+.visuals-graph-node {
+  cursor: pointer;
+}
+
+.visuals-graph-node[data-chosen="true"] .visuals-graph-box {
+  fill: color-mix(in srgb, var(--_series-1) 16%, var(--_surface));
+  stroke-width: 2.5px;
+}
+
+.visuals-graph-label {
+  fill: var(--_ink);
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.visuals-graph-route {
+  fill: none;
+  stroke: var(--_quiet);
+  stroke-width: 1.25px;
+  stroke-linejoin: round;
+}
+
+.visuals-graph-arrow {
+  fill: var(--_quiet);
+}
+
+/* The edges of the chosen node have the color of the first series. */
+.visuals-graph-edge[data-near="true"] .visuals-graph-route {
+  stroke: var(--_series-1);
+  stroke-width: 2px;
+}
+
+.visuals-graph-edge[data-near="true"] .visuals-graph-arrow {
+  fill: var(--_series-1);
+}
+
+.visuals-graph-message {
+  margin: 0 0 0.5rem;
+  color: var(--_quiet);
+  font-size: 0.875rem;
+}
+
+.visuals-graph-readout {
+  min-height: 1.5em;
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+}
+
+/*
  * With the colors of the system, each part has the color of the text. A dash pattern then tells the lines apart.
  * The sign of a line in the legend has the same pattern.
  */
 @media (forced-colors: active) {
+  .visuals-graph-box {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+
+  .visuals-graph-node[data-chosen="true"] .visuals-graph-box,
+  .visuals-graph-edge[data-near="true"] .visuals-graph-route {
+    stroke: Highlight;
+  }
+
+  .visuals-graph-arrow,
+  .visuals-graph-edge[data-near="true"] .visuals-graph-arrow {
+    fill: CanvasText;
+  }
+
   .visuals-chart {
     --_ink: CanvasText;
     --_quiet: CanvasText;
