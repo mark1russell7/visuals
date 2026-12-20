@@ -1,0 +1,97 @@
+// The gates of the build that `tsdown.config.ts` starts. No entry of the package imports this file.
+import { escapeRegExp } from "@mark1russell7/text";
+
+/** The name of the module of the logs of otel-ts. A view loads it with a dynamic import, only in Node. */
+export const OTEL_LOG = "@mark1russell7/otel-ts/log";
+
+/** The comments that tell Vite and webpack not to resolve the dynamic import of `OTEL_LOG` in a page that bundles a view. */
+export const IGNORE_COMMENTS = ["/* @vite-ignore */", "/* webpackIgnore: true */"] as const;
+
+/** The part of a chunk of the build that the gates read. */
+export interface BuiltCode {
+  readonly code: string;
+  readonly imports: readonly string[];
+  readonly dynamicImports: readonly string[];
+}
+
+/** The start of a dynamic import: the word `import` with no letter, digit, `$`, `_` or `.` before it. */
+const IMPORT_START = /(?<![\w$.])import\s*\(/g;
+
+/** This function gives the index after the end of the string or the comment that starts at `at`, or `at` for each other character. */
+function skipText(code: string, at: number): number {
+  const char = code[at];
+  const next = code[at + 1];
+  if (char === "/" && next === "*") {
+    const end = code.indexOf("*/", at + 2);
+    return end === -1 ? code.length : end + 2;
+  }
+  if (char === "/" && next === "/") {
+    const end = code.indexOf("\n", at + 2);
+    return end === -1 ? code.length : end + 1;
+  }
+  if (char !== '"' && char !== "'" && char !== "`") return at;
+  for (let index = at + 1; index < code.length; index += 1) {
+    if (code[index] === "\\") index += 1;
+    else if (code[index] === char) return index + 1;
+  }
+  return code.length;
+}
+
+/**
+ * This function gives the text between the parentheses of each dynamic import of a chunk, with its comments.
+ * It ignores the parentheses in strings and in comments.
+ */
+export function dynamicImportTexts(code: string): string[] {
+  const texts: string[] = [];
+  for (const match of code.matchAll(IMPORT_START)) {
+    const start = match.index + match[0].length;
+    let depth = 1;
+    let index = start;
+    while (index < code.length && depth > 0) {
+      const after = skipText(code, index);
+      if (after !== index) {
+        index = after;
+        continue;
+      }
+      if (code[index] === "(") depth += 1;
+      else if (code[index] === ")") depth -= 1;
+      index += 1;
+    }
+    if (depth === 0) texts.push(code.slice(start, index - 1));
+  }
+  return texts;
+}
+
+/** This function removes the comments from the text of an import, and gives the rest with no spaces at its ends. */
+const withoutComments = (text: string): string => text.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "").trim();
+
+/**
+ * This function tells if the text of an import loads `module`: the name of the module as a string,
+ * or a name that the chunk sets to that string.
+ */
+function loads(code: string, text: string, module: string): boolean {
+  const argument = withoutComments(text);
+  if ([`"${module}"`, `'${module}'`, `\`${module}\``].includes(argument)) return true;
+  if (!/^[A-Za-z_$][\w$]*$/.test(argument)) return false;
+  return new RegExp(`(?<![\\w$.])${escapeRegExp(argument)}\\s*=\\s*(["'\`])${escapeRegExp(module)}\\1`).test(code);
+}
+
+/**
+ * This function gives the faults of the dynamic import of the logger of otel-ts.
+ * Each comment must be inside the parentheses of each `import()` that loads the module, because a bundler reads it only there.
+ * A `.js` file with the name of the module and no dynamic import of it is a fault too, because the gate cannot read it.
+ */
+export function ignoreFaults(code: ReadonlyMap<string, BuiltCode>): string[] {
+  const faults: string[] = [];
+  for (const [file, chunk] of code) {
+    if (!file.endsWith(".js") || !chunk.code.includes(OTEL_LOG)) continue;
+    const texts = dynamicImportTexts(chunk.code).filter((text) => loads(chunk.code, text, OTEL_LOG));
+    if (texts.length === 0) faults.push(`The file ${file} has the name ${OTEL_LOG}, but the gate finds no dynamic import of it.`);
+    for (const text of texts) {
+      for (const comment of IGNORE_COMMENTS) {
+        if (!text.includes(comment)) faults.push(`The file ${file} loads ${OTEL_LOG} with no comment ${comment} in the import(). A bundler of a page then tries to resolve it.`);
+      }
+    }
+  }
+  return faults;
+}

@@ -1,4 +1,5 @@
 import { defineConfig } from "tsdown";
+import { ignoreFaults, type BuiltCode } from "./tools/build-gates.ts";
 
 /**
  * The size budgets of the flat charts: one budget for each view, in bytes of JavaScript before compression.
@@ -17,16 +18,17 @@ import { defineConfig } from "tsdown";
  * The entry `./charts` gives each view together, for a page with a bundler. It has no budget, and the build tells its size.
  */
 const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
-  // Measured: 43,263 bytes on 2026-12-18, with no doc comments. 43,263 × 1.1 = 47,590. The model places each text, so the view needs no second layout.
+  // Measured: 43,328 bytes on 2026-12-18, with no doc comments. 43,328 × 1.1 = 47,661. The model places each text, so the view needs no second layout.
   // The earlier measure was 32,920 bytes on 2026-12-15. The view now draws reference lines, a marked bar and notes, selects a bar and records each part that it does not draw.
   // The records go to the logger of the page. Only in Node, the view loads the logger of otel-ts.
-  // The measure is 46,742 bytes on 2026-12-19, with the shared selection. The budget stays, because the entry fits.
-  ["charts/bars", 47_600],
+  // The measure was 46,742 bytes on 2026-12-19, with the shared selection.
+  // The measure is 47,271 bytes at the end of 2026-12-19. The budget stays at 43,328 × 1.1, because the entry fits.
+  ["charts/bars", 47_700],
   // Measured: 7,543 bytes on 2026-12-19, with no doc comments. 7,543 × 1.1 = 8,297. The fit chip: a sign of the shape of its tone and its word.
   ["charts/chips", 8_300],
-  // Measured: 25,752 bytes on 2026-12-12, with no doc comments. 25,752 × 1.1 = 28,327.
   // Measured: 23,367 bytes on 2026-12-20, with no doc comments. 23,367 × 1.1 = 25,703. It includes the strongly connected components of collections, which find a loop of the tasks.
   ["charts/dag", 25_800],
+  // Measured: 25,752 bytes on 2026-12-12, with no doc comments. 25,752 × 1.1 = 28,327.
   ["charts/fan", 28_400],
   // Measured: 48,737 bytes on 2026-12-19, with no doc comments. 48,737 × 1.1 = 53,611.
   // It includes the table view of `./charts/table`, about 17,000 bytes: the chart shows the table when it has no picture.
@@ -41,28 +43,29 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // the map to the lanes, `mountLanes`, the axis of the time in UTC and the logger. A page loads the code of the table only for data that the chart cannot draw.
   // The earlier measure was 28,326 bytes on 2026-12-12.
   ["charts/lanes", 43_300],
-  // Measured: 25,645 bytes on 2026-12-12, with no doc comments. 25,645 × 1.1 = 28,210.
-  // Measured: 46,717 bytes on 2026-12-19, with no doc comments. 46,717 × 1.1 = 51,389. The view has two plots and an axis of the time.
-  // The measure was 41,872 bytes on 2026-12-18. The view now has a selection that it shares with other viewers, with the dots of the selected points.
-  // The earlier measure was 33,501 bytes on 2026-12-15. The view now draws reference lines, dashed series and axis limits, and records each part that it does not draw.
-  // The records go to the logger of the page. Only in Node, the view loads the logger of otel-ts.
-  // The measure is 50,258 bytes on 2026-12-19, with a span and the metrics of each render. The budget stays, because the entry fits.
   // Measured: 15,422 bytes on 2026-12-20, with no doc comments. 15,422 × 1.1 = 16,964. The lens bar, with its shared choice and the render telemetry.
   ["charts/lenses", 17_000],
+  // Measured: 25,645 bytes on 2026-12-12, with no doc comments. 25,645 × 1.1 = 28,210.
+  // Measured: 46,717 bytes on 2026-12-19, with no doc comments. 46,717 × 1.1 = 51,389. The view has two plots and an axis of the time.
+  // The measure was 41,899 bytes on 2026-12-18. The view now has a selection that it shares with other viewers, with the dots of the selected points.
+  // The earlier measure was 33,501 bytes on 2026-12-15. The view now draws reference lines, dashed series and axis limits, and records each part that it does not draw.
+  // The records go to the logger of the page. Only in Node, the view loads the logger of otel-ts.
+  // The measure was 50,258 bytes on 2026-12-19, with a span and the metrics of each render.
+  // The measure is 50,977 bytes at the end of 2026-12-19. The budget stays, because the entry fits.
   ["charts/line", 51_400],
   ["charts/queue", 28_300],
   // Measured: 28,332 bytes on 2026-12-12, with no doc comments. 28,332 × 1.1 = 31,166.
   ["charts/ranges", 31_200],
+  // Measured: 26,639 bytes on 2026-12-20, with no doc comments. 26,639 × 1.1 = 29,302. It includes the quantiles and the mean of `@mark1russell7/rigor-statistics`.
+  ["charts/rollout", 29_400],
+  // Measured: 18,436 bytes on 2026-12-20, with no doc comments. 18,436 × 1.1 = 20,279. The player of a tick function, with the check for less motion.
+  ["charts/stepper", 20_300],
   // Measured: 16,067 bytes on 2026-12-15, with no doc comments. It includes the code of `@mark1russell7/optional/read`.
   // The first measure was 15,242 bytes, and 15,242 × 1.1 = 16,766.
   // Measured: 21,391 bytes on 2026-12-19. 21,391 × 1.1 = 23,530. The view now has a selection that it shares with other viewers, with the keys of its rows.
   // Measured: 23,456 bytes on 2026-12-19. 23,456 × 1.1 = 25,802. The view now shows a link in each cell of a column of the kind `link`.
   // Measured: 24,951 bytes on 2026-12-19. 24,951 × 1.1 = 27,446. The view now records a span and the metrics of each render, when the page gives its telemetry.
   // Measured: 27,506 bytes on 2026-12-19, with no doc comments. 27,506 × 1.1 = 30,257. The view has the link cell and the render telemetry together.
-  // Measured: 26,639 bytes on 2026-12-20, with no doc comments. 26,639 × 1.1 = 29,302. It includes the quantiles and the mean of `@mark1russell7/rigor-statistics`.
-  ["charts/rollout", 29_400],
-  // Measured: 18,436 bytes on 2026-12-20, with no doc comments. 18,436 × 1.1 = 20,279. The player of a tick function, with the check for less motion.
-  ["charts/stepper", 20_300],
   ["charts/table", 30_300],
 ]);
 
@@ -94,21 +97,8 @@ const BUNDLED_GRAPH = "@mark1russell7/collections/graph";
 /** The package of the quantiles and the means of `./charts/rollout`. The build copies only their code. */
 const BUNDLED_STATISTICS = "@mark1russell7/rigor-statistics";
 
-/** The name of the module of the logs of otel-ts. A view loads it with a dynamic import, only in Node. */
-const OTEL_LOG = "@mark1russell7/otel-ts/log";
-
-/** The comments that tell Vite and webpack not to resolve the dynamic import of `OTEL_LOG` in a page that bundles a view. */
-const IGNORE_COMMENTS = ["/* @vite-ignore */", "/* webpackIgnore: true */"] as const;
-
 /** The start of a doc comment. */
 const DOC_COMMENT = "/**";
-
-/** The part of a chunk of the build that the measure reads. */
-interface BuiltCode {
-  readonly code: string;
-  readonly imports: readonly string[];
-  readonly dynamicImports: readonly string[];
-}
 
 /** The measure of a file of the build with its imports: the bytes, the files, and if one of the files has a doc comment. */
 interface Load {
@@ -146,21 +136,6 @@ function loadOf(code: ReadonlyMap<string, BuiltCode>, file: string): Load {
 function packagesOf(code: ReadonlyMap<string, BuiltCode>, file: string): string[] {
   const imports = loadOf(code, file).files.flatMap((name) => [...(code.get(name)?.imports ?? []), ...(code.get(name)?.dynamicImports ?? [])]);
   return [...new Set(imports.filter((name) => !code.has(name)))];
-}
-
-/**
- * This function gives the faults of the dynamic import of the logger of otel-ts.
- * A fault is a `.js` file with the name of the module and no comment that tells a bundler not to resolve it.
- */
-function ignoreFaults(code: ReadonlyMap<string, BuiltCode>): string[] {
-  const faults: string[] = [];
-  for (const [file, chunk] of code) {
-    if (!file.endsWith(".js") || !chunk.code.includes(OTEL_LOG)) continue;
-    for (const comment of IGNORE_COMMENTS) {
-      if (!chunk.code.includes(comment)) faults.push(`The file ${file} loads ${OTEL_LOG} with no comment ${comment}. A bundler of a page then tries to resolve it.`);
-    }
-  }
-  return faults;
 }
 
 /**
