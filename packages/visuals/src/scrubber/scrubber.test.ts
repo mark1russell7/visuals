@@ -55,9 +55,16 @@ describe("a scrubber for a person who asks for less motion", () => {
 });
 
 describe("the style sheet of the scrubber as text", () => {
-  it("is the same as styles/scrubber.css with no comment", () => {
-    const css = readFileSync(new URL("../../styles/scrubber.css", import.meta.url), "utf8");
-    expect(SCRUBBER_STYLE).toBe(css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").trim());
+  it("comes from styles/scrubber.css, and the source of the entry has no copy of its rules", () => {
+    const source = readFileSync(new URL("./style.ts", import.meta.url), "utf8");
+    expect(source).toContain('from "../../styles/scrubber.css?raw"');
+    expect(source).not.toMatch(/\.visuals-scrubber[\w-]*\s*\{/);
+  });
+
+  it("has each rule of the file, with no comment and on one line", () => {
+    expect(SCRUBBER_STYLE.startsWith(".visuals-scrubber { --_ink: var(--scrubber-ink, currentColor);")).toBe(true);
+    expect(SCRUBBER_STYLE).toContain("@media (forced-colors: active) {");
+    expect(SCRUBBER_STYLE).not.toMatch(/\/\*|\*\/|\n|\s{2}/);
   });
 
   it("goes to a document one time, with a constructed style sheet", () => {

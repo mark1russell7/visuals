@@ -761,9 +761,15 @@ type LanesTexts: build/lanes.chunk.d.ts#LanesTexts
 type LanesView: build/lanes.chunk.d.ts#LanesView
 type LanesWords: build/lanes.chunk.d.ts#LanesWords
 type Lens: build/lenses.chunk.d.ts#Lens
+type LensBarMount: build/lenses.chunk.d.ts#LensBarMount
+type LensBarMountInput: build/lenses.chunk.d.ts#LensBarMountInput
 type LensBarOptions: build/lenses.chunk.d.ts#LensBarOptions
+type LensBarProps: build/lenses.chunk.d.ts#LensBarProps
 type LensBarView: build/lenses.chunk.d.ts#LensBarView
 type LensFault: build/lenses.chunk.d.ts#LensFault
+type LensOptionRow: build/lenses.chunk.d.ts#LensOptionRow
+type LensPicked: build/lenses.chunk.d.ts#LensPicked
+type LensRows: build/lenses.chunk.d.ts#LensRows
 type LineBand: build/line.chunk.d.ts#LineBand
 type LineChoice: build/line.chunk.d.ts#LineChoice
 type LineData: build/line.chunk.d.ts#LineData
@@ -845,11 +851,19 @@ type RangeValues: build/ranges.chunk.d.ts#RangeValues
 type RangeWords: build/ranges.chunk.d.ts#RangeWords
 type Rollout: build/rollout.chunk.d.ts#Rollout
 type RolloutFault: build/rollout.chunk.d.ts#RolloutFault
+type RolloutMeasureRow: build/rollout.chunk.d.ts#RolloutMeasureRow
+type RolloutMount: build/rollout.chunk.d.ts#RolloutMount
+type RolloutMountInput: build/rollout.chunk.d.ts#RolloutMountInput
+type RolloutOfOptions: build/rollout.chunk.d.ts#RolloutOfOptions
+type RolloutOptionRow: build/rollout.chunk.d.ts#RolloutOptionRow
 type RolloutOptions: build/rollout.chunk.d.ts#RolloutOptions
+type RolloutPicked: build/rollout.chunk.d.ts#RolloutPicked
 type RolloutPolicy: build/rollout.chunk.d.ts#RolloutPolicy
+type RolloutProps: build/rollout.chunk.d.ts#RolloutProps
 type RolloutRidge: build/rollout.chunk.d.ts#RolloutRidge
 type RolloutRidges: build/rollout.chunk.d.ts#RolloutRidges
 type RolloutRow: build/rollout.chunk.d.ts#RolloutRow
+type RolloutRows: build/rollout.chunk.d.ts#RolloutRows
 type RolloutView: build/rollout.chunk.d.ts#RolloutView
 type RolloutWords: build/rollout.chunk.d.ts#RolloutWords
 SELECTION_WORDS: build/selection.chunk.d.ts#SELECTION_WORDS
@@ -992,6 +1006,7 @@ lanesOfSpans: build/lanes.chunk.d.ts#lanesOfSpans
 lanesPicture: build/lanes.chunk.d.ts#lanesPicture
 lanesTable: build/lanes.chunk.d.ts#lanesTable
 lanesText: build/lanes.chunk.d.ts#lanesText
+lensesOfOptions: build/lenses.chunk.d.ts#lensesOfOptions
 lineAt: build/line.chunk.d.ts#lineAt
 lineFormat: build/line.chunk.d.ts#lineFormat
 lineModel: build/line.chunk.d.ts#lineModel
@@ -1010,7 +1025,9 @@ mountFlow: build/flow.chunk.d.ts#mountFlow
 mountGraph: build/graph.chunk.d.ts#mountGraph
 mountHeat: build/heat.chunk.d.ts#mountHeat
 mountLanes: build/lanes.chunk.d.ts#mountLanes
+mountLensBar: build/lenses.chunk.d.ts#mountLensBar
 mountLine: build/line.chunk.d.ts#mountLine
+mountRollout: build/rollout.chunk.d.ts#mountRollout
 mountTree: build/graph.chunk.d.ts#mountTree
 niceAxis: build/axis.chunk.d.ts#niceAxis
 plotOf: build/frame.chunk.d.ts#plotOf
@@ -1037,6 +1054,7 @@ rangeValuesText: build/ranges.chunk.d.ts#rangeValuesText
 referenceOmissions: build/log.chunk.d.ts#referenceOmissions
 renderTelemetry: build/telemetry.chunk.d.ts#renderTelemetry
 rolloutCosts: build/rollout.chunk.d.ts#rolloutCosts
+rolloutOfOptions: build/rollout.chunk.d.ts#rolloutOfOptions
 rolloutRidges: build/rollout.chunk.d.ts#rolloutRidges
 rolloutRows: build/rollout.chunk.d.ts#rolloutRows
 shapeCellText: build/table.chunk.d.ts#shapeCellText
@@ -1124,7 +1142,9 @@ FLOW_RECORD: build/charts/catalog.d.ts#FLOW_RECORD
 GRAPH_RECORD: build/charts/catalog.d.ts#GRAPH_RECORD
 HEAT_RECORD: build/charts/catalog.d.ts#HEAT_RECORD
 LANES_RECORD: build/charts/catalog.d.ts#LANES_RECORD
+LENSES_RECORD: build/charts/catalog.d.ts#LENSES_RECORD
 LINE_RECORD: build/charts/catalog.d.ts#LINE_RECORD
+ROLLOUT_RECORD: build/charts/catalog.d.ts#ROLLOUT_RECORD
 TREE_RECORD: build/charts/catalog.d.ts#TREE_RECORD
 
 ## ./charts/chips (build/charts/chips.d.ts): names
@@ -1458,13 +1478,21 @@ mountLanes: build/lanes.chunk.d.ts#mountLanes
 ## ./charts/lenses (build/charts/lenses.d.ts): names
 
 type Lens: build/lenses.chunk.d.ts#Lens
+type LensBarMount: build/lenses.chunk.d.ts#LensBarMount
+type LensBarMountInput: build/lenses.chunk.d.ts#LensBarMountInput
 type LensBarOptions: build/lenses.chunk.d.ts#LensBarOptions
+type LensBarProps: build/lenses.chunk.d.ts#LensBarProps
 type LensBarView: build/lenses.chunk.d.ts#LensBarView
 type LensFault: build/lenses.chunk.d.ts#LensFault
+type LensOptionRow: build/lenses.chunk.d.ts#LensOptionRow
+type LensPicked: build/lenses.chunk.d.ts#LensPicked
+type LensRows: build/lenses.chunk.d.ts#LensRows
 checkLenses: build/lenses.chunk.d.ts#checkLenses
 choiceKey: build/lenses.chunk.d.ts#choiceKey
 chosenLens: build/lenses.chunk.d.ts#chosenLens
 createLensBar: build/lenses.chunk.d.ts#createLensBar
+lensesOfOptions: build/lenses.chunk.d.ts#lensesOfOptions
+mountLensBar: build/lenses.chunk.d.ts#mountLensBar
 
 ## ./charts/line (build/charts/line.d.ts): names
 
@@ -1640,16 +1668,26 @@ ROLLOUT_MAX_WEIGHT: build/rollout.chunk.d.ts#ROLLOUT_MAX_WEIGHT
 ROLLOUT_WORDS: build/rollout.chunk.d.ts#ROLLOUT_WORDS
 type Rollout: build/rollout.chunk.d.ts#Rollout
 type RolloutFault: build/rollout.chunk.d.ts#RolloutFault
+type RolloutMeasureRow: build/rollout.chunk.d.ts#RolloutMeasureRow
+type RolloutMount: build/rollout.chunk.d.ts#RolloutMount
+type RolloutMountInput: build/rollout.chunk.d.ts#RolloutMountInput
+type RolloutOfOptions: build/rollout.chunk.d.ts#RolloutOfOptions
+type RolloutOptionRow: build/rollout.chunk.d.ts#RolloutOptionRow
 type RolloutOptions: build/rollout.chunk.d.ts#RolloutOptions
+type RolloutPicked: build/rollout.chunk.d.ts#RolloutPicked
 type RolloutPolicy: build/rollout.chunk.d.ts#RolloutPolicy
+type RolloutProps: build/rollout.chunk.d.ts#RolloutProps
 type RolloutRidge: build/rollout.chunk.d.ts#RolloutRidge
 type RolloutRidges: build/rollout.chunk.d.ts#RolloutRidges
 type RolloutRow: build/rollout.chunk.d.ts#RolloutRow
+type RolloutRows: build/rollout.chunk.d.ts#RolloutRows
 type RolloutView: build/rollout.chunk.d.ts#RolloutView
 type RolloutWords: build/rollout.chunk.d.ts#RolloutWords
 checkRollout: build/rollout.chunk.d.ts#checkRollout
 createRollout: build/rollout.chunk.d.ts#createRollout
+mountRollout: build/rollout.chunk.d.ts#mountRollout
 rolloutCosts: build/rollout.chunk.d.ts#rolloutCosts
+rolloutOfOptions: build/rollout.chunk.d.ts#rolloutOfOptions
 rolloutRidges: build/rollout.chunk.d.ts#rolloutRidges
 rolloutRows: build/rollout.chunk.d.ts#rolloutRows
 
@@ -3152,6 +3190,152 @@ export declare const LANES_RECORD: {
   };
 };
 
+### build/charts/catalog.d.ts#LENSES_RECORD
+export declare const LENSES_RECORD: {
+  readonly id: "chart.lenses";
+  readonly version: "1.0.0";
+  readonly kind: "chart";
+  readonly places: readonly ["page"];
+  readonly title: "Lens bar";
+  readonly hint: "A row of named ways to read the same data. A person chooses one, and each view that shares the choice changes with it.";
+  readonly icon: readonly ["M3 8h18v8H3z", "M9 8v8", "M15 8v8"];
+  readonly layer: "chart";
+  readonly order: 70;
+  readonly accepts: readonly [{
+    readonly shape: "options";
+    readonly min: 1;
+  }];
+  readonly props: {
+    readonly $schema: "https://json-schema.org/draft/2020-12/schema";
+    readonly type: "object";
+    readonly additionalProperties: false;
+    readonly properties: {
+      readonly label: {
+        readonly type: "string";
+        readonly minLength: 1;
+        readonly description: "The name of the bar for a person who does not see it.";
+      };
+      readonly lens: {
+        readonly type: "string";
+        readonly minLength: 1;
+        readonly description: "The id of the first chosen lens. The default is the first lens.";
+      };
+    };
+  };
+  readonly actions: readonly [{
+    readonly event: "lens";
+    readonly payload: {
+      readonly type: "object";
+      readonly additionalProperties: false;
+      readonly required: readonly ["id"];
+      readonly properties: {
+        readonly id: {
+          readonly type: "string";
+        };
+      };
+    };
+    readonly says: "A person chose a different lens.";
+  }];
+  readonly module: {
+    readonly href: "/shared/visuals/charts/lenses.js";
+    readonly export: "mountLensBar";
+  };
+  readonly fits: readonly [{
+    readonly words: readonly ["lens", "lenses", "strategy", "strategies", "rule", "rules"];
+    readonly weight: 3;
+  }, {
+    readonly words: readonly ["switch", "mode", "policy", "view", "order"];
+    readonly weight: 2;
+  }];
+  readonly preview: {
+    readonly props: {
+      readonly label: "The order of the queue";
+    };
+    readonly rows: {
+      readonly options: readonly [{
+        readonly id: "fifo";
+        readonly title: "Oldest first";
+        readonly summary: "The oldest job starts first.";
+      }, {
+        readonly id: "sjf";
+        readonly title: "Shortest first";
+        readonly summary: "The shortest job starts first.";
+      }, {
+        readonly id: "fair";
+        readonly title: "Fair share";
+      }];
+    };
+  };
+  readonly tests: {
+    readonly fit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly options: readonly [{
+          readonly id: "a";
+          readonly title: "A";
+        }];
+      };
+    }, {
+      readonly props: {
+        readonly label: "Order";
+        readonly lens: "b";
+      };
+      readonly rows: {
+        readonly options: readonly [{
+          readonly id: "a";
+          readonly title: "A";
+        }, {
+          readonly id: 2;
+          readonly title: "B";
+          readonly summary: "The second rule.";
+        }];
+      };
+    }];
+    readonly misfit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly options: readonly [{
+          readonly id: "a";
+        }];
+      };
+      readonly field: "/rows/options/0/title";
+    }, {
+      readonly props: {
+        readonly lens: "";
+      };
+      readonly rows: {
+        readonly options: readonly [{
+          readonly id: "a";
+          readonly title: "A";
+        }];
+      };
+      readonly field: "/props/lens";
+    }, {
+      readonly props: {
+        readonly label: 3;
+      };
+      readonly rows: {
+        readonly options: readonly [{
+          readonly id: "a";
+          readonly title: "A";
+        }];
+      };
+      readonly field: "/props/label";
+    }, {
+      readonly props: {
+        readonly colour: "red";
+      };
+      readonly rows: {
+        readonly options: readonly [{
+          readonly id: "a";
+          readonly title: "A";
+        }];
+      };
+      readonly field: "/props/colour";
+    }];
+  };
+};
+
 ### build/charts/catalog.d.ts#LINE_RECORD
 export declare const LINE_RECORD: {
   readonly id: "chart.line";
@@ -3425,6 +3609,232 @@ export declare const LINE_RECORD: {
         }];
       };
       readonly field: "/props/references/0/value";
+    }];
+  };
+};
+
+### build/charts/catalog.d.ts#ROLLOUT_RECORD
+export declare const ROLLOUT_RECORD: {
+  readonly id: "chart.rollout";
+  readonly version: "1.0.0";
+  readonly kind: "chart";
+  readonly places: readonly ["page"];
+  readonly title: "Rollout";
+  readonly hint: "Policies over the same sampled futures, as ridges of their cost. A control sets the weight of the delay against the wait.";
+  readonly icon: readonly ["M3 20h18", "M4 17c3 0 4-6 7-6s4 6 7 6", "M4 11c3 0 4-5 7-5s4 5 7 5"];
+  readonly layer: "chart";
+  readonly order: 50;
+  readonly accepts: readonly [{
+    readonly shape: "options";
+    readonly min: 1;
+  }];
+  readonly props: {
+    readonly $schema: "https://json-schema.org/draft/2020-12/schema";
+    readonly type: "object";
+    readonly additionalProperties: false;
+    readonly properties: {
+      readonly label: {
+        readonly type: "string";
+        readonly minLength: 1;
+        readonly description: "The name of the chart for a person who does not see it.";
+      };
+      readonly weight: {
+        readonly type: "number";
+        readonly minimum: 0;
+        readonly description: "The first cost weight: the cost is weight times delay plus wait. The default is 1.";
+      };
+      readonly maxWeight: {
+        readonly type: "number";
+        readonly exclusiveMinimum: 0;
+        readonly description: "The largest cost weight of the control. The default is 20, or the first weight when it is larger.";
+      };
+    };
+  };
+  readonly actions: readonly [{
+    readonly event: "weight";
+    readonly payload: {
+      readonly type: "object";
+      readonly additionalProperties: false;
+      readonly required: readonly ["weight"];
+      readonly properties: {
+        readonly weight: {
+          readonly type: "number";
+          readonly minimum: 0;
+        };
+      };
+    };
+    readonly says: "A person moved the control of the cost weight.";
+  }];
+  readonly module: {
+    readonly href: "/shared/visuals/charts/rollout.js";
+    readonly export: "mountRollout";
+  };
+  readonly fits: readonly [{
+    readonly words: readonly ["rollout", "policy", "policies", "future", "futures", "simulation", "regret"];
+    readonly weight: 3;
+  }, {
+    readonly words: readonly ["cost", "delay", "wait", "risk", "tradeoff", "sample"];
+    readonly weight: 2;
+  }];
+  readonly preview: {
+    readonly props: {
+      readonly label: "The cost of each rule for the big job";
+      readonly weight: 2;
+    };
+    readonly rows: {
+      readonly options: readonly [{
+        readonly id: "now";
+        readonly title: "Start now";
+      }, {
+        readonly id: "later";
+        readonly title: "Start after the queue";
+      }];
+      readonly measures: readonly [{
+        readonly option: "now";
+        readonly name: "delay";
+        readonly value: 0;
+      }, {
+        readonly option: "now";
+        readonly name: "delay";
+        readonly value: 1;
+      }, {
+        readonly option: "now";
+        readonly name: "delay";
+        readonly value: 0;
+      }, {
+        readonly option: "now";
+        readonly name: "wait";
+        readonly value: 9;
+      }, {
+        readonly option: "now";
+        readonly name: "wait";
+        readonly value: 12;
+      }, {
+        readonly option: "now";
+        readonly name: "wait";
+        readonly value: 7;
+      }, {
+        readonly option: "later";
+        readonly name: "delay";
+        readonly value: 4;
+      }, {
+        readonly option: "later";
+        readonly name: "delay";
+        readonly value: 6;
+      }, {
+        readonly option: "later";
+        readonly name: "delay";
+        readonly value: 3;
+      }, {
+        readonly option: "later";
+        readonly name: "wait";
+        readonly value: 2;
+      }, {
+        readonly option: "later";
+        readonly name: "wait";
+        readonly value: 3;
+      }, {
+        readonly option: "later";
+        readonly name: "wait";
+        readonly value: 1;
+      }];
+    };
+  };
+  readonly tests: {
+    readonly fit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly options: readonly [{
+          readonly id: "a";
+          readonly title: "A";
+        }];
+        readonly measures: readonly [{
+          readonly option: "a";
+          readonly name: "delay";
+          readonly value: 1;
+        }, {
+          readonly option: "a";
+          readonly name: "wait";
+          readonly value: 2;
+        }];
+      };
+    }, {
+      readonly props: {
+        readonly label: "Cost";
+        readonly weight: 0;
+        readonly maxWeight: 4;
+      };
+      readonly rows: {
+        readonly options: readonly [{
+          readonly id: 1;
+          readonly title: "A";
+        }, {
+          readonly id: 2;
+          readonly title: "B";
+        }];
+      };
+    }];
+    readonly misfit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly options: readonly [{
+          readonly id: "a";
+          readonly title: "A";
+        }];
+        readonly measures: readonly [{
+          readonly option: "a";
+          readonly name: "delay";
+          readonly value: "soon";
+        }];
+      };
+      readonly field: "/rows/measures/0/value";
+    }, {
+      readonly props: {};
+      readonly rows: {
+        readonly options: readonly [{
+          readonly id: "a";
+          readonly title: "A";
+        }];
+        readonly measures: readonly [{
+          readonly option: "b";
+          readonly name: "delay";
+          readonly value: 1;
+        }];
+      };
+      readonly field: "/rows/measures/0/option";
+    }, {
+      readonly props: {
+        readonly weight: -1;
+      };
+      readonly rows: {
+        readonly options: readonly [{
+          readonly id: "a";
+          readonly title: "A";
+        }];
+      };
+      readonly field: "/props/weight";
+    }, {
+      readonly props: {
+        readonly maxWeight: 0;
+      };
+      readonly rows: {
+        readonly options: readonly [{
+          readonly id: "a";
+          readonly title: "A";
+        }];
+      };
+      readonly field: "/props/maxWeight";
+    }, {
+      readonly props: {
+        readonly colour: "red";
+      };
+      readonly rows: {
+        readonly options: readonly [{
+          readonly id: "a";
+          readonly title: "A";
+        }];
+      };
+      readonly field: "/props/colour";
     }];
   };
 };
@@ -6166,6 +6576,20 @@ interface Lens {
   readonly say?: string | undefined;
 }
 
+### build/lenses.chunk.d.ts#LensBarMount
+interface LensBarMount {
+  update(rows: LensRows | null | undefined, props?: LensBarProps | null): void;
+  destroy(): void;
+}
+
+### build/lenses.chunk.d.ts#LensBarMountInput
+interface LensBarMountInput {
+  readonly props?: LensBarProps | null | undefined;
+  readonly rows?: LensRows | null | undefined;
+  readonly emit?: ((event: "lens", payload: LensPicked) => void) | undefined;
+  readonly logger?: ChartLogger | undefined;
+}
+
 ### build/lenses.chunk.d.ts#LensBarOptions
 interface LensBarOptions {
   readonly label: string;
@@ -6174,6 +6598,12 @@ interface LensBarOptions {
   readonly onLens?: ((id: string) => void) | undefined;
   readonly logger?: ChartLogger | undefined;
   readonly telemetry?: ChartTelemetry | undefined;
+}
+
+### build/lenses.chunk.d.ts#LensBarProps
+interface LensBarProps {
+  readonly label?: string | undefined;
+  readonly lens?: string | undefined;
 }
 
 ### build/lenses.chunk.d.ts#LensBarView
@@ -6193,6 +6623,23 @@ interface LensFault {
   readonly message: string;
 }
 
+### build/lenses.chunk.d.ts#LensOptionRow
+interface LensOptionRow {
+  readonly id: string | number;
+  readonly title: string;
+  readonly summary?: string | null | undefined;
+}
+
+### build/lenses.chunk.d.ts#LensPicked
+interface LensPicked {
+  readonly id: string;
+}
+
+### build/lenses.chunk.d.ts#LensRows
+interface LensRows {
+  readonly options: readonly LensOptionRow[];
+}
+
 ### build/lenses.chunk.d.ts#checkLenses
 declare function checkLenses(lenses: readonly Lens[]): readonly LensFault[];
 
@@ -6204,6 +6651,12 @@ declare function chosenLens(lenses: readonly Lens[], keys: ReadonlySet<string>):
 
 ### build/lenses.chunk.d.ts#createLensBar
 declare function createLensBar(container: HTMLElement, options: LensBarOptions): LensBarView;
+
+### build/lenses.chunk.d.ts#lensesOfOptions
+declare function lensesOfOptions(rows: LensRows | null | undefined): Lens[];
+
+### build/lenses.chunk.d.ts#mountLensBar
+declare function mountLensBar(element: HTMLElement, input: LensBarMountInput): LensBarMount;
 
 ### build/line.chunk.d.ts#LINE_FAULT_CODES
 declare const LINE_FAULT_CODES: readonly ["number", "time", "band", "series", "difference"];
@@ -7391,6 +7844,39 @@ interface RolloutFault {
   readonly message: string;
 }
 
+### build/rollout.chunk.d.ts#RolloutMeasureRow
+interface RolloutMeasureRow {
+  readonly option: string | number;
+  readonly name: string;
+  readonly value: number;
+}
+
+### build/rollout.chunk.d.ts#RolloutMount
+interface RolloutMount {
+  update(rows: RolloutRows | null | undefined, props?: RolloutProps | null): void;
+  destroy(): void;
+}
+
+### build/rollout.chunk.d.ts#RolloutMountInput
+interface RolloutMountInput {
+  readonly props?: RolloutProps | null | undefined;
+  readonly rows?: RolloutRows | null | undefined;
+  readonly emit?: ((event: "weight", payload: RolloutPicked) => void) | undefined;
+  readonly logger?: ChartLogger | undefined;
+}
+
+### build/rollout.chunk.d.ts#RolloutOfOptions
+interface RolloutOfOptions {
+  readonly rollout: Rollout;
+  readonly omissions: readonly ChartOmission[];
+}
+
+### build/rollout.chunk.d.ts#RolloutOptionRow
+interface RolloutOptionRow {
+  readonly id: string | number;
+  readonly title: string;
+}
+
 ### build/rollout.chunk.d.ts#RolloutOptions
 interface RolloutOptions {
   readonly label: string;
@@ -7403,12 +7889,24 @@ interface RolloutOptions {
   readonly telemetry?: ChartTelemetry | undefined;
 }
 
+### build/rollout.chunk.d.ts#RolloutPicked
+interface RolloutPicked {
+  readonly weight: number;
+}
+
 ### build/rollout.chunk.d.ts#RolloutPolicy
 interface RolloutPolicy {
   readonly id: string;
   readonly name: string;
   readonly delay: readonly number[];
   readonly wait: readonly number[];
+}
+
+### build/rollout.chunk.d.ts#RolloutProps
+interface RolloutProps {
+  readonly label?: string | undefined;
+  readonly weight?: number | undefined;
+  readonly maxWeight?: number | undefined;
 }
 
 ### build/rollout.chunk.d.ts#RolloutRidge
@@ -7438,6 +7936,12 @@ interface RolloutRow {
   readonly regret: number;
   readonly wins: number;
   readonly best: boolean;
+}
+
+### build/rollout.chunk.d.ts#RolloutRows
+interface RolloutRows {
+  readonly options: readonly RolloutOptionRow[];
+  readonly measures?: readonly RolloutMeasureRow[] | undefined;
 }
 
 ### build/rollout.chunk.d.ts#RolloutView
@@ -7474,8 +7978,14 @@ declare function checkRollout(rollout: Rollout, weight: number): readonly Rollou
 ### build/rollout.chunk.d.ts#createRollout
 declare function createRollout(container: HTMLElement, options: RolloutOptions): RolloutView;
 
+### build/rollout.chunk.d.ts#mountRollout
+declare function mountRollout(element: HTMLElement, input: RolloutMountInput): RolloutMount;
+
 ### build/rollout.chunk.d.ts#rolloutCosts
 declare function rolloutCosts(policy: RolloutPolicy, weight: number): number[];
+
+### build/rollout.chunk.d.ts#rolloutOfOptions
+declare function rolloutOfOptions(rows: RolloutRows | null | undefined): RolloutOfOptions;
 
 ### build/rollout.chunk.d.ts#rolloutRidges
 declare function rolloutRidges(rollout: Rollout, weight: number): RolloutRidges;
