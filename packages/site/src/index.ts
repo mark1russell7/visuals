@@ -11,6 +11,7 @@ import { startLinked } from "./linked-demo.ts";
 import { startQueue } from "./queue-demo.ts";
 import { startRanges } from "./ranges-demo.ts";
 import { startRoom } from "./room.ts";
+import { startScheduler } from "./scheduler-demo.ts";
 
 setupTheme(byId<HTMLButtonElement>("theme"), "theme");
 
@@ -118,6 +119,14 @@ startRanges({
   views: byId("ranges-views"),
   read: byId("ranges-read"),
   table: byId("ranges-table"),
+});
+
+startScheduler({
+  lenses: byId("scheduler-lenses"),
+  player: byId("scheduler-player"),
+  queue: byId("scheduler-queue"),
+  rollout: byId("scheduler-rollout"),
+  dag: byId("scheduler-dag"),
 });
 
 // The conversation has its own layout engines. The page loads them after the two stages, so the globe does not wait.
