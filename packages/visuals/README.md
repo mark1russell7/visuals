@@ -2004,6 +2004,30 @@ createDag(document.querySelector("#finish")!, {
 - The chosen count gives the share of each task on the critical path, and the path itself.
 - The page gets the results from a Monte Carlo, for example `simulate` of `@mark1russell7/scheduler`. The view draws no picture of the graph.
 
+### The spread of the finish, from the runs
+
+A page with the runs of the Monte Carlo gives them to `dagFinishOf`. Each run has its finish time and the tasks of its critical path.
+
+```ts
+import { createDag, dagFinishOf, type DagRun } from "@mark1russell7/visuals/charts/dag";
+
+const runs: DagRun[] = [
+  { end: 9, critical: ["core", "ship"] },
+  { end: 11, critical: ["core", "ship"] },
+  { end: 15, critical: ["core", "ship"] },
+];
+createDag(document.querySelector("#finish")!, {
+  label: "The finish of the release",
+  dag: { tasks: [{ id: "core", name: "Core" }, { id: "ship", name: "Ship", deps: ["core"] }], finish: [dagFinishOf(1, runs)] },
+});
+```
+
+- `dagFinishOf` gives the quantiles 0.1, 0.5 and 0.9, the share of each task on the critical path, and the finish of each run in `ends`.
+- A run with the finish `null` has no finish in its horizon. It counts in the shares, but not in the spread.
+- When the chosen count has `ends`, the view draws the spread: 30 bins of equal width, and a table of the three bands.
+- The band `half` goes to the median, the band `most` goes to the quantile 0.9, and the band `tail` is above it. Each band has a lighter color.
+- `dagSpread` gives the bins and the bands with no page. The procedure `charts.dagSpread` of `@procedures/visuals` gives the same data.
+
 ## The telemetry of a render
 
 The line chart and the table of a shape record each render with a span and two metrics. The page gives them its tracer and its meter.

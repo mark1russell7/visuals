@@ -4,7 +4,7 @@
  */
 import type { LineData, LineFault, LineTable } from "@mark1russell7/visuals/charts/line";
 import type { ChartReference } from "@mark1russell7/visuals/charts/core";
-import type { Dag, DagFault } from "@mark1russell7/visuals/charts/dag";
+import type { Dag, DagFault, DagFinish, DagRun, DagSpread } from "@mark1russell7/visuals/charts/dag";
 import type { Rollout, RolloutFault, RolloutRow } from "@mark1russell7/visuals/charts/rollout";
 import type { ShapeCell, ShapeTable, ShapeTableColumn, ShapeTableFault, ShapeTablePart } from "@mark1russell7/visuals/charts/table";
 import * as z from "zod";
@@ -133,7 +133,7 @@ export const dagInputSchema: z.ZodType<DagInput> = z
   .object({
     dag: z.object({
       tasks: z.array(z.object({ id: z.string(), name: z.string(), deps: z.array(z.string()).optional() })),
-      finish: z.array(z.object({ workers: z.number(), p10: z.number(), p50: z.number(), p90: z.number(), critical: z.record(z.string(), z.number()) })),
+      finish: z.array(z.object({ workers: z.number(), p10: z.number(), p50: z.number(), p90: z.number(), critical: z.record(z.string(), z.number()), ends: z.array(z.number()).optional() })),
     }),
   })
   .strict();
@@ -150,5 +150,45 @@ export interface DagOutput {
 export const dagOutputSchema: z.ZodType<DagOutput> = z.object({
   paths: z.array(z.object({ workers: z.number(), path: z.array(z.string()) })),
   knee: z.number().nullable(),
-  faults: z.array(z.object({ code: z.enum(["duplicate", "name", "dependency", "cycle", "workers", "quantiles", "share"]), part: z.string(), message: z.string() })),
+  faults: z.array(z.object({ code: z.enum(["duplicate", "name", "dependency", "cycle", "workers", "quantiles", "share", "ends"]), part: z.string(), message: z.string() })),
+});
+
+/** The input of `charts.dagSpread`: the runs of a Monte Carlo over a task graph with one count of workers. */
+export interface DagSpreadInput {
+  readonly workers: number;
+  readonly runs: readonly DagRun[];
+  /** The count of the bins of the spread. The default is `DAG_SPREAD_BINS`. */
+  readonly bins?: number | undefined;
+}
+
+/** The schema of the input of `charts.dagSpread`. A run with no finish has the end `null`. It counts in the shares, but not in the spread. */
+export const dagSpreadInputSchema: z.ZodType<DagSpreadInput> = z
+  .object({
+    workers: z.number().int().positive(),
+    runs: z.array(z.object({ end: z.number().nullable(), critical: z.array(z.string()).optional() })),
+    bins: z.number().int().positive().max(1000).optional(),
+  })
+  .strict();
+
+/** The output of `charts.dagSpread`: the result for the view of a task graph, and the spread of the finish, or `null` for no finite finish. */
+export interface DagSpreadOutput {
+  readonly finish: DagFinish;
+  readonly spread: DagSpread | null;
+}
+
+const bandSchema = z.enum(["half", "most", "tail"]);
+
+/** The schema of the output of `charts.dagSpread`. */
+export const dagSpreadOutputSchema: z.ZodType<DagSpreadOutput> = z.object({
+  finish: z.object({ workers: z.number(), p10: z.number(), p50: z.number(), p90: z.number(), critical: z.record(z.string(), z.number()), ends: z.array(z.number()).optional() }),
+  spread: z
+    .object({
+      runs: z.number(),
+      p10: z.number(),
+      p50: z.number(),
+      p90: z.number(),
+      bins: z.array(z.object({ from: z.number(), to: z.number(), count: z.number(), band: bandSchema })),
+      bands: z.array(z.object({ band: bandSchema, from: z.number(), to: z.number(), count: z.number() })),
+    })
+    .nullable(),
 });

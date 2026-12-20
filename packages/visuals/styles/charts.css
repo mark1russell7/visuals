@@ -9,7 +9,7 @@
  *   --chart-line      the lines of the grid
  *   --chart-surface   the color behind the chart: the ring of a dot, of a line and of the name of a reference line, and the line between two bars of a stack
  *   --chart-focus     the outline of the picture that has the keyboard
- *   --chart-series-1  the first series: the boxes of a graph and the edges of its chosen node, the bands and the middle line of a fan, the bands from the first column of a flow, the first line of a line chart, the first group of lanes and of a queue, the bars of range cards, and the first series of a bar chart
+ *   --chart-series-1  the first series: the bins of the spread of a task graph, the boxes of a graph and the edges of its chosen node, the bands and the middle line of a fan, the bands from the first column of a flow, the first line of a line chart, the first group of lanes and of a queue, the bars of range cards, and the first series of a bar chart
  *   --chart-series-2  the second series: the first line of a fan, the bands from the second column of a flow, the second line of a line chart, the second group of lanes and of a queue, and the second series of a bar chart
  *   --chart-series-3  the third series: the second line of a fan, the bands from the third column of a flow, the third line of a line chart, the third group of lanes and of a queue, and the third series of a bar chart
  *   --chart-heat-low  the lightest color of the scale of a heat map. The other colors mix it with --chart-heat-high
@@ -1918,6 +1918,58 @@
 .visuals-dag-task[data-path] .visuals-dag-task-name {
   border-color: var(--_series-2);
   font-weight: 700;
+}
+
+/* The spread of the finish: the bins in three bands, as the fan has them, and the table of the bands. */
+.visuals-dag-spread {
+  display: block;
+  width: 100%;
+  height: var(--chart-height, 10rem);
+  overflow: visible;
+}
+
+.visuals-dag-spread[data-state="empty"],
+.visuals-dag-bands:empty,
+.visuals-dag-quantiles:empty {
+  display: none;
+}
+
+.visuals-dag-bin {
+  fill: color-mix(in srgb, var(--_series-1) 85%, transparent);
+  stroke: var(--_surface);
+  stroke-width: 1px;
+}
+
+.visuals-dag-bin[data-band="most"] {
+  fill: color-mix(in srgb, var(--_series-1) 50%, transparent);
+}
+
+.visuals-dag-bin[data-band="tail"] {
+  fill: color-mix(in srgb, var(--_series-1) 25%, transparent);
+}
+
+.visuals-dag-quantiles {
+  margin: 0.25rem 0;
+  color: var(--_quiet);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.visuals-dag-bands {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.visuals-dag-band-cell {
+  padding: 0.25rem 0.5rem;
+  border-bottom: 1px solid var(--_line);
+  text-align: end;
+}
+
+.visuals-dag-band-cell:first-child {
+  text-align: start;
 }
 
 /* A narrow page: the value of a row goes below its bar. */
