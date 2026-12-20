@@ -23,6 +23,8 @@ export interface DagFinish {
   readonly p90: number;
   /** For each task id, the share of the runs with the task on the critical path, from 0 to 1. A task with no share has 0. */
   readonly critical: Readonly<Record<string, number>>;
+  /** The finish time of each run, if the producer gives the runs. The view then draws the spread of the finish. `dagFinishOf` gives it. */
+  readonly ends?: readonly number[] | undefined;
 }
 
 /** A task graph and the results of its runs. */
@@ -34,7 +36,7 @@ export interface Dag {
 
 /** One fault of a task graph or of its results. */
 export interface DagFault {
-  readonly code: "duplicate" | "name" | "dependency" | "cycle" | "workers" | "quantiles" | "share";
+  readonly code: "duplicate" | "name" | "dependency" | "cycle" | "workers" | "quantiles" | "share" | "ends";
   /** The part with the fault, for example `finish[1]`. */
   readonly part: string;
   /** The fault in plain words, with the values. */
@@ -71,6 +73,8 @@ export function checkDag(dag: Dag): readonly DagFault[] {
     const { p10, p50, p90 } = result;
     if (!(Number.isFinite(p90) && p10 >= 0 && p10 <= p50 && p50 <= p90)) fault("quantiles", part, `${part} has the quantiles ${String(p10)}, ${String(p50)} and ${String(p90)}, not three times in increasing order`);
     for (const [id, share] of Object.entries(result.critical)) if (!(share >= 0 && share <= 1)) fault("share", `${part}.critical`, `${part}.critical has the share ${String(share)} for ${id}, not from 0 to 1`);
+    const end = result.ends?.find((value) => !(value >= 0 && value < Infinity));
+    if (end !== undefined) fault("ends", `${part}.ends`, `${part}.ends has the time ${String(end)}, not a finite time of 0 or more`);
   });
   return faults;
 }
