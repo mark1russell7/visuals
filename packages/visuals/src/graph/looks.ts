@@ -264,12 +264,21 @@ export const SMALLEST_BAR_LINE = 2.5;
 /** The smallest width on the screen of a box with children whose name stays a text in a plain picture, in CSS pixels. */
 export const SMALLEST_NAMED_BOX = 48;
 
+/** The space between a kept name and the line of its box, in units of a look. */
+const KEPT_PADDING = { x: 3, y: 1 } as const;
+
 /** The options of `plainLooks`. */
 export interface PlainLookOptions {
   /** The radius of the corners of each box, in the unit of the picture. The default is 6. */
   readonly radius?: number | undefined;
   /** The sign at the target of each route. The default is no sign. */
   readonly end?: RouteEnd | undefined;
+  /**
+   * With \`true\`, the name of a box with no child stays a text that a person can read at each zoom. The box becomes larger around it.
+   * Use it for a small graph, for example of tasks. Two such names do not overlap, so a crowded far view shows some of them.
+   * The default is a row of bars for a name that is too small to read.
+   */
+  readonly keepNames?: boolean | undefined;
 }
 
 /**
@@ -279,6 +288,7 @@ export interface PlainLookOptions {
  * - A box with children has the colors of a container, and its label has the muted color.
  * - The label of a route has a line of the color `paper` around its letters.
  * - A text that is too small to read is a row of bars. A text that is smaller than a bar has no paint.
+ * - With \`keepNames\`, the name of a box with no child stays a text too, and the box becomes larger around it.
  * - The name of a box with children stays a text in a far view, while the box is `SMALLEST_NAMED_BOX` wide or more on the screen.
  *   The name of such a box with a highlight stays a text at each size.
  */
@@ -302,6 +312,10 @@ export function plainLooks(options: PlainLookOptions = {}): PictureLooks<Picture
       // The name of a group keeps a height that a person can read, until the group is small. The pointer shows the name of a small group.
       if (tall < SMALLEST_TEXT_LINE && state.container && of?.type === "box" && (state.highlight > 0 || of.box.w * state.zoom >= SMALLEST_NAMED_BOX)) {
         return { color: theme.mutedText, halo: theme.paper, least: SMALLEST_TEXT_LINE };
+      }
+      // The box becomes larger around a name that keeps a height. The pointer and the selection show a name with no free place.
+      if (tall < SMALLEST_TEXT_LINE && options.keepNames === true && !state.container && of?.type === "box") {
+        return { color: theme.text, least: SMALLEST_TEXT_LINE, boxed: KEPT_PADDING, onTop: state.highlight > 0 };
       }
       if (tall < SMALLEST_BAR_LINE) return undefined;
       if (tall < SMALLEST_TEXT_LINE) return { color: theme.containerLine, as: "bars" };
