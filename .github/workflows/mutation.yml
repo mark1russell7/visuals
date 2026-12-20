@@ -1,0 +1,28 @@
+# The scores of the mutation lane (mutation.json): Stryker changes the code of the charts a little, and the tests must
+# detect each change (template CI.md, "Mutation"). A full run is long, so it starts each week and on request.
+# The plan of the lane starts on each pull request, in the job mutation of ci.yml.
+name: Mutation
+
+on:
+  schedule:
+    - cron: "11 4 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mutation-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # The plan job and one job for each of the 5 parts of the charts, then the gate job.
+  STATED_JOBS: 7
+  STATED_JOB_MINUTES: 300
+  STATED_REASON: one runner for each part of the charts of visuals
+
+jobs:
+  mutation:
+    uses: mark1russell7/template/.github/workflows/reusable-mutation.yml@3f74fbb093b1a8db111817c3a51d53e670a8a895 # main
+    permissions:
+      contents: read

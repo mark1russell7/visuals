@@ -1606,6 +1606,7 @@ chart.setData({ items: data.items.slice(0, 3) });
 
 The entry `/charts/catalog` has `BARS_RECORD`, the record of this chart. It names the shape `categories`, the JSON Schema of the props, and `mountBars` as the live component.
 `mountBars` gives the event `pick` with `BarsPicked`, and the event `select` with `BarsSelected`. A select always has the names of its bar, not `null`.
+A `mountBars` with no `emit` has no select: its slider tells no select keys, and its plot shows no pointer for a click.
 `mountLine` and `mountBars` also take the input `logger`.
 
 ### The cut of a long name
