@@ -52,7 +52,7 @@ export const ROLLOUT: Rollout = {
   policies: [policy("hold", "Hold the room", 4, 90), policy("backfill", "Backfill", 7, 45), policy("fill", "Fill freely", 24, 20)],
 };
 
-/** A release as a graph of tasks, with the results of made-up runs for one, two and three workers. */
+/** A release as a graph of tasks, with made-up results for one, two and three workers. */
 export const DAG: Dag = {
   tasks: [
     { id: "core", name: "Core" },

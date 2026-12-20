@@ -20,7 +20,7 @@ export interface SchedulerElements {
 }
 
 /**
- * This function starts the scheduler demo: a lens bar and a player of one queue, a rollout of three rules and the finish of a task graph.
+ * This function starts the scheduler demo. It has a lens bar and a player of one queue. It also has a rollout and a task graph.
  * Each tick starts the job that the lens puts first. A new lens changes the order of the jobs that still wait.
  */
 export function startScheduler(elements: SchedulerElements): void {

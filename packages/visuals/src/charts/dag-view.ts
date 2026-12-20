@@ -88,6 +88,7 @@ const percent = (part: number): string => `${String(Math.round(Math.min(Math.max
  * This function makes the view of a task graph in a container of a page. The style sheet `@mark1russell7/visuals/charts.css` draws it.
  *
  * The first list has one row for each count of workers. A row has a bar from p10 to p90 with a tick at the median. It also has the times as text.
+ *
  * The rows are radio buttons. The chosen count gives the shares of the second list and the critical path.
  * The view draws no picture of the graph. A page shows one with the entry `./graph`.
  */
