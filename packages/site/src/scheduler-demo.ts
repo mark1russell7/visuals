@@ -46,5 +46,5 @@ export function startScheduler(elements: SchedulerElements): void {
   });
   choice.listen(show);
   createRollout(elements.rollout, { label: "The cost of each rule for a large job", rollout: ROLLOUT, weight: 4, maxWeight: 20 });
-  createDag(elements.dag, { label: "The finish of a release", dag: DAG, workers: 2, words: { time: (days) => `${String(days)} d` } });
+  createDag(elements.dag, { label: "The finish of a release", dag: DAG, workers: 2, words: { time: (days) => `${String(Math.round(days))} d` } });
 }
