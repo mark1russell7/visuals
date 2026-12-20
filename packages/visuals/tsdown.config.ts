@@ -51,6 +51,7 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // The earlier measure was 28,326 bytes on 2026-12-12.
   ["charts/lanes", 43_300],
   // Measured: 15,422 bytes on 2026-12-20, with no doc comments. 15,422 × 1.1 = 16,964. The lens bar, with its shared choice and the render telemetry.
+  // The measure is 16,490 bytes on 2026-12-20, with `mountLensBar` for the catalog of splay. The budget stays, because the entry fits.
   ["charts/lenses", 17_000],
   // Measured: 25,645 bytes on 2026-12-12, with no doc comments. 25,645 × 1.1 = 28,210.
   // Measured: 46,717 bytes on 2026-12-19, with no doc comments. 46,717 × 1.1 = 51,389. The view has two plots and an axis of the time.
@@ -64,6 +65,7 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // Measured: 28,332 bytes on 2026-12-12, with no doc comments. 28,332 × 1.1 = 31,166.
   ["charts/ranges", 31_200],
   // Measured: 26,639 bytes on 2026-12-20, with no doc comments. 26,639 × 1.1 = 29,302. It includes the quantiles and the mean of `@mark1russell7/rigor-statistics`.
+  // The measure is 28,692 bytes on 2026-12-20, with `mountRollout` for the catalog of splay. The budget stays, because the entry fits.
   ["charts/rollout", 29_400],
   // Measured: 18,436 bytes on 2026-12-20, with no doc comments. 18,436 × 1.1 = 20,279. The player of a tick function, with the check for less motion.
   ["charts/stepper", 20_300],

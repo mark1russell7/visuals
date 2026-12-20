@@ -1930,6 +1930,13 @@ choice.listen((keys) => console.log([...keys][0]));
 - Give one choice to each bar of a page. Each bar then shows the same lens, and each view that listens changes with it.
 - The bar has one tab stop. The arrow keys, `Home` and `End` choose a lens.
 
+`mountLensBar` puts a lens bar in a page for a host of components. It reads the shape `options` of `@mark1russell7/splay/shapes`.
+
+- Each option is one lens. Its `title` is the text of the button, and its `summary` is the sentence of the lens.
+- The prop `lens` gives the first chosen lens. The event `lens` gives the id of a lens that a person chooses.
+
+The entry `/charts/catalog` has `LENSES_RECORD`, the record of this bar. It names the shape `options`, the JSON Schema of the props, and `mountLensBar` as the live component.
+
 ## A tick stepper
 
 The stepper plays a pure function that gives the next state from a state. The page draws each state.
@@ -1968,6 +1975,14 @@ createRollout(document.querySelector("#rollout")!, { label: "The cost of each ru
 - The table gives the mean cost, the cost at p90 and the opportunity cost of each policy. It marks the lowest mean cost.
 - The opportunity cost is the mean cost above the best policy of the same future.
 - The page gives the results of its simulation. This entry has no simulator.
+
+`mountRollout` puts a rollout in a page for a host of components. It reads the shape `options`.
+
+- Each option is a policy. Its measures `delay` and `wait` give one value for each future, in the sequence of the rows.
+- The chart does not read other measures. The logger gets one warning with their names.
+- The props `weight` and `maxWeight` set the control. The event `weight` gives the weight that a person sets.
+
+The entry `/charts/catalog` has `ROLLOUT_RECORD`, the record of this chart. It names the shape `options`, the JSON Schema of the props, and `mountRollout` as the live component.
 
 ## The finish of a task graph
 
@@ -2033,7 +2048,7 @@ Each chart has an entry of its own. A page with no bundler loads only the chart 
 | `/charts/core` | The parts that the charts share: the axes, the frame of a plot, the shared words and the selection of many viewers. |
 | `/charts` | Each name of the twelve entries above. A page with a bundler imports from it. |
 | `/charts/otel` | `chartTelemetry`: the tracer and the meter of the charts from the providers of the page. It imports `@opentelemetry/api`. |
-| `/charts/catalog` | The records of the charts for a catalog of components. The line chart, the bar chart, the flow chart, the heat map and the lanes have a record. |
+| `/charts/catalog` | The records of the charts for a catalog of components. The line chart, the bar chart, the flow chart, the heat map, the lanes, the lens bar and the rollout have a record. |
 
 - The build measures the JavaScript of each chart: its entry and the shared files that the entry loads.
 - Each chart has its own budget in `tsdown.config.ts`, and the build stops above a budget.
