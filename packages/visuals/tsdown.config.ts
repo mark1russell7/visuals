@@ -1,5 +1,6 @@
 import { defineConfig } from "tsdown";
 import { ignoreFaults, type BuiltCode } from "./tools/build-gates.ts";
+import { rawText } from "./tools/raw-text.ts";
 
 /**
  * The size budgets of the flat charts: one budget for each view, in bytes of JavaScript before compression.
@@ -210,6 +211,8 @@ export default defineConfig({
   sourcemap: true,
   dts: true,
   publint: true,
+  // The style sheet of the scrubber comes into `SCRUBBER_STYLE` as text, so the file `styles/scrubber.css` is its one source.
+  plugins: [rawText()],
   deps: {
     alwaysBundle: [BUNDLED, BUNDLED_TEXT, BUNDLED_GRAPH, BUNDLED_STATISTICS, BUNDLED_LAYOUT],
     onlyBundle: ["@mark1russell7/optional", BUNDLED_TEXT, "@mark1russell7/collections", BUNDLED_STATISTICS, BUNDLED_LAYOUT],
