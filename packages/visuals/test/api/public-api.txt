@@ -595,12 +595,19 @@ type ChartTelemetry: build/telemetry.chunk.d.ts#ChartTelemetry
 type ChartTick: build/frame.chunk.d.ts#ChartTick
 type ChartTracer: build/telemetry.chunk.d.ts#ChartTracer
 type ChartWords: build/words.chunk.d.ts#ChartWords
+DAG_BANDS: build/dag.chunk.d.ts#DAG_BANDS
 DAG_KNEE_GAIN: build/dag.chunk.d.ts#DAG_KNEE_GAIN
+DAG_SPREAD_BINS: build/dag.chunk.d.ts#DAG_SPREAD_BINS
 DAG_WORDS: build/dag.chunk.d.ts#DAG_WORDS
 type Dag: build/dag.chunk.d.ts#Dag
+type DagBand: build/dag.chunk.d.ts#DagBand
+type DagBandRange: build/dag.chunk.d.ts#DagBandRange
+type DagBin: build/dag.chunk.d.ts#DagBin
 type DagFault: build/dag.chunk.d.ts#DagFault
 type DagFinish: build/dag.chunk.d.ts#DagFinish
 type DagOptions: build/dag.chunk.d.ts#DagOptions
+type DagRun: build/dag.chunk.d.ts#DagRun
+type DagSpread: build/dag.chunk.d.ts#DagSpread
 type DagTask: build/dag.chunk.d.ts#DagTask
 type DagView: build/dag.chunk.d.ts#DagView
 type DagWords: build/dag.chunk.d.ts#DagWords
@@ -954,7 +961,9 @@ createShapeTable: build/table.chunk.d.ts#createShapeTable
 createStepper: build/stepper.chunk.d.ts#createStepper
 criticalPath: build/dag.chunk.d.ts#criticalPath
 criticalShare: build/dag.chunk.d.ts#criticalShare
+dagFinishOf: build/dag.chunk.d.ts#dagFinishOf
 dagKnee: build/dag.chunk.d.ts#dagKnee
+dagSpread: build/dag.chunk.d.ts#dagSpread
 drawnReferences: build/log.chunk.d.ts#drawnReferences
 fanBands: build/fan.chunk.d.ts#fanBands
 fanFormat: build/fan.chunk.d.ts#fanFormat
@@ -1211,12 +1220,19 @@ valueText: build/axis.chunk.d.ts#valueText
 
 ## ./charts/dag (build/charts/dag.d.ts): names
 
+DAG_BANDS: build/dag.chunk.d.ts#DAG_BANDS
 DAG_KNEE_GAIN: build/dag.chunk.d.ts#DAG_KNEE_GAIN
+DAG_SPREAD_BINS: build/dag.chunk.d.ts#DAG_SPREAD_BINS
 DAG_WORDS: build/dag.chunk.d.ts#DAG_WORDS
 type Dag: build/dag.chunk.d.ts#Dag
+type DagBand: build/dag.chunk.d.ts#DagBand
+type DagBandRange: build/dag.chunk.d.ts#DagBandRange
+type DagBin: build/dag.chunk.d.ts#DagBin
 type DagFault: build/dag.chunk.d.ts#DagFault
 type DagFinish: build/dag.chunk.d.ts#DagFinish
 type DagOptions: build/dag.chunk.d.ts#DagOptions
+type DagRun: build/dag.chunk.d.ts#DagRun
+type DagSpread: build/dag.chunk.d.ts#DagSpread
 type DagTask: build/dag.chunk.d.ts#DagTask
 type DagView: build/dag.chunk.d.ts#DagView
 type DagWords: build/dag.chunk.d.ts#DagWords
@@ -1224,7 +1240,9 @@ checkDag: build/dag.chunk.d.ts#checkDag
 createDag: build/dag.chunk.d.ts#createDag
 criticalPath: build/dag.chunk.d.ts#criticalPath
 criticalShare: build/dag.chunk.d.ts#criticalShare
+dagFinishOf: build/dag.chunk.d.ts#dagFinishOf
 dagKnee: build/dag.chunk.d.ts#dagKnee
+dagSpread: build/dag.chunk.d.ts#dagSpread
 
 ## ./charts/fan (build/charts/fan.d.ts): names
 
@@ -4014,8 +4032,14 @@ declare function fitChipOf(chip: FitChip): {
   readonly faults: readonly ChartOmission[];
 };
 
+### build/dag.chunk.d.ts#DAG_BANDS
+declare const DAG_BANDS: readonly DagBand[];
+
 ### build/dag.chunk.d.ts#DAG_KNEE_GAIN
 declare const DAG_KNEE_GAIN = .05;
+
+### build/dag.chunk.d.ts#DAG_SPREAD_BINS
+declare const DAG_SPREAD_BINS = 30;
 
 ### build/dag.chunk.d.ts#DAG_WORDS
 declare const DAG_WORDS: DagWords;
@@ -4026,9 +4050,28 @@ interface Dag {
   readonly finish: readonly DagFinish[];
 }
 
+### build/dag.chunk.d.ts#DagBand
+type DagBand = "half" | "most" | "tail";
+
+### build/dag.chunk.d.ts#DagBandRange
+interface DagBandRange {
+  readonly band: DagBand;
+  readonly from: number;
+  readonly to: number;
+  readonly count: number;
+}
+
+### build/dag.chunk.d.ts#DagBin
+interface DagBin {
+  readonly from: number;
+  readonly to: number;
+  readonly count: number;
+  readonly band: DagBand;
+}
+
 ### build/dag.chunk.d.ts#DagFault
 interface DagFault {
-  readonly code: "duplicate" | "name" | "dependency" | "cycle" | "workers" | "quantiles" | "share";
+  readonly code: "duplicate" | "name" | "dependency" | "cycle" | "workers" | "quantiles" | "share" | "ends";
   readonly part: string;
   readonly message: string;
 }
@@ -4040,6 +4083,7 @@ interface DagFinish {
   readonly p50: number;
   readonly p90: number;
   readonly critical: Readonly<Record<string, number>>;
+  readonly ends?: readonly number[] | undefined;
 }
 
 ### build/dag.chunk.d.ts#DagOptions
@@ -4052,6 +4096,22 @@ interface DagOptions {
   readonly onTask?: ((id: string) => void) | undefined;
   readonly logger?: ChartLogger | undefined;
   readonly telemetry?: ChartTelemetry | undefined;
+}
+
+### build/dag.chunk.d.ts#DagRun
+interface DagRun {
+  readonly end: number | null;
+  readonly critical?: readonly string[] | undefined;
+}
+
+### build/dag.chunk.d.ts#DagSpread
+interface DagSpread {
+  readonly runs: number;
+  readonly p10: number;
+  readonly p50: number;
+  readonly p90: number;
+  readonly bins: readonly DagBin[];
+  readonly bands: readonly DagBandRange[];
 }
 
 ### build/dag.chunk.d.ts#DagTask
@@ -4084,6 +4144,10 @@ interface DagWords {
   readonly critical: string;
   readonly path: (names: readonly string[]) => string;
   readonly share: (share: number) => string;
+  readonly spreadHead: (workers: string, runs: number) => string;
+  readonly quantiles: (p10: string, p50: string, p90: string) => string;
+  readonly band: (band: DagBand) => string;
+  readonly bandColumns: readonly [string, string, string, string];
 }
 
 ### build/dag.chunk.d.ts#checkDag
@@ -4098,8 +4162,14 @@ declare function criticalPath(tasks: readonly DagTask[], critical: Readonly<Reco
 ### build/dag.chunk.d.ts#criticalShare
 declare function criticalShare(critical: Readonly<Record<string, number>>, id: string): number;
 
+### build/dag.chunk.d.ts#dagFinishOf
+declare function dagFinishOf(workers: number, runs: readonly DagRun[]): DagFinish;
+
 ### build/dag.chunk.d.ts#dagKnee
 declare function dagKnee(finish: readonly DagFinish[], gain?: number): number | undefined;
+
+### build/dag.chunk.d.ts#dagSpread
+declare function dagSpread(ends: readonly number[], bins?: number): DagSpread | undefined;
 
 ### build/extent.chunk.d.ts#FIELD_OF_VIEW
 declare const FIELD_OF_VIEW = 32;

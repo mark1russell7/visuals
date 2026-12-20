@@ -28,7 +28,9 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // Measured: 7,543 bytes on 2026-12-19, with no doc comments. 7,543 × 1.1 = 8,297. The fit chip: a sign of the shape of its tone and its word.
   ["charts/chips", 8_300],
   // Measured: 23,367 bytes on 2026-12-20, with no doc comments. 23,367 × 1.1 = 25,703. It includes the strongly connected components of collections, which find a loop of the tasks.
-  ["charts/dag", 25_800],
+  // Measured: 33,608 bytes on 2026-12-20, with no doc comments. 33,608 × 1.1 = 36,969. The view now draws the spread of the finish of the runs:
+  // the bins in three bands, the ticks of the shared axis and a table of the bands. It includes the quantiles of `@mark1russell7/rigor-statistics`.
+  ["charts/dag", 37_000],
   // Measured: 25,752 bytes on 2026-12-12, with no doc comments. 25,752 × 1.1 = 28,327.
   ["charts/fan", 28_400],
   // Measured: 48,737 bytes on 2026-12-19, with no doc comments. 48,737 × 1.1 = 53,611.

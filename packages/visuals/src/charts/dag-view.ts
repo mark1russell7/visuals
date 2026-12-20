@@ -1,4 +1,6 @@
 import { chartElements, setAttribute as set, tabStop } from "./dom.ts";
+import { tightAxis } from "./axis.ts";
+import { dagSpread, type DagBand } from "./dag-runs.ts";
 import { DAG_KNEE_GAIN, checkDag, criticalPath, criticalShare, dagKnee, type Dag, type DagFault, type DagFinish, type DagTask } from "./dag-model.ts";
 import { choiceKey } from "./lenses-model.ts";
 import { omissionLog, type ChartLogger } from "./log.ts";
@@ -27,6 +29,14 @@ export interface DagWords {
   readonly path: (names: readonly string[]) => string;
   /** This function gives the text of the share of a task. */
   readonly share: (share: number) => string;
+  /** This function gives the head of the spread of the finish, from the text of the count of workers and the count of the runs. */
+  readonly spreadHead: (workers: string, runs: number) => string;
+  /** This function gives the text of the three quantiles of the spread, from the texts of its three times. */
+  readonly quantiles: (p10: string, p50: string, p90: string) => string;
+  /** This function gives the name of a band of the spread. */
+  readonly band: (band: DagBand) => string;
+  /** The heads of the columns of the table of the bands: the band, its start, its end and its count of runs. */
+  readonly bandColumns: readonly [string, string, string, string];
 }
 
 /** The English words of the view of a task graph. */
@@ -41,6 +51,10 @@ export const DAG_WORDS: DagWords = {
   critical: "Share of the runs with each task on the critical path",
   path: (names) => `Critical path: ${names.join(" → ")}`,
   share: (share) => `${String(Math.round(share * 100))}%`,
+  spreadHead: (workers, runs) => `Spread of the finish with ${workers}, ${String(runs)} runs`,
+  quantiles: (p10, p50, p90) => `p10 ${p10} · p50 ${p50} · p90 ${p90}`,
+  band: (band) => (band === "half" ? "Up to the median" : band === "most" ? "Median to p90" : "Above p90"),
+  bandColumns: ["Band", "From", "To", "Runs"],
 };
 
 /** The options of the view of a task graph. */
@@ -90,10 +104,11 @@ const percent = (part: number): string => `${String(Math.round(Math.min(Math.max
  * The first list has one row for each count of workers. A row has a bar from p10 to p90 with a tick at the median. It also has the times as text.
  *
  * The rows are radio buttons. The chosen count gives the shares of the second list and the critical path.
+ * A chosen result can have the finish of each run in `ends`. Then the view also draws the spread of the finish: bins in three bands, and a table of the bands.
  * The view draws no picture of the graph. A page shows one with the entry `./graph`.
  */
 export function createDag(container: HTMLElement, options: DagOptions): DagView {
-  const { make, shape } = chartElements(container.ownerDocument);
+  const { make, shape, text } = chartElements(container.ownerDocument);
   const words: DagWords = { ...DAG_WORDS, ...options.words };
   const log = omissionLog("dag", options.logger);
   const record = renderTelemetry("dag", options.telemetry);
@@ -116,7 +131,11 @@ export function createDag(container: HTMLElement, options: DagOptions): DagView 
   const chain = make("p", "visuals-dag-path");
   chain.setAttribute("aria-live", "polite");
   const tasks = make("ul", "visuals-dag-tasks");
-  element.append(note, finishHead, rows, knee, criticalHead, chain, tasks);
+  const spreadHead = make("p", "visuals-dag-head");
+  const spreadPicture = shape("svg", "visuals-dag-spread", { role: "img", focusable: "false" });
+  const quantiles = make("p", "visuals-dag-quantiles");
+  const bands = make("table", "visuals-dag-bands");
+  element.append(note, finishHead, rows, knee, spreadHead, spreadPicture, quantiles, bands, criticalHead, chain, tasks);
 
   const chosen = (): DagFinish | undefined => (faults.length > 0 ? undefined : (dag.finish.find((result) => result.workers === workers) ?? dag.finish[0]));
   const span = (name: string, content: string): HTMLSpanElement => {
@@ -143,8 +162,55 @@ export function createDag(container: HTMLElement, options: DagOptions): DagView 
     return item;
   }
 
+  /** This function makes one row of the table of the bands, with a head cell or data cells. */
+  function bandRow(cell: "th" | "td", texts: readonly string[], band?: DagBand): HTMLTableRowElement {
+    const row = make("tr", "visuals-dag-band");
+    if (band !== undefined) row.setAttribute("data-band", band);
+    row.append(...texts.map((text) => {
+      const made = make(cell, "visuals-dag-band-cell");
+      made.textContent = text;
+      return made;
+    }));
+    return row;
+  }
+
+  /** This function draws the spread of the finish of the chosen count: the bins, the quantiles and the table of the bands. */
+  function drawSpread(now: DagFinish | undefined): number {
+    const spread = now?.ends === undefined ? undefined : dagSpread(now.ends);
+    set(spreadPicture, "data-state", spread === undefined ? "empty" : "ready");
+    if (now === undefined || spread === undefined) {
+      spreadHead.textContent = "";
+      quantiles.textContent = "";
+      spreadPicture.replaceChildren();
+      bands.replaceChildren();
+      return 0;
+    }
+    const low = spread.bins[0]?.from ?? 0;
+    const length = (spread.bins.at(-1)?.to ?? low) - low;
+    const at = (value: number): number => (length > 0 ? (value - low) / length : 0.5);
+    const tallest = Math.max(1, ...spread.bins.map((bin) => bin.count));
+    const [p10, p50, p90] = [spread.p10, spread.p50, spread.p90].map(words.time) as [string, string, string];
+    spreadHead.textContent = words.spreadHead(words.workers(now.workers), spread.runs);
+    quantiles.textContent = words.quantiles(p10, p50, p90);
+    spreadPicture.setAttribute("aria-label", quantiles.textContent);
+    const width = 1 / spread.bins.length;
+    const marks: SVGElement[] = spread.bins.map((bin, index) => {
+      const part = bin.count / tallest;
+      const made = shape("rect", "visuals-dag-bin", { x: percent(length > 0 ? index * width : 0), y: percent(0.82 * (1 - part)), width: percent(length > 0 ? width : 1), height: percent(0.82 * part) });
+      made.setAttribute("data-band", bin.band);
+      return made;
+    });
+    for (const tick of length > 0 ? tightAxis(low, low + length).ticks : [low]) {
+      const place = at(tick);
+      marks.push(text(words.time(tick), { x: percent(place), y: "98%", "text-anchor": place < 0.05 ? "start" : place > 0.95 ? "end" : "middle" }));
+    }
+    spreadPicture.replaceChildren(...marks);
+    bands.replaceChildren(bandRow("th", words.bandColumns), ...spread.bands.map((band) => bandRow("td", [words.band(band.band), words.time(band.from), words.time(band.to), String(band.count)], band.band)));
+    return spread.bins.length;
+  }
+
   /** This function marks the chosen count and draws the shares and the path of that count. */
-  function show(focus: boolean): void {
+  function show(focus: boolean): number {
     const now = chosen();
     buttons.forEach((button, at) => {
       const on = dag.finish[at] === now;
@@ -157,6 +223,7 @@ export function createDag(container: HTMLElement, options: DagOptions): DagView 
     chain.textContent = names.length === 0 ? "" : words.path(names);
     const ranked = now === undefined ? [] : [...dag.tasks].sort((a, b) => criticalShare(shares, b.id) - criticalShare(shares, a.id));
     tasks.replaceChildren(...ranked.map((task) => taskRow(task, criticalShare(shares, task.id))));
+    return drawSpread(now);
   }
 
   function pick(at: number, focus: boolean): void {
@@ -205,9 +272,9 @@ export function createDag(container: HTMLElement, options: DagOptions): DagView 
       const after = dagKnee(results);
       knee.textContent = after === undefined ? "" : words.knee(after);
       workers = chosen()?.workers ?? workers;
-      show(false);
+      const bins = show(false);
       void log(options.label, faults);
-      return { state, marks: state === "ready" ? dag.tasks.length : 0 };
+      return { state, marks: state === "ready" ? dag.tasks.length + bins : 0 };
     });
   }
 
