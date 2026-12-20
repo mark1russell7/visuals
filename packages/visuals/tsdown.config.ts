@@ -25,6 +25,8 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // Measured: 7,543 bytes on 2026-12-19, with no doc comments. 7,543 × 1.1 = 8,297. The fit chip: a sign of the shape of its tone and its word.
   ["charts/chips", 8_300],
   // Measured: 25,752 bytes on 2026-12-12, with no doc comments. 25,752 × 1.1 = 28,327.
+  // Measured: 23,367 bytes on 2026-12-20, with no doc comments. 23,367 × 1.1 = 25,703. It includes the strongly connected components of collections, which find a loop of the tasks.
+  ["charts/dag", 25_800],
   ["charts/fan", 28_400],
   // Measured: 48,737 bytes on 2026-12-19, with no doc comments. 48,737 × 1.1 = 53,611.
   // It includes the table view of `./charts/table`, about 17,000 bytes: the chart shows the table when it has no picture.
@@ -45,6 +47,8 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // The earlier measure was 33,501 bytes on 2026-12-15. The view now draws reference lines, dashed series and axis limits, and records each part that it does not draw.
   // The records go to the logger of the page. Only in Node, the view loads the logger of otel-ts.
   // The measure is 50,258 bytes on 2026-12-19, with a span and the metrics of each render. The budget stays, because the entry fits.
+  // Measured: 15,422 bytes on 2026-12-20, with no doc comments. 15,422 × 1.1 = 16,964. The lens bar, with its shared choice and the render telemetry.
+  ["charts/lenses", 17_000],
   ["charts/line", 51_400],
   ["charts/queue", 28_300],
   // Measured: 28,332 bytes on 2026-12-12, with no doc comments. 28,332 × 1.1 = 31,166.
@@ -55,6 +59,10 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // Measured: 23,456 bytes on 2026-12-19. 23,456 × 1.1 = 25,802. The view now shows a link in each cell of a column of the kind `link`.
   // Measured: 24,951 bytes on 2026-12-19. 24,951 × 1.1 = 27,446. The view now records a span and the metrics of each render, when the page gives its telemetry.
   // Measured: 27,506 bytes on 2026-12-19, with no doc comments. 27,506 × 1.1 = 30,257. The view has the link cell and the render telemetry together.
+  // Measured: 26,639 bytes on 2026-12-20, with no doc comments. 26,639 × 1.1 = 29,302. It includes the quantiles and the mean of `@mark1russell7/rigor-statistics`.
+  ["charts/rollout", 29_400],
+  // Measured: 18,436 bytes on 2026-12-20, with no doc comments. 18,436 × 1.1 = 20,279. The player of a tick function, with the check for less motion.
+  ["charts/stepper", 20_300],
   ["charts/table", 30_300],
 ]);
 
@@ -82,6 +90,9 @@ const BUNDLED_TEXT = "@mark1russell7/text";
 
 /** The entry of the graph functions of collections. `./charts/flow` finds the loops of a flow with its strongly connected components, so the build copies their code. */
 const BUNDLED_GRAPH = "@mark1russell7/collections/graph";
+
+/** The package of the quantiles and the means of `./charts/rollout`. The build copies only their code. */
+const BUNDLED_STATISTICS = "@mark1russell7/rigor-statistics";
 
 /** The name of the module of the logs of otel-ts. A view loads it with a dynamic import, only in Node. */
 const OTEL_LOG = "@mark1russell7/otel-ts/log";
@@ -189,15 +200,19 @@ export default defineConfig({
     "src/charts/catalog.ts",
     "src/charts/chips.ts",
     "src/charts/core.ts",
+    "src/charts/dag.ts",
     "src/charts/fan.ts",
     "src/charts/flow.ts",
     "src/charts/heat.ts",
     "src/charts/held.ts",
     "src/charts/lanes.ts",
+    "src/charts/lenses.ts",
     "src/charts/line.ts",
     "src/charts/otel.ts",
     "src/charts/queue.ts",
     "src/charts/ranges.ts",
+    "src/charts/rollout.ts",
+    "src/charts/stepper.ts",
     "src/charts/table.ts",
   ],
   outDir: "build",
@@ -207,7 +222,7 @@ export default defineConfig({
   sourcemap: true,
   dts: true,
   publint: true,
-  deps: { alwaysBundle: [BUNDLED, BUNDLED_TEXT, BUNDLED_GRAPH], onlyBundle: ["@mark1russell7/optional", BUNDLED_TEXT, "@mark1russell7/collections"] },
+  deps: { alwaysBundle: [BUNDLED, BUNDLED_TEXT, BUNDLED_GRAPH, BUNDLED_STATISTICS], onlyBundle: ["@mark1russell7/optional", BUNDLED_TEXT, "@mark1russell7/collections", BUNDLED_STATISTICS] },
   outputOptions: { comments: JS_COMMENTS },
   hooks: {
     "build:done": ({ chunks }) => {

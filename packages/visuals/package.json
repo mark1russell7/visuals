@@ -54,15 +54,19 @@
     "./charts/catalog": "./src/charts/catalog.ts",
     "./charts/chips": "./src/charts/chips.ts",
     "./charts/core": "./src/charts/core.ts",
+    "./charts/dag": "./src/charts/dag.ts",
     "./charts/fan": "./src/charts/fan.ts",
     "./charts/flow": "./src/charts/flow.ts",
     "./charts/heat": "./src/charts/heat.ts",
     "./charts/held": "./src/charts/held.ts",
     "./charts/lanes": "./src/charts/lanes.ts",
+    "./charts/lenses": "./src/charts/lenses.ts",
     "./charts/line": "./src/charts/line.ts",
     "./charts/otel": "./src/charts/otel.ts",
     "./charts/queue": "./src/charts/queue.ts",
     "./charts/ranges": "./src/charts/ranges.ts",
+    "./charts/rollout": "./src/charts/rollout.ts",
+    "./charts/stepper": "./src/charts/stepper.ts",
     "./charts/table": "./src/charts/table.ts",
     "./charts.css": "./styles/charts.css",
     "./package.json": "./package.json"
@@ -83,6 +87,7 @@
     "@mark1russell7/layout-contract": "^0.12.0",
     "@mark1russell7/optional": "^1.7.0",
     "@mark1russell7/otel-ts": "^0.16.9",
+    "@mark1russell7/rigor-statistics": "^0.2.36",
     "@opentelemetry/api": "^1.10.0"
   },
   "peerDependencies": {
@@ -218,6 +223,11 @@
         "import": "./build/charts/core.js",
         "default": "./build/charts/core.js"
       },
+      "./charts/dag": {
+        "types": "./build/charts/dag.d.ts",
+        "import": "./build/charts/dag.js",
+        "default": "./build/charts/dag.js"
+      },
       "./charts/fan": {
         "types": "./build/charts/fan.d.ts",
         "import": "./build/charts/fan.js",
@@ -243,6 +253,11 @@
         "import": "./build/charts/lanes.js",
         "default": "./build/charts/lanes.js"
       },
+      "./charts/lenses": {
+        "types": "./build/charts/lenses.d.ts",
+        "import": "./build/charts/lenses.js",
+        "default": "./build/charts/lenses.js"
+      },
       "./charts/line": {
         "types": "./build/charts/line.d.ts",
         "import": "./build/charts/line.js",
@@ -262,6 +277,16 @@
         "types": "./build/charts/ranges.d.ts",
         "import": "./build/charts/ranges.js",
         "default": "./build/charts/ranges.js"
+      },
+      "./charts/rollout": {
+        "types": "./build/charts/rollout.d.ts",
+        "import": "./build/charts/rollout.js",
+        "default": "./build/charts/rollout.js"
+      },
+      "./charts/stepper": {
+        "types": "./build/charts/stepper.d.ts",
+        "import": "./build/charts/stepper.js",
+        "default": "./build/charts/stepper.js"
       },
       "./charts/table": {
         "types": "./build/charts/table.d.ts",
