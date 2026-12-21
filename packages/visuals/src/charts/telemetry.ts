@@ -27,7 +27,7 @@ export const CHART_METRICS = {
 export const CHART_RENDER_ATTRIBUTES = {
   /** The kind of the chart, for example `line` or `table`. It is the same attribute as on the log records of the charts. */
   kind: "visuals.chart.kind",
-  /** The cause of the render: `create`, `data` or `size`. */
+  /** The cause of the render: `create`, `data` or `size`. A scene also has `theme` and `context`. */
   cause: "visuals.chart.cause",
   /** The state of the chart after the render: `ready`, `empty` or `fault`. */
   state: "visuals.chart.state",
@@ -37,8 +37,11 @@ export const CHART_RENDER_ATTRIBUTES = {
   error: "error.type",
 } as const;
 
-/** The cause of a render: the first render, new data, or a new size of the container. */
-export type ChartRenderCause = "create" | "data" | "size";
+/**
+ * The cause of a render: the first render, new data, or a new size of the container.
+ * A scene also has a render for a new color scheme (`theme`), and for a WebGL context that goes or comes back (`context`).
+ */
+export type ChartRenderCause = "create" | "data" | "size" | "theme" | "context";
 
 /** The attributes of a span or a metric point. */
 export type ChartAttributes = Readonly<Record<string, string | number>>;
@@ -89,6 +92,8 @@ export interface ChartTelemetry {
 export interface ChartRenderFacts {
   readonly state: string;
   readonly marks: number;
+  /** The error of a render that shows a different view in the place of its picture. The span and the metric points have its type, and no caller gets it. */
+  readonly error?: unknown;
 }
 
 /** This function records one render of a chart around `run`. An error of `run` goes to the caller after its record. */
@@ -131,6 +136,14 @@ function instrumentsOf(meter: ChartMeter): { readonly renders: ChartCounter; rea
 /** This function gives the low-cardinality type of an error: the name of an `Error`, or `_OTHER`. */
 const errorType = (error: unknown): string => (error instanceof Error ? error.name : "_OTHER");
 
+/** This function records an error on the span of a render. */
+const fail = (span: ChartSpan | undefined, error: unknown): void =>
+  void safe(() => {
+    span?.recordException(error instanceof Error ? error : String(error));
+    span?.setStatus({ code: STATUS_ERROR, message: error instanceof Error ? error.message : String(error) });
+    span?.setAttributes({ [CHART_RENDER_ATTRIBUTES.error]: errorType(error) });
+  });
+
 /**
  * This function gives the function that records each render of one chart. `kind` is the kind of the chart, for example `line`.
  * Each render gets one span and one point of each metric. The span has the count of the marks. No signal has the name of the chart or a value of its data.
@@ -147,14 +160,14 @@ export function renderTelemetry(kind: string, telemetry: ChartTelemetry | undefi
     try {
       const facts = run();
       point = { ...start, [CHART_RENDER_ATTRIBUTES.state]: facts.state };
+      if (facts.error !== undefined) {
+        point = { ...point, [CHART_RENDER_ATTRIBUTES.error]: errorType(facts.error) };
+        fail(span, facts.error);
+      }
       safe(() => span?.setAttributes({ [CHART_RENDER_ATTRIBUTES.state]: facts.state, [CHART_RENDER_ATTRIBUTES.marks]: facts.marks }));
     } catch (error) {
       point = { ...start, [CHART_RENDER_ATTRIBUTES.error]: errorType(error) };
-      safe(() => {
-        span?.recordException(error instanceof Error ? error : String(error));
-        span?.setStatus({ code: STATUS_ERROR, message: error instanceof Error ? error.message : String(error) });
-        span?.setAttributes({ [CHART_RENDER_ATTRIBUTES.error]: errorType(error) });
-      });
+      fail(span, error);
       throw error;
     } finally {
       const seconds = (performance.now() - started) / 1000;

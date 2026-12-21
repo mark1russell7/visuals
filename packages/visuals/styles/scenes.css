@@ -1,0 +1,212 @@
+/*
+ * The style sheet of the scenes of @mark1russell7/visuals. The mount of a scene gives it to its page or to its shadow root, so a page loads no file.
+ *
+ * A scene takes its font from the page, and its colors follow the property `color-scheme`. A page changes the look with these custom properties,
+ * on an element around the scene:
+ *
+ *   --scene-ink     the texts
+ *   --scene-paper   the color behind the picture
+ *   --scene-line    the lines of the table and the line around the picture
+ *   --scene-focus   the outline of the part that has the keyboard
+ *   --scene-height  the height of the picture
+ */
+.visuals-scene {
+  --_ink: var(--scene-ink, light-dark(#1c1c1a, #ececea));
+  --_paper: var(--scene-paper, light-dark(#fbfbfa, #161615));
+  --_line: var(--scene-line, color-mix(in srgb, var(--_ink) 18%, transparent));
+  --_quiet: color-mix(in srgb, var(--_ink) 72%, transparent);
+  --_focus: var(--scene-focus, light-dark(#1f5fa8, #6fb3f2));
+  --labels-ink: var(--_ink);
+  --labels-halo: var(--_paper);
+  --floor-ink: var(--_ink);
+  --floor-surface: var(--_paper);
+  --floor-accent: var(--_focus);
+  --scrubber-ink: var(--_ink);
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  width: 100%;
+  color: var(--_ink);
+  text-align: start;
+  /* This color tells the mount the color scheme of the page. The outline has no style, so no person sees it. Its change starts the event of a transition. */
+  outline-color: light-dark(#000000, #ffffff);
+  transition: outline-color 1ms;
+}
+
+.visuals-scene[data-kind][hidden],
+.visuals-scene [hidden] {
+  display: none;
+}
+
+.visuals-scene-box {
+  position: relative;
+  box-sizing: border-box;
+  height: var(--scene-height, clamp(16rem, 62vw, 30rem));
+  overflow: hidden;
+  border: 1px solid var(--_line);
+  border-radius: 0.5rem;
+  background: var(--_paper);
+}
+
+/* A control has the height of its content, and no border. */
+.visuals-scene-control > .visuals-scene-box {
+  height: auto;
+  overflow: visible;
+  border: 0;
+  background: none;
+}
+
+.visuals-scene-live {
+  position: absolute;
+  inset: 0;
+}
+
+.visuals-scene-control .visuals-scene-live {
+  position: static;
+}
+
+.visuals-scene-live canvas:focus-visible {
+  outline: 2px solid var(--_focus);
+  outline-offset: -2px;
+}
+
+.visuals-scene-still {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(17.5rem, 100%), 1fr));
+  align-items: center;
+  gap: 0.75rem;
+  overflow: auto;
+}
+
+/* One still fills the box. A list of stills scrolls in the box. */
+.visuals-scene-still[data-count="1"] {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+.visuals-scene-still[data-count="1"] > .visuals-scene-picture {
+  height: 100%;
+}
+
+.visuals-scene-still:not([data-count="1"]) {
+  align-content: start;
+  padding: 0.75rem;
+}
+
+.visuals-scene-note {
+  margin: 0;
+  color: var(--_quiet);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.visuals-scene-walk {
+  display: grid;
+  grid-template-columns: minmax(6rem, 14rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.visuals-scene-range {
+  width: 100%;
+  min-height: 1.75rem;
+  margin: 0;
+  accent-color: var(--_focus);
+  cursor: pointer;
+}
+
+.visuals-scene-range:focus-visible,
+.visuals-scene-summary:focus-visible,
+.visuals-scene .visuals-table-box:focus-visible {
+  border-radius: 0.25rem;
+  outline: 2px solid var(--_focus);
+  outline-offset: 2px;
+}
+
+.visuals-scene-readout {
+  font-size: 0.875rem;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.visuals-scene-summary {
+  width: fit-content;
+  color: var(--_quiet);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.visuals-scene-sheet {
+  max-height: 20rem;
+  margin-top: 0.5rem;
+  overflow: auto;
+}
+
+/* The table of the data. The style sheet of the charts does not come into a shadow root, so the table has its rules here. */
+.visuals-scene .visuals-table-parts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.visuals-scene .visuals-table-box {
+  overflow-x: auto;
+}
+
+.visuals-scene .visuals-table-grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.visuals-scene .visuals-table-title {
+  padding: 0 0 0.25rem;
+  font-weight: 600;
+  text-align: start;
+}
+
+.visuals-scene .visuals-table-head,
+.visuals-scene .visuals-table-cell {
+  padding: 0.25rem 0.75rem 0.25rem 0;
+  border-bottom: 1px solid var(--_line);
+  font-weight: 400;
+  text-align: start;
+  vertical-align: top;
+}
+
+.visuals-scene .visuals-table-names .visuals-table-head {
+  color: var(--_quiet);
+  white-space: nowrap;
+}
+
+.visuals-scene .visuals-table-grid [data-kind="number"] {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.visuals-scene .visuals-table-message {
+  margin: 0;
+  color: var(--_quiet);
+  font-size: 0.875rem;
+}
+
+/* A narrow page has the text below the slider, so the text has the full width. */
+@media (width <= 30rem) {
+  .visuals-scene-walk {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.125rem;
+  }
+}
+
+/* A touch screen needs a larger target. */
+@media (pointer: coarse) {
+  .visuals-scene-range,
+  .visuals-scene-summary {
+    min-height: 2.75rem;
+  }
+}

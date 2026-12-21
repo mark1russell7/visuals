@@ -1,6 +1,6 @@
 import { chartElements, hasFocus, setAttribute as set, tabStop } from "./dom.ts";
 import { PICK_KEYS, markSelected, pickKeys, selectedPart, type ChartSelection } from "./selection.ts";
-import { isShapeLink, shapeCellText, tableOf, type ShapeCell, type ShapeLink, type ShapeTable, type ShapeTableColumn, type ShapeTablePart } from "./shape-table-model.ts";
+import { isShapeLink, shapeCellText, tableOf, type ShapeCell, type ShapeLink, type ShapeTable, type ShapeTableColumn, type ShapeTablePart, type ShapeTableSpec } from "./shape-table-model.ts";
 import { renderTelemetry, type ChartRenderFacts, type ChartTelemetry } from "./telemetry.ts";
 import { CHART_WORDS } from "./words.ts";
 
@@ -37,8 +37,10 @@ export interface ShapeTableRow {
 
 /** The options of the view of the table of a shape. */
 export interface ShapeTableOptions {
-  /** The id of the shape of the data: a key of `SHAPE_TABLES`. */
+  /** The id of the shape of the data: a key of `SHAPE_TABLES`, or of `specs`. */
   readonly shape: string;
+  /** The tables by the id of the shape, for a shape that is not in the registry of splay. The default is `SHAPE_TABLES`. */
+  readonly specs?: Readonly<Record<string, ShapeTableSpec>> | undefined;
   /** The data of the shape, for example the same data that the chart has. */
   readonly data: unknown;
   /** The name of the table for a person who does not see it, for example "The requests of each day". */
@@ -90,7 +92,7 @@ export function createShapeTable(container: HTMLElement, options: ShapeTableOpti
   const words: ShapeTableWords = { ...SHAPE_TABLE_WORDS, ...options.words };
   const { selection } = options;
   let { shape, label } = options;
-  let table = tableOf(shape, options.data);
+  let table = tableOf(shape, options.data, options.specs);
 
   const element = make("div", "visuals-chart visuals-table");
   element.setAttribute("role", "group");
@@ -249,7 +251,7 @@ export function createShapeTable(container: HTMLElement, options: ShapeTableOpti
     setData(data, look): void {
       shape = look?.shape ?? shape;
       label = look?.label ?? label;
-      table = tableOf(shape, data);
+      table = tableOf(shape, data, options.specs);
       render("data", draw);
     },
     dispose(): void {
