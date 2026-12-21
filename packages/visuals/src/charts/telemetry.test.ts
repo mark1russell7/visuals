@@ -4,6 +4,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { fakeHost } from "../../test/fake-page.ts";
 import { mountTree } from "./graph-mount.ts";
 import { createGraph } from "./graph-view.ts";
+import { mountHeat } from "./heat-mount.ts";
+import { createHeat } from "./heat-view.ts";
 import { mountLine } from "./line-mount.ts";
 import { createLine } from "./line-view.ts";
 import { chartTelemetry } from "./otel.ts";
@@ -15,6 +17,8 @@ const DAY = 86_400_000;
 /** A name that no signal has: the telemetry has no name of a chart and no text of its data. */
 const PRIVATE = "Private name 7f3c";
 const POINTS = { points: [{ series: PRIVATE, time: 0, value: 3 }, { series: PRIVATE, time: DAY, value: 5 }, { series: PRIVATE, time: 2 * DAY, value: 4 }] };
+/** A heat map with two rows and two columns. One pair has no item, and the names of the rows are private. */
+const MATRIX = { cells: [{ row: PRIVATE, column: "Linux", value: 4 }, { row: PRIVATE, column: "Windows", value: 9 }, { row: "Test", column: "Linux", value: 7 }] };
 const GRAPH = { nodes: [{ id: "web", label: PRIVATE }, { id: "db" }], edges: [{ source: "web", target: "db", weight: 3 }] };
 
 const capture = captureTelemetry();
@@ -101,6 +105,42 @@ describe("the telemetry of the render of a graph view", () => {
   it("comes from a tree view that a host mounts with the telemetry of the page", async () => {
     mountTree(fakeHost() as unknown as HTMLElement, { rows: { nodes: [{ id: "a" }, { id: "b", parent: "a" }] }, telemetry: chartTelemetry() });
     expect((await renderSpans()).map((span) => span.attributes["visuals.chart.kind"])).toEqual(["graph"]);
+  });
+});
+
+describe("the telemetry of the render of a heat map", () => {
+  it("gives one span for the first render, with the count of the items, and no name of a row", async () => {
+    createHeat(fakeHost() as unknown as HTMLElement, { label: PRIVATE, data: MATRIX, telemetry: chartTelemetry() });
+    const spans = await renderSpans();
+    expect(spans.map((span) => span.name)).toEqual([CHART_RENDER_SPAN]);
+    expect(spans[0]?.attributes).toEqual({ "visuals.chart.kind": "heat", "visuals.chart.cause": "create", "visuals.chart.state": "ready", "visuals.chart.marks": 3 });
+    expect(JSON.stringify(spans.map((span) => span.attributes))).not.toContain(PRIVATE);
+    const attributes = { "visuals.chart.kind": "heat", "visuals.chart.cause": "create", "visuals.chart.state": "ready" };
+    expect(await renderPoints()).toEqual([
+      { name: CHART_METRICS.duration, attributes },
+      { name: CHART_METRICS.renders, attributes },
+    ]);
+  });
+
+  it("gives a span with the cause data and the state fault for two items of one pair", async () => {
+    const view = createHeat(fakeHost() as unknown as HTMLElement, { label: PRIVATE, data: MATRIX, telemetry: chartTelemetry() });
+    view.setData({ cells: [...MATRIX.cells, { row: "Test", column: "Linux", value: 1 }] });
+    const spans = await renderSpans();
+    expect(spans.map((span) => [span.attributes["visuals.chart.cause"], span.attributes["visuals.chart.state"], span.attributes["visuals.chart.marks"]])).toEqual([
+      ["create", "ready", 3],
+      ["data", "fault", 4],
+    ]);
+  });
+
+  it("comes from a heat map that a host mounts with the telemetry of the page", async () => {
+    mountHeat(fakeHost() as unknown as HTMLElement, { props: { label: PRIVATE }, rows: MATRIX, telemetry: chartTelemetry() });
+    expect((await renderSpans()).map((span) => span.attributes["visuals.chart.kind"])).toEqual(["heat"]);
+  });
+
+  it("records nothing with no telemetry", async () => {
+    createHeat(fakeHost() as unknown as HTMLElement, { label: PRIVATE, data: MATRIX });
+    expect(await renderSpans()).toEqual([]);
+    expect(await renderPoints()).toEqual([]);
   });
 });
 

@@ -5949,6 +5949,7 @@ interface HeatMountInput {
   readonly rows?: HeatData | null | undefined;
   readonly emit?: ((...event: HeatEvent) => void) | undefined;
   readonly logger?: ChartLogger | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
 }
 
 ### build/heat.chunk.d.ts#HeatOptions
@@ -5959,6 +5960,7 @@ interface HeatOptions extends HeatLook {
   readonly onCell?: ((cell: HeatPick | undefined) => void) | undefined;
   readonly onSelect?: ((cell: HeatPick) => void) | undefined;
   readonly logger?: ChartLogger | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
 }
 
 ### build/heat.chunk.d.ts#HeatPick
