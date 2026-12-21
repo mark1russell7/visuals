@@ -33,3 +33,4 @@ export {
   type RangeWords,
 } from "./ranges-model.ts";
 export { createRangeCards, type RangeCardsLook, type RangeCardsOptions, type RangeCardsView } from "./ranges-view.ts";
+export { mountRanges, type RangesMount, type RangesMountInput, type RangesPicked, type RangesProps, type RangesRows } from "./ranges-mount.ts";

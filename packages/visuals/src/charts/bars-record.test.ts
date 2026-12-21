@@ -33,7 +33,7 @@ describe("BARS_RECORD", () => {
 
   it("comes for categories, and does not come for a time series", () => {
     const records: readonly ComponentRecord[] = Object.values(catalog);
-    expect(rank(records, { rows: BARS_RECORD.preview.rows, words: ["Compare"] }).map((record) => record.id)).toEqual(["chart.bars"]);
+    expect(rank(records, { rows: BARS_RECORD.preview.rows, words: ["Compare"] }).map((record) => record.id)).toEqual(["chart.bars", "chart.queue"]);
     expect(rank([RECORD], { shapes: ["time-series"] })).toEqual([]);
   });
 });

@@ -33,3 +33,4 @@ export {
   type FanWords,
 } from "./fan-model.ts";
 export { createFan, type FanLook, type FanOptions, type FanView } from "./fan-view.ts";
+export { mountFan, type FanMount, type FanMountInput, type FanPicked, type FanProps, type FanRows } from "./fan-mount.ts";
