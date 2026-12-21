@@ -2032,7 +2032,7 @@ createDag(document.querySelector("#finish")!, {
 
 ## The telemetry of a render
 
-The line chart, the lanes, the heat map, the flow chart and the table of a shape record each render with a span and two metrics. The page gives them its tracer and its meter.
+Five views record each render with a span and two metrics. They are the line chart, the lanes, the heat map, the flow chart and the table of a shape. The page gives them its tracer and its meter.
 
 ```ts
 import { init } from "@mark1russell7/otel-ts";
