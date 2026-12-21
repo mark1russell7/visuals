@@ -24,9 +24,25 @@ The package has the entries and the four style sheets of this list:
 - Each chart has an entry of its own: `/charts/bars`, `/charts/fan`, `/charts/graph`, `/charts/heat`, `/charts/lanes`, `/charts/line`, `/charts/queue` and `/charts/ranges`. The entry `/charts/core` has their shared parts.
 - The entries `/charts/lenses`, `/charts/stepper`, `/charts/rollout` and `/charts/dag` have the views of a scheduler.
 - The entry `/charts/catalog` has the records of the charts for a catalog of components, as plain data.
+- The entry `/catalog` has the records of the scenes and of the charts, and the shapes of the data of the scenes. It is plain data.
+- Each scene has an entry with its mount function, for example `/scenes/globe`. The section "The scenes of a catalog" has the list.
+- Each record names a mount function in the entry of its chart: `mount(element, { props, rows, emit, theme, telemetry, logger })`.
 - The entry `/charts/table` gives the data of each shape of `@mark1russell7/splay/shapes` as a table. It is the table view of a chart.
 - The entry `/charts/bundle` gives the bar chart, the line chart, their shared parts and the table view in one file, with no three.js.
 - The file `/charts.css` is the style sheet of the charts.
+
+These records have one shape of rows each:
+
+| Record | Mount | Shape of the rows | Rows |
+| --- | --- | --- | --- |
+| `chart.stepper` | `mountStepper` | `sequence` | One step each, in order. |
+| `chart.dag` | `mountDag` | `graph` | The tasks and what waits for them. The prop `finish` has the results of the runs. |
+| `chart.queue` | `mountQueue` | `categories` | One item each, in the order of service. `value` is its wait. |
+| `chart.fan` | `mountFan` | `time-series` | The series `p10`, `p50` and `p90` are quantiles. Each other series is a line. |
+| `chart.held` | `mountHeld` | `figures` | `value` is the held amount, and `need` is the need. |
+| `chart.ranges` | `mountRanges` | `options` | One card for each option. Each measure is a range from `lo` to `hi`. |
+| `chart.table` | `mountTable` | `table` | Records with any fields. |
+| `chart.chips` | `mountChips` | `sequence` | `title` is the word of a chip, and `state` is its tone. |
 
 ## Install
 
@@ -2031,6 +2047,67 @@ createDag(document.querySelector("#finish")!, {
 - The band `half` goes to the median, the band `most` goes to the quantile 0.9, and the band `tail` is above it. Each band has a lighter color.
 - `dagSpread` gives the bins and the bands with no page. The procedure `charts.dagSpread` of `@procedures/visuals` gives the same data.
 
+## The scenes of a catalog
+
+A page that builds itself from data picks its parts from a catalog of components. The entry `/catalog` has a record for each scene and for the charts.
+A record tells which data the component takes, which props it has, which events it gives and which module draws it.
+
+| Record | Module | Data | What it shows |
+| --- | --- | --- | --- |
+| `scene.stage` | `/scenes/stage`, `mountStageScene` | `scene-marks` | Points, links, runs and fields of values in one space. |
+| `scene.globe` | `/scenes/globe`, `mountGlobe` | `scene-globe` or `places` | Places and areas on the Earth. |
+| `scene.globe-still` | `/scenes/globe-still`, `mountGlobeStill` | `scene-globe` or `places` | The same data as a picture with no WebGL. |
+| `scene.orbits` | `/scenes/orbits`, `mountOrbits` | `scene-orbits` | Marks that move around a ball. |
+| `scene.floor` | `/scenes/floor`, `mountFloor` | `scene-floor` | Marks with panels of details on the floor. |
+| `scene.slabs` | `/scenes/slabs`, `mountSlabs` | `scene-slabs` | A board of slabs. |
+| `scene.capacity` | `/scenes/capacity`, `mountCapacity` | `scene-capacity` | A capacity and its work. |
+| `scene.graph` | `/scenes/graph`, `mountGraph` | `scene-picture` or `graph` | Boxes and edges on a flat canvas that a person moves. |
+| `scene.scrubber` | `/scenes/scrubber`, `mountScrubber` | `scene-moments` | The time control. Its event `time` gives the time to other blocks. |
+
+The entry `/catalog` does not import `three`. Only the module of a scene does, so a page loads it when it shows that scene.
+The still globe, the flat picture and the time control need no `three`.
+
+```ts
+import { checkCatalog } from "@mark1russell7/splay/catalog";
+import { SHAPES } from "@mark1russell7/splay/shapes";
+import { GLOBE_SCENE_RECORD, SCENE_SHAPES, STAGE_SCENE_RECORD } from "@mark1russell7/visuals/catalog";
+
+const catalog = checkCatalog([GLOBE_SCENE_RECORD, STAGE_SCENE_RECORD], [...SHAPES, ...SCENE_SHAPES]);
+```
+
+```ts
+import { mountGlobe } from "@mark1russell7/visuals/scenes/globe";
+
+const globe = mountGlobe(document.body, {
+  props: { label: "The height of two cities" },
+  rows: {
+    points: [
+      { id: "quito", label: "Quito", level: "near", point: { lat: -0.2, lon: -78.5 }, value: 2850, unit: "m" },
+      { id: "lima", label: "Lima", level: "ok", point: { lat: -12, lon: -77 }, value: 160, unit: "m" },
+    ],
+  },
+  emit: (event, payload) => console.log(event, payload.id),
+});
+globe.update({ points: [] });
+globe.destroy();
+```
+
+- Give `SCENE_SHAPES` to the catalog together with the shapes of splay. Splay does not know the shapes of the scenes.
+- `module.href` starts with `/shared/visuals/`. A host that serves the files of `build/` at a different address changes it.
+- The modules import their packages by name, so a page needs a bundler or an import map. The time control imports no package.
+- Labels, markers and levels have no record of their own. They are fields of the rows.
+- `checkScene` gives each fault of the rows: the part, the row, the field and the reason. It also reads the limits that splay does not read.
+- A scene does not draw a row with a fault. It draws the other rows, shows a note, and gives the logger one record for each fault, 20 or fewer.
+- The scene follows `color-scheme` of its page. The input `theme` sets `light` or `dark`.
+- A slider goes through the records, and the event `pick` gives the chosen id. A readout has the text of the record.
+- On the floor, a chosen mark opens its panel, and the camera moves to them. After the last panel closes, the camera goes back.
+- Below the picture, a closed table has the data of each part. It shows 1,000 rows or fewer of each part.
+- `update` shows new rows and new props. `destroy` removes the elements and the listeners, and it releases the memory of the graphics card.
+- A scene that is not in view stops its frames. It draws again when it comes into view.
+
+A browser with no WebGL 2 shows the fallback of the scene. The globe, the orbits, the slabs and the capacity show a still picture. The stage and the floor show the table of the data.
+The logger gets one record at the level `error`, and the span of the render has the status `ERROR`. The same occurs when the browser stops the WebGL context. The scene comes back when the browser gives the context again.
+
 ## The telemetry of a render
 
 Five views record each render with a span and two metrics. They are the line chart, the lanes, the heat map, the flow chart and the table of a shape. The page gives them its tracer and its meter.
@@ -2056,6 +2133,9 @@ createLine(document.body, { label: "Open items", data: { points: [{ time: 0, val
 - `mountLine`, `mountLanes`, `mountHeat` and `mountFlow` take the same input `telemetry`. The table of a lanes chart that cannot draw gets it too.
 - The marks of the lanes are the bars that the chart draws. Data with a fault has no bar.
 - `CHART_METRICS`, `CHART_RENDER_SPAN` and `CHART_RENDER_ATTRIBUTES` give the names.
+- The mounts of the scenes use the same span and the same metrics. The kind is the id of the record, for example `scene.globe`.
+- A scene has two more causes: `theme` and `context`. The cause `context` is the loss or the return of the WebGL context.
+- A scene has one more state: `fallback`. Its span has the status `ERROR`.
 
 ## The entries and the colors of the charts
 

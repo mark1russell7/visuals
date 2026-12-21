@@ -23,7 +23,7 @@ import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
 import type { Highlight } from "../highlight.ts";
 import type { StageContent, StageFrame, StagePick } from "../stage/stage.ts";
-import { GLOBE_DEFAULTS, SHADE_POWER } from "./defaults.ts";
+import { GLOBE_DEFAULTS, RING_WIDTH, SHADE_POWER } from "./defaults.ts";
 import { gridLines, regionEdges } from "./lines.ts";
 import { regionSurface, surfaceSag } from "./mesh.ts";
 import type { GlobeArea, GlobeOptions, GlobePoint, GlobeStyle, GlobeTheme } from "./types.ts";
@@ -48,9 +48,6 @@ const HIGHLIGHT_OPACITY = 0.16;
 
 /** The factor of the width of a point with a highlight. */
 const HIGHLIGHT_SIZE = 1.35;
-
-/** The width of the ring around a point, in CSS pixels. */
-const RING_WIDTH = 1.5;
 
 /**
  * This function gives the radius of the mark of a point of a globe, in CSS pixels. The mark is the dot, and the ring around it.

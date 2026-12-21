@@ -1,9 +1,9 @@
-import { densify, locatePoint, ringWinding, type Position, type Region } from "@mark1russell7/geo";
+import { densify, locatePoint, ringWinding, type LatLon, type Position, type Region } from "@mark1russell7/geo";
 import type { Point3 } from "@mark1russell7/layout-contract";
 import { cssColor } from "../css-color.ts";
 import type { StageView } from "../extent.ts";
 import { cameraPosition, viewAxes } from "../view.ts";
-import { GLOBE_DEFAULTS, shadeOpacity } from "./defaults.ts";
+import { GLOBE_DEFAULTS, RING_WIDTH, shadeOpacity } from "./defaults.ts";
 import { gridLines, regionEdges } from "./lines.ts";
 import { globeExtent, globePlace, globePoint } from "./space.ts";
 import type { GlobeOptions, GlobeStyle, GlobeTheme } from "./types.ts";
@@ -14,6 +14,15 @@ export interface GlobeStillArea {
   readonly region: Region;
   /** The name of the style of the area in `styles` of the colors. */
   readonly kind: string;
+}
+
+/** A point of a still of a globe: a place on the Earth and the name of its style in the colors. */
+export interface GlobeStillPoint {
+  readonly place: LatLon;
+  /** The name of the style of the point in `styles` of the colors. A style with no `fill` gives no point. */
+  readonly kind: string;
+  /** The width of the dot, in CSS pixels. The default is the default of the globe of a stage. */
+  readonly size?: number | undefined;
 }
 
 /**
@@ -35,6 +44,8 @@ export interface GlobeStillOptions extends Pick<GlobeOptions<unknown>, "radius" 
   readonly aspect: number;
   /** The height of the picture, in the units of the picture. The default is 1000. */
   readonly height?: number | undefined;
+  /** The points of the still. Each point is above each area, and a point on the far side of the Earth is not in the picture. The default is no point. */
+  readonly points?: readonly GlobeStillPoint[] | undefined;
   /** The id of the gradient of the shade. Give a different id to each still in one page. The default is `globe-shade`. */
   readonly id?: string | undefined;
 }
@@ -44,7 +55,7 @@ export interface GlobeStill {
   readonly svg: string;
   /** The box of the picture: x, y, width and height. */
   readonly viewBox: readonly [number, number, number, number];
-  /** The count of the paths of the grid, the areas and the edges. */
+  /** The count of the paths of the grid, the areas, the edges and the points. */
   readonly paths: number;
 }
 
@@ -135,7 +146,7 @@ function unitsOf(line: Float64Array | readonly Position[]): Point3[] {
  * The still is an SVG picture of the ball, its grid, its areas and the shade at its rim.
  *
  * The camera is the camera of a stage. `view` gives its place for the extent of a globe, the angle `fieldOfView` and the shape `aspect`.
- * So a box with the shape of the still shows the first picture of a stage with this view, with no motion and no points.
+ * So a box with the shape of the still shows the first picture of a stage with this view and with no motion.
  * Each width is in CSS pixels at each size of the picture.
  * The function throws a `RangeError` for a view that does not look at the center of the ball.
  * It also throws it for a camera in the ball and for a color that is not safe in CSS.
@@ -356,6 +367,27 @@ export function drawGlobeStill(areas: readonly GlobeStillArea[], view: StageView
     }
   }
   for (const run of edgeRuns) if (run.lines.length > 0) parts.push(`<path class="${run.name}" d="${run.lines.map(line).join("")}"/>`);
+
+  // A point is a line with no length and with round ends, so its width is in CSS pixels at each size of the picture.
+  const dots = new Map<string, string>();
+  for (const point of options.points ?? []) {
+    const style = styleOf(point.kind);
+    const at = globePoint(point.place);
+    if (style.fill === undefined || !inSight(at)) continue;
+    const size = point.size ?? GLOBE_DEFAULTS.pointSize;
+    const [x, y] = onBall(at);
+    const layers = [...(style.line === undefined ? [] : [{ color: style.line, wide: size + 2 * RING_WIDTH }]), { color: style.fill, wide: size }];
+    for (const { color, wide } of layers) {
+      const rule = `stroke:${cssColor(color)};${stroke(wide)}`;
+      let name = dots.get(rule);
+      if (name === undefined) {
+        name = `p${dots.size}`;
+        dots.set(rule, name);
+        rules.push(`.${name}{${rule}}`);
+      }
+      parts.push(`<path class="${name}" d="M${fmt(x)} ${fmt(y)}h0"/>`);
+    }
+  }
 
   // The shade at the rim. A line of sight at the part `offset` of the radius of the circle makes the angle theta with the axis.
   // The cosine of the angle between the surface and the line to the camera there comes from the law of sines.

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { tableOf } from "./shape-table-model.ts";
 import { createShapeTable, type ShapeTableOptions, type ShapeTableView } from "./shape-table-view.ts";
 
 /** The part of an element of a page that the view uses. The tests have no browser. */
@@ -70,6 +71,14 @@ describe("createShapeTable", () => {
     expect(texts(root.all("caption"))).toEqual(["Nodes", "Edges"]);
     expect(root.all("tbody").map((body) => texts(body.all("tr")))).toEqual([["webWeb app", "db"], ["webdb3"]]);
     expect(message(root)?.hidden).toBe(true);
+  });
+
+  it("reads the first data and the new data with the function of the caller", () => {
+    const known = { title: "Sites", parts: [{ name: "sites", title: "Sites", columns: [{ field: "id", name: "Id", kind: "key" as const }] }] };
+    const { root, view } = show({ shape: "site-map", data: { sites: [{ id: "a" }] }, read: (shape, data) => tableOf(shape, data, known) });
+    expect([root.getAttribute("data-state"), texts(root.all("caption")), texts(root.all("th")).at(-1)]).toEqual(["ready", ["Sites"], "a"]);
+    view.setData({ sites: [{ id: "b" }] });
+    expect([root.getAttribute("data-state"), texts(root.all("th")).at(-1)]).toEqual(["ready", "b"]);
   });
 
   it("gives the head of each column and of each row to a screen reader", () => {

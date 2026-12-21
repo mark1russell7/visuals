@@ -20,6 +20,7 @@ import {
   type RangeFormat,
   type RangeWords,
 } from "./ranges-model.ts";
+import { renderTelemetry, type ChartRenderFacts, type ChartTelemetry } from "./telemetry.ts";
 
 /** The parts of the look of range cards that change with the data. */
 export interface RangeCardsLook {
@@ -42,6 +43,11 @@ export interface RangeCardsOptions extends RangeCardsLook {
    * The index is the index of the card in the data. A page shows the details of that card.
    */
   readonly onCard?: ((index: number | undefined) => void) | undefined;
+  /**
+   * The tracer and the meter of the page. Each render gets a span and a point of the metrics of the render. `chartTelemetry` of `./charts/otel` gives them.
+   * With no telemetry, a render records nothing.
+   */
+  readonly telemetry?: ChartTelemetry | undefined;
 }
 
 /** The view of range cards in a page. It has a legend, a grid of cards, and a readout of the chosen card. */
@@ -329,13 +335,29 @@ export function createRangeCards(container: HTMLElement, options: RangeCardsOpti
     },
   );
 
+  /** This function records each render with a span and the metrics of the render. */
+  const render = renderTelemetry("ranges", options.telemetry);
+  const facts = (): ChartRenderFacts => ({ state: state(), marks: data.cards.length });
+
   range.value = "0";
   container.append(element);
-  drawFrame();
-  draw();
+  render("create", () => {
+    drawFrame();
+    draw();
+    return facts();
+  });
 
   // A card has the width of its column. A new width gives new ticks, and the bars keep their values.
-  let unfollow: (() => void) | undefined = followSize(plot, () => drawn, draw);
+  let unfollow: (() => void) | undefined = followSize(
+    plot,
+    () => drawn,
+    () => {
+      render("size", () => {
+        draw();
+        return facts();
+      });
+    },
+  );
 
   return {
     element,
@@ -344,10 +366,13 @@ export function createRangeCards(container: HTMLElement, options: RangeCardsOpti
     setData(next, nextLook): void {
       data = next;
       if (nextLook !== undefined) look = { ...look, ...nextLook, label: nextLook.label ?? look.label };
-      faults = checkRanges(data);
-      drawFrame();
-      if (chosen !== undefined && chosen >= texts.length) chosen = undefined;
-      draw();
+      render("data", () => {
+        faults = checkRanges(data);
+        drawFrame();
+        if (chosen !== undefined && chosen >= texts.length) chosen = undefined;
+        draw();
+        return facts();
+      });
     },
     card: () => chosen,
     setCard(index): void {

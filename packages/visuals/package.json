@@ -74,6 +74,16 @@
     "./charts/stepper": "./src/charts/stepper.ts",
     "./charts/table": "./src/charts/table.ts",
     "./charts.css": "./styles/charts.css",
+    "./catalog": "./src/catalog.ts",
+    "./scenes/capacity": "./src/scenes/capacity.ts",
+    "./scenes/floor": "./src/scenes/floor.ts",
+    "./scenes/globe": "./src/scenes/globe.ts",
+    "./scenes/globe-still": "./src/scenes/globe-still.ts",
+    "./scenes/graph": "./src/scenes/graph.ts",
+    "./scenes/orbits": "./src/scenes/orbits.ts",
+    "./scenes/scrubber": "./src/scenes/scrubber.ts",
+    "./scenes/slabs": "./src/scenes/slabs.ts",
+    "./scenes/stage": "./src/scenes/stage.ts",
     "./package.json": "./package.json"
   },
   "files": [
@@ -321,6 +331,56 @@
         "default": "./build/charts/table.js"
       },
       "./charts.css": "./styles/charts.css",
+      "./catalog": {
+        "types": "./build/catalog.d.ts",
+        "import": "./build/catalog.js",
+        "default": "./build/catalog.js"
+      },
+      "./scenes/capacity": {
+        "types": "./build/scenes/capacity.d.ts",
+        "import": "./build/scenes/capacity.js",
+        "default": "./build/scenes/capacity.js"
+      },
+      "./scenes/floor": {
+        "types": "./build/scenes/floor.d.ts",
+        "import": "./build/scenes/floor.js",
+        "default": "./build/scenes/floor.js"
+      },
+      "./scenes/globe": {
+        "types": "./build/scenes/globe.d.ts",
+        "import": "./build/scenes/globe.js",
+        "default": "./build/scenes/globe.js"
+      },
+      "./scenes/globe-still": {
+        "types": "./build/scenes/globe-still.d.ts",
+        "import": "./build/scenes/globe-still.js",
+        "default": "./build/scenes/globe-still.js"
+      },
+      "./scenes/graph": {
+        "types": "./build/scenes/graph.d.ts",
+        "import": "./build/scenes/graph.js",
+        "default": "./build/scenes/graph.js"
+      },
+      "./scenes/orbits": {
+        "types": "./build/scenes/orbits.d.ts",
+        "import": "./build/scenes/orbits.js",
+        "default": "./build/scenes/orbits.js"
+      },
+      "./scenes/scrubber": {
+        "types": "./build/scenes/scrubber.d.ts",
+        "import": "./build/scenes/scrubber.js",
+        "default": "./build/scenes/scrubber.js"
+      },
+      "./scenes/slabs": {
+        "types": "./build/scenes/slabs.d.ts",
+        "import": "./build/scenes/slabs.js",
+        "default": "./build/scenes/slabs.js"
+      },
+      "./scenes/stage": {
+        "types": "./build/scenes/stage.d.ts",
+        "import": "./build/scenes/stage.js",
+        "default": "./build/scenes/stage.js"
+      },
       "./package.json": "./package.json"
     }
   }

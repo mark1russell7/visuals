@@ -7,6 +7,7 @@
         "src/charts/**/*.ts",
         "!src/charts/**/*.test.ts",
         "!src/charts/bars.ts",
+        "!src/charts/bundle.ts",
         "!src/charts/catalog.ts",
         "!src/charts/chips.ts",
         "!src/charts/core.ts",
@@ -36,11 +37,14 @@
           "src/charts/axis.ts",
           "src/charts/dom.ts",
           "src/charts/frame.ts",
+          "src/charts/chips-*.ts",
           "src/charts/log.ts",
+          "src/charts/mount-parts.ts",
           "src/charts/otel.ts",
           "src/charts/parts.ts",
           "src/charts/selection.ts",
           "src/charts/shape-table-*.ts",
+          "src/charts/table-*.ts",
           "src/charts/telemetry.ts",
           "src/charts/words.ts"
         ]

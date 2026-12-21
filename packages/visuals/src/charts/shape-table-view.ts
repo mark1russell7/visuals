@@ -37,7 +37,7 @@ export interface ShapeTableRow {
 
 /** The options of the view of the table of a shape. */
 export interface ShapeTableOptions {
-  /** The id of the shape of the data: a key of `SHAPE_TABLES`. */
+  /** The id of the shape of the data: a key of `SHAPE_TABLES`, or a shape that `read` knows. */
   readonly shape: string;
   /** The data of the shape, for example the same data that the chart has. */
   readonly data: unknown;
@@ -45,6 +45,8 @@ export interface ShapeTableOptions {
   readonly label: string;
   /** This function gives the text of a cell, for example with a unit or in a local time. With `undefined`, the cell has the text of `shapeCellText`. */
   readonly cell?: ((value: ShapeCell, column: ShapeTableColumn) => string | undefined) | undefined;
+  /** This function gives the tables of the data of a shape. The default is `tableOf`. Give a different one for a shape that is not in the registry of splay. */
+  readonly read?: ((shape: string, data: unknown) => ShapeTable) | undefined;
   /** The words of the view. The default is `SHAPE_TABLE_WORDS`. */
   readonly words?: Partial<ShapeTableWords> | undefined;
   /**
@@ -88,9 +90,9 @@ const inLink = (event: Event): boolean => {
 export function createShapeTable(container: HTMLElement, options: ShapeTableOptions): ShapeTableView {
   const { make } = chartElements(container.ownerDocument);
   const words: ShapeTableWords = { ...SHAPE_TABLE_WORDS, ...options.words };
-  const { selection } = options;
+  const { selection, read = tableOf } = options;
   let { shape, label } = options;
-  let table = tableOf(shape, options.data);
+  let table = read(shape, options.data);
 
   const element = make("div", "visuals-chart visuals-table");
   element.setAttribute("role", "group");
@@ -222,7 +224,7 @@ export function createShapeTable(container: HTMLElement, options: ShapeTableOpti
     const state = fault !== undefined ? "fault" : filled.length === 0 ? "empty" : "ready";
     set(element, "data-state", state);
     set(element, "aria-label", label);
-    message.hidden = fault === undefined && filled.length > 0;
+    message.hidden = state === "ready";
     message.textContent = fault !== undefined ? words.fault(fault.message) : filled.length === 0 ? words.empty : "";
     // The tab stop of a part, and the focus, stay at the records of their row. New data makes new rows.
     const stops = shown.filter(({ line }) => line.getAttribute("tabindex") === "0").map(({ line, part: name, keys }) => ({ name, key: keys[0], focus: hasFocus(line) }));
@@ -249,7 +251,7 @@ export function createShapeTable(container: HTMLElement, options: ShapeTableOpti
     setData(data, look): void {
       shape = look?.shape ?? shape;
       label = look?.label ?? label;
-      table = tableOf(shape, data);
+      table = read(shape, data);
       render("data", draw);
     },
     dispose(): void {
