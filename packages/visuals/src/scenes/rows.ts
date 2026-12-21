@@ -2,7 +2,7 @@
  * The read of the rows of a scene. It reads each row alone, so one bad row does not take the picture from the other rows.
  * The module needs no browser and no three.js.
  */
-import { fieldOf, isRecord, kindOf, readNumber, readText, readTime } from "@mark1russell7/optional/read";
+import { fieldOf, isRecord, kindOf, numberOf, readTime, textOf } from "@mark1russell7/optional/read";
 import { SCENE_SHAPES, type SceneField, type ScenePart, type SceneShape } from "./shapes.ts";
 
 /** One fault of the rows of a scene. */
@@ -39,20 +39,20 @@ const KINDS: Readonly<Record<SceneField["kind"], string>> = {
   point: "a point { lat, lon } in degrees",
 };
 
-/** This function reads one value of a kind. It gives `undefined` for a value of a different kind. */
-function valueOf(kind: SceneField["kind"], value: unknown): unknown {
+/** This function reads the value of a field of a row. It gives `undefined` for a value of a different kind. */
+function valueOf({ kind, name }: SceneField, row: unknown): unknown {
   switch (kind) {
     case "number":
-      return readNumber(value);
+      return numberOf(row, name);
     case "text":
-      return readText(value);
+      return textOf(row, name);
     case "key":
-      return readNumber(value) ?? readText(value);
+      return numberOf(row, name) ?? textOf(row, name);
     case "time":
-      return readNumber(value) ?? readTime(value);
+      return numberOf(row, name) ?? readTime(fieldOf(row, name));
     case "point": {
-      const lat = readNumber(fieldOf(value, "lat"));
-      const lon = readNumber(fieldOf(value, "lon"));
+      const lat = numberOf(fieldOf(row, name), "lat");
+      const lon = numberOf(fieldOf(row, name), "lon");
       return lat === undefined || lon === undefined || Math.abs(lat) > 90 || Math.abs(lon) > 180 ? undefined : { lat, lon };
     }
   }
@@ -98,7 +98,7 @@ export function readScene(shape: SceneShape, data: unknown): SceneRead {
     for (const field of part.fields) {
       const raw = fieldOf(row, field.name);
       if ((raw === undefined || raw === null) && field.optional === true) continue;
-      const value = valueOf(field.kind, raw);
+      const value = valueOf(field, row);
       const rule = value === undefined ? KINDS[field.kind] : brokenRule(field, value);
       if (rule !== undefined) {
         fault(part, index, field.name, rule, raw);

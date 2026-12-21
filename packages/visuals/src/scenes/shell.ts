@@ -5,14 +5,16 @@
  */
 import { chartElements, setAttribute as set } from "../charts/dom.ts";
 import { logOmissions, omissionLog, type ChartLogger } from "../charts/log.ts";
-import { SHAPE_TABLES, type ShapeTableKind, type ShapeTableSpec } from "../charts/shape-table-model.ts";
+import type { ChartMount, ChartMountInput } from "../charts/mount-parts.ts";
+import { SHAPE_TABLES, tableOf, type ShapeTableKind, type ShapeTable, type ShapeTableSpec } from "../charts/shape-table-model.ts";
 import { createShapeTable, type ShapeTableView } from "../charts/shape-table-view.ts";
-import { renderTelemetry, type ChartRenderCause, type ChartRenderFacts, type ChartTelemetry } from "../charts/telemetry.ts";
+import type { ChartRenderCause } from "../charts/telemetry.ts";
 import { adoptStyle, compactStyle } from "../adopt-style.ts";
 import SCENES_CSS from "../../styles/scenes.css?raw";
 import type { SceneScheme } from "./palette.ts";
 import { readScene, type SceneFault, type SceneRead } from "./rows.ts";
 import type { SceneShape } from "./shapes.ts";
+import { sceneTelemetry, type SceneRenderFacts } from "./telemetry.ts";
 
 /** The body of the warning about a row that a scene does not draw. The attributes have the field and the reason. */
 export const SCENE_ROW_MESSAGE = "The scene does not draw a row of its data.";
@@ -45,26 +47,21 @@ export interface ScenePicked {
   readonly id: string | number | null;
 }
 
-/** The input of the mount of a scene. `P` is the type of the props, and `E` is the type of the function that gets the events. */
-export interface SceneMountInput<P extends SceneProps = SceneProps, E = (event: "pick", payload: ScenePicked) => void> {
-  readonly props?: P | null | undefined;
-  /** The rows: data of a shape of the scene. The scene does not draw a row with a fault, and it logs the fault. */
-  readonly rows?: unknown;
-  /** This function gets each event of the scene. */
-  readonly emit?: E | undefined;
+/**
+ * The input of the mount of a scene. It is the input of a chart, with the theme and the logger of a scene.
+ * `P` is the type of the props, and `E` is the type of the function that gets the events.
+ * The rows are data of a shape of the scene. The scene does not draw a row with a fault, and it logs the fault.
+ */
+export interface SceneMountInput<P extends SceneProps = SceneProps, E = (event: "pick", payload: ScenePicked) => void> extends Omit<ChartMountInput<P, unknown, E>, "theme" | "logger"> {
   readonly theme?: SceneTheme | undefined;
-  /** The tracer and the meter of the page, for a span and the metrics of each render. */
-  readonly telemetry?: ChartTelemetry | undefined;
   /** The logger of the rows with a fault and of the fallback. With no logger, the records go to otel-ts in Node, and nowhere in a browser. */
   readonly logger?: SceneLogger | undefined;
 }
 
-/** A scene that a host of components put in its page. */
-export interface SceneMount<P extends SceneProps = SceneProps> {
+/** A scene that a host of components put in its page. `destroy` also stops its loop and releases the memory of the graphics card. */
+export interface SceneMount<P extends SceneProps = SceneProps> extends ChartMount<unknown, P> {
   /** This function shows new rows and new props. A prop that the new props do not have gets its default again. A call with no theme keeps the theme. */
   update(rows: unknown, props?: P | null, theme?: SceneTheme): void;
-  /** This function removes the scene from the page, stops its loop and releases the memory of the graphics card. */
-  destroy(): void;
 }
 
 /** A record of a scene: a thing that a person can choose. */
@@ -208,7 +205,7 @@ interface Trouble {
 export function mountScene<M, P extends SceneProps>(spec: SceneSpec<M, P>, element: HTMLElement, input: SceneMountInput<P, unknown>, tell: (item: SceneItem | undefined) => void): SceneMount<P> {
   const page = element.ownerDocument;
   const { make } = chartElements(page);
-  const render = renderTelemetry(spec.kind, input.telemetry);
+  const render = sceneTelemetry(spec.kind, input.telemetry);
   const { logger } = input;
   const logRows = omissionLog(spec.kind, logger, SCENE_ROW_MESSAGE);
   const failLogger: ChartLogger | undefined = logger === undefined ? undefined : { warn: (message, attributes) => (logger.error === undefined ? logger.warn(message, attributes) : logger.error(message, attributes)) };
@@ -291,6 +288,12 @@ export function mountScene<M, P extends SceneProps>(spec: SceneSpec<M, P>, eleme
 
   const labelOf = (): string => (typeof props.label === "string" && props.label !== "" ? props.label : spec.label);
 
+  /** This function reads the rows of a shape of the scene as tables. */
+  const readTable = (id: string, list: unknown): ShapeTable => {
+    const one = spec.shapes.find((item) => item.id === id);
+    return tableOf(id, list, one && sceneTableSpec(one));
+  };
+
   /** This function makes or changes the table while it is open. A closed table has no element. */
   const drawTable = (): void => {
     if (spec.control === true || destroyed) return;
@@ -300,7 +303,7 @@ export function mountScene<M, P extends SceneProps>(spec: SceneSpec<M, P>, eleme
       return;
     }
     const at = { shape: shape.id, label: labelOf() };
-    if (table === undefined) table = createShapeTable(sheet, { ...at, data: tableRows(), specs: Object.fromEntries(spec.shapes.map((one) => [one.id, sceneTableSpec(one)])), telemetry: input.telemetry });
+    if (table === undefined) table = createShapeTable(sheet, { ...at, data: tableRows(), read: readTable, telemetry: input.telemetry });
     else table.setData(tableRows(), at);
   };
 
@@ -386,7 +389,7 @@ export function mountScene<M, P extends SceneProps>(spec: SceneSpec<M, P>, eleme
   };
 
   /** This function draws the scene, and it gives the facts of the render. It does not throw. */
-  const draw = (cause: ChartRenderCause): ChartRenderFacts => {
+  const draw = (cause: ChartRenderCause): SceneRenderFacts => {
     shape = shapeOfRows();
     const label = labelOf();
     let trouble: Trouble | undefined;

@@ -156,7 +156,7 @@ export interface ShapeRecord {
 }
 
 /** This function gives the tables of the id of a shape. The id `constructor` has no tables, because it is a name of the prototype. */
-const specOf = (id: string, specs: Readonly<Record<string, ShapeTableSpec>> = SHAPE_TABLES): ShapeTableSpec | undefined => (Object.hasOwn(specs, id) ? specs[id] : undefined);
+const specOf = (id: string): ShapeTableSpec | undefined => (Object.hasOwn(SHAPE_TABLES, id) ? SHAPE_TABLES[id] : undefined);
 
 /**
  * This function compares the tables with the shapes of a registry, for example `SHAPES` of `@mark1russell7/splay/shapes`.
@@ -282,11 +282,10 @@ function columnsOf(rows: readonly Fields[]): readonly ShapeTableColumn[] {
  * It tells each fault in `faults`, and it gives each row that it can read. It does not check the rules of the shape, for example a unique id.
  * An optional field that no row has gives no column, and an optional part that the data does not have gives no table.
  *
- * `specs` has the tables by the id of the shape. The default is `SHAPE_TABLES`. Give a different record for a shape that is not in the registry of splay.
+ * `known` has the tables of the shape. The default is the entry of the shape in `SHAPE_TABLES`. Give it for a shape that is not in the registry of splay.
  */
-export function tableOf(shape: string, data: unknown, specs: Readonly<Record<string, ShapeTableSpec>> = SHAPE_TABLES): ShapeTable {
+export function tableOf(shape: string, data: unknown, known: ShapeTableSpec | undefined = specOf(shape)): ShapeTable {
   const faults: ShapeTableFault[] = [];
-  const known = specOf(shape, specs);
   if (known === undefined) return { shape, title: shape, parts: [], faults: [{ code: "shape", part: shape, message: `no table knows the shape ${shape}` }] };
   if (!isRecord(data)) return { shape, title: known.title, parts: [], faults: [{ code: "data", part: "data", message: "data is not a record" }] };
   const parts: ShapeTablePart[] = [];

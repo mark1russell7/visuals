@@ -92,8 +92,6 @@ export interface ChartTelemetry {
 export interface ChartRenderFacts {
   readonly state: string;
   readonly marks: number;
-  /** The error of a render that shows a different view in the place of its picture. The span and the metric points have its type, and no caller gets it. */
-  readonly error?: unknown;
 }
 
 /** This function records one render of a chart around `run`. An error of `run` goes to the caller after its record. */
@@ -136,14 +134,6 @@ function instrumentsOf(meter: ChartMeter): { readonly renders: ChartCounter; rea
 /** This function gives the low-cardinality type of an error: the name of an `Error`, or `_OTHER`. */
 const errorType = (error: unknown): string => (error instanceof Error ? error.name : "_OTHER");
 
-/** This function records an error on the span of a render. */
-const fail = (span: ChartSpan | undefined, error: unknown): void =>
-  void safe(() => {
-    span?.recordException(error instanceof Error ? error : String(error));
-    span?.setStatus({ code: STATUS_ERROR, message: error instanceof Error ? error.message : String(error) });
-    span?.setAttributes({ [CHART_RENDER_ATTRIBUTES.error]: errorType(error) });
-  });
-
 /**
  * This function gives the function that records each render of one chart. `kind` is the kind of the chart, for example `line`.
  * Each render gets one span and one point of each metric. The span has the count of the marks. No signal has the name of the chart or a value of its data.
@@ -160,14 +150,14 @@ export function renderTelemetry(kind: string, telemetry: ChartTelemetry | undefi
     try {
       const facts = run();
       point = { ...start, [CHART_RENDER_ATTRIBUTES.state]: facts.state };
-      if (facts.error !== undefined) {
-        point = { ...point, [CHART_RENDER_ATTRIBUTES.error]: errorType(facts.error) };
-        fail(span, facts.error);
-      }
-      safe(() => span?.setAttributes({ [CHART_RENDER_ATTRIBUTES.state]: facts.state, [CHART_RENDER_ATTRIBUTES.marks]: facts.marks }));
+      safe(() => span?.setAttributes({ ...point, [CHART_RENDER_ATTRIBUTES.marks]: facts.marks }));
     } catch (error) {
       point = { ...start, [CHART_RENDER_ATTRIBUTES.error]: errorType(error) };
-      fail(span, error);
+      safe(() => {
+        span?.recordException(error instanceof Error ? error : String(error));
+        span?.setStatus({ code: STATUS_ERROR, message: error instanceof Error ? error.message : String(error) });
+        span?.setAttributes(point);
+      });
       throw error;
     } finally {
       const seconds = (performance.now() - started) / 1000;

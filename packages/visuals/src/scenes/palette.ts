@@ -3,6 +3,7 @@
  * The colors of the levels agree with the site of this package. Each level also has a shape or a word, so no fact is in the color alone.
  */
 import type { CapacityColors } from "../capacity/picture.ts";
+import type { ChartTheme } from "../charts/mount-parts.ts";
 import type { GlobeStyle, GlobeTheme } from "../globe/types.ts";
 import { DARK_PICTURE_THEME, LIGHT_PICTURE_THEME, type PictureTheme } from "../graph/looks.ts";
 import type { Level } from "../marks/levels.ts";
@@ -10,7 +11,7 @@ import type { StillColors } from "../slabs/still.ts";
 import type { StageTheme } from "../theme.ts";
 
 /** The color scheme of a scene. */
-export type SceneScheme = "light" | "dark";
+export type SceneScheme = ChartTheme;
 
 /** The kind of the areas of a globe with no level. */
 export const LAND = "land";
