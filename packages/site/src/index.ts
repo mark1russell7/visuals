@@ -9,6 +9,7 @@ import { startHeat } from "./heat-demo.ts";
 import { startLanes } from "./lanes-demo.ts";
 import { startLine } from "./line-demo.ts";
 import { startLinked } from "./linked-demo.ts";
+import { startTimeline } from "./timeline-demo.ts";
 import { startQueue } from "./queue-demo.ts";
 import { startRanges } from "./ranges-demo.ts";
 import { startRoom } from "./room.ts";
@@ -110,6 +111,15 @@ startLinked({
   jobs: byId("linked-jobs"),
   count: byId("linked-count"),
   clear: byId("linked-clear"),
+});
+
+startTimeline({
+  picture: byId("timeline"),
+  lanes: byId("timeline-lanes"),
+  memory: byId("timeline-memory"),
+  states: byId("timeline-states"),
+  jobs: byId("timeline-jobs"),
+  count: byId("timeline-count"),
 });
 
 startQueue({

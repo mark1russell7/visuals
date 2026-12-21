@@ -315,6 +315,35 @@
     </div>
   </section>
 
+  <section class="plate plate-timeline" aria-label="Four viewers with one window of time">
+    <div class="title">
+      <h2>One timeline for four viewers</h2>
+      <p class="lead">Pull over the timeline to choose a window of time. The lanes, the line, the bars and the table then show only the jobs of that window.</p>
+    </div>
+
+    <div class="chart">
+      <p class="timeline-title">Jobs that are active at one time</p>
+      <div id="timeline" class="timeline">
+        <noscript><p class="note">The chart needs JavaScript.</p></noscript>
+      </div>
+      <p class="hint">Pull an end of the window to move that end, or pull the window to move all of it. With a keyboard, press Tab to go to an end and an arrow key to move it. Press Escape to remove the window.</p>
+      <p class="timeline-title">Jobs of each machine, with the color of their state</p>
+      <div id="timeline-lanes" class="timeline"></div>
+      <p class="timeline-title">Memory of the jobs, in GB</p>
+      <div id="timeline-memory" class="timeline"></div>
+    </div>
+
+    <div class="panel">
+      <p id="timeline-count" class="timeline-count" role="status"></p>
+      <p class="timeline-title">Hours of each state in the window</p>
+      <div id="timeline-states" class="timeline"></div>
+      <p class="timeline-title">Jobs in the window</p>
+      <div id="timeline-jobs" class="timeline timeline-jobs"></div>
+      <p class="hint">Use the head of a column to sort the jobs. Write a word in the field to filter them.</p>
+      <p class="note">Sample data. Each job of the timeline is made up.</p>
+    </div>
+  </section>
+
   <section class="plate plate-queue" aria-label="A live chart of a queue">
     <div class="title">
       <h2>A queue that waits</h2>
@@ -742,6 +771,37 @@ model.clear();</code></pre>
       <li>Enter and Space select the chosen mark. Shift and Enter add it, and Escape clears the selection.</li>
     </ul>
 
+    <h2>Filter the viewers of one page by time</h2>
+<pre><code>import { mountLanes } from "@mark1russell7/visuals/charts/lanes";
+import { bindWindow, createTimeWindow, mountTimeline } from "@mark1russell7/visuals/charts/timeline";
+import "@mark1russell7/visuals/charts.css";
+
+const jobs = {
+  spans: [
+    { lane: "Birch", start: Date.UTC(2026, 11, 5, 9), end: Date.UTC(2026, 11, 5, 11), series: "Done" },
+    { lane: "Maple", start: Date.UTC(2026, 11, 5, 10), end: Date.UTC(2026, 11, 5, 14), series: "Failed" },
+  ],
+};
+
+// The timeline has the brush. Each other viewer follows the same window.
+const window = createTimeWindow();
+mountTimeline(document.querySelector("#timeline"), { rows: jobs, props: { label: "Jobs" }, window });
+
+const lanes = mountLanes(document.querySelector("#lanes"), { rows: jobs });
+bindWindow({
+  window,
+  shape: "lanes",
+  data: jobs,
+  // The sequence of the series keeps the color of each state in each window.
+  show: (rows) =&gt; lanes.update(rows, { label: "Jobs", series: ["Done", "Failed"] }),
+});</code></pre>
+    <ul class="points">
+      <li>The timeline draws the shapes <code>time-series</code> and <code>lanes</code> of <code>@mark1russell7/splay</code>. For spans, it draws the count of the spans at each time.</li>
+      <li>For a different shape, give the fields of the time: <code>times: { part: "rows", start: "at" }</code>.</li>
+      <li>The two ends of the window are sliders, so a keyboard and a screen reader can move them.</li>
+      <li>A server gets the same rows from the procedure <code>charts.window</code>.</li>
+    </ul>
+
     <h2>Show a queue</h2>
 <pre><code>import { checkQueue, createQueue } from "@mark1russell7/visuals/charts/queue";
 import "@mark1russell7/visuals/charts.css";
@@ -776,7 +836,7 @@ chart.setQueue(next);</code></pre>
       <li>The area of a chip grows with the size of its item. A <code>scale</code> keeps the width of a size when the largest item goes.</li>
       <li>A queue with levels has a head at the start of each run of a level, with the count of its items.</li>
       <li>The plot has a fixed height. The items that have no space are one text at the end, so a long queue has few elements.</li>
-      <li>Each chart has an entry: <code>/charts/bars</code>, <code>/charts/fan</code>, <code>/charts/graph</code>, <code>/charts/heat</code>, <code>/charts/lanes</code>, <code>/charts/line</code>, <code>/charts/queue</code> and <code>/charts/ranges</code>. A page with no bundler loads only the chart that it shows.</li>
+      <li>Each chart has an entry: <code>/charts/bars</code>, <code>/charts/fan</code>, <code>/charts/graph</code>, <code>/charts/heat</code>, <code>/charts/lanes</code>, <code>/charts/line</code>, <code>/charts/queue</code>, <code>/charts/ranges</code> and <code>/charts/timeline</code>. A page with no bundler loads only the chart that it shows.</li>
     </ul>
 
     <h2>Show rows of spans as lanes</h2>

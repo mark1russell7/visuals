@@ -126,6 +126,14 @@ describe("the home page", () => {
     expect(page).toMatch(/id="linked-count" class="linked-count" role="status"/);
   });
 
+  it("has a timeline that filters four viewers, tells its keys, and tells that the jobs are sample data", () => {
+    const ids = [...entry.matchAll(/byId(?:<[^>]+>)?\("(timeline[^"]*)"\)/g)].map((match) => match[1]);
+    expect(ids).toHaveLength(6);
+    expect(page).toContain("Press Escape to remove the window.");
+    expect(page).toContain("Sample data. Each job of the timeline is made up.");
+    expect(page).toMatch(/id="timeline-count" class="timeline-count" role="status"/);
+  });
+
   it("shows how to put a queue in a page, from the entry of that chart", () => {
     expect(page).toContain('import { checkQueue, createQueue } from "@mark1russell7/visuals/charts/queue";');
     expect(page).toContain("chart.setQueue(next);");

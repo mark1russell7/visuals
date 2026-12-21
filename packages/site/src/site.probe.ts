@@ -941,6 +941,38 @@ check("Enter on a time highlights its jobs in the bars and in the table", await 
 click("#linked-clear");
 check("the button clears the selection in each viewer", await until(linkedEmpty), [linkedMarks(), linkedDots(), linkedJobs()]);
 
+// The timeline: a pull over the picture makes a window, and the lanes, the line, the bars and the table show only the jobs of that window.
+$("#timeline")?.scrollIntoView();
+const windowJobs = (): number => $$("#timeline-jobs .visuals-table-row").length;
+const windowBars = (): number => $$("#timeline-lanes .visuals-lanes-mark").length;
+const windowAll = (): boolean => $("#timeline .visuals-timeline")?.getAttribute("data-window") === null && windowJobs() === 24 && windowBars() === 24;
+check("the timeline and its viewers show all the jobs before a pull", await until(() => windowAll() && $("#timeline .visuals-timeline-line") !== null && $("#timeline-memory .visuals-line-line") !== null, 8000), [windowJobs(), windowBars()]);
+{
+  const plot = $("#timeline .visuals-timeline-plot");
+  const box = plot?.getBoundingClientRect();
+  const pull = (type: string, part: number): unknown =>
+    box === undefined ? undefined : plot?.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, pointerType: "mouse", button: 0, buttons: 1, clientX: box.left + part * box.width, clientY: box.top + box.height / 2 }));
+  pull("pointerdown", 0.4);
+  pull("pointermove", 0.6);
+  pull("pointerup", 0.6);
+  check("a pull over the timeline filters the lanes and the table", await until(() => windowJobs() > 0 && windowJobs() < 24 && windowBars() === windowJobs()), [windowJobs(), windowBars()]);
+  check("the page tells the count of the jobs in the window", text("#timeline-count").startsWith(`${String(windowJobs())} of 24 jobs`), text("#timeline-count"));
+  $("#timeline .visuals-timeline-start")?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+  check("Escape shows all the jobs again", await until(windowAll), [windowJobs(), windowBars()]);
+}
+{
+  const query = $("#timeline-jobs .visuals-table-filter") as HTMLInputElement | null;
+  const write = (words: string): void => {
+    if (query === null) return;
+    query.value = words;
+    query.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  write("failed maple");
+  check("the filter of the table keeps the rows with each word", await until(() => windowJobs() === 2), windowJobs());
+  write("");
+  check("an empty filter shows each row", await until(() => windowJobs() === 24), windowJobs());
+}
+
 // The chart of a queue: the queue of the entry `charts/queue`. Its slider gives the jobs to a keyboard, and the pointer finds the chip below it.
 $("#queue")?.scrollIntoView();
 const QUEUE = "#queue .visuals-queue";
