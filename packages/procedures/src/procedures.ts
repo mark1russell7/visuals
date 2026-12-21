@@ -1,5 +1,5 @@
 /**
- * The procedures of the charts: `charts.table`, `charts.line`, `charts.lanes`, `charts.heat`, `charts.rollout`, `charts.dag`, `charts.dagSpread`, `charts.flow`, `charts.held` and `charts.fit`. Each procedure gives the value of the plain function of `@mark1russell7/visuals`.
+ * The procedures of the charts: `charts.table`, `charts.line`, `charts.lanes`, `charts.heat`, `charts.rollout`, `charts.dag`, `charts.dagSpread`, `charts.flow`, `charts.held`, `charts.fit` and `charts.window`. Each procedure gives the value of the plain function of `@mark1russell7/visuals`.
  * A procedure has no effect, and the telemetry is in the wrapper only.
  */
 import { checkDag, criticalPath, dagFinishOf, dagKnee, dagSpread } from "@mark1russell7/visuals/charts/dag";
@@ -8,22 +8,30 @@ import { flowModel } from "@mark1russell7/visuals/charts/flow";
 import { checkRollout, rolloutRows } from "@mark1russell7/visuals/charts/rollout";
 import { checkLanes, lanesOfSpans, lanesTable } from "@mark1russell7/visuals/charts/lanes";
 import { checkLine, lineSet, lineTable } from "@mark1russell7/visuals/charts/line";
-import { tableOf, type ShapeTable } from "@mark1russell7/visuals/charts/table";
+import { shapeTableRows, tableOf, type ShapeTable } from "@mark1russell7/visuals/charts/table";
+import { rowsInWindow, shapeTimes } from "@mark1russell7/visuals/charts/timeline";
 import { heldPicture, heldScale } from "@mark1russell7/visuals/charts/held";
 import { fitChipOf, type FitChip, type FitTone } from "@mark1russell7/visuals/charts/chips";
 import { createProcedure, PURE_EFFECTS, type AnyProcedure } from "@procedures/client/browser";
-import { fitInputSchema, fitOutputSchema, heldInputSchema, heldOutputSchema, type FitFault, type FitInput, type FitOutput, type HeldInput, type HeldOutput, flowInputSchema, flowOutputSchema, type FlowInput, type FlowOutput, dagInputSchema, dagOutputSchema, dagSpreadInputSchema, dagSpreadOutputSchema, type DagSpreadInput, type DagSpreadOutput, heatInputSchema, heatOutputSchema, type HeatInput, type HeatOutput, lanesInputSchema, lanesOutputSchema, type LanesInput, type LanesOutput, lineInputSchema, lineOutputSchema, rolloutInputSchema, rolloutOutputSchema, tableInputSchema, tableOutputSchema, type DagInput, type DagOutput, type LineInput, type LineOutput, type RolloutInput, type RolloutOutput, type TableInput } from "./schemas.ts";
+import { fitInputSchema, fitOutputSchema, heldInputSchema, heldOutputSchema, type FitFault, type FitInput, type FitOutput, type HeldInput, type HeldOutput, flowInputSchema, flowOutputSchema, type FlowInput, type FlowOutput, dagInputSchema, dagOutputSchema, dagSpreadInputSchema, dagSpreadOutputSchema, type DagSpreadInput, type DagSpreadOutput, heatInputSchema, heatOutputSchema, type HeatInput, type HeatOutput, lanesInputSchema, lanesOutputSchema, type LanesInput, type LanesOutput, lineInputSchema, lineOutputSchema, rolloutInputSchema, rolloutOutputSchema, tableInputSchema, tableOutputSchema, type DagInput, type DagOutput, type LineInput, type LineOutput, type RolloutInput, type RolloutOutput, type TableInput, windowInputSchema, windowOutputSchema, type WindowInput, type WindowOutput } from "./schemas.ts";
 import { observed } from "./telemetry.ts";
 
 /** This function gives the count of the rows of each part of a table. */
 const rowCount = (table: ShapeTable): number => table.parts.reduce((count, part) => count + part.rows.length, 0);
 
-/** The procedure `charts.table`: the data of a shape as columns and rows, with the value of `tableOf`. */
+/** This function gives the table of the input of `charts.table`. Each part has the rows of `shapeTableRows`, in their sequence. */
+function orderedTable(input: TableInput): ShapeTable {
+  const table = tableOf(input.shape, input.data);
+  if (input.sort === undefined && input.filter === undefined) return table;
+  return { ...table, parts: table.parts.map((part) => ({ ...part, rows: shapeTableRows(part, input).map((row) => part.rows[row] ?? []) })) };
+}
+
+/** The procedure `charts.table`: the data of a shape as columns and rows, with the value of `tableOf`, and optionally with a sort and a filter. */
 export const chartsTable: AnyProcedure = createProcedure()
   .path(["charts", "table"])
   .input(tableInputSchema)
   .output(tableOutputSchema)
-  .meta({ description: "Give the data of a shape as tables: the columns with their kinds, one row for each mark, and the faults", output: "json", effects: PURE_EFFECTS })
+  .meta({ description: "Give the data of a shape as tables: the columns with their kinds, one row for each mark, and the faults, optionally with a sort and a filter of the rows", output: "json", effects: PURE_EFFECTS })
   .handler(
     async (input: TableInput): Promise<ShapeTable> =>
       observed(
@@ -32,7 +40,7 @@ export const chartsTable: AnyProcedure = createProcedure()
           input: {},
           output: (table: ShapeTable) => ({ "visuals.charts.parts": table.parts.length, "visuals.charts.rows": rowCount(table), "visuals.charts.faults": table.faults.length }),
         },
-        () => tableOf(input.shape, input.data),
+        () => orderedTable(input),
       ),
   )
   .build();
@@ -52,7 +60,7 @@ export const chartsLine: AnyProcedure = createProcedure()
           output: (result: LineOutput) => ({ "visuals.charts.rows": result.rows.length, "visuals.charts.faults": result.faults.length }),
         },
         () => {
-          const choice = { difference: input.difference, references: input.references };
+          const choice = { difference: input.difference, references: input.references, series: input.series };
           return { ...lineTable(lineSet(input.data, choice)), faults: checkLine(input.data, choice) };
         },
       ),
@@ -80,10 +88,10 @@ export const chartsLanes: AnyProcedure = createProcedure()
           const { lanes, rows } = lanesOfSpans(input.data, input);
           const faults = checkLanes(lanes);
           const table = lanesTable(lanes);
-          if (faults.length > 0) return { lanes: [], head: table.head, rows: [], faults };
+          if (faults.length > 0) return { lanes: [], series: [], head: table.head, rows: [], faults };
           let at = 0;
-          const bars = lanes.lanes.map((lane) => ({ name: lane.name, bars: lane.bars.map((bar) => ({ row: rows[at++] ?? -1, name: bar.name, start: bar.start, end: bar.end })) }));
-          return { lanes: bars, ...table, faults };
+          const bars = lanes.lanes.map((lane) => ({ name: lane.name, bars: lane.bars.map((bar) => ({ row: rows[at++] ?? -1, name: bar.name, start: bar.start, end: bar.end, series: bar.group ?? null })) }));
+          return { lanes: bars, series: lanes.groups ?? [], ...table, faults };
         },
       ),
   )
@@ -268,5 +276,33 @@ export const chartsFit: AnyProcedure = createProcedure()
   )
   .build();
 
+/** This function gives the output of `charts.window` with `rowsInWindow`. */
+function windowOutput({ shape, data, window, times = shapeTimes(shape) }: WindowInput): WindowOutput {
+  if (times === undefined) return { data, kept: 0, total: 0, faults: [{ code: "times", part: "shape", message: `the shape ${shape} has no fields of the time: give them in times` }] };
+  const rows = data[times.part];
+  if (!Array.isArray(rows)) return { data, kept: 0, total: 0, faults: [{ code: "part", part: `data.${times.part}`, message: `the data has no array ${times.part}` }] };
+  const next = rowsInWindow(data, window ?? undefined, times);
+  return { data: next, kept: (next[times.part] as readonly unknown[]).length, total: rows.length, faults: [] };
+}
+
+/** The procedure `charts.window`: the rows of a shape in a window of time, with `rowsInWindow`. A page gives the output to each viewer that follows a timeline. */
+export const chartsWindow: AnyProcedure = createProcedure()
+  .path(["charts", "window"])
+  .input(windowInputSchema)
+  .output(windowOutputSchema)
+  .meta({ description: "Give the data of a shape with only the rows in a window of time, the count of these rows, and the faults", output: "json", effects: PURE_EFFECTS })
+  .handler(
+    async (input: WindowInput): Promise<WindowOutput> =>
+      observed(
+        {
+          path: ["charts", "window"],
+          input: {},
+          output: (result: WindowOutput) => ({ "visuals.charts.rows": result.total, "visuals.charts.kept": result.kept, "visuals.charts.faults": result.faults.length }),
+        },
+        () => windowOutput(input),
+      ),
+  )
+  .build();
+
 /** The procedures of the package, in the order of their paths. */
-export const chartsProcedures: readonly AnyProcedure[] = [chartsDag, chartsDagSpread, chartsFit, chartsFlow, chartsHeat, chartsHeld, chartsLanes, chartsLine, chartsRollout, chartsTable];
+export const chartsProcedures: readonly AnyProcedure[] = [chartsDag, chartsDagSpread, chartsFit, chartsFlow, chartsHeat, chartsHeld, chartsLanes, chartsLine, chartsRollout, chartsTable, chartsWindow];

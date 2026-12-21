@@ -108,14 +108,15 @@ function rowIn(row: unknown, { start, end }: RowTimes, { from, to }: TimeRange):
  * This function gives the data of a shape with only the rows in a window of time. A span stays when a part of it is in the window.
  *
  * The rows are the same objects in the same sequence, and each other part of the data stays. A time is in milliseconds, or it is an ISO 8601 text.
- * With no window, or for data with no such part, the function gives the same data.
+ * With no window, or for data with no such part, the function gives the same data. The two ends of a window can have each sequence.
  * `times` names the fields of the time. A shape of `SHAPE_TIMES` needs no such name.
  */
 export function rowsInWindow<Data>(data: Data, range: TimeRange | undefined, times: RowTimes | undefined): Data {
   if (range === undefined || times === undefined || !isRecord(data)) return data;
   const rows = fieldOf(data, times.part);
   if (!Array.isArray(rows)) return data;
-  return { ...data, [times.part]: (rows as readonly unknown[]).filter((row) => rowIn(row, times, range)) };
+  const window = ordered(range);
+  return { ...data, [times.part]: (rows as readonly unknown[]).filter((row) => rowIn(row, times, window)) };
 }
 
 /** The parts of the bond between a window and one viewer. */

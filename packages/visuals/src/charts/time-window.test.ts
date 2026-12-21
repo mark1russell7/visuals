@@ -99,6 +99,7 @@ describe("rowsInWindow", () => {
     expect(kept).toEqual({ points: [data.points[1], data.points[2]], unit: "jobs" });
     expect(kept.points[0]).toBe(data.points[1]);
     expect(data.points).toHaveLength(4);
+    expect(rowsInWindow(data, { from: 2, to: 1 }, points)).toEqual(kept);
   });
 
   it("reads ISO 8601 texts, and keeps a row with no time that it can read", () => {

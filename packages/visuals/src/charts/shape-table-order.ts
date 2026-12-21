@@ -71,7 +71,7 @@ export function shapeTableRows(part: ShapeTablePart, order: ShapeTableOrder = {}
 
 /**
  * This function gives the sort after a person uses the head of a column.
- * The first use puts the smallest value first, the second use puts the largest value first, and the third use gives the sequence of the data.
+ * The first use puts the smallest value first, and the second use puts the largest value first. The third use gives the sequence of the data.
  */
 export function nextShapeTableSort(sort: ShapeTableSort | undefined, field: string): ShapeTableSort | undefined {
   if (sort?.field !== field) return { field };

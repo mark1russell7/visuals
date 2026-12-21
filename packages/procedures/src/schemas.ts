@@ -9,13 +9,14 @@ import { LANES_FAULT_CODES, type LanesFault, type LanesTable, type SpanLanesOpti
 import { FLOW_FAULT_CODES, type FlowData, type FlowFault, type FlowModel } from "@mark1russell7/visuals/charts/flow";
 import type { ChartOmission, HeatData, HeatFault, HeatLegendEntry, HeatStep } from "@mark1russell7/visuals/charts/heat";
 import type { Rollout, RolloutFault, RolloutRow } from "@mark1russell7/visuals/charts/rollout";
-import type { ShapeCell, ShapeTable, ShapeTableColumn, ShapeTableFault, ShapeTableKind, ShapeTablePart } from "@mark1russell7/visuals/charts/table";
+import type { ShapeCell, ShapeTable, ShapeTableColumn, ShapeTableFault, ShapeTableKind, ShapeTableOrder, ShapeTablePart } from "@mark1russell7/visuals/charts/table";
+import type { RowTimes, TimeRange } from "@mark1russell7/visuals/charts/timeline";
 import { HELD_FAULT_CODES, type HeldBar, type HeldFault, type HeldPicture } from "@mark1russell7/visuals/charts/held";
 import { FIT_TONES, type FitChip } from "@mark1russell7/visuals/charts/chips";
 import * as z from "zod";
 
-/** The input of `charts.table`: the id of a shape and its data. */
-export interface TableInput {
+/** The input of `charts.table`: the id of a shape and its data, and optionally the sort and the filter of the rows. */
+export interface TableInput extends ShapeTableOrder {
   /** The id of the shape of the data, for example `graph` or `time-series`. */
   readonly shape: string;
   /** The data of the shape. A value of a wrong form gives a fault in the table, not a refusal. */
@@ -23,7 +24,9 @@ export interface TableInput {
 }
 
 /** The schema of the input of `charts.table`. */
-export const tableInputSchema: z.ZodType<TableInput> = z.object({ shape: z.string(), data: z.unknown() }).strict();
+export const tableInputSchema: z.ZodType<TableInput> = z
+  .object({ shape: z.string(), data: z.unknown(), sort: z.object({ field: z.string(), descending: z.boolean().optional() }).strict().optional(), filter: z.string().optional() })
+  .strict();
 
 const cellSchema: z.ZodType<ShapeCell> = z.union([z.string(), z.number(), z.boolean(), z.object({ lat: z.number(), lon: z.number() }), z.object({ href: z.string(), text: z.string() }), z.null()]);
 
@@ -60,6 +63,8 @@ export interface LineInput {
   readonly difference?: readonly [string, string] | undefined;
   /** The reference lines, for example a target and a limit. */
   readonly references?: readonly ChartReference[] | undefined;
+  /** The names of the series, in the sequence of their colors. */
+  readonly series?: readonly string[] | undefined;
 }
 
 const pointSchema = z.object({
@@ -76,6 +81,7 @@ export const lineInputSchema: z.ZodType<LineInput> = z
     data: z.object({ points: z.array(pointSchema) }),
     difference: z.tuple([z.string(), z.string()]).optional(),
     references: z.array(z.object({ name: z.string(), value: z.number(), alert: z.boolean().optional() })).optional(),
+    series: z.array(z.string()).optional(),
   })
   .strict();
 
@@ -209,31 +215,37 @@ export interface LanesInput extends SpanLanesOptions {
 /** The schema of the input of `charts.lanes`. Each time is the count of milliseconds after 1970-01-01, 00:00 UTC. */
 export const lanesInputSchema: z.ZodType<LanesInput> = z
   .object({
-    data: z.object({ spans: z.array(z.object({ lane: z.string(), start: z.number(), end: z.number(), label: z.string().nullish() })) }),
+    data: z.object({ spans: z.array(z.object({ lane: z.string(), start: z.number(), end: z.number(), label: z.string().nullish(), series: z.string().nullish() })) }),
     now: z.number().optional(),
     from: z.number().optional(),
     to: z.number().optional(),
+    series: z.array(z.string()).optional(),
   })
   .strict();
 
-/** One bar of the output of `charts.lanes`: the row of the span that it shows, its name and its times. */
+/** One bar of the output of `charts.lanes`: the row of the span that it shows, its name, its times and its series. */
 export interface LanesOutputBar {
   /** The index of the row of the span in `data.spans`. */
   readonly row: number;
   readonly name: string;
   readonly start: number;
   readonly end: number;
+  /** The index of the series of the span in `series` of the output, or `null` for data with no series. */
+  readonly series: number | null;
 }
 
 /** The output of `charts.lanes`: the lanes with one bar for each row, the table of the lanes in UTC, and the faults. Data with a fault has no lane and no row. */
 export interface LanesOutput extends LanesTable {
   readonly lanes: readonly { readonly name: string; readonly bars: readonly LanesOutputBar[] }[];
+  /** The names of the series, in the sequence of their colors. Data with no series has no name here. */
+  readonly series: readonly string[];
   readonly faults: readonly LanesFault[];
 }
 
 /** The schema of the output of `charts.lanes`. */
 export const lanesOutputSchema: z.ZodType<LanesOutput> = z.object({
-  lanes: z.array(z.object({ name: z.string(), bars: z.array(z.object({ row: z.number(), name: z.string(), start: z.number(), end: z.number() })) })),
+  lanes: z.array(z.object({ name: z.string(), bars: z.array(z.object({ row: z.number(), name: z.string(), start: z.number(), end: z.number(), series: z.number().nullable() })) })),
+  series: z.array(z.string()),
   head: z.array(z.string()),
   rows: z.array(z.array(z.string())),
   faults: z.array(z.object({ code: z.enum(LANES_FAULT_CODES), part: z.string(), message: z.string() })),
@@ -426,4 +438,51 @@ export interface FitOutput {
 export const fitOutputSchema: z.ZodType<FitOutput> = z.object({
   chips: z.array(z.object({ word: z.string().min(1), tone: z.enum(FIT_TONES) })),
   faults: z.array(z.object({ index: z.number().int().nonnegative(), part: z.string(), message: z.string() })),
+});
+
+/** The input of `charts.window`: the data of a shape and a window of time. */
+export interface WindowInput {
+  /** The id of the shape of the data, for example `lanes`. The shapes of `SHAPE_TIMES` have their own fields of the time. */
+  readonly shape: string;
+  /** The data of the shape: a record with an array of rows. */
+  readonly data: Readonly<Record<string, unknown>>;
+  /** The window in milliseconds after 1970-01-01, 00:00 UTC, or `null` for all the rows. */
+  readonly window: TimeRange | null;
+  /** The fields of the time, for a shape that has no time of its own. */
+  readonly times?: RowTimes | undefined;
+}
+
+/** The schema of the input of `charts.window`. */
+export const windowInputSchema: z.ZodType<WindowInput> = z
+  .object({
+    shape: z.string(),
+    data: z.record(z.string(), z.unknown()),
+    window: z.object({ from: z.number(), to: z.number() }).strict().nullable(),
+    times: z.object({ part: z.string(), start: z.string(), end: z.string().optional() }).strict().optional(),
+  })
+  .strict();
+
+/** A fault of `charts.window`: the shape has no fields of the time, or the data has no array of these rows. */
+export interface WindowFault {
+  readonly code: "times" | "part";
+  readonly part: string;
+  readonly message: string;
+}
+
+/** The output of `charts.window`: the data with only the rows in the window, and the counts of its rows. Data with a fault keeps each row. */
+export interface WindowOutput {
+  readonly data: Readonly<Record<string, unknown>>;
+  /** The count of the rows in the window. */
+  readonly kept: number;
+  /** The count of the rows of the input. */
+  readonly total: number;
+  readonly faults: readonly WindowFault[];
+}
+
+/** The schema of the output of `charts.window`. */
+export const windowOutputSchema: z.ZodType<WindowOutput> = z.object({
+  data: z.record(z.string(), z.unknown()),
+  kept: z.number(),
+  total: z.number(),
+  faults: z.array(z.object({ code: z.enum(["times", "part"]), part: z.string(), message: z.string() })),
 });

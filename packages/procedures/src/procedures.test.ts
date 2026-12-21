@@ -5,14 +5,15 @@ import { lanesOfSpans, lanesTable } from "@mark1russell7/visuals/charts/lanes";
 import { flowModel, type FlowData } from "@mark1russell7/visuals/charts/flow";
 import { checkHeat, heatModel, type HeatData } from "@mark1russell7/visuals/charts/heat";
 import { checkLine, lineSet, lineTable, type LineData, type LinePoint } from "@mark1russell7/visuals/charts/line";
-import { SHAPE_TABLES, tableOf } from "@mark1russell7/visuals/charts/table";
+import { SHAPE_TABLES, shapeTableRows, tableOf } from "@mark1russell7/visuals/charts/table";
+import { rowsInWindow, shapeTimes } from "@mark1russell7/visuals/charts/timeline";
 import { heldPicture, heldScale, type HeldBar } from "@mark1russell7/visuals/charts/held";
 import { FIT_TONES, fitChipOf, type FitTone } from "@mark1russell7/visuals/charts/chips";
 import { createRegistry, invokePath, outputValue } from "@procedures/client";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { CASES } from "../test/support.ts";
-import { chartsModule, chartsProcedures, FLOW_MAX_LINKS, type HeatOutput, type LanesOutput } from "./index.ts";
+import { chartsModule, chartsProcedures, FLOW_MAX_LINKS, type HeatOutput, type LanesOutput, type WindowOutput } from "./index.ts";
 
 const registry = createRegistry(chartsModule);
 /** This function calls a procedure with the JSON form of an input, as a call over a wire does. */
@@ -78,8 +79,8 @@ const heatDataArb: fc.Arbitrary<HeatData> = fc
   .map((cells) => ({ cells }));
 
 describe("the procedures of the charts", () => {
-  it("are charts.dag, charts.dagSpread, charts.fit, charts.flow, charts.heat, charts.held, charts.lanes, charts.line, charts.rollout and charts.table, each with no effect", () => {
-    expect(chartsProcedures.map((procedure) => procedure.path.join("."))).toEqual(["charts.dag", "charts.dagSpread", "charts.fit", "charts.flow", "charts.heat", "charts.held", "charts.lanes", "charts.line", "charts.rollout", "charts.table"]);
+  it("are charts.dag, charts.dagSpread, charts.fit, charts.flow, charts.heat, charts.held, charts.lanes, charts.line, charts.rollout, charts.table and charts.window, each with no effect", () => {
+    expect(chartsProcedures.map((procedure) => procedure.path.join("."))).toEqual(["charts.dag", "charts.dagSpread", "charts.fit", "charts.flow", "charts.heat", "charts.held", "charts.lanes", "charts.line", "charts.rollout", "charts.table", "charts.window"]);
   });
 
   it("charts.flow gives the model of flowModel, or no model and its faults", async () => {
@@ -251,6 +252,62 @@ describe("the procedures of the charts", () => {
   it("charts.lanes has the faults of a span that ends before it starts, and no lane", async () => {
     const result = (await call("lanes", { data: { spans: [{ lane: "Hall", start: 2, end: 1 }] } })) as LanesOutput;
     expect([result.lanes, result.rows, result.faults.map((fault) => fault.part)]).toEqual([[], [], ["lanes[0].bars[0].end"]]);
+  });
+
+  it("charts.lanes gives the series of each span, and keeps the sequence of the option", async () => {
+    const spans = [{ lane: "A", start: 0, end: 1, series: "Failed" }, { lane: "A", start: 1, end: 2 }];
+    const result = (await call("lanes", { data: { spans }, series: ["Done", "Failed"] })) as LanesOutput;
+    expect(result.series).toEqual(["Done", "Failed", "No series"]);
+    expect(result.lanes[0]!.bars.map((bar) => bar.series)).toEqual([1, 2]);
+    const plain = (await call("lanes", { data: { spans: [{ lane: "A", start: 0, end: 1 }] } })) as LanesOutput;
+    expect([plain.series, plain.lanes[0]!.bars[0]!.series]).toEqual([[], null]);
+  });
+
+  it("charts.line keeps the columns of the option series, also for a series with no point", async () => {
+    const data = { points: [{ time: 0, value: 1, series: "Actual" }] };
+    const result = (await call("line", { data, series: ["Plan", "Actual"] })) as { readonly head: readonly string[] };
+    expect(result.head).toEqual(["Time", "Plan", "Actual"]);
+  });
+
+  it("charts.table gives the rows of shapeTableRows for a sort and a filter", async () => {
+    const order = fc.record({ sort: fc.record({ field: fc.constantFrom("lane", "start", "none"), descending: fc.boolean() }), filter: fc.constantFrom("", "a", "room 1") }, { requiredKeys: [] });
+    const row = fc.record({ lane: fc.constantFrom("Hall A", "Room 1", "Room 12"), start: fc.integer({ min: 0, max: 5 }), end: fc.integer({ min: 5, max: 9 }) });
+    await fc.assert(
+      fc.asyncProperty(fc.array(row, { maxLength: 8 }), order, async (spans, choice) => {
+        const table = tableOf("lanes", { spans });
+        const expected = { ...table, parts: table.parts.map((part) => ({ ...part, rows: shapeTableRows(part, choice).map((at) => part.rows[at]) })) };
+        expect(await call("table", { shape: "lanes", data: { spans }, ...choice })).toEqual(asJson(expected));
+      }),
+      { seed: seedOf("procedures/charts.table/order"), numRuns: 200 },
+    );
+  });
+
+  it("charts.window gives the rows of rowsInWindow, with the counts of the rows", async () => {
+    const time = fc.integer({ min: 0, max: 50 });
+    const span = fc.record({ start: time, length: time }).map(({ start, length }) => ({ lane: "A", start, end: start + length }));
+    const window = fc.option(fc.tuple(time, time).map(([a, b]) => ({ from: Math.min(a, b), to: Math.max(a, b) })));
+    await fc.assert(
+      fc.asyncProperty(fc.array(span, { maxLength: 12 }), window, async (spans, range) => {
+        const kept = rowsInWindow({ spans }, range ?? undefined, shapeTimes("lanes"));
+        expect(await call("window", { shape: "lanes", data: { spans }, window: range })).toEqual(asJson({ data: kept, kept: kept.spans.length, total: spans.length, faults: [] }));
+      }),
+      { seed: seedOf("procedures/charts.window"), numRuns: 200 },
+    );
+  });
+
+  it("charts.window takes the fields of the time from the input, and has a fault for data with no time", async () => {
+    const data = { rows: [{ at: "2026-12-01" }, { at: "2026-12-09" }] };
+    const window = { from: Date.UTC(2026, 11, 1), to: Date.UTC(2026, 11, 2) };
+    expect(await call("window", { shape: "table", data, window, times: { part: "rows", start: "at" } })).toEqual({ data: { rows: [data.rows[0]] }, kept: 1, total: 2, faults: [] });
+    const codes = async (input: object): Promise<unknown> => ((await call("window", { window, ...input })) as WindowOutput).faults.map((fault) => [fault.code, fault.part]);
+    expect(await codes({ shape: "table", data })).toEqual([["times", "shape"]]);
+    expect(await codes({ shape: "lanes", data })).toEqual([["part", "data.spans"]]);
+  });
+
+  it("charts.window gives a reversed window the same rows as the window in its sequence", async () => {
+    const data = { points: [0, 1, 2, 3].map((at) => ({ time: at, value: at })) };
+    const rows = async (from: number, to: number): Promise<number> => ((await call("window", { shape: "time-series", data, window: { from, to } })) as WindowOutput).kept;
+    expect([await rows(1, 2), await rows(2, 1)]).toEqual([2, 2]);
   });
 
   it("charts.dagSpread gives the values of dagFinishOf and dagSpread, and counts a run with no finish only in the shares", async () => {
