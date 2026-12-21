@@ -36,5 +36,5 @@ export {
   type LanesWords,
 } from "./lanes-model.ts";
 export { createLanes, type LanesLook, type LanesOptions, type LanesView } from "./lanes-view.ts";
-export { lanesOfSpans, type SpanLanes, type SpanLanesOptions, type SpanRow, type SpanRows } from "./lanes-shape.ts";
+export { LANES_NO_SERIES, lanesOfSpans, type SpanLanes, type SpanLanesOptions, type SpanRow, type SpanRows } from "./lanes-shape.ts";
 export { LANES_MOUNT_LIMIT, mountLanes, type LanesMount, type LanesMountInput, type LanesPicked, type LanesProps } from "./lanes-mount.ts";

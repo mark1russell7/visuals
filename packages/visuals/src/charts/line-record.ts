@@ -5,7 +5,7 @@
  */
 export const LINE_RECORD = {
   id: "chart.line",
-  version: "1.1.0",
+  version: "1.2.0",
   kind: "chart",
   places: ["page"],
   title: "Line chart",
@@ -45,6 +45,7 @@ export const LINE_RECORD = {
         },
         description: "The reference lines, for example a target and a limit. Each line is dashed, with its name at its end. A reference line is not a series.",
       },
+      series: { type: "array", items: { type: "string", minLength: 1 }, maxItems: 3, uniqueItems: true, description: "The names of the series, in the sequence of their colors. A series keeps its color when a filter removes a different series." },
       dashed: { type: "array", items: { type: "string", minLength: 1 }, uniqueItems: true, description: "The names of the series with a dashed line, for example a plan." },
       times: {
         type: "object",

@@ -4,9 +4,9 @@ The data of the charts of `@mark1russell7/visuals` as procedures of `@procedures
 
 | Procedure | Input | Output | Plain function |
 | --- | --- | --- | --- |
-| `charts.table` | `{ shape, data }` | The tables of the shape: the columns with their kinds, the rows and the faults. A cell of a `link` column is a record `{ href, text }`. | `tableOf` of `/charts/table` |
-| `charts.line` | `{ data, difference?, references? }` | The head and the rows of the table of a line chart, and the faults of its data. | `lineTable` and `checkLine` of `/charts/line` |
-| `charts.lanes` | `{ data, now?, from?, to? }` | One bar for each span in the lane of its row, the table of the bars in UTC, and the faults. | `lanesOfSpans`, `lanesTable` and `checkLanes` of `/charts/lanes` |
+| `charts.table` | `{ shape, data, sort?, filter? }` | The tables of the shape: the columns with their kinds, the rows and the faults. A cell of a `link` column is a record `{ href, text }`. | `tableOf` and `shapeTableRows` of `/charts/table` |
+| `charts.line` | `{ data, difference?, references?, series? }` | The head and the rows of the table of a line chart, and the faults of its data. | `lineTable` and `checkLine` of `/charts/line` |
+| `charts.lanes` | `{ data, now?, from?, to?, series? }` | One bar for each span in the lane of its row, the names of the series, the table of the bars in UTC, and the faults. | `lanesOfSpans`, `lanesTable` and `checkLanes` of `/charts/lanes` |
 | `charts.heat` | `{ data, steps?, whole? }` | The names of the rows and the columns, the steps of the color scale, the legend, one cell for each pair, the omissions and the faults. | `heatPicture`, `heatOmissions` and `checkHeat` of `/charts/heat` |
 | `charts.rollout` | `{ rollout, weight }` | The mean cost, the quantiles and the opportunity cost of each policy, and the faults. | `rolloutRows` and `checkRollout` of `/charts/rollout` |
 | `charts.dag` | `{ dag }` | The critical path for each count of workers, the knee and the faults. | `criticalPath`, `dagKnee` and `checkDag` of `/charts/dag` |
@@ -14,6 +14,7 @@ The data of the charts of `@mark1russell7/visuals` as procedures of `@procedures
 | `charts.flow` | `{ data, size?, nodeWidth?, gap?, sweeps? }` | The columns of the nodes, their heights, the bands and the crossings, or `null` and the faults. | `flowModel` and `checkFlow` of `/charts/flow` |
 | `charts.held` | `{ bars, scale? }` | The track end of the bars, the picture and the text of each held bar, and the count of the bars with a fault. | `heldScale` and `heldPicture` of `/charts/held` |
 | `charts.fit` | `{ chips }` | The word and the tone of each fit chip, and the faults with the index of each chip. | `fitChipOf` of `/charts/chips` |
+| `charts.window` | `{ shape, data, window, times? }` | The data with only the rows in the window of time, the count of these rows, the count of all rows, and the faults. | `rowsInWindow` of `/charts/timeline` |
 
 ```ts
 import { createRegistry, invokePath, outputValue } from "@procedures/client";
@@ -31,6 +32,7 @@ const table = outputValue(await invokePath(path, { shape: "graph", data }, { reg
 - `charts.flow` refuses more than `FLOW_MAX_LINKS` links (2000). Data with a loop gives the fault `cycle` and no model, so each call ends.
 - A held bar with no scale in the input uses `heldScale` of all the bars, so the rows of a table share one track length.
 - A fit chip with an empty word gets the word of its tone, so a chip does not show only a color.
+- `charts.window` knows the fields of the time of the shapes `time-series` and `lanes`. For a different shape, give the fields in `times`.
 - The import of the package registers nothing. A host gives `chartsModule` to its registry. The import of `./register` registers the procedures in the global registry.
 
 ## Telemetry

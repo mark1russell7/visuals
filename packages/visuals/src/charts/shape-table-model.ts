@@ -5,6 +5,7 @@
  * `shapeTableGaps` compares the tables with a registry, and it tells each shape that has no table.
  */
 import { fieldOf, isRecord, type Fields } from "@mark1russell7/optional/read";
+import { instantOf } from "./instant.ts";
 
 /**
  * The kind of the values of a column. The kind `value` is for a column of records with any fields: its values have more than one kind.
@@ -230,9 +231,6 @@ export function shapeLinkOf(value: unknown): ShapeLink | undefined {
 /** This function tells if a value is a link record of a table with any fields: a record with a text in the field `href`. */
 const isLinkRecord = (value: unknown): boolean => isRecord(value) && typeof value["href"] === "string";
 
-/** An ISO 8601 date, or an ISO 8601 date and time with a zone. A time with no zone is not one instant. */
-const ISO_TIME = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2}))?$/;
-
 /** This function gives the text of a value that is not a text. A value that JSON does not have gives the name of its type. */
 function valueText(value: unknown): string {
   if (typeof value === "bigint" || typeof value === "number") return String(value);
@@ -246,10 +244,7 @@ function valueText(value: unknown): string {
 /** This function reads the cell of a column. */
 function cellOf(value: unknown, kind: ShapeTableKind): ShapeCell {
   if (value === undefined || value === null) return null;
-  if (kind === "time" && typeof value === "string" && ISO_TIME.test(value)) {
-    const time = Date.parse(value);
-    return Number.isNaN(time) ? value : time;
-  }
+  if (kind === "time" && typeof value === "string") return instantOf(value) ?? value;
   if (kind === "point" && isPoint(value)) return { lat: value.lat, lon: value.lon };
   if (kind === "link") {
     const link = shapeLinkOf(value);

@@ -20,6 +20,8 @@ export const TABLE_RECORD = {
     additionalProperties: false,
     properties: {
       label: { type: "string", minLength: 1, description: "The name of the table for a person who does not see it." },
+      sortable: { type: "boolean", description: "With true, the head of each column is a button that sorts the rows." },
+      filterable: { type: "boolean", description: "With true, a field above the table keeps only the rows with each word of the field." },
     },
   },
   actions: [],
@@ -40,12 +42,14 @@ export const TABLE_RECORD = {
   tests: {
     fit: [
       { props: {}, rows: { rows: [{ a: 1 }] } },
+      { props: { sortable: true, filterable: true }, rows: { rows: [{ a: 1 }, { a: 2 }] } },
       { props: { label: "Jobs" }, rows: { rows: [{ name: "A", link: { href: "/a", text: "open" } }, { name: "B" }] } },
     ],
     misfit: [
       { props: {}, rows: { rows: [1] }, field: "/rows/rows/0" },
       { props: {}, rows: { rows: "none" }, field: "/rows/rows" },
       { props: { label: "" }, rows: { rows: [{ a: 1 }] }, field: "/props/label" },
+      { props: { sortable: "yes" }, rows: { rows: [{ a: 1 }] }, field: "/props/sortable" },
       { props: { colour: "red" }, rows: { rows: [{ a: 1 }] }, field: "/props/colour" },
     ],
   },

@@ -32,9 +32,9 @@ describe("LANES_RECORD", () => {
     expect(checkLanes(lanesOfSpans(checked.value as unknown as SpanRows).lanes)).toEqual([]);
   });
 
-  it("comes for lanes, and does not come for categories", () => {
+  it("comes first for lanes, and does not come for categories", () => {
     const records: readonly ComponentRecord[] = Object.values(catalog);
-    expect(rank(records, { rows: LANES_RECORD.preview.rows, words: ["schedule"] }).map((record) => record.id)).toEqual(["chart.lanes"]);
+    expect(rank(records, { rows: LANES_RECORD.preview.rows, words: ["schedule"] })[0]?.id).toBe("chart.lanes");
     expect(rank([RECORD], { shapes: ["categories"] })).toEqual([]);
   });
 });

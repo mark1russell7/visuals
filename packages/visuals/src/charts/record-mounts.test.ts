@@ -144,6 +144,25 @@ describe("mountTable", () => {
     chart.update(null);
     expect(one("visuals-table").getAttribute("data-state")).toBe("empty");
   });
+
+  it("has the buttons of the sort and the field of the filter only with their props", () => {
+    const { rows } = TABLE_RECORD.preview;
+    const { all, texts, chart, one } = mounted(mountTable, { props: { sortable: true, filterable: true }, rows, theme: "dark" });
+    expect([all("visuals-table-sort"), all("visuals-table-filter")].map((parts) => parts.length)).toEqual([3, 1]);
+    // The second use of the button puts the largest value first, and new rows keep that sort.
+    click(all("visuals-table-sort")[1]!);
+    click(all("visuals-table-sort")[1]!);
+    expect(texts("visuals-table-cell")).toEqual(["7", "false", "3", "true"]);
+    chart.update({ rows: [...rows.rows, { job: "Lint", minutes: 9, passed: true }] }, { sortable: true, filterable: true });
+    expect(texts("visuals-table-cell")).toEqual(["9", "true", "7", "false", "3", "true"]);
+    // Props with no sort and no filter make the plain table again, with the same theme.
+    chart.update(rows, { label: "The builds" });
+    expect([all("visuals-table-sort"), all("visuals-table-filter"), all("visuals-table")].map((parts) => parts.length)).toEqual([0, 0, 1]);
+    expect([one("visuals-table").getAttribute("aria-label"), one("visuals-table").getAttribute("data-theme")]).toEqual(["The builds", "dark"]);
+    expect(texts("visuals-table-cell")).toEqual(["3", "true", "7", "false"]);
+    chart.destroy();
+    expect(all("visuals-table")).toEqual([]);
+  });
 });
 
 describe("mountChips", () => {

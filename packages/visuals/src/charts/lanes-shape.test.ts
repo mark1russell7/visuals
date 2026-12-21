@@ -3,7 +3,7 @@ import { checkShape, shapeById } from "@mark1russell7/splay/shapes";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { checkLanes, lanesBars, lanesFormat, lanesPicture } from "./lanes-model.ts";
-import { lanesOfSpans, type SpanRows } from "./lanes-shape.ts";
+import { LANES_NO_SERIES, lanesOfSpans, type SpanRows } from "./lanes-shape.ts";
 
 const RUNS = { seed: seedOf("charts/lanes-shape"), numRuns: 300 } as const;
 
@@ -90,6 +90,47 @@ describe("lanesOfSpans", () => {
     expect(picture.xTicks.map((tick) => tick.text)).toEqual(["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00"]);
     // A size is a count of spans, so each tick of a lane is a whole number.
     expect(picture.lanes[0]!.yTicks.map((tick) => tick.text)).toEqual(["0", "1"]);
+  });
+
+  describe("with a series in the rows", () => {
+    const span = (series?: string | null): SpanRows["spans"][number] => ({ lane: "A", start: 0, end: 1, series });
+    /** This function gives the name of the group of each bar. The groups have the fixed sequence of the colors. */
+    const groupsOf = (spans: SpanRows["spans"], series?: readonly string[]): readonly (string | undefined)[] => {
+      const { lanes } = lanesOfSpans({ spans }, { series });
+      return lanes.lanes.flatMap((lane) => lane.bars.map((bar) => lanes.groups?.[bar.group ?? -1]));
+    };
+
+    it("has no groups for rows with no series", () => {
+      const { lanes } = lanesOfSpans({ spans: [span(), span(null), span(" ")] });
+      expect(lanes.groups).toBeUndefined();
+      expect(lanes.lanes[0]!.bars.every((bar) => bar.group === undefined)).toBe(true);
+    });
+
+    it("gives each series one group, and gives the rows with no series a group of their own", () => {
+      const { lanes } = lanesOfSpans({ spans: [span("Failed"), span(), span("Done"), span("Failed")] });
+      expect(lanes.groups).toEqual(["Failed", LANES_NO_SERIES, "Done"]);
+      expect(groupsOf([span("Failed"), span(), span("Done"), span("Failed")])).toEqual(["Failed", LANES_NO_SERIES, "Done", "Failed"]);
+      expect(checkLanes(lanes)).toEqual([]);
+    });
+
+    it("keeps the group of each series when a filter removes the rows of a different series", () => {
+      const series = ["Done", "Failed", "Active"];
+      const names = fc.array(fc.constantFrom(...series), { minLength: 1, maxLength: 20 });
+      fc.assert(
+        fc.property(names, fc.constantFrom(...series), (all, removed) => {
+          const kept = all.filter((name) => name !== removed);
+          const { lanes } = lanesOfSpans({ spans: kept.map((name) => span(name)) }, { series });
+          expect(lanes.groups).toEqual(series);
+          expect(lanes.lanes.flatMap((lane) => lane.bars.map((bar) => bar.group))).toEqual(kept.map((name) => series.indexOf(name)));
+        }),
+        RUNS,
+      );
+    });
+
+    it("puts a series that the list does not have after the list, and gives a fault for more series than colors", () => {
+      expect(lanesOfSpans({ spans: [span("New")] }, { series: ["Done"] }).lanes.groups).toEqual(["Done", "New"]);
+      expect(checkLanes(lanesOfSpans({ spans: ["a", "b", "c", "d"].map((name) => span(name)) }).lanes).map((fault) => fault.part)).toContain("groups");
+    });
   });
 
   it("gives a fault of lanes for a row with a fault, and does not throw", () => {

@@ -606,7 +606,7 @@ button {
   margin-top: 0.5rem;
 }
 
-/* The forecast, the lanes, the line chart, the bar chart, the flow chart, the graph, the linked viewers, the queue and the range cards: the fourth to the twelfth plate. A wide page puts their charts at the left, as the globe is. */
+/* The forecast, the lanes, the line chart, the bar chart, the flow chart, the graph, the linked viewers, the timeline, the queue and the range cards: the plates from the fourth. A wide page puts their charts at the left, as the globe is. */
 .plate-bars,
 .plate-fan,
 .plate-flow,
@@ -616,7 +616,8 @@ button {
 .plate-linked,
 .plate-queue,
 .plate-ranges,
-.plate-scheduler {
+.plate-scheduler,
+.plate-timeline {
   margin-top: 4rem;
 }
 
@@ -629,7 +630,8 @@ button {
 .plate-linked h2,
 .plate-queue h2,
 .plate-ranges h2,
-.plate-scheduler h2 {
+.plate-scheduler h2,
+.plate-timeline h2 {
   margin-top: 0;
 }
 
@@ -643,7 +645,8 @@ button {
 .linked,
 .queue,
 .ranges,
-.scheduler {
+.scheduler,
+.timeline {
   --chart-ink: var(--ink);
   --chart-quiet: var(--quiet);
   --chart-line: var(--line);
@@ -687,6 +690,26 @@ button {
   margin-bottom: 0.75rem;
 }
 
+/* The timeline is above the viewers that follow it, so each of them is low. A person then sees the window and its effect together. */
+.timeline {
+  --chart-height: clamp(9rem, 22vh, 12rem);
+  --chart-lane-height: 5.5rem;
+}
+
+/* The line with the count of the jobs in the window. */
+.timeline-count {
+  min-height: 1.6em;
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The table keeps one height, so the page below it does not move with the window. */
+.timeline-jobs {
+  height: 24rem;
+  overflow-y: auto;
+}
+
 /* The hatch of the lanes has the color of the level `over` of the page. Each lane has the same height at each count of lanes. */
 .lanes {
   --chart-alert: var(--level-over);
@@ -722,7 +745,8 @@ button {
 .line-title,
 .linked-title,
 .queue-title,
-.ranges-title {
+.ranges-title,
+.timeline-title {
   min-height: 1.6em;
   margin: 1rem 0 0.5rem;
   font-weight: 600;
@@ -737,7 +761,8 @@ button {
 .plate-line .views,
 .plate-linked .views,
 .plate-queue .views,
-.plate-ranges .views {
+.plate-ranges .views,
+.plate-timeline .views {
   justify-content: flex-start;
 }
 
@@ -762,7 +787,8 @@ button {
 .plate-line .hint,
 .plate-linked .hint,
 .plate-queue .hint,
-.plate-ranges .hint {
+.plate-ranges .hint,
+.plate-timeline .hint {
   text-align: start;
 }
 

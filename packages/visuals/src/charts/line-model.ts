@@ -84,7 +84,7 @@ export interface LineDifference {
 
 /** The data of a line chart by series, in the sequence that a picture needs. `lineSet` makes it. */
 export interface LineSet {
-  /** The series, in the sequence of their first points in the data. A series keeps its color when a page adds a series after it. */
+  /** The series: first the names of the choice, and then the sequence of their first points in the data. A series keeps its color when a page adds a series after it. */
   readonly series: readonly LineSeries[];
   /** Each time that a series has, in increasing order and one time only. */
   readonly times: readonly number[];
@@ -101,6 +101,11 @@ export interface LineDifferenceChoice {
 
 /** The choice of the parts of a line chart that come from the data and from the page: the difference curve and the reference lines. */
 export interface LineChoice extends LineDifferenceChoice {
+  /**
+   * The names of the series, in the sequence of their colors. A series keeps its color when a filter removes the points of a different series.
+   * A series with no point has its name in the legend and no line. A series of the data that is not in this list comes after it.
+   */
+  readonly series?: readonly string[] | undefined;
   /**
    * The reference lines, for example a target and a limit. Each line is dashed, and its name is at its end, in the legend and in the table.
    * A line with an empty name, or with a value that is not a finite number, is not drawn: `lineOmissions` tells it.
@@ -146,10 +151,11 @@ export function checkLine(data: LineData, choice: LineChoice = {}): readonly Lin
     const ends = finite("lo", lo) && finite("hi", hi);
     if (number && ends && !(lo <= value && value <= hi)) fault("band", part, `the band of ${part} does not hold its value: ${String(value)} is not from ${String(lo)} to ${String(hi)}`);
   });
-  if (seen.size > LINE_SERIES_LIMIT) fault("series", "points", `the data has ${String(seen.size)} series, and a line chart has ${String(LINE_SERIES_LIMIT)} series or fewer`);
+  const known = new Set([...(choice.series ?? []), ...seen.keys()]);
+  if (known.size > LINE_SERIES_LIMIT) fault("series", "points", `the data has ${String(known.size)} series, and a line chart has ${String(LINE_SERIES_LIMIT)} series or fewer`);
   const pair = choice.difference;
   if (pair !== undefined && seen.size > 0) {
-    const missing = pair.find((name) => !seen.has(name));
+    const missing = pair.find((name) => !known.has(name));
     if (missing !== undefined) fault("difference", "difference", `the difference names a series that the data does not have: ${missing}`);
     else if (pair[0] === pair[1]) fault("difference", "difference", `the difference names one series two times: ${pair[0]}`);
   }
@@ -203,7 +209,7 @@ function differenceOf(names: LinePair, first: LineSeries, second: LineSeries): L
  * Give it data with no fault: `checkLine` tells the faults.
  */
 export function lineSet(data: LineData, choice: LineChoice = {}): LineSet {
-  const groups = new Map<string, LineKnot[]>();
+  const groups = new Map<string, LineKnot[]>(choice.series?.map((name) => [name, []]));
   for (const { time, value, series, lo, hi } of data.points) {
     const name = series ?? "";
     const knots = groups.get(name) ?? [];

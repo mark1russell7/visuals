@@ -19,6 +19,8 @@ export interface LineProps {
   readonly difference?: LinePair | undefined;
   /** The reference lines, for example a target and a limit. They are dashed, and they are not series. */
   readonly references?: readonly ChartReference[] | undefined;
+  /** The names of the series, in the sequence of their colors. A series keeps its color when a filter removes a different series. */
+  readonly series?: readonly string[] | undefined;
   /** The names of the series with a dashed line. */
   readonly dashed?: readonly string[] | undefined;
   /** The start and the end of the axis of the time, in milliseconds. A limit does not cut a point. */
@@ -60,6 +62,7 @@ const lookOf = (props: LineProps | null | undefined): LineLook & { readonly labe
   whole: props?.whole,
   difference: props?.difference,
   references: props?.references,
+  series: props?.series,
   dashed: props?.dashed,
   times: props?.times,
   values: props?.values,

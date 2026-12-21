@@ -1,6 +1,6 @@
 import { omissionLog } from "./log.ts";
 import { themed, type ChartMount, type ChartMountInput } from "./mount-parts.ts";
-import { createShapeTable } from "./shape-table-view.ts";
+import { createShapeTable, type ShapeTableView } from "./shape-table-view.ts";
 
 /** The rows of the table: data of the shape `table`. Each row is a record with any fields. */
 export interface TableRows {
@@ -11,6 +11,10 @@ export interface TableRows {
 export interface TableProps {
   /** The name of the table for a person who does not see it. */
   readonly label?: string | undefined;
+  /** With `true`, the head of each column is a button that sorts the rows. */
+  readonly sortable?: boolean | undefined;
+  /** With `true`, a field above the table keeps only the rows with each word of the field. */
+  readonly filterable?: boolean | undefined;
 }
 
 /** The input of `mountTable`. The table has no event. */
@@ -29,14 +33,27 @@ export function mountTable(element: HTMLElement, input: TableMountInput): TableM
   const { theme, telemetry, logger } = input;
   const log = omissionLog("table", logger);
   const labelOf = (props: TableProps | null | undefined): string => props?.label ?? "The records";
-  const view = createShapeTable(element, { shape: "table", data: input.rows ?? NO_DATA, label: labelOf(input.props), telemetry });
-  themed(view.element, theme);
+  const toolsOf = (props: TableProps | null | undefined) => ({ sortable: props?.sortable === true, filterable: props?.filterable === true });
+  const make = (rows: TableRows, props: TableProps | null | undefined): ShapeTableView => {
+    const made = createShapeTable(element, { shape: "table", data: rows, label: labelOf(props), telemetry, ...toolsOf(props) });
+    themed(made.element, theme);
+    return made;
+  };
+  let tools = toolsOf(input.props);
+  let view = make(input.rows ?? NO_DATA, input.props);
   void log(labelOf(input.props), view.table().faults);
   let on = true;
   return {
     update(rows, props): void {
       if (!on) return;
-      view.setData(rows ?? NO_DATA, { label: labelOf(props) });
+      const next = toolsOf(props);
+      if (next.sortable === tools.sortable && next.filterable === tools.filterable) view.setData(rows ?? NO_DATA, { label: labelOf(props) });
+      else {
+        // The buttons and the field are parts of the view from its start, so a change of these props makes a new view.
+        tools = next;
+        view.dispose();
+        view = make(rows ?? NO_DATA, props);
+      }
       void log(labelOf(props), view.table().faults);
     },
     destroy(): void {

@@ -757,39 +757,40 @@ type HeldRow: build/charts/held.d.ts#HeldRow
 type HeldRows: build/charts/held.d.ts#HeldRows
 type HeldState: build/charts/held.d.ts#HeldState
 type HeldWords: build/charts/held.d.ts#HeldWords
-LANES_FAULT_CODES: build/charts/lanes.d.ts#LANES_FAULT_CODES
-LANES_GAP: build/charts/lanes.d.ts#LANES_GAP
-LANES_GROUP_LIMIT: build/charts/lanes.d.ts#LANES_GROUP_LIMIT
-LANES_INSET: build/charts/lanes.d.ts#LANES_INSET
+LANES_FAULT_CODES: build/lanes-shape.chunk.d.ts#LANES_FAULT_CODES
+LANES_GAP: build/lanes-shape.chunk.d.ts#LANES_GAP
+LANES_GROUP_LIMIT: build/lanes-shape.chunk.d.ts#LANES_GROUP_LIMIT
+LANES_INSET: build/lanes-shape.chunk.d.ts#LANES_INSET
 LANES_MOUNT_LIMIT: build/charts/lanes.d.ts#LANES_MOUNT_LIMIT
-LANES_WORDS: build/charts/lanes.d.ts#LANES_WORDS
-LINE_FAULT_CODES: build/charts/line.d.ts#LINE_FAULT_CODES
-LINE_INSET: build/charts/line.d.ts#LINE_INSET
-LINE_SERIES_LIMIT: build/charts/line.d.ts#LINE_SERIES_LIMIT
-LINE_WORDS: build/charts/line.d.ts#LINE_WORDS
-type Lane: build/charts/lanes.d.ts#Lane
-type LaneBar: build/charts/lanes.d.ts#LaneBar
-type LaneBarPicture: build/charts/lanes.d.ts#LaneBarPicture
-type LaneBarState: build/charts/lanes.d.ts#LaneBarState
-type LaneBarTexts: build/charts/lanes.d.ts#LaneBarTexts
-type LanePicture: build/charts/lanes.d.ts#LanePicture
-type LaneSpan: build/charts/lanes.d.ts#LaneSpan
-type Lanes: build/charts/lanes.d.ts#Lanes
-type LanesFault: build/charts/lanes.d.ts#LanesFault
-type LanesFaultCode: build/charts/lanes.d.ts#LanesFaultCode
-type LanesFormat: build/charts/lanes.d.ts#LanesFormat
+LANES_NO_SERIES: build/lanes-shape.chunk.d.ts#LANES_NO_SERIES
+LANES_WORDS: build/lanes-shape.chunk.d.ts#LANES_WORDS
+LINE_FAULT_CODES: build/line-model.chunk.d.ts#LINE_FAULT_CODES
+LINE_INSET: build/line-model.chunk.d.ts#LINE_INSET
+LINE_SERIES_LIMIT: build/line-model.chunk.d.ts#LINE_SERIES_LIMIT
+LINE_WORDS: build/line-model.chunk.d.ts#LINE_WORDS
+type Lane: build/lanes-shape.chunk.d.ts#Lane
+type LaneBar: build/lanes-shape.chunk.d.ts#LaneBar
+type LaneBarPicture: build/lanes-shape.chunk.d.ts#LaneBarPicture
+type LaneBarState: build/lanes-shape.chunk.d.ts#LaneBarState
+type LaneBarTexts: build/lanes-shape.chunk.d.ts#LaneBarTexts
+type LanePicture: build/lanes-shape.chunk.d.ts#LanePicture
+type LaneSpan: build/lanes-shape.chunk.d.ts#LaneSpan
+type Lanes: build/lanes-shape.chunk.d.ts#Lanes
+type LanesFault: build/lanes-shape.chunk.d.ts#LanesFault
+type LanesFaultCode: build/lanes-shape.chunk.d.ts#LanesFaultCode
+type LanesFormat: build/lanes-shape.chunk.d.ts#LanesFormat
 type LanesLook: build/charts/lanes.d.ts#LanesLook
 type LanesMount: build/charts/lanes.d.ts#LanesMount
 type LanesMountInput: build/charts/lanes.d.ts#LanesMountInput
 type LanesOptions: build/charts/lanes.d.ts#LanesOptions
 type LanesPicked: build/charts/lanes.d.ts#LanesPicked
-type LanesPicture: build/charts/lanes.d.ts#LanesPicture
-type LanesPictureOptions: build/charts/lanes.d.ts#LanesPictureOptions
+type LanesPicture: build/lanes-shape.chunk.d.ts#LanesPicture
+type LanesPictureOptions: build/lanes-shape.chunk.d.ts#LanesPictureOptions
 type LanesProps: build/charts/lanes.d.ts#LanesProps
-type LanesTable: build/charts/lanes.d.ts#LanesTable
-type LanesTexts: build/charts/lanes.d.ts#LanesTexts
+type LanesTable: build/lanes-shape.chunk.d.ts#LanesTable
+type LanesTexts: build/lanes-shape.chunk.d.ts#LanesTexts
 type LanesView: build/charts/lanes.d.ts#LanesView
-type LanesWords: build/charts/lanes.d.ts#LanesWords
+type LanesWords: build/lanes-shape.chunk.d.ts#LanesWords
 type Lens: build/charts/lenses.d.ts#Lens
 type LensBarMount: build/charts/lenses.d.ts#LensBarMount
 type LensBarMountInput: build/charts/lenses.d.ts#LensBarMountInput
@@ -800,37 +801,37 @@ type LensFault: build/charts/lenses.d.ts#LensFault
 type LensOptionRow: build/charts/lenses.d.ts#LensOptionRow
 type LensPicked: build/charts/lenses.d.ts#LensPicked
 type LensRows: build/charts/lenses.d.ts#LensRows
-type LineBand: build/charts/line.d.ts#LineBand
-type LineChoice: build/charts/line.d.ts#LineChoice
-type LineData: build/charts/line.d.ts#LineData
-type LineDifference: build/charts/line.d.ts#LineDifference
-type LineDifferenceChoice: build/charts/line.d.ts#LineDifferenceChoice
-type LineDifferencePlot: build/charts/line.d.ts#LineDifferencePlot
-type LineEdge: build/charts/line.d.ts#LineEdge
-type LineFault: build/charts/line.d.ts#LineFault
-type LineFaultCode: build/charts/line.d.ts#LineFaultCode
-type LineFormat: build/charts/line.d.ts#LineFormat
-type LineKnot: build/charts/line.d.ts#LineKnot
+type LineBand: build/line-model.chunk.d.ts#LineBand
+type LineChoice: build/line-model.chunk.d.ts#LineChoice
+type LineData: build/line-model.chunk.d.ts#LineData
+type LineDifference: build/line-model.chunk.d.ts#LineDifference
+type LineDifferenceChoice: build/line-model.chunk.d.ts#LineDifferenceChoice
+type LineDifferencePlot: build/line-model.chunk.d.ts#LineDifferencePlot
+type LineEdge: build/line-model.chunk.d.ts#LineEdge
+type LineFault: build/line-model.chunk.d.ts#LineFault
+type LineFaultCode: build/line-model.chunk.d.ts#LineFaultCode
+type LineFormat: build/line-model.chunk.d.ts#LineFormat
+type LineKnot: build/line-model.chunk.d.ts#LineKnot
 type LineLook: build/charts/line.d.ts#LineLook
-type LineMark: build/charts/line.d.ts#LineMark
-type LineModel: build/charts/line.d.ts#LineModel
-type LineModelOptions: build/charts/line.d.ts#LineModelOptions
+type LineMark: build/line-model.chunk.d.ts#LineMark
+type LineModel: build/line-model.chunk.d.ts#LineModel
+type LineModelOptions: build/line-model.chunk.d.ts#LineModelOptions
 type LineMount: build/charts/line.d.ts#LineMount
 type LineMountInput: build/charts/line.d.ts#LineMountInput
-type LineNames: build/charts/line.d.ts#LineNames
+type LineNames: build/line-model.chunk.d.ts#LineNames
 type LineOptions: build/charts/line.d.ts#LineOptions
-type LinePair: build/charts/line.d.ts#LinePair
-type LinePictureOptions: build/charts/line.d.ts#LinePictureOptions
-type LinePoint: build/charts/line.d.ts#LinePoint
+type LinePair: build/line-model.chunk.d.ts#LinePair
+type LinePictureOptions: build/line-model.chunk.d.ts#LinePictureOptions
+type LinePoint: build/line-model.chunk.d.ts#LinePoint
 type LineProps: build/charts/line.d.ts#LineProps
-type LineReadout: build/charts/line.d.ts#LineReadout
-type LineReferenceMark: build/charts/line.d.ts#LineReferenceMark
-type LineSeries: build/charts/line.d.ts#LineSeries
-type LineSet: build/charts/line.d.ts#LineSet
-type LineTable: build/charts/line.d.ts#LineTable
-type LineTexts: build/charts/line.d.ts#LineTexts
+type LineReadout: build/line-model.chunk.d.ts#LineReadout
+type LineReferenceMark: build/line-model.chunk.d.ts#LineReferenceMark
+type LineSeries: build/line-model.chunk.d.ts#LineSeries
+type LineSet: build/line-model.chunk.d.ts#LineSet
+type LineTable: build/line-model.chunk.d.ts#LineTable
+type LineTexts: build/line-model.chunk.d.ts#LineTexts
 type LineView: build/charts/line.d.ts#LineView
-type LineWords: build/charts/line.d.ts#LineWords
+type LineWords: build/line-model.chunk.d.ts#LineWords
 QUEUE_FAULT_CODES: build/charts/queue.d.ts#QUEUE_FAULT_CODES
 QUEUE_GROUP_LIMIT: build/charts/queue.d.ts#QUEUE_GROUP_LIMIT
 QUEUE_INSET: build/charts/queue.d.ts#QUEUE_INSET
@@ -907,10 +908,12 @@ type RolloutRow: build/charts/rollout.d.ts#RolloutRow
 type RolloutRows: build/charts/rollout.d.ts#RolloutRows
 type RolloutView: build/charts/rollout.d.ts#RolloutView
 type RolloutWords: build/charts/rollout.d.ts#RolloutWords
+type RowTimes: build/charts/timeline.d.ts#RowTimes
 SELECTION_WORDS: build/selection.chunk.d.ts#SELECTION_WORDS
 SHAPE_TABLES: build/charts/table.d.ts#SHAPE_TABLES
 SHAPE_TABLE_FAULT_CODES: build/charts/table.d.ts#SHAPE_TABLE_FAULT_CODES
 SHAPE_TABLE_WORDS: build/charts/table.d.ts#SHAPE_TABLE_WORDS
+SHAPE_TIMES: build/charts/timeline.d.ts#SHAPE_TIMES
 STEPPER_INTERVAL: build/charts/stepper.d.ts#STEPPER_INTERVAL
 STEPPER_WORDS: build/charts/stepper.d.ts#STEPPER_WORDS
 type Selection: build/selection.chunk.d.ts#Selection
@@ -927,16 +930,18 @@ type ShapeTableField: build/charts/table.d.ts#ShapeTableField
 type ShapeTableKind: build/charts/table.d.ts#ShapeTableKind
 type ShapeTableLook: build/charts/table.d.ts#ShapeTableLook
 type ShapeTableOptions: build/charts/table.d.ts#ShapeTableOptions
+type ShapeTableOrder: build/charts/table.d.ts#ShapeTableOrder
 type ShapeTablePart: build/charts/table.d.ts#ShapeTablePart
 type ShapeTablePartSpec: build/charts/table.d.ts#ShapeTablePartSpec
 type ShapeTableRow: build/charts/table.d.ts#ShapeTableRow
+type ShapeTableSort: build/charts/table.d.ts#ShapeTableSort
 type ShapeTableSpec: build/charts/table.d.ts#ShapeTableSpec
 type ShapeTableView: build/charts/table.d.ts#ShapeTableView
 type ShapeTableWords: build/charts/table.d.ts#ShapeTableWords
-type SpanLanes: build/charts/lanes.d.ts#SpanLanes
-type SpanLanesOptions: build/charts/lanes.d.ts#SpanLanesOptions
-type SpanRow: build/charts/lanes.d.ts#SpanRow
-type SpanRows: build/charts/lanes.d.ts#SpanRows
+type SpanLanes: build/lanes-shape.chunk.d.ts#SpanLanes
+type SpanLanesOptions: build/lanes-shape.chunk.d.ts#SpanLanesOptions
+type SpanRow: build/lanes-shape.chunk.d.ts#SpanRow
+type SpanRows: build/lanes-shape.chunk.d.ts#SpanRows
 type StepperMount: build/charts/stepper.d.ts#StepperMount
 type StepperMountInput: build/charts/stepper.d.ts#StepperMountInput
 type StepperOptions: build/charts/stepper.d.ts#StepperOptions
@@ -946,18 +951,37 @@ type StepperRow: build/charts/stepper.d.ts#StepperRow
 type StepperRows: build/charts/stepper.d.ts#StepperRows
 type StepperView: build/charts/stepper.d.ts#StepperView
 type StepperWords: build/charts/stepper.d.ts#StepperWords
-TIME_LIMIT: build/charts/line.d.ts#TIME_LIMIT
+TIMELINE_INSET: build/charts/timeline.d.ts#TIMELINE_INSET
+TIMELINE_STEPS: build/charts/timeline.d.ts#TIMELINE_STEPS
+TIMELINE_WORDS: build/charts/timeline.d.ts#TIMELINE_WORDS
+TIME_LIMIT: build/line-model.chunk.d.ts#TIME_LIMIT
 type TableMount: build/charts/table.d.ts#TableMount
 type TableMountInput: build/charts/table.d.ts#TableMountInput
 type TableProps: build/charts/table.d.ts#TableProps
 type TableRows: build/charts/table.d.ts#TableRows
 type TickPlace: build/charts/stepper.d.ts#TickPlace
 type TickProcess: build/charts/stepper.d.ts#TickProcess
-type TimeAxis: build/charts/line.d.ts#TimeAxis
-type TimeUnit: build/charts/line.d.ts#TimeUnit
+type TimeAxis: build/line-model.chunk.d.ts#TimeAxis
+type TimeRange: build/charts/timeline.d.ts#TimeRange
+type TimeUnit: build/line-model.chunk.d.ts#TimeUnit
+type TimeWindow: build/charts/timeline.d.ts#TimeWindow
+type TimelineData: build/charts/timeline.d.ts#TimelineData
+type TimelineGrip: build/charts/timeline.d.ts#TimelineGrip
+type TimelineLook: build/charts/timeline.d.ts#TimelineLook
+type TimelineMount: build/charts/timeline.d.ts#TimelineMount
+type TimelineMountInput: build/charts/timeline.d.ts#TimelineMountInput
+type TimelineMoved: build/charts/timeline.d.ts#TimelineMoved
+type TimelineOptions: build/charts/timeline.d.ts#TimelineOptions
+type TimelinePicture: build/charts/timeline.d.ts#TimelinePicture
+type TimelineProps: build/charts/timeline.d.ts#TimelineProps
+type TimelineSet: build/charts/timeline.d.ts#TimelineSet
+type TimelineView: build/charts/timeline.d.ts#TimelineView
+type TimelineWords: build/charts/timeline.d.ts#TimelineWords
 type TreeData: build/charts/graph.d.ts#TreeData
 type TreeNodeRow: build/charts/graph.d.ts#TreeNodeRow
 type UsedLimits: build/log.chunk.d.ts#UsedLimits
+type WindowBinding: build/charts/timeline.d.ts#WindowBinding
+type WindowBound: build/charts/timeline.d.ts#WindowBound
 axisPart: build/axis.chunk.d.ts#axisPart
 axisText: build/axis.chunk.d.ts#axisText
 barAt: build/charts/bars.d.ts#barAt
@@ -971,6 +995,7 @@ barsPicture: build/charts/bars.d.ts#barsPicture
 barsSet: build/charts/bars.d.ts#barsSet
 barsTable: build/charts/bars.d.ts#barsTable
 barsText: build/charts/bars.d.ts#barsText
+bindWindow: build/charts/timeline.d.ts#bindWindow
 checkBars: build/charts/bars.d.ts#checkBars
 checkDag: build/charts/dag.d.ts#checkDag
 checkFan: build/charts/fan.d.ts#checkFan
@@ -978,9 +1003,9 @@ checkFlow: build/charts/flow.d.ts#checkFlow
 checkGraph: build/charts/graph.d.ts#checkGraph
 checkHeat: build/charts/heat.d.ts#checkHeat
 checkHeld: build/charts/held.d.ts#checkHeld
-checkLanes: build/charts/lanes.d.ts#checkLanes
+checkLanes: build/lanes-shape.chunk.d.ts#checkLanes
 checkLenses: build/charts/lenses.d.ts#checkLenses
-checkLine: build/charts/line.d.ts#checkLine
+checkLine: build/line-model.chunk.d.ts#checkLine
 checkQueue: build/charts/queue.d.ts#checkQueue
 checkRanges: build/charts/ranges.d.ts#checkRanges
 checkRollout: build/charts/rollout.d.ts#checkRollout
@@ -1003,6 +1028,8 @@ createRollout: build/charts/rollout.d.ts#createRollout
 createSelection: build/selection.chunk.d.ts#createSelection
 createShapeTable: build/charts/table.d.ts#createShapeTable
 createStepper: build/charts/stepper.d.ts#createStepper
+createTimeWindow: build/charts/timeline.d.ts#createTimeWindow
+createTimeline: build/charts/timeline.d.ts#createTimeline
 criticalPath: build/charts/dag.d.ts#criticalPath
 criticalShare: build/charts/dag.d.ts#criticalShare
 dagFinishOf: build/charts/dag.d.ts#dagFinishOf
@@ -1046,31 +1073,31 @@ heldPicture: build/charts/held.d.ts#heldPicture
 heldScale: build/charts/held.d.ts#heldScale
 heldValueText: build/charts/held.d.ts#heldValueText
 isShapeLink: build/charts/table.d.ts#isShapeLink
-laneBarState: build/charts/lanes.d.ts#laneBarState
-laneBarText: build/charts/lanes.d.ts#laneBarText
-laneLoad: build/charts/lanes.d.ts#laneLoad
-laneOver: build/charts/lanes.d.ts#laneOver
-laneStack: build/charts/lanes.d.ts#laneStack
-lanesBarAt: build/charts/lanes.d.ts#lanesBarAt
-lanesBars: build/charts/lanes.d.ts#lanesBars
-lanesFormat: build/charts/lanes.d.ts#lanesFormat
-lanesHeads: build/charts/lanes.d.ts#lanesHeads
-lanesOfSpans: build/charts/lanes.d.ts#lanesOfSpans
-lanesPicture: build/charts/lanes.d.ts#lanesPicture
-lanesTable: build/charts/lanes.d.ts#lanesTable
-lanesText: build/charts/lanes.d.ts#lanesText
+laneBarState: build/lanes-shape.chunk.d.ts#laneBarState
+laneBarText: build/lanes-shape.chunk.d.ts#laneBarText
+laneLoad: build/lanes-shape.chunk.d.ts#laneLoad
+laneOver: build/lanes-shape.chunk.d.ts#laneOver
+laneStack: build/lanes-shape.chunk.d.ts#laneStack
+lanesBarAt: build/lanes-shape.chunk.d.ts#lanesBarAt
+lanesBars: build/lanes-shape.chunk.d.ts#lanesBars
+lanesFormat: build/lanes-shape.chunk.d.ts#lanesFormat
+lanesHeads: build/lanes-shape.chunk.d.ts#lanesHeads
+lanesOfSpans: build/lanes-shape.chunk.d.ts#lanesOfSpans
+lanesPicture: build/lanes-shape.chunk.d.ts#lanesPicture
+lanesTable: build/lanes-shape.chunk.d.ts#lanesTable
+lanesText: build/lanes-shape.chunk.d.ts#lanesText
 lensesOfOptions: build/charts/lenses.d.ts#lensesOfOptions
-lineAt: build/charts/line.d.ts#lineAt
-lineFormat: build/charts/line.d.ts#lineFormat
-lineModel: build/charts/line.d.ts#lineModel
-lineNames: build/charts/line.d.ts#lineNames
-lineOmissions: build/charts/line.d.ts#lineOmissions
-linePicture: build/charts/line.d.ts#linePicture
-lineReadout: build/charts/line.d.ts#lineReadout
-lineSet: build/charts/line.d.ts#lineSet
-lineTable: build/charts/line.d.ts#lineTable
-lineText: build/charts/line.d.ts#lineText
-lineTimeAt: build/charts/line.d.ts#lineTimeAt
+lineAt: build/line-model.chunk.d.ts#lineAt
+lineFormat: build/line-model.chunk.d.ts#lineFormat
+lineModel: build/line-model.chunk.d.ts#lineModel
+lineNames: build/line-model.chunk.d.ts#lineNames
+lineOmissions: build/line-model.chunk.d.ts#lineOmissions
+linePicture: build/line-model.chunk.d.ts#linePicture
+lineReadout: build/line-model.chunk.d.ts#lineReadout
+lineSet: build/line-model.chunk.d.ts#lineSet
+lineTable: build/line-model.chunk.d.ts#lineTable
+lineText: build/line-model.chunk.d.ts#lineText
+lineTimeAt: build/line-model.chunk.d.ts#lineTimeAt
 lineValue: build/charts/fan.d.ts#lineValue
 logOmissions: build/log.chunk.d.ts#logOmissions
 mountBars: build/charts/bars.d.ts#mountBars
@@ -1089,7 +1116,10 @@ mountRanges: build/charts/ranges.d.ts#mountRanges
 mountRollout: build/charts/rollout.d.ts#mountRollout
 mountStepper: build/charts/stepper.d.ts#mountStepper
 mountTable: build/charts/table.d.ts#mountTable
+mountTimeline: build/charts/timeline.d.ts#mountTimeline
 mountTree: build/charts/graph.d.ts#mountTree
+moveWindow: build/charts/timeline.d.ts#moveWindow
+nextShapeTableSort: build/charts/table.d.ts#nextShapeTableSort
 niceAxis: build/axis.chunk.d.ts#niceAxis
 plotOf: build/frame.chunk.d.ts#plotOf
 queueAges: build/charts/queue.d.ts#queueAges
@@ -1118,18 +1148,28 @@ rolloutCosts: build/charts/rollout.d.ts#rolloutCosts
 rolloutOfOptions: build/charts/rollout.d.ts#rolloutOfOptions
 rolloutRidges: build/charts/rollout.d.ts#rolloutRidges
 rolloutRows: build/charts/rollout.d.ts#rolloutRows
+rowsInWindow: build/charts/timeline.d.ts#rowsInWindow
 shapeCellText: build/charts/table.d.ts#shapeCellText
 shapeLinkHref: build/charts/table.d.ts#shapeLinkHref
 shapeLinkOf: build/charts/table.d.ts#shapeLinkOf
 shapeTableGaps: build/charts/table.d.ts#shapeTableGaps
+shapeTableRows: build/charts/table.d.ts#shapeTableRows
+shapeTimes: build/charts/timeline.d.ts#shapeTimes
+spanCounts: build/charts/timeline.d.ts#spanCounts
 tableOf: build/charts/table.d.ts#tableOf
 tickForward: build/charts/stepper.d.ts#tickForward
 tickStart: build/charts/stepper.d.ts#tickStart
 tickStep: build/axis.chunk.d.ts#tickStep
 tightAxis: build/axis.chunk.d.ts#tightAxis
-timeAxis: build/charts/line.d.ts#timeAxis
-timeTexts: build/charts/line.d.ts#timeTexts
-timeTicks: build/charts/line.d.ts#timeTicks
+timeAxis: build/line-model.chunk.d.ts#timeAxis
+timeTexts: build/line-model.chunk.d.ts#timeTexts
+timeTicks: build/line-model.chunk.d.ts#timeTicks
+timelineGrip: build/charts/timeline.d.ts#timelineGrip
+timelinePicture: build/charts/timeline.d.ts#timelinePicture
+timelineSet: build/charts/timeline.d.ts#timelineSet
+timelineTexts: build/charts/timeline.d.ts#timelineTexts
+timelineTime: build/charts/timeline.d.ts#timelineTime
+timelineX: build/charts/timeline.d.ts#timelineX
 usedLimits: build/log.chunk.d.ts#usedLimits
 valueText: build/axis.chunk.d.ts#valueText
 
@@ -1214,6 +1254,7 @@ RANGES_RECORD: build/charts/catalog.d.ts#RANGES_RECORD
 ROLLOUT_RECORD: build/charts/catalog.d.ts#ROLLOUT_RECORD
 STEPPER_RECORD: build/charts/catalog.d.ts#STEPPER_RECORD
 TABLE_RECORD: build/charts/catalog.d.ts#TABLE_RECORD
+TIMELINE_RECORD: build/charts/catalog.d.ts#TIMELINE_RECORD
 TREE_RECORD: build/charts/catalog.d.ts#TREE_RECORD
 
 ## ./charts/chips (build/charts/chips.d.ts): names
@@ -1529,54 +1570,55 @@ mountHeld: build/charts/held.d.ts#mountHeld
 
 ## ./charts/lanes (build/charts/lanes.d.ts): names
 
-LANES_FAULT_CODES: build/charts/lanes.d.ts#LANES_FAULT_CODES
-LANES_GAP: build/charts/lanes.d.ts#LANES_GAP
-LANES_GROUP_LIMIT: build/charts/lanes.d.ts#LANES_GROUP_LIMIT
-LANES_INSET: build/charts/lanes.d.ts#LANES_INSET
+LANES_FAULT_CODES: build/lanes-shape.chunk.d.ts#LANES_FAULT_CODES
+LANES_GAP: build/lanes-shape.chunk.d.ts#LANES_GAP
+LANES_GROUP_LIMIT: build/lanes-shape.chunk.d.ts#LANES_GROUP_LIMIT
+LANES_INSET: build/lanes-shape.chunk.d.ts#LANES_INSET
 LANES_MOUNT_LIMIT: build/charts/lanes.d.ts#LANES_MOUNT_LIMIT
-LANES_WORDS: build/charts/lanes.d.ts#LANES_WORDS
-type Lane: build/charts/lanes.d.ts#Lane
-type LaneBar: build/charts/lanes.d.ts#LaneBar
-type LaneBarPicture: build/charts/lanes.d.ts#LaneBarPicture
-type LaneBarState: build/charts/lanes.d.ts#LaneBarState
-type LaneBarTexts: build/charts/lanes.d.ts#LaneBarTexts
-type LanePicture: build/charts/lanes.d.ts#LanePicture
-type LaneSpan: build/charts/lanes.d.ts#LaneSpan
-type Lanes: build/charts/lanes.d.ts#Lanes
-type LanesFault: build/charts/lanes.d.ts#LanesFault
-type LanesFaultCode: build/charts/lanes.d.ts#LanesFaultCode
-type LanesFormat: build/charts/lanes.d.ts#LanesFormat
+LANES_NO_SERIES: build/lanes-shape.chunk.d.ts#LANES_NO_SERIES
+LANES_WORDS: build/lanes-shape.chunk.d.ts#LANES_WORDS
+type Lane: build/lanes-shape.chunk.d.ts#Lane
+type LaneBar: build/lanes-shape.chunk.d.ts#LaneBar
+type LaneBarPicture: build/lanes-shape.chunk.d.ts#LaneBarPicture
+type LaneBarState: build/lanes-shape.chunk.d.ts#LaneBarState
+type LaneBarTexts: build/lanes-shape.chunk.d.ts#LaneBarTexts
+type LanePicture: build/lanes-shape.chunk.d.ts#LanePicture
+type LaneSpan: build/lanes-shape.chunk.d.ts#LaneSpan
+type Lanes: build/lanes-shape.chunk.d.ts#Lanes
+type LanesFault: build/lanes-shape.chunk.d.ts#LanesFault
+type LanesFaultCode: build/lanes-shape.chunk.d.ts#LanesFaultCode
+type LanesFormat: build/lanes-shape.chunk.d.ts#LanesFormat
 type LanesLook: build/charts/lanes.d.ts#LanesLook
 type LanesMount: build/charts/lanes.d.ts#LanesMount
 type LanesMountInput: build/charts/lanes.d.ts#LanesMountInput
 type LanesOptions: build/charts/lanes.d.ts#LanesOptions
 type LanesPicked: build/charts/lanes.d.ts#LanesPicked
-type LanesPicture: build/charts/lanes.d.ts#LanesPicture
-type LanesPictureOptions: build/charts/lanes.d.ts#LanesPictureOptions
+type LanesPicture: build/lanes-shape.chunk.d.ts#LanesPicture
+type LanesPictureOptions: build/lanes-shape.chunk.d.ts#LanesPictureOptions
 type LanesProps: build/charts/lanes.d.ts#LanesProps
-type LanesTable: build/charts/lanes.d.ts#LanesTable
-type LanesTexts: build/charts/lanes.d.ts#LanesTexts
+type LanesTable: build/lanes-shape.chunk.d.ts#LanesTable
+type LanesTexts: build/lanes-shape.chunk.d.ts#LanesTexts
 type LanesView: build/charts/lanes.d.ts#LanesView
-type LanesWords: build/charts/lanes.d.ts#LanesWords
-type SpanLanes: build/charts/lanes.d.ts#SpanLanes
-type SpanLanesOptions: build/charts/lanes.d.ts#SpanLanesOptions
-type SpanRow: build/charts/lanes.d.ts#SpanRow
-type SpanRows: build/charts/lanes.d.ts#SpanRows
-checkLanes: build/charts/lanes.d.ts#checkLanes
+type LanesWords: build/lanes-shape.chunk.d.ts#LanesWords
+type SpanLanes: build/lanes-shape.chunk.d.ts#SpanLanes
+type SpanLanesOptions: build/lanes-shape.chunk.d.ts#SpanLanesOptions
+type SpanRow: build/lanes-shape.chunk.d.ts#SpanRow
+type SpanRows: build/lanes-shape.chunk.d.ts#SpanRows
+checkLanes: build/lanes-shape.chunk.d.ts#checkLanes
 createLanes: build/charts/lanes.d.ts#createLanes
-laneBarState: build/charts/lanes.d.ts#laneBarState
-laneBarText: build/charts/lanes.d.ts#laneBarText
-laneLoad: build/charts/lanes.d.ts#laneLoad
-laneOver: build/charts/lanes.d.ts#laneOver
-laneStack: build/charts/lanes.d.ts#laneStack
-lanesBarAt: build/charts/lanes.d.ts#lanesBarAt
-lanesBars: build/charts/lanes.d.ts#lanesBars
-lanesFormat: build/charts/lanes.d.ts#lanesFormat
-lanesHeads: build/charts/lanes.d.ts#lanesHeads
-lanesOfSpans: build/charts/lanes.d.ts#lanesOfSpans
-lanesPicture: build/charts/lanes.d.ts#lanesPicture
-lanesTable: build/charts/lanes.d.ts#lanesTable
-lanesText: build/charts/lanes.d.ts#lanesText
+laneBarState: build/lanes-shape.chunk.d.ts#laneBarState
+laneBarText: build/lanes-shape.chunk.d.ts#laneBarText
+laneLoad: build/lanes-shape.chunk.d.ts#laneLoad
+laneOver: build/lanes-shape.chunk.d.ts#laneOver
+laneStack: build/lanes-shape.chunk.d.ts#laneStack
+lanesBarAt: build/lanes-shape.chunk.d.ts#lanesBarAt
+lanesBars: build/lanes-shape.chunk.d.ts#lanesBars
+lanesFormat: build/lanes-shape.chunk.d.ts#lanesFormat
+lanesHeads: build/lanes-shape.chunk.d.ts#lanesHeads
+lanesOfSpans: build/lanes-shape.chunk.d.ts#lanesOfSpans
+lanesPicture: build/lanes-shape.chunk.d.ts#lanesPicture
+lanesTable: build/lanes-shape.chunk.d.ts#lanesTable
+lanesText: build/lanes-shape.chunk.d.ts#lanesText
 mountLanes: build/charts/lanes.d.ts#mountLanes
 
 ## ./charts/lenses (build/charts/lenses.d.ts): names
@@ -1621,65 +1663,65 @@ type ChartSelection: build/selection.chunk.d.ts#ChartSelection
 type ChartSpan: build/telemetry.chunk.d.ts#ChartSpan
 type ChartTelemetry: build/telemetry.chunk.d.ts#ChartTelemetry
 type ChartTracer: build/telemetry.chunk.d.ts#ChartTracer
-LINE_FAULT_CODES: build/charts/line.d.ts#LINE_FAULT_CODES
-LINE_INSET: build/charts/line.d.ts#LINE_INSET
-LINE_SERIES_LIMIT: build/charts/line.d.ts#LINE_SERIES_LIMIT
-LINE_WORDS: build/charts/line.d.ts#LINE_WORDS
-type LineBand: build/charts/line.d.ts#LineBand
-type LineChoice: build/charts/line.d.ts#LineChoice
-type LineData: build/charts/line.d.ts#LineData
-type LineDifference: build/charts/line.d.ts#LineDifference
-type LineDifferenceChoice: build/charts/line.d.ts#LineDifferenceChoice
-type LineDifferencePlot: build/charts/line.d.ts#LineDifferencePlot
-type LineEdge: build/charts/line.d.ts#LineEdge
-type LineFault: build/charts/line.d.ts#LineFault
-type LineFaultCode: build/charts/line.d.ts#LineFaultCode
-type LineFormat: build/charts/line.d.ts#LineFormat
-type LineKnot: build/charts/line.d.ts#LineKnot
+LINE_FAULT_CODES: build/line-model.chunk.d.ts#LINE_FAULT_CODES
+LINE_INSET: build/line-model.chunk.d.ts#LINE_INSET
+LINE_SERIES_LIMIT: build/line-model.chunk.d.ts#LINE_SERIES_LIMIT
+LINE_WORDS: build/line-model.chunk.d.ts#LINE_WORDS
+type LineBand: build/line-model.chunk.d.ts#LineBand
+type LineChoice: build/line-model.chunk.d.ts#LineChoice
+type LineData: build/line-model.chunk.d.ts#LineData
+type LineDifference: build/line-model.chunk.d.ts#LineDifference
+type LineDifferenceChoice: build/line-model.chunk.d.ts#LineDifferenceChoice
+type LineDifferencePlot: build/line-model.chunk.d.ts#LineDifferencePlot
+type LineEdge: build/line-model.chunk.d.ts#LineEdge
+type LineFault: build/line-model.chunk.d.ts#LineFault
+type LineFaultCode: build/line-model.chunk.d.ts#LineFaultCode
+type LineFormat: build/line-model.chunk.d.ts#LineFormat
+type LineKnot: build/line-model.chunk.d.ts#LineKnot
 type LineLook: build/charts/line.d.ts#LineLook
-type LineMark: build/charts/line.d.ts#LineMark
-type LineModel: build/charts/line.d.ts#LineModel
-type LineModelOptions: build/charts/line.d.ts#LineModelOptions
+type LineMark: build/line-model.chunk.d.ts#LineMark
+type LineModel: build/line-model.chunk.d.ts#LineModel
+type LineModelOptions: build/line-model.chunk.d.ts#LineModelOptions
 type LineMount: build/charts/line.d.ts#LineMount
 type LineMountInput: build/charts/line.d.ts#LineMountInput
-type LineNames: build/charts/line.d.ts#LineNames
+type LineNames: build/line-model.chunk.d.ts#LineNames
 type LineOptions: build/charts/line.d.ts#LineOptions
-type LinePair: build/charts/line.d.ts#LinePair
-type LinePictureOptions: build/charts/line.d.ts#LinePictureOptions
-type LinePoint: build/charts/line.d.ts#LinePoint
+type LinePair: build/line-model.chunk.d.ts#LinePair
+type LinePictureOptions: build/line-model.chunk.d.ts#LinePictureOptions
+type LinePoint: build/line-model.chunk.d.ts#LinePoint
 type LineProps: build/charts/line.d.ts#LineProps
-type LineReadout: build/charts/line.d.ts#LineReadout
-type LineReferenceMark: build/charts/line.d.ts#LineReferenceMark
-type LineSeries: build/charts/line.d.ts#LineSeries
-type LineSet: build/charts/line.d.ts#LineSet
-type LineTable: build/charts/line.d.ts#LineTable
-type LineTexts: build/charts/line.d.ts#LineTexts
+type LineReadout: build/line-model.chunk.d.ts#LineReadout
+type LineReferenceMark: build/line-model.chunk.d.ts#LineReferenceMark
+type LineSeries: build/line-model.chunk.d.ts#LineSeries
+type LineSet: build/line-model.chunk.d.ts#LineSet
+type LineTable: build/line-model.chunk.d.ts#LineTable
+type LineTexts: build/line-model.chunk.d.ts#LineTexts
 type LineView: build/charts/line.d.ts#LineView
-type LineWords: build/charts/line.d.ts#LineWords
+type LineWords: build/line-model.chunk.d.ts#LineWords
 SELECTION_WORDS: build/selection.chunk.d.ts#SELECTION_WORDS
 type Selection: build/selection.chunk.d.ts#Selection
 type SelectionWords: build/selection.chunk.d.ts#SelectionWords
-TIME_LIMIT: build/charts/line.d.ts#TIME_LIMIT
-type TimeAxis: build/charts/line.d.ts#TimeAxis
-type TimeUnit: build/charts/line.d.ts#TimeUnit
-checkLine: build/charts/line.d.ts#checkLine
+TIME_LIMIT: build/line-model.chunk.d.ts#TIME_LIMIT
+type TimeAxis: build/line-model.chunk.d.ts#TimeAxis
+type TimeUnit: build/line-model.chunk.d.ts#TimeUnit
+checkLine: build/line-model.chunk.d.ts#checkLine
 createLine: build/charts/line.d.ts#createLine
 createSelection: build/selection.chunk.d.ts#createSelection
-lineAt: build/charts/line.d.ts#lineAt
-lineFormat: build/charts/line.d.ts#lineFormat
-lineModel: build/charts/line.d.ts#lineModel
-lineNames: build/charts/line.d.ts#lineNames
-lineOmissions: build/charts/line.d.ts#lineOmissions
-linePicture: build/charts/line.d.ts#linePicture
-lineReadout: build/charts/line.d.ts#lineReadout
-lineSet: build/charts/line.d.ts#lineSet
-lineTable: build/charts/line.d.ts#lineTable
-lineText: build/charts/line.d.ts#lineText
-lineTimeAt: build/charts/line.d.ts#lineTimeAt
+lineAt: build/line-model.chunk.d.ts#lineAt
+lineFormat: build/line-model.chunk.d.ts#lineFormat
+lineModel: build/line-model.chunk.d.ts#lineModel
+lineNames: build/line-model.chunk.d.ts#lineNames
+lineOmissions: build/line-model.chunk.d.ts#lineOmissions
+linePicture: build/line-model.chunk.d.ts#linePicture
+lineReadout: build/line-model.chunk.d.ts#lineReadout
+lineSet: build/line-model.chunk.d.ts#lineSet
+lineTable: build/line-model.chunk.d.ts#lineTable
+lineText: build/line-model.chunk.d.ts#lineText
+lineTimeAt: build/line-model.chunk.d.ts#lineTimeAt
 mountLine: build/charts/line.d.ts#mountLine
-timeAxis: build/charts/line.d.ts#timeAxis
-timeTexts: build/charts/line.d.ts#timeTexts
-timeTicks: build/charts/line.d.ts#timeTicks
+timeAxis: build/line-model.chunk.d.ts#timeAxis
+timeTexts: build/line-model.chunk.d.ts#timeTexts
+timeTicks: build/line-model.chunk.d.ts#timeTicks
 
 ## ./charts/otel (build/charts/otel.d.ts): names
 
@@ -1862,9 +1904,11 @@ type ShapeTableField: build/charts/table.d.ts#ShapeTableField
 type ShapeTableKind: build/charts/table.d.ts#ShapeTableKind
 type ShapeTableLook: build/charts/table.d.ts#ShapeTableLook
 type ShapeTableOptions: build/charts/table.d.ts#ShapeTableOptions
+type ShapeTableOrder: build/charts/table.d.ts#ShapeTableOrder
 type ShapeTablePart: build/charts/table.d.ts#ShapeTablePart
 type ShapeTablePartSpec: build/charts/table.d.ts#ShapeTablePartSpec
 type ShapeTableRow: build/charts/table.d.ts#ShapeTableRow
+type ShapeTableSort: build/charts/table.d.ts#ShapeTableSort
 type ShapeTableSpec: build/charts/table.d.ts#ShapeTableSpec
 type ShapeTableView: build/charts/table.d.ts#ShapeTableView
 type ShapeTableWords: build/charts/table.d.ts#ShapeTableWords
@@ -1876,11 +1920,51 @@ createSelection: build/selection.chunk.d.ts#createSelection
 createShapeTable: build/charts/table.d.ts#createShapeTable
 isShapeLink: build/charts/table.d.ts#isShapeLink
 mountTable: build/charts/table.d.ts#mountTable
+nextShapeTableSort: build/charts/table.d.ts#nextShapeTableSort
 shapeCellText: build/charts/table.d.ts#shapeCellText
 shapeLinkHref: build/charts/table.d.ts#shapeLinkHref
 shapeLinkOf: build/charts/table.d.ts#shapeLinkOf
 shapeTableGaps: build/charts/table.d.ts#shapeTableGaps
+shapeTableRows: build/charts/table.d.ts#shapeTableRows
 tableOf: build/charts/table.d.ts#tableOf
+
+## ./charts/timeline (build/charts/timeline.d.ts): names
+
+type RowTimes: build/charts/timeline.d.ts#RowTimes
+SHAPE_TIMES: build/charts/timeline.d.ts#SHAPE_TIMES
+TIMELINE_INSET: build/charts/timeline.d.ts#TIMELINE_INSET
+TIMELINE_STEPS: build/charts/timeline.d.ts#TIMELINE_STEPS
+TIMELINE_WORDS: build/charts/timeline.d.ts#TIMELINE_WORDS
+type TimeRange: build/charts/timeline.d.ts#TimeRange
+type TimeWindow: build/charts/timeline.d.ts#TimeWindow
+type TimelineData: build/charts/timeline.d.ts#TimelineData
+type TimelineGrip: build/charts/timeline.d.ts#TimelineGrip
+type TimelineLook: build/charts/timeline.d.ts#TimelineLook
+type TimelineMount: build/charts/timeline.d.ts#TimelineMount
+type TimelineMountInput: build/charts/timeline.d.ts#TimelineMountInput
+type TimelineMoved: build/charts/timeline.d.ts#TimelineMoved
+type TimelineOptions: build/charts/timeline.d.ts#TimelineOptions
+type TimelinePicture: build/charts/timeline.d.ts#TimelinePicture
+type TimelineProps: build/charts/timeline.d.ts#TimelineProps
+type TimelineSet: build/charts/timeline.d.ts#TimelineSet
+type TimelineView: build/charts/timeline.d.ts#TimelineView
+type TimelineWords: build/charts/timeline.d.ts#TimelineWords
+type WindowBinding: build/charts/timeline.d.ts#WindowBinding
+type WindowBound: build/charts/timeline.d.ts#WindowBound
+bindWindow: build/charts/timeline.d.ts#bindWindow
+createTimeWindow: build/charts/timeline.d.ts#createTimeWindow
+createTimeline: build/charts/timeline.d.ts#createTimeline
+mountTimeline: build/charts/timeline.d.ts#mountTimeline
+moveWindow: build/charts/timeline.d.ts#moveWindow
+rowsInWindow: build/charts/timeline.d.ts#rowsInWindow
+shapeTimes: build/charts/timeline.d.ts#shapeTimes
+spanCounts: build/charts/timeline.d.ts#spanCounts
+timelineGrip: build/charts/timeline.d.ts#timelineGrip
+timelinePicture: build/charts/timeline.d.ts#timelinePicture
+timelineSet: build/charts/timeline.d.ts#timelineSet
+timelineTexts: build/charts/timeline.d.ts#timelineTexts
+timelineTime: build/charts/timeline.d.ts#timelineTime
+timelineX: build/charts/timeline.d.ts#timelineX
 
 ## ./charts.css: no declaration file for ./styles/charts.css
 
@@ -1918,6 +2002,7 @@ type SceneField: build/catalog.d.ts#SceneField
 type ScenePart: build/catalog.d.ts#ScenePart
 type SceneShape: build/catalog.d.ts#SceneShape
 TABLE_RECORD: build/charts/catalog.d.ts#TABLE_RECORD
+TIMELINE_RECORD: build/charts/catalog.d.ts#TIMELINE_RECORD
 TREE_RECORD: build/charts/catalog.d.ts#TREE_RECORD
 checkScene: build/catalog.d.ts#checkScene
 
@@ -5975,11 +6060,11 @@ export declare const HELD_RECORD: {
 ### build/charts/catalog.d.ts#LANES_RECORD
 export declare const LANES_RECORD: {
   readonly id: "chart.lanes";
-  readonly version: "1.0.0";
+  readonly version: "1.1.0";
   readonly kind: "chart";
   readonly places: readonly ["page"];
   readonly title: "Lanes";
-  readonly hint: "Spans of time as bars on one axis of the time, each in its lane. Spans of one time in a lane are one above the other.";
+  readonly hint: "Spans of time as bars on one axis of the time, each in its lane. Spans of one time in a lane are one above the other. A field series gives one of three colors.";
   readonly icon: readonly ["M4 4v16h16", "M7 8h7", "M11 12h8", "M8 16h5"];
   readonly layer: "chart";
   readonly order: 30;
@@ -6008,6 +6093,16 @@ export declare const LANES_RECORD: {
       readonly to: {
         readonly type: "number";
         readonly description: "The last time that the chart shows, in milliseconds. It is after from. The default is the last end.";
+      };
+      readonly series: {
+        readonly type: "array";
+        readonly items: {
+          readonly type: "string";
+          readonly minLength: 1;
+        };
+        readonly maxItems: 3;
+        readonly uniqueItems: true;
+        readonly description: "The names of the series, in the sequence of their colors. A series keeps its color when a filter removes a different series.";
       };
     };
   };
@@ -6091,6 +6186,18 @@ export declare const LANES_RECORD: {
           readonly end: 90_000;
         }];
       };
+    }, {
+      readonly props: {
+        readonly series: readonly ["Passed", "Failed"];
+      };
+      readonly rows: {
+        readonly spans: readonly [{
+          readonly lane: "A";
+          readonly start: 0;
+          readonly end: 60_000;
+          readonly series: "Failed";
+        }];
+      };
     }];
     readonly misfit: readonly [{
       readonly props: {};
@@ -6133,6 +6240,18 @@ export declare const LANES_RECORD: {
         }];
       };
       readonly field: "/props/now";
+    }, {
+      readonly props: {
+        readonly series: "Failed";
+      };
+      readonly rows: {
+        readonly spans: readonly [{
+          readonly lane: "A";
+          readonly start: 0;
+          readonly end: 1;
+        }];
+      };
+      readonly field: "/props/series";
     }, {
       readonly props: {
         readonly colour: "red";
@@ -6298,7 +6417,7 @@ export declare const LENSES_RECORD: {
 ### build/charts/catalog.d.ts#LINE_RECORD
 export declare const LINE_RECORD: {
   readonly id: "chart.line";
-  readonly version: "1.1.0";
+  readonly version: "1.2.0";
   readonly kind: "chart";
   readonly places: readonly ["page"];
   readonly title: "Line chart";
@@ -6363,6 +6482,16 @@ export declare const LINE_RECORD: {
           };
         };
         readonly description: "The reference lines, for example a target and a limit. Each line is dashed, with its name at its end. A reference line is not a series.";
+      };
+      readonly series: {
+        readonly type: "array";
+        readonly items: {
+          readonly type: "string";
+          readonly minLength: 1;
+        };
+        readonly maxItems: 3;
+        readonly uniqueItems: true;
+        readonly description: "The names of the series, in the sequence of their colors. A series keeps its color when a filter removes a different series.";
       };
       readonly dashed: {
         readonly type: "array";
@@ -7337,6 +7466,14 @@ export declare const TABLE_RECORD: {
         readonly minLength: 1;
         readonly description: "The name of the table for a person who does not see it.";
       };
+      readonly sortable: {
+        readonly type: "boolean";
+        readonly description: "With true, the head of each column is a button that sorts the rows.";
+      };
+      readonly filterable: {
+        readonly type: "boolean";
+        readonly description: "With true, a field above the table keeps only the rows with each word of the field.";
+      };
     };
   };
   readonly actions: readonly [];
@@ -7373,6 +7510,18 @@ export declare const TABLE_RECORD: {
       readonly rows: {
         readonly rows: readonly [{
           readonly a: 1;
+        }];
+      };
+    }, {
+      readonly props: {
+        readonly sortable: true;
+        readonly filterable: true;
+      };
+      readonly rows: {
+        readonly rows: readonly [{
+          readonly a: 1;
+        }, {
+          readonly a: 2;
         }];
       };
     }, {
@@ -7415,11 +7564,205 @@ export declare const TABLE_RECORD: {
       readonly field: "/props/label";
     }, {
       readonly props: {
+        readonly sortable: "yes";
+      };
+      readonly rows: {
+        readonly rows: readonly [{
+          readonly a: 1;
+        }];
+      };
+      readonly field: "/props/sortable";
+    }, {
+      readonly props: {
         readonly colour: "red";
       };
       readonly rows: {
         readonly rows: readonly [{
           readonly a: 1;
+        }];
+      };
+      readonly field: "/props/colour";
+    }];
+  };
+};
+
+### build/charts/catalog.d.ts#TIMELINE_RECORD
+export declare const TIMELINE_RECORD: {
+  readonly id: "chart.timeline";
+  readonly version: "1.0.0";
+  readonly kind: "chart";
+  readonly places: readonly ["page"];
+  readonly title: "Timeline with a window";
+  readonly hint: "A low picture of all the data over time. A person pulls a window on it, and each viewer that follows the window shows only the rows of that time.";
+  readonly icon: readonly ["M4 18h16", "M4 14l4-4 4 3 4-6 4 4", "M9 4v14", "M16 4v14"];
+  readonly layer: "chart";
+  readonly order: 35;
+  readonly accepts: readonly [{
+    readonly shape: "time-series";
+    readonly min: 1;
+  }, {
+    readonly shape: "lanes";
+    readonly min: 1;
+  }];
+  readonly props: {
+    readonly $schema: "https://json-schema.org/draft/2020-12/schema";
+    readonly type: "object";
+    readonly additionalProperties: false;
+    readonly properties: {
+      readonly label: {
+        readonly type: "string";
+        readonly minLength: 1;
+        readonly description: "The name of the timeline for a person who does not see it.";
+      };
+      readonly window: {
+        readonly type: readonly ["object", "null"];
+        readonly additionalProperties: false;
+        readonly required: readonly ["from", "to"];
+        readonly properties: {
+          readonly from: {
+            readonly type: "number";
+          };
+          readonly to: {
+            readonly type: "number";
+          };
+        };
+        readonly description: "The window that the page sets, in milliseconds, or null for no window. A new value moves the window.";
+      };
+    };
+  };
+  readonly actions: readonly [{
+    readonly event: "window";
+    readonly payload: {
+      readonly type: "object";
+      readonly additionalProperties: false;
+      readonly required: readonly ["from", "to"];
+      readonly properties: {
+        readonly from: {
+          readonly type: readonly ["number", "null"];
+        };
+        readonly to: {
+          readonly type: readonly ["number", "null"];
+        };
+      };
+    };
+    readonly says: "A person chose a window of time, or removed it.";
+  }];
+  readonly module: {
+    readonly href: "/shared/visuals/charts/timeline.js";
+    readonly export: "mountTimeline";
+  };
+  readonly fits: readonly [{
+    readonly words: readonly ["brush", "zoom", "window", "range", "overview"];
+    readonly weight: 3;
+  }, {
+    readonly words: readonly ["filter", "linked", "period", "timeline"];
+    readonly weight: 2;
+  }];
+  readonly preview: {
+    readonly props: {
+      readonly label: "The open tickets of a week";
+      readonly window: {
+        readonly from: 1_796_256_000_000;
+        readonly to: 1_796_428_800_000;
+      };
+    };
+    readonly rows: {
+      readonly points: readonly [{
+        readonly time: "2026-12-01";
+        readonly value: 14;
+      }, {
+        readonly time: "2026-12-02";
+        readonly value: 19;
+      }, {
+        readonly time: "2026-12-03";
+        readonly value: 11;
+      }, {
+        readonly time: "2026-12-04";
+        readonly value: 16;
+      }, {
+        readonly time: "2026-12-05";
+        readonly value: 9;
+      }];
+    };
+  };
+  readonly tests: {
+    readonly fit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly points: readonly [{
+          readonly time: 0;
+          readonly value: 1;
+        }];
+      };
+    }, {
+      readonly props: {
+        readonly label: "Jobs";
+        readonly window: null;
+      };
+      readonly rows: {
+        readonly spans: readonly [{
+          readonly lane: "A";
+          readonly start: 0;
+          readonly end: 60_000;
+        }];
+      };
+    }, {
+      readonly props: {
+        readonly window: {
+          readonly from: 0;
+          readonly to: 60_000;
+        };
+      };
+      readonly rows: {
+        readonly spans: readonly [{
+          readonly lane: "A";
+          readonly start: 0;
+          readonly end: 90_000;
+          readonly series: "Failed";
+        }];
+      };
+    }];
+    readonly misfit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly points: readonly [{
+          readonly time: "soon";
+          readonly value: 1;
+        }];
+      };
+      readonly field: "/rows/points/0/time";
+    }, {
+      readonly props: {
+        readonly window: {
+          readonly from: 0;
+        };
+      };
+      readonly rows: {
+        readonly points: readonly [{
+          readonly time: 0;
+          readonly value: 1;
+        }];
+      };
+      readonly field: "/props/window/to";
+    }, {
+      readonly props: {
+        readonly window: "today";
+      };
+      readonly rows: {
+        readonly points: readonly [{
+          readonly time: 0;
+          readonly value: 1;
+        }];
+      };
+      readonly field: "/props/window";
+    }, {
+      readonly props: {
+        readonly colour: "red";
+      };
+      readonly rows: {
+        readonly points: readonly [{
+          readonly time: 0;
+          readonly value: 1;
         }];
       };
       readonly field: "/props/colour";
@@ -8769,106 +9112,8 @@ export declare const heldValueText: HeldFormat;
 ### build/charts/held.d.ts#mountHeld
 export declare function mountHeld(element: HTMLElement, input: HeldMountInput): HeldMount;
 
-### build/charts/lanes.d.ts#LANES_FAULT_CODES
-export declare const LANES_FAULT_CODES: readonly ["number", "order", "size", "name", "group"];
-
-### build/charts/lanes.d.ts#LANES_GAP
-export declare const LANES_GAP = 36;
-
-### build/charts/lanes.d.ts#LANES_GROUP_LIMIT
-export declare const LANES_GROUP_LIMIT = 3;
-
-### build/charts/lanes.d.ts#LANES_INSET
-export declare const LANES_INSET: ChartInset;
-
 ### build/charts/lanes.d.ts#LANES_MOUNT_LIMIT
 export declare const LANES_MOUNT_LIMIT = 24;
-
-### build/charts/lanes.d.ts#LANES_WORDS
-export declare const LANES_WORDS: LanesWords;
-
-### build/charts/lanes.d.ts#Lane
-interface Lane {
-  readonly name: string;
-  readonly capacity?: number | undefined;
-  readonly bars: readonly LaneBar[];
-}
-
-### build/charts/lanes.d.ts#LaneBar
-interface LaneBar {
-  readonly name: string;
-  readonly start: number;
-  readonly end: number;
-  readonly size?: number | undefined;
-  readonly planned?: boolean | undefined;
-  readonly group?: number | undefined;
-}
-
-### build/charts/lanes.d.ts#LaneBarPicture
-interface LaneBarPicture {
-  readonly index: number;
-  readonly lane: number;
-  readonly state: LaneBarState | undefined;
-  readonly group: number;
-  readonly box: Rect;
-  readonly ghost: number;
-}
-
-### build/charts/lanes.d.ts#LaneBarState
-type LaneBarState = "done" | "running" | "planned";
-
-### build/charts/lanes.d.ts#LaneBarTexts
-interface LaneBarTexts {
-  readonly lane: string;
-  readonly name: string;
-  readonly group: string | undefined;
-  readonly start: string;
-  readonly end: string;
-  readonly size: string;
-  readonly state: string | undefined;
-}
-
-### build/charts/lanes.d.ts#LanePicture
-interface LanePicture {
-  readonly plot: Rect;
-  readonly y: ChartAxis;
-  readonly yTicks: readonly ChartTick[];
-  readonly capacity: number | undefined;
-  readonly over: readonly Rect[];
-}
-
-### build/charts/lanes.d.ts#LaneSpan
-interface LaneSpan {
-  readonly from: number;
-  readonly to: number;
-}
-
-### build/charts/lanes.d.ts#Lanes
-interface Lanes {
-  readonly lanes: readonly Lane[];
-  readonly groups?: readonly string[] | undefined;
-  readonly now?: number | undefined;
-  readonly from?: number | undefined;
-  readonly to?: number | undefined;
-  readonly utc?: boolean | undefined;
-  readonly whole?: boolean | undefined;
-}
-
-### build/charts/lanes.d.ts#LanesFault
-interface LanesFault {
-  readonly code: LanesFaultCode;
-  readonly part: string;
-  readonly message: string;
-}
-
-### build/charts/lanes.d.ts#LanesFaultCode
-type LanesFaultCode = (typeof LANES_FAULT_CODES)[number];
-
-### build/charts/lanes.d.ts#LanesFormat
-interface LanesFormat {
-  readonly x?: ((time: number) => string) | undefined;
-  readonly y?: ((size: number, lane: number) => string) | undefined;
-}
 
 ### build/charts/lanes.d.ts#LanesLook
 interface LanesLook {
@@ -8906,37 +9151,9 @@ interface LanesPicked {
   readonly lane: string | null;
 }
 
-### build/charts/lanes.d.ts#LanesPicture
-interface LanesPicture {
-  readonly size: ChartSize;
-  readonly x: ChartAxis;
-  readonly xTicks: readonly ChartTick[];
-  readonly now: ChartTick | undefined;
-  readonly lanes: readonly LanePicture[];
-  readonly bars: readonly LaneBarPicture[];
-}
-
-### build/charts/lanes.d.ts#LanesPictureOptions
-interface LanesPictureOptions {
-  readonly inset?: Partial<ChartInset> | undefined;
-  readonly format?: LanesFormat | undefined;
-}
-
 ### build/charts/lanes.d.ts#LanesProps
 interface LanesProps extends SpanLanesOptions {
   readonly label?: string | undefined;
-}
-
-### build/charts/lanes.d.ts#LanesTable
-interface LanesTable {
-  readonly head: readonly string[];
-  readonly rows: readonly (readonly string[])[];
-}
-
-### build/charts/lanes.d.ts#LanesTexts
-interface LanesTexts {
-  readonly x: (time: number) => string;
-  readonly y: (size: number, lane: number) => string;
 }
 
 ### build/charts/lanes.d.ts#LanesView
@@ -8950,99 +9167,8 @@ interface LanesView {
   dispose(): void;
 }
 
-### build/charts/lanes.d.ts#LanesWords
-interface LanesWords {
-  readonly done: string;
-  readonly running: string;
-  readonly planned: string;
-  readonly capacity: string;
-  readonly over: string;
-  readonly now: string;
-  readonly load: (name: string, load: string, capacity: string | undefined) => string;
-  readonly count: (count: number, state: string) => string;
-  readonly span: (from: string, to: string) => string;
-  readonly item: (name: string, value: string) => string;
-  readonly lane: string;
-  readonly bar: string;
-  readonly group: string;
-  readonly start: string;
-  readonly end: string;
-  readonly size: string;
-  readonly state: string;
-  readonly empty: string;
-  readonly fault: (message: string) => string;
-}
-
-### build/charts/lanes.d.ts#SpanLanes
-interface SpanLanes {
-  readonly lanes: Lanes;
-  readonly rows: readonly number[];
-}
-
-### build/charts/lanes.d.ts#SpanLanesOptions
-interface SpanLanesOptions {
-  readonly now?: number | undefined;
-  readonly from?: number | undefined;
-  readonly to?: number | undefined;
-}
-
-### build/charts/lanes.d.ts#SpanRow
-interface SpanRow {
-  readonly lane: string;
-  readonly start: number;
-  readonly end: number;
-  readonly label?: string | null | undefined;
-}
-
-### build/charts/lanes.d.ts#SpanRows
-interface SpanRows {
-  readonly spans: readonly SpanRow[];
-}
-
-### build/charts/lanes.d.ts#checkLanes
-export declare function checkLanes(lanes: Lanes): readonly LanesFault[];
-
 ### build/charts/lanes.d.ts#createLanes
 export declare function createLanes(container: HTMLElement, options: LanesOptions): LanesView;
-
-### build/charts/lanes.d.ts#laneBarState
-export declare function laneBarState(bar: LaneBar, now: number | undefined): LaneBarState | undefined;
-
-### build/charts/lanes.d.ts#laneBarText
-export declare function laneBarText(bar: LaneBarTexts, words?: LanesWords): string;
-
-### build/charts/lanes.d.ts#laneLoad
-export declare function laneLoad(bars: readonly LaneBar[], time: number): number;
-
-### build/charts/lanes.d.ts#laneOver
-export declare function laneOver(lane: Lane): readonly LaneSpan[];
-
-### build/charts/lanes.d.ts#laneStack
-export declare function laneStack(bars: readonly LaneBar[]): readonly number[];
-
-### build/charts/lanes.d.ts#lanesBarAt
-export declare function lanesBarAt(picture: LanesPicture, point: Point): number | undefined;
-
-### build/charts/lanes.d.ts#lanesBars
-export declare function lanesBars(lanes: Lanes, format?: LanesFormat, words?: LanesWords): readonly LaneBarTexts[];
-
-### build/charts/lanes.d.ts#lanesFormat
-export declare function lanesFormat(lanes: Lanes, format?: LanesFormat): LanesTexts;
-
-### build/charts/lanes.d.ts#lanesHeads
-export declare function lanesHeads(lanes: Lanes, format?: LanesFormat, words?: LanesWords): readonly string[];
-
-### build/charts/lanes.d.ts#lanesOfSpans
-export declare function lanesOfSpans(data: SpanRows, options?: SpanLanesOptions): SpanLanes;
-
-### build/charts/lanes.d.ts#lanesPicture
-export declare function lanesPicture(lanes: Lanes, size: ChartSize, options?: LanesPictureOptions): LanesPicture;
-
-### build/charts/lanes.d.ts#lanesTable
-export declare function lanesTable(lanes: Lanes, format?: LanesFormat, words?: LanesWords): LanesTable;
-
-### build/charts/lanes.d.ts#lanesText
-export declare function lanesText(lanes: Lanes, format?: LanesFormat, words?: LanesWords): string;
 
 ### build/charts/lanes.d.ts#mountLanes
 export declare function mountLanes(element: HTMLElement, input: LanesMountInput): LanesMount;
@@ -9136,122 +9262,11 @@ export declare function lensesOfOptions(rows: LensRows | null | undefined): Lens
 ### build/charts/lenses.d.ts#mountLensBar
 export declare function mountLensBar(element: HTMLElement, input: LensBarMountInput): LensBarMount;
 
-### build/charts/line.d.ts#LINE_FAULT_CODES
-export declare const LINE_FAULT_CODES: readonly ["number", "time", "band", "series", "difference"];
-
-### build/charts/line.d.ts#LINE_INSET
-export declare const LINE_INSET: ChartInset;
-
-### build/charts/line.d.ts#LINE_SERIES_LIMIT
-export declare const LINE_SERIES_LIMIT = 3;
-
-### build/charts/line.d.ts#LINE_WORDS
-export declare const LINE_WORDS: LineWords;
-
-### build/charts/line.d.ts#LineBand
-interface LineBand {
-  readonly from: number;
-  readonly to: number;
-}
-
-### build/charts/line.d.ts#LineChoice
-interface LineChoice extends LineDifferenceChoice {
-  readonly references?: readonly ChartReference[] | undefined;
-}
-
-### build/charts/line.d.ts#LineData
-interface LineData {
-  readonly points: readonly LinePoint[];
-}
-
-### build/charts/line.d.ts#LineDifference
-interface LineDifference {
-  readonly names: LinePair;
-  readonly points: readonly {
-    readonly time: number;
-    readonly value: number;
-  }[];
-}
-
-### build/charts/line.d.ts#LineDifferenceChoice
-interface LineDifferenceChoice {
-  readonly difference?: LinePair | undefined;
-}
-
-### build/charts/line.d.ts#LineDifferencePlot
-interface LineDifferencePlot {
-  readonly plot: Rect;
-  readonly y: ChartAxis;
-  readonly yTicks: readonly ChartTick[];
-  readonly places: readonly Point[];
-  readonly path: string;
-  readonly zero: number;
-}
-
-### build/charts/line.d.ts#LineEdge
-interface LineEdge {
-  readonly x: number;
-  readonly top: number;
-  readonly bottom: number;
-}
-
-### build/charts/line.d.ts#LineFault
-interface LineFault {
-  readonly code: LineFaultCode;
-  readonly part: string;
-  readonly message: string;
-}
-
-### build/charts/line.d.ts#LineFaultCode
-type LineFaultCode = (typeof LINE_FAULT_CODES)[number];
-
-### build/charts/line.d.ts#LineFormat
-interface LineFormat {
-  readonly x?: ((time: number) => string) | undefined;
-  readonly y?: ((value: number) => string) | undefined;
-}
-
-### build/charts/line.d.ts#LineKnot
-interface LineKnot {
-  readonly time: number;
-  readonly value: number;
-  readonly band: LineBand | undefined;
-}
-
 ### build/charts/line.d.ts#LineLook
 interface LineLook extends AxisRule, LineChoice, Pick<LinePictureOptions, "dashed" | "times" | "values"> {
   readonly label?: string | undefined;
   readonly format?: LineFormat | undefined;
   readonly zero?: boolean | undefined;
-}
-
-### build/charts/line.d.ts#LineMark
-interface LineMark {
-  readonly places: readonly Point[];
-  readonly path: string;
-  readonly edges: readonly LineEdge[];
-  readonly band: string;
-  readonly dashed: boolean;
-}
-
-### build/charts/line.d.ts#LineModel
-interface LineModel {
-  readonly size: ChartSize;
-  readonly plot: Rect;
-  readonly x: TimeAxis;
-  readonly y: ChartAxis;
-  readonly xTicks: readonly ChartTick[];
-  readonly yTicks: readonly ChartTick[];
-  readonly lines: readonly LineMark[];
-  readonly difference: LineDifferencePlot | undefined;
-  readonly times: readonly number[];
-  readonly zero: number | undefined;
-  readonly references: readonly LineReferenceMark[];
-}
-
-### build/charts/line.d.ts#LineModelOptions
-interface LineModelOptions extends LinePictureOptions, LineChoice {
-  readonly size: ChartSize;
 }
 
 ### build/charts/line.d.ts#LineMount
@@ -9272,14 +9287,6 @@ interface LineMountInput {
   readonly selection?: ChartSelection<LinePoint> | undefined;
 }
 
-### build/charts/line.d.ts#LineNames
-interface LineNames {
-  readonly series: readonly string[];
-  readonly bands: readonly (string | undefined)[];
-  readonly difference: string | undefined;
-  readonly references: readonly string[];
-}
-
 ### build/charts/line.d.ts#LineOptions
 interface LineOptions extends LineLook {
   readonly label: string;
@@ -9291,28 +9298,6 @@ interface LineOptions extends LineLook {
   readonly telemetry?: ChartTelemetry | undefined;
 }
 
-### build/charts/line.d.ts#LinePair
-type LinePair = readonly [string, string];
-
-### build/charts/line.d.ts#LinePictureOptions
-interface LinePictureOptions extends AxisRule {
-  readonly inset?: Partial<ChartInset> | undefined;
-  readonly format?: LineFormat | undefined;
-  readonly zero?: boolean | undefined;
-  readonly dashed?: readonly string[] | undefined;
-  readonly times?: AxisLimits | undefined;
-  readonly values?: AxisLimits | undefined;
-}
-
-### build/charts/line.d.ts#LinePoint
-interface LinePoint {
-  readonly time: number;
-  readonly value: number;
-  readonly series?: string | null | undefined;
-  readonly lo?: number | null | undefined;
-  readonly hi?: number | null | undefined;
-}
-
 ### build/charts/line.d.ts#LineProps
 interface LineProps {
   readonly label?: string | undefined;
@@ -9321,55 +9306,10 @@ interface LineProps {
   readonly whole?: boolean | undefined;
   readonly difference?: LinePair | undefined;
   readonly references?: readonly ChartReference[] | undefined;
+  readonly series?: readonly string[] | undefined;
   readonly dashed?: readonly string[] | undefined;
   readonly times?: AxisLimits | undefined;
   readonly values?: AxisLimits | undefined;
-}
-
-### build/charts/line.d.ts#LineReadout
-interface LineReadout {
-  readonly index: number;
-  readonly time: number;
-  readonly values: readonly (LineKnot | undefined)[];
-  readonly difference: number | undefined;
-}
-
-### build/charts/line.d.ts#LineReferenceMark
-interface LineReferenceMark {
-  readonly index: number;
-  readonly name: string;
-  readonly value: number;
-  readonly alert: boolean;
-  readonly y: number;
-  readonly path: string;
-  readonly label: Point;
-}
-
-### build/charts/line.d.ts#LineSeries
-interface LineSeries {
-  readonly name: string;
-  readonly knots: readonly LineKnot[];
-}
-
-### build/charts/line.d.ts#LineSet
-interface LineSet {
-  readonly series: readonly LineSeries[];
-  readonly times: readonly number[];
-  readonly difference: LineDifference | undefined;
-  readonly references: readonly ChartReference[];
-}
-
-### build/charts/line.d.ts#LineTable
-interface LineTable {
-  readonly head: readonly string[];
-  readonly rows: readonly (readonly string[])[];
-}
-
-### build/charts/line.d.ts#LineTexts
-interface LineTexts {
-  readonly x: (time: number) => string;
-  readonly y: (value: number) => string;
-  readonly difference: (value: number) => string;
 }
 
 ### build/charts/line.d.ts#LineView
@@ -9383,75 +9323,11 @@ interface LineView {
   dispose(): void;
 }
 
-### build/charts/line.d.ts#LineWords
-interface LineWords extends ChartWords {
-  readonly value: string;
-  readonly time: string;
-  readonly band: (name: string) => string;
-  readonly difference: (first: string, second: string) => string;
-}
-
-### build/charts/line.d.ts#TIME_LIMIT
-export declare const TIME_LIMIT = 864e13;
-
-### build/charts/line.d.ts#TimeAxis
-interface TimeAxis extends ChartAxis {
-  readonly unit: TimeUnit;
-}
-
-### build/charts/line.d.ts#TimeUnit
-type TimeUnit = "ms" | "second" | "minute" | "hour" | "day" | "month" | "year";
-
-### build/charts/line.d.ts#checkLine
-export declare function checkLine(data: LineData, choice?: LineChoice): readonly LineFault[];
-
 ### build/charts/line.d.ts#createLine
 export declare function createLine(container: HTMLElement, options: LineOptions): LineView;
 
-### build/charts/line.d.ts#lineAt
-export declare function lineAt(series: LineSeries, time: number): LineKnot | undefined;
-
-### build/charts/line.d.ts#lineFormat
-export declare function lineFormat(set: LineSet, format?: LineFormat): LineTexts;
-
-### build/charts/line.d.ts#lineModel
-export declare function lineModel(data: LineData, options: LineModelOptions): LineModel;
-
-### build/charts/line.d.ts#lineNames
-export declare function lineNames(set: LineSet, words?: LineWords): LineNames;
-
-### build/charts/line.d.ts#lineOmissions
-export declare function lineOmissions(set: LineSet, options?: LinePictureOptions & LineChoice): readonly ChartOmission[];
-
-### build/charts/line.d.ts#linePicture
-export declare function linePicture(set: LineSet, size: ChartSize, options?: LinePictureOptions): LineModel;
-
-### build/charts/line.d.ts#lineReadout
-export declare function lineReadout(set: LineSet, index: number): LineReadout | undefined;
-
-### build/charts/line.d.ts#lineSet
-export declare function lineSet(data: LineData, choice?: LineChoice): LineSet;
-
-### build/charts/line.d.ts#lineTable
-export declare function lineTable(set: LineSet, format?: LineFormat, words?: LineWords): LineTable;
-
-### build/charts/line.d.ts#lineText
-export declare function lineText(set: LineSet, readout: LineReadout, format?: LineFormat, words?: LineWords): string;
-
-### build/charts/line.d.ts#lineTimeAt
-export declare function lineTimeAt(model: LineModel, x: number): number | undefined;
-
 ### build/charts/line.d.ts#mountLine
 export declare function mountLine(element: HTMLElement, input: LineMountInput): LineMount;
-
-### build/charts/line.d.ts#timeAxis
-export declare function timeAxis(low: number, high: number, count?: number): TimeAxis;
-
-### build/charts/line.d.ts#timeTexts
-export declare function timeTexts(times: readonly number[]): (time: number) => string;
-
-### build/charts/line.d.ts#timeTicks
-export declare function timeTicks(unit: TimeUnit): (time: number) => string;
 
 ### build/charts/otel.d.ts#chartTelemetry
 export declare function chartTelemetry(): ChartTelemetry;
@@ -10303,7 +10179,15 @@ interface ShapeTableOptions {
   readonly read?: ((shape: string, data: unknown) => ShapeTable) | undefined;
   readonly words?: Partial<ShapeTableWords> | undefined;
   readonly selection?: ChartSelection<ShapeTableRow> | undefined;
+  readonly sortable?: boolean | undefined;
+  readonly filterable?: boolean | undefined;
   readonly telemetry?: ChartTelemetry | undefined;
+}
+
+### build/charts/table.d.ts#ShapeTableOrder
+interface ShapeTableOrder {
+  readonly sort?: ShapeTableSort | undefined;
+  readonly filter?: string | undefined;
 }
 
 ### build/charts/table.d.ts#ShapeTablePart
@@ -10328,6 +10212,12 @@ interface ShapeTableRow {
   readonly cells: readonly ShapeCell[];
 }
 
+### build/charts/table.d.ts#ShapeTableSort
+interface ShapeTableSort {
+  readonly field: string;
+  readonly descending?: boolean | undefined;
+}
+
 ### build/charts/table.d.ts#ShapeTableSpec
 interface ShapeTableSpec {
   readonly title: string;
@@ -10347,6 +10237,8 @@ interface ShapeTableWords {
   readonly item: (name: string, title: string) => string;
   readonly empty: string;
   readonly fault: (message: string) => string;
+  readonly filter: string;
+  readonly found: (kept: number, total: number) => string;
 }
 
 ### build/charts/table.d.ts#TableMount
@@ -10358,6 +10250,8 @@ type TableMountInput = ChartMountInput<TableProps, TableRows>;
 ### build/charts/table.d.ts#TableProps
 interface TableProps {
   readonly label?: string | undefined;
+  readonly sortable?: boolean | undefined;
+  readonly filterable?: boolean | undefined;
 }
 
 ### build/charts/table.d.ts#TableRows
@@ -10374,6 +10268,9 @@ export declare const isShapeLink: (cell: ShapeCell) => cell is ShapeLink;
 ### build/charts/table.d.ts#mountTable
 export declare function mountTable(element: HTMLElement, input: TableMountInput): TableMount;
 
+### build/charts/table.d.ts#nextShapeTableSort
+export declare function nextShapeTableSort(sort: ShapeTableSort | undefined, field: string): ShapeTableSort | undefined;
+
 ### build/charts/table.d.ts#shapeCellText
 export declare function shapeCellText(cell: ShapeCell, column: ShapeTableColumn): string;
 
@@ -10386,8 +10283,186 @@ export declare function shapeLinkOf(value: unknown): ShapeLink | undefined;
 ### build/charts/table.d.ts#shapeTableGaps
 export declare function shapeTableGaps(shapes: readonly ShapeRecord[]): readonly string[];
 
+### build/charts/table.d.ts#shapeTableRows
+export declare function shapeTableRows(part: ShapeTablePart, order?: ShapeTableOrder, text?: (cell: ShapeCell, column: ShapeTableColumn) => string): readonly number[];
+
 ### build/charts/table.d.ts#tableOf
 export declare function tableOf(shape: string, data: unknown, known?: ShapeTableSpec | undefined): ShapeTable;
+
+### build/charts/timeline.d.ts#RowTimes
+interface RowTimes {
+  readonly part: string;
+  readonly start: string;
+  readonly end?: string | undefined;
+}
+
+### build/charts/timeline.d.ts#SHAPE_TIMES
+export declare const SHAPE_TIMES: Readonly<Record<string, RowTimes>>;
+
+### build/charts/timeline.d.ts#TIMELINE_INSET
+export declare const TIMELINE_INSET: ChartInset;
+
+### build/charts/timeline.d.ts#TIMELINE_STEPS
+export declare const TIMELINE_STEPS = 96;
+
+### build/charts/timeline.d.ts#TIMELINE_WORDS
+export declare const TIMELINE_WORDS: TimelineWords;
+
+### build/charts/timeline.d.ts#TimeRange
+interface TimeRange {
+  readonly from: number;
+  readonly to: number;
+}
+
+### build/charts/timeline.d.ts#TimeWindow
+interface TimeWindow {
+  range(): TimeRange | undefined;
+  set(range: TimeRange | undefined): void;
+  clear(): void;
+  listen(listener: (range: TimeRange | undefined) => void): () => void;
+}
+
+### build/charts/timeline.d.ts#TimelineData
+type TimelineData = LineData | SpanRows;
+
+### build/charts/timeline.d.ts#TimelineGrip
+type TimelineGrip = "start" | "end" | "move" | "new";
+
+### build/charts/timeline.d.ts#TimelineLook
+interface TimelineLook {
+  readonly label?: string | undefined;
+}
+
+### build/charts/timeline.d.ts#TimelineMount
+type TimelineMount = ChartMount<TimelineData, TimelineProps>;
+
+### build/charts/timeline.d.ts#TimelineMountInput
+interface TimelineMountInput extends ChartMountInput<TimelineProps, TimelineData, (event: "window", payload: TimelineMoved) => void> {
+  readonly window?: TimeWindow | undefined;
+}
+
+### build/charts/timeline.d.ts#TimelineMoved
+interface TimelineMoved {
+  readonly from: number | null;
+  readonly to: number | null;
+}
+
+### build/charts/timeline.d.ts#TimelineOptions
+interface TimelineOptions extends TimelineLook {
+  readonly label: string;
+  readonly data: TimelineData;
+  readonly window?: TimeWindow | undefined;
+  readonly words?: Partial<TimelineWords> | undefined;
+  readonly format?: ((time: number) => string) | undefined;
+  readonly onWindow?: ((range: TimeRange | undefined) => void) | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
+}
+
+### build/charts/timeline.d.ts#TimelinePicture
+interface TimelinePicture {
+  readonly size: ChartSize;
+  readonly plot: Rect;
+  readonly x: TimeAxis;
+  readonly xTicks: readonly ChartTick[];
+  readonly lines: readonly string[];
+}
+
+### build/charts/timeline.d.ts#TimelineProps
+interface TimelineProps {
+  readonly label?: string | undefined;
+  readonly window?: TimeRange | null | undefined;
+}
+
+### build/charts/timeline.d.ts#TimelineSet
+interface TimelineSet {
+  readonly lines: LineSet;
+  readonly counts: boolean;
+  readonly all: TimeRange | undefined;
+  readonly stops: readonly number[];
+  readonly faults: readonly {
+    readonly part: string;
+    readonly message: string;
+  }[];
+}
+
+### build/charts/timeline.d.ts#TimelineView
+interface TimelineView {
+  readonly element: HTMLElement;
+  readonly window: TimeWindow;
+  faults(): readonly {
+    readonly part: string;
+    readonly message: string;
+  }[];
+  setData(data: TimelineData, look?: TimelineLook): void;
+  dispose(): void;
+}
+
+### build/charts/timeline.d.ts#TimelineWords
+interface TimelineWords {
+  readonly start: string;
+  readonly end: string;
+  readonly all: string;
+  readonly span: (from: string, to: string) => string;
+  readonly empty: string;
+  readonly fault: (message: string) => string;
+}
+
+### build/charts/timeline.d.ts#WindowBinding
+interface WindowBinding<Data> {
+  readonly window: TimeWindow;
+  readonly shape?: string | undefined;
+  readonly times?: RowTimes | undefined;
+  readonly data: Data;
+  readonly show: (data: Data, range: TimeRange | undefined) => void;
+}
+
+### build/charts/timeline.d.ts#WindowBound
+interface WindowBound<Data> {
+  setData(data: Data): void;
+  stop(): void;
+}
+
+### build/charts/timeline.d.ts#bindWindow
+export declare function bindWindow<Data>(binding: WindowBinding<Data>): WindowBound<Data>;
+
+### build/charts/timeline.d.ts#createTimeWindow
+export declare function createTimeWindow(range?: TimeRange): TimeWindow;
+
+### build/charts/timeline.d.ts#createTimeline
+export declare function createTimeline(container: HTMLElement, options: TimelineOptions): TimelineView;
+
+### build/charts/timeline.d.ts#mountTimeline
+export declare function mountTimeline(element: HTMLElement, input: TimelineMountInput): TimelineMount;
+
+### build/charts/timeline.d.ts#moveWindow
+export declare function moveWindow(set: TimelineSet, grip: TimelineGrip, before: TimeRange | undefined, anchor: number, time: number): TimeRange | undefined;
+
+### build/charts/timeline.d.ts#rowsInWindow
+export declare function rowsInWindow<Data>(data: Data, range: TimeRange | undefined, times: RowTimes | undefined): Data;
+
+### build/charts/timeline.d.ts#shapeTimes
+export declare const shapeTimes: (shape: string) => RowTimes | undefined;
+
+### build/charts/timeline.d.ts#spanCounts
+export declare function spanCounts(data: SpanRows): LineData;
+
+### build/charts/timeline.d.ts#timelineGrip
+export declare function timelineGrip(picture: TimelinePicture, range: TimeRange | undefined, x: number, reach: number): TimelineGrip;
+
+### build/charts/timeline.d.ts#timelinePicture
+export declare function timelinePicture(set: TimelineSet, size: ChartSize, format?: (time: number) => string): TimelinePicture | undefined;
+
+### build/charts/timeline.d.ts#timelineSet
+export declare function timelineSet(data: TimelineData): TimelineSet;
+
+### build/charts/timeline.d.ts#timelineTexts
+export declare const timelineTexts: (set: TimelineSet, range: TimeRange | undefined) => ((time: number) => string);
+
+### build/charts/timeline.d.ts#timelineTime
+export declare function timelineTime(picture: TimelinePicture, x: number): number;
+
+### build/charts/timeline.d.ts#timelineX
+export declare const timelineX: (picture: TimelinePicture, time: number) => number;
 
 ### build/content.chunk.d.ts#MarkersContent
 interface MarkersContent extends StageContent<Mark, MarkersTheme> {
@@ -11430,6 +11505,228 @@ interface StageLabel {
 ### build/labels.d.ts#createLabels
 export declare function createLabels(container: HTMLElement, options: LabelsOptions): LabelsContent;
 
+### build/lanes-shape.chunk.d.ts#LANES_FAULT_CODES
+declare const LANES_FAULT_CODES: readonly ["number", "order", "size", "name", "group"];
+
+### build/lanes-shape.chunk.d.ts#LANES_GAP
+declare const LANES_GAP = 36;
+
+### build/lanes-shape.chunk.d.ts#LANES_GROUP_LIMIT
+declare const LANES_GROUP_LIMIT = 3;
+
+### build/lanes-shape.chunk.d.ts#LANES_INSET
+declare const LANES_INSET: ChartInset;
+
+### build/lanes-shape.chunk.d.ts#LANES_NO_SERIES
+declare const LANES_NO_SERIES = "No series";
+
+### build/lanes-shape.chunk.d.ts#LANES_WORDS
+declare const LANES_WORDS: LanesWords;
+
+### build/lanes-shape.chunk.d.ts#Lane
+interface Lane {
+  readonly name: string;
+  readonly capacity?: number | undefined;
+  readonly bars: readonly LaneBar[];
+}
+
+### build/lanes-shape.chunk.d.ts#LaneBar
+interface LaneBar {
+  readonly name: string;
+  readonly start: number;
+  readonly end: number;
+  readonly size?: number | undefined;
+  readonly planned?: boolean | undefined;
+  readonly group?: number | undefined;
+}
+
+### build/lanes-shape.chunk.d.ts#LaneBarPicture
+interface LaneBarPicture {
+  readonly index: number;
+  readonly lane: number;
+  readonly state: LaneBarState | undefined;
+  readonly group: number;
+  readonly box: Rect;
+  readonly ghost: number;
+}
+
+### build/lanes-shape.chunk.d.ts#LaneBarState
+type LaneBarState = "done" | "running" | "planned";
+
+### build/lanes-shape.chunk.d.ts#LaneBarTexts
+interface LaneBarTexts {
+  readonly lane: string;
+  readonly name: string;
+  readonly group: string | undefined;
+  readonly start: string;
+  readonly end: string;
+  readonly size: string;
+  readonly state: string | undefined;
+}
+
+### build/lanes-shape.chunk.d.ts#LanePicture
+interface LanePicture {
+  readonly plot: Rect;
+  readonly y: ChartAxis;
+  readonly yTicks: readonly ChartTick[];
+  readonly capacity: number | undefined;
+  readonly over: readonly Rect[];
+}
+
+### build/lanes-shape.chunk.d.ts#LaneSpan
+interface LaneSpan {
+  readonly from: number;
+  readonly to: number;
+}
+
+### build/lanes-shape.chunk.d.ts#Lanes
+interface Lanes {
+  readonly lanes: readonly Lane[];
+  readonly groups?: readonly string[] | undefined;
+  readonly now?: number | undefined;
+  readonly from?: number | undefined;
+  readonly to?: number | undefined;
+  readonly utc?: boolean | undefined;
+  readonly whole?: boolean | undefined;
+}
+
+### build/lanes-shape.chunk.d.ts#LanesFault
+interface LanesFault {
+  readonly code: LanesFaultCode;
+  readonly part: string;
+  readonly message: string;
+}
+
+### build/lanes-shape.chunk.d.ts#LanesFaultCode
+type LanesFaultCode = (typeof LANES_FAULT_CODES)[number];
+
+### build/lanes-shape.chunk.d.ts#LanesFormat
+interface LanesFormat {
+  readonly x?: ((time: number) => string) | undefined;
+  readonly y?: ((size: number, lane: number) => string) | undefined;
+}
+
+### build/lanes-shape.chunk.d.ts#LanesPicture
+interface LanesPicture {
+  readonly size: ChartSize;
+  readonly x: ChartAxis;
+  readonly xTicks: readonly ChartTick[];
+  readonly now: ChartTick | undefined;
+  readonly lanes: readonly LanePicture[];
+  readonly bars: readonly LaneBarPicture[];
+}
+
+### build/lanes-shape.chunk.d.ts#LanesPictureOptions
+interface LanesPictureOptions {
+  readonly inset?: Partial<ChartInset> | undefined;
+  readonly format?: LanesFormat | undefined;
+}
+
+### build/lanes-shape.chunk.d.ts#LanesTable
+interface LanesTable {
+  readonly head: readonly string[];
+  readonly rows: readonly (readonly string[])[];
+}
+
+### build/lanes-shape.chunk.d.ts#LanesTexts
+interface LanesTexts {
+  readonly x: (time: number) => string;
+  readonly y: (size: number, lane: number) => string;
+}
+
+### build/lanes-shape.chunk.d.ts#LanesWords
+interface LanesWords {
+  readonly done: string;
+  readonly running: string;
+  readonly planned: string;
+  readonly capacity: string;
+  readonly over: string;
+  readonly now: string;
+  readonly load: (name: string, load: string, capacity: string | undefined) => string;
+  readonly count: (count: number, state: string) => string;
+  readonly span: (from: string, to: string) => string;
+  readonly item: (name: string, value: string) => string;
+  readonly lane: string;
+  readonly bar: string;
+  readonly group: string;
+  readonly start: string;
+  readonly end: string;
+  readonly size: string;
+  readonly state: string;
+  readonly empty: string;
+  readonly fault: (message: string) => string;
+}
+
+### build/lanes-shape.chunk.d.ts#SpanLanes
+interface SpanLanes {
+  readonly lanes: Lanes;
+  readonly rows: readonly number[];
+}
+
+### build/lanes-shape.chunk.d.ts#SpanLanesOptions
+interface SpanLanesOptions {
+  readonly now?: number | undefined;
+  readonly from?: number | undefined;
+  readonly to?: number | undefined;
+  readonly series?: readonly string[] | undefined;
+}
+
+### build/lanes-shape.chunk.d.ts#SpanRow
+interface SpanRow {
+  readonly lane: string;
+  readonly start: number;
+  readonly end: number;
+  readonly label?: string | null | undefined;
+  readonly series?: string | null | undefined;
+}
+
+### build/lanes-shape.chunk.d.ts#SpanRows
+interface SpanRows {
+  readonly spans: readonly SpanRow[];
+}
+
+### build/lanes-shape.chunk.d.ts#checkLanes
+declare function checkLanes(lanes: Lanes): readonly LanesFault[];
+
+### build/lanes-shape.chunk.d.ts#laneBarState
+declare function laneBarState(bar: LaneBar, now: number | undefined): LaneBarState | undefined;
+
+### build/lanes-shape.chunk.d.ts#laneBarText
+declare function laneBarText(bar: LaneBarTexts, words?: LanesWords): string;
+
+### build/lanes-shape.chunk.d.ts#laneLoad
+declare function laneLoad(bars: readonly LaneBar[], time: number): number;
+
+### build/lanes-shape.chunk.d.ts#laneOver
+declare function laneOver(lane: Lane): readonly LaneSpan[];
+
+### build/lanes-shape.chunk.d.ts#laneStack
+declare function laneStack(bars: readonly LaneBar[]): readonly number[];
+
+### build/lanes-shape.chunk.d.ts#lanesBarAt
+declare function lanesBarAt(picture: LanesPicture, point: Point): number | undefined;
+
+### build/lanes-shape.chunk.d.ts#lanesBars
+declare function lanesBars(lanes: Lanes, format?: LanesFormat, words?: LanesWords): readonly LaneBarTexts[];
+
+### build/lanes-shape.chunk.d.ts#lanesFormat
+declare function lanesFormat(lanes: Lanes, format?: LanesFormat): LanesTexts;
+
+### build/lanes-shape.chunk.d.ts#lanesHeads
+declare function lanesHeads(lanes: Lanes, format?: LanesFormat, words?: LanesWords): readonly string[];
+
+### build/lanes-shape.chunk.d.ts#lanesOfSpans
+declare function lanesOfSpans(data: SpanRows, options?: SpanLanesOptions): SpanLanes;
+
+### build/lanes-shape.chunk.d.ts#lanesPicture
+declare function lanesPicture(lanes: Lanes, size: ChartSize, options?: LanesPictureOptions): LanesPicture;
+
+### build/lanes-shape.chunk.d.ts#lanesTable
+declare function lanesTable(lanes: Lanes, format?: LanesFormat, words?: LanesWords): LanesTable;
+
+### build/lanes-shape.chunk.d.ts#lanesText
+declare function lanesText(lanes: Lanes, format?: LanesFormat, words?: LanesWords): string;
+
 ### build/leader.chunk.d.ts#LABEL_GAP
 declare const LABEL_GAP = 4;
 
@@ -11514,6 +11811,258 @@ declare function placeLeader(box: Rect, size: {
   readonly width: number;
   readonly height: number;
 }, free: (place: LeaderPlace) => boolean, options?: LeaderOptions): LeaderPlace | undefined;
+
+### build/line-model.chunk.d.ts#LINE_FAULT_CODES
+declare const LINE_FAULT_CODES: readonly ["number", "time", "band", "series", "difference"];
+
+### build/line-model.chunk.d.ts#LINE_INSET
+declare const LINE_INSET: ChartInset;
+
+### build/line-model.chunk.d.ts#LINE_SERIES_LIMIT
+declare const LINE_SERIES_LIMIT = 3;
+
+### build/line-model.chunk.d.ts#LINE_WORDS
+declare const LINE_WORDS: LineWords;
+
+### build/line-model.chunk.d.ts#LineBand
+interface LineBand {
+  readonly from: number;
+  readonly to: number;
+}
+
+### build/line-model.chunk.d.ts#LineChoice
+interface LineChoice extends LineDifferenceChoice {
+  readonly series?: readonly string[] | undefined;
+  readonly references?: readonly ChartReference[] | undefined;
+}
+
+### build/line-model.chunk.d.ts#LineData
+interface LineData {
+  readonly points: readonly LinePoint[];
+}
+
+### build/line-model.chunk.d.ts#LineDifference
+interface LineDifference {
+  readonly names: LinePair;
+  readonly points: readonly {
+    readonly time: number;
+    readonly value: number;
+  }[];
+}
+
+### build/line-model.chunk.d.ts#LineDifferenceChoice
+interface LineDifferenceChoice {
+  readonly difference?: LinePair | undefined;
+}
+
+### build/line-model.chunk.d.ts#LineDifferencePlot
+interface LineDifferencePlot {
+  readonly plot: Rect;
+  readonly y: ChartAxis;
+  readonly yTicks: readonly ChartTick[];
+  readonly places: readonly Point[];
+  readonly path: string;
+  readonly zero: number;
+}
+
+### build/line-model.chunk.d.ts#LineEdge
+interface LineEdge {
+  readonly x: number;
+  readonly top: number;
+  readonly bottom: number;
+}
+
+### build/line-model.chunk.d.ts#LineFault
+interface LineFault {
+  readonly code: LineFaultCode;
+  readonly part: string;
+  readonly message: string;
+}
+
+### build/line-model.chunk.d.ts#LineFaultCode
+type LineFaultCode = (typeof LINE_FAULT_CODES)[number];
+
+### build/line-model.chunk.d.ts#LineFormat
+interface LineFormat {
+  readonly x?: ((time: number) => string) | undefined;
+  readonly y?: ((value: number) => string) | undefined;
+}
+
+### build/line-model.chunk.d.ts#LineKnot
+interface LineKnot {
+  readonly time: number;
+  readonly value: number;
+  readonly band: LineBand | undefined;
+}
+
+### build/line-model.chunk.d.ts#LineMark
+interface LineMark {
+  readonly places: readonly Point[];
+  readonly path: string;
+  readonly edges: readonly LineEdge[];
+  readonly band: string;
+  readonly dashed: boolean;
+}
+
+### build/line-model.chunk.d.ts#LineModel
+interface LineModel {
+  readonly size: ChartSize;
+  readonly plot: Rect;
+  readonly x: TimeAxis;
+  readonly y: ChartAxis;
+  readonly xTicks: readonly ChartTick[];
+  readonly yTicks: readonly ChartTick[];
+  readonly lines: readonly LineMark[];
+  readonly difference: LineDifferencePlot | undefined;
+  readonly times: readonly number[];
+  readonly zero: number | undefined;
+  readonly references: readonly LineReferenceMark[];
+}
+
+### build/line-model.chunk.d.ts#LineModelOptions
+interface LineModelOptions extends LinePictureOptions, LineChoice {
+  readonly size: ChartSize;
+}
+
+### build/line-model.chunk.d.ts#LineNames
+interface LineNames {
+  readonly series: readonly string[];
+  readonly bands: readonly (string | undefined)[];
+  readonly difference: string | undefined;
+  readonly references: readonly string[];
+}
+
+### build/line-model.chunk.d.ts#LinePair
+type LinePair = readonly [string, string];
+
+### build/line-model.chunk.d.ts#LinePictureOptions
+interface LinePictureOptions extends AxisRule {
+  readonly inset?: Partial<ChartInset> | undefined;
+  readonly format?: LineFormat | undefined;
+  readonly zero?: boolean | undefined;
+  readonly dashed?: readonly string[] | undefined;
+  readonly times?: AxisLimits | undefined;
+  readonly values?: AxisLimits | undefined;
+}
+
+### build/line-model.chunk.d.ts#LinePoint
+interface LinePoint {
+  readonly time: number;
+  readonly value: number;
+  readonly series?: string | null | undefined;
+  readonly lo?: number | null | undefined;
+  readonly hi?: number | null | undefined;
+}
+
+### build/line-model.chunk.d.ts#LineReadout
+interface LineReadout {
+  readonly index: number;
+  readonly time: number;
+  readonly values: readonly (LineKnot | undefined)[];
+  readonly difference: number | undefined;
+}
+
+### build/line-model.chunk.d.ts#LineReferenceMark
+interface LineReferenceMark {
+  readonly index: number;
+  readonly name: string;
+  readonly value: number;
+  readonly alert: boolean;
+  readonly y: number;
+  readonly path: string;
+  readonly label: Point;
+}
+
+### build/line-model.chunk.d.ts#LineSeries
+interface LineSeries {
+  readonly name: string;
+  readonly knots: readonly LineKnot[];
+}
+
+### build/line-model.chunk.d.ts#LineSet
+interface LineSet {
+  readonly series: readonly LineSeries[];
+  readonly times: readonly number[];
+  readonly difference: LineDifference | undefined;
+  readonly references: readonly ChartReference[];
+}
+
+### build/line-model.chunk.d.ts#LineTable
+interface LineTable {
+  readonly head: readonly string[];
+  readonly rows: readonly (readonly string[])[];
+}
+
+### build/line-model.chunk.d.ts#LineTexts
+interface LineTexts {
+  readonly x: (time: number) => string;
+  readonly y: (value: number) => string;
+  readonly difference: (value: number) => string;
+}
+
+### build/line-model.chunk.d.ts#LineWords
+interface LineWords extends ChartWords {
+  readonly value: string;
+  readonly time: string;
+  readonly band: (name: string) => string;
+  readonly difference: (first: string, second: string) => string;
+}
+
+### build/line-model.chunk.d.ts#TIME_LIMIT
+declare const TIME_LIMIT = 864e13;
+
+### build/line-model.chunk.d.ts#TimeAxis
+interface TimeAxis extends ChartAxis {
+  readonly unit: TimeUnit;
+}
+
+### build/line-model.chunk.d.ts#TimeUnit
+type TimeUnit = "ms" | "second" | "minute" | "hour" | "day" | "month" | "year";
+
+### build/line-model.chunk.d.ts#checkLine
+declare function checkLine(data: LineData, choice?: LineChoice): readonly LineFault[];
+
+### build/line-model.chunk.d.ts#lineAt
+declare function lineAt(series: LineSeries, time: number): LineKnot | undefined;
+
+### build/line-model.chunk.d.ts#lineFormat
+declare function lineFormat(set: LineSet, format?: LineFormat): LineTexts;
+
+### build/line-model.chunk.d.ts#lineModel
+declare function lineModel(data: LineData, options: LineModelOptions): LineModel;
+
+### build/line-model.chunk.d.ts#lineNames
+declare function lineNames(set: LineSet, words?: LineWords): LineNames;
+
+### build/line-model.chunk.d.ts#lineOmissions
+declare function lineOmissions(set: LineSet, options?: LinePictureOptions & LineChoice): readonly ChartOmission[];
+
+### build/line-model.chunk.d.ts#linePicture
+declare function linePicture(set: LineSet, size: ChartSize, options?: LinePictureOptions): LineModel;
+
+### build/line-model.chunk.d.ts#lineReadout
+declare function lineReadout(set: LineSet, index: number): LineReadout | undefined;
+
+### build/line-model.chunk.d.ts#lineSet
+declare function lineSet(data: LineData, choice?: LineChoice): LineSet;
+
+### build/line-model.chunk.d.ts#lineTable
+declare function lineTable(set: LineSet, format?: LineFormat, words?: LineWords): LineTable;
+
+### build/line-model.chunk.d.ts#lineText
+declare function lineText(set: LineSet, readout: LineReadout, format?: LineFormat, words?: LineWords): string;
+
+### build/line-model.chunk.d.ts#lineTimeAt
+declare function lineTimeAt(model: LineModel, x: number): number | undefined;
+
+### build/line-model.chunk.d.ts#timeAxis
+declare function timeAxis(low: number, high: number, count?: number): TimeAxis;
+
+### build/line-model.chunk.d.ts#timeTexts
+declare function timeTexts(times: readonly number[]): (time: number) => string;
+
+### build/line-model.chunk.d.ts#timeTicks
+declare function timeTicks(unit: TimeUnit): (time: number) => string;
 
 ### build/log.chunk.d.ts#AxisLimits
 interface AxisLimits {
@@ -12820,7 +13369,7 @@ interface ChartMetricOptions {
 type ChartRender = (cause: ChartRenderCause, run: () => ChartRenderFacts) => void;
 
 ### build/telemetry.chunk.d.ts#ChartRenderCause
-type ChartRenderCause = "create" | "data" | "size" | "theme" | "context";
+type ChartRenderCause = "create" | "data" | "size" | "order" | "theme" | "context";
 
 ### build/telemetry.chunk.d.ts#ChartRenderFacts
 interface ChartRenderFacts {

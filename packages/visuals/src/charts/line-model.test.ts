@@ -11,6 +11,7 @@ import {
   lineFormat,
   lineModel,
   lineNames,
+  linePicture,
   lineReadout,
   lineSet,
   lineTable,
@@ -334,5 +335,32 @@ describe("the shape time-series of splay", () => {
     const data = checked.value as unknown as LineData;
     expect(data.points[0]).toEqual({ time: START, value: 2, series: "Plan", lo: 1, hi: 3 });
     expect(checkLine(data)).toEqual([]);
+  });
+});
+
+describe("a fixed sequence of the series", () => {
+  const point = (series: string, at: number) => ({ series, time: START + at * DAY, value: at });
+  const series = ["Plan", "Actual", "Forecast"];
+
+  it("keeps the place of each series when a filter removes the points of a different series", () => {
+    const set = lineSet({ points: [point("Forecast", 0), point("Actual", 1)] }, { series });
+    expect(set.series.map(({ name, knots }) => [name, knots.length])).toEqual([["Plan", 0], ["Actual", 1], ["Forecast", 1]]);
+    const picture = linePicture(set, { width: 400, height: 200 });
+    expect(picture.lines).toHaveLength(3);
+    expect(picture.lines[0]!.path).toBe("");
+  });
+
+  it("puts a series that the list does not have after the list, and gives a fault for more series than colors", () => {
+    expect(lineSet({ points: [point("New", 0)] }, { series: ["Plan"] }).series.map(({ name }) => name)).toEqual(["Plan", "New"]);
+    expect(checkLine({ points: [point("New", 0)] }, { series }).map((fault) => fault.code)).toEqual(["series"]);
+  });
+
+  it("has no difference curve, and no fault, when one series of the difference has no points", () => {
+    const choice = { series, difference: ["Plan", "Actual"] } as const;
+    const data = { points: [point("Actual", 0), point("Actual", 1)] };
+    expect(checkLine(data, choice)).toEqual([]);
+    const set = lineSet(data, choice);
+    expect(linePicture(set, { width: 400, height: 200 }).lines).toHaveLength(3);
+    expect(set.difference?.points ?? []).toEqual([]);
   });
 });
