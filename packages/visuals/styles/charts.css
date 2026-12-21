@@ -619,6 +619,7 @@
 .visuals-lanes-summary,
 .visuals-queue-summary,
 .visuals-ranges-summary,
+.visuals-fan-table,
 .visuals-ranges-hidden {
   position: absolute;
   width: 1px;
@@ -2190,4 +2191,53 @@
     grid-column: 1 / -1;
     text-align: start;
   }
+}
+
+/* A host of components can give a chart the light theme or the dark theme. The chart then has its own surface and ink. */
+.visuals-chart[data-theme="light"] {
+  color-scheme: light;
+  --_ink: var(--chart-ink, CanvasText);
+  background-color: var(--_surface);
+}
+
+.visuals-chart[data-theme="dark"] {
+  color-scheme: dark;
+  --_ink: var(--chart-ink, CanvasText);
+  background-color: var(--_surface);
+}
+
+/* The mounts of the stepper, the held bars and the fit chips. A long text goes to a new line, so a narrow page has no scroll to the side. */
+.visuals-steps-list {
+  margin: 0.5rem 0 0;
+  padding-left: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+.visuals-steps-item[aria-current="step"] {
+  font-weight: 600;
+}
+
+.visuals-steps-at,
+.visuals-steps-state {
+  color: var(--_quiet);
+  font-size: 0.875rem;
+}
+
+.visuals-helds-item + .visuals-helds-item {
+  margin-top: 0.75rem;
+}
+
+.visuals-helds-name {
+  margin: 0 0 0.25rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.visuals-chips-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }

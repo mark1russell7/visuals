@@ -1,4 +1,4 @@
-import { TICK_GAP, chartElements, followSize, setAttribute as set, thinTexts } from "./dom.ts";
+import { TICK_GAP, chartElements, followSize, giveFocus, hasFocus, setAttribute as set, thinTexts } from "./dom.ts";
 import { pixel as fmt } from "./frame.ts";
 import { renderTelemetry, type ChartRenderFacts, type ChartTelemetry } from "./telemetry.ts";
 import { createTimeWindow, sameRange, type TimeRange, type TimeWindow } from "./time-window.ts";
@@ -132,7 +132,7 @@ export function createTimeline(container: HTMLElement, options: TimelineOptions)
     const shown = range ?? data.all;
     element.toggleAttribute("data-window", range !== undefined);
     // A button that goes away gives its focus to the slider of the start.
-    if (range === undefined && (all.getRootNode() as Document | ShadowRoot).activeElement === all) start.focus({ preventScroll: true });
+    if (range === undefined && hasFocus(all)) giveFocus(start);
     all.hidden = range === undefined;
     if (shown === undefined) {
       readout.textContent = "";
@@ -257,7 +257,7 @@ export function createTimeline(container: HTMLElement, options: TimelineOptions)
       drag = undefined;
       if (!moved && grip === "new") choose(undefined);
       // The arrow keys then continue from the window of the pointer.
-      (grip === "end" ? end : start).focus({ preventScroll: true });
+      giveFocus(grip === "end" ? end : start);
     },
     on,
   );

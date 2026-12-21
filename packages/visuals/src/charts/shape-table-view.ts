@@ -1,4 +1,4 @@
-import { chartElements, hasFocus, setAttribute as set, tabStop } from "./dom.ts";
+import { chartElements, giveFocus, hasFocus, setAttribute as set, tabStop } from "./dom.ts";
 import { PICK_KEYS, markSelected, pickKeys, selectedPart, type ChartSelection } from "./selection.ts";
 import { isShapeLink, shapeCellText, tableOf, type ShapeCell, type ShapeLink, type ShapeTable, type ShapeTableColumn, type ShapeTablePart } from "./shape-table-model.ts";
 import { nextShapeTableSort, shapeTableRows, type ShapeTableOrder, type ShapeTableSort } from "./shape-table-order.ts";
@@ -336,7 +336,8 @@ export function createShapeTable(container: HTMLElement, options: ShapeTableOpti
     arrangeAll();
     parts.replaceChildren(...made.map(({ box }) => box));
     // The button of a column with the focus keeps it: new data makes new heads.
-    if (used !== undefined) grids.find(({ part }) => part.name === used.part)?.heads.find((item) => item.field === used.field)?.button.focus();
+    const head = used && grids.find(({ part }) => part.name === used.part)?.heads.find((item) => item.field === used.field);
+    if (head !== undefined) giveFocus(head.button);
     for (const { name } of selection === undefined ? [] : filled) {
       const stop = stops.find((item) => item.name === name);
       const rows = shown.filter((item) => item.part === name);

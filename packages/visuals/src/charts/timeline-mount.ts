@@ -1,6 +1,6 @@
 import type { LineData } from "./line-model.ts";
-import { CHART_FAULT_MESSAGE, omissionLog, type ChartLogger } from "./log.ts";
-import type { ChartTelemetry } from "./telemetry.ts";
+import { CHART_FAULT_MESSAGE, omissionLog } from "./log.ts";
+import { themed, type ChartMount, type ChartMountInput } from "./mount-parts.ts";
 import { createTimeWindow, sameRange, type TimeRange, type TimeWindow } from "./time-window.ts";
 import type { TimelineData } from "./timeline-model.ts";
 import { createTimeline } from "./timeline-view.ts";
@@ -22,28 +22,17 @@ export interface TimelineMoved {
   readonly to: number | null;
 }
 
-/** The input of `mountTimeline`: the props and the rows of a block of a page, and the function that gets the events. */
-export interface TimelineMountInput {
-  readonly props?: TimelineProps | null | undefined;
-  /** The rows: data of the shape `time-series` or of the shape `lanes`, after its check. */
-  readonly rows?: TimelineData | null | undefined;
-  /** This function gets each event of the timeline. The event `window` comes after a person changes the window. */
-  readonly emit?: ((event: "window", payload: TimelineMoved) => void) | undefined;
+/**
+ * The input of `mountTimeline`: the rows are data of the shape `time-series` or of the shape `lanes`, after its check.
+ * The event `window` comes after a person changes the window.
+ */
+export interface TimelineMountInput extends ChartMountInput<TimelineProps, TimelineData, (event: "window", payload: TimelineMoved) => void> {
   /** The window that the timeline shares with other viewers of the page. `bindWindow` binds a viewer to it. */
   readonly window?: TimeWindow | undefined;
-  /** The logger of the warnings about data that the timeline cannot draw. With no logger, the warnings go to otel-ts in Node, and nowhere in a browser. */
-  readonly logger?: ChartLogger | undefined;
-  /** The tracer and the meter of the page, for a span and the metrics of each render. With no telemetry, a render records nothing. */
-  readonly telemetry?: ChartTelemetry | undefined;
 }
 
-/** A timeline that a host of components put in its page. */
-export interface TimelineMount {
-  /** This function shows new rows and new props. The window stays, unless the prop `window` has a new value. */
-  update(rows: TimelineData | null | undefined, props?: TimelineProps | null): void;
-  /** This function removes the timeline from the page. */
-  destroy(): void;
-}
+/** A timeline that a host of components put in its page. New rows keep the window, unless the prop `window` has a new value. */
+export type TimelineMount = ChartMount<TimelineData, TimelineProps>;
 
 const NO_DATA: LineData = { points: [] };
 
@@ -72,6 +61,7 @@ export function mountTimeline(element: HTMLElement, input: TimelineMountInput): 
       input.emit?.("window", { from: range?.from ?? null, to: range?.to ?? null });
     },
   });
+  themed(view.element, input.theme);
   void log(labelOf(input.props), view.faults());
 
   return {

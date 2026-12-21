@@ -129,6 +129,11 @@ export function hasFocus(element: Element): boolean {
   return (element.getRootNode() as Document | ShadowRoot).activeElement === element;
 }
 
+/** This function gives the focus to an element that a person used, or to the element in its place. The page does not scroll. */
+export function giveFocus(element: HTMLElement): void {
+  element.focus({ preventScroll: true });
+}
+
 /**
  * This function gives the one tab stop of a list to one of its items. The arrow keys of the list give the focus to the other items.
  * With `focus`, the item also gets the focus.
@@ -160,7 +165,7 @@ export function followChoice(
       const index = under(event);
       choose(index);
       // The arrow keys then continue from the item of the pointer.
-      if (index !== undefined && !range.disabled) range.focus({ preventScroll: true });
+      if (index !== undefined && !range.disabled) giveFocus(range);
     },
     on,
   );

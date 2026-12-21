@@ -26,14 +26,17 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // The measure is 47,271 bytes at the end of 2026-12-19. The budget stays at 43,328 × 1.1, because the entry fits.
   ["charts/bars", 47_700],
   // Measured: 7,543 bytes on 2026-12-19, with no doc comments. 7,543 × 1.1 = 8,297. The fit chip: a sign of the shape of its tone and its word.
-  ["charts/chips", 8_300],
+  // Measured: 18,286 bytes on 2026-12-21, with no doc comments. 18,286 × 1.1 = 20,115. The view now has `mountChips` for the catalog of splay, with the read of the rows and a span and the metrics of each render.
+  ["charts/chips", 20_200],
   // Measured: 23,367 bytes on 2026-12-20, with no doc comments. 23,367 × 1.1 = 25,703. It includes the strongly connected components of collections, which find a loop of the tasks.
   // Measured: 33,608 bytes on 2026-12-20, with no doc comments. 33,608 × 1.1 = 36,969. The view now draws the spread of the finish of the runs:
   // the bins in three bands, the ticks of the shared axis and a table of the bands. It includes the quantiles of `@mark1russell7/rigor-statistics`.
   // The measure is 34,659 bytes on 2026-12-21, with `linearHistogram` of `@mark1russell7/rigor-statistics` for the bins. The budget stays, because the entry fits.
-  ["charts/dag", 37_000],
+  // Measured: 42,394 bytes on 2026-12-21, with no doc comments. 42,394 × 1.1 = 46,633. The view now has `mountDag` for the catalog of splay, with the read of the rows.
+  ["charts/dag", 46_700],
   // Measured: 25,752 bytes on 2026-12-12, with no doc comments. 25,752 × 1.1 = 28,327.
-  ["charts/fan", 28_400],
+  // Measured: 45,434 bytes on 2026-12-21, with no doc comments. 45,434 × 1.1 = 49,977. The view now has `mountFan` for the catalog of splay, with the read of the rows, the axis of the time, a table of the values and a span and the metrics of each render.
+  ["charts/fan", 50_000],
   // Measured: 48,737 bytes on 2026-12-19, with no doc comments. 48,737 × 1.1 = 53,611.
   // It includes the table view of `./charts/table`, about 17,000 bytes: the chart shows the table when it has no picture.
   // It also includes the strongly connected components of `@mark1russell7/collections/graph`, which find the loops of a flow.
@@ -50,7 +53,8 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // The first measure was 27,815 bytes. The view now has the render telemetry.
   ["charts/heat", 34_600],
   // Measured: 10,423 bytes on 2026-12-19, with no doc comments. 10,423 × 1.1 = 11,465. The held bar: a text with each value and a thin bar.
-  ["charts/held", 11_500],
+  // Measured: 21,848 bytes on 2026-12-21, with no doc comments. 21,848 × 1.1 = 24,033. The view now has `mountHeld` for the catalog of splay, with the read of the rows and a span and the metrics of each render.
+  ["charts/held", 24_100],
   // Measured: 39,329 bytes on 2026-12-19, with no doc comments. 39,329 × 1.1 = 43,262. The view now draws the data of the shape `lanes`:
   // the map to the lanes, `mountLanes`, the axis of the time in UTC and the logger. A page loads the code of the table only for data that the chart cannot draw.
   // The earlier measure was 28,326 bytes on 2026-12-12.
@@ -68,27 +72,31 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // The measure is 50,977 bytes at the end of 2026-12-19. The budget stays, because the entry fits.
   // Measured: 51,550 bytes on 2026-12-21, with no doc comments. 51,550 × 1.1 = 56,705. A page now gives the sequence of the series, so a filter keeps their colors.
   ["charts/line", 56_800],
-  ["charts/queue", 28_300],
+  // Measured: 39,718 bytes on 2026-12-21, with no doc comments. 39,718 × 1.1 = 43,690. The view now has `mountQueue` for the catalog of splay, with the read of the rows, the log records and a span and the metrics of each render.
+  ["charts/queue", 43_700],
   // Measured: 28,332 bytes on 2026-12-12, with no doc comments. 28,332 × 1.1 = 31,166.
-  ["charts/ranges", 31_200],
+  // Measured: 43,917 bytes on 2026-12-21, with no doc comments. 43,917 × 1.1 = 48,309. The view now has `mountRanges` for the catalog of splay, with the read of the rows, the log records and a span and the metrics of each render.
+  ["charts/ranges", 48_400],
   // Measured: 26,639 bytes on 2026-12-20, with no doc comments. 26,639 × 1.1 = 29,302. It includes the quantiles and the mean of `@mark1russell7/rigor-statistics`.
   // The measure is 28,692 bytes on 2026-12-20, with `mountRollout` for the catalog of splay. The budget stays, because the entry fits.
   // Measured: 30,083 bytes on 2026-12-21, with no doc comments. 30,083 × 1.1 = 33,092. The ridges now count the costs with `linearHistogram` of
   // `@mark1russell7/rigor-statistics` and not with a local loop. The shared function also examines its range and each value.
   ["charts/rollout", 33_100],
   // Measured: 18,436 bytes on 2026-12-20, with no doc comments. 18,436 × 1.1 = 20,279. The player of a tick function, with the check for less motion.
-  ["charts/stepper", 20_300],
+  // Measured: 27,423 bytes on 2026-12-21, with no doc comments. 27,423 × 1.1 = 30,165. The view now has `mountStepper` for the catalog of splay, with the read of the rows.
+  ["charts/stepper", 30_200],
   // Measured: 16,067 bytes on 2026-12-15, with no doc comments. It includes the code of `@mark1russell7/optional/read`.
   // The first measure was 15,242 bytes, and 15,242 × 1.1 = 16,766.
   // Measured: 21,391 bytes on 2026-12-19. 21,391 × 1.1 = 23,530. The view now has a selection that it shares with other viewers, with the keys of its rows.
   // Measured: 23,456 bytes on 2026-12-19. 23,456 × 1.1 = 25,802. The view now shows a link in each cell of a column of the kind `link`.
   // Measured: 24,951 bytes on 2026-12-19. 24,951 × 1.1 = 27,446. The view now records a span and the metrics of each render, when the page gives its telemetry.
   // Measured: 27,506 bytes on 2026-12-19, with no doc comments. 27,506 × 1.1 = 30,257. The view has the link cell and the render telemetry together.
-  // Measured: 34,805 bytes on 2026-12-21, with no doc comments. 34,805 × 1.1 = 38,286. A person can now sort and filter the rows.
-  ["charts/table", 38_300],
-  // Measured: 68,026 bytes on 2026-12-21, with no doc comments. 68,026 × 1.1 = 74,829. The picture uses the models of the line chart and of the lanes,
+  // Measured: 34,577 bytes on 2026-12-21, with no doc comments. 34,577 × 1.1 = 38,035. The view now has `mountTable` for the catalog of splay, with the log records.
+  // Measured: 40,655 bytes on 2026-12-21, with no doc comments. 40,655 × 1.1 = 44,721. A person can now sort and filter the rows, also with `mountTable`.
+  ["charts/table", 44_800],
+  // Measured: 70,655 bytes on 2026-12-21, with no doc comments. 70,655 × 1.1 = 77,721. The picture uses the models of the line chart and of the lanes,
   // so a page that also shows these charts loads the larger part of the code one time only.
-  ["charts/timeline", 74_900],
+  ["charts/timeline", 77_800],
 ]);
 
 /** The entry that gives each view together. */

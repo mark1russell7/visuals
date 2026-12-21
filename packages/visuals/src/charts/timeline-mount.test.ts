@@ -34,6 +34,11 @@ function mounted(input: Partial<TimelineMountInput> = {}) {
 }
 
 describe("mountTimeline", () => {
+  it("has the theme of the host", () => {
+    expect(mounted({ theme: "dark" }).one("visuals-timeline").getAttribute("data-theme")).toBe("dark");
+    expect(mounted().one("visuals-timeline").getAttribute("data-theme")).toBeNull();
+  });
+
   it("draws the rows of a host, and gives the event of the window", () => {
     const { one, slideEnd, events, window, warnings } = mounted({ props: { label: "The rooms" } });
     expect(one("visuals-timeline").getAttribute("aria-label")).toBe("The rooms");

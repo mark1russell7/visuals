@@ -32,3 +32,4 @@ export {
   type QueueWords,
 } from "./queue-model.ts";
 export { createQueue, type QueueLook, type QueueOptions, type QueueView } from "./queue-view.ts";
+export { mountQueue, type QueueMount, type QueueMountInput, type QueuePicked, type QueueProps, type QueueRow, type QueueRows } from "./queue-mount.ts";
