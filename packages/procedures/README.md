@@ -4,11 +4,13 @@ The data of the charts of `@mark1russell7/visuals` as procedures of `@procedures
 
 | Procedure | Input | Output | Plain function |
 | --- | --- | --- | --- |
-| `charts.table` | `{ shape, data }` | The tables of the shape: the columns with their kinds, the rows and the faults. | `tableOf` of `/charts/table` |
+| `charts.table` | `{ shape, data }` | The tables of the shape: the columns with their kinds, the rows and the faults. A cell of a `link` column is a record `{ href, text }`. | `tableOf` of `/charts/table` |
 | `charts.line` | `{ data, difference?, references? }` | The head and the rows of the table of a line chart, and the faults of its data. | `lineTable` and `checkLine` of `/charts/line` |
 | `charts.rollout` | `{ rollout, weight }` | The mean cost, the quantiles and the opportunity cost of each policy, and the faults. | `rolloutRows` and `checkRollout` of `/charts/rollout` |
 | `charts.dag` | `{ dag }` | The critical path for each count of workers, the knee and the faults. | `criticalPath`, `dagKnee` and `checkDag` of `/charts/dag` |
 | `charts.dagSpread` | `{ workers, runs, bins? }` | The quantiles and critical shares of the runs, and the spread of the finish in bins and bands. | `dagFinishOf` and `dagSpread` of `/charts/dag` |
+| `charts.held` | `{ bars, scale? }` | The track end of the bars, the picture and the text of each held bar, and the count of the bars with a fault. | `heldScale` and `heldPicture` of `/charts/held` |
+| `charts.fit` | `{ chips }` | The word and the tone of each fit chip, and the faults with the index of each chip. | `fitChipOf` of `/charts/chips` |
 
 ```ts
 import { createRegistry, invokePath, outputValue } from "@procedures/client";
@@ -23,6 +25,8 @@ const table = outputValue(await invokePath(path, { shape: "graph", data }, { reg
 - Each procedure gives the same value as its plain function. A test compares them on random data.
 - A procedure has no effect. Data with a fault gives the faults in the output, not a refusal.
 - An input of a wrong form, for example a time that is a text, gets the code `VALIDATION_ERROR`.
+- A held bar with no scale in the input uses `heldScale` of all the bars, so the rows of a table share one track length.
+- A fit chip with an empty word gets the word of its tone, so a chip does not show only a color.
 - The import of the package registers nothing. A host gives `chartsModule` to its registry. The import of `./register` registers the procedures in the global registry.
 
 ## Telemetry
