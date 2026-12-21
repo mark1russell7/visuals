@@ -175,6 +175,8 @@ export class ScenePage {
   readonly contexts: SceneElement[] = [];
   readonly released: SceneElement[] = [];
   readonly document: object;
+  /** The window of the page. */
+  readonly view: object;
   readonly host: SceneElement;
   /** The active observers of the size and of the screen. */
   readonly observers: Set<object> = new Set();
@@ -237,7 +239,7 @@ export class ScenePage {
       }
     }
     const matchMedia = (): object => ({ matches: false, addEventListener: () => undefined, removeEventListener: () => undefined });
-    const view = {
+    const view = Object.assign(watched(new EventTarget(), this.listeners), {
       performance: { now: () => page.now },
       requestAnimationFrame,
       cancelAnimationFrame,
@@ -247,11 +249,13 @@ export class ScenePage {
       },
       clearTimeout: (id: number): void => void page.#timers.delete(id),
       ResizeObserver,
+      IntersectionObserver,
       CSSStyleSheet,
       DOMParser,
       matchMedia,
       getComputedStyle: () => ({ outlineColor: page.scheme === "dark" ? "rgb(255, 255, 255)" : "rgb(0, 0, 0)" }),
-    };
+    });
+    this.view = view;
     const make = (tag: string): SceneElement => new SceneElement(page, tag);
     this.document = watched(new EventTarget(), this.listeners);
     Object.assign(this.document, { createElement: make, createElementNS: (_space: string, tag: string) => make(tag), importNode: (node: object) => node, activeElement: null, hidden: false, defaultView: view, adoptedStyleSheets: [] });
