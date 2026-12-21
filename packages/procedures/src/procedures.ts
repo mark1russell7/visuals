@@ -1,13 +1,15 @@
 /**
- * The procedures of the charts: `charts.table`, `charts.line`, `charts.rollout`, `charts.dag` and `charts.dagSpread`. Each procedure gives the value of the plain function of `@mark1russell7/visuals`.
+ * The procedures of the charts: `charts.table`, `charts.line`, `charts.rollout`, `charts.dag`, `charts.dagSpread`, `charts.held` and `charts.fit`. Each procedure gives the value of the plain function of `@mark1russell7/visuals`.
  * A procedure has no effect, and the telemetry is in the wrapper only.
  */
 import { checkDag, criticalPath, dagFinishOf, dagKnee, dagSpread } from "@mark1russell7/visuals/charts/dag";
 import { checkRollout, rolloutRows } from "@mark1russell7/visuals/charts/rollout";
 import { checkLine, lineSet, lineTable } from "@mark1russell7/visuals/charts/line";
 import { tableOf, type ShapeTable } from "@mark1russell7/visuals/charts/table";
+import { heldPicture, heldScale } from "@mark1russell7/visuals/charts/held";
+import { fitChipOf, type FitChip, type FitTone } from "@mark1russell7/visuals/charts/chips";
 import { createProcedure, PURE_EFFECTS, type AnyProcedure } from "@procedures/client/browser";
-import { dagInputSchema, dagOutputSchema, dagSpreadInputSchema, dagSpreadOutputSchema, type DagSpreadInput, type DagSpreadOutput, lineInputSchema, lineOutputSchema, rolloutInputSchema, rolloutOutputSchema, tableInputSchema, tableOutputSchema, type DagInput, type DagOutput, type LineInput, type LineOutput, type RolloutInput, type RolloutOutput, type TableInput } from "./schemas.ts";
+import { fitInputSchema, fitOutputSchema, heldInputSchema, heldOutputSchema, type FitFault, type FitInput, type FitOutput, type HeldInput, type HeldOutput, dagInputSchema, dagOutputSchema, dagSpreadInputSchema, dagSpreadOutputSchema, type DagSpreadInput, type DagSpreadOutput, lineInputSchema, lineOutputSchema, rolloutInputSchema, rolloutOutputSchema, tableInputSchema, tableOutputSchema, type DagInput, type DagOutput, type LineInput, type LineOutput, type RolloutInput, type RolloutOutput, type TableInput } from "./schemas.ts";
 import { observed } from "./telemetry.ts";
 
 /** This function gives the count of the rows of each part of a table. */
@@ -122,5 +124,57 @@ export const chartsDagSpread: AnyProcedure = createProcedure()
   )
   .build();
 
+/** The procedure `charts.held`: the picture of each held bar of a table on one track length, with `heldScale` and `heldPicture`. */
+export const chartsHeld: AnyProcedure = createProcedure()
+  .path(["charts", "held"])
+  .input(heldInputSchema)
+  .output(heldOutputSchema)
+  .meta({ description: "Give the picture and the text of each held bar of a table: the held amount, the need, the gap and the best case on one track", output: "json", effects: PURE_EFFECTS })
+  .handler(
+    async (input: HeldInput): Promise<HeldOutput> =>
+      observed(
+        {
+          path: ["charts", "held"],
+          input: { "visuals.charts.bars": input.bars.length },
+          output: (result: HeldOutput) => ({ "visuals.charts.short": result.pictures.filter((picture) => picture.state === "short").length, "visuals.charts.faults": result.faults }),
+        },
+        () => {
+          const scale = input.scale ?? heldScale(input.bars);
+          const pictures = input.bars.map((bar) => heldPicture(bar, scale));
+          return { scale, pictures, faults: pictures.filter((picture) => picture.state === "fault").length };
+        },
+      ),
+  )
+  .build();
+
+/** The procedure `charts.fit`: the word and the tone that the view of each fit chip shows, with `fitChipOf`. */
+export const chartsFit: AnyProcedure = createProcedure()
+  .path(["charts", "fit"])
+  .input(fitInputSchema)
+  .output(fitOutputSchema)
+  .meta({ description: "Give the word and the tone of the status palette of each fit chip, and the faults of a chip with no word or a wrong tone", output: "json", effects: PURE_EFFECTS })
+  .handler(
+    async (input: FitInput): Promise<FitOutput> =>
+      observed(
+        {
+          path: ["charts", "fit"],
+          input: { "visuals.charts.chips": input.chips.length },
+          output: (result: FitOutput) => ({ "visuals.charts.faults": result.faults.length }),
+        },
+        () => {
+          const chips: FitChip[] = [];
+          const faults: FitFault[] = [];
+          input.chips.forEach((chip, index) => {
+            // The input tone is any text: `fitChipOf` gives a fault and the tone `unknown` for a tone that the palette does not have.
+            const shown = fitChipOf({ word: chip.word, tone: chip.tone as FitTone });
+            chips.push(shown.chip);
+            for (const fault of shown.faults) faults.push({ index, part: fault.part, message: fault.message });
+          });
+          return { chips, faults };
+        },
+      ),
+  )
+  .build();
+
 /** The procedures of the package, in the order of their paths. */
-export const chartsProcedures: readonly AnyProcedure[] = [chartsDag, chartsDagSpread, chartsLine, chartsRollout, chartsTable];
+export const chartsProcedures: readonly AnyProcedure[] = [chartsDag, chartsDagSpread, chartsFit, chartsHeld, chartsLine, chartsRollout, chartsTable];
