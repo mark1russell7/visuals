@@ -91,7 +91,7 @@ export function mountFloor(element: HTMLElement, input: SceneMountInput<FloorSce
         return openStage<FloorModel, FloorSceneProps, Mark, MarkersTheme & { readonly line: string }>(box, look, pick, {
           content({ model, props }, at) {
             const marks = marksContent(model.marks, at, props.names !== false);
-            floor = createFloorPanels(at, {
+            const panels = createFloorPanels(at, {
               level: model.level,
               unit: model.unit,
               gap: model.unit * 24,
@@ -101,7 +101,9 @@ export function mountFloor(element: HTMLElement, input: SceneMountInput<FloorSce
                 if (open === 0 && (cause === "button" || cause === "escape")) pick(undefined);
               },
             });
-            return stackContents<Mark, MarkersTheme & { readonly line: string }>([marks, floor.content]);
+            floor = panels;
+            // The content of the panels stays after a stage disposes it. Here each content has its own panels, so they go with it.
+            return stackContents<Mark, MarkersTheme & { readonly line: string }>([marks, { ...panels.content, dispose: () => panels.dispose() }]);
           },
           theme: markersTheme,
           views: { tilt: () => fitView({ polar: 0.8, azimuth: 0.2 }), top: () => fitView({ polar: 0.01, azimuth: 0 }) },
