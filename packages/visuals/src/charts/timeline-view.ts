@@ -225,7 +225,11 @@ export function createTimeline(container: HTMLElement, options: TimelineOptions)
       drag = { pointer: event.pointerId, grip, x, time: timelineTime(picture, x), before: range, moved: false };
       set(plot, "data-grip", grip);
       // The plot then gets each move of the pointer, also outside the picture.
-      plot.setPointerCapture?.(event.pointerId);
+      try {
+        plot.setPointerCapture?.(event.pointerId);
+      } catch {
+        // The pointer ended before this event came, or a program sent the event. The moves in the plot still come.
+      }
     },
     on,
   );

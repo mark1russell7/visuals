@@ -110,7 +110,7 @@ export function createShapeTable(container: HTMLElement, options: ShapeTableOpti
   element.setAttribute("role", "group");
   const message = make("p", "visuals-table-message");
   const parts = make("div", "visuals-table-parts");
-  const textOf = (value: ShapeCell, column: ShapeTableColumn): string => options.cell?.(value, column) ?? shapeCellText(value, column);
+  const cellText = (value: ShapeCell, column: ShapeTableColumn): string => options.cell?.(value, column) ?? shapeCellText(value, column);
 
   /** One row of the page: its element, the key of its part, and the keys of its records. A view with no selection has no key. */
   interface Line {
@@ -208,7 +208,7 @@ export function createShapeTable(container: HTMLElement, options: ShapeTableOpti
   function arrange({ part, body, heads, lines }: Grid): readonly Line[] {
     const sort = sorts.get(part.name);
     const order: ShapeTableOrder = { sort, filter: query };
-    const rows = shapeTableRows(part, order, textOf).flatMap((index) => lines[index] ?? []);
+    const rows = shapeTableRows(part, order, cellText).flatMap((index) => lines[index] ?? []);
     body.replaceChildren(...rows.map(({ line }) => line));
     for (const { field: name, head, sign } of heads) {
       const on = sort?.field === name;
@@ -288,7 +288,7 @@ export function createShapeTable(container: HTMLElement, options: ShapeTableOpti
       const line = make("tr", "visuals-table-row");
       const cells = part.columns.map((column, at) => {
         const value = row[at] ?? null;
-        const text = textOf(value, column);
+        const text = cellText(value, column);
         const cell = at === 0 ? head(text, "row", column.kind) : make("td", "visuals-table-cell");
         if (at !== 0) cell.setAttribute("data-kind", column.kind);
         if (isShapeLink(value)) cell.replaceChildren(makeLink(value, text));

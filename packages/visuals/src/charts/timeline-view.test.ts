@@ -107,6 +107,20 @@ describe("createTimeline", () => {
     expect(view.window.range()).toEqual(days(1, 2));
   });
 
+  it("moves the window also when the browser does not give it the pointer", () => {
+    const { plot, pull, view } = shown();
+    const asked: number[] = [];
+    Object.assign(plot, {
+      setPointerCapture: (id: number) => {
+        asked.push(id);
+        throw new DOMException("No active pointer with the given id is found.", "NotFoundError");
+      },
+    });
+    pull(xOf(1), xOf(2));
+    expect(asked).toEqual([1]);
+    expect(view.window.range()).toEqual(days(1, 2));
+  });
+
   it("does not use a second pointer or a second button", () => {
     const { point, view } = shown();
     point("pointerdown", xOf(1), { button: 2 });
