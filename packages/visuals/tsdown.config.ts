@@ -30,6 +30,7 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // Measured: 23,367 bytes on 2026-12-20, with no doc comments. 23,367 × 1.1 = 25,703. It includes the strongly connected components of collections, which find a loop of the tasks.
   // Measured: 33,608 bytes on 2026-12-20, with no doc comments. 33,608 × 1.1 = 36,969. The view now draws the spread of the finish of the runs:
   // the bins in three bands, the ticks of the shared axis and a table of the bands. It includes the quantiles of `@mark1russell7/rigor-statistics`.
+  // The measure is 34,659 bytes on 2026-12-21, with `linearHistogram` of `@mark1russell7/rigor-statistics` for the bins. The budget stays, because the entry fits.
   ["charts/dag", 37_000],
   // Measured: 25,752 bytes on 2026-12-12, with no doc comments. 25,752 × 1.1 = 28,327.
   ["charts/fan", 28_400],
@@ -69,7 +70,9 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   ["charts/ranges", 31_200],
   // Measured: 26,639 bytes on 2026-12-20, with no doc comments. 26,639 × 1.1 = 29,302. It includes the quantiles and the mean of `@mark1russell7/rigor-statistics`.
   // The measure is 28,692 bytes on 2026-12-20, with `mountRollout` for the catalog of splay. The budget stays, because the entry fits.
-  ["charts/rollout", 29_400],
+  // Measured: 30,083 bytes on 2026-12-21, with no doc comments. 30,083 × 1.1 = 33,092. The ridges now count the costs with `linearHistogram` of
+  // `@mark1russell7/rigor-statistics` and not with a local loop. The shared function also examines its range and each value.
+  ["charts/rollout", 33_100],
   // Measured: 18,436 bytes on 2026-12-20, with no doc comments. 18,436 × 1.1 = 20,279. The player of a tick function, with the check for less motion.
   ["charts/stepper", 20_300],
   // Measured: 16,067 bytes on 2026-12-15, with no doc comments. It includes the code of `@mark1russell7/optional/read`.
