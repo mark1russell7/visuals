@@ -583,6 +583,8 @@ type ChartInset: build/frame.chunk.d.ts#ChartInset
 type ChartLogger: build/log.chunk.d.ts#ChartLogger
 type ChartMeter: build/telemetry.chunk.d.ts#ChartMeter
 type ChartMetricOptions: build/telemetry.chunk.d.ts#ChartMetricOptions
+type ChartMount: build/mount-parts.chunk.d.ts#ChartMount
+type ChartMountInput: build/mount-parts.chunk.d.ts#ChartMountInput
 type ChartOmission: build/log.chunk.d.ts#ChartOmission
 type ChartReference: build/log.chunk.d.ts#ChartReference
 type ChartRender: build/telemetry.chunk.d.ts#ChartRender
@@ -592,9 +594,14 @@ type ChartSelection: build/selection.chunk.d.ts#ChartSelection
 type ChartSize: build/frame.chunk.d.ts#ChartSize
 type ChartSpan: build/telemetry.chunk.d.ts#ChartSpan
 type ChartTelemetry: build/telemetry.chunk.d.ts#ChartTelemetry
+type ChartTheme: build/mount-parts.chunk.d.ts#ChartTheme
 type ChartTick: build/frame.chunk.d.ts#ChartTick
 type ChartTracer: build/telemetry.chunk.d.ts#ChartTracer
 type ChartWords: build/words.chunk.d.ts#ChartWords
+type ChipsMount: build/chips.chunk.d.ts#ChipsMount
+type ChipsMountInput: build/chips.chunk.d.ts#ChipsMountInput
+type ChipsProps: build/chips.chunk.d.ts#ChipsProps
+type ChipsRows: build/chips.chunk.d.ts#ChipsRows
 DAG_BANDS: build/dag.chunk.d.ts#DAG_BANDS
 DAG_KNEE_GAIN: build/dag.chunk.d.ts#DAG_KNEE_GAIN
 DAG_SPREAD_BINS: build/dag.chunk.d.ts#DAG_SPREAD_BINS
@@ -603,9 +610,14 @@ type Dag: build/dag.chunk.d.ts#Dag
 type DagBand: build/dag.chunk.d.ts#DagBand
 type DagBandRange: build/dag.chunk.d.ts#DagBandRange
 type DagBin: build/dag.chunk.d.ts#DagBin
+type DagEvent: build/dag.chunk.d.ts#DagEvent
 type DagFault: build/dag.chunk.d.ts#DagFault
 type DagFinish: build/dag.chunk.d.ts#DagFinish
+type DagMount: build/dag.chunk.d.ts#DagMount
+type DagMountInput: build/dag.chunk.d.ts#DagMountInput
 type DagOptions: build/dag.chunk.d.ts#DagOptions
+type DagProps: build/dag.chunk.d.ts#DagProps
+type DagRows: build/dag.chunk.d.ts#DagRows
 type DagRun: build/dag.chunk.d.ts#DagRun
 type DagSpread: build/dag.chunk.d.ts#DagSpread
 type DagTask: build/dag.chunk.d.ts#DagTask
@@ -629,11 +641,16 @@ type FanFaultCode: build/fan.chunk.d.ts#FanFaultCode
 type FanFormat: build/fan.chunk.d.ts#FanFormat
 type FanLine: build/fan.chunk.d.ts#FanLine
 type FanLook: build/fan.chunk.d.ts#FanLook
+type FanMount: build/fan.chunk.d.ts#FanMount
+type FanMountInput: build/fan.chunk.d.ts#FanMountInput
 type FanNames: build/fan.chunk.d.ts#FanNames
 type FanOptions: build/fan.chunk.d.ts#FanOptions
+type FanPicked: build/fan.chunk.d.ts#FanPicked
 type FanPicture: build/fan.chunk.d.ts#FanPicture
 type FanPictureOptions: build/fan.chunk.d.ts#FanPictureOptions
+type FanProps: build/fan.chunk.d.ts#FanProps
 type FanReadout: build/fan.chunk.d.ts#FanReadout
+type FanRows: build/fan.chunk.d.ts#FanRows
 type FanStep: build/fan.chunk.d.ts#FanStep
 type FanTable: build/fan.chunk.d.ts#FanTable
 type FanTexts: build/fan.chunk.d.ts#FanTexts
@@ -731,7 +748,12 @@ type HeldBarView: build/held.chunk.d.ts#HeldBarView
 type HeldFault: build/held.chunk.d.ts#HeldFault
 type HeldFaultCode: build/held.chunk.d.ts#HeldFaultCode
 type HeldFormat: build/held.chunk.d.ts#HeldFormat
+type HeldMount: build/held.chunk.d.ts#HeldMount
+type HeldMountInput: build/held.chunk.d.ts#HeldMountInput
 type HeldPicture: build/held.chunk.d.ts#HeldPicture
+type HeldProps: build/held.chunk.d.ts#HeldProps
+type HeldRow: build/held.chunk.d.ts#HeldRow
+type HeldRows: build/held.chunk.d.ts#HeldRows
 type HeldState: build/held.chunk.d.ts#HeldState
 type HeldWords: build/held.chunk.d.ts#HeldWords
 LANES_FAULT_CODES: build/lanes.chunk.d.ts#LANES_FAULT_CODES
@@ -823,9 +845,15 @@ type QueueHeadPicture: build/queue.chunk.d.ts#QueueHeadPicture
 type QueueItem: build/queue.chunk.d.ts#QueueItem
 type QueueItemTexts: build/queue.chunk.d.ts#QueueItemTexts
 type QueueLook: build/queue.chunk.d.ts#QueueLook
+type QueueMount: build/queue.chunk.d.ts#QueueMount
+type QueueMountInput: build/queue.chunk.d.ts#QueueMountInput
 type QueueOptions: build/queue.chunk.d.ts#QueueOptions
+type QueuePicked: build/queue.chunk.d.ts#QueuePicked
 type QueuePicture: build/queue.chunk.d.ts#QueuePicture
 type QueuePictureOptions: build/queue.chunk.d.ts#QueuePictureOptions
+type QueueProps: build/queue.chunk.d.ts#QueueProps
+type QueueRow: build/queue.chunk.d.ts#QueueRow
+type QueueRows: build/queue.chunk.d.ts#QueueRows
 type QueueTable: build/queue.chunk.d.ts#QueueTable
 type QueueTexts: build/queue.chunk.d.ts#QueueTexts
 type QueueView: build/queue.chunk.d.ts#QueueView
@@ -856,6 +884,11 @@ type RangeTable: build/ranges.chunk.d.ts#RangeTable
 type RangeValueTexts: build/ranges.chunk.d.ts#RangeValueTexts
 type RangeValues: build/ranges.chunk.d.ts#RangeValues
 type RangeWords: build/ranges.chunk.d.ts#RangeWords
+type RangesMount: build/ranges.chunk.d.ts#RangesMount
+type RangesMountInput: build/ranges.chunk.d.ts#RangesMountInput
+type RangesPicked: build/ranges.chunk.d.ts#RangesPicked
+type RangesProps: build/ranges.chunk.d.ts#RangesProps
+type RangesRows: build/ranges.chunk.d.ts#RangesRows
 type Rollout: build/rollout.chunk.d.ts#Rollout
 type RolloutFault: build/rollout.chunk.d.ts#RolloutFault
 type RolloutMeasureRow: build/rollout.chunk.d.ts#RolloutMeasureRow
@@ -903,10 +936,20 @@ type SpanLanes: build/lanes.chunk.d.ts#SpanLanes
 type SpanLanesOptions: build/lanes.chunk.d.ts#SpanLanesOptions
 type SpanRow: build/lanes.chunk.d.ts#SpanRow
 type SpanRows: build/lanes.chunk.d.ts#SpanRows
+type StepperMount: build/stepper.chunk.d.ts#StepperMount
+type StepperMountInput: build/stepper.chunk.d.ts#StepperMountInput
 type StepperOptions: build/stepper.chunk.d.ts#StepperOptions
+type StepperPicked: build/stepper.chunk.d.ts#StepperPicked
+type StepperProps: build/stepper.chunk.d.ts#StepperProps
+type StepperRow: build/stepper.chunk.d.ts#StepperRow
+type StepperRows: build/stepper.chunk.d.ts#StepperRows
 type StepperView: build/stepper.chunk.d.ts#StepperView
 type StepperWords: build/stepper.chunk.d.ts#StepperWords
 TIME_LIMIT: build/line.chunk.d.ts#TIME_LIMIT
+type TableMount: build/table.chunk.d.ts#TableMount
+type TableMountInput: build/table.chunk.d.ts#TableMountInput
+type TableProps: build/table.chunk.d.ts#TableProps
+type TableRows: build/table.chunk.d.ts#TableRows
 type TickPlace: build/stepper.chunk.d.ts#TickPlace
 type TickProcess: build/stepper.chunk.d.ts#TickProcess
 type TimeAxis: build/line.chunk.d.ts#TimeAxis
@@ -1030,13 +1073,21 @@ lineTimeAt: build/line.chunk.d.ts#lineTimeAt
 lineValue: build/fan.chunk.d.ts#lineValue
 logOmissions: build/log.chunk.d.ts#logOmissions
 mountBars: build/bars.chunk.d.ts#mountBars
+mountChips: build/chips.chunk.d.ts#mountChips
+mountDag: build/dag.chunk.d.ts#mountDag
+mountFan: build/fan.chunk.d.ts#mountFan
 mountFlow: build/flow.chunk.d.ts#mountFlow
 mountGraph: build/graph.chunk.d.ts#mountGraph
 mountHeat: build/heat.chunk.d.ts#mountHeat
+mountHeld: build/held.chunk.d.ts#mountHeld
 mountLanes: build/lanes.chunk.d.ts#mountLanes
 mountLensBar: build/lenses.chunk.d.ts#mountLensBar
 mountLine: build/line.chunk.d.ts#mountLine
+mountQueue: build/queue.chunk.d.ts#mountQueue
+mountRanges: build/ranges.chunk.d.ts#mountRanges
 mountRollout: build/rollout.chunk.d.ts#mountRollout
+mountStepper: build/stepper.chunk.d.ts#mountStepper
+mountTable: build/table.chunk.d.ts#mountTable
 mountTree: build/graph.chunk.d.ts#mountTree
 niceAxis: build/axis.chunk.d.ts#niceAxis
 plotOf: build/frame.chunk.d.ts#plotOf
@@ -1147,17 +1198,29 @@ mountBars: build/bars.chunk.d.ts#mountBars
 ## ./charts/catalog (build/charts/catalog.d.ts): names
 
 BARS_RECORD: build/charts/catalog.d.ts#BARS_RECORD
+CHIPS_RECORD: build/charts/catalog.d.ts#CHIPS_RECORD
+DAG_RECORD: build/charts/catalog.d.ts#DAG_RECORD
+FAN_RECORD: build/charts/catalog.d.ts#FAN_RECORD
 FLOW_RECORD: build/charts/catalog.d.ts#FLOW_RECORD
 GRAPH_RECORD: build/charts/catalog.d.ts#GRAPH_RECORD
 HEAT_RECORD: build/charts/catalog.d.ts#HEAT_RECORD
+HELD_RECORD: build/charts/catalog.d.ts#HELD_RECORD
 LANES_RECORD: build/charts/catalog.d.ts#LANES_RECORD
 LENSES_RECORD: build/charts/catalog.d.ts#LENSES_RECORD
 LINE_RECORD: build/charts/catalog.d.ts#LINE_RECORD
+QUEUE_RECORD: build/charts/catalog.d.ts#QUEUE_RECORD
+RANGES_RECORD: build/charts/catalog.d.ts#RANGES_RECORD
 ROLLOUT_RECORD: build/charts/catalog.d.ts#ROLLOUT_RECORD
+STEPPER_RECORD: build/charts/catalog.d.ts#STEPPER_RECORD
+TABLE_RECORD: build/charts/catalog.d.ts#TABLE_RECORD
 TREE_RECORD: build/charts/catalog.d.ts#TREE_RECORD
 
 ## ./charts/chips (build/charts/chips.d.ts): names
 
+type ChipsMount: build/chips.chunk.d.ts#ChipsMount
+type ChipsMountInput: build/chips.chunk.d.ts#ChipsMountInput
+type ChipsProps: build/chips.chunk.d.ts#ChipsProps
+type ChipsRows: build/chips.chunk.d.ts#ChipsRows
 FIT_SIGNS: build/chips.chunk.d.ts#FIT_SIGNS
 FIT_TONES: build/chips.chunk.d.ts#FIT_TONES
 type FitChip: build/chips.chunk.d.ts#FitChip
@@ -1166,6 +1229,7 @@ type FitChipView: build/chips.chunk.d.ts#FitChipView
 type FitTone: build/chips.chunk.d.ts#FitTone
 createFitChip: build/chips.chunk.d.ts#createFitChip
 fitChipOf: build/chips.chunk.d.ts#fitChipOf
+mountChips: build/chips.chunk.d.ts#mountChips
 
 ## ./charts/core (build/charts/core.d.ts): names
 
@@ -1187,6 +1251,8 @@ type ChartInset: build/frame.chunk.d.ts#ChartInset
 type ChartLogger: build/log.chunk.d.ts#ChartLogger
 type ChartMeter: build/telemetry.chunk.d.ts#ChartMeter
 type ChartMetricOptions: build/telemetry.chunk.d.ts#ChartMetricOptions
+type ChartMount: build/mount-parts.chunk.d.ts#ChartMount
+type ChartMountInput: build/mount-parts.chunk.d.ts#ChartMountInput
 type ChartOmission: build/log.chunk.d.ts#ChartOmission
 type ChartReference: build/log.chunk.d.ts#ChartReference
 type ChartRender: build/telemetry.chunk.d.ts#ChartRender
@@ -1196,6 +1262,7 @@ type ChartSelection: build/selection.chunk.d.ts#ChartSelection
 type ChartSize: build/frame.chunk.d.ts#ChartSize
 type ChartSpan: build/telemetry.chunk.d.ts#ChartSpan
 type ChartTelemetry: build/telemetry.chunk.d.ts#ChartTelemetry
+type ChartTheme: build/mount-parts.chunk.d.ts#ChartTheme
 type ChartTick: build/frame.chunk.d.ts#ChartTick
 type ChartTracer: build/telemetry.chunk.d.ts#ChartTracer
 type ChartWords: build/words.chunk.d.ts#ChartWords
@@ -1228,9 +1295,14 @@ type Dag: build/dag.chunk.d.ts#Dag
 type DagBand: build/dag.chunk.d.ts#DagBand
 type DagBandRange: build/dag.chunk.d.ts#DagBandRange
 type DagBin: build/dag.chunk.d.ts#DagBin
+type DagEvent: build/dag.chunk.d.ts#DagEvent
 type DagFault: build/dag.chunk.d.ts#DagFault
 type DagFinish: build/dag.chunk.d.ts#DagFinish
+type DagMount: build/dag.chunk.d.ts#DagMount
+type DagMountInput: build/dag.chunk.d.ts#DagMountInput
 type DagOptions: build/dag.chunk.d.ts#DagOptions
+type DagProps: build/dag.chunk.d.ts#DagProps
+type DagRows: build/dag.chunk.d.ts#DagRows
 type DagRun: build/dag.chunk.d.ts#DagRun
 type DagSpread: build/dag.chunk.d.ts#DagSpread
 type DagTask: build/dag.chunk.d.ts#DagTask
@@ -1243,6 +1315,7 @@ criticalShare: build/dag.chunk.d.ts#criticalShare
 dagFinishOf: build/dag.chunk.d.ts#dagFinishOf
 dagKnee: build/dag.chunk.d.ts#dagKnee
 dagSpread: build/dag.chunk.d.ts#dagSpread
+mountDag: build/dag.chunk.d.ts#mountDag
 
 ## ./charts/fan (build/charts/fan.d.ts): names
 
@@ -1257,11 +1330,16 @@ type FanFaultCode: build/fan.chunk.d.ts#FanFaultCode
 type FanFormat: build/fan.chunk.d.ts#FanFormat
 type FanLine: build/fan.chunk.d.ts#FanLine
 type FanLook: build/fan.chunk.d.ts#FanLook
+type FanMount: build/fan.chunk.d.ts#FanMount
+type FanMountInput: build/fan.chunk.d.ts#FanMountInput
 type FanNames: build/fan.chunk.d.ts#FanNames
 type FanOptions: build/fan.chunk.d.ts#FanOptions
+type FanPicked: build/fan.chunk.d.ts#FanPicked
 type FanPicture: build/fan.chunk.d.ts#FanPicture
 type FanPictureOptions: build/fan.chunk.d.ts#FanPictureOptions
+type FanProps: build/fan.chunk.d.ts#FanProps
 type FanReadout: build/fan.chunk.d.ts#FanReadout
+type FanRows: build/fan.chunk.d.ts#FanRows
 type FanStep: build/fan.chunk.d.ts#FanStep
 type FanTable: build/fan.chunk.d.ts#FanTable
 type FanTexts: build/fan.chunk.d.ts#FanTexts
@@ -1281,6 +1359,7 @@ fanStepAt: build/fan.chunk.d.ts#fanStepAt
 fanTable: build/fan.chunk.d.ts#fanTable
 fanText: build/fan.chunk.d.ts#fanText
 lineValue: build/fan.chunk.d.ts#lineValue
+mountFan: build/fan.chunk.d.ts#mountFan
 
 ## ./charts/flow (build/charts/flow.d.ts): names
 
@@ -1432,7 +1511,12 @@ type HeldBarView: build/held.chunk.d.ts#HeldBarView
 type HeldFault: build/held.chunk.d.ts#HeldFault
 type HeldFaultCode: build/held.chunk.d.ts#HeldFaultCode
 type HeldFormat: build/held.chunk.d.ts#HeldFormat
+type HeldMount: build/held.chunk.d.ts#HeldMount
+type HeldMountInput: build/held.chunk.d.ts#HeldMountInput
 type HeldPicture: build/held.chunk.d.ts#HeldPicture
+type HeldProps: build/held.chunk.d.ts#HeldProps
+type HeldRow: build/held.chunk.d.ts#HeldRow
+type HeldRows: build/held.chunk.d.ts#HeldRows
 type HeldState: build/held.chunk.d.ts#HeldState
 type HeldWords: build/held.chunk.d.ts#HeldWords
 checkHeld: build/held.chunk.d.ts#checkHeld
@@ -1440,6 +1524,7 @@ createHeldBar: build/held.chunk.d.ts#createHeldBar
 heldPicture: build/held.chunk.d.ts#heldPicture
 heldScale: build/held.chunk.d.ts#heldScale
 heldValueText: build/held.chunk.d.ts#heldValueText
+mountHeld: build/held.chunk.d.ts#mountHeld
 
 ## ./charts/lanes (build/charts/lanes.d.ts): names
 
@@ -1621,15 +1706,22 @@ type QueueHeadPicture: build/queue.chunk.d.ts#QueueHeadPicture
 type QueueItem: build/queue.chunk.d.ts#QueueItem
 type QueueItemTexts: build/queue.chunk.d.ts#QueueItemTexts
 type QueueLook: build/queue.chunk.d.ts#QueueLook
+type QueueMount: build/queue.chunk.d.ts#QueueMount
+type QueueMountInput: build/queue.chunk.d.ts#QueueMountInput
 type QueueOptions: build/queue.chunk.d.ts#QueueOptions
+type QueuePicked: build/queue.chunk.d.ts#QueuePicked
 type QueuePicture: build/queue.chunk.d.ts#QueuePicture
 type QueuePictureOptions: build/queue.chunk.d.ts#QueuePictureOptions
+type QueueProps: build/queue.chunk.d.ts#QueueProps
+type QueueRow: build/queue.chunk.d.ts#QueueRow
+type QueueRows: build/queue.chunk.d.ts#QueueRows
 type QueueTable: build/queue.chunk.d.ts#QueueTable
 type QueueTexts: build/queue.chunk.d.ts#QueueTexts
 type QueueView: build/queue.chunk.d.ts#QueueView
 type QueueWords: build/queue.chunk.d.ts#QueueWords
 checkQueue: build/queue.chunk.d.ts#checkQueue
 createQueue: build/queue.chunk.d.ts#createQueue
+mountQueue: build/queue.chunk.d.ts#mountQueue
 queueAges: build/queue.chunk.d.ts#queueAges
 queueFormat: build/queue.chunk.d.ts#queueFormat
 queueItemAt: build/queue.chunk.d.ts#queueItemAt
@@ -1666,8 +1758,14 @@ type RangeTable: build/ranges.chunk.d.ts#RangeTable
 type RangeValueTexts: build/ranges.chunk.d.ts#RangeValueTexts
 type RangeValues: build/ranges.chunk.d.ts#RangeValues
 type RangeWords: build/ranges.chunk.d.ts#RangeWords
+type RangesMount: build/ranges.chunk.d.ts#RangesMount
+type RangesMountInput: build/ranges.chunk.d.ts#RangesMountInput
+type RangesPicked: build/ranges.chunk.d.ts#RangesPicked
+type RangesProps: build/ranges.chunk.d.ts#RangesProps
+type RangesRows: build/ranges.chunk.d.ts#RangesRows
 checkRanges: build/ranges.chunk.d.ts#checkRanges
 createRangeCards: build/ranges.chunk.d.ts#createRangeCards
+mountRanges: build/ranges.chunk.d.ts#mountRanges
 rangeAxes: build/ranges.chunk.d.ts#rangeAxes
 rangeBar: build/ranges.chunk.d.ts#rangeBar
 rangeCardText: build/ranges.chunk.d.ts#rangeCardText
@@ -1713,12 +1811,19 @@ rolloutRows: build/rollout.chunk.d.ts#rolloutRows
 
 STEPPER_INTERVAL: build/stepper.chunk.d.ts#STEPPER_INTERVAL
 STEPPER_WORDS: build/stepper.chunk.d.ts#STEPPER_WORDS
+type StepperMount: build/stepper.chunk.d.ts#StepperMount
+type StepperMountInput: build/stepper.chunk.d.ts#StepperMountInput
 type StepperOptions: build/stepper.chunk.d.ts#StepperOptions
+type StepperPicked: build/stepper.chunk.d.ts#StepperPicked
+type StepperProps: build/stepper.chunk.d.ts#StepperProps
+type StepperRow: build/stepper.chunk.d.ts#StepperRow
+type StepperRows: build/stepper.chunk.d.ts#StepperRows
 type StepperView: build/stepper.chunk.d.ts#StepperView
 type StepperWords: build/stepper.chunk.d.ts#StepperWords
 type TickPlace: build/stepper.chunk.d.ts#TickPlace
 type TickProcess: build/stepper.chunk.d.ts#TickProcess
 createStepper: build/stepper.chunk.d.ts#createStepper
+mountStepper: build/stepper.chunk.d.ts#mountStepper
 tickForward: build/stepper.chunk.d.ts#tickForward
 tickStart: build/stepper.chunk.d.ts#tickStart
 
@@ -1762,9 +1867,14 @@ type ShapeTableRow: build/table.chunk.d.ts#ShapeTableRow
 type ShapeTableSpec: build/table.chunk.d.ts#ShapeTableSpec
 type ShapeTableView: build/table.chunk.d.ts#ShapeTableView
 type ShapeTableWords: build/table.chunk.d.ts#ShapeTableWords
+type TableMount: build/table.chunk.d.ts#TableMount
+type TableMountInput: build/table.chunk.d.ts#TableMountInput
+type TableProps: build/table.chunk.d.ts#TableProps
+type TableRows: build/table.chunk.d.ts#TableRows
 createSelection: build/selection.chunk.d.ts#createSelection
 createShapeTable: build/table.chunk.d.ts#createShapeTable
 isShapeLink: build/table.chunk.d.ts#isShapeLink
+mountTable: build/table.chunk.d.ts#mountTable
 shapeCellText: build/table.chunk.d.ts#shapeCellText
 shapeLinkHref: build/table.chunk.d.ts#shapeLinkHref
 shapeLinkOf: build/table.chunk.d.ts#shapeLinkOf
@@ -2522,6 +2632,604 @@ export declare const BARS_RECORD: {
   };
 };
 
+### build/charts/catalog.d.ts#CHIPS_RECORD
+export declare const CHIPS_RECORD: {
+  readonly id: "chart.chips";
+  readonly version: "1.0.0";
+  readonly kind: "figures";
+  readonly places: readonly ["page"];
+  readonly title: "Fit chips";
+  readonly hint: "One word for each fit, with a sign for its tone: good, warning, serious, critical or unknown.";
+  readonly icon: readonly ["M3 8h8v8H3z", "M5 12l2 2 3-4", "M13 8h8v8h-8z", "M17 10v3", "M17 15h0"];
+  readonly layer: "chart";
+  readonly order: 74;
+  readonly accepts: readonly [{
+    readonly shape: "sequence";
+    readonly min: 1;
+  }];
+  readonly props: {
+    readonly $schema: "https://json-schema.org/draft/2020-12/schema";
+    readonly type: "object";
+    readonly additionalProperties: false;
+    readonly properties: {
+      readonly label: {
+        readonly type: "string";
+        readonly minLength: 1;
+        readonly description: "The name of the list for a person who does not see it.";
+      };
+    };
+  };
+  readonly actions: readonly [];
+  readonly module: {
+    readonly href: "/shared/visuals/charts/chips.js";
+    readonly export: "mountChips";
+  };
+  readonly fits: readonly [{
+    readonly words: readonly ["chip", "chips", "fit", "fits", "tone", "badge", "badges"];
+    readonly weight: 3;
+  }, {
+    readonly words: readonly ["verdict", "status", "pass", "fail", "health"];
+    readonly weight: 2;
+  }];
+  readonly preview: {
+    readonly props: {
+      readonly label: "The fit of each model on this computer";
+    };
+    readonly rows: {
+      readonly items: readonly [{
+        readonly title: "fits at idle";
+        readonly state: "good";
+      }, {
+        readonly title: "fits with care";
+        readonly state: "warning";
+      }, {
+        readonly title: "does not fit";
+        readonly state: "critical";
+      }];
+    };
+  };
+  readonly tests: {
+    readonly fit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly items: readonly [{
+          readonly title: "fits";
+        }];
+      };
+    }, {
+      readonly props: {
+        readonly label: "Models";
+      };
+      readonly rows: {
+        readonly items: readonly [{
+          readonly title: "fits";
+          readonly state: "good";
+        }, {
+          readonly title: "tight";
+          readonly state: "serious";
+        }];
+      };
+    }];
+    readonly misfit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly items: readonly [{
+          readonly state: "good";
+        }];
+      };
+      readonly field: "/rows/items/0/title";
+    }, {
+      readonly props: {};
+      readonly rows: {
+        readonly items: readonly [{
+          readonly title: "fits";
+          readonly state: 3;
+        }];
+      };
+      readonly field: "/rows/items/0/state";
+    }, {
+      readonly props: {
+        readonly label: "";
+      };
+      readonly rows: {
+        readonly items: readonly [{
+          readonly title: "fits";
+        }];
+      };
+      readonly field: "/props/label";
+    }, {
+      readonly props: {
+        readonly colour: "red";
+      };
+      readonly rows: {
+        readonly items: readonly [{
+          readonly title: "fits";
+        }];
+      };
+      readonly field: "/props/colour";
+    }];
+  };
+};
+
+### build/charts/catalog.d.ts#DAG_RECORD
+export declare const DAG_RECORD: {
+  readonly id: "chart.dag";
+  readonly version: "1.0.0";
+  readonly kind: "diagram";
+  readonly places: readonly ["page"];
+  readonly title: "Task finish";
+  readonly hint: "The finish time of a task graph for each count of workers, with its critical path and the spread of the runs.";
+  readonly icon: readonly ["M3 4h6v4H3z", "M3 16h6v4H3z", "M15 10h6v4h-6z", "M9 6h3v6h3", "M9 18h3v-6"];
+  readonly layer: "chart";
+  readonly order: 62;
+  readonly accepts: readonly [{
+    readonly shape: "graph";
+    readonly min: 1;
+  }];
+  readonly props: {
+    readonly $schema: "https://json-schema.org/draft/2020-12/schema";
+    readonly type: "object";
+    readonly additionalProperties: false;
+    readonly required: readonly ["finish"];
+    readonly properties: {
+      readonly label: {
+        readonly type: "string";
+        readonly minLength: 1;
+        readonly description: "The name of the chart for a person who does not see it.";
+      };
+      readonly workers: {
+        readonly type: "integer";
+        readonly minimum: 1;
+        readonly description: "The first count of workers of the chart.";
+      };
+      readonly finish: {
+        readonly type: "array";
+        readonly minItems: 1;
+        readonly description: "One result for each count of workers, in increasing order of the count.";
+        readonly items: {
+          readonly type: "object";
+          readonly additionalProperties: false;
+          readonly required: readonly ["workers", "p10", "p50", "p90"];
+          readonly properties: {
+            readonly workers: {
+              readonly type: "integer";
+              readonly minimum: 1;
+            };
+            readonly p10: {
+              readonly type: "number";
+              readonly minimum: 0;
+            };
+            readonly p50: {
+              readonly type: "number";
+              readonly minimum: 0;
+            };
+            readonly p90: {
+              readonly type: "number";
+              readonly minimum: 0;
+            };
+            readonly critical: {
+              readonly type: "object";
+              readonly additionalProperties: {
+                readonly type: "number";
+                readonly minimum: 0;
+                readonly maximum: 1;
+              };
+              readonly description: "For each task id, the share of the runs with the task on the critical path.";
+            };
+            readonly ends: {
+              readonly type: "array";
+              readonly items: {
+                readonly type: "number";
+                readonly minimum: 0;
+              };
+              readonly description: "The finish time of each run. The chart then draws the spread of the finish.";
+            };
+          };
+        };
+      };
+    };
+  };
+  readonly actions: readonly [{
+    readonly event: "workers";
+    readonly payload: {
+      readonly type: "object";
+      readonly additionalProperties: false;
+      readonly required: readonly ["workers"];
+      readonly properties: {
+        readonly workers: {
+          readonly type: "integer";
+          readonly minimum: 1;
+        };
+      };
+    };
+    readonly says: "A person chose a count of workers.";
+  }, {
+    readonly event: "task";
+    readonly payload: {
+      readonly type: "object";
+      readonly additionalProperties: false;
+      readonly required: readonly ["id"];
+      readonly properties: {
+        readonly id: {
+          readonly type: "string";
+        };
+      };
+    };
+    readonly says: "A person chose a task.";
+  }];
+  readonly module: {
+    readonly href: "/shared/visuals/charts/dag.js";
+    readonly export: "mountDag";
+  };
+  readonly fits: readonly [{
+    readonly words: readonly ["critical", "finish", "makespan", "workers", "tasks", "bottleneck"];
+    readonly weight: 3;
+  }, {
+    readonly words: readonly ["parallel", "duration", "eta", "schedule", "carlo"];
+    readonly weight: 2;
+  }];
+  readonly preview: {
+    readonly props: {
+      readonly label: "The finish of the release";
+      readonly finish: readonly [{
+        readonly workers: 1;
+        readonly p10: 10;
+        readonly p50: 12;
+        readonly p90: 15;
+        readonly critical: {
+          readonly build: 1;
+          readonly test: 1;
+          readonly docs: 1;
+        };
+      }, {
+        readonly workers: 2;
+        readonly p10: 7;
+        readonly p50: 9;
+        readonly p90: 12;
+        readonly critical: {
+          readonly build: 1;
+          readonly test: 0.9;
+          readonly docs: 0.1;
+        };
+      }];
+    };
+    readonly rows: {
+      readonly nodes: readonly [{
+        readonly id: "build";
+        readonly label: "Build";
+      }, {
+        readonly id: "test";
+        readonly label: "Test";
+      }, {
+        readonly id: "docs";
+        readonly label: "Docs";
+      }];
+      readonly edges: readonly [{
+        readonly source: "build";
+        readonly target: "test";
+      }, {
+        readonly source: "build";
+        readonly target: "docs";
+      }];
+    };
+  };
+  readonly tests: {
+    readonly fit: readonly [{
+      readonly props: {
+        readonly finish: readonly [{
+          readonly workers: 1;
+          readonly p10: 1;
+          readonly p50: 2;
+          readonly p90: 3;
+        }];
+      };
+      readonly rows: {
+        readonly nodes: readonly [{
+          readonly id: "a";
+        }];
+        readonly edges: readonly [];
+      };
+    }, {
+      readonly props: {
+        readonly label: "Jobs";
+        readonly workers: 2;
+        readonly finish: readonly [{
+          readonly workers: 2;
+          readonly p10: 1;
+          readonly p50: 2;
+          readonly p90: 3;
+          readonly critical: {
+            readonly "1": 0.5;
+          };
+          readonly ends: readonly [1, 2, 3];
+        }];
+      };
+      readonly rows: {
+        readonly nodes: readonly [{
+          readonly id: 1;
+        }, {
+          readonly id: 2;
+          readonly label: "B";
+        }];
+        readonly edges: readonly [{
+          readonly source: 1;
+          readonly target: 2;
+        }];
+      };
+    }];
+    readonly misfit: readonly [{
+      readonly props: {
+        readonly finish: readonly [{
+          readonly workers: 1;
+          readonly p10: 1;
+          readonly p50: 2;
+          readonly p90: 3;
+        }];
+      };
+      readonly rows: {
+        readonly nodes: readonly [{
+          readonly id: "a";
+        }];
+        readonly edges: readonly [{
+          readonly source: "z";
+          readonly target: "a";
+        }];
+      };
+      readonly field: "/rows/edges/0/source";
+    }, {
+      readonly props: {
+        readonly finish: readonly [{
+          readonly workers: 1;
+          readonly p10: 1;
+          readonly p50: "soon";
+          readonly p90: 3;
+        }];
+      };
+      readonly rows: {
+        readonly nodes: readonly [{
+          readonly id: "a";
+        }];
+        readonly edges: readonly [];
+      };
+      readonly field: "/props/finish/0/p50";
+    }, {
+      readonly props: {
+        readonly finish: readonly [{
+          readonly workers: 0;
+          readonly p10: 1;
+          readonly p50: 2;
+          readonly p90: 3;
+        }];
+      };
+      readonly rows: {
+        readonly nodes: readonly [{
+          readonly id: "a";
+        }];
+        readonly edges: readonly [];
+      };
+      readonly field: "/props/finish/0/workers";
+    }, {
+      readonly props: {
+        readonly finish: readonly [{
+          readonly workers: 1;
+          readonly p10: 1;
+          readonly p50: 2;
+          readonly p90: 3;
+          readonly critical: {
+            readonly a: 2;
+          };
+        }];
+      };
+      readonly rows: {
+        readonly nodes: readonly [{
+          readonly id: "a";
+        }];
+        readonly edges: readonly [];
+      };
+      readonly field: "/props/finish/0/critical/a";
+    }, {
+      readonly props: {
+        readonly finish: readonly [{
+          readonly workers: 1;
+          readonly p10: 1;
+          readonly p50: 2;
+          readonly p90: 3;
+        }];
+        readonly colour: "red";
+      };
+      readonly rows: {
+        readonly nodes: readonly [{
+          readonly id: "a";
+        }];
+        readonly edges: readonly [];
+      };
+      readonly field: "/props/colour";
+    }];
+  };
+};
+
+### build/charts/catalog.d.ts#FAN_RECORD
+export declare const FAN_RECORD: {
+  readonly id: "chart.fan";
+  readonly version: "1.0.0";
+  readonly kind: "chart";
+  readonly places: readonly ["page"];
+  readonly title: "Fan chart";
+  readonly hint: "A forecast of one quantity, with the ranges of its possible paths. Name the quantile series p10, p50 and p90.";
+  readonly icon: readonly ["M4 4v16h16", "M5 13l6-2 9-6", "M11 11l9 7", "M5 13l6 0 9 1"];
+  readonly layer: "chart";
+  readonly order: 12;
+  readonly accepts: readonly [{
+    readonly shape: "time-series";
+    readonly min: 1;
+  }];
+  readonly props: {
+    readonly $schema: "https://json-schema.org/draft/2020-12/schema";
+    readonly type: "object";
+    readonly additionalProperties: false;
+    readonly properties: {
+      readonly label: {
+        readonly type: "string";
+        readonly minLength: 1;
+        readonly description: "The name of the chart for a person who does not see it.";
+      };
+      readonly zero: {
+        readonly type: "boolean";
+        readonly description: "With true, the axis of the values has the value 0.";
+      };
+      readonly floor: {
+        readonly type: "number";
+        readonly description: "The lowest value that the quantity can have. The axis does not start below it.";
+      };
+      readonly whole: {
+        readonly type: "boolean";
+        readonly description: "With true, each tick of the values is a whole number.";
+      };
+    };
+  };
+  readonly actions: readonly [{
+    readonly event: "pick";
+    readonly payload: {
+      readonly type: "object";
+      readonly additionalProperties: false;
+      readonly required: readonly ["time"];
+      readonly properties: {
+        readonly time: {
+          readonly type: readonly ["number", "null"];
+        };
+      };
+    };
+    readonly says: "A person chose a time, or left the chart.";
+  }];
+  readonly module: {
+    readonly href: "/shared/visuals/charts/fan.js";
+    readonly export: "mountFan";
+  };
+  readonly fits: readonly [{
+    readonly words: readonly ["fan", "forecast", "quantile", "quantiles", "percentile", "percentiles", "uncertainty"];
+    readonly weight: 3;
+  }, {
+    readonly words: readonly ["future", "predict", "prediction", "range", "p90", "outlook"];
+    readonly weight: 2;
+  }];
+  readonly preview: {
+    readonly props: {
+      readonly label: "The jobs in the queue";
+      readonly floor: 0;
+      readonly whole: true;
+    };
+    readonly rows: {
+      readonly points: readonly [{
+        readonly time: "2026-12-05T09:00:00Z";
+        readonly value: 4;
+        readonly series: "p10";
+      }, {
+        readonly time: "2026-12-05T09:00:00Z";
+        readonly value: 4;
+        readonly series: "p50";
+      }, {
+        readonly time: "2026-12-05T09:00:00Z";
+        readonly value: 4;
+        readonly series: "p90";
+      }, {
+        readonly time: "2026-12-05T09:05:00Z";
+        readonly value: 2;
+        readonly series: "p10";
+      }, {
+        readonly time: "2026-12-05T09:05:00Z";
+        readonly value: 5;
+        readonly series: "p50";
+      }, {
+        readonly time: "2026-12-05T09:05:00Z";
+        readonly value: 8;
+        readonly series: "p90";
+      }, {
+        readonly time: "2026-12-05T09:00:00Z";
+        readonly value: 4;
+        readonly series: "Real";
+      }, {
+        readonly time: "2026-12-05T09:05:00Z";
+        readonly value: 6;
+        readonly series: "Real";
+      }];
+    };
+  };
+  readonly tests: {
+    readonly fit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly points: readonly [{
+          readonly time: "2026-12-05";
+          readonly value: 1;
+        }];
+      };
+    }, {
+      readonly props: {
+        readonly label: "Jobs";
+        readonly zero: true;
+        readonly floor: 0;
+        readonly whole: true;
+      };
+      readonly rows: {
+        readonly points: readonly [{
+          readonly time: 0;
+          readonly value: 1;
+          readonly series: "p50";
+        }, {
+          readonly time: 60_000;
+          readonly value: 2;
+          readonly series: "p50";
+        }, {
+          readonly time: 0;
+          readonly value: 1;
+          readonly series: "Real";
+        }];
+      };
+    }];
+    readonly misfit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly points: readonly [{
+          readonly time: 0;
+          readonly value: "many";
+        }];
+      };
+      readonly field: "/rows/points/0/value";
+    }, {
+      readonly props: {};
+      readonly rows: {
+        readonly points: readonly [{
+          readonly time: "soon";
+          readonly value: 1;
+        }];
+      };
+      readonly field: "/rows/points/0/time";
+    }, {
+      readonly props: {
+        readonly floor: "0";
+      };
+      readonly rows: {
+        readonly points: readonly [{
+          readonly time: 0;
+          readonly value: 1;
+        }];
+      };
+      readonly field: "/props/floor";
+    }, {
+      readonly props: {
+        readonly colour: "red";
+      };
+      readonly rows: {
+        readonly points: readonly [{
+          readonly time: 0;
+          readonly value: 1;
+        }];
+      };
+      readonly field: "/props/colour";
+    }];
+  };
+};
+
 ### build/charts/catalog.d.ts#FLOW_RECORD
 export declare const FLOW_RECORD: {
   readonly id: "chart.flow";
@@ -3023,6 +3731,137 @@ export declare const HEAT_RECORD: {
         readonly cells: readonly [{
           readonly row: "Mon";
           readonly column: "09:00";
+          readonly value: 3;
+        }];
+      };
+      readonly field: "/props/colour";
+    }];
+  };
+};
+
+### build/charts/catalog.d.ts#HELD_RECORD
+export declare const HELD_RECORD: {
+  readonly id: "chart.held";
+  readonly version: "1.0.0";
+  readonly kind: "figures";
+  readonly places: readonly ["page"];
+  readonly title: "Held against need";
+  readonly hint: "The amount that you hold against the amount that you need, as one thin bar with its gap.";
+  readonly icon: readonly ["M3 9h18v6H3z", "M4 10h9v4H4z", "M17 6v12"];
+  readonly layer: "chart";
+  readonly order: 72;
+  readonly accepts: readonly [{
+    readonly shape: "figures";
+    readonly min: 1;
+    readonly max: 6;
+  }];
+  readonly props: {
+    readonly $schema: "https://json-schema.org/draft/2020-12/schema";
+    readonly type: "object";
+    readonly additionalProperties: false;
+    readonly properties: {
+      readonly label: {
+        readonly type: "string";
+        readonly minLength: 1;
+        readonly description: "The name of the chart for a person who does not see it.";
+      };
+      readonly need: {
+        readonly type: "number";
+        readonly minimum: 0;
+        readonly description: "The amount that a person needs, for each row with no need.";
+      };
+    };
+  };
+  readonly actions: readonly [];
+  readonly module: {
+    readonly href: "/shared/visuals/charts/held.js";
+    readonly export: "mountHeld";
+  };
+  readonly fits: readonly [{
+    readonly words: readonly ["held", "need", "needs", "short", "shortfall", "spare", "enough"];
+    readonly weight: 3;
+  }, {
+    readonly words: readonly ["stock", "supply", "reserve", "cover", "gap", "endurance"];
+    readonly weight: 2;
+  }];
+  readonly preview: {
+    readonly props: {
+      readonly label: "The days that the stores last";
+      readonly need: 14;
+    };
+    readonly rows: {
+      readonly figures: readonly [{
+        readonly label: "Water";
+        readonly value: 9;
+        readonly hi: 12;
+        readonly unit: "days";
+      }, {
+        readonly label: "Food";
+        readonly value: 20;
+        readonly unit: "days";
+      }];
+    };
+  };
+  readonly tests: {
+    readonly fit: readonly [{
+      readonly props: {
+        readonly need: 8;
+      };
+      readonly rows: {
+        readonly figures: readonly [{
+          readonly label: "Battery";
+          readonly value: 3.5;
+        }];
+      };
+    }, {
+      readonly props: {
+        readonly label: "Stores";
+      };
+      readonly rows: {
+        readonly figures: readonly [{
+          readonly label: "Water";
+          readonly value: 3;
+          readonly need: 5;
+          readonly hi: 4;
+          readonly unit: "days";
+        }];
+      };
+    }];
+    readonly misfit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly figures: readonly [{
+          readonly label: "Water";
+          readonly value: "a little";
+        }];
+      };
+      readonly field: "/rows/figures/0/value";
+    }, {
+      readonly props: {};
+      readonly rows: {
+        readonly figures: readonly [{
+          readonly value: 3;
+        }];
+      };
+      readonly field: "/rows/figures/0/label";
+    }, {
+      readonly props: {
+        readonly need: -1;
+      };
+      readonly rows: {
+        readonly figures: readonly [{
+          readonly label: "Water";
+          readonly value: 3;
+        }];
+      };
+      readonly field: "/props/need";
+    }, {
+      readonly props: {
+        readonly colour: "red";
+      };
+      readonly rows: {
+        readonly figures: readonly [{
+          readonly label: "Water";
           readonly value: 3;
         }];
       };
@@ -3631,6 +4470,364 @@ export declare const LINE_RECORD: {
   };
 };
 
+### build/charts/catalog.d.ts#QUEUE_RECORD
+export declare const QUEUE_RECORD: {
+  readonly id: "chart.queue";
+  readonly version: "1.0.0";
+  readonly kind: "chart";
+  readonly places: readonly ["page"];
+  readonly title: "Queue";
+  readonly hint: "The items that wait, as chips in the order of service. A bar below each chip fills with its wait.";
+  readonly icon: readonly ["M3 7h4v7H3z", "M10 7h4v7h-4z", "M17 7h4v7h-4z", "M3 17h16"];
+  readonly layer: "chart";
+  readonly order: 31;
+  readonly accepts: readonly [{
+    readonly shape: "categories";
+    readonly min: 1;
+  }];
+  readonly props: {
+    readonly $schema: "https://json-schema.org/draft/2020-12/schema";
+    readonly type: "object";
+    readonly additionalProperties: false;
+    readonly properties: {
+      readonly label: {
+        readonly type: "string";
+        readonly minLength: 1;
+        readonly description: "The name of the chart for a person who does not see it.";
+      };
+      readonly aging: {
+        readonly type: "number";
+        readonly exclusiveMinimum: 0;
+        readonly description: "The wait that fills an aging bar. With no value, the longest wait fills a bar.";
+      };
+    };
+  };
+  readonly actions: readonly [{
+    readonly event: "pick";
+    readonly payload: {
+      readonly type: "object";
+      readonly additionalProperties: false;
+      readonly required: readonly ["index", "name"];
+      readonly properties: {
+        readonly index: {
+          readonly type: readonly ["integer", "null"];
+          readonly minimum: 0;
+        };
+        readonly name: {
+          readonly type: readonly ["string", "null"];
+        };
+      };
+    };
+    readonly says: "A person chose an item, or left the chart.";
+  }];
+  readonly module: {
+    readonly href: "/shared/visuals/charts/queue.js";
+    readonly export: "mountQueue";
+  };
+  readonly fits: readonly [{
+    readonly words: readonly ["queue", "queued", "backlog", "waiting", "waits"];
+    readonly weight: 3;
+  }, {
+    readonly words: readonly ["wait", "pending", "next", "aged", "starved"];
+    readonly weight: 2;
+  }];
+  readonly preview: {
+    readonly props: {
+      readonly label: "The jobs that wait for memory";
+      readonly aging: 30;
+    };
+    readonly rows: {
+      readonly items: readonly [{
+        readonly name: "Typecheck";
+        readonly value: 42;
+        readonly size: 2;
+        readonly group: "Check";
+      }, {
+        readonly name: "Build the site";
+        readonly value: 18;
+        readonly size: 4;
+        readonly group: "Build";
+      }, {
+        readonly name: "Unit tests";
+        readonly value: 6;
+        readonly size: 1;
+        readonly group: "Check";
+      }];
+    };
+  };
+  readonly tests: {
+    readonly fit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly items: readonly [{
+          readonly name: "Build";
+          readonly value: 0;
+        }];
+      };
+    }, {
+      readonly props: {
+        readonly label: "Jobs";
+        readonly aging: 5;
+      };
+      readonly rows: {
+        readonly items: readonly [{
+          readonly name: "Build";
+          readonly value: 3;
+          readonly size: 2;
+          readonly group: "A";
+          readonly level: "High";
+        }, {
+          readonly name: "Test";
+          readonly value: 9;
+        }];
+      };
+    }];
+    readonly misfit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly items: readonly [{
+          readonly name: "Build";
+          readonly value: "long";
+        }];
+      };
+      readonly field: "/rows/items/0/value";
+    }, {
+      readonly props: {};
+      readonly rows: {
+        readonly items: readonly [{
+          readonly value: 1;
+        }];
+      };
+      readonly field: "/rows/items/0/name";
+    }, {
+      readonly props: {
+        readonly aging: 0;
+      };
+      readonly rows: {
+        readonly items: readonly [{
+          readonly name: "Build";
+          readonly value: 1;
+        }];
+      };
+      readonly field: "/props/aging";
+    }, {
+      readonly props: {
+        readonly colour: "red";
+      };
+      readonly rows: {
+        readonly items: readonly [{
+          readonly name: "Build";
+          readonly value: 1;
+        }];
+      };
+      readonly field: "/props/colour";
+    }];
+  };
+};
+
+### build/charts/catalog.d.ts#RANGES_RECORD
+export declare const RANGES_RECORD: {
+  readonly id: "chart.ranges";
+  readonly version: "1.0.0";
+  readonly kind: "cards";
+  readonly places: readonly ["page"];
+  readonly title: "Range cards";
+  readonly hint: "One small card for each choice, with a bar for the range of each measure on one shared axis.";
+  readonly icon: readonly ["M3 4h8v7H3z", "M13 4h8v7h-8z", "M3 13h8v7H3z", "M13 13h8v7h-8z", "M5 8h4", "M15 8h3"];
+  readonly layer: "chart";
+  readonly order: 52;
+  readonly accepts: readonly [{
+    readonly shape: "options";
+    readonly min: 1;
+  }];
+  readonly props: {
+    readonly $schema: "https://json-schema.org/draft/2020-12/schema";
+    readonly type: "object";
+    readonly additionalProperties: false;
+    readonly properties: {
+      readonly label: {
+        readonly type: "string";
+        readonly minLength: 1;
+        readonly description: "The name of the chart for a person who does not see it.";
+      };
+    };
+  };
+  readonly actions: readonly [{
+    readonly event: "pick";
+    readonly payload: {
+      readonly type: "object";
+      readonly additionalProperties: false;
+      readonly required: readonly ["id"];
+      readonly properties: {
+        readonly id: {
+          readonly type: readonly ["string", "number", "null"];
+        };
+      };
+    };
+    readonly says: "A person chose a card, or left the chart.";
+  }];
+  readonly module: {
+    readonly href: "/shared/visuals/charts/ranges.js";
+    readonly export: "mountRanges";
+  };
+  readonly fits: readonly [{
+    readonly words: readonly ["range", "ranges", "spread", "compare", "percentile", "percentiles"];
+    readonly weight: 3;
+  }, {
+    readonly words: readonly ["interval", "low", "high", "cards", "options"];
+    readonly weight: 2;
+  }];
+  readonly preview: {
+    readonly props: {
+      readonly label: "The wait and the run time of each level";
+    };
+    readonly rows: {
+      readonly options: readonly [{
+        readonly id: "high";
+        readonly title: "High";
+        readonly summary: "The level of the urgent work.";
+      }, {
+        readonly id: "low";
+        readonly title: "Low";
+      }];
+      readonly measures: readonly [{
+        readonly option: "high";
+        readonly name: "Wait";
+        readonly value: 4;
+        readonly lo: 1;
+        readonly hi: 9;
+        readonly unit: "min";
+      }, {
+        readonly option: "high";
+        readonly name: "Run";
+        readonly value: 8;
+        readonly lo: 5;
+        readonly hi: 14;
+        readonly unit: "min";
+      }, {
+        readonly option: "low";
+        readonly name: "Wait";
+        readonly value: 22;
+        readonly lo: 8;
+        readonly hi: 61;
+        readonly unit: "min";
+      }, {
+        readonly option: "low";
+        readonly name: "Run";
+        readonly value: 7;
+        readonly lo: 4;
+        readonly hi: 12;
+        readonly unit: "min";
+      }];
+      readonly recommended: readonly [{
+        readonly option: "high";
+      }];
+    };
+  };
+  readonly tests: {
+    readonly fit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly options: readonly [{
+          readonly id: "a";
+          readonly title: "A";
+        }];
+      };
+    }, {
+      readonly props: {
+        readonly label: "Cost";
+      };
+      readonly rows: {
+        readonly options: readonly [{
+          readonly id: 1;
+          readonly title: "A";
+        }, {
+          readonly id: 2;
+          readonly title: "B";
+        }];
+        readonly measures: readonly [{
+          readonly option: 1;
+          readonly name: "Cost";
+          readonly value: 3;
+        }, {
+          readonly option: 2;
+          readonly name: "Cost";
+          readonly value: 4;
+          readonly lo: 2;
+          readonly hi: 9;
+        }];
+      };
+    }];
+    readonly misfit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly options: readonly [{
+          readonly id: "a";
+          readonly title: "A";
+        }];
+        readonly measures: readonly [{
+          readonly option: "a";
+          readonly name: "Cost";
+          readonly value: "high";
+        }];
+      };
+      readonly field: "/rows/measures/0/value";
+    }, {
+      readonly props: {};
+      readonly rows: {
+        readonly options: readonly [{
+          readonly id: "a";
+          readonly title: "A";
+        }];
+        readonly measures: readonly [{
+          readonly option: "a";
+          readonly name: "Cost";
+          readonly value: 1;
+          readonly lo: 5;
+          readonly hi: 2;
+        }];
+      };
+      readonly field: "/rows/measures/0/hi";
+    }, {
+      readonly props: {};
+      readonly rows: {
+        readonly options: readonly [{
+          readonly id: "a";
+          readonly title: "A";
+        }];
+        readonly measures: readonly [{
+          readonly option: "b";
+          readonly name: "Cost";
+          readonly value: 1;
+        }];
+      };
+      readonly field: "/rows/measures/0/option";
+    }, {
+      readonly props: {
+        readonly label: "";
+      };
+      readonly rows: {
+        readonly options: readonly [{
+          readonly id: "a";
+          readonly title: "A";
+        }];
+      };
+      readonly field: "/props/label";
+    }, {
+      readonly props: {
+        readonly colour: "red";
+      };
+      readonly rows: {
+        readonly options: readonly [{
+          readonly id: "a";
+          readonly title: "A";
+        }];
+      };
+      readonly field: "/props/colour";
+    }];
+  };
+};
+
 ### build/charts/catalog.d.ts#ROLLOUT_RECORD
 export declare const ROLLOUT_RECORD: {
   readonly id: "chart.rollout";
@@ -3857,6 +5054,277 @@ export declare const ROLLOUT_RECORD: {
   };
 };
 
+### build/charts/catalog.d.ts#STEPPER_RECORD
+export declare const STEPPER_RECORD: {
+  readonly id: "chart.stepper";
+  readonly version: "1.0.0";
+  readonly kind: "sequence";
+  readonly places: readonly ["page"];
+  readonly title: "Stepper";
+  readonly hint: "The steps of a sequence, with a player that marks one step after the other.";
+  readonly icon: readonly ["M4 5l8 7-8 7z", "M15 5h2v14h-2z", "M19 5h1v14h-1z"];
+  readonly layer: "chart";
+  readonly order: 70;
+  readonly accepts: readonly [{
+    readonly shape: "sequence";
+    readonly min: 1;
+  }];
+  readonly props: {
+    readonly $schema: "https://json-schema.org/draft/2020-12/schema";
+    readonly type: "object";
+    readonly additionalProperties: false;
+    readonly properties: {
+      readonly label: {
+        readonly type: "string";
+        readonly minLength: 1;
+        readonly description: "The name of the player for a person who does not see it.";
+      };
+      readonly interval: {
+        readonly type: "number";
+        readonly minimum: 100;
+        readonly description: "The time between two steps of a player that plays, in milliseconds. The default is 1000.";
+      };
+      readonly autoplay: {
+        readonly type: "boolean";
+        readonly description: "With true, the player plays from the start. A person who asks for less motion gets a player that waits.";
+      };
+      readonly loop: {
+        readonly type: "boolean";
+        readonly description: "With true, a player that plays starts again after the end.";
+      };
+    };
+  };
+  readonly actions: readonly [{
+    readonly event: "step";
+    readonly payload: {
+      readonly type: "object";
+      readonly additionalProperties: false;
+      readonly required: readonly ["index", "title"];
+      readonly properties: {
+        readonly index: {
+          readonly type: "integer";
+          readonly minimum: 0;
+        };
+        readonly title: {
+          readonly type: "string";
+        };
+      };
+    };
+    readonly says: "The player went to a different step.";
+  }];
+  readonly module: {
+    readonly href: "/shared/visuals/charts/stepper.js";
+    readonly export: "mountStepper";
+  };
+  readonly fits: readonly [{
+    readonly words: readonly ["step", "steps", "stepper", "player", "tick", "ticks", "walkthrough"];
+    readonly weight: 3;
+  }, {
+    readonly words: readonly ["replay", "play", "stage", "stages", "plan", "order"];
+    readonly weight: 2;
+  }];
+  readonly preview: {
+    readonly props: {
+      readonly label: "The steps of a release";
+    };
+    readonly rows: {
+      readonly items: readonly [{
+        readonly title: "Merge the change";
+        readonly at: "09:00";
+        readonly state: "done";
+      }, {
+        readonly title: "Build the packages";
+        readonly at: "09:04";
+        readonly state: "done";
+      }, {
+        readonly title: "Publish to the registry";
+        readonly at: "09:20";
+        readonly state: "next";
+      }];
+    };
+  };
+  readonly tests: {
+    readonly fit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly items: readonly [{
+          readonly title: "Start";
+        }];
+      };
+    }, {
+      readonly props: {
+        readonly label: "Jobs";
+        readonly interval: 200;
+        readonly autoplay: true;
+        readonly loop: true;
+      };
+      readonly rows: {
+        readonly items: readonly [{
+          readonly title: "First";
+          readonly at: "Mon";
+        }, {
+          readonly title: "Second";
+          readonly state: "open";
+        }];
+      };
+    }];
+    readonly misfit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly items: readonly [{
+          readonly at: 1;
+        }];
+      };
+      readonly field: "/rows/items/0/title";
+    }, {
+      readonly props: {
+        readonly interval: 5;
+      };
+      readonly rows: {
+        readonly items: readonly [{
+          readonly title: "Start";
+        }];
+      };
+      readonly field: "/props/interval";
+    }, {
+      readonly props: {
+        readonly loop: "yes";
+      };
+      readonly rows: {
+        readonly items: readonly [{
+          readonly title: "Start";
+        }];
+      };
+      readonly field: "/props/loop";
+    }, {
+      readonly props: {
+        readonly colour: "red";
+      };
+      readonly rows: {
+        readonly items: readonly [{
+          readonly title: "Start";
+        }];
+      };
+      readonly field: "/props/colour";
+    }];
+  };
+};
+
+### build/charts/catalog.d.ts#TABLE_RECORD
+export declare const TABLE_RECORD: {
+  readonly id: "chart.table";
+  readonly version: "1.0.0";
+  readonly kind: "table";
+  readonly places: readonly ["page"];
+  readonly title: "Table";
+  readonly hint: "Records as rows, with one column for each field. A field with an address is a link.";
+  readonly icon: readonly ["M4 5h16v14H4z", "M4 10h16", "M4 14.5h16", "M10 10v9"];
+  readonly layer: "chart";
+  readonly order: 90;
+  readonly accepts: readonly [{
+    readonly shape: "table";
+    readonly min: 1;
+  }];
+  readonly props: {
+    readonly $schema: "https://json-schema.org/draft/2020-12/schema";
+    readonly type: "object";
+    readonly additionalProperties: false;
+    readonly properties: {
+      readonly label: {
+        readonly type: "string";
+        readonly minLength: 1;
+        readonly description: "The name of the table for a person who does not see it.";
+      };
+    };
+  };
+  readonly actions: readonly [];
+  readonly module: {
+    readonly href: "/shared/visuals/charts/table.js";
+    readonly export: "mountTable";
+  };
+  readonly fits: readonly [{
+    readonly words: readonly ["table", "rows", "records", "columns", "list"];
+    readonly weight: 3;
+  }, {
+    readonly words: readonly ["detail", "details", "raw", "each", "all"];
+    readonly weight: 2;
+  }];
+  readonly preview: {
+    readonly props: {
+      readonly label: "The builds of today";
+    };
+    readonly rows: {
+      readonly rows: readonly [{
+        readonly job: "Typecheck";
+        readonly minutes: 3;
+        readonly passed: true;
+      }, {
+        readonly job: "Unit tests";
+        readonly minutes: 7;
+        readonly passed: false;
+      }];
+    };
+  };
+  readonly tests: {
+    readonly fit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly rows: readonly [{
+          readonly a: 1;
+        }];
+      };
+    }, {
+      readonly props: {
+        readonly label: "Jobs";
+      };
+      readonly rows: {
+        readonly rows: readonly [{
+          readonly name: "A";
+          readonly link: {
+            readonly href: "/a";
+            readonly text: "open";
+          };
+        }, {
+          readonly name: "B";
+        }];
+      };
+    }];
+    readonly misfit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly rows: readonly [1];
+      };
+      readonly field: "/rows/rows/0";
+    }, {
+      readonly props: {};
+      readonly rows: {
+        readonly rows: "none";
+      };
+      readonly field: "/rows/rows";
+    }, {
+      readonly props: {
+        readonly label: "";
+      };
+      readonly rows: {
+        readonly rows: readonly [{
+          readonly a: 1;
+        }];
+      };
+      readonly field: "/props/label";
+    }, {
+      readonly props: {
+        readonly colour: "red";
+      };
+      readonly rows: {
+        readonly rows: readonly [{
+          readonly a: 1;
+        }];
+      };
+      readonly field: "/props/colour";
+    }];
+  };
+};
+
 ### build/charts/catalog.d.ts#TREE_RECORD
 export declare const TREE_RECORD: {
   readonly id: "chart.tree";
@@ -3994,6 +5462,25 @@ export declare function graphRoutes(): GraphRouter;
 ### build/charts/otel.d.ts#chartTelemetry
 export declare function chartTelemetry(): ChartTelemetry;
 
+### build/chips.chunk.d.ts#ChipsMount
+type ChipsMount = ChartMount<ChipsRows, ChipsProps>;
+
+### build/chips.chunk.d.ts#ChipsMountInput
+type ChipsMountInput = ChartMountInput<ChipsProps, ChipsRows>;
+
+### build/chips.chunk.d.ts#ChipsProps
+interface ChipsProps {
+  readonly label?: string | undefined;
+}
+
+### build/chips.chunk.d.ts#ChipsRows
+interface ChipsRows {
+  readonly items: readonly {
+    readonly title: string;
+    readonly state?: string | undefined;
+  }[];
+}
+
 ### build/chips.chunk.d.ts#FIT_SIGNS
 declare const FIT_SIGNS: Readonly<Record<FitTone, string>>;
 
@@ -4032,6 +5519,9 @@ declare function fitChipOf(chip: FitChip): {
   readonly faults: readonly ChartOmission[];
 };
 
+### build/chips.chunk.d.ts#mountChips
+declare function mountChips(element: HTMLElement, input: ChipsMountInput): ChipsMount;
+
 ### build/dag.chunk.d.ts#DAG_BANDS
 declare const DAG_BANDS: readonly DagBand[];
 
@@ -4069,6 +5559,13 @@ interface DagBin {
   readonly band: DagBand;
 }
 
+### build/dag.chunk.d.ts#DagEvent
+type DagEvent = [event: "workers", payload: {
+  readonly workers: number;
+}] | [event: "task", payload: {
+  readonly id: string;
+}];
+
 ### build/dag.chunk.d.ts#DagFault
 interface DagFault {
   readonly code: "duplicate" | "name" | "dependency" | "cycle" | "workers" | "quantiles" | "share" | "ends";
@@ -4086,6 +5583,12 @@ interface DagFinish {
   readonly ends?: readonly number[] | undefined;
 }
 
+### build/dag.chunk.d.ts#DagMount
+type DagMount = ChartMount<DagRows, DagProps>;
+
+### build/dag.chunk.d.ts#DagMountInput
+type DagMountInput = ChartMountInput<DagProps, DagRows, (...event: DagEvent) => void>;
+
 ### build/dag.chunk.d.ts#DagOptions
 interface DagOptions {
   readonly label: string;
@@ -4096,6 +5599,27 @@ interface DagOptions {
   readonly onTask?: ((id: string) => void) | undefined;
   readonly logger?: ChartLogger | undefined;
   readonly telemetry?: ChartTelemetry | undefined;
+}
+
+### build/dag.chunk.d.ts#DagProps
+interface DagProps {
+  readonly label?: string | undefined;
+  readonly finish?: readonly (Omit<DagFinish, "critical"> & {
+    readonly critical?: DagFinish["critical"] | undefined;
+  })[] | undefined;
+  readonly workers?: number | undefined;
+}
+
+### build/dag.chunk.d.ts#DagRows
+interface DagRows {
+  readonly nodes: readonly {
+    readonly id: string | number;
+    readonly label?: string | undefined;
+  }[];
+  readonly edges: readonly {
+    readonly source: string | number;
+    readonly target: string | number;
+  }[];
 }
 
 ### build/dag.chunk.d.ts#DagRun
@@ -4170,6 +5694,9 @@ declare function dagKnee(finish: readonly DagFinish[], gain?: number): number | 
 
 ### build/dag.chunk.d.ts#dagSpread
 declare function dagSpread(ends: readonly number[], bins?: number): DagSpread | undefined;
+
+### build/dag.chunk.d.ts#mountDag
+declare function mountDag(element: HTMLElement, input: DagMountInput): DagMount;
 
 ### build/extent.chunk.d.ts#FIELD_OF_VIEW
 declare const FIELD_OF_VIEW = 32;
@@ -4339,6 +5866,12 @@ interface FanLook extends AxisRule {
   readonly zero?: boolean | undefined;
 }
 
+### build/fan.chunk.d.ts#FanMount
+type FanMount = ChartMount<FanRows, FanProps>;
+
+### build/fan.chunk.d.ts#FanMountInput
+type FanMountInput = ChartMountInput<FanProps, FanRows, (event: "pick", payload: FanPicked) => void>;
+
 ### build/fan.chunk.d.ts#FanNames
 interface FanNames {
   readonly middle: string;
@@ -4352,6 +5885,12 @@ interface FanOptions extends FanLook {
   readonly fan: Fan;
   readonly words?: Partial<FanWords> | undefined;
   readonly onStep?: ((index: number | undefined) => void) | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
+}
+
+### build/fan.chunk.d.ts#FanPicked
+interface FanPicked {
+  readonly time: number | null;
 }
 
 ### build/fan.chunk.d.ts#FanPicture
@@ -4376,6 +5915,14 @@ interface FanPictureOptions extends AxisRule {
   readonly zero?: boolean | undefined;
 }
 
+### build/fan.chunk.d.ts#FanProps
+interface FanProps {
+  readonly label?: string | undefined;
+  readonly zero?: boolean | undefined;
+  readonly floor?: number | undefined;
+  readonly whole?: boolean | undefined;
+}
+
 ### build/fan.chunk.d.ts#FanReadout
 interface FanReadout {
   readonly index: number;
@@ -4386,6 +5933,15 @@ interface FanReadout {
     readonly to: number;
   }[];
   readonly lines: readonly (number | undefined)[];
+}
+
+### build/fan.chunk.d.ts#FanRows
+interface FanRows {
+  readonly points: readonly {
+    readonly time: number | string;
+    readonly value: number;
+    readonly series?: string | undefined;
+  }[];
 }
 
 ### build/fan.chunk.d.ts#FanStep
@@ -4471,6 +6027,9 @@ declare function fanText(fan: Fan, readout: FanReadout, format?: FanFormat, word
 
 ### build/fan.chunk.d.ts#lineValue
 declare function lineValue(points: readonly Point[], x: number): number | undefined;
+
+### build/fan.chunk.d.ts#mountFan
+declare function mountFan(element: HTMLElement, input: FanMountInput): FanMount;
 
 ### build/floor.d.ts#FLOOR_FAR
 export declare const FLOOR_FAR = 120;
@@ -6124,6 +7683,12 @@ type HeldFaultCode = (typeof HELD_FAULT_CODES)[number];
 ### build/held.chunk.d.ts#HeldFormat
 type HeldFormat = (value: number) => string;
 
+### build/held.chunk.d.ts#HeldMount
+type HeldMount = ChartMount<HeldRows, HeldProps>;
+
+### build/held.chunk.d.ts#HeldMountInput
+type HeldMountInput = ChartMountInput<HeldProps, HeldRows>;
+
 ### build/held.chunk.d.ts#HeldPicture
 interface HeldPicture {
   readonly state: HeldState;
@@ -6138,6 +7703,26 @@ interface HeldPicture {
   readonly spare: number;
   readonly text: string;
   readonly faults: readonly HeldFault[];
+}
+
+### build/held.chunk.d.ts#HeldProps
+interface HeldProps {
+  readonly label?: string | undefined;
+  readonly need?: number | undefined;
+}
+
+### build/held.chunk.d.ts#HeldRow
+interface HeldRow {
+  readonly label: string;
+  readonly value: number;
+  readonly need?: number | undefined;
+  readonly hi?: number | undefined;
+  readonly unit?: string | undefined;
+}
+
+### build/held.chunk.d.ts#HeldRows
+interface HeldRows {
+  readonly figures: readonly HeldRow[];
 }
 
 ### build/held.chunk.d.ts#HeldState
@@ -6167,6 +7752,9 @@ declare function heldScale(bars: readonly HeldBar[]): number;
 
 ### build/held.chunk.d.ts#heldValueText
 declare const heldValueText: HeldFormat;
+
+### build/held.chunk.d.ts#mountHeld
+declare function mountHeld(element: HTMLElement, input: HeldMountInput): HeldMount;
 
 ### build/highlight.chunk.d.ts#CLICK_DISTANCE
 declare const CLICK_DISTANCE = 4;
@@ -7284,6 +8872,25 @@ type MarkFaultCode = (typeof MARK_FAULT_CODES)[number];
 ### build/marks.d.ts#checkMarks
 export declare function checkMarks(marks: readonly Mark[]): readonly MarkFault[];
 
+### build/mount-parts.chunk.d.ts#ChartMount
+interface ChartMount<Rows, Props> {
+  update(rows: Rows | null | undefined, props?: Props | null): void;
+  destroy(): void;
+}
+
+### build/mount-parts.chunk.d.ts#ChartMountInput
+interface ChartMountInput<Props, Rows, Emit = (event: never, payload: never) => void> {
+  readonly props?: Props | null | undefined;
+  readonly rows?: Rows | null | undefined;
+  readonly emit?: Emit | undefined;
+  readonly theme?: ChartTheme | undefined;
+  readonly logger?: ChartLogger | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
+}
+
+### build/mount-parts.chunk.d.ts#ChartTheme
+type ChartTheme = "light" | "dark";
+
 ### build/orbits.d.ts#CometContent
 interface CometContent extends StageContent<never, OrbitTheme> {
   setTails(tails: readonly number[]): void;
@@ -7503,12 +9110,25 @@ interface QueueLook {
   readonly format?: QueueFormat | undefined;
 }
 
+### build/queue.chunk.d.ts#QueueMount
+type QueueMount = ChartMount<QueueRows, QueueProps>;
+
+### build/queue.chunk.d.ts#QueueMountInput
+type QueueMountInput = ChartMountInput<QueueProps, QueueRows, (event: "pick", payload: QueuePicked) => void>;
+
 ### build/queue.chunk.d.ts#QueueOptions
 interface QueueOptions extends QueueLook {
   readonly label: string;
   readonly queue: Queue;
   readonly words?: Partial<QueueWords> | undefined;
   readonly onItem?: ((index: number | undefined) => void) | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
+}
+
+### build/queue.chunk.d.ts#QueuePicked
+interface QueuePicked {
+  readonly index: number | null;
+  readonly name: string | null;
 }
 
 ### build/queue.chunk.d.ts#QueuePicture
@@ -7525,6 +9145,26 @@ interface QueuePicture {
 ### build/queue.chunk.d.ts#QueuePictureOptions
 interface QueuePictureOptions {
   readonly inset?: Partial<ChartInset> | undefined;
+}
+
+### build/queue.chunk.d.ts#QueueProps
+interface QueueProps {
+  readonly label?: string | undefined;
+  readonly aging?: number | undefined;
+}
+
+### build/queue.chunk.d.ts#QueueRow
+interface QueueRow {
+  readonly name: string;
+  readonly value: number;
+  readonly size?: number | undefined;
+  readonly group?: string | undefined;
+  readonly level?: string | undefined;
+}
+
+### build/queue.chunk.d.ts#QueueRows
+interface QueueRows {
+  readonly items: readonly QueueRow[];
 }
 
 ### build/queue.chunk.d.ts#QueueTable
@@ -7578,6 +9218,9 @@ declare function checkQueue(queue: Queue): readonly QueueFault[];
 
 ### build/queue.chunk.d.ts#createQueue
 declare function createQueue(container: HTMLElement, options: QueueOptions): QueueView;
+
+### build/queue.chunk.d.ts#mountQueue
+declare function mountQueue(element: HTMLElement, input: QueueMountInput): QueueMount;
 
 ### build/queue.chunk.d.ts#queueAges
 declare function queueAges(queue: Queue): readonly QueueAge[];
@@ -7676,6 +9319,7 @@ interface RangeCardsOptions extends RangeCardsLook {
   readonly data: RangeCards;
   readonly words?: Partial<RangeWords> | undefined;
   readonly onCard?: ((index: number | undefined) => void) | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
 }
 
 ### build/ranges.chunk.d.ts#RangeCardsView
@@ -7780,11 +9424,50 @@ interface RangeWords {
   readonly fault: (message: string) => string;
 }
 
+### build/ranges.chunk.d.ts#RangesMount
+type RangesMount = ChartMount<RangesRows, RangesProps>;
+
+### build/ranges.chunk.d.ts#RangesMountInput
+type RangesMountInput = ChartMountInput<RangesProps, RangesRows, (event: "pick", payload: RangesPicked) => void>;
+
+### build/ranges.chunk.d.ts#RangesPicked
+interface RangesPicked {
+  readonly id: string | number | null;
+}
+
+### build/ranges.chunk.d.ts#RangesProps
+interface RangesProps {
+  readonly label?: string | undefined;
+}
+
+### build/ranges.chunk.d.ts#RangesRows
+interface RangesRows {
+  readonly options: readonly {
+    readonly id: string | number;
+    readonly title: string;
+    readonly summary?: string | undefined;
+  }[];
+  readonly measures?: readonly {
+    readonly option: string | number;
+    readonly name: string;
+    readonly value: number;
+    readonly unit?: string | undefined;
+    readonly lo?: number | undefined;
+    readonly hi?: number | undefined;
+  }[] | undefined;
+  readonly recommended?: readonly {
+    readonly option: string | number;
+  }[] | undefined;
+}
+
 ### build/ranges.chunk.d.ts#checkRanges
 declare function checkRanges(data: RangeCards): readonly RangeFault[];
 
 ### build/ranges.chunk.d.ts#createRangeCards
 declare function createRangeCards(container: HTMLElement, options: RangeCardsOptions): RangeCardsView;
+
+### build/ranges.chunk.d.ts#mountRanges
+declare function mountRanges(element: HTMLElement, input: RangesMountInput): RangesMount;
 
 ### build/ranges.chunk.d.ts#rangeAxes
 declare function rangeAxes(data: RangeCards, count?: number): readonly ChartAxis[];
@@ -8649,6 +10332,12 @@ declare const STEPPER_INTERVAL = 1e3;
 ### build/stepper.chunk.d.ts#STEPPER_WORDS
 declare const STEPPER_WORDS: StepperWords;
 
+### build/stepper.chunk.d.ts#StepperMount
+type StepperMount = ChartMount<StepperRows, StepperProps>;
+
+### build/stepper.chunk.d.ts#StepperMountInput
+type StepperMountInput = ChartMountInput<StepperProps, StepperRows, (event: "step", payload: StepperPicked) => void>;
+
 ### build/stepper.chunk.d.ts#StepperOptions
 interface StepperOptions<S> extends TickProcess<S> {
   readonly label: string;
@@ -8659,6 +10348,32 @@ interface StepperOptions<S> extends TickProcess<S> {
   readonly words?: Partial<StepperWords> | undefined;
   readonly logger?: ChartLogger | undefined;
   readonly telemetry?: ChartTelemetry | undefined;
+}
+
+### build/stepper.chunk.d.ts#StepperPicked
+interface StepperPicked {
+  readonly index: number;
+  readonly title: string;
+}
+
+### build/stepper.chunk.d.ts#StepperProps
+interface StepperProps {
+  readonly label?: string | undefined;
+  readonly interval?: number | undefined;
+  readonly autoplay?: boolean | undefined;
+  readonly loop?: boolean | undefined;
+}
+
+### build/stepper.chunk.d.ts#StepperRow
+interface StepperRow {
+  readonly title: string;
+  readonly at?: string | number | undefined;
+  readonly state?: string | undefined;
+}
+
+### build/stepper.chunk.d.ts#StepperRows
+interface StepperRows {
+  readonly items: readonly StepperRow[];
 }
 
 ### build/stepper.chunk.d.ts#StepperView
@@ -8699,6 +10414,9 @@ interface TickProcess<S> {
 
 ### build/stepper.chunk.d.ts#createStepper
 declare function createStepper<S>(container: HTMLElement, options: StepperOptions<S>): StepperView<S>;
+
+### build/stepper.chunk.d.ts#mountStepper
+declare function mountStepper(element: HTMLElement, input: StepperMountInput): StepperMount;
 
 ### build/stepper.chunk.d.ts#tickForward
 declare function tickForward<S>(process: TickProcess<S>, place: TickPlace<S>): TickPlace<S>;
@@ -8840,11 +10558,30 @@ interface ShapeTableWords {
   readonly fault: (message: string) => string;
 }
 
+### build/table.chunk.d.ts#TableMount
+type TableMount = ChartMount<TableRows, TableProps>;
+
+### build/table.chunk.d.ts#TableMountInput
+type TableMountInput = ChartMountInput<TableProps, TableRows>;
+
+### build/table.chunk.d.ts#TableProps
+interface TableProps {
+  readonly label?: string | undefined;
+}
+
+### build/table.chunk.d.ts#TableRows
+interface TableRows {
+  readonly rows: readonly Readonly<Record<string, unknown>>[];
+}
+
 ### build/table.chunk.d.ts#createShapeTable
 declare function createShapeTable(container: HTMLElement, options: ShapeTableOptions): ShapeTableView;
 
 ### build/table.chunk.d.ts#isShapeLink
 declare const isShapeLink: (cell: ShapeCell) => cell is ShapeLink;
+
+### build/table.chunk.d.ts#mountTable
+declare function mountTable(element: HTMLElement, input: TableMountInput): TableMount;
 
 ### build/table.chunk.d.ts#shapeCellText
 declare function shapeCellText(cell: ShapeCell, column: ShapeTableColumn): string;

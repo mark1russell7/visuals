@@ -15,3 +15,4 @@ export {
   type HeldWords,
 } from "./held-model.ts";
 export { createHeldBar, type HeldBarLook, type HeldBarOptions, type HeldBarView } from "./held-view.ts";
+export { mountHeld, type HeldMount, type HeldMountInput, type HeldProps, type HeldRow, type HeldRows } from "./held-mount.ts";

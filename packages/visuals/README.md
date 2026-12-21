@@ -24,8 +24,22 @@ The package has the entries and the four style sheets of this list:
 - Each chart has an entry of its own: `/charts/bars`, `/charts/fan`, `/charts/graph`, `/charts/heat`, `/charts/lanes`, `/charts/line`, `/charts/queue` and `/charts/ranges`. The entry `/charts/core` has their shared parts.
 - The entries `/charts/lenses`, `/charts/stepper`, `/charts/rollout` and `/charts/dag` have the views of a scheduler.
 - The entry `/charts/catalog` has the records of the charts for a catalog of components, as plain data.
+- Each record names a mount function in the entry of its chart: `mount(element, { props, rows, emit, theme, telemetry, logger })`.
 - The entry `/charts/table` gives the data of each shape of `@mark1russell7/splay/shapes` as a table. It is the table view of a chart.
 - The file `/charts.css` is the style sheet of the charts.
+
+These records have one shape of rows each:
+
+| Record | Mount | Shape of the rows | Rows |
+| --- | --- | --- | --- |
+| `chart.stepper` | `mountStepper` | `sequence` | One step each, in order. |
+| `chart.dag` | `mountDag` | `graph` | The tasks and what waits for them. The prop `finish` has the results of the runs. |
+| `chart.queue` | `mountQueue` | `categories` | One item each, in the order of service. `value` is its wait. |
+| `chart.fan` | `mountFan` | `time-series` | The series `p10`, `p50` and `p90` are quantiles. Each other series is a line. |
+| `chart.held` | `mountHeld` | `figures` | `value` is the held amount, and `need` is the need. |
+| `chart.ranges` | `mountRanges` | `options` | One card for each option. Each measure is a range from `lo` to `hi`. |
+| `chart.table` | `mountTable` | `table` | Records with any fields. |
+| `chart.chips` | `mountChips` | `sequence` | `title` is the word of a chip, and `state` is its tone. |
 
 ## Install
 
