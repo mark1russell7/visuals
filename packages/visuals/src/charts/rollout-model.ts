@@ -5,7 +5,7 @@
  * the delay of the work that waits for the choice, and the wait of the other work. The cost is `weight × delay + wait`.
  * The producer gives the results of its simulation. The model has no simulation and no page.
  */
-import { mean, quantileSorted, sorted } from "@mark1russell7/rigor-statistics";
+import { linearHistogram, mean, quantileSorted, sorted } from "@mark1russell7/rigor-statistics";
 import { niceAxis, type ChartAxis } from "./axis.ts";
 
 /** One policy, with its measures in each future. */
@@ -141,6 +141,15 @@ export interface RolloutRidges {
   readonly clipped: boolean;
 }
 
+/**
+ * This function gives the count of the costs in each part of the axis from 0 to `max`.
+ * The last part also holds the costs above `max`. An axis with no length puts each cost in the first part.
+ */
+function ridgeCounts(costs: readonly number[], max: number): readonly number[] {
+  if (!(max > 0)) return Array.from({ length: ROLLOUT_BINS }, (_, at) => (at === 0 ? costs.length : 0));
+  return linearHistogram(costs, { lo: 0, hi: max, bins: ROLLOUT_BINS, clamp: true }).counts;
+}
+
 /** This function gives the ridges of a rollout at a cost weight: one shape for each policy, on the same axis from 0. */
 export function rolloutRidges(rollout: Rollout, weight: number): RolloutRidges {
   const costs = rollout.policies.map((policy) => rolloutCosts(policy, weight));
@@ -151,11 +160,7 @@ export function rolloutRidges(rollout: Rollout, weight: number): RolloutRidges {
   const part = (value: number): number => (axis.max > 0 ? Math.min(value / axis.max, 1) : 0);
   const ridges = rollout.policies.map((policy, at): RolloutRidge => {
     const list = costs[at] ?? [];
-    const counts = new Array<number>(ROLLOUT_BINS).fill(0);
-    for (const cost of list) {
-      const bin = Math.min(ROLLOUT_BINS - 1, Math.floor(part(cost) * ROLLOUT_BINS));
-      counts[bin] = (counts[bin] ?? 0) + 1;
-    }
+    const counts = ridgeCounts(list, axis.max);
     const most = Math.max(1, ...counts);
     return { id: policy.id, heights: counts.map((count) => count / most), median: list.length === 0 ? 0 : part(quantileSorted(sorted(list), 0.5)) };
   });
