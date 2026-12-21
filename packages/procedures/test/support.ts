@@ -7,7 +7,7 @@ const DAY = 86_400_000;
 
 /** One case for each procedure: a good input, the counts that its span has, and an input that the procedure refuses. */
 export interface ChartsCase {
-  readonly name: "table" | "line" | "rollout" | "dag" | "dagSpread";
+  readonly name: "table" | "line" | "rollout" | "dag" | "dagSpread" | "flow";
   readonly input: object;
   readonly counts: Readonly<Record<string, number>>;
   readonly refused: object;
@@ -31,6 +31,12 @@ export const CASES: readonly ChartsCase[] = [
     input: { workers: 2, runs: [{ end: 10, critical: ["core", "ship"] }, { end: 12, critical: ["core"] }, { end: null, critical: [PRIVATE_TEXT] }], bins: 4 },
     counts: { "visuals.charts.runs": 3, "visuals.charts.bins": 4 },
     refused: { workers: 0, runs: [] },
+  },
+  {
+    name: "flow",
+    input: { data: { links: [{ source: PRIVATE_TEXT, target: "Budget", amount: 70 }, { source: "Fees", target: "Budget", amount: 30 }, { source: "Budget", target: "Schools", amount: 100 }] } },
+    counts: { "visuals.charts.links": 3, "visuals.charts.nodes": 4, "visuals.charts.crossings": 0, "visuals.charts.faults": 0 },
+    refused: { data: { links: [{ source: "Taxes", target: "Budget", amount: "70" }] } },
   },
   {
     name: "table",

@@ -5,6 +5,7 @@
 import type { LineData, LineFault, LineTable } from "@mark1russell7/visuals/charts/line";
 import type { ChartReference } from "@mark1russell7/visuals/charts/core";
 import type { Dag, DagFault, DagFinish, DagRun, DagSpread } from "@mark1russell7/visuals/charts/dag";
+import { FLOW_FAULT_CODES, type FlowData, type FlowFault, type FlowModel } from "@mark1russell7/visuals/charts/flow";
 import type { Rollout, RolloutFault, RolloutRow } from "@mark1russell7/visuals/charts/rollout";
 import type { ShapeCell, ShapeTable, ShapeTableColumn, ShapeTableFault, ShapeTablePart } from "@mark1russell7/visuals/charts/table";
 import * as z from "zod";
@@ -191,4 +192,54 @@ export const dagSpreadOutputSchema: z.ZodType<DagSpreadOutput> = z.object({
       bands: z.array(z.object({ band: bandSchema, from: z.number(), to: z.number(), count: z.number() })),
     })
     .nullable(),
+});
+
+/** The most links of one call of `charts.flow`. The passes against crossings take a time that grows with the square of the count of the bands. */
+export const FLOW_MAX_LINKS = 2000;
+
+/** The input of `charts.flow`: the links of a flow, and optionally the size of the picture and the options of the model. */
+export interface FlowInput {
+  readonly data: FlowData;
+  /** The size of the picture, in CSS pixels. The default is 640 by 320. */
+  readonly size?: { readonly width: number; readonly height: number } | undefined;
+  /** The width of a node. The default is `FLOW_NODE_WIDTH`. */
+  readonly nodeWidth?: number | undefined;
+  /** The space between two nodes of one column. The default is `FLOW_GAP`. */
+  readonly gap?: number | undefined;
+  /** The count of the passes against crossings. The default is 4. */
+  readonly sweeps?: number | undefined;
+}
+
+/** The schema of the input of `charts.flow`. A negative amount or an empty name gives a fault in the output, not a refusal. */
+export const flowInputSchema: z.ZodType<FlowInput> = z
+  .object({
+    data: z.object({ links: z.array(z.object({ source: z.string(), target: z.string(), amount: z.number() })).max(FLOW_MAX_LINKS) }),
+    size: z.object({ width: z.number().positive().max(100_000), height: z.number().positive().max(100_000) }).optional(),
+    nodeWidth: z.number().nonnegative().max(1000).optional(),
+    gap: z.number().nonnegative().max(1000).optional(),
+    sweeps: z.number().int().nonnegative().max(16).optional(),
+  })
+  .strict();
+
+/** The output of `charts.flow`: the model of `flowModel`, or `null` for data with a fault, and the faults of `checkFlow`. */
+export interface FlowOutput {
+  readonly model: FlowModel | null;
+  readonly faults: readonly FlowFault[];
+}
+
+const rectSchema = z.object({ x: z.number(), y: z.number(), w: z.number(), h: z.number() });
+
+const flowModelSchema: z.ZodType<FlowModel> = z.object({
+  size: z.object({ width: z.number(), height: z.number() }),
+  nodes: z.array(z.object({ name: z.string(), column: z.number(), in: z.number(), out: z.number(), value: z.number(), box: rectSchema })),
+  columns: z.array(z.array(z.number())),
+  bands: z.array(z.object({ index: z.number(), source: z.number(), target: z.number(), amount: z.number(), width: z.number(), x0: z.number(), x1: z.number(), y0: z.number(), y1: z.number() })),
+  scale: z.number(),
+  crossings: z.number(),
+});
+
+/** The schema of the output of `charts.flow`. */
+export const flowOutputSchema: z.ZodType<FlowOutput> = z.object({
+  model: flowModelSchema.nullable(),
+  faults: z.array(z.object({ code: z.enum(FLOW_FAULT_CODES), part: z.string(), message: z.string() })),
 });

@@ -1,13 +1,14 @@
 /**
- * The procedures of the charts: `charts.table`, `charts.line`, `charts.rollout`, `charts.dag` and `charts.dagSpread`. Each procedure gives the value of the plain function of `@mark1russell7/visuals`.
+ * The procedures of the charts: `charts.table`, `charts.line`, `charts.rollout`, `charts.dag`, `charts.dagSpread` and `charts.flow`. Each procedure gives the value of the plain function of `@mark1russell7/visuals`.
  * A procedure has no effect, and the telemetry is in the wrapper only.
  */
 import { checkDag, criticalPath, dagFinishOf, dagKnee, dagSpread } from "@mark1russell7/visuals/charts/dag";
+import { flowModel } from "@mark1russell7/visuals/charts/flow";
 import { checkRollout, rolloutRows } from "@mark1russell7/visuals/charts/rollout";
 import { checkLine, lineSet, lineTable } from "@mark1russell7/visuals/charts/line";
 import { tableOf, type ShapeTable } from "@mark1russell7/visuals/charts/table";
 import { createProcedure, PURE_EFFECTS, type AnyProcedure } from "@procedures/client/browser";
-import { dagInputSchema, dagOutputSchema, dagSpreadInputSchema, dagSpreadOutputSchema, type DagSpreadInput, type DagSpreadOutput, lineInputSchema, lineOutputSchema, rolloutInputSchema, rolloutOutputSchema, tableInputSchema, tableOutputSchema, type DagInput, type DagOutput, type LineInput, type LineOutput, type RolloutInput, type RolloutOutput, type TableInput } from "./schemas.ts";
+import { flowInputSchema, flowOutputSchema, type FlowInput, type FlowOutput, dagInputSchema, dagOutputSchema, dagSpreadInputSchema, dagSpreadOutputSchema, type DagSpreadInput, type DagSpreadOutput, lineInputSchema, lineOutputSchema, rolloutInputSchema, rolloutOutputSchema, tableInputSchema, tableOutputSchema, type DagInput, type DagOutput, type LineInput, type LineOutput, type RolloutInput, type RolloutOutput, type TableInput } from "./schemas.ts";
 import { observed } from "./telemetry.ts";
 
 /** This function gives the count of the rows of each part of a table. */
@@ -122,5 +123,27 @@ export const chartsDagSpread: AnyProcedure = createProcedure()
   )
   .build();
 
+/** The procedure `charts.flow`: the columns of the nodes, their heights and the bands of a flow, with `flowModel`. Data with a fault gives the faults of `checkFlow` and no model. */
+export const chartsFlow: AnyProcedure = createProcedure()
+  .path(["charts", "flow"])
+  .input(flowInputSchema)
+  .output(flowOutputSchema)
+  .meta({ description: "Give the columns of the nodes, their heights and the bands of a flow of amounts from sources to targets, or the faults of its data", output: "json", effects: PURE_EFFECTS })
+  .handler(
+    async (input: FlowInput): Promise<FlowOutput> =>
+      observed(
+        {
+          path: ["charts", "flow"],
+          input: { "visuals.charts.links": input.data.links.length },
+          output: (result: FlowOutput) => ({ "visuals.charts.nodes": result.model?.nodes.length ?? 0, "visuals.charts.crossings": result.model?.crossings ?? 0, "visuals.charts.faults": result.faults.length }),
+        },
+        () => {
+          const made = flowModel(input.data, { size: input.size, nodeWidth: input.nodeWidth, gap: input.gap, sweeps: input.sweeps });
+          return made.tag === "ok" ? { model: made.value, faults: [] } : { model: null, faults: made.error };
+        },
+      ),
+  )
+  .build();
+
 /** The procedures of the package, in the order of their paths. */
-export const chartsProcedures: readonly AnyProcedure[] = [chartsDag, chartsDagSpread, chartsLine, chartsRollout, chartsTable];
+export const chartsProcedures: readonly AnyProcedure[] = [chartsDag, chartsDagSpread, chartsFlow, chartsLine, chartsRollout, chartsTable];
