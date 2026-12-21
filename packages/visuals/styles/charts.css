@@ -21,6 +21,7 @@
  *   --chart-serious   the sign of a fit chip of the tone serious
  *   --chart-critical  the sign of a fit chip of the tone critical, and the gap of a held bar. The default is --chart-alert
  *   --chart-height    the height of the picture
+ *   --chart-timeline-height  the height of the picture of a timeline
  *   --chart-lane-height  the height of one lane of lanes, when the page gives no --chart-height
  *   --chart-queue-rows   the count of the rows of chips of a queue, when the page gives no --chart-height
  *   --chart-card-width   the least width of a range card. The grid has as many columns of cards as it has space for
@@ -101,7 +102,8 @@
 .visuals-flow-plot,
 .visuals-lanes-plot,
 .visuals-line-plot,
-.visuals-queue-plot {
+.visuals-queue-plot,
+.visuals-timeline-plot {
   position: relative;
   height: var(--chart-height, 15rem);
   direction: ltr;
@@ -113,7 +115,8 @@
 .visuals-flow-picture,
 .visuals-lanes-picture,
 .visuals-line-picture,
-.visuals-queue-picture {
+.visuals-queue-picture,
+.visuals-timeline-picture {
   display: block;
   position: absolute;
   inset: 0;
@@ -132,7 +135,8 @@
 .visuals-lanes-range,
 .visuals-line-range,
 .visuals-queue-range,
-.visuals-ranges-range {
+.visuals-ranges-range,
+.visuals-timeline-range {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -163,7 +167,8 @@
 .visuals-flow-message,
 .visuals-lanes-message,
 .visuals-line-message,
-.visuals-queue-message {
+.visuals-queue-message,
+.visuals-timeline-message {
   display: grid;
   position: absolute;
   inset: 0;
@@ -180,7 +185,8 @@
 .visuals-flow-message[hidden],
 .visuals-lanes-message[hidden],
 .visuals-line-message[hidden],
-.visuals-queue-message[hidden] {
+.visuals-queue-message[hidden],
+.visuals-timeline-message[hidden] {
   display: none;
 }
 
@@ -1059,6 +1065,121 @@
   display: none;
 }
 
+/*
+ * The timeline: a low picture of all the data, with a window of time on it. The window has the color of a selection, and the time outside it has less color.
+ * The line of the data is not a series, so it has the color of a quiet text.
+ */
+.visuals-timeline-plot {
+  height: var(--chart-timeline-height, 5.5rem);
+  cursor: crosshair;
+  user-select: none;
+}
+
+.visuals-timeline-plot[data-grip="start"],
+.visuals-timeline-plot[data-grip="end"] {
+  cursor: ew-resize;
+}
+
+.visuals-timeline-plot[data-grip="move"] {
+  cursor: grab;
+}
+
+.visuals-timeline-plot[data-grip="move"]:active {
+  cursor: grabbing;
+}
+
+.visuals-timeline:not([data-state="ready"]) .visuals-timeline-plot {
+  cursor: default;
+}
+
+.visuals-timeline-line {
+  fill: none;
+  stroke: var(--_quiet);
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.visuals-timeline-window {
+  fill: transparent;
+}
+
+.visuals-timeline[data-window] .visuals-timeline-window {
+  fill: color-mix(in srgb, var(--_series-1) 18%, transparent);
+}
+
+.visuals-timeline-out {
+  fill: var(--_surface);
+  opacity: 0.6;
+}
+
+.visuals-timeline-edge {
+  fill: none;
+  stroke: var(--_quiet);
+  stroke-width: 1px;
+  shape-rendering: crispEdges;
+}
+
+.visuals-timeline-grip {
+  fill: var(--_quiet);
+  stroke: var(--_surface);
+  stroke-width: 2px;
+}
+
+.visuals-timeline[data-window] .visuals-timeline-edge {
+  stroke: var(--_series-1);
+}
+
+.visuals-timeline[data-window] .visuals-timeline-grip {
+  fill: var(--_series-1);
+}
+
+/* The end of the window that has the keyboard. */
+.visuals-timeline-start:focus-visible ~ .visuals-timeline-picture .visuals-timeline-handle[data-end="start"] .visuals-timeline-grip,
+.visuals-timeline-end:focus-visible ~ .visuals-timeline-picture .visuals-timeline-handle[data-end="end"] .visuals-timeline-grip {
+  outline: 2px solid var(--_focus);
+  outline-offset: 2px;
+}
+
+/* The row below the picture keeps its height with no button, so the page below it does not move. */
+.visuals-timeline-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  min-height: 2rem;
+  font-size: 0.875rem;
+}
+
+.visuals-timeline-readout {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.visuals-timeline-all {
+  min-height: 1.75rem;
+  padding: 0 0.625rem;
+  border: 1px solid var(--_quiet);
+  border-radius: 0.25rem;
+  background: transparent;
+  color: var(--_ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.visuals-timeline-all[hidden] {
+  display: none;
+}
+
+.visuals-timeline-all:hover {
+  background: color-mix(in srgb, var(--_ink) 6%, transparent);
+}
+
+.visuals-timeline-all:focus-visible {
+  outline: 2px solid var(--_focus);
+  outline-offset: 2px;
+}
+
 /* The field of the filter, and the count of the rows that it keeps. The field is at least 24 pixels high for a finger. */
 .visuals-table-tools {
   display: flex;
@@ -1620,6 +1741,21 @@
 
   .visuals-line-dot[data-selected="some"] {
     stroke: Highlight;
+  }
+
+  /* The system gives no layer of a color, so the window has a border. */
+  .visuals-timeline[data-window] .visuals-timeline-window {
+    fill: Canvas;
+    stroke: Highlight;
+  }
+
+  .visuals-timeline-line {
+    stroke: CanvasText;
+  }
+
+  .visuals-timeline-grip,
+  .visuals-timeline[data-window] .visuals-timeline-grip {
+    fill: Highlight;
   }
 
   .visuals-table-row[data-selected] {

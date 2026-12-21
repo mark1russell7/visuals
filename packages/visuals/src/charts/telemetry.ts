@@ -37,7 +37,7 @@ export const CHART_RENDER_ATTRIBUTES = {
   error: "error.type",
 } as const;
 
-/** The cause of a render: the first render, new data, a new size of the container, or a new sequence of the rows of a table. */
+/** The cause of a render: the first render, new data, a new size of the container, or a new sequence of table rows. */
 export type ChartRenderCause = "create" | "data" | "size" | "order";
 
 /** The attributes of a span or a metric point. */

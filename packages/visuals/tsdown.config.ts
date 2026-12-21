@@ -38,7 +38,8 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // It includes the table view of `./charts/table`, about 17,000 bytes: the chart shows the table when it has no picture.
   // It also includes the strongly connected components of `@mark1russell7/collections/graph`, which find the loops of a flow.
   // Measured: 56,084 bytes on 2026-12-19, with no doc comments. 56,084 × 1.1 = 61,692. The table view in the flow now has the link cell and the render telemetry.
-  ["charts/flow", 61_700],
+  // Measured: 63,863 bytes on 2026-12-21, with no doc comments. 63,863 × 1.1 = 70,249. The flow has the table view, and that view now sorts and filters its rows.
+  ["charts/flow", 70_300],
   // Measured: 161,265 bytes on 2026-12-19, with no doc comments, and 43,533 bytes after gzip. 161,265 × 1.1 = 177,392.
   // The view has its own entry and budget, because the layout engine `ireko` is approximately 105,000 bytes of it.
   // A page that shows a different chart from its own entry does not load `ireko`.
@@ -53,7 +54,8 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // Measured: 39,329 bytes on 2026-12-19, with no doc comments. 39,329 × 1.1 = 43,262. The view now draws the data of the shape `lanes`:
   // the map to the lanes, `mountLanes`, the axis of the time in UTC and the logger. A page loads the code of the table only for data that the chart cannot draw.
   // The earlier measure was 28,326 bytes on 2026-12-12.
-  ["charts/lanes", 43_300],
+  // Measured: 44,233 bytes on 2026-12-21, with no doc comments. 44,233 × 1.1 = 48,656. The rows now give the series, and thus the color, of each bar.
+  ["charts/lanes", 48_700],
   // Measured: 15,422 bytes on 2026-12-20, with no doc comments. 15,422 × 1.1 = 16,964. The lens bar, with its shared choice and the render telemetry.
   // The measure is 16,490 bytes on 2026-12-20, with `mountLensBar` for the catalog of splay. The budget stays, because the entry fits.
   ["charts/lenses", 17_000],
@@ -64,7 +66,8 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // The records go to the logger of the page. Only in Node, the view loads the logger of otel-ts.
   // The measure was 50,258 bytes on 2026-12-19, with a span and the metrics of each render.
   // The measure is 50,977 bytes at the end of 2026-12-19. The budget stays, because the entry fits.
-  ["charts/line", 51_400],
+  // Measured: 51,550 bytes on 2026-12-21, with no doc comments. 51,550 × 1.1 = 56,705. A page now gives the sequence of the series, so a filter keeps their colors.
+  ["charts/line", 56_800],
   ["charts/queue", 28_300],
   // Measured: 28,332 bytes on 2026-12-12, with no doc comments. 28,332 × 1.1 = 31,166.
   ["charts/ranges", 31_200],
@@ -81,7 +84,11 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // Measured: 23,456 bytes on 2026-12-19. 23,456 × 1.1 = 25,802. The view now shows a link in each cell of a column of the kind `link`.
   // Measured: 24,951 bytes on 2026-12-19. 24,951 × 1.1 = 27,446. The view now records a span and the metrics of each render, when the page gives its telemetry.
   // Measured: 27,506 bytes on 2026-12-19, with no doc comments. 27,506 × 1.1 = 30,257. The view has the link cell and the render telemetry together.
-  ["charts/table", 30_300],
+  // Measured: 34,805 bytes on 2026-12-21, with no doc comments. 34,805 × 1.1 = 38,286. A person can now sort and filter the rows.
+  ["charts/table", 38_300],
+  // Measured: 68,026 bytes on 2026-12-21, with no doc comments. 68,026 × 1.1 = 74,829. The picture uses the models of the line chart and of the lanes,
+  // so a page that also shows these charts loads the larger part of the code one time only.
+  ["charts/timeline", 74_900],
 ]);
 
 /** The entry that gives each view together. */
@@ -211,6 +218,7 @@ export default defineConfig({
     "src/charts/rollout.ts",
     "src/charts/stepper.ts",
     "src/charts/table.ts",
+    "src/charts/timeline.ts",
   ],
   outDir: "build",
   format: "esm",

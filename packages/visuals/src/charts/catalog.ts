@@ -7,3 +7,4 @@ export { LANES_RECORD } from "./lanes-record.ts";
 export { LENSES_RECORD } from "./lenses-record.ts";
 export { LINE_RECORD } from "./line-record.ts";
 export { ROLLOUT_RECORD } from "./rollout-record.ts";
+export { TIMELINE_RECORD } from "./timeline-record.ts";

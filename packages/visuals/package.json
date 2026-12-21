@@ -72,6 +72,7 @@
     "./charts/rollout": "./src/charts/rollout.ts",
     "./charts/stepper": "./src/charts/stepper.ts",
     "./charts/table": "./src/charts/table.ts",
+    "./charts/timeline": "./src/charts/timeline.ts",
     "./charts.css": "./styles/charts.css",
     "./package.json": "./package.json"
   },
@@ -313,6 +314,11 @@
         "types": "./build/charts/table.d.ts",
         "import": "./build/charts/table.js",
         "default": "./build/charts/table.js"
+      },
+      "./charts/timeline": {
+        "types": "./build/charts/timeline.d.ts",
+        "import": "./build/charts/timeline.js",
+        "default": "./build/charts/timeline.js"
       },
       "./charts.css": "./styles/charts.css",
       "./package.json": "./package.json"
