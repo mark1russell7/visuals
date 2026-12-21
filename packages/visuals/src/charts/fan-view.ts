@@ -3,6 +3,7 @@ import type { AxisRule } from "./axis.ts";
 import { KEY_LINE, TICK_GAP, chartElements, followChoice, followSize, leftFor, setAttribute as set, thinTexts } from "./dom.ts";
 import { FAN_INSET, FAN_WORDS, checkFan, fanFormat, fanLinePicture, fanNames, fanPicture, fanPlace, fanReadout, fanStepAt, fanText, type Fan, type FanFault, type FanFormat, type FanPicture, type FanWords } from "./fan-model.ts";
 import { pixel as fmt } from "./frame.ts";
+import { renderTelemetry, type ChartRenderFacts, type ChartTelemetry } from "./telemetry.ts";
 
 /**
  * The parts of the look of a fan that change with its data.
@@ -30,6 +31,11 @@ export interface FanOptions extends FanLook {
    * A page gives the index to `setStep` of a second chart. Then the two charts show one step.
    */
   readonly onStep?: ((index: number | undefined) => void) | undefined;
+  /**
+   * The tracer and the meter of the page. Each render gets a span and a point of the metrics of the render. `chartTelemetry` of `./charts/otel` gives them.
+   * With no telemetry, a render records nothing.
+   */
+  readonly telemetry?: ChartTelemetry | undefined;
 }
 
 /** The view of a fan in a page. It has a legend, the picture with a line at the chosen step, and a readout of that step. */
@@ -235,16 +241,39 @@ export function createFan(container: HTMLElement, options: FanOptions): FanView 
     },
   );
 
+  /** This function records each render with a span and the metrics of the render. */
+  const render = renderTelemetry("fan", options.telemetry);
+  const facts = (): ChartRenderFacts => ({ state: state(), marks: fan.steps.length });
+
   range.value = "0";
   container.append(element);
-  drawFrame();
-  draw();
+  render("create", () => {
+    drawFrame();
+    draw();
+    return facts();
+  });
 
   // The picture has the width of its container. A new width gives new ticks, and the texts keep their size.
-  let unfollow: (() => void) | undefined = followSize(plot, () => picture?.size, draw);
+  let unfollow: (() => void) | undefined = followSize(
+    plot,
+    () => picture?.size,
+    () => {
+      render("size", () => {
+        draw();
+        return facts();
+      });
+    },
+  );
 
   // This function sets new data. With `lines`, only the lines of the data changed.
   function update(next: Fan, nextLook: FanLook | undefined, lines: boolean): void {
+    render("data", () => {
+      apply(next, nextLook, lines);
+      return facts();
+    });
+  }
+
+  function apply(next: Fan, nextLook: FanLook | undefined, lines: boolean): void {
     fan = next;
     if (nextLook !== undefined) look = { ...look, ...nextLook, label: nextLook.label ?? look.label };
     faults = checkFan(fan);

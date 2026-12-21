@@ -1,6 +1,7 @@
 import { chartElements, followChoice, followSize, hasFocus, setAttribute as set, textBox } from "./dom.ts";
 import { pixel as fmt } from "./frame.ts";
 import { QUEUE_MEASURES, QUEUE_WORDS, checkQueue, queueAges, queueFormat, queueItemAt, queueItemText, queueItems, queuePicture, queueText, type Queue, type QueueFault, type QueueFormat, type QueueItemTexts, type QueuePicture, type QueueWords } from "./queue-model.ts";
+import { renderTelemetry, type ChartRenderFacts, type ChartTelemetry } from "./telemetry.ts";
 
 /** The parts of the look of a queue that change with the data. */
 export interface QueueLook {
@@ -23,6 +24,11 @@ export interface QueueOptions extends QueueLook {
    * The index is the index of the item in the queue. A page shows the details of that item.
    */
   readonly onItem?: ((index: number | undefined) => void) | undefined;
+  /**
+   * The tracer and the meter of the page. Each render gets a span and a point of the metrics of the render. `chartTelemetry` of `./charts/otel` gives them.
+   * With no telemetry, a render records nothing.
+   */
+  readonly telemetry?: ChartTelemetry | undefined;
 }
 
 /** The view of a queue in a page. It has a legend, the picture of the chips, and a readout of the chosen item. */
@@ -233,13 +239,29 @@ export function createQueue(container: HTMLElement, options: QueueOptions): Queu
     },
   );
 
+  /** This function records each render with a span and the metrics of the render. */
+  const render = renderTelemetry("queue", options.telemetry);
+  const facts = (): ChartRenderFacts => ({ state: state(), marks: queue.items.length });
+
   range.value = "0";
   container.append(element);
-  drawFrame();
-  draw();
+  render("create", () => {
+    drawFrame();
+    draw();
+    return facts();
+  });
 
   // The picture has the width of its container. A new width puts the chips in new rows, and the chips keep their size.
-  let unfollow: (() => void) | undefined = followSize(plot, () => picture?.size, draw);
+  let unfollow: (() => void) | undefined = followSize(
+    plot,
+    () => picture?.size,
+    () => {
+      render("size", () => {
+        draw();
+        return facts();
+      });
+    },
+  );
 
   return {
     element,
@@ -248,10 +270,13 @@ export function createQueue(container: HTMLElement, options: QueueOptions): Queu
     setQueue(next, nextLook): void {
       queue = next;
       if (nextLook !== undefined) look = { ...look, ...nextLook, label: nextLook.label ?? look.label };
-      faults = checkQueue(queue);
-      drawFrame();
-      if (chosen !== undefined && chosen >= texts.length) chosen = undefined;
-      draw();
+      render("data", () => {
+        faults = checkQueue(queue);
+        drawFrame();
+        if (chosen !== undefined && chosen >= texts.length) chosen = undefined;
+        draw();
+        return facts();
+      });
     },
     item: () => chosen,
     setItem(index): void {
