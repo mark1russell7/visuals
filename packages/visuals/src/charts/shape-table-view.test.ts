@@ -126,3 +126,23 @@ describe("createShapeTable", () => {
     expect(box.children).toEqual([]);
   });
 });
+
+describe("the link cells of createShapeTable", () => {
+  const LINKS = { rows: [{ name: "Pack", seller: { href: "https://shop.example/pack", text: "Shop" } }, { name: "Radio", seller: { href: "#radio", text: "Radio" } }, { name: "Bad", seller: { href: "javascript:alert(1)", text: "Bad seller" } }] };
+
+  it("shows a link in each cell with a safe address, and a link to an other site opens in a new tab with no access to the page", () => {
+    const { root } = show({ shape: "table", data: LINKS });
+    const links = root.all("a");
+    expect(links.map((link) => [link.textContent, link.getAttribute("href"), link.getAttribute("target"), link.getAttribute("rel")])).toEqual([
+      ["Shop", "https://shop.example/pack", "_blank", "noopener noreferrer"],
+      ["Radio", "#radio", null, null],
+    ]);
+    expect(texts(root.all("tbody")[0]?.all("tr") ?? [])).toEqual(["PackShop", "RadioRadio", "BadBad seller"]);
+    expect(root.all("td").map((cell) => cell.getAttribute("data-kind"))).toEqual(["link", "link", "link"]);
+  });
+
+  it("takes the text of a link from the page", () => {
+    const { root } = show({ shape: "table", data: LINKS, cell: (_value, column) => (column.kind === "link" ? "Open" : undefined) });
+    expect(texts(root.all("a"))).toEqual(["Open", "Open"]);
+  });
+});

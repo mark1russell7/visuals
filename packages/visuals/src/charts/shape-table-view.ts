@@ -1,6 +1,7 @@
 import { chartElements, hasFocus, setAttribute as set, tabStop } from "./dom.ts";
 import { PICK_KEYS, markSelected, pickKeys, selectedPart, type ChartSelection } from "./selection.ts";
-import { shapeCellText, tableOf, type ShapeCell, type ShapeTable, type ShapeTableColumn, type ShapeTablePart } from "./shape-table-model.ts";
+import { isShapeLink, shapeCellText, tableOf, type ShapeCell, type ShapeLink, type ShapeTable, type ShapeTableColumn, type ShapeTablePart } from "./shape-table-model.ts";
+import { renderTelemetry, type ChartRenderFacts, type ChartTelemetry } from "./telemetry.ts";
 import { CHART_WORDS } from "./words.ts";
 
 /** The words of the table of a shape. */
@@ -51,6 +52,11 @@ export interface ShapeTableOptions {
    * A click, or Enter or Space on a row, selects its records. With Shift, it adds them. Escape clears the selection, and the arrow keys go through the rows.
    */
   readonly selection?: ChartSelection<ShapeTableRow> | undefined;
+  /**
+   * The tracer and the meter of the page. Each render gets a span and a point of the metrics of the render. `chartTelemetry` of `./charts/otel` gives them.
+   * With no telemetry, a render records nothing.
+   */
+  readonly telemetry?: ChartTelemetry | undefined;
 }
 
 /** The view of the table of a shape in a page. It has one table for each part of the shape. */
@@ -65,12 +71,19 @@ export interface ShapeTableView {
   dispose(): void;
 }
 
+/** This function tells if an event of a row starts in a link of a cell. A link keeps its own click and its own Enter key. */
+const inLink = (event: Event): boolean => {
+  const target = event.target as { closest?: (selector: string) => unknown } | null;
+  return typeof target?.closest === "function" && target.closest("a") !== null;
+};
+
 /**
  * This function makes the table view of the data of a shape in a container of a page. The style sheet `@mark1russell7/visuals/charts.css` draws it.
  *
  * A page shows it next to a chart as its table view, or in the place of a chart that cannot draw. A screen reader reads each number with its row and its column.
  * Data with a fault shows the fault and each row that the view can read.
  * The view writes no inline style and no HTML from the data.
+ * A cell of a column of the kind `link` is a link. A link to an other site opens in a new tab, with no access to this page.
  */
 export function createShapeTable(container: HTMLElement, options: ShapeTableOptions): ShapeTableView {
   const { make } = chartElements(container.ownerDocument);
@@ -116,12 +129,14 @@ export function createShapeTable(container: HTMLElement, options: ShapeTableOpti
       if (event.shiftKey) event.preventDefault();
     });
     line.addEventListener("click", (event) => {
+      if (inLink(event)) return;
       // A person who marks a text to copy it does not pick its row.
       if (!event.shiftKey && line.ownerDocument.getSelection?.()?.isCollapsed === false) return;
       stopAt(row, true);
       pickKeys(shared.model, keys, event);
     });
     line.addEventListener("keydown", (event) => {
+      if (inLink(event) && event.key === "Enter") return;
       if (event.key === "Escape") shared.model.clear();
       const rows = shown.filter((item) => item.part === part);
       const at = rows.indexOf(row);
@@ -132,6 +147,18 @@ export function createShapeTable(container: HTMLElement, options: ShapeTableOpti
       if (next !== undefined) stopAt(next, true);
       if (pick) pickKeys(shared.model, keys, event);
     });
+  }
+
+  /** This function makes the link of a cell. A link to an other site opens in a new tab, and it gives no access to this page. */
+  function makeLink(link: ShapeLink, text: string): HTMLAnchorElement {
+    const anchor = make("a", "visuals-table-link");
+    anchor.setAttribute("href", link.href);
+    if (/^https?:/i.test(link.href)) {
+      anchor.setAttribute("target", "_blank");
+      anchor.setAttribute("rel", "noopener noreferrer");
+    }
+    anchor.textContent = text;
+    return anchor;
   }
 
   /** This function makes the table of a part. The box of the table scrolls, and a keyboard can scroll it. */
@@ -155,10 +182,10 @@ export function createShapeTable(container: HTMLElement, options: ShapeTableOpti
       const cells = part.columns.map((column, at) => {
         const value = row[at] ?? null;
         const text = options.cell?.(value, column) ?? shapeCellText(value, column);
-        if (at === 0) return head(text, "row", column.kind);
-        const cell = make("td", "visuals-table-cell");
-        cell.setAttribute("data-kind", column.kind);
-        cell.textContent = text;
+        const cell = at === 0 ? head(text, "row", column.kind) : make("td", "visuals-table-cell");
+        if (at !== 0) cell.setAttribute("data-kind", column.kind);
+        if (isShapeLink(value)) cell.replaceChildren(makeLink(value, text));
+        else cell.textContent = text;
         return cell;
       });
       line.append(...cells);
@@ -185,11 +212,15 @@ export function createShapeTable(container: HTMLElement, options: ShapeTableOpti
     return box;
   }
 
+  /** This function records each render with a span and the metrics of the render. */
+  const render = renderTelemetry("table", options.telemetry);
+
   /** This function shows the tables, and the message for data with a fault or with no row. A part with no row has no table. */
-  function draw(): void {
+  function draw(): ChartRenderFacts {
     const filled = table.parts.filter((part) => part.rows.length > 0);
     const fault = table.faults[0];
-    set(element, "data-state", fault !== undefined ? "fault" : filled.length === 0 ? "empty" : "ready");
+    const state = fault !== undefined ? "fault" : filled.length === 0 ? "empty" : "ready";
+    set(element, "data-state", state);
     set(element, "aria-label", label);
     message.hidden = fault === undefined && filled.length > 0;
     message.textContent = fault !== undefined ? words.fault(fault.message) : filled.length === 0 ? words.empty : "";
@@ -204,10 +235,11 @@ export function createShapeTable(container: HTMLElement, options: ShapeTableOpti
       if (row !== undefined) stopAt(row, stop?.focus === true);
     }
     showSelection();
+    return { state, marks: filled.reduce((count, part) => count + part.rows.length, 0) };
   }
 
   container.append(element);
-  draw();
+  render("create", draw);
   const unlisten = selection?.model.listen(showSelection);
   let on = true;
 
@@ -218,7 +250,7 @@ export function createShapeTable(container: HTMLElement, options: ShapeTableOpti
       shape = look?.shape ?? shape;
       label = look?.label ?? label;
       table = tableOf(shape, data);
-      draw();
+      render("data", draw);
     },
     dispose(): void {
       if (!on) return;

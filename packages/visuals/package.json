@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/package",
   "name": "@mark1russell7/visuals",
-  "version": "0.6.3",
+  "version": "0.7.0",
   "description": "3D stages for data on three.js: a camera that a person moves, views by name, picking, highlights and themes, a globe of the Earth, and the shared marks of the viewers as data.",
   "license": "MIT",
   "repository": {
@@ -24,7 +24,9 @@
     "webgl",
     "marks",
     "labels",
-    "charts"
+    "charts",
+    "graph",
+    "tree"
   ],
   "type": "module",
   "sideEffects": [
@@ -53,12 +55,23 @@
     "./charts/bars": "./src/charts/bars.ts",
     "./charts/bundle": "./src/charts/bundle.ts",
     "./charts/catalog": "./src/charts/catalog.ts",
+    "./charts/chips": "./src/charts/chips.ts",
     "./charts/core": "./src/charts/core.ts",
+    "./charts/dag": "./src/charts/dag.ts",
     "./charts/fan": "./src/charts/fan.ts",
+    "./charts/flow": "./src/charts/flow.ts",
+    "./charts/graph": "./src/charts/graph.ts",
+    "./charts/graph-routes": "./src/charts/graph-routes.ts",
+    "./charts/heat": "./src/charts/heat.ts",
+    "./charts/held": "./src/charts/held.ts",
     "./charts/lanes": "./src/charts/lanes.ts",
+    "./charts/lenses": "./src/charts/lenses.ts",
     "./charts/line": "./src/charts/line.ts",
+    "./charts/otel": "./src/charts/otel.ts",
     "./charts/queue": "./src/charts/queue.ts",
     "./charts/ranges": "./src/charts/ranges.ts",
+    "./charts/rollout": "./src/charts/rollout.ts",
+    "./charts/stepper": "./src/charts/stepper.ts",
     "./charts/table": "./src/charts/table.ts",
     "./charts.css": "./styles/charts.css",
     "./package.json": "./package.json"
@@ -74,26 +87,34 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
   },
   "dependencies": {
+    "@mark1russell7/collections": "^0.12.1",
     "@mark1russell7/geo": "^0.5.0",
     "@mark1russell7/layout-contract": "^0.12.0",
     "@mark1russell7/optional": "^1.7.0",
-    "@mark1russell7/otel-ts": "^0.16.9"
+    "@mark1russell7/otel-ts": "^0.16.9",
+    "@mark1russell7/rigor-statistics": "^0.2.45",
+    "@opentelemetry/api": "^1.10.0"
   },
   "peerDependencies": {
+    "@mark1russell7/highways": "^0.20.0",
     "three": ">=0.187.0"
   },
   "peerDependenciesMeta": {
+    "@mark1russell7/highways": {
+      "optional": true
+    },
     "three": {
       "optional": true
     }
   },
   "devDependencies": {
     "@mark1russell7/cue": "^2.0.0",
+    "@mark1russell7/highways": "^0.20.0",
+    "@mark1russell7/rigor-bench": "^0.3.36",
     "@mark1russell7/rigor-generators": "^0.2.9",
     "@mark1russell7/rigor-testkit": "^0.2.16",
     "@mark1russell7/splay": "^0.2.8",
-    "@mark1russell7/text": "^0.0.38",
-    "@opentelemetry/api": "^1.10.0",
+    "@mark1russell7/text": "^0.0.40",
     "@opentelemetry/api-logs": "^0.223.0",
     "@opentelemetry/sdk-logs": "^3.2.0",
     "@opentelemetry/sdk-metrics": "^3.2.0",
@@ -102,6 +123,7 @@
     "@types/three": "^0.187.0",
     "@vitest/coverage-v8": "^5.0.3",
     "fast-check": "^4.10.2",
+    "ireko": "^0.2.11",
     "three": "^0.187.0",
     "tsdown": "^0.23.1",
     "typescript": "^7.0.2",
@@ -208,25 +230,70 @@
         "import": "./build/charts/catalog.js",
         "default": "./build/charts/catalog.js"
       },
+      "./charts/chips": {
+        "types": "./build/charts/chips.d.ts",
+        "import": "./build/charts/chips.js",
+        "default": "./build/charts/chips.js"
+      },
       "./charts/core": {
         "types": "./build/charts/core.d.ts",
         "import": "./build/charts/core.js",
         "default": "./build/charts/core.js"
+      },
+      "./charts/dag": {
+        "types": "./build/charts/dag.d.ts",
+        "import": "./build/charts/dag.js",
+        "default": "./build/charts/dag.js"
       },
       "./charts/fan": {
         "types": "./build/charts/fan.d.ts",
         "import": "./build/charts/fan.js",
         "default": "./build/charts/fan.js"
       },
+      "./charts/flow": {
+        "types": "./build/charts/flow.d.ts",
+        "import": "./build/charts/flow.js",
+        "default": "./build/charts/flow.js"
+      },
+      "./charts/graph": {
+        "types": "./build/charts/graph.d.ts",
+        "import": "./build/charts/graph.js",
+        "default": "./build/charts/graph.js"
+      },
+      "./charts/graph-routes": {
+        "types": "./build/charts/graph-routes.d.ts",
+        "import": "./build/charts/graph-routes.js",
+        "default": "./build/charts/graph-routes.js"
+      },
+      "./charts/heat": {
+        "types": "./build/charts/heat.d.ts",
+        "import": "./build/charts/heat.js",
+        "default": "./build/charts/heat.js"
+      },
+      "./charts/held": {
+        "types": "./build/charts/held.d.ts",
+        "import": "./build/charts/held.js",
+        "default": "./build/charts/held.js"
+      },
       "./charts/lanes": {
         "types": "./build/charts/lanes.d.ts",
         "import": "./build/charts/lanes.js",
         "default": "./build/charts/lanes.js"
       },
+      "./charts/lenses": {
+        "types": "./build/charts/lenses.d.ts",
+        "import": "./build/charts/lenses.js",
+        "default": "./build/charts/lenses.js"
+      },
       "./charts/line": {
         "types": "./build/charts/line.d.ts",
         "import": "./build/charts/line.js",
         "default": "./build/charts/line.js"
+      },
+      "./charts/otel": {
+        "types": "./build/charts/otel.d.ts",
+        "import": "./build/charts/otel.js",
+        "default": "./build/charts/otel.js"
       },
       "./charts/queue": {
         "types": "./build/charts/queue.d.ts",
@@ -237,6 +304,16 @@
         "types": "./build/charts/ranges.d.ts",
         "import": "./build/charts/ranges.js",
         "default": "./build/charts/ranges.js"
+      },
+      "./charts/rollout": {
+        "types": "./build/charts/rollout.d.ts",
+        "import": "./build/charts/rollout.js",
+        "default": "./build/charts/rollout.js"
+      },
+      "./charts/stepper": {
+        "types": "./build/charts/stepper.d.ts",
+        "import": "./build/charts/stepper.js",
+        "default": "./build/charts/stepper.js"
       },
       "./charts/table": {
         "types": "./build/charts/table.d.ts",

@@ -1,13 +1,18 @@
 import { byId, copyText, setupTheme } from "@mark1russell7/site-pages/chrome";
 import { startBars } from "./bars-demo.ts";
+import { startBookings } from "./bookings-demo.ts";
 import { startDemo } from "./demo.ts";
 import { startFan } from "./fan-demo.ts";
+import { startFlow } from "./flow-demo.ts";
+import { startGraph } from "./graph-demo.ts";
+import { startHeat } from "./heat-demo.ts";
 import { startLanes } from "./lanes-demo.ts";
 import { startLine } from "./line-demo.ts";
 import { startLinked } from "./linked-demo.ts";
 import { startQueue } from "./queue-demo.ts";
 import { startRanges } from "./ranges-demo.ts";
 import { startRoom } from "./room.ts";
+import { startScheduler } from "./scheduler-demo.ts";
 
 setupTheme(byId<HTMLButtonElement>("theme"), "theme");
 
@@ -48,6 +53,8 @@ startFan({
   table: byId("fan-table"),
 });
 
+startBookings(byId("bookings"));
+
 startLanes({
   picture: byId("lanes"),
   title: byId("lanes-title"),
@@ -56,6 +63,14 @@ startLanes({
   nowText: byId("lanes-now-text"),
   read: byId("lanes-read"),
   table: byId("lanes-table"),
+});
+
+startGraph({
+  picture: byId("graph"),
+  title: byId("graph-title"),
+  views: byId("graph-views"),
+  read: byId("graph-read"),
+  table: byId("graph-table"),
 });
 
 startLine({
@@ -72,6 +87,21 @@ startBars({
   views: byId("bars-views"),
   read: byId("bars-read"),
   table: byId("bars-table"),
+});
+
+startFlow({
+  picture: byId("flow"),
+  title: byId("flow-title"),
+  views: byId("flow-views"),
+  read: byId("flow-read"),
+});
+
+startHeat({
+  picture: byId("heat"),
+  title: byId("heat-title"),
+  views: byId("heat-views"),
+  read: byId("heat-read"),
+  table: byId("heat-table"),
 });
 
 startLinked({
@@ -98,6 +128,14 @@ startRanges({
   views: byId("ranges-views"),
   read: byId("ranges-read"),
   table: byId("ranges-table"),
+});
+
+startScheduler({
+  lenses: byId("scheduler-lenses"),
+  player: byId("scheduler-player"),
+  queue: byId("scheduler-queue"),
+  rollout: byId("scheduler-rollout"),
+  dag: byId("scheduler-dag"),
 });
 
 // The conversation has its own layout engines. The page loads them after the two stages, so the globe does not wait.

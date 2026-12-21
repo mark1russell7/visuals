@@ -20,8 +20,9 @@ The package has the entries and the four style sheets of this list:
 - The entry `/graph` has the stage of a flat picture, for example a graph of boxes and edges. It does not need `three`.
 - The entry `/slabs` has a board of slabs as data, its probe, its views and its still picture as SVG. It does not need `three`.
 - The entry `/orbits` has the marks that move around a ball, and a title that rolls. It also needs `three`.
-- The entry `/charts` has the flat charts of a page. It does not need `three`. The charts are a fan for a forecast, lanes of work, a queue, range cards, a line chart and a bar chart.
-- Each chart has an entry of its own: `/charts/bars`, `/charts/fan`, `/charts/lanes`, `/charts/line`, `/charts/queue` and `/charts/ranges`. The entry `/charts/core` has their shared parts.
+- The entry `/charts` has the flat charts of a page. It does not need `three`. The charts are a fan for a forecast, lanes of work, a queue, range cards, a line chart, a bar chart and a heat map. It also has a rollout of policies, the finish of a task graph and a view of a graph or a tree.
+- Each chart has an entry of its own: `/charts/bars`, `/charts/fan`, `/charts/graph`, `/charts/heat`, `/charts/lanes`, `/charts/line`, `/charts/queue` and `/charts/ranges`. The entry `/charts/core` has their shared parts.
+- The entries `/charts/lenses`, `/charts/stepper`, `/charts/rollout` and `/charts/dag` have the views of a scheduler.
 - The entry `/charts/catalog` has the records of the charts for a catalog of components, as plain data.
 - The entry `/charts/table` gives the data of each shape of `@mark1russell7/splay/shapes` as a table. It is the table view of a chart.
 - The entry `/charts/bundle` gives the bar chart, the line chart, their shared parts and the table view in one file, with no three.js.
@@ -572,8 +573,10 @@ const scrubber = createScrubber(document.body, {
 - `onChange` gets each new state. The control knows nothing about the picture, so it works with each stage and each page.
 - `setReplay`, `setTimes` and `setLabels` change the control from the page, for example after new data.
 - The control writes no inline style and no inline script, so it works under a strict content security policy.
+- For a person who asks for less motion, a replay does not start by itself. A replay then goes in steps of `STILL_STEP`, one second.
 
 The style sheet is plain CSS. A bundler takes it from the import. A page with no bundler links to the file of the package.
+A page that cannot load the file uses `adoptScrubberStyle(document)`. The entry then gives its own style sheet to the document.
 The control takes its font and the color of its text from the page.
 
 | Variable | What it sets | Default |
@@ -1102,6 +1105,7 @@ stage?.refresh();
 - A box with no room for its larger size stays as it is, with its name at its place.
 - In `plainLooks`, the name of a box with children keeps a height that a person can read, until the box is small on the screen.
 - In `plainLooks`, a box with children that has a highlight keeps its name at each size.
+- With the option `keepNames`, each box with no child keeps a readable name too, and the box becomes larger around it.
 - At the zoom 1 or less, the lines and the signs keep their size on the screen. Above it, they grow with the boxes.
 - The selected record and the records at it stay clear. Each other record has less color, and the colors change in a short time.
 - `setFocus` sets the records of the focus from the page. The option `focus: "none"` stops the focus of the selection.
@@ -1607,7 +1611,163 @@ chart.setData({ items: data.items.slice(0, 3) });
 
 The entry `/charts/catalog` has `BARS_RECORD`, the record of this chart. It names the shape `categories`, the JSON Schema of the props, and `mountBars` as the live component.
 `mountBars` gives the event `pick` with `BarsPicked`, and the event `select` with `BarsSelected`. A select always has the names of its bar, not `null`.
+A `mountBars` with no `emit` has no select: its slider tells no select keys, and its plot shows no pointer for a click.
 `mountLine` and `mountBars` also take the input `logger`.
+
+### The cut of a long name
+
+The home of truncation is `@mark1russell7/text`. This chart cuts a long name with its own function, in `src/text-fit.ts`.
+
+- `truncate` of `@mark1russell7/text/length` adds 2,156 bytes to `/charts/bars`: from 46,742 to 48,898 bytes on 2026-12-19.
+- The budget of the entry is 47,600 bytes, and only a new part of the view can raise it.
+- `truncate` cuts to a count of units, not to a width. Thus the search for the width stays in this package in each case.
+- The local cut keeps each code point whole, not each grapheme. It can cut a flag in two, or remove a combining accent.
+- Measure again when `@mark1russell7/text` has a smaller cut, or when the view gets a larger budget.
+
+The flow chart cuts the name of a node with the same function, so that the name and its amount stay in the picture.
+
+## Lanes from rows of spans
+
+The lanes also draw the data of the shape `lanes` of `@mark1russell7/splay/shapes`, with no code for the data.
+The data has one list, `spans`. Each row has a `lane`, a `start`, an `end` and an optional `label`.
+
+```ts
+import { lanesOfSpans, mountLanes } from "@mark1russell7/visuals/charts/lanes";
+import "@mark1russell7/visuals/charts.css";
+
+const rows = {
+  spans: [
+    { lane: "Main hall", start: 0, end: 3_600_000, label: "Yoga" },
+    { lane: "Small room", start: 1_800_000, end: 7_200_000 },
+  ],
+};
+
+lanesOfSpans(rows).lanes.lanes.map((lane) => lane.name); // => ["Main hall", "Small room"]
+
+const mount = mountLanes(document.body, {
+  rows,
+  props: { label: "The bookings of the rooms" },
+  emit: (event, { row, lane }) => console.log(event, row, lane),
+});
+mount.update({ spans: rows.spans.slice(1) }, { label: "The bookings of the small room" });
+mount.destroy();
+```
+
+- The times are in milliseconds since 1970, as the check of the shape gives them. The chart shows them in UTC.
+- Each row has one bar in its lane. The lanes are in the sequence of their first rows.
+- A bar has the label of its row, or "Span" and the number of its row. Each bar has the size 1.
+- The props `now`, `from` and `to` are optional times.
+- The event `pick` gives the index of the row and its lane.
+- A chart that cannot draw shows the table of the shape, and the logger gets one warning.
+  That occurs for a row with a fault and for more lanes than `LANES_MOUNT_LIMIT`.
+
+The entry `/charts/catalog` has `LANES_RECORD`, the record of this chart. It names the shape `lanes`, the JSON Schema of the props, and `mountLanes` as the live component.
+
+With `utc: true`, the data of `createLanes` also has times in milliseconds, with dates and ticks at full units in UTC.
+With `whole: true`, each tick of the sizes is a whole number.
+
+## Heat map
+
+The entry `/charts` also has the heat map: one value for each pair of a row and a column. It draws the shape `matrix` of `@mark1russell7/splay/shapes`.
+A group by two columns of a table gives this data.
+
+```ts
+import { checkHeat, createHeat, heatModel, type HeatData } from "@mark1russell7/visuals/charts/heat";
+import "@mark1russell7/visuals/charts.css";
+
+const data: HeatData = {
+  cells: [
+    { row: "Build", column: "Linux", value: 42 },
+    { row: "Build", column: "Windows", value: 21 },
+    { row: "Test", column: "Linux", value: 64 },
+    { row: "Test", column: "Windows", value: 33 },
+    { row: "Docs", column: "Linux", value: 12 },
+  ],
+};
+
+checkHeat(data); // => []
+const model = heatModel(data, { size: { width: 640, height: 0 }, whole: true });
+model.cells.length; // => 6: the pair Docs and Windows has a cell with no value
+model.legend.map((entry) => entry.text); // => ["0 to 20", "20 to 40", "40 to 60", "60 to 80"]
+
+const view = createHeat(document.body, {
+  label: "Jobs of each step on each system",
+  data,
+  whole: true,
+  onCell: (cell) => console.log(cell?.row, cell?.column),
+  onSelect: (cell) => console.log("selected", cell.row, cell.column),
+});
+view.setCell({ row: "Test", column: "Linux" });
+```
+
+- Each pair of a row and a column has one cell. A pair with no item has a cell with no color, and its text is "No value".
+- The color of a cell comes from the step of its value. The ends of the steps are round numbers, and the option `steps` gives their count, from 2 to 6.
+- The style sheet has seven colors from `--chart-heat-low` to `--chart-heat-high`. Each color has a different lightness, so a person who does not see each color reads the scale.
+- A larger value does not have a lighter color. A property test holds this rule.
+- A cell shows its number when the number fits. The number on a strong color has the color of the surface.
+- The cells are a grid with a head for each row and each column. Each cell is a stop of the keyboard. The arrow keys, Home, End, Page Up and Page Down move between the cells.
+- A screen reader reads the row, the column and the value of each cell. A name that does not fit is shorter, and a screen reader reads the full name.
+- Enter, Space or a click selects a cell, and Escape removes the choice.
+- `heatOmissions` gives a count of steps that the chart does not use. The view logs it to the option `logger`, as the line chart does.
+- Each render gets a span and the metrics of the render, with the option `telemetry`. The count of the marks is the count of the items.
+- The procedure `charts.heat` of `@procedures/visuals` gives the scale, the legend and the cells as one JSON call.
+- The table view of the chart is `tableOf("matrix", data)` of the entry `/charts/table`.
+- The chart writes no inline style and no inline script, so it works under a strict content security policy.
+
+The entry `/charts/catalog` has `HEAT_RECORD`, the record of this chart. It names the shape `matrix`, the JSON Schema of the props, and `mountHeat` as the live component.
+`mountHeat` gives the event `pick` with `HeatPicked`, and the event `select` with the row and the column of the cell.
+
+## Graph and tree
+
+The entry `/charts/graph` draws the data of the shapes `graph` and `tree` of `@mark1russell7/splay` as boxes and routed edges.
+The view has no layout of its own. The boxes come from [`ireko`](https://www.npmjs.com/package/ireko), and the routes come from a router that the page gives.
+
+```ts
+import { checkGraph, createGraph, graphPicture, graphPictureFaults, type GraphInput } from "@mark1russell7/visuals/charts/graph";
+import { graphRoutes } from "@mark1russell7/visuals/charts/graph-routes";
+import "@mark1russell7/visuals/charts.css";
+
+const input: GraphInput = {
+  shape: "graph",
+  data: {
+    nodes: [{ id: "web", label: "Web shop" }, { id: "api" }, { id: "db", label: "Database" }],
+    edges: [{ source: "web", target: "api" }, { source: "api", target: "db" }],
+  },
+};
+
+checkGraph(input); // => []
+
+// The picture as plain data, with no browser: a box for each node and a route for each edge.
+const { picture } = graphPicture(input, { router: graphRoutes() });
+picture?.nodes.length; // => 3
+graphPictureFaults(picture!, 3); // => []
+
+const chart = createGraph(document.body, {
+  label: "The services of the shop",
+  input,
+  router: graphRoutes(),
+  onNode: (index) => {
+    console.log(index);
+  },
+});
+
+// A tree: a node with no parent is a root, and each root has its own tree.
+chart.setInput({ shape: "tree", data: { nodes: [{ id: "lead" }, { id: "web", parent: "lead" }] } }, { direction: "right" });
+```
+
+- A graph gets the strategy `layers` of `ireko`, and each tree gets the strategy `tree`. The option `direction` puts the edges down or to the right.
+- `graphRoutes` of the entry `/charts/graph-routes` gives the corner router of `@mark1russell7/highways`. Each edge then goes around the boxes. With no router, the edges get the router `avoid` of `ireko`.
+- `@mark1russell7/highways` is an optional peer dependency. Install it only for the entry `/charts/graph-routes`.
+- The entry `/charts/graph` holds the code of `ireko`, so a page with no bundler loads it. It has its own size budget. The router has approximately 1 MB of code, so it is not in this entry.
+- `graphPictureFaults` gives the faults of a picture: a node with no box, two boxes that overlap, or an edge off its two boxes. The tests and the view use it.
+- `checkGraph` gives the faults of the data: an id two times, an edge to a missing node, a cycle of parents, or over 400 nodes. The view then shows the fault and the table of the data.
+- A label that is longer than 32 characters ends with `…` in its box. The readout and the table show the full label.
+- The view does not draw an edge from a node to itself. It logs each part that it does not draw, the findings of `ireko` and the faults of the data to the option `logger`.
+- A click on a box or the slider chooses a node. The readout shows its edges, and the edges of the chosen node have more color.
+- The view writes no inline style and no inline script.
+
+The entry `/charts/catalog` has `GRAPH_RECORD` and `TREE_RECORD`. They name the shapes `graph` and `tree`, and `mountGraph` and `mountTree` as the live components.
+`mountGraph` and `mountTree` give the event `pick` with `GraphPicked`, and they also take the inputs `logger` and `router`.
 
 ## The table of a shape
 
@@ -1643,6 +1803,58 @@ view.setData({ ...data, edges: [] });
 - The view has a caption, a head for each column and a head for each row. A keyboard scrolls a wide table.
 - The view has no limit on its rows. For many thousands of rows, give it a part of the data.
 - `SHAPE_TABLES` has the table of each shape. `shapeTableGaps` compares it with a registry of shapes, and it names each shape that has no table.
+- A column of the kind `link` shows a link in each cell. In the shape `table`, a field with records `{ href, text }` gives such a column.
+- A link has an `http:` or `https:` address, or a path or a fragment of the same site. Each other address stays as a text, with no link.
+- A link to an other site opens in a new tab, with no access to the page. `shapeLinkOf` and `shapeLinkHref` read a link with the same rules.
+
+```ts
+const sellers = { rows: [{ item: "Power bank", seller: { href: "https://shop.example/pack", text: "Shop" } }] };
+createShapeTable(document.body, { label: "The sellers", shape: "table", data: sellers });
+```
+
+## The held bar
+
+The entry `/charts/held` gives a thin bar of an amount that a person holds against the amount that they need.
+The bar has the held part and a tick at the need. It can also have a part up to the best case, and a dashed gap to the need.
+
+```ts
+import { createHeldBar, heldScale } from "@mark1russell7/visuals/charts/held";
+import "@mark1russell7/visuals/charts.css";
+
+const bars = [
+  { held: 2.1, upTo: 4, need: 6 },
+  { held: 8, need: 6 },
+];
+const scale = heldScale(bars);
+const hours = (value: number) => `${value.toFixed(1)} h`;
+
+for (const [at, bar] of bars.entries()) {
+  createHeldBar(document.body, { label: `Option ${String(at + 1)}`, bar, scale, format: hours });
+}
+// The texts are "2.1 h of 6.0 h, up to 4.0 h, 3.9 h short" and "8.0 h of 6.0 h, 2.0 h spare".
+```
+
+- The text above the bar tells each value, so the bar is not the only source. A screen reader reads the text and skips the picture.
+- Give the same `scale` to each bar of a table. Then the same length is the same amount in each row. `heldScale` gives the largest value of the bars.
+- `heldPicture` gives the fractions of the parts and the text with no browser. `checkHeld` gives the faults of the values.
+- Values with a fault show the fault and no picture. The view logs a warning with the fault, as the other charts do.
+
+## The fit chip
+
+The entry `/charts/chips` gives a chip with the word of a fit and a tone of the status palette: `good`, `warning`, `serious`, `critical` or `unknown`.
+
+```ts
+import { createFitChip } from "@mark1russell7/visuals/charts/chips";
+import "@mark1russell7/visuals/charts.css";
+
+const chip = createFitChip(document.body, { chip: { word: "fits at idle", tone: "warning" } });
+chip.setChip({ word: "does not fit", tone: "critical" });
+```
+
+- The word has the color of the text. Only the sign has the color of the tone.
+- Each tone has a sign of a different shape: a check, a triangle, a diamond, a cross and a ring. Thus the color is not the only source.
+- A chip with no word gets the word of its tone. A tone that the palette does not have gives the tone `unknown`, and the view logs a warning.
+- A tone is a state. A chart does not use the color of a tone for a series.
 
 ## One selection in many viewers
 
@@ -1703,6 +1915,148 @@ stop();
 - New data keeps the selection. A key that no viewer has stays in the set until the page removes it.
 - `mountBars` and `mountLine` take the same input `selection`.
 
+## A lens bar
+
+A lens bar is a row of named strategies, for example the rules for the order of a queue. A person chooses one.
+
+```ts
+import { createLensBar } from "@mark1russell7/visuals/charts/lenses";
+import { createSelection } from "@mark1russell7/visuals/charts/core";
+import "@mark1russell7/visuals/charts.css";
+
+const choice = createSelection(["fifo"]);
+const lenses = [{ id: "fifo", name: "FIFO", say: "The oldest job starts first." }, { id: "sjf", name: "Shortest first" }];
+createLensBar(document.querySelector("#order")!, { label: "The order of the queue", lenses, choice });
+choice.listen((keys) => console.log([...keys][0]));
+```
+
+- Give one choice to each bar of a page. Each bar then shows the same lens, and each view that listens changes with it.
+- The bar has one tab stop. The arrow keys, `Home` and `End` choose a lens.
+
+`mountLensBar` puts a lens bar in a page for a host of components. It reads the shape `options` of `@mark1russell7/splay/shapes`.
+
+- Each option is one lens. Its `title` is the text of the button, and its `summary` is the sentence of the lens.
+- The prop `lens` gives the first chosen lens. The event `lens` gives the id of a lens that a person chooses.
+
+The entry `/charts/catalog` has `LENSES_RECORD`, the record of this bar. It names the shape `options`, the JSON Schema of the props, and `mountLensBar` as the live component.
+
+## A tick stepper
+
+The stepper plays a pure function that gives the next state from a state. The page draws each state.
+
+```ts
+import { createStepper } from "@mark1russell7/visuals/charts/stepper";
+
+createStepper(document.querySelector("#player")!, {
+  label: "The ticks of the queue",
+  start: 6,
+  tick: (waiting) => (waiting > 0 ? waiting - 1 : undefined),
+  draw: (waiting) => console.log(waiting),
+});
+```
+
+- The player has the buttons Play or Pause, Step and Reset. A tick function that gives `undefined` ends the process.
+- With `autoplay`, the player starts by itself. It waits for a person who asks for less motion.
+- A player out of view or on a hidden page does not tick.
+
+## A rollout of policies
+
+The rollout compares policies over the same sampled futures. Each future gives a delay and a wait for each policy.
+The cost is the weight times the delay, plus the wait.
+
+```ts
+import { createRollout } from "@mark1russell7/visuals/charts/rollout";
+
+const policies = [
+  { id: "hold", name: "Hold now", delay: [1, 1], wait: [10, 30] },
+  { id: "fill", name: "Fill freely", delay: [5, 9], wait: [2, 2] },
+];
+createRollout(document.querySelector("#rollout")!, { label: "The cost of each rule", rollout: { policies }, weight: 1 });
+```
+
+- Each policy is a ridge of its cost, with a line at the median. A control changes the weight.
+- The table gives the mean cost, the cost at p90 and the opportunity cost of each policy. It marks the lowest mean cost.
+- The opportunity cost is the mean cost above the best policy of the same future.
+- The page gives the results of its simulation. This entry has no simulator.
+
+`mountRollout` puts a rollout in a page for a host of components. It reads the shape `options`.
+
+- Each option is a policy. Its measures `delay` and `wait` give one value for each future, in the sequence of the rows.
+- The chart does not read other measures. The logger gets one warning with their names.
+- The props `weight` and `maxWeight` set the control. The event `weight` gives the weight that a person sets.
+
+The entry `/charts/catalog` has `ROLLOUT_RECORD`, the record of this chart. It names the shape `options`, the JSON Schema of the props, and `mountRollout` as the live component.
+
+## The finish of a task graph
+
+This view shows the finish time for each count of workers, and the critical path.
+
+```ts
+import { createDag } from "@mark1russell7/visuals/charts/dag";
+
+createDag(document.querySelector("#finish")!, {
+  label: "The finish of the release",
+  dag: {
+    tasks: [{ id: "core", name: "Core" }, { id: "ship", name: "Ship", deps: ["core"] }],
+    finish: [{ workers: 1, p10: 8, p50: 10, p90: 14, critical: { core: 1, ship: 1 } }],
+  },
+});
+```
+
+- Each row has a bar from p10 to p90 with a tick at the median. A person chooses a count of workers.
+- The chosen count gives the share of each task on the critical path, and the path itself.
+- The page gets the results from a Monte Carlo, for example `simulate` of `@mark1russell7/scheduler`. The view draws no picture of the graph.
+
+### The spread of the finish, from the runs
+
+A page with the runs of the Monte Carlo gives them to `dagFinishOf`. Each run has its finish time and the tasks of its critical path.
+
+```ts
+import { createDag, dagFinishOf, type DagRun } from "@mark1russell7/visuals/charts/dag";
+
+const runs: DagRun[] = [
+  { end: 9, critical: ["core", "ship"] },
+  { end: 11, critical: ["core", "ship"] },
+  { end: 15, critical: ["core", "ship"] },
+];
+createDag(document.querySelector("#finish")!, {
+  label: "The finish of the release",
+  dag: { tasks: [{ id: "core", name: "Core" }, { id: "ship", name: "Ship", deps: ["core"] }], finish: [dagFinishOf(1, runs)] },
+});
+```
+
+- `dagFinishOf` gives the quantiles 0.1, 0.5 and 0.9, the share of each task on the critical path, and the finish of each run in `ends`.
+- A run with the finish `null` has no finish in its horizon. It counts in the shares, but not in the spread.
+- When the chosen count has `ends`, the view draws the spread: 30 bins of equal width, and a table of the three bands.
+- The band `half` goes to the median, the band `most` goes to the quantile 0.9, and the band `tail` is above it. Each band has a lighter color.
+- `dagSpread` gives the bins and the bands with no page. The procedure `charts.dagSpread` of `@procedures/visuals` gives the same data.
+
+## The telemetry of a render
+
+Five views record each render with a span and two metrics. They are the line chart, the lanes, the heat map, the flow chart and the table of a shape. The page gives them its tracer and its meter.
+
+```ts
+import { init } from "@mark1russell7/otel-ts";
+import { createLine } from "@mark1russell7/visuals/charts/line";
+import { chartTelemetry } from "@mark1russell7/visuals/charts/otel";
+
+init({ serviceName: "my-page" });
+const telemetry = chartTelemetry();
+
+createLine(document.body, { label: "Open items", data: { points: [{ time: 0, value: 3 }] }, telemetry });
+```
+
+- A view imports no package, so the page gives the option `telemetry`. `chartTelemetry` of the entry `/charts/otel` gives it from the providers that otel-ts registers.
+- Each render gets the span `visuals.chart.render`. Its attributes are the kind, the cause, the state and the count of the marks.
+- The cause is `create`, `data` or `size`. The state is `ready`, `empty` or `fault`.
+- Each render gets a point of `visuals.chart.renders` and of `visuals.chart.render.duration`, in seconds. Their attributes are the kind, the cause and the state.
+- A render that throws has the status `ERROR`, the event `exception` and the attribute `error.type` on its span and its points.
+- No signal has the name of the chart or a text of its data.
+- An error of the tracer or the meter of the page does not stop the chart. With no telemetry, a render records nothing.
+- `mountLine`, `mountLanes`, `mountHeat` and `mountFlow` take the same input `telemetry`. The table of a lanes chart that cannot draw gets it too.
+- The marks of the lanes are the bars that the chart draws. Data with a fault has no bar.
+- `CHART_METRICS`, `CHART_RENDER_SPAN` and `CHART_RENDER_ATTRIBUTES` give the names.
+
 ## The entries and the colors of the charts
 
 Each chart has an entry of its own. A page with no bundler loads only the chart that it shows.
@@ -1710,16 +2064,21 @@ Each chart has an entry of its own. A page with no bundler loads only the chart 
 | Entry | What it has |
 | --- | --- |
 | `/charts/bars` | The bar chart: its data, its check, its picture, its view and its mount function. |
+| `/charts/chips` | The fit chip: its tones, the signs of the tones and its view. |
 | `/charts/fan` | The fan: its data, its check, its picture and its view. |
-| `/charts/lanes` | The lanes: their data, their check, their picture and their view. |
+| `/charts/flow` | The flow chart: its data, its check, its picture, its view and its mount function. |
+| `/charts/heat` | The heat map: its data, its check, its scale, its picture, its view and its mount function. |
+| `/charts/held` | The held bar: its values, its check, its picture and its view. |
+| `/charts/lanes` | The lanes: their data, their check, their picture, their view and their mount function. |
 | `/charts/line` | The line chart: its data, its check, its picture, its view and its mount function. |
 | `/charts/queue` | The queue: its data, its check, its picture and its view. |
 | `/charts/ranges` | The range cards: their data, their check, their picture and their view. |
 | `/charts/table` | The table of each data shape: its columns, its rows and its view. |
 | `/charts/core` | The parts that the charts share: the axes, the frame of a plot, the shared words and the selection of many viewers. |
 | `/charts/bundle` | The names of `/charts/bars`, `/charts/line`, `/charts/core` and `/charts/table` in one file. A page with no bundler loads one file for these charts. |
-| `/charts` | Each name of the eight entries above. A page with a bundler imports from it. |
-| `/charts/catalog` | The records of the charts for a catalog of components. The line chart and the bar chart have a record. |
+| `/charts` | Each name of the twelve entries above. A page with a bundler imports from it. |
+| `/charts/otel` | `chartTelemetry`: the tracer and the meter of the charts from the providers of the page. It imports `@opentelemetry/api`. |
+| `/charts/catalog` | The records of the charts for a catalog of components. The line chart, the bar chart, the flow chart, the heat map, the lanes, the lens bar and the rollout have a record. |
 
 - The build measures the JavaScript of each chart: its entry and the shared files that the entry loads.
 - Each chart has its own budget in `tsdown.config.ts`, and the build stops above a budget.
@@ -1740,7 +2099,13 @@ The default colors of the series follow the property `color-scheme` of the page.
 | `--chart-series-1` | The color of the bands and of the middle line of a fan, of the first group of lanes and of a queue, of the bars of range cards, and of the first series of a line chart and of a bar chart. | A blue |
 | `--chart-series-2` | The color of the first line on top of a fan, of the second group of lanes and of a queue, and of the second series of a line chart and of a bar chart. | An orange |
 | `--chart-series-3` | The color of the second line on top of a fan, of the third group of lanes and of a queue, and of the third series of a line chart and of a bar chart. | A green |
+| `--chart-heat-low` | The lightest color of the scale of a heat map. | A pale blue |
+| `--chart-heat-high` | The strongest color of the scale of a heat map. The other colors mix the two colors. | A dark blue, and a pale blue on a dark surface |
 | `--chart-alert` | The color of the hatch of lanes, where the bars hold more than the capacity, of the bar of an aged item of a queue, and of a reference line with `alert: true`. | A red |
+| `--chart-good` | The status palette: the color of the sign of a fit chip of the tone `good`. | A green |
+| `--chart-warning` | The color of the sign of a fit chip of the tone `warning`. | A yellow |
+| `--chart-serious` | The color of the sign of a fit chip of the tone `serious`. | An orange |
+| `--chart-critical` | The color of the sign of a fit chip of the tone `critical`, and of the gap of a held bar. | `--chart-alert` |
 | `--chart-height` | The height of the picture. | `15rem` for a fan |
 | `--chart-lane-height` | The height of one lane, for lanes with no `--chart-height`. | `10rem` |
 | `--chart-queue-rows` | The count of the rows of chips of a queue with no `--chart-height`. One row is 29 pixels high. | `4` |

@@ -1,3 +1,4 @@
+import { lessMotion } from "../motion.ts";
 import { REPLAY_DURATION, REPLAY_SPEEDS, replayAdvance, replayKey, replayNextSpeed, replayPause, replaySeek, replayToggle, spanPart, spanTime, type Replay } from "../replay.ts";
 import { TICK_BOX, labelPlaces, tickPath, tickPlaces, type ScrubberLabel } from "./ticks.ts";
 
@@ -65,6 +66,12 @@ export interface Scrubber {
  */
 export const FRAME_LIMIT = 250;
 
+/**
+ * The time between two steps of a replay for a person who asks for less motion, in milliseconds.
+ * The picture then changes in a few large steps, and it has no continuous motion.
+ */
+export const STILL_STEP = 1000;
+
 const SVG = "http://www.w3.org/2000/svg";
 
 /** The outlines of the signs of the first button, in a box of 16 units. */
@@ -90,6 +97,8 @@ const STEP_BOTTOM = 26;
  * The slider is an `input` of the type `range`, so a pointer, a touch screen, a keyboard and a screen reader use it.
  * The arrow keys go from one change to the next change. The key Space starts and stops the replay.
  * The control knows nothing about the picture: `onChange` gets each new state.
+ *
+ * For a person who asks for less motion, a replay does not start by itself. A replay that the person starts goes in steps of `STILL_STEP`.
  */
 export function createScrubber(container: HTMLElement, options: ScrubberOptions): Scrubber {
   const page = container.ownerDocument;
@@ -97,7 +106,7 @@ export function createScrubber(container: HTMLElement, options: ScrubberOptions)
   const words: ScrubberWords = { ...SCRUBBER_WORDS, ...options.words };
   const duration = options.duration ?? REPLAY_DURATION;
   const speeds = options.speeds ?? REPLAY_SPEEDS;
-  let state = options.replay;
+  let state = lessMotion() ? replayPause(options.replay) : options.replay;
   let times = options.times ?? [];
   let labels = options.labels ?? [];
   let frame = 0;
@@ -217,7 +226,12 @@ export function createScrubber(container: HTMLElement, options: ScrubberOptions)
 
   function step(now: number): void {
     frame = 0;
-    const elapsed = Math.min(now - last, FRAME_LIMIT);
+    const still = lessMotion();
+    if (still && now - last < STILL_STEP) {
+      run();
+      return;
+    }
+    const elapsed = Math.min(now - last, still ? STILL_STEP : FRAME_LIMIT);
     last = now;
     change(replayAdvance(state, elapsed, duration), true);
   }

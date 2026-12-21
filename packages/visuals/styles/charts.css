@@ -5,14 +5,21 @@
  * on the chart or on an element around it:
  *
  *   --chart-ink       the texts of the legend and of the readout, and the names of the reference lines
- *   --chart-quiet     the texts of the axes, the names in the readout, the line of the chosen step, and the reference lines
+ *   --chart-quiet     the texts of the axes, the names in the readout, the line of the chosen step, the reference lines, and the notes of bars
  *   --chart-line      the lines of the grid
  *   --chart-surface   the color behind the chart: the ring of a dot, of a line and of the name of a reference line, and the line between two bars of a stack
  *   --chart-focus     the outline of the picture that has the keyboard
- *   --chart-series-1  the first series: the bands and the middle line of a fan, the first line of a line chart, the first group of lanes and of a queue, the bars of range cards, and the first series of a bar chart
- *   --chart-series-2  the second series: the first line of a fan, the second line of a line chart, the second group of lanes and of a queue, and the second series of a bar chart
- *   --chart-series-3  the third series: the second line of a fan, the third line of a line chart, the third group of lanes and of a queue, and the third series of a bar chart
+ *   --chart-series-1  the first series: the bins of the spread of a task graph, the boxes of a graph and the edges of its chosen node, the bands and the middle line of a fan, the bands from the first column of a flow, the first line of a line chart, the first group of lanes and of a queue, the bars of range cards, and the first series of a bar chart
+ *   --chart-series-2  the second series: the first line of a fan, the bands from the second column of a flow, the second line of a line chart, the second group of lanes and of a queue, and the second series of a bar chart
+ *   --chart-series-3  the third series: the second line of a fan, the bands from the third column of a flow, the third line of a line chart, the third group of lanes and of a queue, and the third series of a bar chart
+ *   --chart-heat-low  the lightest color of the scale of a heat map. The other colors mix it with --chart-heat-high
+ *   --chart-heat-high the strongest color of the scale of a heat map. Each step of the scale has a different lightness
+ *   --chart-graph-height  the largest height of the picture of a graph or a tree. A larger picture becomes smaller to fit
  *   --chart-alert     the hatch of lanes, where the bars hold more than the capacity, the aging bar of an aged item of a queue, and a reference line of an alert
+ *   --chart-good      the status palette: the sign of a fit chip of the tone good. A tone is a state, never a series
+ *   --chart-warning   the sign of a fit chip of the tone warning
+ *   --chart-serious   the sign of a fit chip of the tone serious
+ *   --chart-critical  the sign of a fit chip of the tone critical, and the gap of a held bar. The default is --chart-alert
  *   --chart-height    the height of the picture
  *   --chart-lane-height  the height of one lane of lanes, when the page gives no --chart-height
  *   --chart-queue-rows   the count of the rows of chips of a queue, when the page gives no --chart-height
@@ -31,6 +38,12 @@
   --_series-2: var(--chart-series-2, light-dark(#f47230, #e76624));
   --_series-3: var(--chart-series-3, light-dark(#00b894, #00a888));
   --_alert: var(--chart-alert, #dc3c3d);
+  --_good: var(--chart-good, #0aac23);
+  --_warning: var(--chart-warning, #fbb315);
+  --_serious: var(--chart-serious, #f18a59);
+  --_critical: var(--chart-critical, var(--_alert));
+  --_heat-low: var(--chart-heat-low, light-dark(#eef4fb, #172435));
+  --_heat-high: var(--chart-heat-high, light-dark(#08306b, #c6dbef));
   container-type: inline-size;
   color: var(--_ink);
   text-align: start;
@@ -85,6 +98,7 @@
 /* A steps axis goes from the left to the right in each language. A finger moves the page up and down, and the chart gets its move to the side. */
 .visuals-bars-plot,
 .visuals-fan-plot,
+.visuals-flow-plot,
 .visuals-lanes-plot,
 .visuals-line-plot,
 .visuals-queue-plot {
@@ -96,6 +110,7 @@
 
 /* The picture has the size of the plot, and one unit of the picture is one CSS pixel. */
 .visuals-fan-picture,
+.visuals-flow-picture,
 .visuals-lanes-picture,
 .visuals-line-picture,
 .visuals-queue-picture {
@@ -113,6 +128,7 @@
  */
 .visuals-bars-range,
 .visuals-fan-range,
+.visuals-flow-range,
 .visuals-lanes-range,
 .visuals-line-range,
 .visuals-queue-range,
@@ -133,6 +149,7 @@
 
 .visuals-bars-range:focus-visible + .visuals-bars-picture,
 .visuals-fan-range:focus-visible + .visuals-fan-picture,
+.visuals-flow-range:focus-visible + .visuals-flow-picture,
 .visuals-lanes-range:focus-visible + .visuals-lanes-picture,
 .visuals-line-range:focus-visible + .visuals-line-picture,
 .visuals-queue-range:focus-visible + .visuals-queue-picture {
@@ -143,6 +160,7 @@
 
 .visuals-bars-message,
 .visuals-fan-message,
+.visuals-flow-message,
 .visuals-lanes-message,
 .visuals-line-message,
 .visuals-queue-message {
@@ -159,6 +177,7 @@
 
 .visuals-bars-message[hidden],
 .visuals-fan-message[hidden],
+.visuals-flow-message[hidden],
 .visuals-lanes-message[hidden],
 .visuals-line-message[hidden],
 .visuals-queue-message[hidden] {
@@ -238,6 +257,7 @@
 /* The readout: the chosen step, then the value of each part. It keeps its height with no step, so the page below does not move. */
 .visuals-bars-readout,
 .visuals-fan-readout,
+.visuals-flow-readout,
 .visuals-lanes-readout,
 .visuals-line-readout,
 .visuals-queue-readout,
@@ -588,6 +608,8 @@
 
 /* The chart as one text. A person does not see it, and a screen reader reads it. */
 .visuals-bars-summary,
+.visuals-flow-summary,
+.visuals-graph-summary,
 .visuals-lanes-summary,
 .visuals-queue-summary,
 .visuals-ranges-summary,
@@ -1038,10 +1060,380 @@
 }
 
 /*
+ * The held bar: a text with each value, and a thin bar below it. The text tells each value, so the bar is never the only source.
+ * The track is a light step of the color of the held part. The gap to the need has a dashed border in the color of a critical state.
+ */
+/* A chart is a size container, but a held bar and a chip take their width from their content, for example in a cell of a table. */
+.visuals-held,
+.visuals-chip {
+  container-type: normal;
+}
+
+.visuals-held {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 7rem;
+}
+
+.visuals-held-text {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.visuals-held-picture {
+  display: block;
+  width: 100%;
+  height: 14px;
+  overflow: visible;
+}
+
+.visuals-held[data-state="fault"] .visuals-held-picture {
+  display: none;
+}
+
+.visuals-held-track {
+  fill: color-mix(in srgb, var(--_series-1) 16%, var(--_surface));
+}
+
+.visuals-held-up-to {
+  fill: color-mix(in srgb, var(--_series-1) 45%, var(--_surface));
+}
+
+.visuals-held-held {
+  fill: var(--_series-1);
+}
+
+.visuals-held-gap {
+  fill: color-mix(in srgb, var(--_critical) 14%, transparent);
+  stroke: var(--_critical);
+  stroke-width: 1px;
+  stroke-dasharray: 3 2;
+}
+
+.visuals-held-need {
+  stroke: var(--_ink);
+  stroke-width: 2px;
+  stroke-linecap: round;
+}
+
+/*
+ * The fit chip: a sign in the color of its tone, and its word in the color of the text.
+ * Each tone has a sign of a different shape, so the color is never the only source.
+ */
+.visuals-chip {
+  --_tone: var(--_quiet);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.0625rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--_tone) 55%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--_tone) 12%, var(--_surface));
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.visuals-chip[data-tone="good"] {
+  --_tone: var(--_good);
+}
+
+.visuals-chip[data-tone="warning"] {
+  --_tone: var(--_warning);
+}
+
+.visuals-chip[data-tone="serious"] {
+  --_tone: var(--_serious);
+}
+
+.visuals-chip[data-tone="critical"] {
+  --_tone: var(--_critical);
+}
+
+.visuals-chip-sign {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  overflow: visible;
+}
+
+.visuals-chip-shape {
+  fill: var(--_tone);
+  stroke: var(--_tone);
+  stroke-width: 1.75px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The check, the cross and the ring are lines. */
+.visuals-chip[data-tone="good"] .visuals-chip-shape,
+.visuals-chip[data-tone="critical"] .visuals-chip-shape,
+.visuals-chip[data-tone="unknown"] .visuals-chip-shape {
+  fill: none;
+}
+
+/* The link of a cell. A long address breaks at each character, so it does not make the table wider. */
+.visuals-table-link {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+
+.visuals-table-link:focus-visible {
+  outline: 2px solid var(--_focus);
+  outline-offset: 1px;
+}
+
+/*
+ * The heat map: a grid of cells with the names of the rows and of the columns as its heads.
+ * The scale has seven colors from --chart-heat-low to --chart-heat-high. Each color mixes more of the strong color, so the lightness changes at each step.
+ * A person who does not see each color thus reads the scale. A larger level never has a lighter color.
+ */
+.visuals-heat [data-level="1"] {
+  --_heat: var(--_heat-low);
+}
+
+.visuals-heat [data-level="2"] {
+  --_heat: color-mix(in oklab, var(--_heat-high) 17%, var(--_heat-low));
+}
+
+.visuals-heat [data-level="3"] {
+  --_heat: color-mix(in oklab, var(--_heat-high) 33%, var(--_heat-low));
+}
+
+.visuals-heat [data-level="4"] {
+  --_heat: color-mix(in oklab, var(--_heat-high) 50%, var(--_heat-low));
+}
+
+.visuals-heat [data-level="5"] {
+  --_heat: color-mix(in oklab, var(--_heat-high) 67%, var(--_heat-low));
+}
+
+.visuals-heat [data-level="6"] {
+  --_heat: color-mix(in oklab, var(--_heat-high) 83%, var(--_heat-low));
+}
+
+.visuals-heat [data-level="7"] {
+  --_heat: var(--_heat-high);
+}
+
+.visuals-heat-plot {
+  position: relative;
+  direction: ltr;
+}
+
+/* The columns have equal widths. The first column has the width of the names of the rows, from the model. */
+.visuals-heat-grid {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 1px;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.visuals-heat-head,
+.visuals-heat-name {
+  overflow: hidden;
+  color: var(--_quiet);
+  font-weight: normal;
+  white-space: nowrap;
+}
+
+.visuals-heat-head {
+  padding: 0 0 0.25rem;
+  text-align: center;
+}
+
+.visuals-heat-name {
+  padding: 0 0.375rem 0 0;
+  text-align: end;
+}
+
+.visuals-heat-cell {
+  height: 28px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--_heat, transparent);
+  color: var(--_ink);
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* The number on a strong color has the color of the surface, so it stays clear. */
+.visuals-heat-cell[data-strong] {
+  color: var(--_surface);
+}
+
+/* A pair with no value has no color, and a thin border tells its place. */
+.visuals-heat-cell:not([data-level]) {
+  box-shadow: inset 0 0 0 1px var(--_line);
+}
+
+.visuals-heat-cell[data-on] {
+  box-shadow: inset 0 0 0 2px var(--_ink);
+}
+
+.visuals-heat-cell:focus-visible {
+  outline: 2px solid var(--_focus);
+  outline-offset: 1px;
+}
+
+.visuals-heat[data-select] .visuals-heat-cell {
+  cursor: pointer;
+}
+
+.visuals-heat-swatch {
+  fill: var(--_heat);
+}
+
+.visuals-heat-probe {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.visuals-heat-message {
+  margin: 0 0 0.75rem;
+  color: var(--_quiet);
+  font-size: 0.875rem;
+}
+
+.visuals-heat-message[hidden] {
+  display: none;
+}
+
+.visuals-heat-readout {
+  min-height: 1.5em;
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+}
+
+/*
+ * The graph view: a box for each node and a route for each edge. The layout gives the size of the picture.
+ * The picture becomes smaller to fit the width of the chart and --chart-graph-height. It does not become larger.
+ */
+.visuals-graph-plot {
+  position: relative;
+  direction: ltr;
+}
+
+.visuals-graph-plot[hidden],
+.visuals-graph-message[hidden],
+.visuals-graph-readout[hidden],
+.visuals-graph-table[hidden] {
+  display: none;
+}
+
+.visuals-graph-picture {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  max-height: var(--chart-graph-height, 32rem);
+  margin-inline: auto;
+  overflow: visible;
+}
+
+/* The slider of the browser is not visible. It gives the nodes to a keyboard and to a screen reader. */
+.visuals-graph-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  opacity: 0;
+  pointer-events: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.visuals-graph-range:focus-visible + .visuals-graph-picture {
+  border-radius: 0.125rem;
+  outline: 2px solid var(--_focus);
+  outline-offset: 2px;
+}
+
+.visuals-graph-box {
+  fill: var(--_surface);
+  stroke: var(--_series-1);
+  stroke-width: 1.5px;
+}
+
+.visuals-graph-node {
+  cursor: pointer;
+}
+
+.visuals-graph-node[data-chosen="true"] .visuals-graph-box {
+  fill: color-mix(in srgb, var(--_series-1) 16%, var(--_surface));
+  stroke-width: 2.5px;
+}
+
+.visuals-graph-label {
+  fill: var(--_ink);
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.visuals-graph-route {
+  fill: none;
+  stroke: var(--_quiet);
+  stroke-width: 1.25px;
+  stroke-linejoin: round;
+}
+
+.visuals-graph-arrow {
+  fill: var(--_quiet);
+}
+
+/* The edges of the chosen node have the color of the first series. */
+.visuals-graph-edge[data-near="true"] .visuals-graph-route {
+  stroke: var(--_series-1);
+  stroke-width: 2px;
+}
+
+.visuals-graph-edge[data-near="true"] .visuals-graph-arrow {
+  fill: var(--_series-1);
+}
+
+.visuals-graph-message {
+  margin: 0 0 0.5rem;
+  color: var(--_quiet);
+  font-size: 0.875rem;
+}
+
+.visuals-graph-readout {
+  min-height: 1.5em;
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+}
+
+/*
  * With the colors of the system, each part has the color of the text. A dash pattern then tells the lines apart.
  * The sign of a line in the legend has the same pattern.
  */
 @media (forced-colors: active) {
+  .visuals-graph-box {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+
+  .visuals-graph-node[data-chosen="true"] .visuals-graph-box,
+  .visuals-graph-edge[data-near="true"] .visuals-graph-route {
+    stroke: Highlight;
+  }
+
+  .visuals-graph-arrow,
+  .visuals-graph-edge[data-near="true"] .visuals-graph-arrow {
+    fill: CanvasText;
+  }
+
   .visuals-chart {
     --_ink: CanvasText;
     --_quiet: CanvasText;
@@ -1052,6 +1444,51 @@
     --_series-2: CanvasText;
     --_series-3: CanvasText;
     --_alert: CanvasText;
+    --_good: CanvasText;
+    --_warning: CanvasText;
+    --_serious: CanvasText;
+    --_critical: CanvasText;
+    --_heat-low: Canvas;
+    --_heat-high: CanvasText;
+  }
+
+  /* The track of a held bar has only its border. The best case is gray, and the held part has the color of the text. */
+  .visuals-held-track {
+    fill: Canvas;
+    stroke: GrayText;
+    stroke-width: 1px;
+  }
+
+  .visuals-held-up-to {
+    fill: GrayText;
+  }
+
+  .visuals-held-gap {
+    fill: none;
+  }
+
+  /* A chip has the colors of the system. Its sign and its word tell the tone. */
+  .visuals-chip {
+    border-color: CanvasText;
+    background: Canvas;
+  }
+
+  /* The cells and the signs keep the scale of the system colors, so the lightness still tells the steps. */
+  .visuals-heat-cell,
+  .visuals-heat-swatch {
+    forced-color-adjust: none;
+  }
+
+  .visuals-heat-cell:not([data-strong]) {
+    color: CanvasText;
+  }
+
+  .visuals-heat-cell[data-strong] {
+    color: Canvas;
+  }
+
+  .visuals-heat-cell[data-on] {
+    box-shadow: inset 0 0 0 2px Highlight;
   }
 
   /* A ghost has only its border of dashes. The readout and the table tell the group of a bar. */
@@ -1137,5 +1574,412 @@
   .visuals-fan-line[data-series="3"],
   .visuals-line-line[data-series="3"] {
     stroke-dasharray: 1 4;
+  }
+}
+
+/*
+ * Flow. Each band goes from a source to a target, and its width is its amount. A band has the color of the column of its source.
+ * The bands are a thin layer of color, so a person sees the bands below a band. The chosen band has its full color.
+ */
+.visuals-flow-band {
+  --_band: var(--_series-1);
+  fill: light-dark(color-mix(in srgb, var(--_band) 38%, transparent), color-mix(in srgb, var(--_band) 48%, transparent));
+  stroke: none;
+}
+
+.visuals-flow-band[data-series="2"] {
+  --_band: var(--_series-2);
+}
+
+.visuals-flow-band[data-series="3"] {
+  --_band: var(--_series-3);
+}
+
+.visuals-flow-band[data-on] {
+  fill: var(--_band);
+}
+
+.visuals-flow-picture:has([data-on]) .visuals-flow-band:not([data-on]) {
+  opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .visuals-flow-band {
+    transition: opacity 120ms ease-out;
+  }
+}
+
+/* A node has the color of the text, so a node and a band of one color stay two parts. */
+.visuals-flow-node {
+  fill: var(--_ink);
+  stroke: none;
+  pointer-events: none;
+}
+
+/* The name of a node is on the surface: a ring of the surface keeps it clear on a band. */
+.visuals-flow-name {
+  fill: var(--_ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--_surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.visuals-flow-amount {
+  fill: var(--_quiet);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The table of the links is the fallback of a flow with no picture. */
+.visuals-flow-table {
+  margin: 0.5rem 0 0;
+}
+
+.visuals-flow-table[hidden] {
+  display: none;
+}
+
+/* A lens bar: a row of named strategies, and the sentence of the chosen one. A narrow bar scrolls to the side. */
+.visuals-lenses-row {
+  display: flex;
+  gap: 0.375rem;
+  overflow-x: auto;
+  padding: 0.25rem;
+}
+
+.visuals-lenses-lens,
+.visuals-stepper button,
+.visuals-dag-task-name {
+  border: 1px solid var(--_line);
+  border-radius: 0.375rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.visuals-lenses-lens {
+  flex: none;
+  padding: 0.375rem 0.75rem;
+  white-space: nowrap;
+}
+
+.visuals-lenses-lens[aria-checked="true"] {
+  border-color: var(--_ink);
+  box-shadow: inset 0 0 0 1px var(--_ink);
+  font-weight: 700;
+}
+
+.visuals-lenses-say {
+  min-height: 1.5em;
+  margin: 0.25rem 0 0;
+  color: var(--_quiet);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.visuals-lenses button:focus-visible,
+.visuals-stepper button:focus-visible,
+.visuals-rollout-range:focus-visible,
+.visuals-rollout-scroll:focus-visible,
+.visuals-dag button:focus-visible {
+  outline: 2px solid var(--_focus);
+  outline-offset: 1px;
+}
+
+/* A tick stepper: its buttons and the text of its place. */
+.visuals-stepper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.visuals-stepper button {
+  min-width: 4.5rem;
+  padding: 0.375rem 0.75rem;
+}
+
+.visuals-stepper button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.visuals-stepper-status {
+  color: var(--_quiet);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A rollout: the control of the cost weight, one ridge for each policy, and the table. */
+.visuals-rollout-knob {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.visuals-rollout-range {
+  flex: 1;
+  min-width: 8rem;
+  accent-color: var(--_series-1);
+}
+
+.visuals-rollout-knob-value {
+  min-width: 3ch;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.visuals-rollout-plot {
+  margin-top: 0.5rem;
+}
+
+.visuals-rollout-picture {
+  display: block;
+  overflow: visible;
+}
+
+.visuals-rollout-ridge {
+  fill: color-mix(in srgb, var(--_series-1) 25%, transparent);
+  stroke: var(--_series-1);
+  stroke-width: 1.5px;
+}
+
+.visuals-rollout-ridge[data-best] {
+  fill: color-mix(in srgb, var(--_series-3) 40%, transparent);
+  stroke: var(--_series-3);
+  stroke-width: 2px;
+}
+
+.visuals-rollout-median {
+  stroke: var(--_ink);
+  stroke-width: 2px;
+}
+
+.visuals-rollout-name {
+  fill: var(--_ink);
+  font-size: 0.8125rem;
+}
+
+.visuals-rollout-name[data-best] {
+  font-weight: 700;
+}
+
+.visuals-rollout-note,
+.visuals-dag-note,
+.visuals-dag-knee {
+  margin: 0.25rem 0;
+  color: var(--_quiet);
+  font-size: 0.8125rem;
+}
+
+.visuals-rollout-note:empty,
+.visuals-dag-note:empty,
+.visuals-dag-knee:empty,
+.visuals-dag-head:empty,
+.visuals-dag-path:empty {
+  display: none;
+}
+
+.visuals-rollout-scroll {
+  overflow-x: auto;
+}
+
+.visuals-rollout-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.visuals-rollout-cell {
+  padding: 0.25rem 0.5rem;
+  border-bottom: 1px solid var(--_line);
+  text-align: end;
+  vertical-align: bottom;
+}
+
+.visuals-rollout-cell[scope="row"],
+.visuals-rollout-cell:first-child {
+  text-align: start;
+}
+
+/* A narrow page: the two parts of the cost go, so the table fits. The mean cost, its p90, the opportunity cost and the wins stay. */
+@container (max-width: 34rem) {
+  .visuals-rollout-cell {
+    padding-inline: 0.25rem;
+  }
+
+  .visuals-rollout-cell:nth-child(4),
+  .visuals-rollout-cell:nth-child(5) {
+    display: none;
+  }
+}
+
+.visuals-rollout-row[data-best] {
+  font-weight: 700;
+}
+
+/* A task graph: the finish of each count of workers, and the share of each task on the critical path. */
+.visuals-dag-head {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.visuals-dag-row,
+.visuals-dag-task {
+  display: grid;
+  grid-template-columns: minmax(6rem, 10rem) minmax(0, 1fr) minmax(3rem, max-content);
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.visuals-dag-row {
+  width: 100%;
+  padding: 0.25rem 0.375rem;
+  border: 1px solid transparent;
+  border-radius: 0.375rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+.visuals-dag-row[aria-checked="true"] {
+  border-color: var(--_ink);
+  font-weight: 700;
+}
+
+.visuals-dag-range-picture,
+.visuals-dag-share-picture {
+  display: block;
+  width: 100%;
+  height: 0.875rem;
+}
+
+.visuals-dag-track {
+  fill: var(--_line);
+}
+
+.visuals-dag-range {
+  fill: color-mix(in srgb, var(--_series-1) 55%, transparent);
+}
+
+.visuals-dag-median {
+  stroke: var(--_ink);
+  stroke-width: 2px;
+}
+
+.visuals-dag-value {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.visuals-dag-path {
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+}
+
+.visuals-dag-tasks {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.visuals-dag-task-name {
+  overflow: hidden;
+  padding: 0.25rem 0.5rem;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.visuals-dag-share {
+  fill: color-mix(in srgb, var(--_ink) 30%, transparent);
+}
+
+.visuals-dag-task[data-path] .visuals-dag-share {
+  fill: var(--_series-2);
+}
+
+.visuals-dag-task[data-path] .visuals-dag-task-name {
+  border-color: var(--_series-2);
+  font-weight: 700;
+}
+
+/* The spread of the finish: the bins in three bands, as the fan has them, and the table of the bands. */
+.visuals-dag-spread {
+  display: block;
+  width: 100%;
+  height: var(--chart-height, 10rem);
+  overflow: visible;
+}
+
+.visuals-dag-spread[data-state="empty"],
+.visuals-dag-bands:empty,
+.visuals-dag-quantiles:empty {
+  display: none;
+}
+
+.visuals-dag-bin {
+  fill: color-mix(in srgb, var(--_series-1) 85%, transparent);
+  stroke: var(--_surface);
+  stroke-width: 1px;
+}
+
+.visuals-dag-bin[data-band="most"] {
+  fill: color-mix(in srgb, var(--_series-1) 50%, transparent);
+}
+
+.visuals-dag-bin[data-band="tail"] {
+  fill: color-mix(in srgb, var(--_series-1) 25%, transparent);
+}
+
+.visuals-dag-quantiles {
+  margin: 0.25rem 0;
+  color: var(--_quiet);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.visuals-dag-bands {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.visuals-dag-band-cell {
+  padding: 0.25rem 0.5rem;
+  border-bottom: 1px solid var(--_line);
+  text-align: end;
+}
+
+.visuals-dag-band-cell:first-child {
+  text-align: start;
+}
+
+/* A narrow page: the value of a row goes below its bar. */
+@container (max-width: 26rem) {
+  .visuals-dag-row {
+    grid-template-columns: minmax(0, 6rem) minmax(0, 1fr);
+  }
+
+  .visuals-dag-row .visuals-dag-value {
+    grid-column: 1 / -1;
+    text-align: start;
   }
 }

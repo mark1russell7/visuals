@@ -1,5 +1,7 @@
 import { createPrinter } from "@mark1russell7/text/print";
 import { defineConfig, type UserConfig } from "tsdown";
+import { ignoreFaults, type BuiltCode } from "./tools/build-gates.ts";
+import { rawText } from "./tools/raw-text.ts";
 
 /** The printer of the sizes that the build tells to a person. */
 const PRINTER = createPrinter({ out: process.stdout, err: process.stderr });
@@ -21,28 +23,69 @@ const PRINTER = createPrinter({ out: process.stdout, err: process.stderr });
  * The entry `./charts` gives each view together, for a page with a bundler. It has no budget, and the build tells its size.
  */
 const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
-  // Measured: 43,263 bytes on 2026-12-18, with no doc comments. 43,263 × 1.1 = 47,590. The model places each text, so the view needs no second layout.
+  // Measured: 43,328 bytes on 2026-12-18, with no doc comments. 43,328 × 1.1 = 47,661. The model places each text, so the view needs no second layout.
   // The earlier measure was 32,920 bytes on 2026-12-15. The view now draws reference lines, a marked bar and notes, selects a bar and records each part that it does not draw.
   // The records go to the logger of the page. Only in Node, the view loads the logger of otel-ts.
-  // The measure is 46,742 bytes on 2026-12-19, with the shared selection. The budget stays, because the entry fits.
-  ["charts/bars", 47_600],
+  // The measure was 46,742 bytes on 2026-12-19, with the shared selection.
+  // The measure is 47,271 bytes at the end of 2026-12-19. The budget stays at 43,328 × 1.1, because the entry fits.
+  ["charts/bars", 47_700],
+  // Measured: 7,543 bytes on 2026-12-19, with no doc comments. 7,543 × 1.1 = 8,297. The fit chip: a sign of the shape of its tone and its word.
+  ["charts/chips", 8_300],
+  // Measured: 23,367 bytes on 2026-12-20, with no doc comments. 23,367 × 1.1 = 25,703. It includes the strongly connected components of collections, which find a loop of the tasks.
+  // Measured: 33,608 bytes on 2026-12-20, with no doc comments. 33,608 × 1.1 = 36,969. The view now draws the spread of the finish of the runs:
+  // the bins in three bands, the ticks of the shared axis and a table of the bands. It includes the quantiles of `@mark1russell7/rigor-statistics`.
+  // The measure is 34,659 bytes on 2026-12-21, with `linearHistogram` of `@mark1russell7/rigor-statistics` for the bins. The budget stays, because the entry fits.
+  ["charts/dag", 37_000],
   // Measured: 25,752 bytes on 2026-12-12, with no doc comments. 25,752 × 1.1 = 28,327.
   ["charts/fan", 28_400],
-  // Measured: 28,326 bytes on 2026-12-12, with no doc comments. 28,326 × 1.1 = 31,159.
-  ["charts/lanes", 31_200],
+  // Measured: 48,737 bytes on 2026-12-19, with no doc comments. 48,737 × 1.1 = 53,611.
+  // It includes the table view of `./charts/table`, about 17,000 bytes: the chart shows the table when it has no picture.
+  // It also includes the strongly connected components of `@mark1russell7/collections/graph`, which find the loops of a flow.
+  // Measured: 56,084 bytes on 2026-12-19, with no doc comments. 56,084 × 1.1 = 61,692. The table view in the flow now has the link cell and the render telemetry.
+  ["charts/flow", 61_700],
+  // Measured: 161,265 bytes on 2026-12-19, with no doc comments, and 43,533 bytes after gzip. 161,265 × 1.1 = 177,392.
+  // The view has its own entry and budget, because the layout engine `ireko` is approximately 105,000 bytes of it.
+  // A page that shows a different chart from its own entry does not load `ireko`.
+  // The router of `@mark1russell7/highways` is approximately 1,090,000 bytes, so it is not in this entry: `./charts/graph-routes` gives it to a page with a bundler.
+  // The first measure was 154,904 bytes. The view and the table view in the fallback now have the render telemetry.
+  ["charts/graph", 177_400],
+  // Measured: 31,437 bytes on 2026-12-21, with no doc comments. 31,437 × 1.1 = 34,581.
+  // The first measure was 27,815 bytes. The view now has the render telemetry.
+  ["charts/heat", 34_600],
+  // Measured: 10,423 bytes on 2026-12-19, with no doc comments. 10,423 × 1.1 = 11,465. The held bar: a text with each value and a thin bar.
+  ["charts/held", 11_500],
+  // Measured: 39,329 bytes on 2026-12-19, with no doc comments. 39,329 × 1.1 = 43,262. The view now draws the data of the shape `lanes`:
+  // the map to the lanes, `mountLanes`, the axis of the time in UTC and the logger. A page loads the code of the table only for data that the chart cannot draw.
+  // The earlier measure was 28,326 bytes on 2026-12-12.
+  ["charts/lanes", 43_300],
+  // Measured: 15,422 bytes on 2026-12-20, with no doc comments. 15,422 × 1.1 = 16,964. The lens bar, with its shared choice and the render telemetry.
+  // The measure is 16,490 bytes on 2026-12-20, with `mountLensBar` for the catalog of splay. The budget stays, because the entry fits.
+  ["charts/lenses", 17_000],
   // Measured: 25,645 bytes on 2026-12-12, with no doc comments. 25,645 × 1.1 = 28,210.
   // Measured: 46,717 bytes on 2026-12-19, with no doc comments. 46,717 × 1.1 = 51,389. The view has two plots and an axis of the time.
-  // The measure was 41,872 bytes on 2026-12-18. The view now has a selection that it shares with other viewers, with the dots of the selected points.
+  // The measure was 41,899 bytes on 2026-12-18. The view now has a selection that it shares with other viewers, with the dots of the selected points.
   // The earlier measure was 33,501 bytes on 2026-12-15. The view now draws reference lines, dashed series and axis limits, and records each part that it does not draw.
   // The records go to the logger of the page. Only in Node, the view loads the logger of otel-ts.
+  // The measure was 50,258 bytes on 2026-12-19, with a span and the metrics of each render.
+  // The measure is 50,977 bytes at the end of 2026-12-19. The budget stays, because the entry fits.
   ["charts/line", 51_400],
   ["charts/queue", 28_300],
   // Measured: 28,332 bytes on 2026-12-12, with no doc comments. 28,332 × 1.1 = 31,166.
   ["charts/ranges", 31_200],
+  // Measured: 26,639 bytes on 2026-12-20, with no doc comments. 26,639 × 1.1 = 29,302. It includes the quantiles and the mean of `@mark1russell7/rigor-statistics`.
+  // The measure is 28,692 bytes on 2026-12-20, with `mountRollout` for the catalog of splay. The budget stays, because the entry fits.
+  // Measured: 30,083 bytes on 2026-12-21, with no doc comments. 30,083 × 1.1 = 33,092. The ridges now count the costs with `linearHistogram` of
+  // `@mark1russell7/rigor-statistics` and not with a local loop. The shared function also examines its range and each value.
+  ["charts/rollout", 33_100],
+  // Measured: 18,436 bytes on 2026-12-20, with no doc comments. 18,436 × 1.1 = 20,279. The player of a tick function, with the check for less motion.
+  ["charts/stepper", 20_300],
   // Measured: 16,067 bytes on 2026-12-15, with no doc comments. It includes the code of `@mark1russell7/optional/read`.
   // The first measure was 15,242 bytes, and 15,242 × 1.1 = 16,766.
   // Measured: 21,391 bytes on 2026-12-19. 21,391 × 1.1 = 23,530. The view now has a selection that it shares with other viewers, with the keys of its rows.
-  ["charts/table", 23_600],
+  // Measured: 23,456 bytes on 2026-12-19. 23,456 × 1.1 = 25,802. The view now shows a link in each cell of a column of the kind `link`.
+  // Measured: 24,951 bytes on 2026-12-19. 24,951 × 1.1 = 27,446. The view now records a span and the metrics of each render, when the page gives its telemetry.
+  // Measured: 27,506 bytes on 2026-12-19, with no doc comments. 27,506 × 1.1 = 30,257. The view has the link cell and the render telemetry together.
+  ["charts/table", 30_300],
 ]);
 
 /** The entry that gives each view together. */
@@ -58,8 +101,9 @@ const BUNDLE_ENTRY = "charts/bundle";
 /**
  * The size budget of the entry of one file, in bytes of JavaScript before compression. The rule of `VIEW_BUDGETS` applies.
  * Measured: 88,040 bytes on 2026-12-19, with no doc comments. 88,040 × 1.1 = 96,844.
+ * The measure is 95,120 bytes on 2026-12-21. The views have since got the render telemetry and the link cell. 95,120 × 1.1 = 104,632.
  */
-const BUNDLE_BUDGET = 96_900;
+const BUNDLE_BUDGET = 104_700;
 
 /** The entries with no budget that a page with no bundler loads from a CDN. They import no package. */
 const NO_PACKAGE: readonly string[] = ["floor"];
@@ -80,21 +124,19 @@ const BUNDLED = "@mark1russell7/optional/read";
 /** The package of the two escape functions of the flat pictures. The build copies only their code, so a user does not install the package. */
 const BUNDLED_TEXT = "@mark1russell7/text";
 
-/** The name of the module of the logs of otel-ts. A view loads it with a dynamic import, only in Node. */
-const OTEL_LOG = "@mark1russell7/otel-ts/log";
+/** The entry of the graph functions of collections. `./charts/flow` finds the loops of a flow with its strongly connected components, so the build copies their code. */
+const BUNDLED_GRAPH = "@mark1russell7/collections/graph";
 
-/** The comments that tell Vite and webpack not to resolve the dynamic import of `OTEL_LOG` in a page that bundles a view. */
-const IGNORE_COMMENTS = ["/* @vite-ignore */", "/* webpackIgnore: true */"] as const;
+/** The package of the quantiles and the means of `./charts/rollout`. The build copies only their code. */
+const BUNDLED_STATISTICS = "@mark1russell7/rigor-statistics";
+/**
+ * The layout engine of the graph view. `./charts/graph` uses it, so the build gives its code to the page.
+ * The router of `@mark1russell7/highways` is not in the build: `./charts/graph-routes` imports the package, for a page with a bundler.
+ */
+const BUNDLED_LAYOUT = "ireko";
 
 /** The start of a doc comment. */
 const DOC_COMMENT = "/**";
-
-/** The part of a chunk of the build that the measure reads. */
-interface BuiltCode {
-  readonly code: string;
-  readonly imports: readonly string[];
-  readonly dynamicImports: readonly string[];
-}
 
 /** The measure of a file of the build with its imports: the bytes, the files, and if one of the files has a doc comment. */
 interface Load {
@@ -132,21 +174,6 @@ function loadOf(code: ReadonlyMap<string, BuiltCode>, file: string): Load {
 function packagesOf(code: ReadonlyMap<string, BuiltCode>, file: string): string[] {
   const imports = loadOf(code, file).files.flatMap((name) => [...(code.get(name)?.imports ?? []), ...(code.get(name)?.dynamicImports ?? [])]);
   return [...new Set(imports.filter((name) => !code.has(name)))];
-}
-
-/**
- * This function gives the faults of the dynamic import of the logger of otel-ts.
- * A fault is a `.js` file with the name of the module and no comment that tells a bundler not to resolve it.
- */
-function ignoreFaults(code: ReadonlyMap<string, BuiltCode>): string[] {
-  const faults: string[] = [];
-  for (const [file, chunk] of code) {
-    if (!file.endsWith(".js") || !chunk.code.includes(OTEL_LOG)) continue;
-    for (const comment of IGNORE_COMMENTS) {
-      if (!chunk.code.includes(comment)) faults.push(`The file ${file} loads ${OTEL_LOG} with no comment ${comment}. A bundler of a page then tries to resolve it.`);
-    }
-  }
-  return faults;
 }
 
 /**
@@ -192,7 +219,12 @@ const SHARED = {
   sourcemap: true,
   dts: true,
   publint: true,
-  deps: { alwaysBundle: [BUNDLED, BUNDLED_TEXT], onlyBundle: ["@mark1russell7/optional", BUNDLED_TEXT] },
+  // The style sheet of the scrubber comes into `SCRUBBER_STYLE` as text, so the file `styles/scrubber.css` is its one source.
+  plugins: [rawText()],
+  deps: {
+    alwaysBundle: [BUNDLED, BUNDLED_TEXT, BUNDLED_GRAPH, BUNDLED_STATISTICS, BUNDLED_LAYOUT],
+    onlyBundle: ["@mark1russell7/optional", BUNDLED_TEXT, "@mark1russell7/collections", BUNDLED_STATISTICS, BUNDLED_LAYOUT],
+  },
   outputOptions: { comments: JS_COMMENTS },
 } satisfies UserConfig;
 
@@ -219,12 +251,23 @@ export default defineConfig([
       "src/charts.ts",
       "src/charts/bars.ts",
       "src/charts/catalog.ts",
+      "src/charts/chips.ts",
       "src/charts/core.ts",
+      "src/charts/dag.ts",
       "src/charts/fan.ts",
+      "src/charts/flow.ts",
+      "src/charts/graph.ts",
+      "src/charts/graph-routes.ts",
+      "src/charts/heat.ts",
+      "src/charts/held.ts",
       "src/charts/lanes.ts",
+      "src/charts/lenses.ts",
       "src/charts/line.ts",
+      "src/charts/otel.ts",
       "src/charts/queue.ts",
       "src/charts/ranges.ts",
+      "src/charts/rollout.ts",
+      "src/charts/stepper.ts",
       "src/charts/table.ts",
     ],
     hooks: {

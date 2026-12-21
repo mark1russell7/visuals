@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json.schemastore.org/package",
+  "name": "@procedures/visuals",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The data of the charts of @mark1russell7/visuals as procedures: charts.table, charts.line, charts.lanes, charts.heat, charts.rollout, charts.dag, charts.dagSpread, charts.flow, charts.held and charts.fit as typed JSON calls, with a span, metrics and a log record for each call.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": [
+    "./src/register.ts"
+  ],
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./module": "./src/module.ts",
+    "./register": "./src/register.ts",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
+  },
+  "dependencies": {
+    "@mark1russell7/otel-ts": "^0.16.9",
+    "@mark1russell7/visuals": "workspace:*",
+    "@opentelemetry/api": "^1.10.0",
+    "@procedures/client": "^0.70.11",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@mark1russell7/cue": "^2.0.0",
+    "@mark1russell7/rigor-generators": "^0.2.9",
+    "@mark1russell7/rigor-testkit": "^0.2.16",
+    "@opentelemetry/api-logs": "^0.223.0",
+    "@opentelemetry/context-async-hooks": "^3.2.0",
+    "@opentelemetry/sdk-logs": "^3.2.0",
+    "@opentelemetry/sdk-metrics": "^3.2.0",
+    "@opentelemetry/sdk-trace": "^3.2.0",
+    "@types/node": "^26.6.5",
+    "@vitest/coverage-v8": "^5.0.3",
+    "fast-check": "^4.10.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.3"
+  },
+  "engines": {
+    "node": ">=22.15.0"
+  }
+}

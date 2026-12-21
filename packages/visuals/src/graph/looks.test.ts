@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { DARK_PICTURE_THEME, LIGHT_PICTURE_THEME, lookUnit, plainLooks, SMALLEST_BAR_LINE, SMALLEST_NAMED_BOX, SMALLEST_TEXT_LINE, type RecordState } from "./looks.ts";
+import type { LayoutPicture } from "@mark1russell7/layout-contract";
+import { paintPicture } from "./paint.ts";
+import { indexPicture } from "./records.ts";
 import { CARD, CARD_LABEL, LINK, LINK_LABEL, NOTE, ROW_1, ROW_LABEL } from "./sample.ts";
 
 const theme = LIGHT_PICTURE_THEME;
@@ -123,5 +126,31 @@ describe("plainLooks", () => {
     expect(at(0.125, 1)).toEqual(kept);
     expect(at(0.125, 2)).toEqual(kept);
     expect(at(0.03125, 1)).toEqual(kept);
+  });
+});
+
+describe("plainLooks with keepNames", () => {
+  /** Two boxes with a name each, far from each other. */
+  const picture: LayoutPicture = {
+    schema: "layout-picture/1",
+    id: "two tasks",
+    boxes: [
+      { id: "a", x: 0, y: 0, w: 168, h: 54 },
+      { id: "b", x: 600, y: 0, w: 168, h: 54 },
+    ],
+    routes: [],
+    labels: ["a", "b"].map((id, at) => ({ id: `l-${id}`, box: id, x: at * 600 + 8, y: 8, w: 152, h: 17, lines: [`Task ${id}`], lineHeight: 17, font: "13px sans-serif", align: "left" })),
+  };
+
+  /** This function gives the texts of the picture at the zoom 0.3, with their heights on the screen. */
+  const textsAt = (looks: ReturnType<typeof plainLooks>): { readonly text: string; readonly tall: number }[] =>
+    paintPicture(indexPicture(picture), looks, theme, { zoom: 0.3, highlight: () => 0 }).flatMap((shape) => (shape.type === "text" ? [{ text: shape.text, tall: 17 * (shape.scale ?? 1) * 0.3 }] : []));
+
+  it("keeps each name readable in a far view, where the plain looks draw bars", () => {
+    expect(textsAt(plainLooks())).toEqual([]);
+    expect(textsAt(plainLooks({ keepNames: true }))).toEqual([
+      { text: "Task a", tall: expect.closeTo(SMALLEST_TEXT_LINE, 5) },
+      { text: "Task b", tall: expect.closeTo(SMALLEST_TEXT_LINE, 5) },
+    ]);
   });
 });

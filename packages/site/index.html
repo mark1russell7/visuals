@@ -152,6 +152,11 @@
         <output id="lanes-now-text" for="lanes-now"></output>
       </label>
       <p class="hint">Move the present, and each planned bar starts at its time. Point at a bar, or give the chart the focus and press an arrow key.</p>
+      <p class="lanes-title">The rooms of a community hall on Saturday, 5 December, in UTC</p>
+      <div id="bookings" class="lanes">
+        <noscript><p class="note">The chart needs JavaScript.</p></noscript>
+      </div>
+      <p class="note">Sample data. The chart gets only rows with a lane, a start, an end and a text.</p>
     </div>
 
     <div class="panel">
@@ -161,6 +166,31 @@
         <div id="lanes-table" class="lanes-table scroll-cue" role="region" aria-label="The bars of the chart" tabindex="0"></div>
       </details>
       <p class="note">Sample data. Each bar of the lanes is made up.</p>
+    </div>
+  </section>
+
+  <section class="plate plate-graph" aria-label="A live graph and tree view">
+    <div class="title">
+      <h2>Nodes and edges</h2>
+      <p class="lead">A flat view shows a graph or a tree as boxes and arrows. The layout comes from ireko, and the arrows go around the boxes on the routes of highways.</p>
+    </div>
+
+    <div class="chart">
+      <div id="graph-views" class="views" role="group" aria-label="Samples of the graph view"></div>
+      <p id="graph-title" class="graph-title"></p>
+      <div id="graph" class="graph">
+        <noscript><p class="note">The chart needs JavaScript.</p></noscript>
+      </div>
+      <p class="hint">Click a box to see its edges. Or give the chart the focus and press an arrow key.</p>
+    </div>
+
+    <div class="panel">
+      <p id="graph-read" class="graph-read"></p>
+      <details class="graph-data">
+        <summary>The data as a table</summary>
+        <div id="graph-table" class="graph-table"></div>
+      </details>
+      <p class="note">Sample data. Each node and each edge is made up.</p>
     </div>
   </section>
 
@@ -211,6 +241,52 @@
         <div id="bars-table" class="bars-table scroll-cue" role="region" aria-label="The values of the bar chart" tabindex="0"></div>
       </details>
       <p class="note">Sample data. Each value of the bars is made up.</p>
+    </div>
+  </section>
+
+  <section class="plate plate-flow" aria-label="A live flow chart">
+    <div class="title">
+      <h2>Where an amount goes</h2>
+      <p class="lead">A flat chart shows amounts that go from sources to targets. Each amount is a band, and the height of a node is its amount.</p>
+    </div>
+
+    <div class="chart">
+      <div id="flow-views" class="views" role="group" aria-label="Samples of the flow chart"></div>
+      <p id="flow-title" class="flow-title"></p>
+      <div id="flow" class="flow">
+        <noscript><p class="note">The chart needs JavaScript.</p></noscript>
+      </div>
+      <p class="hint">Point at a band, or give the chart the focus and press an arrow key.</p>
+    </div>
+
+    <div class="panel">
+      <p id="flow-read" class="flow-read"></p>
+      <p class="note">Sample data. Each amount of the flow is made up.</p>
+    </div>
+  </section>
+
+  <section class="plate plate-heat" aria-label="A live heat map">
+    <div class="title">
+      <h2>Values by row and column</h2>
+      <p class="lead">A heat map shows one value for each pair of a row and a column, as the color of a cell. Each step of the scale has a different lightness.</p>
+    </div>
+
+    <div class="chart">
+      <div id="heat-views" class="views" role="group" aria-label="Samples of the heat map"></div>
+      <p id="heat-title" class="heat-title"></p>
+      <div id="heat" class="heat">
+        <noscript><p class="note">The chart needs JavaScript.</p></noscript>
+      </div>
+      <p class="hint">Point at a cell, or give a cell the focus and press an arrow key.</p>
+    </div>
+
+    <div class="panel">
+      <p id="heat-read" class="heat-read"></p>
+      <details id="heat-data" class="heat-data">
+        <summary>The values as a table</summary>
+        <div id="heat-table" class="heat-table scroll-cue" role="region" aria-label="The values of the heat map" tabindex="0"></div>
+      </details>
+      <p class="note">Sample data. Each value of the cells is made up.</p>
     </div>
   </section>
 
@@ -266,6 +342,27 @@
         <div id="queue-table" class="queue-table scroll-cue" role="region" aria-label="The jobs of the queue" tabindex="0"></div>
       </details>
       <p class="note">Sample data. Each job of the queue is made up.</p>
+    </div>
+  </section>
+
+  <section class="plate plate-scheduler" aria-label="The views of a scheduler">
+    <div class="title">
+      <h2>A scheduler, in four views</h2>
+      <p class="lead">Choose a rule and step through a queue. Price three rules over many futures, and read the finish of a task graph.</p>
+    </div>
+
+    <div class="chart scheduler">
+      <div id="scheduler-lenses">
+        <noscript><p class="note">The views need JavaScript.</p></noscript>
+      </div>
+      <p id="scheduler-queue" class="scheduler-queue" role="status"></p>
+      <div id="scheduler-player"></div>
+      <div id="scheduler-rollout" class="scheduler-part"></div>
+    </div>
+
+    <div class="panel scheduler">
+      <div id="scheduler-dag"></div>
+      <p class="note">Sample data. Each job, future and task is made up. The 2,000 runs of each count of workers come from a seeded generator.</p>
     </div>
   </section>
 
@@ -504,6 +601,38 @@ chart.setLanes(next);</code></pre>
       <li>A hatch shows the time at which the bars hold more than the capacity of their lane.</li>
     </ul>
 
+    <h2>Show a graph or a tree</h2>
+<pre><code>import { checkGraph, createGraph } from "@mark1russell7/visuals/charts/graph";
+// A page with a bundler gives the router of highways. With no router, the edges get a router of ireko.
+import { graphRoutes } from "@mark1russell7/visuals/charts/graph-routes";
+import "@mark1russell7/visuals/charts.css";
+
+const input = {
+  shape: "graph",
+  data: {
+    nodes: [{ id: "web", label: "Web shop" }, { id: "api" }, { id: "db", label: "Database" }],
+    edges: [{ source: "web", target: "api" }, { source: "api", target: "db" }],
+  },
+};
+
+// Data with no fault gives an empty list.
+console.log(checkGraph(input));
+
+const chart = createGraph(document.querySelector("#host"), {
+  label: "The services of the shop",
+  input,
+  router: graphRoutes(),
+});
+
+// The same chart shows a tree. A node with no parent is a root.
+chart.setInput({ shape: "tree", data: { nodes: [{ id: "lead" }, { id: "web", parent: "lead" }] } });</code></pre>
+    <ul class="points">
+      <li>The view has no layout of its own. The boxes come from ireko, and the routes come from the router that the page gives.</li>
+      <li>The entry <code>/charts/graph</code> holds the code of ireko, so a page with no bundler loads it. The router of highways is in <code>/charts/graph-routes</code>.</li>
+      <li>Data with a fault, or with more than 400 nodes, shows its table in the place of the picture.</li>
+      <li>The chart has an <code>input</code> of the type <code>range</code>. A keyboard and a screen reader go through the nodes.</li>
+    </ul>
+
     <h2>Show values over time</h2>
 <pre><code>import { checkLine, createLine } from "@mark1russell7/visuals/charts/line";
 import "@mark1russell7/visuals/charts.css";
@@ -647,7 +776,26 @@ chart.setQueue(next);</code></pre>
       <li>The area of a chip grows with the size of its item. A <code>scale</code> keeps the width of a size when the largest item goes.</li>
       <li>A queue with levels has a head at the start of each run of a level, with the count of its items.</li>
       <li>The plot has a fixed height. The items that have no space are one text at the end, so a long queue has few elements.</li>
-      <li>Each chart has an entry: <code>/charts/bars</code>, <code>/charts/fan</code>, <code>/charts/lanes</code>, <code>/charts/line</code>, <code>/charts/queue</code> and <code>/charts/ranges</code>. A page with no bundler loads only the chart that it shows.</li>
+      <li>Each chart has an entry: <code>/charts/bars</code>, <code>/charts/fan</code>, <code>/charts/graph</code>, <code>/charts/heat</code>, <code>/charts/lanes</code>, <code>/charts/line</code>, <code>/charts/queue</code> and <code>/charts/ranges</code>. A page with no bundler loads only the chart that it shows.</li>
+    </ul>
+
+    <h2>Show rows of spans as lanes</h2>
+<pre><code>import { mountLanes } from "@mark1russell7/visuals/charts/lanes";
+import "@mark1russell7/visuals/charts.css";
+
+// Each row has a lane, a start and an end. The times are in milliseconds since 1970.
+const rows = {
+  spans: [
+    { lane: "Main hall", label: "Yoga", start: Date.UTC(2026, 11, 5, 9), end: Date.UTC(2026, 11, 5, 10) },
+    { lane: "Small room", label: "Chess club", start: Date.UTC(2026, 11, 5, 9), end: Date.UTC(2026, 11, 5, 12) },
+  ],
+};
+
+mountLanes(document.querySelector("#rooms"), { rows, props: { label: "The bookings of the rooms" } });</code></pre>
+    <ul class="points">
+      <li>The rows have the shape <code>lanes</code> of splay. A catalog of components finds this chart for that shape.</li>
+      <li>Spans of one time in a lane are one above the other. The times of the axis are in UTC.</li>
+      <li>A chart that cannot draw its rows shows them as a table.</li>
     </ul>
 
     <h2>Compare spreads in cards</h2>

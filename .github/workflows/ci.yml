@@ -26,7 +26,7 @@ defaults:
 
 jobs:
   ci:
-    uses: mark1russell7/template/.github/workflows/reusable-ci.yml@3f74fbb093b1a8db111817c3a51d53e670a8a895 # main
+    uses: mark1russell7/template/.github/workflows/reusable-ci.yml@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
 
   # Each preset of `pnpm package add` makes a package, and that package passes its typecheck and its tests.
   # The tests of the preset service hold its entry to describe() and lint() of @mark1russell7/service (OTH-5).
@@ -51,7 +51,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@07b6c23e2b9df1b144b41e230bf37f70a1f86c2c # main
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 26
@@ -119,7 +119,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@07b6c23e2b9df1b144b41e230bf37f70a1f86c2c # main
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 26
@@ -153,7 +153,7 @@ jobs:
       # The same browser and the same check as reusable-pages.yml
       - name: Install the browser of the site check
         run: npm install --prefix "$RUNNER_TEMP/site-check-playwright" --no-save --no-package-lock --no-audit --no-fund playwright-core@1.64.1
-      - uses: mark1russell7/template/.github/actions/setup-playwright@3f74fbb093b1a8db111817c3a51d53e670a8a895 # main
+      - uses: mark1russell7/template/.github/actions/setup-playwright@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
         with:
           command: ${{ runner.temp }}/site-check-playwright/node_modules/.bin/playwright-core
           browsers: chromium
@@ -163,9 +163,96 @@ jobs:
   # The site of .github/site.json: the build, the site check and the probe, with no deploy (CI.md, "The site config").
   # pages.yml deploys the same site from main. The template calls the check workflow of its own commit.
   site:
-    uses: mark1russell7/template/.github/workflows/reusable-pages-check.yml@3f74fbb093b1a8db111817c3a51d53e670a8a895 # main
+    uses: mark1russell7/template/.github/workflows/reusable-pages-check.yml@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
     permissions:
       contents: read
+
+  # The plan of the mutation lane (mutation.json, the scores of mutation.yml) on each pull request: the disables, the
+  # relative paths of the tests and the parts. A new source file of the charts in no part thus fails the pull request
+  # that adds it. A pull request that changes the lane also starts the tests of each part under Stryker with no mutant.
+  mutation-changes:
+    name: Mutation lane files
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      match: ${{ steps.changes.outputs.match }}
+    steps:
+      - id: changes
+        uses: mark1russell7/template/.github/actions/changes@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+        with:
+          paths: |
+            mutation.json
+            mutation-disables.json
+            packages/visuals/vitest.mutation.config.ts
+            .github/workflows/mutation.yml
+            package.json
+
+  # The if of this job reads no output: an if that reads the output match skips the plan, and then a new source file
+  # in no part merges green (template CI.md, "Mutation"). A push to main starts only the plan.
+  mutation:
+    name: Mutation lane
+    needs: mutation-changes
+    if: ${{ !cancelled() }}
+    permissions:
+      contents: read
+    uses: mark1russell7/template/.github/workflows/reusable-mutation.yml@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+    with:
+      dry-run: ${{ github.event_name == 'pull_request' && needs.mutation-changes.outputs.match == 'true' }}
+      plan-only: ${{ github.event_name != 'pull_request' || needs.mutation-changes.outputs.match != 'true' }}
+
+  # The speed gate of a draw of 1000 bars (packages/visuals/bench/bars-draw.ts), on each pull request that changes the
+  # charts or the gate. A timed run on a shared computer tells nothing, so the gate runs only here.
+  speed-changes:
+    name: Speed gate files
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      match: ${{ steps.changes.outputs.match }}
+    steps:
+      - id: changes
+        uses: mark1russell7/template/.github/actions/changes@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+        with:
+          paths: |
+            packages/visuals/src/charts/**
+            packages/visuals/bench/**
+            packages/visuals/test/fake-page.ts
+            packages/visuals/package.json
+            pnpm-lock.yaml
+
+  # The base arm draws with the charts of the base commit, the head arm with the charts of the pull request, each
+  # in a fresh process. The flip arm is the head with each sample 2 times slower: the gate must read it beyond the
+  # limit, else it gives a no read, and a no read fails too.
+  bars-speed:
+    name: Speed gate of the bars
+    needs: speed-changes
+    if: needs.speed-changes.outputs.match == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - uses: mark1russell7/template/.github/actions/pnpm-install@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+      - name: The speed gate of a draw of 1000 bars
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: node packages/visuals/bench/bars-draw.ts --base "$BASE" --dir "$RUNNER_TEMP/bars-base"
 
   # The one check of the ruleset of main (CI.md, "The check of the ruleset"). It passes only when
   # each job of needs passed, or was skipped by its own if and ALLOW_SKIP names it. A new job of this
@@ -173,7 +260,7 @@ jobs:
   ci-ok:
     name: CI OK
     if: ${{ !cancelled() }}
-    needs: [ci, presets, renovate-presets, stamp, site]
+    needs: [ci, presets, renovate-presets, stamp, site, mutation-changes, mutation, speed-changes, bars-speed]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions: {}
@@ -182,7 +269,7 @@ jobs:
         env:
           NEEDS: ${{ toJSON(needs) }}
           # The jobs that their own if may skip, separated by spaces. Each other job must pass.
-          ALLOW_SKIP: "presets renovate-presets stamp"
+          ALLOW_SKIP: "presets renovate-presets stamp mutation-changes speed-changes bars-speed"
         run: |
           echo "$NEEDS" | jq -r 'to_entries[] | "\(.key) \(.value.result)"' > results
           cat results
