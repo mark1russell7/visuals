@@ -2085,6 +2085,7 @@ globe.destroy();
 - A scene does not draw a row with a fault. It draws the other rows, shows a note, and gives the logger one record for each fault, 20 or fewer.
 - The scene follows `color-scheme` of its page. The input `theme` sets `light` or `dark`.
 - A slider goes through the records, and the event `pick` gives the chosen id. A readout has the text of the record.
+- On the floor, a chosen mark opens its panel, and the camera moves to them. After the last panel closes, the camera goes back.
 - Below the picture, a closed table has the data of each part. It shows 1,000 rows or fewer of each part.
 - `update` shows new rows and new props. `destroy` removes the elements and the listeners, and it releases the memory of the graphics card.
 - A scene that is not in view stops its frames. It draws again when it comes into view.

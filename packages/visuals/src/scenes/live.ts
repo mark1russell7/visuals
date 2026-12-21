@@ -29,8 +29,8 @@ export interface StageScene<M, P extends SceneProps, V, T extends StageTheme> {
   record(value: V): string;
   /** This function gives the view that shows a record that a person chose with the slider. */
   reveal?(record: string, look: SceneLook<M, P>): StageView | undefined;
-  /** This function starts after a selection, for example to open a panel. */
-  chosen?(record: string | undefined, setView: (view: StageView) => void): void;
+  /** This function starts after a selection, for example to open a panel. `setView` moves the camera to a view, or to the view with a name. */
+  chosen?(record: string | undefined, setView: (view: StageView | string) => void): void;
 }
 
 /** This function opens a stage for a scene. It gives `undefined` for a browser with no WebGL 2. */

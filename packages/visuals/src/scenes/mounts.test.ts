@@ -16,8 +16,8 @@ import * as slabs from "./slabs.ts";
 import * as stage from "./stage.ts";
 import { SCENE_FALLBACK_MESSAGE, SCENE_ROW_MESSAGE, type SceneLogger, type SceneMount } from "./shell.ts";
 
-/** The renderers that the scenes made. */
-const made = vi.hoisted((): { renderers: WebGLRenderer[] } => ({ renderers: [] }));
+/** The renderers that the scenes made, and the place of the camera in the newest frame. */
+const made = vi.hoisted((): { renderers: WebGLRenderer[]; camera: readonly number[] } => ({ renderers: [], camera: [] }));
 vi.mock("three", async (original) => {
   const three = await original<typeof import("three")>();
   return {
@@ -26,6 +26,11 @@ vi.mock("three", async (original) => {
       constructor(...input: ConstructorParameters<typeof three.WebGLRenderer>) {
         super(...input);
         made.renderers.push(this);
+        const draw = this.render;
+        this.render = (scene, camera) => {
+          made.camera = camera.position.toArray().map((value) => Math.round(value * 1000) / 1000);
+          draw.call(this, scene, camera);
+        };
       }
     },
   };
@@ -290,6 +295,32 @@ describe("the walk through the records", () => {
     range.dispatchEvent(new Event("input"));
     scene.update({ points: [...globeRecord.preview.rows.points].reverse() }, globeRecord.preview.props);
     expect([events.length, range.value]).toEqual([1, "3"]);
+    scene.destroy();
+  });
+});
+
+describe("the panel of a chosen mark", () => {
+  it("moves the camera to the mark and its panel, keeps it there over new data, and moves it back after the last panel", () => {
+    const page = pageOf();
+    const { FLOOR_SCENE_RECORD: record } = catalog;
+    const { scene } = show(record, page);
+    const range = page.find("visuals-scene-range");
+    const choose = (value: string): readonly number[] => {
+      range.value = value;
+      range.dispatchEvent(new Event("input"));
+      page.frame(200);
+      return made.camera;
+    };
+    page.frame(200);
+    const home = made.camera;
+    const near = choose("1");
+    expect(near).not.toEqual(home);
+    const next = choose("2");
+    expect(next).not.toEqual(near);
+    scene.update({ ...record.preview.rows, facts: record.preview.rows.facts.slice(0, 2) }, record.preview.props);
+    page.frame(200);
+    expect(made.camera).toEqual(next);
+    expect(choose("0")).toEqual(home);
     scene.destroy();
   });
 });

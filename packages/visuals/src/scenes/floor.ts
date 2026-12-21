@@ -1,7 +1,7 @@
 // The entry `./scenes/floor`: the mount of marks with panels on their floor. It imports three.js, and its record is in `./catalog`.
 import type { Point3 } from "@mark1russell7/layout-contract";
 import { adoptStyle, compactStyle } from "../adopt-style.ts";
-import { fitView } from "../extent.ts";
+import { fitView, type StageView } from "../extent.ts";
 import { createFloorPanels, type FloorPanelOptions, type FloorPanels } from "../floor/layer.ts";
 import type { FloorTone } from "../floor/sheet.ts";
 import type { MarkersTheme } from "../markers/content.ts";
@@ -39,6 +39,9 @@ const FLOOR_STYLE = compactStyle(FLOOR_CSS);
 
 /** The width of the space of the marks in the CSS pixels of a panel. A panel is approximately a third of it. */
 const FLOOR_PIXELS = 1000;
+
+/** The width of the part of a wide picture that a mark and its panel use, in CSS pixels. A wider part makes the text of the panel too large. */
+const NEAR_WIDTH = 640;
 
 /** This function makes the model of the floor from its rows. */
 function floorModel(parts: SceneRead["parts"]): SceneModel<FloorModel> {
@@ -88,6 +91,9 @@ export function mountFloor(element: HTMLElement, input: SceneMountInput<FloorSce
       open(box, look, pick) {
         adoptStyle(box.getRootNode() as Document | ShadowRoot, FLOOR_STYLE);
         let floor: FloorPanels | undefined;
+        let move: ((view: StageView | string) => void) | undefined;
+        /** The mark that the camera shows with its panel. New data opens the panel again, and then the camera stays where the person left it. */
+        let near: string | undefined;
         return openStage<FloorModel, FloorSceneProps, Mark, MarkersTheme & { readonly line: string }>(box, look, pick, {
           content({ model, props }, at) {
             const marks = marksContent(model.marks, at, props.names !== false);
@@ -95,6 +101,11 @@ export function mountFloor(element: HTMLElement, input: SceneMountInput<FloorSce
               level: model.level,
               unit: model.unit,
               gap: model.unit * 24,
+              glide: (view) => move?.(view),
+              insets() {
+                const side = Math.max(0, (box.clientWidth - NEAR_WIDTH) / 2);
+                return { left: side, right: side };
+              },
               avoid: (record) => [...model.panels].flatMap(([name, { anchor }]) => (name === record ? [] : [anchor.corners])),
               onClose(_panel, cause, open) {
                 // A person closed the last panel, so no mark is chosen.
@@ -110,12 +121,20 @@ export function mountFloor(element: HTMLElement, input: SceneMountInput<FloorSce
           home: () => "tilt",
           keys: { t: "top", s: "tilt" },
           record: (mark) => mark.record,
-          chosen(record) {
+          chosen(record, setView) {
             if (floor === undefined) return;
+            move = setView;
             const panel = record === undefined ? undefined : look().model.panels.get(record);
-            if (panel === undefined) floor.closeLoose();
+            if (panel === undefined) {
+              floor.closeLoose();
+              if (near !== undefined && floor.panels.length === 0) setView("home");
+              near = undefined;
+            }
             // The focus stays in the picture or in the slider, so a person continues from there. The panel is next in the sequence of the focus.
-            else if (floor.panelOf(panel.anchor.record) === undefined) floor.open({ ...panel, focus: false, glide: true });
+            else {
+              if (floor.panelOf(panel.anchor.record) === undefined) floor.open({ ...panel, focus: false, glide: near !== panel.anchor.record });
+              near = panel.anchor.record;
+            }
           },
         });
       },
