@@ -12,5 +12,5 @@ it("registers the procedures only with the import of register", async () => {
   await import("./index.ts");
   expect(registered()).toEqual([]);
   await import("./register.ts");
-  expect(registered()).toEqual(["charts.dag", "charts.dagSpread", "charts.flow", "charts.heat", "charts.lanes", "charts.line", "charts.rollout", "charts.table"]);
+  expect(registered()).toEqual(["charts.dag", "charts.dagSpread", "charts.fit", "charts.flow", "charts.heat", "charts.held", "charts.lanes", "charts.line", "charts.rollout", "charts.table"]);
 });

@@ -9,7 +9,9 @@ import { LANES_FAULT_CODES, type LanesFault, type LanesTable, type SpanLanesOpti
 import { FLOW_FAULT_CODES, type FlowData, type FlowFault, type FlowModel } from "@mark1russell7/visuals/charts/flow";
 import type { ChartOmission, HeatData, HeatFault, HeatLegendEntry, HeatStep } from "@mark1russell7/visuals/charts/heat";
 import type { Rollout, RolloutFault, RolloutRow } from "@mark1russell7/visuals/charts/rollout";
-import type { ShapeCell, ShapeTable, ShapeTableColumn, ShapeTableFault, ShapeTablePart } from "@mark1russell7/visuals/charts/table";
+import type { ShapeCell, ShapeTable, ShapeTableColumn, ShapeTableFault, ShapeTableKind, ShapeTablePart } from "@mark1russell7/visuals/charts/table";
+import { HELD_FAULT_CODES, type HeldBar, type HeldFault, type HeldPicture } from "@mark1russell7/visuals/charts/held";
+import { FIT_TONES, type FitChip } from "@mark1russell7/visuals/charts/chips";
 import * as z from "zod";
 
 /** The input of `charts.table`: the id of a shape and its data. */
@@ -23,12 +25,15 @@ export interface TableInput {
 /** The schema of the input of `charts.table`. */
 export const tableInputSchema: z.ZodType<TableInput> = z.object({ shape: z.string(), data: z.unknown() }).strict();
 
-const cellSchema: z.ZodType<ShapeCell> = z.union([z.string(), z.number(), z.boolean(), z.object({ lat: z.number(), lon: z.number() }), z.null()]);
+const cellSchema: z.ZodType<ShapeCell> = z.union([z.string(), z.number(), z.boolean(), z.object({ lat: z.number(), lon: z.number() }), z.object({ href: z.string(), text: z.string() }), z.null()]);
+
+/** Each kind of a column of a table. A kind of `ShapeTableKind` that this record does not have is an error of the compiler, so the output schema keeps each kind. */
+const TABLE_KINDS: Readonly<Record<ShapeTableKind, true>> = { number: true, text: true, key: true, time: true, point: true, link: true, value: true };
 
 const columnSchema: z.ZodType<ShapeTableColumn> = z.object({
   field: z.string(),
   name: z.string(),
-  kind: z.enum(["number", "text", "key", "time", "point", "value"]),
+  kind: z.enum(Object.keys(TABLE_KINDS) as [ShapeTableKind, ...ShapeTableKind[]]),
 });
 
 const partSchema: z.ZodType<ShapeTablePart> = z.object({
@@ -343,4 +348,82 @@ export const heatOutputSchema: z.ZodType<HeatOutput> = z.object({
   cells: z.array(z.object({ row: z.number(), column: z.number(), value: z.number().nullable(), step: z.number().nullable(), level: z.number().nullable(), text: z.string() })),
   omitted: z.array(z.object({ part: z.string(), message: z.string() })),
   faults: z.array(z.object({ code: z.enum(["number", "name", "pair"]), part: z.string(), message: z.string() })),
+});
+
+/** The input of `charts.held`: the held bars of a table, and optionally one length of the track for each bar. */
+export interface HeldInput {
+  /** The values of each bar. A value with a fault gives a fault in the output, not a refusal. */
+  readonly bars: readonly HeldBar[];
+  /** The end of the track of each bar. With no value, the end is `heldScale` of the bars, so the rows of a table share one track length. */
+  readonly scale?: number | undefined;
+}
+
+/** The schema of the input of `charts.held`. A value is any number, so a negative value gives a fault, not a refusal. */
+export const heldInputSchema: z.ZodType<HeldInput> = z
+  .object({
+    bars: z.array(z.object({ held: z.number(), need: z.number(), upTo: z.number().optional() }).strict()).max(10_000),
+    scale: z.number().optional(),
+  })
+  .strict();
+
+/** The output of `charts.held`: the end of the track and the picture of each bar, in the order of the input. */
+export interface HeldOutput {
+  /** The end of the track of each bar. */
+  readonly scale: number;
+  /** The value of `heldPicture` for each bar, with the scale. */
+  readonly pictures: readonly HeldPicture[];
+  /** The count of the bars with a fault. */
+  readonly faults: number;
+}
+
+const heldFaultSchema: z.ZodType<HeldFault> = z.object({ code: z.enum(HELD_FAULT_CODES), part: z.string(), message: z.string() });
+
+/** The schema of the output of `charts.held`. */
+export const heldOutputSchema: z.ZodType<HeldOutput> = z.object({
+  scale: z.number(),
+  pictures: z.array(
+    z.object({
+      state: z.enum(["short", "met", "fault"]),
+      held: z.number(),
+      upTo: z.number(),
+      need: z.number(),
+      gap: z.union([z.object({ from: z.number(), to: z.number() }), z.undefined()]),
+      short: z.number(),
+      spare: z.number(),
+      text: z.string(),
+      faults: z.array(heldFaultSchema),
+    }),
+  ),
+  faults: z.number(),
+});
+
+/** The input of `charts.fit`: the fit chips of a table, each with a word and a tone. */
+export interface FitInput {
+  /** The chips. A tone that the status palette does not have, or an empty word, gives a fault in the output, not a refusal. */
+  readonly chips: readonly { readonly word: string; readonly tone: string }[];
+}
+
+/** The schema of the input of `charts.fit`. */
+export const fitInputSchema: z.ZodType<FitInput> = z
+  .object({ chips: z.array(z.object({ word: z.string(), tone: z.string() }).strict()).max(10_000) })
+  .strict();
+
+/** One fault of a chip: the index of the chip, the part with the fault and the fault in plain words. */
+export interface FitFault {
+  readonly index: number;
+  readonly part: string;
+  readonly message: string;
+}
+
+/** The output of `charts.fit`: the chip that the view shows for each input chip, and the faults. */
+export interface FitOutput {
+  /** The value of `fitChipOf` for each chip, in the order of the input. Each chip has a word and a tone of the status palette. */
+  readonly chips: readonly FitChip[];
+  readonly faults: readonly FitFault[];
+}
+
+/** The schema of the output of `charts.fit`. */
+export const fitOutputSchema: z.ZodType<FitOutput> = z.object({
+  chips: z.array(z.object({ word: z.string().min(1), tone: z.enum(FIT_TONES) })),
+  faults: z.array(z.object({ index: z.number().int().nonnegative(), part: z.string(), message: z.string() })),
 });
