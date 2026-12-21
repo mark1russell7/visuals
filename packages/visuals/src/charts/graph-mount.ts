@@ -1,4 +1,4 @@
-import type { GraphData, GraphDirection, GraphLayoutOptions, TreeData } from "./graph-model.ts";
+import type { GraphData, GraphDirection, GraphInput, GraphLayoutOptions, TreeData } from "./graph-model.ts";
 import { createGraph, type GraphLook } from "./graph-view.ts";
 import type { ChartLogger } from "./log.ts";
 import type { ChartTelemetry } from "./telemetry.ts";
@@ -51,15 +51,12 @@ const lookOf = (props: GraphProps | null | undefined, label: string): GraphLook 
 /** This function gives the text of the id of the chosen node. */
 const idOf = (rows: readonly { readonly id: unknown }[], index: number | undefined): string | null => (index === undefined ? null : String(rows[index]?.id ?? ""));
 
-/**
- * This function puts a graph view in an element for a host of components. `GRAPH_RECORD` names this function as the live component.
- * The host gives the data of the shape `graph` and the props, and it gets the event `pick`.
- */
-export function mountGraph(element: HTMLElement, input: GraphMountInput<GraphData>): GraphMount<GraphData> {
-  let rows = input.rows ?? NO_GRAPH;
+/** This function puts the view of one shape in an element. `inputOf` names the shape of the rows, and `none` is the data of a host that gives no rows. */
+function mountShape<Rows extends GraphData | TreeData>(element: HTMLElement, input: GraphMountInput<Rows>, none: Rows, label: string, inputOf: (data: Rows) => GraphInput): GraphMount<Rows> {
+  let rows = input.rows ?? none;
   const view = createGraph(element, {
-    ...lookOf(input.props, "Nodes and edges"),
-    input: { shape: "graph", data: rows },
+    ...lookOf(input.props, label),
+    input: inputOf(rows),
     logger: input.logger,
     router: input.router,
     telemetry: input.telemetry,
@@ -69,8 +66,8 @@ export function mountGraph(element: HTMLElement, input: GraphMountInput<GraphDat
   });
   return {
     update(next, props): void {
-      rows = next ?? NO_GRAPH;
-      view.setInput({ shape: "graph", data: rows }, lookOf(props, "Nodes and edges"));
+      rows = next ?? none;
+      view.setInput(inputOf(rows), lookOf(props, label));
     },
     destroy(): void {
       view.dispose();
@@ -79,28 +76,17 @@ export function mountGraph(element: HTMLElement, input: GraphMountInput<GraphDat
 }
 
 /**
+ * This function puts a graph view in an element for a host of components. `GRAPH_RECORD` names this function as the live component.
+ * The host gives the data of the shape `graph` and the props, and it gets the event `pick`.
+ */
+export function mountGraph(element: HTMLElement, input: GraphMountInput<GraphData>): GraphMount<GraphData> {
+  return mountShape(element, input, NO_GRAPH, "Nodes and edges", (data) => ({ shape: "graph", data }));
+}
+
+/**
  * This function puts a tree view in an element for a host of components. `TREE_RECORD` names this function as the live component.
  * The host gives the data of the shape `tree` and the props, and it gets the event `pick`.
  */
 export function mountTree(element: HTMLElement, input: GraphMountInput<TreeData>): GraphMount<TreeData> {
-  let rows = input.rows ?? NO_TREE;
-  const view = createGraph(element, {
-    ...lookOf(input.props, "A tree of nodes"),
-    input: { shape: "tree", data: rows },
-    logger: input.logger,
-    router: input.router,
-    telemetry: input.telemetry,
-    onNode: (index) => {
-      input.emit?.("pick", { id: idOf(rows.nodes, index) });
-    },
-  });
-  return {
-    update(next, props): void {
-      rows = next ?? NO_TREE;
-      view.setInput({ shape: "tree", data: rows }, lookOf(props, "A tree of nodes"));
-    },
-    destroy(): void {
-      view.dispose();
-    },
-  };
+  return mountShape(element, input, NO_TREE, "A tree of nodes", (data) => ({ shape: "tree", data }));
 }

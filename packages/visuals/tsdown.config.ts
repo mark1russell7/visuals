@@ -1,5 +1,5 @@
 import { defineConfig } from "tsdown";
-import { ignoreFaults, type BuiltCode } from "./tools/build-gates.ts";
+import { exportFaults, ignoreFaults, sceneFaults, type BuiltCode, type BuiltModule } from "./tools/build-gates.ts";
 import { rawText } from "./tools/raw-text.ts";
 
 /**
@@ -95,8 +95,37 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
 /** The entry that gives each view together. */
 const CHARTS_ENTRY = "charts";
 
-/** The entries with no budget that a page with no bundler loads from a CDN. They import no package. */
-const NO_PACKAGE: readonly string[] = ["floor"];
+/**
+ * The size budgets of the records and of the scenes, in the same measure as the views. The rule is the same: the measured size times 1.1, rounded up to the next 100 bytes.
+ * A scene has the walk through its records and the table of its data, approximately 65,000 bytes that the scenes share.
+ * The measure does not have the packages that a scene imports, for example three.js.
+ */
+const SCENE_BUDGETS: ReadonlyMap<string, number> = new Map([
+  // Measured: 112,121 bytes on 2026-12-21, with no doc comments. 112,121 × 1.1 = 123,334. Each record is plain data with its preview.
+  // The records of the charts are 54,376 bytes of it, in the same file as the entry `./charts/catalog`.
+  ["catalog", 123_400],
+  // Measured: 191,580 bytes on 2026-12-21, with no doc comments. 191,580 × 1.1 = 210,738.
+  ["scenes/capacity", 210_800],
+  // Measured: 186,069 bytes on 2026-12-21, with no doc comments. 186,069 × 1.1 = 204,676.
+  ["scenes/floor", 204_700],
+  // Measured: 179,099 bytes on 2026-12-21, with no doc comments. 179,099 × 1.1 = 197,009.
+  ["scenes/globe", 197_100],
+  // Measured: 116,432 bytes on 2026-12-21, with no doc comments. 116,432 × 1.1 = 128,075.
+  ["scenes/globe-still", 128_100],
+  // Measured: 270,996 bytes on 2026-12-21, with no doc comments. 270,996 × 1.1 = 298,096. The layout engine `ireko` is approximately 105,000 bytes of it.
+  ["scenes/graph", 298_100],
+  // Measured: 199,631 bytes on 2026-12-21, with no doc comments. 199,631 × 1.1 = 219,594.
+  ["scenes/orbits", 219_600],
+  // Measured: 106,814 bytes on 2026-12-21, with no doc comments. 106,814 × 1.1 = 117,495.
+  ["scenes/scrubber", 117_500],
+  // Measured: 137,327 bytes on 2026-12-21, with no doc comments. 137,327 × 1.1 = 151,060.
+  ["scenes/slabs", 151_100],
+  // Measured: 148,147 bytes on 2026-12-21, with no doc comments. 148,147 × 1.1 = 162,962.
+  ["scenes/stage", 163_000],
+]);
+
+/** The entries outside the views that a page with no bundler loads from a CDN. They import no package. */
+const NO_PACKAGE: readonly string[] = ["floor", "catalog", "scenes/scrubber"];
 
 /**
  * The comments of the built JavaScript. The `.js` files have no doc comments, so a page loads only code.
@@ -219,6 +248,16 @@ export default defineConfig({
     "src/charts/rollout.ts",
     "src/charts/stepper.ts",
     "src/charts/table.ts",
+    "src/catalog.ts",
+    "src/scenes/capacity.ts",
+    "src/scenes/floor.ts",
+    "src/scenes/globe.ts",
+    "src/scenes/globe-still.ts",
+    "src/scenes/graph.ts",
+    "src/scenes/orbits.ts",
+    "src/scenes/scrubber.ts",
+    "src/scenes/slabs.ts",
+    "src/scenes/stage.ts",
   ],
   outDir: "build",
   format: "esm",
@@ -234,12 +273,15 @@ export default defineConfig({
     onlyBundle: ["@mark1russell7/optional", BUNDLED_TEXT, "@mark1russell7/collections", BUNDLED_STATISTICS, BUNDLED_LAYOUT],
   },
   outputOptions: { comments: JS_COMMENTS },
+  // An entry can also be the shared chunk of its own code. So a scene that reads the code of a chart does not split the files of that chart.
+  // `exportFaults` below stops a build that gives an entry a name with no declaration.
+  inputOptions: { preserveEntrySignatures: "allow-extension" },
   hooks: {
     "build:done": ({ chunks }) => {
-      const code = new Map<string, BuiltCode>(chunks.flatMap((chunk) => (chunk.type === "chunk" ? [[chunk.fileName, chunk] as const] : [])));
+      const code = new Map<string, BuiltCode & BuiltModule>(chunks.flatMap((chunk) => (chunk.type === "chunk" ? [[chunk.fileName, chunk] as const] : [])));
       const over: string[] = [];
       const sizes: string[] = [];
-      for (const [entry, budget] of VIEW_BUDGETS) {
+      for (const [entry, budget] of [...VIEW_BUDGETS, ...SCENE_BUDGETS]) {
         const { bytes, files } = loadOf(code, `${entry}.js`);
         const text = `The entry ./${entry} has ${String(bytes)} bytes of JavaScript in ${files.join(", ")}. Its budget is ${String(budget)} bytes.`;
         (bytes > budget ? over : sizes).push(text);
@@ -249,7 +291,8 @@ export default defineConfig({
       const packages = [...VIEW_BUDGETS.keys(), ...NO_PACKAGE].flatMap((entry) =>
         packagesOf(code, `${entry}.js`).map((name) => `The entry ./${entry} imports the package ${name}. A page with no bundler cannot load it.`),
       );
-      const faults = [...over, ...packages, ...commentFaults(code, [...VIEW_BUDGETS.keys(), CHARTS_ENTRY]), ...ignoreFaults(code)];
+      const entries = [...VIEW_BUDGETS.keys(), CHARTS_ENTRY, ...SCENE_BUDGETS.keys()];
+      const faults = [...over, ...packages, ...commentFaults(code, entries), ...ignoreFaults(code), ...exportFaults(code, entries), ...sceneFaults(code, [...VIEW_BUDGETS.keys(), CHARTS_ENTRY], (entry) => loadOf(code, `${entry}.js`).files)];
       if (faults.length > 0) throw new Error(faults.join("\n"));
     },
   },

@@ -1,6 +1,7 @@
 import { rectCenter, type Point, type Rect } from "@mark1russell7/layout-contract";
 import { CLICK_DISTANCE, highlightOf, NO_HIGHLIGHTS, type Highlight, type Highlights } from "../highlight.ts";
 import { lessMotion, MOVE_TIME } from "../motion.ts";
+import { watchOnScreen } from "../stage/loop.ts";
 import { aimAll, type AimFrame, type PictureAim } from "./aim.ts";
 import {
   clampZoom,
@@ -164,6 +165,7 @@ const LARGEST_PIXEL_RATIO = 3;
  * A person moves the picture with a drag, and changes the zoom with the wheel, with two fingers or with a double click.
  * A click selects the record below the pointer. With the keyboard, the arrow keys move the camera, `+` and `-` change the zoom,
  * and `Home` shows the first view. The stage makes a picture only after a change.
+ * While the container is off the screen, the stage makes no picture, also for a content that continues to change.
  *
  * The function gives `undefined` when the browser gives no 2D context for a canvas. It does not throw.
  */
@@ -219,9 +221,11 @@ export function createPictureStage<P, T>(container: HTMLElement, options: Pictur
   let frame = 0;
   let lastTime = 0;
   let disposed = false;
+  /** This value is false while the container is off the screen. The stage then makes no picture. */
+  let onScreen = true;
 
   const invalidate = (): void => {
-    if (frame === 0 && !disposed) frame = requestAnimationFrame(tick);
+    if (frame === 0 && !disposed && onScreen) frame = requestAnimationFrame(tick);
   };
 
   const setCursor = (): void => {
@@ -481,6 +485,17 @@ export function createPictureStage<P, T>(container: HTMLElement, options: Pictur
   if (setSize()) fitAgain();
   observer.observe(container);
   invalidate();
+  const stopWatch = watchOnScreen(container, (next) => {
+    onScreen = next;
+    if (next) {
+      // The stage did not make the pictures of the changes that came during the pause.
+      invalidate();
+      return;
+    }
+    cancelAnimationFrame(frame);
+    frame = 0;
+    lastTime = 0;
+  });
 
   return {
     canvas,
@@ -543,6 +558,7 @@ export function createPictureStage<P, T>(container: HTMLElement, options: Pictur
       if (disposed) return;
       disposed = true;
       cancelAnimationFrame(frame);
+      stopWatch();
       observer.disconnect();
       listeners.abort();
       content.dispose?.();
