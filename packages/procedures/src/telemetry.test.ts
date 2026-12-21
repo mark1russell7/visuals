@@ -66,14 +66,14 @@ describe("the telemetry of a call", () => {
     expect(records[0]?.spanContext).toMatchObject({ traceId: span?.spanContext().traceId, spanId: span?.spanContext().spanId });
   });
 
-  it.each(CASES)("writes no text of the data: charts.$name", async ({ name, input }) => {
-    expect(JSON.stringify(input)).toContain(PRIVATE_TEXT);
+  it.each(CASES)("writes no text of the data: charts.$name", async ({ name, input, secret = PRIVATE_TEXT }) => {
+    expect(JSON.stringify(input)).toContain(secret);
     await call(name, input);
     for (const { name: spanName, attributes, events, status } of await capture.spans()) {
-      expect(JSON.stringify({ spanName, attributes, events, status })).not.toContain(PRIVATE_TEXT);
+      expect(JSON.stringify({ spanName, attributes, events, status })).not.toContain(secret);
     }
-    for (const { body, attributes } of await capture.logRecords()) expect(JSON.stringify({ body, attributes })).not.toContain(PRIVATE_TEXT);
-    expect(JSON.stringify(await capture.metricPoints())).not.toContain(PRIVATE_TEXT);
+    for (const { body, attributes } of await capture.logRecords()) expect(JSON.stringify({ body, attributes })).not.toContain(secret);
+    expect(JSON.stringify(await capture.metricPoints())).not.toContain(secret);
   });
 
   it("marks a failed call on the span, the metrics and an error record, and the error goes to the caller", async () => {

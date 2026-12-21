@@ -2,6 +2,7 @@ import type { Rect } from "@mark1russell7/layout-contract";
 import { KEY_LINE, TEXT_GAP, TICK_GAP, chartElements, followChoice, followSize, hasFocus, leftFor, setAttribute as set, textBox, thinTexts } from "./dom.ts";
 import { pixel as fmt } from "./frame.ts";
 import { LANES_INSET, LANES_WORDS, checkLanes, laneBarState, laneBarText, laneOver, lanesBarAt, lanesBars, lanesHeads, lanesPicture, lanesText, type LaneBar, type LaneBarTexts, type Lanes, type LanesFault, type LanesFormat, type LanesPicture, type LanesWords } from "./lanes-model.ts";
+import { renderTelemetry, type ChartRenderFacts, type ChartTelemetry } from "./telemetry.ts";
 
 /** The parts of the look of lanes that change with the data. */
 export interface LanesLook {
@@ -24,6 +25,11 @@ export interface LanesOptions extends LanesLook {
    * The index is the index of the bar in `lanesBars`. A page shows the details of that bar.
    */
   readonly onBar?: ((index: number | undefined) => void) | undefined;
+  /**
+   * The tracer and the meter of the page. Each render gets a span and a point of the metrics of the render. `chartTelemetry` of `./charts/otel` gives them.
+   * With no telemetry, a render records nothing.
+   */
+  readonly telemetry?: ChartTelemetry | undefined;
 }
 
 /** The view of lanes in a page. It has a legend, the picture with one plot for each lane, and a readout of the chosen bar. */
@@ -124,6 +130,9 @@ export function createLanes(container: HTMLElement, options: LanesOptions): Lane
 
   /** The state of the data: lanes with a fault and a chart with no lane have no picture. */
   const state = (): "ready" | "empty" | "fault" => (faults.length > 0 ? "fault" : lanes.lanes.length === 0 ? "empty" : "ready");
+  /** This function records each render with a span and the metrics of the render. The marks are the bars that the chart draws. */
+  const render = renderTelemetry("lanes", options.telemetry);
+  const facts = (): ChartRenderFacts => ({ state: state(), marks: bars.length });
 
   /**
    * This function shows the parts of the chart that do not change with its size.
@@ -305,11 +314,23 @@ export function createLanes(container: HTMLElement, options: LanesOptions): Lane
 
   range.value = "0";
   container.append(element);
-  drawFrame();
-  draw();
+  render("create", () => {
+    drawFrame();
+    draw();
+    return facts();
+  });
 
   // The picture has the width of its container. A new width gives new ticks, and the texts keep their size.
-  let unfollow: (() => void) | undefined = followSize(plot, () => picture?.size, draw);
+  let unfollow: (() => void) | undefined = followSize(
+    plot,
+    () => picture?.size,
+    () => {
+      render("size", () => {
+        draw();
+        return facts();
+      });
+    },
+  );
 
   return {
     element,
@@ -319,9 +340,12 @@ export function createLanes(container: HTMLElement, options: LanesOptions): Lane
       lanes = next;
       if (nextLook !== undefined) look = { ...look, ...nextLook, label: nextLook.label ?? look.label };
       faults = checkLanes(lanes);
-      drawFrame();
-      if (chosen !== undefined && chosen >= bars.length) chosen = undefined;
-      draw();
+      render("data", () => {
+        drawFrame();
+        if (chosen !== undefined && chosen >= bars.length) chosen = undefined;
+        draw();
+        return facts();
+      });
     },
     bar: () => chosen,
     setBar(index): void {

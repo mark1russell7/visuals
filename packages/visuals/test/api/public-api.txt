@@ -4741,6 +4741,7 @@ interface FlowMountInput {
   readonly rows?: FlowData | null | undefined;
   readonly emit?: ((event: "pick", payload: FlowPicked) => void) | undefined;
   readonly logger?: ChartLogger | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
 }
 
 ### build/flow.chunk.d.ts#FlowNode
@@ -4792,6 +4793,7 @@ interface FlowViewOptions extends FlowLook {
   readonly words?: Partial<FlowWords> | undefined;
   readonly model?: Omit<FlowOptions, "size"> | undefined;
   readonly logger?: ChartLogger | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
   readonly onLink?: ((index: number | undefined) => void) | undefined;
 }
 
@@ -5949,6 +5951,7 @@ interface HeatMountInput {
   readonly rows?: HeatData | null | undefined;
   readonly emit?: ((...event: HeatEvent) => void) | undefined;
   readonly logger?: ChartLogger | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
 }
 
 ### build/heat.chunk.d.ts#HeatOptions
@@ -5959,6 +5962,7 @@ interface HeatOptions extends HeatLook {
   readonly onCell?: ((cell: HeatPick | undefined) => void) | undefined;
   readonly onSelect?: ((cell: HeatPick) => void) | undefined;
   readonly logger?: ChartLogger | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
 }
 
 ### build/heat.chunk.d.ts#HeatPick
@@ -6397,6 +6401,7 @@ interface LanesMountInput {
   readonly rows?: SpanRows | null | undefined;
   readonly emit?: ((event: "pick", payload: LanesPicked) => void) | undefined;
   readonly logger?: ChartLogger | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
 }
 
 ### build/lanes.chunk.d.ts#LanesOptions
@@ -6405,6 +6410,7 @@ interface LanesOptions extends LanesLook {
   readonly lanes: Lanes;
   readonly words?: Partial<LanesWords> | undefined;
   readonly onBar?: ((index: number | undefined) => void) | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
 }
 
 ### build/lanes.chunk.d.ts#LanesPicked

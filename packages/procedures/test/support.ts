@@ -7,11 +7,16 @@ const DAY = 86_400_000;
 
 /** One case for each procedure: a good input, the counts that its span has, and an input that the procedure refuses. */
 export interface ChartsCase {
-  readonly name: "table" | "line" | "rollout" | "dag" | "dagSpread";
+  readonly name: "table" | "line" | "lanes" | "heat" | "rollout" | "dag" | "dagSpread" | "flow" | "held" | "fit";
   readonly input: object;
   readonly counts: Readonly<Record<string, number>>;
   readonly refused: object;
+  /** The value of the input that no signal has. The default is `PRIVATE_TEXT`. An input with no text has a private amount. */
+  readonly secret?: string;
 }
+
+/** An amount that no signal has: the telemetry has no value of a held bar. */
+export const PRIVATE_AMOUNT = 4321.987;
 
 export const CASES: readonly ChartsCase[] = [
   {
@@ -33,10 +38,41 @@ export const CASES: readonly ChartsCase[] = [
     refused: { workers: 0, runs: [] },
   },
   {
+    name: "flow",
+    input: { data: { links: [{ source: PRIVATE_TEXT, target: "Budget", amount: 70 }, { source: "Fees", target: "Budget", amount: 30 }, { source: "Budget", target: "Schools", amount: 100 }] } },
+    counts: { "visuals.charts.links": 3, "visuals.charts.nodes": 4, "visuals.charts.crossings": 0, "visuals.charts.faults": 0 },
+    refused: { data: { links: [{ source: "Taxes", target: "Budget", amount: "70" }] } },
+  },
+  {
     name: "table",
     input: { shape: "graph", data: { nodes: [{ id: "web", label: PRIVATE_TEXT }, { id: "db" }], edges: [{ source: "web", target: "db", weight: 3 }] } },
     counts: { "visuals.charts.parts": 2, "visuals.charts.rows": 3, "visuals.charts.faults": 0 },
     refused: { data: {} },
+  },
+  {
+    name: "lanes",
+    input: { data: { spans: [{ lane: PRIVATE_TEXT, start: 0, end: DAY, label: PRIVATE_TEXT }, { lane: "Small room", start: DAY / 2, end: 2 * DAY }, { lane: PRIVATE_TEXT, start: DAY, end: 3 * DAY }] } },
+    counts: { "visuals.charts.spans": 3, "visuals.charts.lanes": 2, "visuals.charts.rows": 3, "visuals.charts.faults": 0 },
+    refused: { data: { spans: [{ lane: "Hall", start: "today", end: 1 }] } },
+  },
+  {
+    name: "heat",
+    input: { data: { cells: [{ row: PRIVATE_TEXT, column: "Linux", value: 4 }, { row: PRIVATE_TEXT, column: "Windows", value: 9 }, { row: "Test", column: "Linux", value: 7 }] }, steps: 4 },
+    counts: { "visuals.charts.items": 3, "visuals.charts.cells": 4, "visuals.charts.steps": 3, "visuals.charts.faults": 0 },
+    refused: { data: { cells: [{ row: "Test", column: "Linux", value: "high" }] } },
+  },
+  {
+    name: "held",
+    input: { bars: [{ held: 2.1, need: 6, upTo: 4 }, { held: PRIVATE_AMOUNT, need: 12 }, { held: -1, need: 3 }] },
+    counts: { "visuals.charts.bars": 3, "visuals.charts.short": 1, "visuals.charts.faults": 1 },
+    refused: { bars: [{ held: "two", need: 6 }] },
+    secret: String(PRIVATE_AMOUNT),
+  },
+  {
+    name: "fit",
+    input: { chips: [{ word: PRIVATE_TEXT, tone: "good" }, { word: "", tone: "warning" }, { word: "fits at idle", tone: "purple" }] },
+    counts: { "visuals.charts.chips": 3, "visuals.charts.faults": 2 },
+    refused: { chips: [{ word: "fits" }] },
   },
   {
     name: "line",

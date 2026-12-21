@@ -30,6 +30,7 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // Measured: 23,367 bytes on 2026-12-20, with no doc comments. 23,367 × 1.1 = 25,703. It includes the strongly connected components of collections, which find a loop of the tasks.
   // Measured: 33,608 bytes on 2026-12-20, with no doc comments. 33,608 × 1.1 = 36,969. The view now draws the spread of the finish of the runs:
   // the bins in three bands, the ticks of the shared axis and a table of the bands. It includes the quantiles of `@mark1russell7/rigor-statistics`.
+  // The measure is 34,659 bytes on 2026-12-21, with `linearHistogram` of `@mark1russell7/rigor-statistics` for the bins. The budget stays, because the entry fits.
   ["charts/dag", 37_000],
   // Measured: 25,752 bytes on 2026-12-12, with no doc comments. 25,752 × 1.1 = 28,327.
   ["charts/fan", 28_400],
@@ -44,8 +45,9 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // The router of `@mark1russell7/highways` is approximately 1,090,000 bytes, so it is not in this entry: `./charts/graph-routes` gives it to a page with a bundler.
   // The first measure was 154,904 bytes. The view and the table view in the fallback now have the render telemetry.
   ["charts/graph", 177_400],
-  // Measured: 27,815 bytes on 2026-12-19, with no doc comments. 27,815 × 1.1 = 30,597.
-  ["charts/heat", 30_600],
+  // Measured: 31,437 bytes on 2026-12-21, with no doc comments. 31,437 × 1.1 = 34,581.
+  // The first measure was 27,815 bytes. The view now has the render telemetry.
+  ["charts/heat", 34_600],
   // Measured: 10,423 bytes on 2026-12-19, with no doc comments. 10,423 × 1.1 = 11,465. The held bar: a text with each value and a thin bar.
   ["charts/held", 11_500],
   // Measured: 39,329 bytes on 2026-12-19, with no doc comments. 39,329 × 1.1 = 43,262. The view now draws the data of the shape `lanes`:
@@ -68,7 +70,9 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   ["charts/ranges", 31_200],
   // Measured: 26,639 bytes on 2026-12-20, with no doc comments. 26,639 × 1.1 = 29,302. It includes the quantiles and the mean of `@mark1russell7/rigor-statistics`.
   // The measure is 28,692 bytes on 2026-12-20, with `mountRollout` for the catalog of splay. The budget stays, because the entry fits.
-  ["charts/rollout", 29_400],
+  // Measured: 30,083 bytes on 2026-12-21, with no doc comments. 30,083 × 1.1 = 33,092. The ridges now count the costs with `linearHistogram` of
+  // `@mark1russell7/rigor-statistics` and not with a local loop. The shared function also examines its range and each value.
+  ["charts/rollout", 33_100],
   // Measured: 18,436 bytes on 2026-12-20, with no doc comments. 18,436 × 1.1 = 20,279. The player of a tick function, with the check for less motion.
   ["charts/stepper", 20_300],
   // Measured: 16,067 bytes on 2026-12-15, with no doc comments. It includes the code of `@mark1russell7/optional/read`.

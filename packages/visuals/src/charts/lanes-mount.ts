@@ -4,6 +4,7 @@ import { createLanes } from "./lanes-view.ts";
 import { CHART_FALLBACK_MESSAGE, omissionLog, type ChartLogger } from "./log.ts";
 import type { ChartOmission } from "./parts.ts";
 import type { ShapeTableView } from "./shape-table-view.ts";
+import type { ChartTelemetry } from "./telemetry.ts";
 
 /**
  * The largest count of lanes that `mountLanes` draws. A picture with more lanes has lanes that are too low to read.
@@ -34,6 +35,8 @@ export interface LanesMountInput {
   readonly emit?: ((event: "pick", payload: LanesPicked) => void) | undefined;
   /** The logger of the warnings about data that the chart cannot draw. With no logger, the warnings go to otel-ts in Node, and nowhere in a browser. */
   readonly logger?: ChartLogger | undefined;
+  /** The tracer and the meter of the page, for a span and the metrics of each render of the chart and of its table. With no telemetry, a render records nothing. */
+  readonly telemetry?: ChartTelemetry | undefined;
 }
 
 /** A lanes chart that a host of components put in its page. */
@@ -57,7 +60,7 @@ const NO_BAR: LanesPicked = { row: null, lane: null };
  * That occurs for a row with a fault and for more lanes than `LANES_MOUNT_LIMIT`. The logger gets one warning.
  */
 export function mountLanes(element: HTMLElement, input: LanesMountInput): LanesMount {
-  const { emit } = input;
+  const { emit, telemetry } = input;
   const log = omissionLog("lanes", input.logger, CHART_FALLBACK_MESSAGE);
   let data = NO_DATA;
   let shown = NO_CHART;
@@ -69,6 +72,7 @@ export function mountLanes(element: HTMLElement, input: LanesMountInput): LanesM
   const view = createLanes(element, {
     label: "Spans of time",
     lanes: NO_LANES,
+    telemetry,
     // Each bar has the size 1, so the readout and the text of the slider tell only its name.
     words: { item: (name) => name },
     onBar: (index) => {
@@ -89,7 +93,7 @@ export function mountLanes(element: HTMLElement, input: LanesMountInput): LanesM
     // A page loads the code of the table only for a chart that cannot draw.
     const { createShapeTable } = await import("./shape-table-view.ts");
     if (at !== turn || gone) return;
-    if (table === undefined) table = createShapeTable(element, { shape: "lanes", data, label });
+    if (table === undefined) table = createShapeTable(element, { shape: "lanes", data, label, telemetry });
     else table.setData(data, { label });
   }
 

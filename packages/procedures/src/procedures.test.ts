@@ -1,13 +1,18 @@
 /** The tests of the procedures: each one gives the value of the plain function of visuals, and refuses a bad input. */
 import { seedOf } from "@mark1russell7/rigor-generators";
 import { dagFinishOf, dagSpread } from "@mark1russell7/visuals/charts/dag";
+import { lanesOfSpans, lanesTable } from "@mark1russell7/visuals/charts/lanes";
+import { flowModel, type FlowData } from "@mark1russell7/visuals/charts/flow";
+import { checkHeat, heatModel, type HeatData } from "@mark1russell7/visuals/charts/heat";
 import { checkLine, lineSet, lineTable, type LineData, type LinePoint } from "@mark1russell7/visuals/charts/line";
 import { SHAPE_TABLES, tableOf } from "@mark1russell7/visuals/charts/table";
+import { heldPicture, heldScale, type HeldBar } from "@mark1russell7/visuals/charts/held";
+import { FIT_TONES, fitChipOf, type FitTone } from "@mark1russell7/visuals/charts/chips";
 import { createRegistry, invokePath, outputValue } from "@procedures/client";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { CASES } from "../test/support.ts";
-import { chartsModule, chartsProcedures } from "./index.ts";
+import { chartsModule, chartsProcedures, FLOW_MAX_LINKS, type HeatOutput, type LanesOutput } from "./index.ts";
 
 const registry = createRegistry(chartsModule);
 /** This function calls a procedure with the JSON form of an input, as a call over a wire does. */
@@ -17,8 +22,10 @@ const call = async (name: string, input: unknown): Promise<unknown> => {
 };
 const asJson = (value: unknown): unknown => JSON.parse(JSON.stringify(value)) as unknown;
 
-/** The arbitrary of a JSON value of a cell: a text, a number, a flag, a point or nothing. */
-const cellArb = fc.oneof(fc.string({ maxLength: 6 }), fc.integer({ min: -1000, max: 1000 }), fc.boolean(), fc.constant(null), fc.record({ lat: fc.integer({ min: -90, max: 90 }), lon: fc.integer({ min: -180, max: 180 }) }));
+/** The arbitrary of a link record of a cell: a safe address, an address that a page cannot open, and a record with no text. */
+const linkArb = fc.record({ href: fc.constantFrom("https://shop.example/pack", "/a/kit/", "#need", "javascript:alert(1)", "//other.example"), text: fc.string({ maxLength: 6 }) }, { requiredKeys: ["href"] });
+/** The arbitrary of a JSON value of a cell: a text, a number, a flag, a point, a link or nothing. */
+const cellArb = fc.oneof(fc.string({ maxLength: 6 }), fc.integer({ min: -1000, max: 1000 }), fc.boolean(), fc.constant(null), fc.record({ lat: fc.integer({ min: -90, max: 90 }), lon: fc.integer({ min: -180, max: 180 }) }), linkArb);
 /** The arbitrary of the data of a shape: records with the fields of the parts of the shape, a part that is not an array, or a value that is not a record. */
 const shapeDataArb = (shape: string): fc.Arbitrary<unknown> => {
   const spec = SHAPE_TABLES[shape];
@@ -43,9 +50,152 @@ const lineDataArb: fc.Arbitrary<LineData> = fc
     points: rows.map(({ time, value, series, band }): LinePoint => ({ time, value, ...(series === undefined ? {} : { series }), ...(band === undefined ? {} : { lo: value + band[0], hi: value + band[1] }) })),
   }));
 
+/** The arbitrary of the data of a flow: links between a few names, with loops, amounts below 0 and empty names. */
+const flowDataArb: fc.Arbitrary<FlowData> = fc
+  .array(
+    fc.record({
+      source: fc.constantFrom("Taxes", "Fees", "Budget", "Schools", "Roads", ""),
+      target: fc.constantFrom("Budget", "Schools", "Roads", "Parks", "Taxes"),
+      amount: fc.oneof({ weight: 9, arbitrary: fc.integer({ min: 0, max: 100 }) }, { weight: 1, arbitrary: fc.integer({ min: -5, max: -1 }) }),
+    }),
+    { maxLength: 10 },
+  )
+  .map((links) => ({ links }));
+
+/** The arbitrary of a value of a heat map: a whole number or a decimal number. */
+const heatValueArb = fc.oneof(fc.integer({ min: -500, max: 500 }), fc.double({ min: -1e6, max: 1e6, noNaN: true }));
+/** The arbitrary of one item of a heat map. The row with the empty name is a fault. */
+const heatItemArb = fc.record({ row: fc.constantFrom("Build", "Test", "Docs", ""), column: fc.constantFrom("Linux", "Windows", "Mac"), value: heatValueArb });
+/**
+ * The arbitrary of the data of a heat map: a few rows and columns, with pairs that have no item.
+ * Most data has no fault. The other data can have an empty name or two items for one pair.
+ */
+const heatDataArb: fc.Arbitrary<HeatData> = fc
+  .oneof(
+    { weight: 3, arbitrary: fc.uniqueArray(heatItemArb.filter((item) => item.row !== ""), { maxLength: 12, selector: (item) => `${item.row}/${item.column}` }) },
+    { weight: 1, arbitrary: fc.array(heatItemArb, { maxLength: 14 }) },
+  )
+  .map((cells) => ({ cells }));
+
 describe("the procedures of the charts", () => {
-  it("are charts.dag, charts.dagSpread, charts.line, charts.rollout and charts.table, each with no effect", () => {
-    expect(chartsProcedures.map((procedure) => procedure.path.join("."))).toEqual(["charts.dag", "charts.dagSpread", "charts.line", "charts.rollout", "charts.table"]);
+  it("are charts.dag, charts.dagSpread, charts.fit, charts.flow, charts.heat, charts.held, charts.lanes, charts.line, charts.rollout and charts.table, each with no effect", () => {
+    expect(chartsProcedures.map((procedure) => procedure.path.join("."))).toEqual(["charts.dag", "charts.dagSpread", "charts.fit", "charts.flow", "charts.heat", "charts.held", "charts.lanes", "charts.line", "charts.rollout", "charts.table"]);
+  });
+
+  it("charts.flow gives the model of flowModel, or no model and its faults", async () => {
+    await fc.assert(
+      fc.asyncProperty(flowDataArb, fc.option(fc.record({ width: fc.integer({ min: 40, max: 900 }), height: fc.integer({ min: 40, max: 600 }) }), { nil: undefined }), async (data, size) => {
+        const made = flowModel(data, { size });
+        const expected = made.tag === "ok" ? { model: made.value, faults: [] } : { model: null, faults: made.error };
+        expect(await call("flow", { data, ...(size === undefined ? {} : { size }) })).toEqual(asJson(expected));
+      }),
+      { seed: seedOf("procedures/charts.flow"), numRuns: 200 },
+    );
+  });
+
+  it("charts.flow ends with the fault cycle and no model for data with a loop", async () => {
+    const data = { links: [{ source: "A", target: "B", amount: 1 }, { source: "B", target: "C", amount: 1 }, { source: "C", target: "A", amount: 1 }] };
+    const result = (await call("flow", { data })) as { readonly model: unknown; readonly faults: readonly { readonly code: string }[] };
+    expect(result.model).toBeNull();
+    expect(result.faults.map((fault) => fault.code)).toEqual(["cycle"]);
+  });
+
+  it("charts.flow gives each node the height of the larger of its in and out amounts", async () => {
+    const data = { links: [{ source: "Taxes", target: "Budget", amount: 70 }, { source: "Budget", target: "Schools", amount: 45 }, { source: "Budget", target: "Roads", amount: 35 }] };
+    const result = (await call("flow", { data })) as { readonly model: { readonly scale: number; readonly nodes: readonly { readonly name: string; readonly value: number; readonly box: { readonly h: number } }[] } };
+    const { scale, nodes } = result.model;
+    expect(nodes.map((node) => [node.name, node.value])).toEqual([["Taxes", 70], ["Budget", 80], ["Schools", 45], ["Roads", 35]]);
+    for (const node of nodes) expect(node.box.h).toBeCloseTo(node.value * scale, 6);
+  });
+
+  it("charts.flow refuses more links than FLOW_MAX_LINKS", async () => {
+    const links = Array.from({ length: FLOW_MAX_LINKS + 1 }, (_, at) => ({ source: `s${String(at)}`, target: "t", amount: 1 }));
+    await expect(call("flow", { data: { links } })).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
+  });
+
+  it("charts.heat gives the steps, the legend and the cells of heatModel, and the faults of checkHeat", async () => {
+    await fc.assert(
+      fc.asyncProperty(heatDataArb, fc.option(fc.integer({ min: 0, max: 8 }), { nil: undefined }), fc.boolean(), async (data, steps, whole) => {
+        const faults = checkHeat(data);
+        const result = (await call("heat", { data, steps, whole })) as HeatOutput;
+        expect(result.faults).toEqual(asJson(faults));
+        if (faults.length > 0) {
+          expect(result.cells).toEqual([]);
+          return;
+        }
+        const model = heatModel(data, { size: { width: 0, height: 0 }, steps, whole });
+        expect(result.steps).toEqual(asJson(model.scale.steps));
+        expect(result.legend).toEqual(asJson(model.legend));
+        expect(result.rows).toEqual(model.rows.map((label) => label.name));
+        expect(result.columns).toEqual(model.columns.map((label) => label.name));
+        expect(result.cells).toEqual(model.cells.map(({ row, column, value, step, level, text }) => ({ row, column, value: value ?? null, step: step ?? null, level: level ?? null, text })));
+        expect(result.cells).toHaveLength(result.rows.length * result.columns.length);
+      }),
+      { seed: seedOf("procedures/charts.heat"), numRuns: 200 },
+    );
+  });
+
+  it("charts.heat never gives a larger value a lighter color", async () => {
+    await fc.assert(
+      fc.asyncProperty(heatDataArb, async (data) => {
+        const { cells } = (await call("heat", { data })) as HeatOutput;
+        const drawn = cells.filter((cell) => cell.value !== null && cell.level !== null);
+        for (const a of drawn) for (const b of drawn) if ((a.value ?? 0) > (b.value ?? 0)) expect(a.level).toBeGreaterThanOrEqual(b.level ?? 0);
+      }),
+      { seed: seedOf("procedures/charts.heat/levels"), numRuns: 200 },
+    );
+  });
+
+  it("charts.heat tells a count of steps that the chart does not use, and draws with the default count", async () => {
+    const data = { cells: [{ row: "Build", column: "Linux", value: 3 }, { row: "Build", column: "Mac", value: 80 }] };
+    const result = (await call("heat", { data, steps: 40 })) as HeatOutput;
+    expect(result.omitted.map((omission) => omission.part)).toEqual(["steps"]);
+    expect(result.steps).toEqual((await call("heat", { data }) as HeatOutput).steps);
+  });
+
+  it("charts.held gives the picture of heldPicture for each bar on the track of heldScale, or on the scale of the input", async () => {
+    const amount = fc.oneof({ weight: 9, arbitrary: fc.double({ min: 0, max: 500, noNaN: true }) }, { weight: 1, arbitrary: fc.constantFrom(-1, -0.5) });
+    const bar: fc.Arbitrary<HeldBar> = fc.record({ held: amount, need: amount, upTo: amount }, { requiredKeys: ["held", "need"] });
+    await fc.assert(
+      fc.asyncProperty(fc.array(bar, { maxLength: 12 }), fc.option(fc.double({ min: 0, max: 800, noNaN: true }), { nil: undefined }), async (bars, scale) => {
+        const end = scale ?? heldScale(bars);
+        const pictures = bars.map((each) => heldPicture(each, end));
+        const expected = { scale: end, pictures, faults: pictures.filter((picture) => picture.state === "fault").length };
+        expect(await call("held", { bars, ...(scale === undefined ? {} : { scale }) })).toEqual(asJson(expected));
+      }),
+      { seed: seedOf("procedures/charts.held"), numRuns: 200 },
+    );
+  });
+
+  it("charts.held gives one track to the bars of a table, a gap to the need and a text with each value", async () => {
+    const result = await call("held", { bars: [{ held: 3, need: 6, upTo: 4.5 }, { held: 12, need: 6 }] });
+    expect(result).toMatchObject({
+      scale: 12,
+      pictures: [
+        { state: "short", held: 0.25, upTo: 0.375, need: 0.5, gap: { from: 0.25, to: 0.5 }, text: "3 of 6, up to 4.5, 3 short" },
+        { state: "met", held: 1, need: 0.5, text: "12 of 6, 6 spare" },
+      ],
+      faults: 0,
+    });
+  });
+
+  it("charts.fit gives the chip of fitChipOf for each chip, and the faults with the index of the chip", async () => {
+    const tone = fc.oneof({ weight: 4, arbitrary: fc.constantFrom<string>(...FIT_TONES) }, { weight: 1, arbitrary: fc.string({ maxLength: 8 }) });
+    const chip = fc.record({ word: fc.oneof(fc.string({ maxLength: 12 }), fc.constantFrom("", "  ", "fits at idle")), tone });
+    await fc.assert(
+      fc.asyncProperty(fc.array(chip, { maxLength: 12 }), async (chips) => {
+        const shown = chips.map((each) => fitChipOf({ word: each.word, tone: each.tone as FitTone }));
+        const expected = { chips: shown.map((each) => each.chip), faults: shown.flatMap((each, index) => each.faults.map((fault) => ({ index, ...fault }))) };
+        expect(await call("fit", { chips })).toEqual(asJson(expected));
+      }),
+      { seed: seedOf("procedures/charts.fit"), numRuns: 200 },
+    );
+  });
+
+  it("charts.fit never gives a chip with no word, and gives the tone unknown for a tone that the palette does not have", async () => {
+    const result = (await call("fit", { chips: [{ word: " ", tone: "serious" }, { word: "fits", tone: "red" }] })) as { readonly chips: readonly { readonly word: string; readonly tone: string }[]; readonly faults: readonly { readonly index: number; readonly part: string }[] };
+    expect(result.chips).toEqual([{ word: "serious", tone: "serious" }, { word: "fits", tone: "unknown" }]);
+    expect(result.faults.map(({ index, part }) => [index, part])).toEqual([[0, "word"], [1, "tone"]]);
   });
 
   it("charts.table gives the value of tableOf for each shape", async () => {
@@ -60,6 +210,13 @@ describe("the procedures of the charts", () => {
     );
   });
 
+  it("charts.table gives the link column of a table, and keeps an address that a page cannot open as a text", async () => {
+    const data = { rows: [{ seller: { href: "https://shop.example/pack", text: "Shop" } }, { seller: { href: "javascript:alert(1)", text: "Bad" } }, { seller: { href: "#need" } }] };
+    const table = await call("table", { shape: "table", data });
+    expect(table).toEqual(asJson(tableOf("table", data)));
+    expect(table).toMatchObject({ parts: [{ columns: [{ field: "seller", kind: "link" }], rows: [[{ href: "https://shop.example/pack", text: "Shop" }], ["Bad"], [{ href: "#need", text: "#need" }]] }] });
+  });
+
   it("charts.line gives the rows of lineTable and the faults of checkLine", async () => {
     await fc.assert(
       fc.asyncProperty(lineDataArb, fc.boolean(), async (data, withChoice) => {
@@ -69,6 +226,31 @@ describe("the procedures of the charts", () => {
       }),
       { seed: seedOf("procedures/charts.line"), numRuns: 200 },
     );
+  });
+
+  it("charts.lanes gives one bar to each row of the shape lanes, in the lane of the row, and the table of lanesTable", async () => {
+    const hour = 3_600_000;
+    const span = fc
+      .record({ lane: fc.constantFrom("Hall", "Room", "Yard", "__proto__"), start: fc.integer({ min: 0, max: 48 }), hours: fc.integer({ min: 0, max: 6 }), label: fc.option(fc.constantFrom("Yoga", "Choir"), { nil: undefined }) })
+      .map(({ lane, start, hours, label }) => ({ lane, start: start * hour, end: (start + hours) * hour, ...(label === undefined ? {} : { label }) }));
+    await fc.assert(
+      fc.asyncProperty(fc.array(span, { maxLength: 30 }), async (spans) => {
+        const result = (await call("lanes", { data: { spans } })) as LanesOutput;
+        expect(result.faults).toEqual([]);
+        const bars = result.lanes.flatMap((lane) => lane.bars.map((bar) => ({ lane: lane.name, ...bar })));
+        // Each row has one bar, and the bar is in the lane of its row, with the times of its row.
+        expect(bars.map((bar) => bar.row).sort((a, b) => a - b)).toEqual(spans.map((_, row) => row));
+        for (const bar of bars) expect([bar.lane, bar.start, bar.end]).toEqual([spans[bar.row]!.lane, spans[bar.row]!.start, spans[bar.row]!.end]);
+        const { head, rows } = lanesTable(lanesOfSpans({ spans }).lanes);
+        expect([result.head, result.rows]).toEqual(asJson([head, rows]));
+      }),
+      { seed: seedOf("procedures/charts.lanes"), numRuns: 200 },
+    );
+  });
+
+  it("charts.lanes has the faults of a span that ends before it starts, and no lane", async () => {
+    const result = (await call("lanes", { data: { spans: [{ lane: "Hall", start: 2, end: 1 }] } })) as LanesOutput;
+    expect([result.lanes, result.rows, result.faults.map((fault) => fault.part)]).toEqual([[], [], ["lanes[0].bars[0].end"]]);
   });
 
   it("charts.dagSpread gives the values of dagFinishOf and dagSpread, and counts a run with no finish only in the shares", async () => {

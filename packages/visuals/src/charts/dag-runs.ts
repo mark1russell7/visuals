@@ -4,7 +4,7 @@
  * The input is one record for each run: the finish time and the tasks of the critical path of the run.
  * A producer makes the runs, for example `simulate` of `@mark1russell7/scheduler`. The model has no simulation and no page.
  */
-import { quantileSorted, sorted } from "@mark1russell7/rigor-statistics";
+import { linearHistogram, quantileSorted, sorted } from "@mark1russell7/rigor-statistics";
 import type { DagFinish } from "./dag-model.ts";
 
 /** One run of a Monte Carlo over a task graph. */
@@ -78,11 +78,8 @@ export function dagSpread(ends: readonly number[], bins: number = DAG_SPREAD_BIN
   const p90 = quantileSorted(values, 0.9);
   const count = high > low ? Math.max(1, Math.floor(bins)) : 1;
   const width = (high - low) / count;
-  const counts = new Array<number>(count).fill(0);
-  for (const value of values) {
-    const at = Math.min(count - 1, Math.floor((value - low) / (width || 1)));
-    counts[at] = (counts[at] ?? 0) + 1;
-  }
+  // Equal times have no range for a histogram. They make one bin.
+  const counts = high > low ? linearHistogram(values, { lo: low, hi: high, bins: count }).counts : [values.length];
   const edge = (at: number): number => (at === count ? high : low + at * width);
   const made = counts.map((runs, at) => ({ from: edge(at), to: edge(at + 1), count: runs, band: bandOf((edge(at) + edge(at + 1)) / 2, p50, p90) }));
   const ends3 = [p50, p90, high];

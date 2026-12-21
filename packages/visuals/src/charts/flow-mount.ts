@@ -1,6 +1,7 @@
 import type { FlowData } from "./flow-model.ts";
 import { createFlow, type FlowLook } from "./flow-view.ts";
 import type { ChartLogger } from "./log.ts";
+import type { ChartTelemetry } from "./telemetry.ts";
 
 /** The props of the flow chart in a page document. Each prop is optional, and `FLOW_RECORD` has their JSON Schema. */
 export interface FlowProps {
@@ -24,6 +25,8 @@ export interface FlowMountInput {
   readonly emit?: ((event: "pick", payload: FlowPicked) => void) | undefined;
   /** The logger of the warnings about data that the chart cannot draw. With no logger, the warnings go to otel-ts in Node, and nowhere in a browser. */
   readonly logger?: ChartLogger | undefined;
+  /** The tracer and the meter of the page, for a span and the metrics of each render. With no telemetry, a render records nothing. */
+  readonly telemetry?: ChartTelemetry | undefined;
 }
 
 /** A flow chart that a host of components put in its page. */
@@ -50,6 +53,7 @@ export function mountFlow(element: HTMLElement, input: FlowMountInput): FlowMoun
     ...lookOf(input.props),
     data: input.rows ?? NO_DATA,
     logger: input.logger,
+    telemetry: input.telemetry,
     onLink: (index) => {
       const link = index === undefined ? undefined : view.data().links[index];
       emit?.("pick", link === undefined ? NO_LINK : { source: link.source, target: link.target, amount: link.amount });
