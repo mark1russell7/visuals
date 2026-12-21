@@ -22,6 +22,7 @@ The package has the entries and the four style sheets of this list:
 - The entry `/orbits` has the marks that move around a ball, and a title that rolls. It also needs `three`.
 - The entry `/charts` has the flat charts of a page. It does not need `three`. The charts are a fan for a forecast, lanes of work, a queue, range cards, a line chart, a bar chart and a heat map. It also has a rollout of policies, the finish of a task graph and a view of a graph or a tree.
 - Each chart has an entry of its own: `/charts/bars`, `/charts/fan`, `/charts/graph`, `/charts/heat`, `/charts/lanes`, `/charts/line`, `/charts/queue` and `/charts/ranges`. The entry `/charts/core` has their shared parts.
+- The entry `/charts/timeline` has one window of time for the viewers of a page. A person moves the window, and each viewer shows only the rows in it.
 - The entries `/charts/lenses`, `/charts/stepper`, `/charts/rollout` and `/charts/dag` have the views of a scheduler.
 - The entry `/charts/catalog` has the records of the charts for a catalog of components, as plain data.
 - The entry `/charts/table` gives the data of each shape of `@mark1russell7/splay/shapes` as a table. It is the table view of a chart.
@@ -1505,6 +1506,7 @@ chart.setData({ points: data.points.slice(0, 2) }, { difference: undefined });
 
 - The points are rows of the shape `time-series` of `@mark1russell7/splay`, with two more fields: `lo` and `hi`. They are the ends of the band.
 - The points can be in any sequence. Each series has one point or no point at one time.
+- The option `series` gives the sequence of the names. A line keeps its color when a filter hides a different line.
 - `lineModel` gives the picture as plain data, with no browser: the axes, the ticks, the paths, the bands and the difference curve.
 - `checkLine` gives the faults of the data, for example a band that does not hold its value. The chart shows the first fault as a text, and it draws no line.
 - The chart has one axis for the values. The difference has a plot of its own with the same axis of the time, and not a second axis on the lines.
@@ -1656,6 +1658,9 @@ mount.destroy();
 - Each row has one bar in its lane. The lanes are in the sequence of their first rows.
 - A bar has the label of its row, or "Span" and the number of its row. Each bar has the size 1.
 - The props `now`, `from` and `to` are optional times.
+- A row can have a `series`, for example the state of a job. The bars of one series have one color, and the legend names each series.
+- The prop `series` gives the sequence of the names. A name keeps its color when a filter hides the rows of a different name.
+- The colors have three steps. With a fourth series, `checkLanes` gives a fault, and the chart shows the table.
 - The event `pick` gives the index of the row and its lane.
 - A chart that cannot draw shows the table of the shape, and the logger gets one warning.
   That occurs for a row with a fault and for more lanes than `LANES_MOUNT_LIMIT`.
@@ -1801,6 +1806,10 @@ view.setData({ ...data, edges: [] });
 - `shapeCellText` gives the text of a cell: a time in UTC, and a number with each of its digits. The option `cell` gives different texts, for example with a unit.
 - The view has a caption, a head for each column and a head for each row. A keyboard scrolls a wide table.
 - The view has no limit on its rows. For many thousands of rows, give it a part of the data.
+- With `sortable: true`, the head of each column is a button. The first use puts the smallest value first, the second use the largest value. The third use gives the sequence of the data.
+- With `filterable: true`, a field above the tables keeps the rows that have each word of the field. A live text tells the count of the rows.
+- New data keeps the sort, the words of the filter and the place of the keyboard.
+- `shapeTableRows` gives the rows of one part in a sort and a filter, with no browser.
 - `SHAPE_TABLES` has the table of each shape. `shapeTableGaps` compares it with a registry of shapes, and it names each shape that has no table.
 - A column of the kind `link` shows a link in each cell. In the shape `table`, a field with records `{ href, text }` gives such a column.
 - A link has an `http:` or `https:` address, or a path or a fragment of the same site. Each other address stays as a text, with no link.
@@ -1913,6 +1922,54 @@ stop();
 - The option `words` of a selection gives these two words in a different language. `SELECTION_WORDS` has the English words.
 - New data keeps the selection. A key that no viewer has stays in the set until the page removes it.
 - `mountBars` and `mountLine` take the same input `selection`.
+
+## One window of time for many viewers
+
+A timeline is a low picture of all the data, with a window of time on it. Each viewer that the page binds to the window shows only the rows in it.
+The data has the shape `time-series` or `lanes`. For spans, the picture shows how many of them are in progress at each time.
+
+```ts
+import { mountLanes } from "@mark1russell7/visuals/charts/lanes";
+import { createShapeTable } from "@mark1russell7/visuals/charts/table";
+import { bindWindow, createTimeWindow, mountTimeline, rowsInWindow, shapeTimes } from "@mark1russell7/visuals/charts/timeline";
+import "@mark1russell7/visuals/charts.css";
+
+const rows = {
+  spans: [
+    { lane: "Main hall", start: 0, end: 3_600_000, label: "Yoga" },
+    { lane: "Small room", start: 5_400_000, end: 7_200_000, label: "Choir" },
+  ],
+};
+
+// With no browser: the rows of the first hour.
+rowsInWindow(rows, { from: 0, to: 3_600_000 }, shapeTimes("lanes")).spans.map((span) => span.label); // => ["Yoga"]
+
+const window = createTimeWindow();
+mountTimeline(document.body, { rows, props: { label: "The bookings of the day" }, window });
+
+const props = { label: "The bookings of the rooms" };
+const lanes = mountLanes(document.body, { rows, props });
+bindWindow({ window, shape: "lanes", data: rows, show: (data, range) => lanes.update(data, { ...props, from: range?.from, to: range?.to }) });
+
+// A table has no time of its own, so the page names the fields.
+const table = createShapeTable(document.body, { label: "The bookings", shape: "table", data: { rows: rows.spans } });
+bindWindow({ window, times: { part: "rows", start: "start", end: "end" }, data: { rows: rows.spans }, show: (data) => table.setData(data) });
+
+// The page reads and changes the same window.
+window.set({ from: 0, to: 3_600_000 });
+window.clear();
+```
+
+- A pull over the picture makes a window. A pull at an end moves that end, and a pull in the window moves all of it.
+- A press outside the window, the key Escape and the button "Show all the time" remove the window.
+- The timeline has two sliders for a keyboard and a screen reader: the start and the end of the window.
+- A span stays when a part of it is in the window. A row with a time that the filter cannot read stays too, so a filter hides no fault.
+- `bindWindow` starts `show` at once, and after each change of the window. Its `setData` gives new data, and its `stop` ends the bond.
+- For a viewer of totals, for example a bar chart, the page adds the rows up in `show`.
+- `mountTimeline` gives the event `window` with the two ends in milliseconds. The prop `window` sets the window from a page document.
+- The timeline takes the same input `telemetry` as the other charts. Data with a fault has a message in the place of the picture.
+
+The entry `/charts/catalog` has `TIMELINE_RECORD`. It names the shapes `time-series` and `lanes`, the event `window`, and `mountTimeline` as the live component.
 
 ## A lens bar
 
@@ -2073,10 +2130,11 @@ Each chart has an entry of its own. A page with no bundler loads only the chart 
 | `/charts/queue` | The queue: its data, its check, its picture and its view. |
 | `/charts/ranges` | The range cards: their data, their check, their picture and their view. |
 | `/charts/table` | The table of each data shape: its columns, its rows and its view. |
+| `/charts/timeline` | The timeline: the window of time of a page, its picture, its view, its mount function and the rows of a shape in a window. |
 | `/charts/core` | The parts that the charts share: the axes, the frame of a plot, the shared words and the selection of many viewers. |
-| `/charts` | Each name of the twelve entries above. A page with a bundler imports from it. |
+| `/charts` | Each name of the thirteen entries above. A page with a bundler imports from it. |
 | `/charts/otel` | `chartTelemetry`: the tracer and the meter of the charts from the providers of the page. It imports `@opentelemetry/api`. |
-| `/charts/catalog` | The records of the charts for a catalog of components. The line chart, the bar chart, the flow chart, the heat map, the lanes, the lens bar and the rollout have a record. |
+| `/charts/catalog` | The records of the charts for a catalog of components. The line chart, the bar chart, the flow chart, the heat map, the lanes, the timeline, the lens bar and the rollout have a record. |
 
 - The build measures the JavaScript of each chart: its entry and the shared files that the entry loads.
 - Each chart has its own budget in `tsdown.config.ts`, and the build stops above a budget.
