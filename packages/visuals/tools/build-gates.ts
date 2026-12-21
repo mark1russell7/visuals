@@ -14,6 +14,14 @@ export interface BuiltCode {
   readonly dynamicImports: readonly string[];
 }
 
+/** The names and the source files of a chunk of the build. */
+export interface BuiltModule {
+  /** The names that the file exports. */
+  readonly exports: readonly string[];
+  /** The full paths of the source files in the chunk. */
+  readonly moduleIds: readonly string[];
+}
+
 /** The start of a dynamic import: the word `import` with no letter, digit, `$`, `_` or `.` before it. */
 const IMPORT_START = /(?<![\w$.])import\s*\(/g;
 
@@ -94,4 +102,29 @@ export function ignoreFaults(code: ReadonlyMap<string, BuiltCode>): string[] {
     }
   }
   return faults;
+}
+
+/**
+ * This function gives a fault for each name that an entry exports and its declarations do not have.
+ * An entry can be the shared chunk of its own code, and the bundler can then add names to it that no document tells.
+ */
+export function exportFaults(code: ReadonlyMap<string, BuiltModule>, entries: readonly string[]): string[] {
+  return entries.flatMap((entry) => {
+    const declared = code.get(`${entry}.d.ts`)?.exports ?? [];
+    const extra = (code.get(`${entry}.js`)?.exports ?? []).filter((name) => !declared.includes(name));
+    return extra.length === 0 ? [] : [`The entry ./${entry} exports ${extra.join(", ")}, and its declarations do not have the name.`];
+  });
+}
+
+/**
+ * This function gives a fault for each file of a chart that has code of a scene. A page with one chart then loads code that it does not use.
+ * `filesOf` gives the files that a page loads for an entry.
+ */
+export function sceneFaults(code: ReadonlyMap<string, BuiltModule>, charts: readonly string[], filesOf: (entry: string) => readonly string[]): string[] {
+  return charts.flatMap((entry) =>
+    filesOf(entry).flatMap((file) => {
+      const scenes = (code.get(file)?.moduleIds ?? []).filter((id) => /[\\/]src[\\/]scenes[\\/]/.test(id));
+      return scenes.length === 0 ? [] : [`The entry ./${entry} loads ${file} with code of the scenes: ${scenes.join(", ")}.`];
+    }),
+  );
 }

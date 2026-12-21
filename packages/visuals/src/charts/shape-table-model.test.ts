@@ -53,6 +53,14 @@ describe("tableOf", () => {
     });
   });
 
+  it("reads a shape that it does not know with the tables of the caller", () => {
+    const known = { title: "Sites", parts: [{ name: "sites", title: "Sites", columns: [{ field: "id", name: "Id", kind: "key" as const }, { field: "size", name: "Size", kind: "number" as const, optional: true }] }] };
+    const table = tableOf("site-map", { sites: [{ id: "a", size: 3 }, { id: "b" }] }, known);
+    expect([table.shape, table.title, table.faults]).toEqual(["site-map", "Sites", []]);
+    expect(table.parts.map((part) => part.rows)).toEqual([[["a", 3], ["b", null]]]);
+    expect(tableOf("site-map", { sites: [{ id: "a" }] }, undefined)).toEqual(tableOf("site-map", { sites: [{ id: "a" }] }));
+  });
+
   it("gives one table for each part of a shape: the nodes and the edges of a graph", () => {
     const table = tableOf("graph", { nodes: [{ id: "web", label: "Web app" }, { id: 2 }], edges: [{ source: "web", target: 2 }] });
     expect(table.parts.map((part) => part.title)).toEqual(["Nodes", "Edges"]);

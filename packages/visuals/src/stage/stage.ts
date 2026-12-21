@@ -146,7 +146,7 @@ export interface Stage<P, T extends StageTheme = StageTheme> {
   select(record: string | undefined): void;
   /** This function paints the content again and makes a new picture. Use it after a change of the content. */
   refresh(): void;
-  /** This function removes the canvas and releases the memory of the graphics card. It disposes the content. */
+  /** This function removes the canvas and releases the WebGL context with its memory of the graphics card. It disposes the content. */
   dispose(): void;
 }
 
@@ -559,6 +559,8 @@ export function createStage<P, T extends StageTheme = StageTheme>(container: HTM
       for (const object of content.objects) world.remove(object);
       content.dispose();
       renderer.dispose();
+      // A browser permits a small number of contexts. A canvas keeps its context until the garbage collection, so the stage gives it back now.
+      renderer.forceContextLoss();
       canvas.remove();
     },
   };

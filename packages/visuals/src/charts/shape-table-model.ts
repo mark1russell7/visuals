@@ -276,10 +276,11 @@ function columnsOf(rows: readonly Fields[]): readonly ShapeTableColumn[] {
  * The function does not throw for data with a fault, because a page shows the table when a chart cannot draw.
  * It tells each fault in `faults`, and it gives each row that it can read. It does not check the rules of the shape, for example a unique id.
  * An optional field that no row has gives no column, and an optional part that the data does not have gives no table.
+ *
+ * `known` has the tables of the shape. The default is the entry of the shape in `SHAPE_TABLES`. Give it for a shape that is not in the registry of splay.
  */
-export function tableOf(shape: string, data: unknown): ShapeTable {
+export function tableOf(shape: string, data: unknown, known: ShapeTableSpec | undefined = specOf(shape)): ShapeTable {
   const faults: ShapeTableFault[] = [];
-  const known = specOf(shape);
   if (known === undefined) return { shape, title: shape, parts: [], faults: [{ code: "shape", part: shape, message: `no table knows the shape ${shape}` }] };
   if (!isRecord(data)) return { shape, title: known.title, parts: [], faults: [{ code: "data", part: "data", message: "data is not a record" }] };
   const parts: ShapeTablePart[] = [];

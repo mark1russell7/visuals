@@ -27,9 +27,9 @@ export const CHART_METRICS = {
 export const CHART_RENDER_ATTRIBUTES = {
   /** The kind of the chart, for example `line` or `table`. It is the same attribute as on the log records of the charts. */
   kind: "visuals.chart.kind",
-  /** The cause of the render: `create`, `data`, `size` or `order`. */
+  /** The cause of the render: `create`, `data`, `size` or `order`. A scene also has `theme` and `context`. */
   cause: "visuals.chart.cause",
-  /** The state of the chart after the render: `ready`, `empty` or `fault`. */
+  /** The state of the chart after the render: `ready`, `empty` or `fault`. A scene also has `fallback`. */
   state: "visuals.chart.state",
   /** The count of the marks of the data, for example the points of a line chart or the rows of a table. Only the span has it. */
   marks: "visuals.chart.marks",
@@ -37,8 +37,11 @@ export const CHART_RENDER_ATTRIBUTES = {
   error: "error.type",
 } as const;
 
-/** The cause of a render: the first render, new data, a new size of the container, or a new sequence of table rows. */
-export type ChartRenderCause = "create" | "data" | "size" | "order";
+/**
+ * The cause of a render: the first render, new data, a new size of the container, or a new sequence of table rows.
+ * A scene also has a render for a new color scheme (`theme`), and for a WebGL context that goes or comes back (`context`).
+ */
+export type ChartRenderCause = "create" | "data" | "size" | "order" | "theme" | "context";
 
 /** The attributes of a span or a metric point. */
 export type ChartAttributes = Readonly<Record<string, string | number>>;
@@ -147,13 +150,13 @@ export function renderTelemetry(kind: string, telemetry: ChartTelemetry | undefi
     try {
       const facts = run();
       point = { ...start, [CHART_RENDER_ATTRIBUTES.state]: facts.state };
-      safe(() => span?.setAttributes({ [CHART_RENDER_ATTRIBUTES.state]: facts.state, [CHART_RENDER_ATTRIBUTES.marks]: facts.marks }));
+      safe(() => span?.setAttributes({ ...point, [CHART_RENDER_ATTRIBUTES.marks]: facts.marks }));
     } catch (error) {
       point = { ...start, [CHART_RENDER_ATTRIBUTES.error]: errorType(error) };
       safe(() => {
         span?.recordException(error instanceof Error ? error : String(error));
         span?.setStatus({ code: STATUS_ERROR, message: error instanceof Error ? error.message : String(error) });
-        span?.setAttributes({ [CHART_RENDER_ATTRIBUTES.error]: errorType(error) });
+        span?.setAttributes(point);
       });
       throw error;
     } finally {

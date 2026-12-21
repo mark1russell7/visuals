@@ -14,6 +14,9 @@ export const GLOBE_DEFAULTS = {
   shade: 0.4,
 } as const;
 
+/** The width of the ring around a point, in CSS pixels. */
+export const RING_WIDTH = 1.5;
+
 /** The exponent of the shade at the rim. A large value keeps the shade near the rim. */
 export const SHADE_POWER = 2.6;
 

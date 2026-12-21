@@ -1,5 +1,6 @@
 import { lessMotion } from "../motion.ts";
 import { REPLAY_DURATION, REPLAY_SPEEDS, replayAdvance, replayKey, replayNextSpeed, replayPause, replaySeek, replayToggle, spanPart, spanTime, type Replay } from "../replay.ts";
+import { watchOnScreen } from "../stage/loop.ts";
 import { TICK_BOX, labelPlaces, tickPath, tickPlaces, type ScrubberLabel } from "./ticks.ts";
 
 /** The words of a scrubber. A page in a different language gives its own words. */
@@ -72,6 +73,15 @@ export const FRAME_LIMIT = 250;
  */
 export const STILL_STEP = 1000;
 
+/**
+ * The time between two steps of a replay while its control is off the screen, in milliseconds.
+ * The control then makes no picture, and its time continues for the parts of the page that follow it.
+ */
+export const AWAY_STEP = 250;
+
+/** The longest time of one step off the screen, in milliseconds. A browser can start a timer late. */
+const AWAY_LIMIT = 1000;
+
 const SVG = "http://www.w3.org/2000/svg";
 
 /** The outlines of the signs of the first button, in a box of 16 units. */
@@ -110,7 +120,10 @@ export function createScrubber(container: HTMLElement, options: ScrubberOptions)
   let times = options.times ?? [];
   let labels = options.labels ?? [];
   let frame = 0;
+  let timer = 0;
   let last = 0;
+  /** This value is false while the control is off the screen. */
+  let onScreen = true;
   let disposed = false;
 
   const make = <K extends keyof HTMLElementTagNameMap>(tag: K, name: string): HTMLElementTagNameMap[K] => {
@@ -231,19 +244,41 @@ export function createScrubber(container: HTMLElement, options: ScrubberOptions)
       run();
       return;
     }
-    const elapsed = Math.min(now - last, still ? STILL_STEP : FRAME_LIMIT);
+    advance(now, still ? STILL_STEP : FRAME_LIMIT);
+  }
+
+  /** This function moves the time of the replay to `now`. One step has `limit` milliseconds at most. */
+  function advance(now: number, limit: number): void {
+    const elapsed = Math.min(now - last, limit);
     last = now;
     change(replayAdvance(state, elapsed, duration), true);
+  }
+
+  /** This function makes one step of a replay whose control is off the screen. A page in the background makes no step, as with the pictures of the browser. */
+  function stepAway(): void {
+    timer = 0;
+    if (view === null || disposed) return;
+    const now = view.performance.now();
+    if (page.hidden) last = now;
+    advance(now, AWAY_LIMIT);
   }
 
   /** This function asks for the next step of a replay that goes, and stops the steps of a replay that does not go. */
   function run(): void {
     if (view === null || disposed) return;
-    if (state.playing && frame === 0) {
+    const draws = state.playing && onScreen;
+    const waits = state.playing && !onScreen;
+    if (draws && frame === 0) {
       frame = view.requestAnimationFrame(step);
-    } else if (!state.playing && frame !== 0) {
+    } else if (!draws && frame !== 0) {
       view.cancelAnimationFrame(frame);
       frame = 0;
+    }
+    if (waits && timer === 0) {
+      timer = view.setTimeout(stepAway, AWAY_STEP);
+    } else if (!waits && timer !== 0) {
+      view.clearTimeout(timer);
+      timer = 0;
     }
   }
 
@@ -257,7 +292,8 @@ export function createScrubber(container: HTMLElement, options: ScrubberOptions)
     if (next.playing && !state.playing && view !== null) last = view.performance.now();
     state = next;
     if (newSpan) drawAxis();
-    show();
+    // A step of a replay off the screen draws nothing. The control shows its state when it comes back.
+    if (onScreen || !state.playing) show();
     run();
     if (tell) options.onChange(state);
   }
@@ -289,6 +325,11 @@ export function createScrubber(container: HTMLElement, options: ScrubberOptions)
   container.append(element);
   if (state.playing && view !== null) last = view.performance.now();
   run();
+  const stopWatch = watchOnScreen(element, (next) => {
+    onScreen = next;
+    if (next) show();
+    run();
+  });
 
   return {
     element,
@@ -307,8 +348,11 @@ export function createScrubber(container: HTMLElement, options: ScrubberOptions)
     dispose(): void {
       if (disposed) return;
       if (frame !== 0) view?.cancelAnimationFrame(frame);
+      if (timer !== 0) view?.clearTimeout(timer);
       frame = 0;
+      timer = 0;
       disposed = true;
+      stopWatch();
       play.removeEventListener("click", onPlay);
       speed.removeEventListener("click", onSpeed);
       range.removeEventListener("input", onInput);
