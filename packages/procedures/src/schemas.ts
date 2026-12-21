@@ -5,6 +5,7 @@
 import type { LineData, LineFault, LineTable } from "@mark1russell7/visuals/charts/line";
 import type { ChartReference } from "@mark1russell7/visuals/charts/core";
 import type { Dag, DagFault, DagFinish, DagRun, DagSpread } from "@mark1russell7/visuals/charts/dag";
+import type { ChartOmission, HeatData, HeatFault, HeatLegendEntry, HeatStep } from "@mark1russell7/visuals/charts/heat";
 import type { Rollout, RolloutFault, RolloutRow } from "@mark1russell7/visuals/charts/rollout";
 import type { ShapeCell, ShapeTable, ShapeTableColumn, ShapeTableFault, ShapeTablePart } from "@mark1russell7/visuals/charts/table";
 import * as z from "zod";
@@ -191,4 +192,65 @@ export const dagSpreadOutputSchema: z.ZodType<DagSpreadOutput> = z.object({
       bands: z.array(z.object({ band: bandSchema, from: z.number(), to: z.number(), count: z.number() })),
     })
     .nullable(),
+});
+
+/** The input of `charts.heat`: the items of the shape `matrix`, and the options of the color scale. */
+export interface HeatInput {
+  readonly data: HeatData;
+  /** The count of the steps of the color scale. The scale has this count or one more. The default is `HEAT_STEPS`. */
+  readonly steps?: number | undefined;
+  /** With `true`, the end of each step is a whole number. */
+  readonly whole?: boolean | undefined;
+}
+
+/** The schema of the input of `charts.heat`. A count of steps out of `HEAT_STEP_RANGE` gives an omission in the output, not a refusal. */
+export const heatInputSchema: z.ZodType<HeatInput> = z
+  .object({
+    data: z.object({ cells: z.array(z.object({ row: z.string(), column: z.string(), value: z.number() })) }),
+    steps: z.number().optional(),
+    whole: z.boolean().optional(),
+  })
+  .strict();
+
+/** One cell of the output of `charts.heat`. A pair with no item has the value, the step and the color `null`. */
+export interface HeatOutputCell {
+  /** The index of the row in `rows`. */
+  readonly row: number;
+  /** The index of the column in `columns`. */
+  readonly column: number;
+  readonly value: number | null;
+  /** The index of the step of the value in `steps`. */
+  readonly step: number | null;
+  /** The color of the step, from 1 (the lightest) to `HEAT_LEVELS` (the strongest). */
+  readonly level: number | null;
+  /** The text of the value, or the text of a pair with no value. */
+  readonly text: string;
+}
+
+/**
+ * The output of `charts.heat`: the names of the rows and columns, the steps of the color scale and the legend.
+ * It also has one cell for each pair.
+ * Data with a fault has no row, no column, no step and no cell.
+ */
+export interface HeatOutput {
+  readonly rows: readonly string[];
+  readonly columns: readonly string[];
+  readonly steps: readonly HeatStep[];
+  readonly legend: readonly HeatLegendEntry[];
+  /** The cells, by row and then by column. */
+  readonly cells: readonly HeatOutputCell[];
+  /** The parts of the options that the chart does not use, with the reason. */
+  readonly omitted: readonly ChartOmission[];
+  readonly faults: readonly HeatFault[];
+}
+
+/** The schema of the output of `charts.heat`. */
+export const heatOutputSchema: z.ZodType<HeatOutput> = z.object({
+  rows: z.array(z.string()),
+  columns: z.array(z.string()),
+  steps: z.array(z.object({ index: z.number(), level: z.number(), from: z.number(), to: z.number() })),
+  legend: z.array(z.object({ step: z.number(), level: z.number(), text: z.string() })),
+  cells: z.array(z.object({ row: z.number(), column: z.number(), value: z.number().nullable(), step: z.number().nullable(), level: z.number().nullable(), text: z.string() })),
+  omitted: z.array(z.object({ part: z.string(), message: z.string() })),
+  faults: z.array(z.object({ code: z.enum(["number", "name", "pair"]), part: z.string(), message: z.string() })),
 });
