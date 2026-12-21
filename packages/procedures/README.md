@@ -10,6 +10,7 @@ The data of the charts of `@mark1russell7/visuals` as procedures of `@procedures
 | `charts.rollout` | `{ rollout, weight }` | The mean cost, the quantiles and the opportunity cost of each policy, and the faults. | `rolloutRows` and `checkRollout` of `/charts/rollout` |
 | `charts.dag` | `{ dag }` | The critical path for each count of workers, the knee and the faults. | `criticalPath`, `dagKnee` and `checkDag` of `/charts/dag` |
 | `charts.dagSpread` | `{ workers, runs, bins? }` | The quantiles and critical shares of the runs, and the spread of the finish in bins and bands. | `dagFinishOf` and `dagSpread` of `/charts/dag` |
+| `charts.flow` | `{ data, size?, nodeWidth?, gap?, sweeps? }` | The columns of the nodes, their heights, the bands and the crossings, or `null` and the faults. | `flowModel` and `checkFlow` of `/charts/flow` |
 
 ```ts
 import { createRegistry, invokePath, outputValue } from "@procedures/client";
@@ -24,6 +25,7 @@ const table = outputValue(await invokePath(path, { shape: "graph", data }, { reg
 - Each procedure gives the same value as its plain function. A test compares them on random data.
 - A procedure has no effect. Data with a fault gives the faults in the output, not a refusal.
 - An input of a wrong form, for example a time that is a text, gets the code `VALIDATION_ERROR`.
+- `charts.flow` refuses more than `FLOW_MAX_LINKS` links (2000). Data with a loop gives the fault `cycle` and no model, so each call ends.
 - The import of the package registers nothing. A host gives `chartsModule` to its registry. The import of `./register` registers the procedures in the global registry.
 
 ## Telemetry

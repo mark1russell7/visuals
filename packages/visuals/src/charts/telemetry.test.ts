@@ -2,6 +2,8 @@ import { captureTelemetry } from "@mark1russell7/rigor-testkit/otel";
 import { SpanStatusCode } from "@opentelemetry/api";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { fakeHost } from "../../test/fake-page.ts";
+import { mountFlow } from "./flow-mount.ts";
+import { createFlow } from "./flow-view.ts";
 import { mountTree } from "./graph-mount.ts";
 import { createGraph } from "./graph-view.ts";
 import { mountLine } from "./line-mount.ts";
@@ -15,6 +17,7 @@ const DAY = 86_400_000;
 /** A name that no signal has: the telemetry has no name of a chart and no text of its data. */
 const PRIVATE = "Private name 7f3c";
 const POINTS = { points: [{ series: PRIVATE, time: 0, value: 3 }, { series: PRIVATE, time: DAY, value: 5 }, { series: PRIVATE, time: 2 * DAY, value: 4 }] };
+const FLOW = { links: [{ source: PRIVATE, target: "Budget", amount: 70 }, { source: "Fees", target: "Budget", amount: 30 }, { source: "Budget", target: "Schools", amount: 100 }] };
 const GRAPH = { nodes: [{ id: "web", label: PRIVATE }, { id: "db" }], edges: [{ source: "web", target: "db", weight: 3 }] };
 
 const capture = captureTelemetry();
@@ -73,6 +76,45 @@ describe("the telemetry of the render of a line chart", () => {
 
   it("records nothing with no telemetry", async () => {
     createLine(fakeHost() as unknown as HTMLElement, { label: PRIVATE, data: POINTS });
+    expect(await renderSpans()).toEqual([]);
+    expect(await renderPoints()).toEqual([]);
+  });
+});
+
+describe("the telemetry of the render of a flow chart", () => {
+  it("gives one span for the first render, with the count of the links, and no name of a node", async () => {
+    createFlow(fakeHost() as unknown as HTMLElement, { label: PRIVATE, data: FLOW, telemetry: chartTelemetry() });
+    const spans = await renderSpans();
+    expect(spans.map((span) => span.name)).toEqual([CHART_RENDER_SPAN]);
+    expect(spans[0]?.attributes).toEqual({ "visuals.chart.kind": "flow", "visuals.chart.cause": "create", "visuals.chart.state": "ready", "visuals.chart.marks": 3 });
+    const attributes = { "visuals.chart.kind": "flow", "visuals.chart.cause": "create", "visuals.chart.state": "ready" };
+    expect(await renderPoints()).toEqual([
+      { name: CHART_METRICS.duration, attributes },
+      { name: CHART_METRICS.renders, attributes },
+    ]);
+    for (const { name, attributes: all, events, status } of await capture.spans()) expect(JSON.stringify({ name, all, events, status })).not.toContain(PRIVATE);
+    expect(JSON.stringify(await capture.metricPoints())).not.toContain(PRIVATE);
+  });
+
+  it("gives a span with the cause data and the state fault for data with a loop", async () => {
+    const view = createFlow(fakeHost() as unknown as HTMLElement, { label: PRIVATE, data: FLOW, telemetry: chartTelemetry() });
+    view.setData({ links: [{ source: "A", target: "B", amount: 1 }, { source: "B", target: "A", amount: 2 }] });
+    const facts = (await renderSpans())
+      .filter((span) => span.attributes["visuals.chart.kind"] === "flow")
+      .map((span) => [span.attributes["visuals.chart.cause"], span.attributes["visuals.chart.state"], span.attributes["visuals.chart.marks"]]);
+    expect(facts).toEqual([
+      ["create", "ready", 3],
+      ["data", "fault", 2],
+    ]);
+  });
+
+  it("comes from a flow chart that a host mounts with the telemetry of the page", async () => {
+    mountFlow(fakeHost() as unknown as HTMLElement, { props: { label: PRIVATE }, rows: FLOW, telemetry: chartTelemetry() });
+    expect((await renderSpans()).map((span) => span.attributes["visuals.chart.kind"])).toEqual(["flow"]);
+  });
+
+  it("records nothing with no telemetry", async () => {
+    createFlow(fakeHost() as unknown as HTMLElement, { label: PRIVATE, data: FLOW });
     expect(await renderSpans()).toEqual([]);
     expect(await renderPoints()).toEqual([]);
   });

@@ -4741,6 +4741,7 @@ interface FlowMountInput {
   readonly rows?: FlowData | null | undefined;
   readonly emit?: ((event: "pick", payload: FlowPicked) => void) | undefined;
   readonly logger?: ChartLogger | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
 }
 
 ### build/flow.chunk.d.ts#FlowNode
@@ -4792,6 +4793,7 @@ interface FlowViewOptions extends FlowLook {
   readonly words?: Partial<FlowWords> | undefined;
   readonly model?: Omit<FlowOptions, "size"> | undefined;
   readonly logger?: ChartLogger | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
   readonly onLink?: ((index: number | undefined) => void) | undefined;
 }
 

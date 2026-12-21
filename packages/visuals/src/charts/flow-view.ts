@@ -3,6 +3,7 @@ import { FLOW_WORDS, checkFlow, flowBandAt, flowBandPath, flowFormat, flowLinkTe
 import { pixel as fmt } from "./frame.ts";
 import { CHART_FAULT_MESSAGE, omissionLog, type ChartLogger } from "./log.ts";
 import { createShapeTable, type ShapeTableView } from "./shape-table-view.ts";
+import { renderTelemetry, type ChartRenderFacts, type ChartTelemetry } from "./telemetry.ts";
 import { estimateWidth, shorterText } from "../text-fit.ts";
 
 /** The parts of the look of a flow that change with the data. */
@@ -25,6 +26,11 @@ export interface FlowViewOptions extends FlowLook {
   readonly model?: Omit<FlowOptions, "size"> | undefined;
   /** The logger of the warnings about data that the chart cannot draw. With no logger, the warnings go to otel-ts in Node, and nowhere in a browser. */
   readonly logger?: ChartLogger | undefined;
+  /**
+   * The tracer and the meter of the page. Each render gets a span and a point of the metrics of the render. `chartTelemetry` of `./charts/otel` gives them.
+   * The count of the marks is the count of the links. With no telemetry, a render records nothing.
+   */
+  readonly telemetry?: ChartTelemetry | undefined;
   /**
    * This function starts after a person chooses a band with a pointer or a key, or leaves the chart.
    * The index is the index of the link in the data. A page shows the details of that link.
@@ -107,6 +113,9 @@ export function createFlow(container: HTMLElement, options: FlowViewOptions): Fl
   element.append(plot, summary, readout, fallback);
 
   const state = (): "ready" | "empty" | "fault" => (faults.length > 0 ? "fault" : data.links.length === 0 ? "empty" : "ready");
+  /** This function records each render with a span and the metrics of the render. */
+  const render = renderTelemetry("flow", options.telemetry);
+  const facts = (): ChartRenderFacts => ({ state: state(), marks: data.links.length });
 
   /** This function shows the parts of the chart that do not change with its size: the name, the slider, the message and the table. */
   function drawFrame(): void {
@@ -201,9 +210,22 @@ export function createFlow(container: HTMLElement, options: FlowViewOptions): Fl
 
   range.value = "0";
   container.append(element);
-  drawFrame();
-  draw();
-  let unfollow: (() => void) | undefined = followSize(plot, () => model?.size, draw);
+  render("create", () => {
+    drawFrame();
+    draw();
+    return facts();
+  });
+  // A new size of the plot gives a new picture, and a render with the cause `size`.
+  let unfollow: (() => void) | undefined = followSize(
+    plot,
+    () => model?.size,
+    () => {
+      render("size", () => {
+        draw();
+        return facts();
+      });
+    },
+  );
 
   return {
     element,
@@ -213,9 +235,12 @@ export function createFlow(container: HTMLElement, options: FlowViewOptions): Fl
       data = next;
       if (nextLook !== undefined) look = { ...look, ...nextLook, label: nextLook.label ?? look.label };
       faults = checkFlow(data);
-      drawFrame();
-      if (chosen !== undefined && chosen >= texts.length) chosen = undefined;
-      draw();
+      render("data", () => {
+        drawFrame();
+        if (chosen !== undefined && chosen >= texts.length) chosen = undefined;
+        draw();
+        return facts();
+      });
     },
     link: () => chosen,
     setLink(index): void {

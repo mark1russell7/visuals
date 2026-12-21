@@ -2,13 +2,14 @@
 import { seedOf } from "@mark1russell7/rigor-generators";
 import { dagFinishOf, dagSpread } from "@mark1russell7/visuals/charts/dag";
 import { lanesOfSpans, lanesTable } from "@mark1russell7/visuals/charts/lanes";
+import { flowModel, type FlowData } from "@mark1russell7/visuals/charts/flow";
 import { checkLine, lineSet, lineTable, type LineData, type LinePoint } from "@mark1russell7/visuals/charts/line";
 import { SHAPE_TABLES, tableOf } from "@mark1russell7/visuals/charts/table";
 import { createRegistry, invokePath, outputValue } from "@procedures/client";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { CASES } from "../test/support.ts";
-import { chartsModule, chartsProcedures, type LanesOutput } from "./index.ts";
+import { chartsModule, chartsProcedures, FLOW_MAX_LINKS, type LanesOutput } from "./index.ts";
 
 const registry = createRegistry(chartsModule);
 /** This function calls a procedure with the JSON form of an input, as a call over a wire does. */
@@ -44,9 +45,52 @@ const lineDataArb: fc.Arbitrary<LineData> = fc
     points: rows.map(({ time, value, series, band }): LinePoint => ({ time, value, ...(series === undefined ? {} : { series }), ...(band === undefined ? {} : { lo: value + band[0], hi: value + band[1] }) })),
   }));
 
+/** The arbitrary of the data of a flow: links between a few names, with loops, amounts below 0 and empty names. */
+const flowDataArb: fc.Arbitrary<FlowData> = fc
+  .array(
+    fc.record({
+      source: fc.constantFrom("Taxes", "Fees", "Budget", "Schools", "Roads", ""),
+      target: fc.constantFrom("Budget", "Schools", "Roads", "Parks", "Taxes"),
+      amount: fc.oneof({ weight: 9, arbitrary: fc.integer({ min: 0, max: 100 }) }, { weight: 1, arbitrary: fc.integer({ min: -5, max: -1 }) }),
+    }),
+    { maxLength: 10 },
+  )
+  .map((links) => ({ links }));
+
 describe("the procedures of the charts", () => {
-  it("are charts.dag, charts.dagSpread, charts.lanes, charts.line, charts.rollout and charts.table, each with no effect", () => {
-    expect(chartsProcedures.map((procedure) => procedure.path.join("."))).toEqual(["charts.dag", "charts.dagSpread", "charts.lanes", "charts.line", "charts.rollout", "charts.table"]);
+  it("are charts.dag, charts.dagSpread, charts.flow, charts.lanes, charts.line, charts.rollout and charts.table, each with no effect", () => {
+    expect(chartsProcedures.map((procedure) => procedure.path.join("."))).toEqual(["charts.dag", "charts.dagSpread", "charts.flow", "charts.lanes", "charts.line", "charts.rollout", "charts.table"]);
+  });
+
+  it("charts.flow gives the model of flowModel, or no model and its faults", async () => {
+    await fc.assert(
+      fc.asyncProperty(flowDataArb, fc.option(fc.record({ width: fc.integer({ min: 40, max: 900 }), height: fc.integer({ min: 40, max: 600 }) }), { nil: undefined }), async (data, size) => {
+        const made = flowModel(data, { size });
+        const expected = made.tag === "ok" ? { model: made.value, faults: [] } : { model: null, faults: made.error };
+        expect(await call("flow", { data, ...(size === undefined ? {} : { size }) })).toEqual(asJson(expected));
+      }),
+      { seed: seedOf("procedures/charts.flow"), numRuns: 200 },
+    );
+  });
+
+  it("charts.flow ends with the fault cycle and no model for data with a loop", async () => {
+    const data = { links: [{ source: "A", target: "B", amount: 1 }, { source: "B", target: "C", amount: 1 }, { source: "C", target: "A", amount: 1 }] };
+    const result = (await call("flow", { data })) as { readonly model: unknown; readonly faults: readonly { readonly code: string }[] };
+    expect(result.model).toBeNull();
+    expect(result.faults.map((fault) => fault.code)).toEqual(["cycle"]);
+  });
+
+  it("charts.flow gives each node the height of the larger of its in and out amounts", async () => {
+    const data = { links: [{ source: "Taxes", target: "Budget", amount: 70 }, { source: "Budget", target: "Schools", amount: 45 }, { source: "Budget", target: "Roads", amount: 35 }] };
+    const result = (await call("flow", { data })) as { readonly model: { readonly scale: number; readonly nodes: readonly { readonly name: string; readonly value: number; readonly box: { readonly h: number } }[] } };
+    const { scale, nodes } = result.model;
+    expect(nodes.map((node) => [node.name, node.value])).toEqual([["Taxes", 70], ["Budget", 80], ["Schools", 45], ["Roads", 35]]);
+    for (const node of nodes) expect(node.box.h).toBeCloseTo(node.value * scale, 6);
+  });
+
+  it("charts.flow refuses more links than FLOW_MAX_LINKS", async () => {
+    const links = Array.from({ length: FLOW_MAX_LINKS + 1 }, (_, at) => ({ source: `s${String(at)}`, target: "t", amount: 1 }));
+    await expect(call("flow", { data: { links } })).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
   });
 
   it("charts.table gives the value of tableOf for each shape", async () => {
