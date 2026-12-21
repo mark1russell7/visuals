@@ -1,13 +1,14 @@
 /**
- * The procedures of the charts: `charts.table`, `charts.line`, `charts.rollout`, `charts.dag` and `charts.dagSpread`. Each procedure gives the value of the plain function of `@mark1russell7/visuals`.
+ * The procedures of the charts: `charts.table`, `charts.line`, `charts.lanes`, `charts.rollout`, `charts.dag` and `charts.dagSpread`. Each procedure gives the value of the plain function of `@mark1russell7/visuals`.
  * A procedure has no effect, and the telemetry is in the wrapper only.
  */
 import { checkDag, criticalPath, dagFinishOf, dagKnee, dagSpread } from "@mark1russell7/visuals/charts/dag";
 import { checkRollout, rolloutRows } from "@mark1russell7/visuals/charts/rollout";
+import { checkLanes, lanesOfSpans, lanesTable } from "@mark1russell7/visuals/charts/lanes";
 import { checkLine, lineSet, lineTable } from "@mark1russell7/visuals/charts/line";
 import { tableOf, type ShapeTable } from "@mark1russell7/visuals/charts/table";
 import { createProcedure, PURE_EFFECTS, type AnyProcedure } from "@procedures/client/browser";
-import { dagInputSchema, dagOutputSchema, dagSpreadInputSchema, dagSpreadOutputSchema, type DagSpreadInput, type DagSpreadOutput, lineInputSchema, lineOutputSchema, rolloutInputSchema, rolloutOutputSchema, tableInputSchema, tableOutputSchema, type DagInput, type DagOutput, type LineInput, type LineOutput, type RolloutInput, type RolloutOutput, type TableInput } from "./schemas.ts";
+import { dagInputSchema, dagOutputSchema, dagSpreadInputSchema, dagSpreadOutputSchema, type DagSpreadInput, type DagSpreadOutput, lanesInputSchema, lanesOutputSchema, type LanesInput, type LanesOutput, lineInputSchema, lineOutputSchema, rolloutInputSchema, rolloutOutputSchema, tableInputSchema, tableOutputSchema, type DagInput, type DagOutput, type LineInput, type LineOutput, type RolloutInput, type RolloutOutput, type TableInput } from "./schemas.ts";
 import { observed } from "./telemetry.ts";
 
 /** This function gives the count of the rows of each part of a table. */
@@ -49,6 +50,36 @@ export const chartsLine: AnyProcedure = createProcedure()
         () => {
           const choice = { difference: input.difference, references: input.references };
           return { ...lineTable(lineSet(input.data, choice)), faults: checkLine(input.data, choice) };
+        },
+      ),
+  )
+  .build();
+
+/**
+ * The procedure `charts.lanes`: the lanes of the data of the shape `lanes`, with the map of `lanesOfSpans`.
+ * Each row of the data has one bar, in the lane that the row names. The output also has the rows of `lanesTable` and the faults of `checkLanes`.
+ */
+export const chartsLanes: AnyProcedure = createProcedure()
+  .path(["charts", "lanes"])
+  .input(lanesInputSchema)
+  .output(lanesOutputSchema)
+  .meta({ description: "Give the lanes of spans of time: one bar for each row in the lane of the row, the table of the bars in UTC, and the faults", output: "json", effects: PURE_EFFECTS })
+  .handler(
+    async (input: LanesInput): Promise<LanesOutput> =>
+      observed(
+        {
+          path: ["charts", "lanes"],
+          input: { "visuals.charts.spans": input.data.spans.length },
+          output: (result: LanesOutput) => ({ "visuals.charts.lanes": result.lanes.length, "visuals.charts.rows": result.rows.length, "visuals.charts.faults": result.faults.length }),
+        },
+        () => {
+          const { lanes, rows } = lanesOfSpans(input.data, input);
+          const faults = checkLanes(lanes);
+          const table = lanesTable(lanes);
+          if (faults.length > 0) return { lanes: [], head: table.head, rows: [], faults };
+          let at = 0;
+          const bars = lanes.lanes.map((lane) => ({ name: lane.name, bars: lane.bars.map((bar) => ({ row: rows[at++] ?? -1, name: bar.name, start: bar.start, end: bar.end })) }));
+          return { lanes: bars, ...table, faults };
         },
       ),
   )
@@ -123,4 +154,4 @@ export const chartsDagSpread: AnyProcedure = createProcedure()
   .build();
 
 /** The procedures of the package, in the order of their paths. */
-export const chartsProcedures: readonly AnyProcedure[] = [chartsDag, chartsDagSpread, chartsLine, chartsRollout, chartsTable];
+export const chartsProcedures: readonly AnyProcedure[] = [chartsDag, chartsDagSpread, chartsLanes, chartsLine, chartsRollout, chartsTable];

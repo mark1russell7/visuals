@@ -1,13 +1,14 @@
 /** The tests of the procedures: each one gives the value of the plain function of visuals, and refuses a bad input. */
 import { seedOf } from "@mark1russell7/rigor-generators";
 import { dagFinishOf, dagSpread } from "@mark1russell7/visuals/charts/dag";
+import { lanesOfSpans, lanesTable } from "@mark1russell7/visuals/charts/lanes";
 import { checkLine, lineSet, lineTable, type LineData, type LinePoint } from "@mark1russell7/visuals/charts/line";
 import { SHAPE_TABLES, tableOf } from "@mark1russell7/visuals/charts/table";
 import { createRegistry, invokePath, outputValue } from "@procedures/client";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { CASES } from "../test/support.ts";
-import { chartsModule, chartsProcedures } from "./index.ts";
+import { chartsModule, chartsProcedures, type LanesOutput } from "./index.ts";
 
 const registry = createRegistry(chartsModule);
 /** This function calls a procedure with the JSON form of an input, as a call over a wire does. */
@@ -44,8 +45,8 @@ const lineDataArb: fc.Arbitrary<LineData> = fc
   }));
 
 describe("the procedures of the charts", () => {
-  it("are charts.dag, charts.dagSpread, charts.line, charts.rollout and charts.table, each with no effect", () => {
-    expect(chartsProcedures.map((procedure) => procedure.path.join("."))).toEqual(["charts.dag", "charts.dagSpread", "charts.line", "charts.rollout", "charts.table"]);
+  it("are charts.dag, charts.dagSpread, charts.lanes, charts.line, charts.rollout and charts.table, each with no effect", () => {
+    expect(chartsProcedures.map((procedure) => procedure.path.join("."))).toEqual(["charts.dag", "charts.dagSpread", "charts.lanes", "charts.line", "charts.rollout", "charts.table"]);
   });
 
   it("charts.table gives the value of tableOf for each shape", async () => {
@@ -69,6 +70,31 @@ describe("the procedures of the charts", () => {
       }),
       { seed: seedOf("procedures/charts.line"), numRuns: 200 },
     );
+  });
+
+  it("charts.lanes gives one bar to each row of the shape lanes, in the lane of the row, and the table of lanesTable", async () => {
+    const hour = 3_600_000;
+    const span = fc
+      .record({ lane: fc.constantFrom("Hall", "Room", "Yard", "__proto__"), start: fc.integer({ min: 0, max: 48 }), hours: fc.integer({ min: 0, max: 6 }), label: fc.option(fc.constantFrom("Yoga", "Choir"), { nil: undefined }) })
+      .map(({ lane, start, hours, label }) => ({ lane, start: start * hour, end: (start + hours) * hour, ...(label === undefined ? {} : { label }) }));
+    await fc.assert(
+      fc.asyncProperty(fc.array(span, { maxLength: 30 }), async (spans) => {
+        const result = (await call("lanes", { data: { spans } })) as LanesOutput;
+        expect(result.faults).toEqual([]);
+        const bars = result.lanes.flatMap((lane) => lane.bars.map((bar) => ({ lane: lane.name, ...bar })));
+        // Each row has one bar, and the bar is in the lane of its row, with the times of its row.
+        expect(bars.map((bar) => bar.row).sort((a, b) => a - b)).toEqual(spans.map((_, row) => row));
+        for (const bar of bars) expect([bar.lane, bar.start, bar.end]).toEqual([spans[bar.row]!.lane, spans[bar.row]!.start, spans[bar.row]!.end]);
+        const { head, rows } = lanesTable(lanesOfSpans({ spans }).lanes);
+        expect([result.head, result.rows]).toEqual(asJson([head, rows]));
+      }),
+      { seed: seedOf("procedures/charts.lanes"), numRuns: 200 },
+    );
+  });
+
+  it("charts.lanes has the faults of a span that ends before it starts, and no lane", async () => {
+    const result = (await call("lanes", { data: { spans: [{ lane: "Hall", start: 2, end: 1 }] } })) as LanesOutput;
+    expect([result.lanes, result.rows, result.faults.map((fault) => fault.part)]).toEqual([[], [], ["lanes[0].bars[0].end"]]);
   });
 
   it("charts.dagSpread gives the values of dagFinishOf and dagSpread, and counts a run with no finish only in the shares", async () => {

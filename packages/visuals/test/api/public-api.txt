@@ -6397,6 +6397,7 @@ interface LanesMountInput {
   readonly rows?: SpanRows | null | undefined;
   readonly emit?: ((event: "pick", payload: LanesPicked) => void) | undefined;
   readonly logger?: ChartLogger | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
 }
 
 ### build/lanes.chunk.d.ts#LanesOptions
@@ -6405,6 +6406,7 @@ interface LanesOptions extends LanesLook {
   readonly lanes: Lanes;
   readonly words?: Partial<LanesWords> | undefined;
   readonly onBar?: ((index: number | undefined) => void) | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
 }
 
 ### build/lanes.chunk.d.ts#LanesPicked
