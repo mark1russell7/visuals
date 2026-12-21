@@ -7,7 +7,7 @@ const DAY = 86_400_000;
 
 /** One case for each procedure: a good input, the counts that its span has, and an input that the procedure refuses. */
 export interface ChartsCase {
-  readonly name: "table" | "line" | "lanes" | "rollout" | "dag" | "dagSpread" | "flow";
+  readonly name: "table" | "line" | "lanes" | "heat" | "rollout" | "dag" | "dagSpread" | "flow";
   readonly input: object;
   readonly counts: Readonly<Record<string, number>>;
   readonly refused: object;
@@ -49,6 +49,12 @@ export const CASES: readonly ChartsCase[] = [
     input: { data: { spans: [{ lane: PRIVATE_TEXT, start: 0, end: DAY, label: PRIVATE_TEXT }, { lane: "Small room", start: DAY / 2, end: 2 * DAY }, { lane: PRIVATE_TEXT, start: DAY, end: 3 * DAY }] } },
     counts: { "visuals.charts.spans": 3, "visuals.charts.lanes": 2, "visuals.charts.rows": 3, "visuals.charts.faults": 0 },
     refused: { data: { spans: [{ lane: "Hall", start: "today", end: 1 }] } },
+  },
+  {
+    name: "heat",
+    input: { data: { cells: [{ row: PRIVATE_TEXT, column: "Linux", value: 4 }, { row: PRIVATE_TEXT, column: "Windows", value: 9 }, { row: "Test", column: "Linux", value: 7 }] }, steps: 4 },
+    counts: { "visuals.charts.items": 3, "visuals.charts.cells": 4, "visuals.charts.steps": 3, "visuals.charts.faults": 0 },
+    refused: { data: { cells: [{ row: "Test", column: "Linux", value: "high" }] } },
   },
   {
     name: "line",

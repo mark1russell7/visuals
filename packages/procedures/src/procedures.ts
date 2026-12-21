@@ -1,15 +1,16 @@
 /**
- * The procedures of the charts: `charts.table`, `charts.line`, `charts.lanes`, `charts.rollout`, `charts.dag`, `charts.dagSpread` and `charts.flow`. Each procedure gives the value of the plain function of `@mark1russell7/visuals`.
+ * The procedures of the charts: `charts.table`, `charts.line`, `charts.lanes`, `charts.heat`, `charts.rollout`, `charts.dag`, `charts.dagSpread` and `charts.flow`. Each procedure gives the value of the plain function of `@mark1russell7/visuals`.
  * A procedure has no effect, and the telemetry is in the wrapper only.
  */
 import { checkDag, criticalPath, dagFinishOf, dagKnee, dagSpread } from "@mark1russell7/visuals/charts/dag";
+import { checkHeat, heatOmissions, heatPicture, heatSet } from "@mark1russell7/visuals/charts/heat";
 import { flowModel } from "@mark1russell7/visuals/charts/flow";
 import { checkRollout, rolloutRows } from "@mark1russell7/visuals/charts/rollout";
 import { checkLanes, lanesOfSpans, lanesTable } from "@mark1russell7/visuals/charts/lanes";
 import { checkLine, lineSet, lineTable } from "@mark1russell7/visuals/charts/line";
 import { tableOf, type ShapeTable } from "@mark1russell7/visuals/charts/table";
 import { createProcedure, PURE_EFFECTS, type AnyProcedure } from "@procedures/client/browser";
-import { flowInputSchema, flowOutputSchema, type FlowInput, type FlowOutput, dagInputSchema, dagOutputSchema, dagSpreadInputSchema, dagSpreadOutputSchema, type DagSpreadInput, type DagSpreadOutput, lanesInputSchema, lanesOutputSchema, type LanesInput, type LanesOutput, lineInputSchema, lineOutputSchema, rolloutInputSchema, rolloutOutputSchema, tableInputSchema, tableOutputSchema, type DagInput, type DagOutput, type LineInput, type LineOutput, type RolloutInput, type RolloutOutput, type TableInput } from "./schemas.ts";
+import { flowInputSchema, flowOutputSchema, type FlowInput, type FlowOutput, dagInputSchema, dagOutputSchema, dagSpreadInputSchema, dagSpreadOutputSchema, type DagSpreadInput, type DagSpreadOutput, heatInputSchema, heatOutputSchema, type HeatInput, type HeatOutput, lanesInputSchema, lanesOutputSchema, type LanesInput, type LanesOutput, lineInputSchema, lineOutputSchema, rolloutInputSchema, rolloutOutputSchema, tableInputSchema, tableOutputSchema, type DagInput, type DagOutput, type LineInput, type LineOutput, type RolloutInput, type RolloutOutput, type TableInput } from "./schemas.ts";
 import { observed } from "./telemetry.ts";
 
 /** This function gives the count of the rows of each part of a table. */
@@ -82,6 +83,43 @@ export const chartsLanes: AnyProcedure = createProcedure()
           const bars = lanes.lanes.map((lane) => ({ name: lane.name, bars: lane.bars.map((bar) => ({ row: rows[at++] ?? -1, name: bar.name, start: bar.start, end: bar.end })) }));
           return { lanes: bars, ...table, faults };
         },
+      ),
+  )
+  .build();
+
+/** The size of the picture of `charts.heat`. The output has no geometry, so the width does not change a value of the output. */
+const NO_SIZE = { width: 0, height: 0 };
+
+/**
+ * This function gives the output of `charts.heat` from the picture of `heatPicture`, with no geometry.
+ * Data with a fault gives only the faults and the omissions.
+ */
+function heatOutput(input: HeatInput): HeatOutput {
+  const options = { steps: input.steps, whole: input.whole };
+  const faults = checkHeat(input.data);
+  const omitted = heatOmissions(options);
+  if (faults.length > 0) return { rows: [], columns: [], steps: [], legend: [], cells: [], omitted, faults };
+  const set = heatSet(input.data);
+  const picture = heatPicture(input.data, set, NO_SIZE, options);
+  const cells = picture.cells.map(({ row, column, value, step, level, text }) => ({ row, column, value: value ?? null, step: step ?? null, level: level ?? null, text }));
+  return { rows: set.rows, columns: set.columns, steps: picture.scale.steps, legend: picture.legend, cells, omitted, faults };
+}
+
+/** The procedure `charts.heat`: the color scale, the legend and the cells of a heat map of the shape `matrix`, with `heatPicture` and `checkHeat`. */
+export const chartsHeat: AnyProcedure = createProcedure()
+  .path(["charts", "heat"])
+  .input(heatInputSchema)
+  .output(heatOutputSchema)
+  .meta({ description: "Give the steps of the color scale, the legend and one cell for each pair of a row and a column of a heat map, and the faults", output: "json", effects: PURE_EFFECTS })
+  .handler(
+    async (input: HeatInput): Promise<HeatOutput> =>
+      observed(
+        {
+          path: ["charts", "heat"],
+          input: { "visuals.charts.items": input.data.cells.length },
+          output: (result: HeatOutput) => ({ "visuals.charts.cells": result.cells.length, "visuals.charts.steps": result.steps.length, "visuals.charts.faults": result.faults.length }),
+        },
+        () => heatOutput(input),
       ),
   )
   .build();
@@ -177,4 +215,4 @@ export const chartsFlow: AnyProcedure = createProcedure()
   .build();
 
 /** The procedures of the package, in the order of their paths. */
-export const chartsProcedures: readonly AnyProcedure[] = [chartsDag, chartsDagSpread, chartsFlow, chartsLanes, chartsLine, chartsRollout, chartsTable];
+export const chartsProcedures: readonly AnyProcedure[] = [chartsDag, chartsDagSpread, chartsFlow, chartsHeat, chartsLanes, chartsLine, chartsRollout, chartsTable];

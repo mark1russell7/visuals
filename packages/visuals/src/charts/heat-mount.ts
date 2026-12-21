@@ -1,6 +1,7 @@
 import type { HeatData } from "./heat-model.ts";
 import { createHeat, type HeatLook, type HeatPick } from "./heat-view.ts";
 import type { ChartLogger } from "./log.ts";
+import type { ChartTelemetry } from "./telemetry.ts";
 
 /** The props of the heat map in a page document. Each prop is optional, and `HEAT_RECORD` has their JSON Schema. */
 export interface HeatProps {
@@ -33,6 +34,8 @@ export interface HeatMountInput {
   readonly emit?: ((...event: HeatEvent) => void) | undefined;
   /** The logger of the warnings about the parts of the props that the chart does not use. With no logger, the warnings go to otel-ts in Node, and nowhere in a browser. */
   readonly logger?: ChartLogger | undefined;
+  /** The tracer and the meter of the page, for a span and the metrics of each render. With no telemetry, a render records nothing. */
+  readonly telemetry?: ChartTelemetry | undefined;
 }
 
 /** A heat map that a host of components put in its page. */
@@ -63,6 +66,7 @@ export function mountHeat(element: HTMLElement, input: HeatMountInput): HeatMoun
     ...lookOf(input.props),
     data: input.rows ?? NO_DATA,
     logger: input.logger,
+    telemetry: input.telemetry,
     onCell: (cell: HeatPick | undefined) => {
       emit?.("pick", cell ?? NO_CELL);
     },

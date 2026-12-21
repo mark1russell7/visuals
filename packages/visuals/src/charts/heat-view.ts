@@ -1,5 +1,6 @@
 import { chartElements, followSize, hasFocus, setAttribute as set, tabStop } from "./dom.ts";
 import { omissionLog, type ChartLogger } from "./log.ts";
+import { renderTelemetry, type ChartRenderFacts, type ChartTelemetry } from "./telemetry.ts";
 import { HEAT_WORDS, checkHeat, heatOmissions, heatPicture, heatSet, type HeatCell, type HeatData, type HeatFault, type HeatFormat, type HeatModel, type HeatScaleOptions, type HeatSet, type HeatWords } from "./heat-model.ts";
 
 /** The parts of the look of a heat map that change with its data: the steps of the scale and the texts. */
@@ -33,6 +34,11 @@ export interface HeatOptions extends HeatLook {
    * With no logger, the warnings go to otel-ts in Node, and nowhere in a browser.
    */
   readonly logger?: ChartLogger | undefined;
+  /**
+   * The tracer and the meter of the page. Each render gets a span and a point of the metrics of the render. `chartTelemetry` of `./charts/otel` gives them.
+   * The count of the marks of a render is the count of the items of the data. With no telemetry, a render records nothing.
+   */
+  readonly telemetry?: ChartTelemetry | undefined;
 }
 
 /** The view of a heat map in a page. It has a legend of the steps, the grid of the cells, and a readout of the chosen cell. */
@@ -107,6 +113,10 @@ export function createHeat(container: HTMLElement, options: HeatOptions): HeatVi
 
   /** The state of the data: data with a fault and data with no item have no picture. */
   const state = (): "ready" | "empty" | "fault" => (faults.length > 0 ? "fault" : data.cells.length === 0 ? "empty" : "ready");
+
+  /** This function records each render: one span and one point of each metric. */
+  const render = renderTelemetry("heat", options.telemetry);
+  const facts = (): ChartRenderFacts => ({ state: state(), marks: data.cells.length });
 
   /** This function gives the measure of the texts for one picture. A font that loads later changes the widths, so each picture measures again. */
   function measureTexts(): (text: string) => number {
@@ -315,11 +325,23 @@ export function createHeat(container: HTMLElement, options: HeatOptions): HeatVi
   );
 
   container.append(element);
-  drawFrame();
-  draw();
+  render("create", () => {
+    drawFrame();
+    draw();
+    return facts();
+  });
 
   // The grid has the width of its container. A new width gives new names and shows a different set of numbers.
-  let unfollow: (() => void) | undefined = followSize(plot, () => model && { width: model.size.width, height: plot.clientHeight }, draw);
+  let unfollow: (() => void) | undefined = followSize(
+    plot,
+    () => model && { width: model.size.width, height: plot.clientHeight },
+    () => {
+      render("size", () => {
+        draw();
+        return facts();
+      });
+    },
+  );
 
   return {
     element,
@@ -336,8 +358,11 @@ export function createHeat(container: HTMLElement, options: HeatOptions): HeatVi
       grid = heatSet(data);
       stop = indexOf(kept) ?? 0;
       chosen = undefined;
-      drawFrame();
-      draw();
+      render("data", () => {
+        drawFrame();
+        draw();
+        return facts();
+      });
       choose(indexOf(here), false);
     },
     cell: () => pickOf(chosen),

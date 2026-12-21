@@ -3,13 +3,14 @@ import { seedOf } from "@mark1russell7/rigor-generators";
 import { dagFinishOf, dagSpread } from "@mark1russell7/visuals/charts/dag";
 import { lanesOfSpans, lanesTable } from "@mark1russell7/visuals/charts/lanes";
 import { flowModel, type FlowData } from "@mark1russell7/visuals/charts/flow";
+import { checkHeat, heatModel, type HeatData } from "@mark1russell7/visuals/charts/heat";
 import { checkLine, lineSet, lineTable, type LineData, type LinePoint } from "@mark1russell7/visuals/charts/line";
 import { SHAPE_TABLES, tableOf } from "@mark1russell7/visuals/charts/table";
 import { createRegistry, invokePath, outputValue } from "@procedures/client";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { CASES } from "../test/support.ts";
-import { chartsModule, chartsProcedures, FLOW_MAX_LINKS, type LanesOutput } from "./index.ts";
+import { chartsModule, chartsProcedures, FLOW_MAX_LINKS, type HeatOutput, type LanesOutput } from "./index.ts";
 
 const registry = createRegistry(chartsModule);
 /** This function calls a procedure with the JSON form of an input, as a call over a wire does. */
@@ -57,9 +58,24 @@ const flowDataArb: fc.Arbitrary<FlowData> = fc
   )
   .map((links) => ({ links }));
 
+/** The arbitrary of a value of a heat map: a whole number or a decimal number. */
+const heatValueArb = fc.oneof(fc.integer({ min: -500, max: 500 }), fc.double({ min: -1e6, max: 1e6, noNaN: true }));
+/** The arbitrary of one item of a heat map. The row with the empty name is a fault. */
+const heatItemArb = fc.record({ row: fc.constantFrom("Build", "Test", "Docs", ""), column: fc.constantFrom("Linux", "Windows", "Mac"), value: heatValueArb });
+/**
+ * The arbitrary of the data of a heat map: a few rows and columns, with pairs that have no item.
+ * Most data has no fault. The other data can have an empty name or two items for one pair.
+ */
+const heatDataArb: fc.Arbitrary<HeatData> = fc
+  .oneof(
+    { weight: 3, arbitrary: fc.uniqueArray(heatItemArb.filter((item) => item.row !== ""), { maxLength: 12, selector: (item) => `${item.row}/${item.column}` }) },
+    { weight: 1, arbitrary: fc.array(heatItemArb, { maxLength: 14 }) },
+  )
+  .map((cells) => ({ cells }));
+
 describe("the procedures of the charts", () => {
-  it("are charts.dag, charts.dagSpread, charts.flow, charts.lanes, charts.line, charts.rollout and charts.table, each with no effect", () => {
-    expect(chartsProcedures.map((procedure) => procedure.path.join("."))).toEqual(["charts.dag", "charts.dagSpread", "charts.flow", "charts.lanes", "charts.line", "charts.rollout", "charts.table"]);
+  it("are charts.dag, charts.dagSpread, charts.flow, charts.heat, charts.lanes, charts.line, charts.rollout and charts.table, each with no effect", () => {
+    expect(chartsProcedures.map((procedure) => procedure.path.join("."))).toEqual(["charts.dag", "charts.dagSpread", "charts.flow", "charts.heat", "charts.lanes", "charts.line", "charts.rollout", "charts.table"]);
   });
 
   it("charts.flow gives the model of flowModel, or no model and its faults", async () => {
@@ -91,6 +107,46 @@ describe("the procedures of the charts", () => {
   it("charts.flow refuses more links than FLOW_MAX_LINKS", async () => {
     const links = Array.from({ length: FLOW_MAX_LINKS + 1 }, (_, at) => ({ source: `s${String(at)}`, target: "t", amount: 1 }));
     await expect(call("flow", { data: { links } })).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
+  });
+
+  it("charts.heat gives the steps, the legend and the cells of heatModel, and the faults of checkHeat", async () => {
+    await fc.assert(
+      fc.asyncProperty(heatDataArb, fc.option(fc.integer({ min: 0, max: 8 }), { nil: undefined }), fc.boolean(), async (data, steps, whole) => {
+        const faults = checkHeat(data);
+        const result = (await call("heat", { data, steps, whole })) as HeatOutput;
+        expect(result.faults).toEqual(asJson(faults));
+        if (faults.length > 0) {
+          expect(result.cells).toEqual([]);
+          return;
+        }
+        const model = heatModel(data, { size: { width: 0, height: 0 }, steps, whole });
+        expect(result.steps).toEqual(asJson(model.scale.steps));
+        expect(result.legend).toEqual(asJson(model.legend));
+        expect(result.rows).toEqual(model.rows.map((label) => label.name));
+        expect(result.columns).toEqual(model.columns.map((label) => label.name));
+        expect(result.cells).toEqual(model.cells.map(({ row, column, value, step, level, text }) => ({ row, column, value: value ?? null, step: step ?? null, level: level ?? null, text })));
+        expect(result.cells).toHaveLength(result.rows.length * result.columns.length);
+      }),
+      { seed: seedOf("procedures/charts.heat"), numRuns: 200 },
+    );
+  });
+
+  it("charts.heat never gives a larger value a lighter color", async () => {
+    await fc.assert(
+      fc.asyncProperty(heatDataArb, async (data) => {
+        const { cells } = (await call("heat", { data })) as HeatOutput;
+        const drawn = cells.filter((cell) => cell.value !== null && cell.level !== null);
+        for (const a of drawn) for (const b of drawn) if ((a.value ?? 0) > (b.value ?? 0)) expect(a.level).toBeGreaterThanOrEqual(b.level ?? 0);
+      }),
+      { seed: seedOf("procedures/charts.heat/levels"), numRuns: 200 },
+    );
+  });
+
+  it("charts.heat tells a count of steps that the chart does not use, and draws with the default count", async () => {
+    const data = { cells: [{ row: "Build", column: "Linux", value: 3 }, { row: "Build", column: "Mac", value: 80 }] };
+    const result = (await call("heat", { data, steps: 40 })) as HeatOutput;
+    expect(result.omitted.map((omission) => omission.part)).toEqual(["steps"]);
+    expect(result.steps).toEqual((await call("heat", { data }) as HeatOutput).steps);
   });
 
   it("charts.table gives the value of tableOf for each shape", async () => {

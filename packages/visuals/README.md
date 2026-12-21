@@ -1708,6 +1708,8 @@ view.setCell({ row: "Test", column: "Linux" });
 - A screen reader reads the row, the column and the value of each cell. A name that does not fit is shorter, and a screen reader reads the full name.
 - Enter, Space or a click selects a cell, and Escape removes the choice.
 - `heatOmissions` gives a count of steps that the chart does not use. The view logs it to the option `logger`, as the line chart does.
+- Each render gets a span and the metrics of the render, with the option `telemetry`. The count of the marks is the count of the items.
+- The procedure `charts.heat` of `@procedures/visuals` gives the scale, the legend and the cells as one JSON call.
 - The table view of the chart is `tableOf("matrix", data)` of the entry `/charts/table`.
 - The chart writes no inline style and no inline script, so it works under a strict content security policy.
 
@@ -2030,7 +2032,7 @@ createDag(document.querySelector("#finish")!, {
 
 ## The telemetry of a render
 
-The line chart, the lanes, the flow chart and the table of a shape record each render with a span and two metrics. The page gives them its tracer and its meter.
+The line chart, the lanes, the heat map, the flow chart and the table of a shape record each render with a span and two metrics. The page gives them its tracer and its meter.
 
 ```ts
 import { init } from "@mark1russell7/otel-ts";
@@ -2050,7 +2052,7 @@ createLine(document.body, { label: "Open items", data: { points: [{ time: 0, val
 - A render that throws has the status `ERROR`, the event `exception` and the attribute `error.type` on its span and its points.
 - No signal has the name of the chart or a text of its data.
 - An error of the tracer or the meter of the page does not stop the chart. With no telemetry, a render records nothing.
-- `mountLine`, `mountLanes` and `mountFlow` take the same input `telemetry`. The table of a lanes chart that cannot draw gets it too.
+- `mountLine`, `mountLanes`, `mountHeat` and `mountFlow` take the same input `telemetry`. The table of a lanes chart that cannot draw gets it too.
 - The marks of the lanes are the bars that the chart draws. Data with a fault has no bar.
 - `CHART_METRICS`, `CHART_RENDER_SPAN` and `CHART_RENDER_ATTRIBUTES` give the names.
 

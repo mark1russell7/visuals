@@ -44,8 +44,9 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // The router of `@mark1russell7/highways` is approximately 1,090,000 bytes, so it is not in this entry: `./charts/graph-routes` gives it to a page with a bundler.
   // The first measure was 154,904 bytes. The view and the table view in the fallback now have the render telemetry.
   ["charts/graph", 177_400],
-  // Measured: 27,815 bytes on 2026-12-19, with no doc comments. 27,815 × 1.1 = 30,597.
-  ["charts/heat", 30_600],
+  // Measured: 31,437 bytes on 2026-12-21, with no doc comments. 31,437 × 1.1 = 34,581.
+  // The first measure was 27,815 bytes. The view now has the render telemetry.
+  ["charts/heat", 34_600],
   // Measured: 10,423 bytes on 2026-12-19, with no doc comments. 10,423 × 1.1 = 11,465. The held bar: a text with each value and a thin bar.
   ["charts/held", 11_500],
   // Measured: 39,329 bytes on 2026-12-19, with no doc comments. 39,329 × 1.1 = 43,262. The view now draws the data of the shape `lanes`:
