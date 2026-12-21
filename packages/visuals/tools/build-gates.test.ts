@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dynamicImportTexts, ignoreFaults, OTEL_LOG, type BuiltCode } from "./build-gates.ts";
+import { dynamicImportTexts, exportFaults, ignoreFaults, OTEL_LOG, sceneFaults, type BuiltCode, type BuiltModule } from "./build-gates.ts";
 
 /** This function gives a build of one chunk `log.js` with the code. */
 const build = (code: string): ReadonlyMap<string, BuiltCode> => new Map([["log.js", { code, imports: [], dynamicImports: [] }]]);
@@ -51,5 +51,32 @@ describe("ignoreFaults", () => {
       ["bars.js", { code: "import('./other.js')", imports: [], dynamicImports: [] }],
     ]);
     expect(ignoreFaults(code)).toEqual([]);
+  });
+});
+
+describe("exportFaults", () => {
+  const build = (js: readonly string[], dts: readonly string[]): ReadonlyMap<string, BuiltModule> => new Map([["a.js", { exports: js, moduleIds: [] }], ["a.d.ts", { exports: dts, moduleIds: [] }]]);
+
+  it("finds no fault for an entry whose declarations have each name and more types", () => {
+    expect(exportFaults(build(["draw"], ["draw", "Options"]), ["a"])).toEqual([]);
+  });
+
+  it("finds the name that the bundler adds to an entry", () => {
+    expect(exportFaults(build(["draw", "t"], ["draw"]), ["a"])).toEqual(["The entry ./a exports t, and its declarations do not have the name."]);
+  });
+});
+
+describe("sceneFaults", () => {
+  const code: ReadonlyMap<string, BuiltModule> = new Map([
+    ["bars.js", { exports: [], moduleIds: ["/p/src/charts/bars.ts"] }],
+    ["shared.js", { exports: [], moduleIds: ["/p/src/charts/dom.ts", "/p/src/scenes/rows.ts"] }],
+  ]);
+
+  it("finds no fault for a chart with no code of a scene", () => {
+    expect(sceneFaults(code, ["bars"], () => ["bars.js"])).toEqual([]);
+  });
+
+  it("finds the shared file that has code of a scene", () => {
+    expect(sceneFaults(code, ["bars"], () => ["bars.js", "shared.js"])).toEqual(["The entry ./bars loads shared.js with code of the scenes: /p/src/scenes/rows.ts."]);
   });
 });

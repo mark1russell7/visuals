@@ -1,5 +1,5 @@
 import { defineConfig } from "tsdown";
-import { ignoreFaults, type BuiltCode } from "./tools/build-gates.ts";
+import { exportFaults, ignoreFaults, sceneFaults, type BuiltCode, type BuiltModule } from "./tools/build-gates.ts";
 import { rawText } from "./tools/raw-text.ts";
 
 /**
@@ -101,8 +101,9 @@ const CHARTS_ENTRY = "charts";
  * The measure does not have the packages that a scene imports, for example three.js.
  */
 const SCENE_BUDGETS: ReadonlyMap<string, number> = new Map([
-  // Measured: 87,239 bytes on 2026-12-21, with no doc comments. 87,239 × 1.1 = 95,963. Each record is plain data with its preview.
-  ["catalog", 96_000],
+  // Measured: 112,121 bytes on 2026-12-21, with no doc comments. 112,121 × 1.1 = 123,334. Each record is plain data with its preview.
+  // The records of the charts are 54,376 bytes of it, in the same file as the entry `./charts/catalog`.
+  ["catalog", 123_400],
   // Measured: 191,580 bytes on 2026-12-21, with no doc comments. 191,580 × 1.1 = 210,738.
   ["scenes/capacity", 210_800],
   // Measured: 186,069 bytes on 2026-12-21, with no doc comments. 186,069 × 1.1 = 204,676.
@@ -272,9 +273,12 @@ export default defineConfig({
     onlyBundle: ["@mark1russell7/optional", BUNDLED_TEXT, "@mark1russell7/collections", BUNDLED_STATISTICS, BUNDLED_LAYOUT],
   },
   outputOptions: { comments: JS_COMMENTS },
+  // An entry can also be the shared chunk of its own code. So a scene that reads the code of a chart does not split the files of that chart.
+  // `exportFaults` below stops a build that gives an entry a name with no declaration.
+  inputOptions: { preserveEntrySignatures: "allow-extension" },
   hooks: {
     "build:done": ({ chunks }) => {
-      const code = new Map<string, BuiltCode>(chunks.flatMap((chunk) => (chunk.type === "chunk" ? [[chunk.fileName, chunk] as const] : [])));
+      const code = new Map<string, BuiltCode & BuiltModule>(chunks.flatMap((chunk) => (chunk.type === "chunk" ? [[chunk.fileName, chunk] as const] : [])));
       const over: string[] = [];
       const sizes: string[] = [];
       for (const [entry, budget] of [...VIEW_BUDGETS, ...SCENE_BUDGETS]) {
@@ -287,7 +291,8 @@ export default defineConfig({
       const packages = [...VIEW_BUDGETS.keys(), ...NO_PACKAGE].flatMap((entry) =>
         packagesOf(code, `${entry}.js`).map((name) => `The entry ./${entry} imports the package ${name}. A page with no bundler cannot load it.`),
       );
-      const faults = [...over, ...packages, ...commentFaults(code, [...VIEW_BUDGETS.keys(), CHARTS_ENTRY, ...SCENE_BUDGETS.keys()]), ...ignoreFaults(code)];
+      const entries = [...VIEW_BUDGETS.keys(), CHARTS_ENTRY, ...SCENE_BUDGETS.keys()];
+      const faults = [...over, ...packages, ...commentFaults(code, entries), ...ignoreFaults(code), ...exportFaults(code, entries), ...sceneFaults(code, [...VIEW_BUDGETS.keys(), CHARTS_ENTRY], (entry) => loadOf(code, `${entry}.js`).files)];
       if (faults.length > 0) throw new Error(faults.join("\n"));
     },
   },
