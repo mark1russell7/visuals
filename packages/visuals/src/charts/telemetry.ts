@@ -27,7 +27,7 @@ export const CHART_METRICS = {
 export const CHART_RENDER_ATTRIBUTES = {
   /** The kind of the chart, for example `line` or `table`. It is the same attribute as on the log records of the charts. */
   kind: "visuals.chart.kind",
-  /** The cause of the render: `create`, `data` or `size`. */
+  /** The cause of the render: `create`, `data`, `size` or `order`. */
   cause: "visuals.chart.cause",
   /** The state of the chart after the render: `ready`, `empty` or `fault`. */
   state: "visuals.chart.state",
@@ -37,8 +37,8 @@ export const CHART_RENDER_ATTRIBUTES = {
   error: "error.type",
 } as const;
 
-/** The cause of a render: the first render, new data, or a new size of the container. */
-export type ChartRenderCause = "create" | "data" | "size";
+/** The cause of a render: the first render, new data, a new size of the container, or a new sequence of the rows of a table. */
+export type ChartRenderCause = "create" | "data" | "size" | "order";
 
 /** The attributes of a span or a metric point. */
 export type ChartAttributes = Readonly<Record<string, string | number>>;

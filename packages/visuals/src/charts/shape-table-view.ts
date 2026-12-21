@@ -1,6 +1,7 @@
 import { chartElements, hasFocus, setAttribute as set, tabStop } from "./dom.ts";
 import { PICK_KEYS, markSelected, pickKeys, selectedPart, type ChartSelection } from "./selection.ts";
 import { isShapeLink, shapeCellText, tableOf, type ShapeCell, type ShapeLink, type ShapeTable, type ShapeTableColumn, type ShapeTablePart } from "./shape-table-model.ts";
+import { nextShapeTableSort, shapeTableRows, type ShapeTableOrder, type ShapeTableSort } from "./shape-table-order.ts";
 import { renderTelemetry, type ChartRenderFacts, type ChartTelemetry } from "./telemetry.ts";
 import { CHART_WORDS } from "./words.ts";
 
@@ -12,6 +13,10 @@ export interface ShapeTableWords {
   readonly empty: string;
   /** This function gives the text of data that has a fault, from the message of its first fault. */
   readonly fault: (message: string) => string;
+  /** The name of the field of the filter. */
+  readonly filter: string;
+  /** This function gives the count of the rows that the filter keeps, of all the rows. */
+  readonly found: (kept: number, total: number) => string;
 }
 
 /** The English words of the table of a shape. */
@@ -19,6 +24,8 @@ export const SHAPE_TABLE_WORDS: ShapeTableWords = {
   item: CHART_WORDS.item,
   empty: CHART_WORDS.empty,
   fault: (message) => `The data has a fault: ${message}.`,
+  filter: "Filter the rows",
+  found: (kept, total) => `${String(kept)} of ${String(total)} rows`,
 };
 
 /** The parts of the view of a table that change with the data. */
@@ -53,6 +60,13 @@ export interface ShapeTableOptions {
    */
   readonly selection?: ChartSelection<ShapeTableRow> | undefined;
   /**
+   * With `true`, the head of each column is a button that sorts the rows of its table. The first use puts the smallest value first, the second use the largest value.
+   * The third use gives the sequence of the data. The default is `false`.
+   */
+  readonly sortable?: boolean | undefined;
+  /** With `true`, the view has a field above the tables. A row stays when each word of the field is in one of its cells. The default is `false`. */
+  readonly filterable?: boolean | undefined;
+  /**
    * The tracer and the meter of the page. Each render gets a span and a point of the metrics of the render. `chartTelemetry` of `./charts/otel` gives them.
    * With no telemetry, a render records nothing.
    */
@@ -63,7 +77,7 @@ export interface ShapeTableOptions {
 export interface ShapeTableView {
   /** The element of the view. It is in the container. */
   readonly element: HTMLElement;
-  /** This function gives the tables that the view shows, with the faults of the data. */
+  /** This function gives the tables of the data, with the faults of the data. The tables have each row, also a row that the filter hides. */
   table(): ShapeTable;
   /** This function sets new data, and optionally a new shape or name. */
   setData(data: unknown, look?: ShapeTableLook): void;
@@ -96,15 +110,44 @@ export function createShapeTable(container: HTMLElement, options: ShapeTableOpti
   element.setAttribute("role", "group");
   const message = make("p", "visuals-table-message");
   const parts = make("div", "visuals-table-parts");
-  element.append(message, parts);
+  const textOf = (value: ShapeCell, column: ShapeTableColumn): string => options.cell?.(value, column) ?? shapeCellText(value, column);
 
-  /** One row of the page with a selection: its element, the key of its part, and the keys of its records. */
+  /** One row of the page: its element, the key of its part, and the keys of its records. A view with no selection has no key. */
   interface Line {
     readonly line: HTMLTableRowElement;
     readonly part: string;
     readonly keys: readonly string[];
   }
-  let shown: Line[] = [];
+  /** The table of one part in the page: its body, the head of each column, and each row of the data. */
+  interface Grid {
+    readonly part: ShapeTablePart;
+    readonly body: HTMLTableSectionElement;
+    readonly heads: readonly { readonly field: string; readonly head: HTMLTableCellElement; readonly button: HTMLButtonElement; readonly sign: HTMLElement }[];
+    readonly lines: readonly Line[];
+  }
+  let grids: readonly Grid[] = [];
+  /** The rows that the page shows, in their sequence. */
+  let shown: readonly Line[] = [];
+  /** The sort of each part, by the key of the part. New data keeps it. */
+  const sorts = new Map<string, ShapeTableSort>();
+
+  /** The words of the filter. New data keeps them. */
+  let query = "";
+  /** The field of the filter, with the count of the rows that it keeps. */
+  const tools = make("div", "visuals-table-tools");
+  const field = make("input", "visuals-table-filter");
+  const count = make("span", "visuals-table-count");
+  if (options.filterable === true) {
+    const name = make("label", "visuals-table-label");
+    field.type = "search";
+    field.value = query;
+    field.setAttribute("autocomplete", "off");
+    count.setAttribute("role", "status");
+    name.append(words.filter, field);
+    tools.append(name, count);
+    element.append(tools);
+  }
+  element.append(message, parts);
 
   /** This function shows the selected rows. A screen reader tells a row with only selected records as selected. */
   function showSelection(): void {
@@ -161,8 +204,61 @@ export function createShapeTable(container: HTMLElement, options: ShapeTableOpti
     return anchor;
   }
 
+  /** This function puts the rows of a table in the sequence of its sort, with only the rows that the filter keeps. The elements of the rows stay the same. */
+  function arrange({ part, body, heads, lines }: Grid): readonly Line[] {
+    const sort = sorts.get(part.name);
+    const order: ShapeTableOrder = { sort, filter: query };
+    const rows = shapeTableRows(part, order, textOf).flatMap((index) => lines[index] ?? []);
+    body.replaceChildren(...rows.map(({ line }) => line));
+    for (const { field: name, head, sign } of heads) {
+      const on = sort?.field === name;
+      set(head, "aria-sort", !on ? "none" : sort.descending === true ? "descending" : "ascending");
+      sign.textContent = !on ? "" : sort.descending === true ? "\u2193" : "\u2191";
+    }
+    return rows;
+  }
+
+  /** This function arranges the rows of each table, and it tells the count of the rows that the filter keeps. */
+  function arrangeAll(): void {
+    // A row that moves in the page loses the focus.
+    const focus = shown.find(({ line }) => hasFocus(line));
+    shown = grids.flatMap(arrange);
+    const total = grids.reduce((sum, { lines }) => sum + lines.length, 0);
+    tools.hidden = total === 0;
+    count.textContent = query.trim() === "" ? "" : words.found(shown.length, total);
+    if (selection === undefined) return;
+    for (const { part } of grids) {
+      const rows = shown.filter((row) => row.part === part.name);
+      const stop = rows.find((row) => row === focus) ?? rows.find(({ line }) => line.getAttribute("tabindex") === "0") ?? rows[0];
+      if (stop !== undefined) stopAt(stop, stop === focus);
+    }
+  }
+
+  /** This function records a new sequence of the rows after a person changes the sort or the filter. */
+  function reorder(): void {
+    render("order", () => {
+      arrangeAll();
+      return { state: element.getAttribute("data-state") ?? "ready", marks: shown.length };
+    });
+  }
+
+  /** This function makes the button in the head of a column. The button sorts the table of its part. */
+  function makeSort(part: ShapeTablePart, column: ShapeTableColumn, sign: HTMLElement): HTMLButtonElement {
+    const button = make("button", "visuals-table-sort");
+    button.type = "button";
+    sign.setAttribute("aria-hidden", "true");
+    button.append(column.name, sign);
+    button.addEventListener("click", () => {
+      const next = nextShapeTableSort(sorts.get(part.name), column.field);
+      if (next === undefined) sorts.delete(part.name);
+      else sorts.set(part.name, next);
+      reorder();
+    });
+    return button;
+  }
+
   /** This function makes the table of a part. The box of the table scrolls, and a keyboard can scroll it. */
-  function makePart(part: ShapeTablePart): HTMLElement {
+  function makePart(part: ShapeTablePart): { readonly box: HTMLElement; readonly grid: Grid } {
     const head = (text: string, scope: "col" | "row", kind: string): HTMLTableCellElement => {
       const cell = make("th", "visuals-table-head");
       cell.setAttribute("scope", scope);
@@ -173,15 +269,26 @@ export function createShapeTable(container: HTMLElement, options: ShapeTableOpti
     const caption = make("caption", "visuals-table-title");
     caption.textContent = part.title;
     const names = make("tr", "visuals-table-names");
-    names.append(...part.columns.map((column) => head(column.name, "col", column.kind)));
+    const heads: Grid["heads"][number][] = [];
+    names.append(
+      ...part.columns.map((column) => {
+        const cell = head(column.name, "col", column.kind);
+        if (options.sortable !== true) return cell;
+        const sign = make("span", "visuals-table-sign");
+        const button = makeSort(part, column, sign);
+        cell.replaceChildren(button);
+        heads.push({ field: column.field, head: cell, button, sign });
+        return cell;
+      }),
+    );
     const top = make("thead", "visuals-table-top");
     top.append(names);
     const body = make("tbody", "visuals-table-body");
-    const lines = part.rows.map((row, index) => {
+    const lines = part.rows.map((row, index): Line => {
       const line = make("tr", "visuals-table-row");
       const cells = part.columns.map((column, at) => {
         const value = row[at] ?? null;
-        const text = options.cell?.(value, column) ?? shapeCellText(value, column);
+        const text = textOf(value, column);
         const cell = at === 0 ? head(text, "row", column.kind) : make("td", "visuals-table-cell");
         if (at !== 0) cell.setAttribute("data-kind", column.kind);
         if (isShapeLink(value)) cell.replaceChildren(makeLink(value, text));
@@ -189,14 +296,10 @@ export function createShapeTable(container: HTMLElement, options: ShapeTableOpti
         return cell;
       });
       line.append(...cells);
-      if (selection !== undefined) {
-        const item: Line = { line, part: part.name, keys: selection.keys({ part: part.name, cells: row }, index) };
-        shown.push(item);
-        connect(item, selection);
-      }
-      return line;
+      const item: Line = { line, part: part.name, keys: selection?.keys({ part: part.name, cells: row }, index) ?? [] };
+      if (selection !== undefined) connect(item, selection);
+      return item;
     });
-    for (const line of lines) body.append(line);
     const grid = make("table", "visuals-table-grid");
     grid.append(caption, top, body);
     if (selection !== undefined) {
@@ -209,7 +312,7 @@ export function createShapeTable(container: HTMLElement, options: ShapeTableOpti
     box.setAttribute("tabindex", "0");
     box.setAttribute("aria-label", words.item(label, part.title));
     box.append(grid);
-    return box;
+    return { box, grid: { part, body, heads, lines } };
   }
 
   /** This function records each render with a span and the metrics of the render. */
@@ -226,8 +329,14 @@ export function createShapeTable(container: HTMLElement, options: ShapeTableOpti
     message.textContent = fault !== undefined ? words.fault(fault.message) : filled.length === 0 ? words.empty : "";
     // The tab stop of a part, and the focus, stay at the records of their row. New data makes new rows.
     const stops = shown.filter(({ line }) => line.getAttribute("tabindex") === "0").map(({ line, part: name, keys }) => ({ name, key: keys[0], focus: hasFocus(line) }));
+    const used = grids.flatMap(({ part, heads }) => heads.filter(({ button }) => hasFocus(button)).map((item) => ({ part: part.name, field: item.field })))[0];
     shown = [];
-    parts.replaceChildren(...filled.map(makePart));
+    const made = filled.map(makePart);
+    grids = made.map(({ grid }) => grid);
+    arrangeAll();
+    parts.replaceChildren(...made.map(({ box }) => box));
+    // The button of a column with the focus keeps it: new data makes new heads.
+    if (used !== undefined) grids.find(({ part }) => part.name === used.part)?.heads.find((item) => item.field === used.field)?.button.focus();
     for (const { name } of selection === undefined ? [] : filled) {
       const stop = stops.find((item) => item.name === name);
       const rows = shown.filter((item) => item.part === name);
@@ -238,6 +347,13 @@ export function createShapeTable(container: HTMLElement, options: ShapeTableOpti
     return { state, marks: filled.reduce((count, part) => count + part.rows.length, 0) };
   }
 
+  // The field goes with the element of the view, so its listener needs no removal.
+  if (options.filterable === true) {
+    field.addEventListener("input", () => {
+      query = field.value;
+      reorder();
+    });
+  }
   container.append(element);
   render("create", draw);
   const unlisten = selection?.model.listen(showSelection);

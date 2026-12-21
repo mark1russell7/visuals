@@ -1059,6 +1059,78 @@
   display: none;
 }
 
+/* The field of the filter, and the count of the rows that it keeps. The field is at least 24 pixels high for a finger. */
+.visuals-table-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  margin: 0 0 0.75rem;
+  font-size: 0.875rem;
+}
+
+.visuals-table-tools[hidden] {
+  display: none;
+}
+
+.visuals-table-label {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  color: var(--_quiet);
+}
+
+.visuals-table-filter {
+  box-sizing: border-box;
+  width: 14rem;
+  max-width: 100%;
+  min-height: 2rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--_quiet);
+  border-radius: 0.25rem;
+  background: transparent;
+  color: var(--_ink);
+  font: inherit;
+}
+
+.visuals-table-filter:focus-visible,
+.visuals-table-sort:focus-visible {
+  outline: 2px solid var(--_focus);
+  outline-offset: 1px;
+}
+
+.visuals-table-count {
+  color: var(--_quiet);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The head of a column that sorts its rows. The sign has its space before the first sort, so a column keeps its width. */
+.visuals-table-sort {
+  min-height: 1.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0.125rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.visuals-table-sort:hover,
+.visuals-table-head[aria-sort="ascending"] > .visuals-table-sort,
+.visuals-table-head[aria-sort="descending"] > .visuals-table-sort {
+  color: var(--_ink);
+}
+
+.visuals-table-sign {
+  display: inline-block;
+  width: 1em;
+  text-align: center;
+}
+
 /*
  * The held bar: a text with each value, and a thin bar below it. The text tells each value, so the bar is never the only source.
  * The track is a light step of the color of the held part. The gap to the need has a dashed border in the color of a critical state.
