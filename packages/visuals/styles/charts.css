@@ -1247,9 +1247,11 @@
   color: var(--_ink);
 }
 
+/* The sign lies in the space at the end of its cell. A column with a button thus has the width of a column with no button, also on a narrow page. */
 .visuals-table-sign {
   display: inline-block;
-  width: 1em;
+  width: 0.75rem;
+  margin-inline-end: -0.75rem;
   text-align: center;
 }
 
