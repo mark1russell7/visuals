@@ -17,16 +17,16 @@ export const ORBITS_SCENE_RECORD = {
   order: 130,
   accepts: [{ shape: "scene-orbits", min: 1 }],
   props: {
-    $schema: PROPS_DIALECT,
+    $schema: PROPS_DIALECT as typeof PROPS_DIALECT,
     type: "object",
     additionalProperties: false,
     properties: {
-      label: LABEL_PROP,
-      center: CENTER_PROP,
-      names: NAMES_PROP,
+      label: LABEL_PROP as typeof LABEL_PROP,
+      center: CENTER_PROP as typeof CENTER_PROP,
+      names: NAMES_PROP as typeof NAMES_PROP,
     },
   },
-  actions: [PICK_ACTION],
+  actions: [PICK_ACTION as typeof PICK_ACTION],
   module: { href: "/shared/visuals/scenes/orbits.js", export: "mountOrbits" },
   fits: [
     { words: ["orbit", "satellite", "comet", "globe"], weight: 3 },

@@ -45,7 +45,7 @@ function watched<T extends EventTarget>(target: T, listeners: Listeners): T {
 /** This function makes a WebGL 2 context with no picture. Each constant has its own number, and each `create` call gives an object. */
 function fakeWebgl(canvas: object, lost: () => void): object {
   const numbers = new Map<string, number>();
-  const numberOf = (name: string): number => {
+  const constantOf = (name: string): number => {
     if (!numbers.has(name)) numbers.set(name, 0x10000 + numbers.size);
     return numbers.get(name)!;
   };
@@ -57,9 +57,9 @@ function fakeWebgl(canvas: object, lost: () => void): object {
     getContextAttributes: () => ({ alpha: true, antialias: true, depth: true, stencil: false, premultipliedAlpha: true }),
     getExtension: (name: string) => (name === "WEBGL_lose_context" ? { loseContext: lost, restoreContext: () => undefined } : {}),
     getSupportedExtensions: () => [],
-    getParameter: (name: number) => (name === numberOf("VERSION") ? "WebGL 2.0" : name === numberOf("SHADING_LANGUAGE_VERSION") ? "WebGL GLSL ES 3.00" : name === numberOf("SCISSOR_BOX") || name === numberOf("VIEWPORT") ? new Int32Array([0, 0, 300, 150]) : 4096),
+    getParameter: (name: number) => (name === constantOf("VERSION") ? "WebGL 2.0" : name === constantOf("SHADING_LANGUAGE_VERSION") ? "WebGL GLSL ES 3.00" : name === constantOf("SCISSOR_BOX") || name === constantOf("VIEWPORT") ? new Int32Array([0, 0, 300, 150]) : 4096),
     getShaderPrecisionFormat: () => ({ precision: 23, rangeMin: 127, rangeMax: 127 }),
-    getProgramParameter: (_program: object, name: number) => (name === numberOf("ACTIVE_UNIFORMS") || name === numberOf("ACTIVE_ATTRIBUTES") ? 0 : true),
+    getProgramParameter: (_program: object, name: number) => (name === constantOf("ACTIVE_UNIFORMS") || name === constantOf("ACTIVE_ATTRIBUTES") ? 0 : true),
     getShaderParameter: () => true,
     getProgramInfoLog: () => "",
     getShaderInfoLog: () => "",
@@ -71,7 +71,7 @@ function fakeWebgl(canvas: object, lost: () => void): object {
     get(target, name): unknown {
       if (typeof name !== "string") return undefined;
       if (name in target) return target[name];
-      if (/^[A-Z][A-Z0-9_]*$/.test(name)) return numberOf(name);
+      if (/^[A-Z][A-Z0-9_]*$/.test(name)) return constantOf(name);
       if (name.startsWith("create")) return () => ({});
       return () => undefined;
     },

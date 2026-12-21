@@ -13,7 +13,7 @@ export type { SlabsSceneProps } from "./slabs-model.ts";
 export type { SceneLogger, SceneMount, SceneMountInput, ScenePicked, SceneProps, SceneTheme } from "./shell.ts";
 
 /**
- * This function puts a board of slabs in an element for a host of components: nested boxes with a stack of items on each box, the shape `scene-slabs`.
+ * This function puts a board of slabs in an element for a host of components. The shape `scene-slabs` has nested boxes, with a stack of items on each box.
  * `SLABS_SCENE_RECORD` of `./catalog` names this function as the live component. The event `pick` has the id of the chosen box.
  * A browser with no WebGL 2 shows the still of the same board.
  */

@@ -17,15 +17,15 @@ export const FLOOR_SCENE_RECORD = {
   order: 140,
   accepts: [{ shape: "scene-floor", min: 1 }],
   props: {
-    $schema: PROPS_DIALECT,
+    $schema: PROPS_DIALECT as typeof PROPS_DIALECT,
     type: "object",
     additionalProperties: false,
     properties: {
-      label: LABEL_PROP,
-      names: NAMES_PROP,
+      label: LABEL_PROP as typeof LABEL_PROP,
+      names: NAMES_PROP as typeof NAMES_PROP,
     },
   },
-  actions: [PICK_ACTION],
+  actions: [PICK_ACTION as typeof PICK_ACTION],
   module: { href: "/shared/visuals/scenes/floor.js", export: "mountFloor" },
   fits: [
     { words: ["floor", "panel", "details", "facts"], weight: 3 },

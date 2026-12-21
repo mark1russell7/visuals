@@ -12,7 +12,7 @@ export type { GraphSceneProps } from "./picture-model.ts";
 export type { SceneLogger, SceneMount, SceneMountInput, ScenePicked, SceneProps, SceneTheme } from "./shell.ts";
 
 /**
- * This function puts the picture of a graph in an element for a host of components: the shape `scene-picture` with places, or the shape `graph` of splay.
+ * This function puts the picture of a graph in an element for a host of components. The data has the shape `scene-picture` with places, or the shape `graph` of splay.
  * A person moves the picture with a drag, and changes the zoom with the wheel, with two fingers or with the keys.
  * `GRAPH_SCENE_RECORD` of `./catalog` names this function as the live component. The event `pick` has the id of the chosen box or route.
  */

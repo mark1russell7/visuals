@@ -1,5 +1,6 @@
 /** The models of the globe, of the still globe and of the orbits. They need no browser and no three.js. */
 import { rewind, ringWinding, type LatLon, type Position, type Region } from "@mark1russell7/geo";
+import { addPoints3, dot3 } from "@mark1russell7/layout-contract";
 import { FIELD_OF_VIEW } from "../view.ts";
 import type { StageView } from "../extent.ts";
 import { GLOBE_DEFAULTS } from "../globe/defaults.ts";
@@ -55,7 +56,7 @@ export function viewOfPlaces(places: readonly LatLon[], center: LatLon | undefin
   const units = places.map((place) => globePoint(place));
   const middle = center ?? middleOf(places);
   const at = globePoint(middle);
-  const far = Math.max(0, ...units.map((unit) => Math.acos(Math.min(Math.max(unit.x * at.x + unit.y * at.y + unit.z * at.z, -1), 1)))) * (180 / Math.PI);
+  const far = Math.max(0, ...units.map((unit) => Math.acos(Math.min(Math.max(dot3(unit, at), -1), 1)))) * (180 / Math.PI);
   return globeView(middle, Math.min(Math.max(far * 1.2, CAP.least), CAP.most));
 }
 
@@ -150,6 +151,6 @@ export function orbitsModel(parts: SceneRead["parts"], props: GlobeSceneProps): 
 
 /** This function gives the middle of a list of places. Places on opposite sides of the Earth have no middle, so they give the first place. */
 function middleOf(places: readonly LatLon[]): LatLon {
-  const sum = places.map((place) => globePoint(place)).reduce((to, at) => ({ x: to.x + at.x, y: to.y + at.y, z: to.z + at.z }), { x: 0, y: 0, z: 0 });
+  const sum = places.map((place) => globePoint(place)).reduce(addPoints3, { x: 0, y: 0, z: 0 });
   return (Math.hypot(sum.x, sum.y, sum.z) > 1e-6 ? globePlace(sum) : undefined) ?? places[0] ?? { lat: 20, lon: 0 };
 }

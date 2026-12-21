@@ -1,5 +1,6 @@
 /**
- * The shell of the mounts of the scenes: the element, the walk through the records, the table of the data, the fallback, the logs and the telemetry.
+ * The shell of the mounts of the scenes. It has the element, the walk through the records, the table of the data and the fallback.
+ * It also has the logs and the telemetry.
  * A scene gives its model and its picture, and the shell does the rest. This module imports no three.js.
  */
 import { chartElements, setAttribute as set } from "../charts/dom.ts";

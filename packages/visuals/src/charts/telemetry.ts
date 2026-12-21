@@ -29,7 +29,7 @@ export const CHART_RENDER_ATTRIBUTES = {
   kind: "visuals.chart.kind",
   /** The cause of the render: `create`, `data` or `size`. A scene also has `theme` and `context`. */
   cause: "visuals.chart.cause",
-  /** The state of the chart after the render: `ready`, `empty` or `fault`. */
+  /** The state of the chart after the render: `ready`, `empty` or `fault`. A scene also has `fallback`. */
   state: "visuals.chart.state",
   /** The count of the marks of the data, for example the points of a line chart or the rows of a table. Only the span has it. */
   marks: "visuals.chart.marks",

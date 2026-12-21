@@ -17,7 +17,7 @@ export type { SceneLogger, SceneMount, SceneMountInput, ScenePicked, SceneProps,
 const CLOSE = 40;
 
 /**
- * This function puts a globe in an element for a host of components: the points and the areas of the shape `scene-globe`, or the shape `places` of splay.
+ * This function puts a globe in an element for a host of components. It shows the points and the areas of the shape `scene-globe`, or the shape `places` of splay.
  * `GLOBE_SCENE_RECORD` of `./catalog` names this function as the live component. The event `pick` has the id of the chosen point or area.
  * A place of the shape `places` has its index as its id. A browser with no WebGL 2 shows the still of the same globe.
  */

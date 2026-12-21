@@ -24,6 +24,7 @@ type Theme = MarkersTheme & CapacityTheme & { readonly line: string };
 /**
  * This function puts the capacity stage in an element for a host of components: blocks, grids, dials, belts and beams of the shape `scene-capacity`.
  * The items of the belts and the pulses of the beams move. The belts start again after their last item. A person who asks for less motion sees them with no motion.
+ *
  * `CAPACITY_SCENE_RECORD` of `./catalog` names this function as the live component. The event `pick` has the id of the chosen row.
  * A browser with no WebGL 2 shows a flat picture of each mark.
  */

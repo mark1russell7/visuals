@@ -17,16 +17,16 @@ export const SLABS_SCENE_RECORD = {
   order: 150,
   accepts: [{ shape: "scene-slabs", min: 1 }],
   props: {
-    $schema: PROPS_DIALECT,
+    $schema: PROPS_DIALECT as typeof PROPS_DIALECT,
     type: "object",
     additionalProperties: false,
     properties: {
-      label: LABEL_PROP,
+      label: LABEL_PROP as typeof LABEL_PROP,
       view: { enum: ["tilt", "flat"], description: "The first view: from the side, or from above. The default is tilt." },
-      names: NAMES_PROP,
+      names: NAMES_PROP as typeof NAMES_PROP,
     },
   },
-  actions: [PICK_ACTION],
+  actions: [PICK_ACTION as typeof PICK_ACTION],
   module: { href: "/shared/visuals/scenes/slabs.js", export: "mountSlabs" },
   fits: [
     { words: ["slabs", "stacks", "nested", "board"], weight: 3 },

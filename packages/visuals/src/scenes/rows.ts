@@ -15,7 +15,7 @@ export interface SceneFault {
   readonly message: string;
 }
 
-/** The values of one good row, by the names of the fields. A time is a number of milliseconds. */
+/** The values of one good row, by the names of the fields. A time is in milliseconds. */
 export type SceneValues = Readonly<Record<string, unknown>>;
 
 /** One good row of a part, with its place in the data. */

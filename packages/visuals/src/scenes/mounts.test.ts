@@ -173,7 +173,6 @@ describe("a scene that is not on the screen", () => {
     page.frame(3);
     expect(page.waits).toBe(0);
     scene.update({ ...record.preview.rows }, record.preview.props);
-    page.frame(1);
     expect(page.waits).toBe(0);
     page.screen(true);
     expect(page.waits).toBeGreaterThan(0);

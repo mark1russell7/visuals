@@ -17,15 +17,15 @@ export const GRAPH_SCENE_RECORD = {
   order: 170,
   accepts: [{ shape: "scene-picture", min: 1 }, { shape: "graph", min: 1 }],
   props: {
-    $schema: PROPS_DIALECT,
+    $schema: PROPS_DIALECT as typeof PROPS_DIALECT,
     type: "object",
     additionalProperties: false,
     properties: {
-      label: LABEL_PROP,
+      label: LABEL_PROP as typeof LABEL_PROP,
       direction: { enum: ["down", "right"], description: "The direction of the edges of a graph with no places. The default is down." },
     },
   },
-  actions: [PICK_ACTION],
+  actions: [PICK_ACTION as typeof PICK_ACTION],
   module: { href: "/shared/visuals/scenes/graph.js", export: "mountGraph" },
   fits: [
     { words: ["graph", "zoom", "pan", "layout", "nodes"], weight: 2 },

@@ -1,5 +1,5 @@
 /** The live picture of a scene on a stage of three.js. Each scene gives its content, its colors and its views. */
-import { BufferAttribute, BufferGeometry, LineBasicMaterial, LineSegments } from "three";
+import { Box3, BufferAttribute, BufferGeometry, LineBasicMaterial, LineSegments, Vector3 } from "three";
 import type { StageExtent, StageView } from "../extent.ts";
 import type { StageContent } from "../stage/stage.ts";
 import { createStage } from "../stage/stage.ts";
@@ -102,14 +102,12 @@ export function groundCell(span: number): number {
 /** This function makes a flat grid below the marks, so a person sees where each mark is in the space. It has no record, and it does not change the space of the marks. */
 export function groundContent<V, T extends StageTheme>(extent: StageExtent, color: (theme: T) => string): StageContent<V, T> {
   const corners = extent.corners.length > 0 ? extent.corners : [extent.center];
-  const range = (axis: "x" | "z"): readonly [number, number] => [Math.min(...corners.map((at) => at[axis])), Math.max(...corners.map((at) => at[axis]))];
-  const level = Math.min(...corners.map((at) => at.y));
-  const [left, right] = range("x");
-  const [back, front] = range("z");
-  const cell = groundCell(Math.max(right - left, front - back, reachOf(extent) / 2));
+  const { min, max } = new Box3().setFromPoints(corners.map(({ x, y, z }) => new Vector3(x, y, z)));
+  const level = min.y;
+  const cell = groundCell(Math.max(max.x - min.x, max.z - min.z, reachOf(extent) / 2));
   const edges = (low: number, high: number): readonly [number, number] => [Math.floor(low / cell) * cell - cell, Math.ceil(high / cell) * cell + cell];
-  const [x0, x1] = edges(left, right);
-  const [z0, z1] = edges(back, front);
+  const [x0, x1] = edges(min.x, max.x);
+  const [z0, z1] = edges(min.z, max.z);
   const points: number[] = [];
   for (let at = 0; at <= Math.round((x1 - x0) / cell); at += 1) points.push(x0 + at * cell, level, z0, x0 + at * cell, level, z1);
   for (let at = 0; at <= Math.round((z1 - z0) / cell); at += 1) points.push(x0, level, z0 + at * cell, x1, level, z0 + at * cell);

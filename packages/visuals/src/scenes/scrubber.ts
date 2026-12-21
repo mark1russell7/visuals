@@ -12,7 +12,7 @@ export type { SceneLogger, SceneMount, SceneMountInput, ScenePicked, SceneProps,
 
 /** The props of the scrubber. */
 export interface ScrubberSceneProps extends SceneProps {
-  /** The time at the start, as an ISO 8601 text or a number of milliseconds. The default is the last moment. */
+  /** The time at the start, as an ISO 8601 text or a number in milliseconds. The default is the last moment. */
   readonly at?: string | number | undefined;
   /** With `true`, the replay starts by itself. A person who asks for less motion starts it with the button. The default is false. */
   readonly play?: boolean | undefined;
@@ -56,7 +56,7 @@ function timeOf(at: string | number | undefined): number | undefined {
 }
 
 /**
- * This function puts a control of the time in an element for a host of components: the moments of the shape `scene-moments` on an axis, with a button for the replay.
+ * This function puts a control of the time in an element for a host of components. It shows the moments of the shape `scene-moments` on an axis, with a button for the replay.
  * The control gives a time to other blocks: the event `time` has the time after each change that a person or the replay makes.
  * Off the screen, the control makes no picture, and the time of a replay continues with a timer, because other blocks follow it.
  * `SCRUBBER_SCENE_RECORD` of `./catalog` names this function as the live component.

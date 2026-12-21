@@ -101,12 +101,12 @@ stackContents: build/three.d.ts#stackContents
 ## ./globe (build/globe.d.ts): names
 
 GLOBE_POLAR: build/space.chunk.d.ts#GLOBE_POLAR
-type GlobeArea: build/space.chunk.d.ts#GlobeArea
+type GlobeArea: build/types.chunk.d.ts#GlobeArea
 type GlobeContent: build/globe.d.ts#GlobeContent
-type GlobeOptions: build/space.chunk.d.ts#GlobeOptions
-type GlobePoint: build/space.chunk.d.ts#GlobePoint
-type GlobeStyle: build/space.chunk.d.ts#GlobeStyle
-type GlobeTheme: build/space.chunk.d.ts#GlobeTheme
+type GlobeOptions: build/types.chunk.d.ts#GlobeOptions
+type GlobePoint: build/types.chunk.d.ts#GlobePoint
+type GlobeStyle: build/types.chunk.d.ts#GlobeStyle
+type GlobeTheme: build/types.chunk.d.ts#GlobeTheme
 MAX_SURFACE_CORNERS: build/globe.d.ts#MAX_SURFACE_CORNERS
 type RegionSurface: build/globe.d.ts#RegionSurface
 createGlobe: build/globe.d.ts#createGlobe
@@ -131,8 +131,9 @@ type GlobeStill: build/globe-still.d.ts#GlobeStill
 type GlobeStillArea: build/globe-still.d.ts#GlobeStillArea
 type GlobeStillColors: build/globe-still.d.ts#GlobeStillColors
 type GlobeStillOptions: build/globe-still.d.ts#GlobeStillOptions
-type GlobeStyle: build/space.chunk.d.ts#GlobeStyle
-type GlobeTheme: build/space.chunk.d.ts#GlobeTheme
+type GlobeStillPoint: build/globe-still.d.ts#GlobeStillPoint
+type GlobeStyle: build/types.chunk.d.ts#GlobeStyle
+type GlobeTheme: build/types.chunk.d.ts#GlobeTheme
 drawGlobeStill: build/globe-still.d.ts#drawGlobeStill
 globeAngles: build/space.chunk.d.ts#globeAngles
 globeExtent: build/space.chunk.d.ts#globeExtent
@@ -176,70 +177,70 @@ transformMarks: build/mark.chunk.d.ts#transformMarks
 
 ## ./markers (build/markers.d.ts): names
 
-type MarkersContent: build/markers.d.ts#MarkersContent
-type MarkersOptions: build/markers.d.ts#MarkersOptions
-type MarkersTheme: build/markers.d.ts#MarkersTheme
-SIGN_RADIUS: build/markers.d.ts#SIGN_RADIUS
-createMarkers: build/markers.d.ts#createMarkers
-signReach: build/markers.d.ts#signReach
+type MarkersContent: build/content.chunk.d.ts#MarkersContent
+type MarkersOptions: build/content.chunk.d.ts#MarkersOptions
+type MarkersTheme: build/content.chunk.d.ts#MarkersTheme
+SIGN_RADIUS: build/content.chunk.d.ts#SIGN_RADIUS
+createMarkers: build/content.chunk.d.ts#createMarkers
+signReach: build/content.chunk.d.ts#signReach
 
 ## ./capacity (build/capacity.d.ts): names
 
-BLOCK_GAP: build/solids.chunk.d.ts#BLOCK_GAP
-type BeamMark: build/solids.chunk.d.ts#BeamMark
-type BeltCounts: build/solids.chunk.d.ts#BeltCounts
-type BeltItem: build/solids.chunk.d.ts#BeltItem
-type BeltMark: build/solids.chunk.d.ts#BeltMark
-type BeltPlace: build/solids.chunk.d.ts#BeltPlace
-type BeltTrack: build/solids.chunk.d.ts#BeltTrack
-type BlockFill: build/solids.chunk.d.ts#BlockFill
-type BlockMark: build/solids.chunk.d.ts#BlockMark
-type BlockPart: build/solids.chunk.d.ts#BlockPart
+BLOCK_GAP: build/picture.chunk.d.ts#BLOCK_GAP
+type BeamMark: build/picture.chunk.d.ts#BeamMark
+type BeltCounts: build/picture.chunk.d.ts#BeltCounts
+type BeltItem: build/picture.chunk.d.ts#BeltItem
+type BeltMark: build/picture.chunk.d.ts#BeltMark
+type BeltPlace: build/picture.chunk.d.ts#BeltPlace
+type BeltTrack: build/picture.chunk.d.ts#BeltTrack
+type BlockFill: build/picture.chunk.d.ts#BlockFill
+type BlockMark: build/picture.chunk.d.ts#BlockMark
+type BlockPart: build/picture.chunk.d.ts#BlockPart
 CAPACITY_FAULT_CODES: build/capacity.d.ts#CAPACITY_FAULT_CODES
-CAPACITY_STATES: build/solids.chunk.d.ts#CAPACITY_STATES
-CAPACITY_TYPES: build/solids.chunk.d.ts#CAPACITY_TYPES
-CAPACITY_WORDS: build/solids.chunk.d.ts#CAPACITY_WORDS
-type CapacityColors: build/solids.chunk.d.ts#CapacityColors
+CAPACITY_STATES: build/picture.chunk.d.ts#CAPACITY_STATES
+CAPACITY_TYPES: build/picture.chunk.d.ts#CAPACITY_TYPES
+CAPACITY_WORDS: build/picture.chunk.d.ts#CAPACITY_WORDS
+type CapacityColors: build/picture.chunk.d.ts#CapacityColors
 type CapacityFault: build/capacity.d.ts#CapacityFault
 type CapacityFaultCode: build/capacity.d.ts#CapacityFaultCode
-type CapacityMark: build/solids.chunk.d.ts#CapacityMark
-type CapacityPicture: build/solids.chunk.d.ts#CapacityPicture
-type CapacityPictureOptions: build/solids.chunk.d.ts#CapacityPictureOptions
-type CapacityState: build/solids.chunk.d.ts#CapacityState
-type CapacityText: build/solids.chunk.d.ts#CapacityText
-type CapacityTextOptions: build/solids.chunk.d.ts#CapacityTextOptions
-type CapacityType: build/solids.chunk.d.ts#CapacityType
-type CapacityWords: build/solids.chunk.d.ts#CapacityWords
-DIAL_START: build/solids.chunk.d.ts#DIAL_START
-DIAL_SWEEP: build/solids.chunk.d.ts#DIAL_SWEEP
-type DialMark: build/solids.chunk.d.ts#DialMark
-PULSE_RATE_MOST: build/solids.chunk.d.ts#PULSE_RATE_MOST
-PULSE_TIME: build/solids.chunk.d.ts#PULSE_TIME
-type SlotsMark: build/solids.chunk.d.ts#SlotsMark
+type CapacityMark: build/picture.chunk.d.ts#CapacityMark
+type CapacityPicture: build/picture.chunk.d.ts#CapacityPicture
+type CapacityPictureOptions: build/picture.chunk.d.ts#CapacityPictureOptions
+type CapacityState: build/picture.chunk.d.ts#CapacityState
+type CapacityText: build/picture.chunk.d.ts#CapacityText
+type CapacityTextOptions: build/picture.chunk.d.ts#CapacityTextOptions
+type CapacityType: build/picture.chunk.d.ts#CapacityType
+type CapacityWords: build/picture.chunk.d.ts#CapacityWords
+DIAL_START: build/picture.chunk.d.ts#DIAL_START
+DIAL_SWEEP: build/picture.chunk.d.ts#DIAL_SWEEP
+type DialMark: build/picture.chunk.d.ts#DialMark
+PULSE_RATE_MOST: build/picture.chunk.d.ts#PULSE_RATE_MOST
+PULSE_TIME: build/picture.chunk.d.ts#PULSE_TIME
+type SlotsMark: build/picture.chunk.d.ts#SlotsMark
 type Solid: build/solids.chunk.d.ts#Solid
 type SolidOptions: build/solids.chunk.d.ts#SolidOptions
 type SolidRole: build/solids.chunk.d.ts#SolidRole
-beamPulses: build/solids.chunk.d.ts#beamPulses
-beltCounts: build/solids.chunk.d.ts#beltCounts
-beltLeave: build/solids.chunk.d.ts#beltLeave
-beltPlaces: build/solids.chunk.d.ts#beltPlaces
-beltTrack: build/solids.chunk.d.ts#beltTrack
-blockFill: build/solids.chunk.d.ts#blockFill
-blockParts: build/solids.chunk.d.ts#blockParts
+beamPulses: build/picture.chunk.d.ts#beamPulses
+beltCounts: build/picture.chunk.d.ts#beltCounts
+beltLeave: build/picture.chunk.d.ts#beltLeave
+beltPlaces: build/picture.chunk.d.ts#beltPlaces
+beltTrack: build/picture.chunk.d.ts#beltTrack
+blockFill: build/picture.chunk.d.ts#blockFill
+blockParts: build/picture.chunk.d.ts#blockParts
 capacityAnchor: build/solids.chunk.d.ts#capacityAnchor
 capacityExtent: build/solids.chunk.d.ts#capacityExtent
 capacitySigns: build/solids.chunk.d.ts#capacitySigns
 capacitySolids: build/solids.chunk.d.ts#capacitySolids
-capacityText: build/solids.chunk.d.ts#capacityText
+capacityText: build/picture.chunk.d.ts#capacityText
 capacityView: build/solids.chunk.d.ts#capacityView
 checkCapacity: build/capacity.d.ts#checkCapacity
-dialAngle: build/solids.chunk.d.ts#dialAngle
-drawCapacity: build/solids.chunk.d.ts#drawCapacity
-slotCenter: build/solids.chunk.d.ts#slotCenter
-slotCounts: build/solids.chunk.d.ts#slotCounts
-slotRows: build/solids.chunk.d.ts#slotRows
-slotStates: build/solids.chunk.d.ts#slotStates
-transformCapacity: build/solids.chunk.d.ts#transformCapacity
+dialAngle: build/picture.chunk.d.ts#dialAngle
+drawCapacity: build/picture.chunk.d.ts#drawCapacity
+slotCenter: build/picture.chunk.d.ts#slotCenter
+slotCounts: build/picture.chunk.d.ts#slotCounts
+slotRows: build/picture.chunk.d.ts#slotRows
+slotStates: build/picture.chunk.d.ts#slotStates
+transformCapacity: build/picture.chunk.d.ts#transformCapacity
 
 ## ./capacity-stage (build/capacity-stage.d.ts): names
 
@@ -345,20 +346,20 @@ ARROW_SPREAD: build/graph.d.ts#ARROW_SPREAD
 type AimFrame: build/graph.d.ts#AimFrame
 type AimRectsOptions: build/graph.d.ts#AimRectsOptions
 BAR_HEIGHT: build/graph.d.ts#BAR_HEIGHT
-type BoxImage: build/graph.d.ts#BoxImage
-type BoxLook: build/graph.d.ts#BoxLook
-type BoxMark: build/graph.d.ts#BoxMark
-type BoxRing: build/graph.d.ts#BoxRing
+type BoxImage: build/looks.chunk.d.ts#BoxImage
+type BoxLook: build/looks.chunk.d.ts#BoxLook
+type BoxMark: build/looks.chunk.d.ts#BoxMark
+type BoxRing: build/looks.chunk.d.ts#BoxRing
 COVER_GAIN: build/graph.d.ts#COVER_GAIN
-DARK_PICTURE_THEME: build/graph.d.ts#DARK_PICTURE_THEME
+DARK_PICTURE_THEME: build/looks.chunk.d.ts#DARK_PICTURE_THEME
 DOUBLE_CLICK_ZOOM: build/graph.d.ts#DOUBLE_CLICK_ZOOM
 FIT_PADDING: build/graph.d.ts#FIT_PADDING
 FOCUS_FADE: build/graph.d.ts#FOCUS_FADE
-FOCUS_OPACITY: build/graph.d.ts#FOCUS_OPACITY
+FOCUS_OPACITY: build/looks.chunk.d.ts#FOCUS_OPACITY
 FREE_LABELS: build/graph.d.ts#FREE_LABELS
 type FitOptions: build/graph.d.ts#FitOptions
-type FocusLevel: build/graph.d.ts#FocusLevel
-type FocusOptions: build/graph.d.ts#FocusOptions
+type FocusLevel: build/looks.chunk.d.ts#FocusLevel
+type FocusOptions: build/looks.chunk.d.ts#FocusOptions
 type FrameOptions: build/graph.d.ts#FrameOptions
 HALO_WIDTH: build/graph.d.ts#HALO_WIDTH
 type ImageSource: build/graph.d.ts#ImageSource
@@ -368,12 +369,12 @@ type ImageStoreOptions: build/graph.d.ts#ImageStoreOptions
 type Insets: build/graph.d.ts#Insets
 KEEP_IN_VIEW: build/graph.d.ts#KEEP_IN_VIEW
 KEPT_GAP: build/graph.d.ts#KEPT_GAP
-LIGHT_PICTURE_THEME: build/graph.d.ts#LIGHT_PICTURE_THEME
-type LabelLeader: build/graph.d.ts#LabelLeader
-type LabelLook: build/graph.d.ts#LabelLook
+LIGHT_PICTURE_THEME: build/looks.chunk.d.ts#LIGHT_PICTURE_THEME
+type LabelLeader: build/looks.chunk.d.ts#LabelLeader
+type LabelLook: build/looks.chunk.d.ts#LabelLook
 type LayoutPictureContent: build/graph.d.ts#LayoutPictureContent
 MOST_IMAGES: build/graph.d.ts#MOST_IMAGES
-MOST_KEPT_LINE: build/graph.d.ts#MOST_KEPT_LINE
+MOST_KEPT_LINE: build/looks.chunk.d.ts#MOST_KEPT_LINE
 NO_POINTERS: build/graph.d.ts#NO_POINTERS
 PICK_SLACK: build/graph.d.ts#PICK_SLACK
 type PaintImage: build/graph.d.ts#PaintImage
@@ -387,35 +388,35 @@ type PickOptions: build/graph.d.ts#PickOptions
 type PictureAim: build/graph.d.ts#PictureAim
 type PictureContent: build/graph.d.ts#PictureContent
 type PictureContentOptions: build/graph.d.ts#PictureContentOptions
-type PictureFocus: build/graph.d.ts#PictureFocus
+type PictureFocus: build/looks.chunk.d.ts#PictureFocus
 type PictureFrame: build/graph.d.ts#PictureFrame
-type PictureIndex: build/graph.d.ts#PictureIndex
+type PictureIndex: build/looks.chunk.d.ts#PictureIndex
 type PictureKeyAction: build/graph.d.ts#PictureKeyAction
 type PictureKeyOptions: build/graph.d.ts#PictureKeyOptions
-type PictureLooks: build/graph.d.ts#PictureLooks
+type PictureLooks: build/looks.chunk.d.ts#PictureLooks
 type PictureMove: build/graph.d.ts#PictureMove
 type PictureMoveStep: build/graph.d.ts#PictureMoveStep
 type PicturePick: build/graph.d.ts#PicturePick
-type PictureRecord: build/graph.d.ts#PictureRecord
+type PictureRecord: build/looks.chunk.d.ts#PictureRecord
 type PictureStage: build/graph.d.ts#PictureStage
 type PictureStageOptions: build/graph.d.ts#PictureStageOptions
-type PictureTheme: build/graph.d.ts#PictureTheme
+type PictureTheme: build/looks.chunk.d.ts#PictureTheme
 type PictureView: build/graph.d.ts#PictureView
-type PlainLookOptions: build/graph.d.ts#PlainLookOptions
+type PlainLookOptions: build/looks.chunk.d.ts#PlainLookOptions
 type PointerMoveResult: build/graph.d.ts#PointerMoveResult
 type PointerPair: build/graph.d.ts#PointerPair
 type PointerUpResult: build/graph.d.ts#PointerUpResult
 type Pointers: build/graph.d.ts#Pointers
 type ReadyImage: build/graph.d.ts#ReadyImage
-type RecordState: build/graph.d.ts#RecordState
+type RecordState: build/looks.chunk.d.ts#RecordState
 type RevealOptions: build/graph.d.ts#RevealOptions
-type RouteEnd: build/graph.d.ts#RouteEnd
-type RouteLine: build/graph.d.ts#RouteLine
-type RouteLook: build/graph.d.ts#RouteLook
+type RouteEnd: build/looks.chunk.d.ts#RouteEnd
+type RouteLine: build/looks.chunk.d.ts#RouteLine
+type RouteLook: build/looks.chunk.d.ts#RouteLook
 SMALLEST_AREA: build/graph.d.ts#SMALLEST_AREA
-SMALLEST_BAR_LINE: build/graph.d.ts#SMALLEST_BAR_LINE
-SMALLEST_NAMED_BOX: build/graph.d.ts#SMALLEST_NAMED_BOX
-SMALLEST_TEXT_LINE: build/graph.d.ts#SMALLEST_TEXT_LINE
+SMALLEST_BAR_LINE: build/looks.chunk.d.ts#SMALLEST_BAR_LINE
+SMALLEST_NAMED_BOX: build/looks.chunk.d.ts#SMALLEST_NAMED_BOX
+SMALLEST_TEXT_LINE: build/looks.chunk.d.ts#SMALLEST_TEXT_LINE
 type SetPictureOptions: build/graph.d.ts#SetPictureOptions
 TOUCH_CLICK_DISTANCE: build/graph.d.ts#TOUCH_CLICK_DISTANCE
 TOUCH_PICK_SLACK: build/graph.d.ts#TOUCH_PICK_SLACK
@@ -431,7 +432,7 @@ aimLive: build/graph.d.ts#aimLive
 aimRects: build/graph.d.ts#aimRects
 aimReveal: build/graph.d.ts#aimReveal
 boxDistance: build/graph.d.ts#boxDistance
-boxFocus: build/graph.d.ts#boxFocus
+boxFocus: build/looks.chunk.d.ts#boxFocus
 boxState: build/graph.d.ts#boxState
 clampZoom: build/graph.d.ts#clampZoom
 coverArea: build/graph.d.ts#coverArea
@@ -440,21 +441,21 @@ createPictureContent: build/graph.d.ts#createPictureContent
 createPictureStage: build/graph.d.ts#createPictureStage
 drawShapes: build/graph.d.ts#drawShapes
 fitRect: build/graph.d.ts#fitRect
-focusOf: build/graph.d.ts#focusOf
+focusOf: build/looks.chunk.d.ts#focusOf
 frameRects: build/graph.d.ts#frameRects
 freeArea: build/graph.d.ts#freeArea
 imageRect: build/graph.d.ts#imageRect
-indexPicture: build/graph.d.ts#indexPicture
+indexPicture: build/looks.chunk.d.ts#indexPicture
 keepRect: build/graph.d.ts#keepRect
 loadImage: build/graph.d.ts#loadImage
-lookUnit: build/graph.d.ts#lookUnit
+lookUnit: build/looks.chunk.d.ts#lookUnit
 paintPicture: build/graph.d.ts#paintPicture
 panView: build/graph.d.ts#panView
 pickRecord: build/graph.d.ts#pickRecord
 pictureKeyAction: build/graph.d.ts#pictureKeyAction
 pictureMoveAt: build/graph.d.ts#pictureMoveAt
 pinchView: build/graph.d.ts#pinchView
-plainLooks: build/graph.d.ts#plainLooks
+plainLooks: build/looks.chunk.d.ts#plainLooks
 pointerCancel: build/graph.d.ts#pointerCancel
 pointerDown: build/graph.d.ts#pointerDown
 pointerMove: build/graph.d.ts#pointerMove
@@ -462,8 +463,8 @@ pointerUp: build/graph.d.ts#pointerUp
 recordKey: build/graph.d.ts#recordKey
 rectToScreen: build/graph.d.ts#rectToScreen
 revealRects: build/graph.d.ts#revealRects
-routeFocus: build/graph.d.ts#routeFocus
-routeLine: build/graph.d.ts#routeLine
+routeFocus: build/looks.chunk.d.ts#routeFocus
+routeLine: build/looks.chunk.d.ts#routeLine
 routeState: build/graph.d.ts#routeState
 showsRect: build/graph.d.ts#showsRect
 stackPictureContents: build/graph.d.ts#stackPictureContents
@@ -477,7 +478,7 @@ zoomView: build/graph.d.ts#zoomView
 
 ## ./slabs (build/slabs.d.ts): names
 
-type FaceColors: build/slabs.d.ts#FaceColors
+type FaceColors: build/still.chunk.d.ts#FaceColors
 type Footprint: build/board.chunk.d.ts#Footprint
 type PlacedStack: build/board.chunk.d.ts#PlacedStack
 SLAB_ANGLES: build/board.chunk.d.ts#SLAB_ANGLES
@@ -488,11 +489,11 @@ type SlabBox: build/board.chunk.d.ts#SlabBox
 type SlabMetrics: build/board.chunk.d.ts#SlabMetrics
 type StackOverlap: build/board.chunk.d.ts#StackOverlap
 type StackPlace: build/board.chunk.d.ts#StackPlace
-type Still: build/slabs.d.ts#Still
-type StillColors: build/slabs.d.ts#StillColors
-type StillOptions: build/slabs.d.ts#StillOptions
-type StillStroke: build/slabs.d.ts#StillStroke
-drawStill: build/slabs.d.ts#drawStill
+type Still: build/still.chunk.d.ts#Still
+type StillColors: build/still.chunk.d.ts#StillColors
+type StillOptions: build/still.chunk.d.ts#StillOptions
+type StillStroke: build/still.chunk.d.ts#StillStroke
+drawStill: build/still.chunk.d.ts#drawStill
 drawnCorners: build/board.chunk.d.ts#drawnCorners
 itemsUnder: build/board.chunk.d.ts#itemsUnder
 placedStacks: build/board.chunk.d.ts#placedStacks
@@ -501,7 +502,7 @@ stackBase: build/board.chunk.d.ts#stackBase
 stackFootprint: build/board.chunk.d.ts#stackFootprint
 stackOrder: build/board.chunk.d.ts#stackOrder
 stackOverlaps: build/board.chunk.d.ts#stackOverlaps
-stillStyle: build/slabs.d.ts#stillStyle
+stillStyle: build/still.chunk.d.ts#stillStyle
 
 ## ./orbits (build/orbits.d.ts): names
 
@@ -1146,15 +1147,15 @@ mountBars: build/bars.chunk.d.ts#mountBars
 
 ## ./charts/catalog (build/charts/catalog.d.ts): names
 
-BARS_RECORD: build/charts/catalog.d.ts#BARS_RECORD
-FLOW_RECORD: build/charts/catalog.d.ts#FLOW_RECORD
-GRAPH_RECORD: build/charts/catalog.d.ts#GRAPH_RECORD
-HEAT_RECORD: build/charts/catalog.d.ts#HEAT_RECORD
-LANES_RECORD: build/charts/catalog.d.ts#LANES_RECORD
-LENSES_RECORD: build/charts/catalog.d.ts#LENSES_RECORD
-LINE_RECORD: build/charts/catalog.d.ts#LINE_RECORD
-ROLLOUT_RECORD: build/charts/catalog.d.ts#ROLLOUT_RECORD
-TREE_RECORD: build/charts/catalog.d.ts#TREE_RECORD
+BARS_RECORD: build/catalog.chunk.d.ts#BARS_RECORD
+FLOW_RECORD: build/catalog.chunk.d.ts#FLOW_RECORD
+GRAPH_RECORD: build/catalog.chunk.d.ts#GRAPH_RECORD
+HEAT_RECORD: build/catalog.chunk.d.ts#HEAT_RECORD
+LANES_RECORD: build/catalog.chunk.d.ts#LANES_RECORD
+LENSES_RECORD: build/catalog.chunk.d.ts#LENSES_RECORD
+LINE_RECORD: build/catalog.chunk.d.ts#LINE_RECORD
+ROLLOUT_RECORD: build/catalog.chunk.d.ts#ROLLOUT_RECORD
+TREE_RECORD: build/catalog.chunk.d.ts#TREE_RECORD
 
 ## ./charts/chips (build/charts/chips.d.ts): names
 
@@ -1775,6 +1776,135 @@ tableOf: build/table.chunk.d.ts#tableOf
 
 file ./charts.css: styles/charts.css
 
+## ./catalog (build/catalog.d.ts): names
+
+BARS_RECORD: build/catalog.chunk.d.ts#BARS_RECORD
+CAPACITY_SCENE_RECORD: build/catalog.d.ts#CAPACITY_SCENE_RECORD
+FLOOR_SCENE_RECORD: build/catalog.d.ts#FLOOR_SCENE_RECORD
+FLOW_RECORD: build/catalog.chunk.d.ts#FLOW_RECORD
+GLOBE_SCENE_RECORD: build/catalog.d.ts#GLOBE_SCENE_RECORD
+GLOBE_STILL_SCENE_RECORD: build/catalog.d.ts#GLOBE_STILL_SCENE_RECORD
+GRAPH_RECORD: build/catalog.chunk.d.ts#GRAPH_RECORD
+GRAPH_SCENE_RECORD: build/catalog.d.ts#GRAPH_SCENE_RECORD
+HEAT_RECORD: build/catalog.chunk.d.ts#HEAT_RECORD
+LANES_RECORD: build/catalog.chunk.d.ts#LANES_RECORD
+LENSES_RECORD: build/catalog.chunk.d.ts#LENSES_RECORD
+LINE_RECORD: build/catalog.chunk.d.ts#LINE_RECORD
+ORBITS_SCENE_RECORD: build/catalog.d.ts#ORBITS_SCENE_RECORD
+ROLLOUT_RECORD: build/catalog.chunk.d.ts#ROLLOUT_RECORD
+SCENE_SHAPES: build/catalog.d.ts#SCENE_SHAPES
+SCRUBBER_SCENE_RECORD: build/catalog.d.ts#SCRUBBER_SCENE_RECORD
+SLABS_SCENE_RECORD: build/catalog.d.ts#SLABS_SCENE_RECORD
+STAGE_SCENE_RECORD: build/catalog.d.ts#STAGE_SCENE_RECORD
+type SceneFault: build/catalog.d.ts#SceneFault
+type SceneField: build/catalog.d.ts#SceneField
+type ScenePart: build/catalog.d.ts#ScenePart
+type SceneShape: build/catalog.d.ts#SceneShape
+TREE_RECORD: build/catalog.chunk.d.ts#TREE_RECORD
+checkScene: build/catalog.d.ts#checkScene
+
+## ./scenes/capacity (build/scenes/capacity.d.ts): names
+
+type CapacitySceneProps: build/scenes/capacity.d.ts#CapacitySceneProps
+type SceneLogger: build/shell.chunk.d.ts#SceneLogger
+type SceneMount: build/shell.chunk.d.ts#SceneMount
+type SceneMountInput: build/shell.chunk.d.ts#SceneMountInput
+type ScenePicked: build/shell.chunk.d.ts#ScenePicked
+type SceneProps: build/shell.chunk.d.ts#SceneProps
+type SceneTheme: build/shell.chunk.d.ts#SceneTheme
+mountCapacity: build/scenes/capacity.d.ts#mountCapacity
+
+## ./scenes/floor (build/scenes/floor.d.ts): names
+
+FloorSceneProps: build/scenes/floor.d.ts#FloorSceneProps
+type SceneLogger: build/shell.chunk.d.ts#SceneLogger
+type SceneMount: build/shell.chunk.d.ts#SceneMount
+type SceneMountInput: build/shell.chunk.d.ts#SceneMountInput
+type ScenePicked: build/shell.chunk.d.ts#ScenePicked
+type SceneProps: build/shell.chunk.d.ts#SceneProps
+type SceneTheme: build/shell.chunk.d.ts#SceneTheme
+mountFloor: build/scenes/floor.d.ts#mountFloor
+
+## ./scenes/globe (build/scenes/globe.d.ts): names
+
+type GlobeSceneProps: build/globe-model.chunk.d.ts#GlobeSceneProps
+type SceneLogger: build/shell.chunk.d.ts#SceneLogger
+type SceneMount: build/shell.chunk.d.ts#SceneMount
+type SceneMountInput: build/shell.chunk.d.ts#SceneMountInput
+type ScenePicked: build/shell.chunk.d.ts#ScenePicked
+type SceneProps: build/shell.chunk.d.ts#SceneProps
+type SceneTheme: build/shell.chunk.d.ts#SceneTheme
+mountGlobe: build/scenes/globe.d.ts#mountGlobe
+
+## ./scenes/globe-still (build/scenes/globe-still.d.ts): names
+
+type GlobeSceneProps: build/globe-model.chunk.d.ts#GlobeSceneProps
+type SceneLogger: build/shell.chunk.d.ts#SceneLogger
+type SceneMount: build/shell.chunk.d.ts#SceneMount
+type SceneMountInput: build/shell.chunk.d.ts#SceneMountInput
+type ScenePicked: build/shell.chunk.d.ts#ScenePicked
+type SceneProps: build/shell.chunk.d.ts#SceneProps
+type SceneTheme: build/shell.chunk.d.ts#SceneTheme
+mountGlobeStill: build/scenes/globe-still.d.ts#mountGlobeStill
+
+## ./scenes/graph (build/scenes/graph.d.ts): names
+
+type GraphSceneProps: build/scenes/graph.d.ts#GraphSceneProps
+type SceneLogger: build/shell.chunk.d.ts#SceneLogger
+type SceneMount: build/shell.chunk.d.ts#SceneMount
+type SceneMountInput: build/shell.chunk.d.ts#SceneMountInput
+type ScenePicked: build/shell.chunk.d.ts#ScenePicked
+type SceneProps: build/shell.chunk.d.ts#SceneProps
+type SceneTheme: build/shell.chunk.d.ts#SceneTheme
+mountGraph: build/scenes/graph.d.ts#mountGraph
+
+## ./scenes/orbits (build/scenes/orbits.d.ts): names
+
+type GlobeSceneProps: build/globe-model.chunk.d.ts#GlobeSceneProps
+type SceneLogger: build/shell.chunk.d.ts#SceneLogger
+type SceneMount: build/shell.chunk.d.ts#SceneMount
+type SceneMountInput: build/shell.chunk.d.ts#SceneMountInput
+type ScenePicked: build/shell.chunk.d.ts#ScenePicked
+type SceneProps: build/shell.chunk.d.ts#SceneProps
+type SceneTheme: build/shell.chunk.d.ts#SceneTheme
+mountOrbits: build/scenes/orbits.d.ts#mountOrbits
+
+## ./scenes/scrubber (build/scenes/scrubber.d.ts): names
+
+type SceneLogger: build/shell.chunk.d.ts#SceneLogger
+type SceneMount: build/shell.chunk.d.ts#SceneMount
+type SceneMountInput: build/shell.chunk.d.ts#SceneMountInput
+type ScenePicked: build/shell.chunk.d.ts#ScenePicked
+type SceneProps: build/shell.chunk.d.ts#SceneProps
+type SceneTheme: build/shell.chunk.d.ts#SceneTheme
+SceneTime: build/scenes/scrubber.d.ts#SceneTime
+ScrubberSceneProps: build/scenes/scrubber.d.ts#ScrubberSceneProps
+mountScrubber: build/scenes/scrubber.d.ts#mountScrubber
+
+## ./scenes/slabs (build/scenes/slabs.d.ts): names
+
+type SceneLogger: build/shell.chunk.d.ts#SceneLogger
+type SceneMount: build/shell.chunk.d.ts#SceneMount
+type SceneMountInput: build/shell.chunk.d.ts#SceneMountInput
+type ScenePicked: build/shell.chunk.d.ts#ScenePicked
+type SceneProps: build/shell.chunk.d.ts#SceneProps
+type SceneTheme: build/shell.chunk.d.ts#SceneTheme
+type SlabsSceneProps: build/scenes/slabs.d.ts#SlabsSceneProps
+mountSlabs: build/scenes/slabs.d.ts#mountSlabs
+
+## ./scenes/stage (build/scenes/stage.d.ts): names
+
+type SceneLogger: build/shell.chunk.d.ts#SceneLogger
+type SceneMount: build/shell.chunk.d.ts#SceneMount
+type SceneMountInput: build/shell.chunk.d.ts#SceneMountInput
+type ScenePicked: build/shell.chunk.d.ts#ScenePicked
+type SceneProps: build/shell.chunk.d.ts#SceneProps
+type SceneTheme: build/shell.chunk.d.ts#SceneTheme
+StageSceneProps: build/scenes/stage.d.ts#StageSceneProps
+markersTheme: build/scenes/stage.d.ts#markersTheme
+marksContent: build/scenes/stage.d.ts#marksContent
+mountStageScene: build/scenes/stage.d.ts#mountStageScene
+
 ## Declarations
 
 ### build/axis.chunk.d.ts#AxisRule
@@ -2233,8 +2363,8 @@ type CapacityFaultCode = (typeof CAPACITY_FAULT_CODES)[number];
 ### build/capacity.d.ts#checkCapacity
 export declare function checkCapacity(marks: readonly CapacityMark[]): readonly CapacityFault[];
 
-### build/charts/catalog.d.ts#BARS_RECORD
-export declare const BARS_RECORD: {
+### build/catalog.chunk.d.ts#BARS_RECORD
+declare const BARS_RECORD: {
   readonly id: "chart.bars";
   readonly version: "1.1.0";
   readonly kind: "chart";
@@ -2522,8 +2652,8 @@ export declare const BARS_RECORD: {
   };
 };
 
-### build/charts/catalog.d.ts#FLOW_RECORD
-export declare const FLOW_RECORD: {
+### build/catalog.chunk.d.ts#FLOW_RECORD
+declare const FLOW_RECORD: {
   readonly id: "chart.flow";
   readonly version: "1.0.0";
   readonly kind: "chart";
@@ -2682,8 +2812,8 @@ export declare const FLOW_RECORD: {
   };
 };
 
-### build/charts/catalog.d.ts#GRAPH_RECORD
-export declare const GRAPH_RECORD: {
+### build/catalog.chunk.d.ts#GRAPH_RECORD
+declare const GRAPH_RECORD: {
   readonly id: "chart.graph";
   readonly version: "1.0.0";
   readonly kind: "chart";
@@ -2843,8 +2973,8 @@ export declare const GRAPH_RECORD: {
   };
 };
 
-### build/charts/catalog.d.ts#HEAT_RECORD
-export declare const HEAT_RECORD: {
+### build/catalog.chunk.d.ts#HEAT_RECORD
+declare const HEAT_RECORD: {
   readonly id: "chart.heat";
   readonly version: "1.0.0";
   readonly kind: "chart";
@@ -3031,8 +3161,8 @@ export declare const HEAT_RECORD: {
   };
 };
 
-### build/charts/catalog.d.ts#LANES_RECORD
-export declare const LANES_RECORD: {
+### build/catalog.chunk.d.ts#LANES_RECORD
+declare const LANES_RECORD: {
   readonly id: "chart.lanes";
   readonly version: "1.0.0";
   readonly kind: "chart";
@@ -3208,8 +3338,8 @@ export declare const LANES_RECORD: {
   };
 };
 
-### build/charts/catalog.d.ts#LENSES_RECORD
-export declare const LENSES_RECORD: {
+### build/catalog.chunk.d.ts#LENSES_RECORD
+declare const LENSES_RECORD: {
   readonly id: "chart.lenses";
   readonly version: "1.0.0";
   readonly kind: "chart";
@@ -3354,8 +3484,8 @@ export declare const LENSES_RECORD: {
   };
 };
 
-### build/charts/catalog.d.ts#LINE_RECORD
-export declare const LINE_RECORD: {
+### build/catalog.chunk.d.ts#LINE_RECORD
+declare const LINE_RECORD: {
   readonly id: "chart.line";
   readonly version: "1.1.0";
   readonly kind: "chart";
@@ -3631,8 +3761,8 @@ export declare const LINE_RECORD: {
   };
 };
 
-### build/charts/catalog.d.ts#ROLLOUT_RECORD
-export declare const ROLLOUT_RECORD: {
+### build/catalog.chunk.d.ts#ROLLOUT_RECORD
+declare const ROLLOUT_RECORD: {
   readonly id: "chart.rollout";
   readonly version: "1.0.0";
   readonly kind: "chart";
@@ -3857,8 +3987,8 @@ export declare const ROLLOUT_RECORD: {
   };
 };
 
-### build/charts/catalog.d.ts#TREE_RECORD
-export declare const TREE_RECORD: {
+### build/catalog.chunk.d.ts#TREE_RECORD
+declare const TREE_RECORD: {
   readonly id: "chart.tree";
   readonly version: "1.0.0";
   readonly kind: "chart";
@@ -3985,6 +4115,1970 @@ export declare const TREE_RECORD: {
   };
 };
 
+### build/catalog.d.ts#CAPACITY_SCENE_RECORD
+export declare const CAPACITY_SCENE_RECORD: {
+  readonly id: "scene.capacity";
+  readonly version: "1.0.0";
+  readonly kind: "diagram";
+  readonly places: readonly ["page"];
+  readonly title: "Capacity stage";
+  readonly hint: "How much of each thing is in use: blocks with a fill, grids of places, dials, queues that move and flows between blocks.";
+  readonly icon: readonly ["M4 10h6v10H4z", "M4 15h6", "M15 6a4 4 0 1 1 0 .1z", "M17 6l2-2", "M12 18h9", "M14 16h3v2h-3z"];
+  readonly layer: "scene";
+  readonly order: 160;
+  readonly accepts: readonly [{
+    readonly shape: "scene-capacity";
+  }];
+  readonly props: {
+    readonly $schema: typeof PROPS_DIALECT;
+    readonly type: "object";
+    readonly additionalProperties: false;
+    readonly properties: {
+      readonly label: typeof LABEL_PROP;
+      readonly view: {
+        readonly enum: readonly ["tilt", "front"];
+        readonly description: "The first view: from the side, or from the front. The default is tilt.";
+      };
+      readonly names: typeof NAMES_PROP;
+    };
+  };
+  readonly actions: readonly [typeof PICK_ACTION];
+  readonly module: {
+    readonly href: "/shared/visuals/scenes/capacity.js";
+    readonly export: "mountCapacity";
+  };
+  readonly fits: readonly [{
+    readonly words: readonly ["capacity", "memory", "load", "queue", "machines"];
+    readonly weight: 3;
+  }, {
+    readonly words: readonly ["cpu", "slots", "free", "used", "traffic"];
+    readonly weight: 2;
+  }];
+  readonly preview: {
+    readonly props: {
+      readonly label: "Two machines and their queue";
+    };
+    readonly rows: {
+      readonly blocks: readonly [{
+        readonly id: "m1";
+        readonly label: "Memory 1";
+        readonly level: "near";
+        readonly x: 0;
+        readonly y: 0;
+        readonly z: 0;
+        readonly width: 2;
+        readonly depth: 1.4;
+        readonly height: 3;
+        readonly capacity: 64;
+        readonly used: 46;
+        readonly held: 8;
+        readonly unit: "GB";
+      }, {
+        readonly id: "m2";
+        readonly label: "Memory 2";
+        readonly level: "ok";
+        readonly x: 6;
+        readonly y: 0;
+        readonly z: 0;
+        readonly width: 2;
+        readonly depth: 1.4;
+        readonly height: 3;
+        readonly capacity: 64;
+        readonly used: 20;
+        readonly unit: "GB";
+      }];
+      readonly grids: readonly [{
+        readonly id: "places";
+        readonly label: "Places";
+        readonly level: "ok";
+        readonly x: 2.2;
+        readonly y: 0.2;
+        readonly z: 0;
+        readonly cell: 0.6;
+        readonly columns: 4;
+        readonly total: 8;
+        readonly used: 5;
+        readonly held: 1;
+      }];
+      readonly dials: readonly [{
+        readonly id: "cpu";
+        readonly label: "CPU";
+        readonly level: "over";
+        readonly x: 3;
+        readonly y: 2.6;
+        readonly z: 0;
+        readonly radius: 0.8;
+        readonly value: 0.93;
+        readonly limit: 0.85;
+      }];
+      readonly belts: readonly [{
+        readonly id: "queue";
+        readonly label: "Queue";
+        readonly level: "ok";
+        readonly width: 0.6;
+        readonly speed: 1.2;
+      }];
+      readonly steps: readonly [{
+        readonly belt: "queue";
+        readonly x: -2;
+        readonly y: 0;
+        readonly z: 3;
+      }, {
+        readonly belt: "queue";
+        readonly x: 7;
+        readonly y: 0;
+        readonly z: 3;
+      }];
+      readonly items: readonly [{
+        readonly belt: "queue";
+        readonly name: "a";
+        readonly enter: 0;
+      }, {
+        readonly belt: "queue";
+        readonly name: "b";
+        readonly enter: 1;
+      }, {
+        readonly belt: "queue";
+        readonly name: "c";
+        readonly enter: 2.5;
+      }, {
+        readonly belt: "queue";
+        readonly name: "d";
+        readonly enter: 4;
+      }];
+      readonly beams: readonly [{
+        readonly id: "traffic";
+        readonly label: "Traffic";
+        readonly level: "ok";
+        readonly from: "m1";
+        readonly to: "m2";
+        readonly width: 0.12;
+        readonly rate: 0.8;
+      }];
+    };
+  };
+  readonly tests: {
+    readonly fit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly blocks: readonly [{
+          readonly id: 1;
+          readonly label: "Disk";
+          readonly x: 0;
+          readonly y: 0;
+          readonly z: 0;
+          readonly width: 1;
+          readonly depth: 1;
+          readonly height: 1;
+          readonly capacity: 10;
+          readonly used: 4;
+        }];
+      };
+    }, {
+      readonly props: {
+        readonly view: "front";
+      };
+      readonly rows: {
+        readonly blocks: readonly [];
+        readonly dials: readonly [{
+          readonly id: "d";
+          readonly label: "Load";
+          readonly x: 0;
+          readonly y: 1;
+          readonly z: 0;
+          readonly radius: 1;
+          readonly value: 0.5;
+        }];
+      };
+    }];
+    readonly misfit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly blocks: readonly [{
+          readonly id: 1;
+          readonly label: "Disk";
+          readonly x: 0;
+          readonly y: 0;
+          readonly z: 0;
+          readonly width: 1;
+          readonly depth: 1;
+          readonly height: 1;
+          readonly capacity: 10;
+          readonly used: "four";
+        }];
+      };
+      readonly field: "/rows/blocks/0/used";
+    }, {
+      readonly props: {};
+      readonly rows: {
+        readonly blocks: readonly [];
+        readonly beams: readonly [{
+          readonly id: 1;
+          readonly label: "Flow";
+          readonly from: "a";
+          readonly to: "b";
+          readonly width: 1;
+          readonly rate: 1;
+        }];
+      };
+      readonly field: "/rows/beams/0/from";
+    }, {
+      readonly props: {
+        readonly view: "top";
+      };
+      readonly rows: {
+        readonly blocks: readonly [];
+      };
+      readonly field: "/props/view";
+    }];
+  };
+};
+
+### build/catalog.d.ts#FLOOR_SCENE_RECORD
+export declare const FLOOR_SCENE_RECORD: {
+  readonly id: "scene.floor";
+  readonly version: "1.0.0";
+  readonly kind: "diagram";
+  readonly places: readonly ["page"];
+  readonly title: "Floor with panels";
+  readonly hint: "Marks on a floor. A person chooses a mark, and a panel with its facts opens next to it.";
+  readonly icon: readonly ["M3 17l9 4 9-4-9-4z", "M6 12v3", "M11 4h9v6h-9z", "M13 7h5"];
+  readonly layer: "scene";
+  readonly order: 140;
+  readonly accepts: readonly [{
+    readonly shape: "scene-floor";
+    readonly min: 1;
+  }];
+  readonly props: {
+    readonly $schema: typeof PROPS_DIALECT;
+    readonly type: "object";
+    readonly additionalProperties: false;
+    readonly properties: {
+      readonly label: typeof LABEL_PROP;
+      readonly names: typeof NAMES_PROP;
+    };
+  };
+  readonly actions: readonly [typeof PICK_ACTION];
+  readonly module: {
+    readonly href: "/shared/visuals/scenes/floor.js";
+    readonly export: "mountFloor";
+  };
+  readonly fits: readonly [{
+    readonly words: readonly ["floor", "panel", "details", "facts"];
+    readonly weight: 3;
+  }, {
+    readonly words: readonly ["marks", "machines", "status", "3d"];
+    readonly weight: 1;
+  }];
+  readonly preview: {
+    readonly props: {
+      readonly label: "Three machines on a floor";
+    };
+    readonly rows: {
+      readonly marks: readonly [{
+        readonly id: "press";
+        readonly label: "Press";
+        readonly level: "over";
+        readonly x: 0;
+        readonly y: 0;
+        readonly z: 0;
+      }, {
+        readonly id: "oven";
+        readonly label: "Oven";
+        readonly level: "ok";
+        readonly x: 9;
+        readonly y: 0;
+        readonly z: 2;
+      }, {
+        readonly id: "mixer";
+        readonly label: "Mixer";
+        readonly level: "near";
+        readonly x: 4;
+        readonly y: 0;
+        readonly z: 8;
+      }];
+      readonly facts: readonly [{
+        readonly mark: "press";
+        readonly label: "Load";
+        readonly value: 104;
+        readonly unit: "%";
+        readonly tone: "bad";
+      }, {
+        readonly mark: "press";
+        readonly label: "Operator";
+        readonly value: "Shift B";
+      }, {
+        readonly mark: "oven";
+        readonly label: "Heat";
+        readonly value: 210;
+        readonly unit: "°C";
+        readonly tone: "ok";
+      }, {
+        readonly mark: "mixer";
+        readonly label: "Load";
+        readonly value: 88;
+        readonly unit: "%";
+        readonly tone: "warn";
+      }];
+    };
+  };
+  readonly tests: {
+    readonly fit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly marks: readonly [{
+          readonly id: 1;
+          readonly label: "One";
+          readonly x: 0;
+          readonly y: 0;
+          readonly z: 0;
+        }];
+      };
+    }, {
+      readonly props: {
+        readonly names: false;
+      };
+      readonly rows: {
+        readonly marks: readonly [{
+          readonly id: "a";
+          readonly label: "A";
+          readonly level: "ok";
+          readonly x: 0;
+          readonly y: 1;
+          readonly z: 2;
+        }];
+        readonly facts: readonly [{
+          readonly mark: "a";
+          readonly label: "Load";
+          readonly value: 3;
+          readonly unit: "kW";
+          readonly tone: "ok";
+        }];
+      };
+    }];
+    readonly misfit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly marks: readonly [{
+          readonly id: 1;
+          readonly label: "One";
+          readonly x: 0;
+          readonly y: 0;
+        }];
+      };
+      readonly field: "/rows/marks/0/z";
+    }, {
+      readonly props: {};
+      readonly rows: {
+        readonly marks: readonly [{
+          readonly id: 1;
+          readonly label: "One";
+          readonly x: 0;
+          readonly y: 0;
+          readonly z: 0;
+        }];
+        readonly facts: readonly [{
+          readonly mark: 2;
+          readonly label: "Load";
+          readonly value: 3;
+        }];
+      };
+      readonly field: "/rows/facts/0/mark";
+    }, {
+      readonly props: {
+        readonly label: "";
+      };
+      readonly rows: {
+        readonly marks: readonly [{
+          readonly id: 1;
+          readonly label: "One";
+          readonly x: 0;
+          readonly y: 0;
+          readonly z: 0;
+        }];
+      };
+      readonly field: "/props/label";
+    }];
+  };
+};
+
+### build/catalog.d.ts#GLOBE_SCENE_RECORD
+export declare const GLOBE_SCENE_RECORD: {
+  readonly id: "scene.globe";
+  readonly version: "1.0.0";
+  readonly kind: "diagram";
+  readonly places: readonly ["page"];
+  readonly title: "Globe";
+  readonly hint: "Places and areas on the Earth as a ball. A person turns it and moves nearer.";
+  readonly icon: readonly ["M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z", "M3 12h18", "M12 3c5 5 5 13 0 18", "M12 3c-5 5-5 13 0 18"];
+  readonly layer: "scene";
+  readonly order: 110;
+  readonly accepts: readonly [{
+    readonly shape: "scene-globe";
+  }, {
+    readonly shape: "places";
+    readonly min: 1;
+  }];
+  readonly props: {
+    readonly $schema: typeof PROPS_DIALECT;
+    readonly type: "object";
+    readonly additionalProperties: false;
+    readonly properties: {
+      readonly label: typeof LABEL_PROP;
+      readonly center: typeof CENTER_PROP;
+      readonly names: typeof NAMES_PROP;
+    };
+  };
+  readonly actions: readonly [typeof PICK_ACTION];
+  readonly module: {
+    readonly href: "/shared/visuals/scenes/globe.js";
+    readonly export: "mountGlobe";
+  };
+  readonly fits: readonly [{
+    readonly words: readonly ["globe", "earth", "world", "map", "countries"];
+    readonly weight: 3;
+  }, {
+    readonly words: readonly ["places", "cities", "regions", "coordinates", "where"];
+    readonly weight: 2;
+  }];
+  readonly preview: {
+    readonly props: {
+      readonly label: "The height of four cities";
+    };
+    readonly rows: {
+      readonly points: readonly [{
+        readonly id: "quito";
+        readonly label: "Quito";
+        readonly level: "near";
+        readonly point: {
+          readonly lat: -0.2;
+          readonly lon: -78.5;
+        };
+        readonly value: 2850;
+        readonly unit: "m";
+      }, {
+        readonly id: "bogota";
+        readonly label: "Bogotá";
+        readonly level: "ok";
+        readonly point: {
+          readonly lat: 4.7;
+          readonly lon: -74.1;
+        };
+        readonly value: 2640;
+        readonly unit: "m";
+      }, {
+        readonly id: "la-paz";
+        readonly label: "La Paz";
+        readonly level: "over";
+        readonly point: {
+          readonly lat: -16.5;
+          readonly lon: -68.1;
+        };
+        readonly value: 3640;
+        readonly unit: "m";
+        readonly size: 13;
+      }, {
+        readonly id: "lima";
+        readonly label: "Lima";
+        readonly level: "ok";
+        readonly point: {
+          readonly lat: -12;
+          readonly lon: -77;
+        };
+        readonly value: 160;
+        readonly unit: "m";
+      }];
+      readonly areas: readonly [{
+        readonly id: "plain";
+        readonly label: "Plain";
+      }, {
+        readonly id: "watch";
+        readonly label: "Watch area";
+        readonly level: "near";
+      }];
+      readonly corners: readonly [{
+        readonly area: "plain";
+        readonly point: {
+          readonly lat: -5;
+          readonly lon: -70;
+        };
+      }, {
+        readonly area: "plain";
+        readonly point: {
+          readonly lat: -15;
+          readonly lon: -62;
+        };
+      }, {
+        readonly area: "plain";
+        readonly point: {
+          readonly lat: -12;
+          readonly lon: -48;
+        };
+      }, {
+        readonly area: "plain";
+        readonly point: {
+          readonly lat: -1;
+          readonly lon: -50;
+        };
+      }, {
+        readonly area: "watch";
+        readonly point: {
+          readonly lat: -19;
+          readonly lon: -72;
+        };
+      }, {
+        readonly area: "watch";
+        readonly point: {
+          readonly lat: -19;
+          readonly lon: -64;
+        };
+      }, {
+        readonly area: "watch";
+        readonly point: {
+          readonly lat: -13;
+          readonly lon: -64;
+        };
+      }, {
+        readonly area: "watch";
+        readonly point: {
+          readonly lat: -13;
+          readonly lon: -72;
+        };
+      }];
+    };
+  };
+  readonly tests: {
+    readonly fit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly points: readonly [{
+          readonly id: 1;
+          readonly label: "Zero";
+          readonly point: {
+            readonly lat: 0;
+            readonly lon: 0;
+          };
+        }];
+      };
+    }, {
+      readonly props: {
+        readonly center: {
+          readonly lat: 10;
+          readonly lon: 20;
+        };
+        readonly names: false;
+      };
+      readonly rows: {
+        readonly points: readonly [];
+        readonly areas: readonly [{
+          readonly id: "a";
+          readonly label: "A";
+          readonly level: "ok";
+        }];
+        readonly corners: readonly [{
+          readonly area: "a";
+          readonly point: {
+            readonly lat: 0;
+            readonly lon: 0;
+          };
+        }, {
+          readonly area: "a";
+          readonly point: {
+            readonly lat: 0;
+            readonly lon: 10;
+          };
+        }, {
+          readonly area: "a";
+          readonly point: {
+            readonly lat: 10;
+            readonly lon: 10;
+          };
+        }];
+      };
+    }, {
+      readonly props: {};
+      readonly rows: {
+        readonly places: readonly [{
+          readonly point: {
+            readonly lat: 48.9;
+            readonly lon: 2.4;
+          };
+          readonly value: 3;
+          readonly label: "Paris";
+        }];
+      };
+    }];
+    readonly misfit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly points: readonly [{
+          readonly id: 1;
+          readonly label: "North";
+          readonly point: {
+            readonly lat: 95;
+            readonly lon: 0;
+          };
+        }];
+      };
+      readonly field: "/rows/points/0/point";
+    }, {
+      readonly props: {};
+      readonly rows: {
+        readonly points: readonly [];
+        readonly areas: readonly [{
+          readonly id: "a";
+          readonly label: "A";
+        }];
+        readonly corners: readonly [{
+          readonly area: "b";
+          readonly point: {
+            readonly lat: 0;
+            readonly lon: 0;
+          };
+        }];
+      };
+      readonly field: "/rows/corners/0/area";
+    }, {
+      readonly props: {
+        readonly center: {
+          readonly lat: 0;
+        };
+      };
+      readonly rows: {
+        readonly points: readonly [];
+      };
+      readonly field: "/props/center/lon";
+    }];
+  };
+};
+
+### build/catalog.d.ts#GLOBE_STILL_SCENE_RECORD
+export declare const GLOBE_STILL_SCENE_RECORD: {
+  readonly id: "scene.globe-still";
+  readonly version: "1.0.0";
+  readonly kind: "diagram";
+  readonly places: readonly ["page"];
+  readonly title: "Still globe";
+  readonly hint: "The same places and areas as the globe, as a picture that does not move. It needs no WebGL.";
+  readonly icon: readonly ["M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z", "M3 12h18", "M5 6h14", "M5 18h14"];
+  readonly layer: "scene";
+  readonly order: 120;
+  readonly accepts: readonly [{
+    readonly shape: "scene-globe";
+  }, {
+    readonly shape: "places";
+    readonly min: 1;
+  }];
+  readonly props: {
+    readonly $schema: typeof PROPS_DIALECT;
+    readonly type: "object";
+    readonly additionalProperties: false;
+    readonly properties: {
+      readonly label: typeof LABEL_PROP;
+      readonly center: typeof CENTER_PROP;
+    };
+  };
+  readonly actions: readonly [typeof PICK_ACTION];
+  readonly module: {
+    readonly href: "/shared/visuals/scenes/globe-still.js";
+    readonly export: "mountGlobeStill";
+  };
+  readonly fits: readonly [{
+    readonly words: readonly ["globe", "earth", "still", "print", "picture"];
+    readonly weight: 2;
+  }, {
+    readonly words: readonly ["places", "cities", "regions", "world"];
+    readonly weight: 1;
+  }];
+  readonly preview: {
+    readonly props: {
+      readonly label: "The height of four cities";
+    };
+    readonly rows: {
+      readonly points: readonly [{
+        readonly id: "quito";
+        readonly label: "Quito";
+        readonly level: "near";
+        readonly point: {
+          readonly lat: -0.2;
+          readonly lon: -78.5;
+        };
+        readonly value: 2850;
+        readonly unit: "m";
+      }, {
+        readonly id: "bogota";
+        readonly label: "Bogotá";
+        readonly level: "ok";
+        readonly point: {
+          readonly lat: 4.7;
+          readonly lon: -74.1;
+        };
+        readonly value: 2640;
+        readonly unit: "m";
+      }, {
+        readonly id: "la-paz";
+        readonly label: "La Paz";
+        readonly level: "over";
+        readonly point: {
+          readonly lat: -16.5;
+          readonly lon: -68.1;
+        };
+        readonly value: 3640;
+        readonly unit: "m";
+        readonly size: 13;
+      }, {
+        readonly id: "lima";
+        readonly label: "Lima";
+        readonly level: "ok";
+        readonly point: {
+          readonly lat: -12;
+          readonly lon: -77;
+        };
+        readonly value: 160;
+        readonly unit: "m";
+      }];
+      readonly areas: readonly [{
+        readonly id: "plain";
+        readonly label: "Plain";
+      }, {
+        readonly id: "watch";
+        readonly label: "Watch area";
+        readonly level: "near";
+      }];
+      readonly corners: readonly [{
+        readonly area: "plain";
+        readonly point: {
+          readonly lat: -5;
+          readonly lon: -70;
+        };
+      }, {
+        readonly area: "plain";
+        readonly point: {
+          readonly lat: -15;
+          readonly lon: -62;
+        };
+      }, {
+        readonly area: "plain";
+        readonly point: {
+          readonly lat: -12;
+          readonly lon: -48;
+        };
+      }, {
+        readonly area: "plain";
+        readonly point: {
+          readonly lat: -1;
+          readonly lon: -50;
+        };
+      }, {
+        readonly area: "watch";
+        readonly point: {
+          readonly lat: -19;
+          readonly lon: -72;
+        };
+      }, {
+        readonly area: "watch";
+        readonly point: {
+          readonly lat: -19;
+          readonly lon: -64;
+        };
+      }, {
+        readonly area: "watch";
+        readonly point: {
+          readonly lat: -13;
+          readonly lon: -64;
+        };
+      }, {
+        readonly area: "watch";
+        readonly point: {
+          readonly lat: -13;
+          readonly lon: -72;
+        };
+      }];
+    };
+  };
+  readonly tests: {
+    readonly fit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly points: readonly [{
+          readonly id: 1;
+          readonly label: "Zero";
+          readonly point: {
+            readonly lat: 0;
+            readonly lon: 0;
+          };
+        }];
+      };
+    }, {
+      readonly props: {
+        readonly center: {
+          readonly lat: 10;
+          readonly lon: 20;
+        };
+      };
+      readonly rows: {
+        readonly points: readonly [];
+        readonly areas: readonly [{
+          readonly id: "a";
+          readonly label: "A";
+          readonly level: "ok";
+        }];
+        readonly corners: readonly [{
+          readonly area: "a";
+          readonly point: {
+            readonly lat: 0;
+            readonly lon: 0;
+          };
+        }, {
+          readonly area: "a";
+          readonly point: {
+            readonly lat: 0;
+            readonly lon: 10;
+          };
+        }, {
+          readonly area: "a";
+          readonly point: {
+            readonly lat: 10;
+            readonly lon: 10;
+          };
+        }];
+      };
+    }, {
+      readonly props: {};
+      readonly rows: {
+        readonly places: readonly [{
+          readonly point: {
+            readonly lat: 48.9;
+            readonly lon: 2.4;
+          };
+          readonly value: 3;
+          readonly label: "Paris";
+        }];
+      };
+    }];
+    readonly misfit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly points: readonly [{
+          readonly id: 1;
+          readonly label: "North";
+          readonly point: {
+            readonly lat: 95;
+            readonly lon: 0;
+          };
+        }];
+      };
+      readonly field: "/rows/points/0/point";
+    }, {
+      readonly props: {};
+      readonly rows: {
+        readonly points: readonly [];
+        readonly areas: readonly [{
+          readonly id: "a";
+          readonly label: "A";
+        }];
+        readonly corners: readonly [{
+          readonly area: "b";
+          readonly point: {
+            readonly lat: 0;
+            readonly lon: 0;
+          };
+        }];
+      };
+      readonly field: "/rows/corners/0/area";
+    }, {
+      readonly props: {
+        readonly center: {
+          readonly lat: 0;
+        };
+      };
+      readonly rows: {
+        readonly points: readonly [];
+      };
+      readonly field: "/props/center/lon";
+    }];
+  };
+};
+
+### build/catalog.d.ts#GRAPH_SCENE_RECORD
+export declare const GRAPH_SCENE_RECORD: {
+  readonly id: "scene.graph";
+  readonly version: "1.0.0";
+  readonly kind: "diagram";
+  readonly places: readonly ["page"];
+  readonly title: "Graph stage";
+  readonly hint: "A large graph on a stage that a person moves and zooms. The boxes can have their places from a layout engine.";
+  readonly icon: readonly ["M4 4h6v4H4z", "M14 16h6v4h-6z", "M4 16h6v4H4z", "M7 8v8", "M10 6h7v10"];
+  readonly layer: "scene";
+  readonly order: 170;
+  readonly accepts: readonly [{
+    readonly shape: "scene-picture";
+    readonly min: 1;
+  }, {
+    readonly shape: "graph";
+    readonly min: 1;
+  }];
+  readonly props: {
+    readonly $schema: typeof PROPS_DIALECT;
+    readonly type: "object";
+    readonly additionalProperties: false;
+    readonly properties: {
+      readonly label: typeof LABEL_PROP;
+      readonly direction: {
+        readonly enum: readonly ["down", "right"];
+        readonly description: "The direction of the edges of a graph with no places. The default is down.";
+      };
+    };
+  };
+  readonly actions: readonly [typeof PICK_ACTION];
+  readonly module: {
+    readonly href: "/shared/visuals/scenes/graph.js";
+    readonly export: "mountGraph";
+  };
+  readonly fits: readonly [{
+    readonly words: readonly ["graph", "zoom", "pan", "layout", "nodes"];
+    readonly weight: 2;
+  }, {
+    readonly words: readonly ["network", "dependencies", "large", "edges"];
+    readonly weight: 1;
+  }];
+  readonly preview: {
+    readonly props: {
+      readonly label: "The steps of a build";
+    };
+    readonly rows: {
+      readonly boxes: readonly [{
+        readonly id: "ci";
+        readonly label: "Build";
+        readonly x: 0;
+        readonly y: 0;
+        readonly w: 420;
+        readonly h: 220;
+      }, {
+        readonly id: "install";
+        readonly label: "Install";
+        readonly parent: "ci";
+        readonly x: 24;
+        readonly y: 88;
+        readonly w: 96;
+        readonly h: 40;
+      }, {
+        readonly id: "lint";
+        readonly label: "Lint";
+        readonly parent: "ci";
+        readonly x: 168;
+        readonly y: 48;
+        readonly w: 96;
+        readonly h: 40;
+      }, {
+        readonly id: "test";
+        readonly label: "Test";
+        readonly parent: "ci";
+        readonly x: 168;
+        readonly y: 132;
+        readonly w: 96;
+        readonly h: 40;
+      }, {
+        readonly id: "pack";
+        readonly label: "Pack";
+        readonly parent: "ci";
+        readonly x: 308;
+        readonly y: 88;
+        readonly w: 88;
+        readonly h: 40;
+      }];
+      readonly routes: readonly [{
+        readonly id: 1;
+        readonly source: "install";
+        readonly target: "lint";
+      }, {
+        readonly id: 2;
+        readonly source: "install";
+        readonly target: "test";
+      }, {
+        readonly id: 3;
+        readonly source: "lint";
+        readonly target: "pack";
+      }, {
+        readonly id: 4;
+        readonly source: "test";
+        readonly target: "pack";
+      }];
+      readonly corners: readonly [{
+        readonly route: 1;
+        readonly x: 120;
+        readonly y: 108;
+      }, {
+        readonly route: 1;
+        readonly x: 144;
+        readonly y: 108;
+      }, {
+        readonly route: 1;
+        readonly x: 144;
+        readonly y: 68;
+      }, {
+        readonly route: 1;
+        readonly x: 168;
+        readonly y: 68;
+      }];
+    };
+  };
+  readonly tests: {
+    readonly fit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly boxes: readonly [{
+          readonly id: 1;
+          readonly label: "One";
+          readonly x: 0;
+          readonly y: 0;
+          readonly w: 10;
+          readonly h: 5;
+        }];
+      };
+    }, {
+      readonly props: {
+        readonly direction: "right";
+      };
+      readonly rows: {
+        readonly nodes: readonly [{
+          readonly id: "a";
+        }, {
+          readonly id: "b";
+          readonly label: "B";
+        }];
+        readonly edges: readonly [{
+          readonly source: "a";
+          readonly target: "b";
+        }];
+      };
+    }];
+    readonly misfit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly boxes: readonly [{
+          readonly id: 1;
+          readonly label: "One";
+          readonly x: 0;
+          readonly y: 0;
+          readonly w: 10;
+          readonly h: 5;
+        }];
+        readonly routes: readonly [{
+          readonly id: 1;
+          readonly source: 1;
+          readonly target: 2;
+        }];
+      };
+      readonly field: "/rows/routes/0/target";
+    }, {
+      readonly props: {};
+      readonly rows: {
+        readonly boxes: readonly [{
+          readonly id: 1;
+          readonly label: 1;
+          readonly x: 0;
+          readonly y: 0;
+          readonly w: 10;
+          readonly h: 5;
+        }];
+      };
+      readonly field: "/rows/boxes/0/label";
+    }, {
+      readonly props: {
+        readonly direction: "up";
+      };
+      readonly rows: {
+        readonly boxes: readonly [{
+          readonly id: 1;
+          readonly label: "One";
+          readonly x: 0;
+          readonly y: 0;
+          readonly w: 10;
+          readonly h: 5;
+        }];
+      };
+      readonly field: "/props/direction";
+    }];
+  };
+};
+
+### build/catalog.d.ts#ORBITS_SCENE_RECORD
+export declare const ORBITS_SCENE_RECORD: {
+  readonly id: "scene.orbits";
+  readonly version: "1.0.0";
+  readonly kind: "diagram";
+  readonly places: readonly ["page"];
+  readonly title: "Orbits";
+  readonly hint: "Places on a globe, each with its count of marks in orbit above it. Comets fly around the ball.";
+  readonly icon: readonly ["M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z", "M3 15c4 4 14-2 18-6", "M19 7h4v4h-4z"];
+  readonly layer: "scene";
+  readonly order: 130;
+  readonly accepts: readonly [{
+    readonly shape: "scene-orbits";
+    readonly min: 1;
+  }];
+  readonly props: {
+    readonly $schema: typeof PROPS_DIALECT;
+    readonly type: "object";
+    readonly additionalProperties: false;
+    readonly properties: {
+      readonly label: typeof LABEL_PROP;
+      readonly center: typeof CENTER_PROP;
+      readonly names: typeof NAMES_PROP;
+    };
+  };
+  readonly actions: readonly [typeof PICK_ACTION];
+  readonly module: {
+    readonly href: "/shared/visuals/scenes/orbits.js";
+    readonly export: "mountOrbits";
+  };
+  readonly fits: readonly [{
+    readonly words: readonly ["orbit", "satellite", "comet", "globe"];
+    readonly weight: 3;
+  }, {
+    readonly words: readonly ["count", "places", "active", "waiting"];
+    readonly weight: 1;
+  }];
+  readonly preview: {
+    readonly props: {
+      readonly label: "The open jobs of four offices";
+    };
+    readonly rows: {
+      readonly anchors: readonly [{
+        readonly id: "madrid";
+        readonly label: "Madrid";
+        readonly point: {
+          readonly lat: 40.4;
+          readonly lon: -3.7;
+        };
+        readonly count: 5;
+      }, {
+        readonly id: "rome";
+        readonly label: "Rome";
+        readonly point: {
+          readonly lat: 41.9;
+          readonly lon: 12.5;
+        };
+        readonly count: 9;
+        readonly landed: 2;
+      }, {
+        readonly id: "oslo";
+        readonly label: "Oslo";
+        readonly point: {
+          readonly lat: 59.9;
+          readonly lon: 10.8;
+        };
+        readonly count: 3;
+        readonly landed: 1;
+      }, {
+        readonly id: "cairo";
+        readonly label: "Cairo";
+        readonly point: {
+          readonly lat: 30;
+          readonly lon: 31.2;
+        };
+        readonly count: 7;
+      }];
+      readonly comets: readonly [{
+        readonly id: "release";
+        readonly label: "Release";
+        readonly tail: 0.8;
+      }];
+    };
+  };
+  readonly tests: {
+    readonly fit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly anchors: readonly [{
+          readonly id: 1;
+          readonly label: "Zero";
+          readonly point: {
+            readonly lat: 0;
+            readonly lon: 0;
+          };
+          readonly count: 0;
+        }];
+      };
+    }, {
+      readonly props: {
+        readonly names: false;
+      };
+      readonly rows: {
+        readonly anchors: readonly [{
+          readonly id: "a";
+          readonly label: "A";
+          readonly point: {
+            readonly lat: 10;
+            readonly lon: 10;
+          };
+          readonly count: 2;
+          readonly landed: 1;
+        }];
+        readonly comets: readonly [{
+          readonly id: "c";
+          readonly label: "C";
+          readonly tail: 1;
+        }];
+      };
+    }];
+    readonly misfit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly anchors: readonly [{
+          readonly id: 1;
+          readonly label: "Zero";
+          readonly point: {
+            readonly lat: 0;
+            readonly lon: 0;
+          };
+          readonly count: -1;
+        }];
+      };
+      readonly field: "/rows/anchors/0/count";
+    }, {
+      readonly props: {};
+      readonly rows: {
+        readonly anchors: readonly [{
+          readonly id: 1;
+          readonly label: "Zero";
+          readonly point: "Paris";
+          readonly count: 1;
+        }];
+      };
+      readonly field: "/rows/anchors/0/point";
+    }, {
+      readonly props: {
+        readonly names: "no";
+      };
+      readonly rows: {
+        readonly anchors: readonly [{
+          readonly id: 1;
+          readonly label: "Zero";
+          readonly point: {
+            readonly lat: 0;
+            readonly lon: 0;
+          };
+          readonly count: 1;
+        }];
+      };
+      readonly field: "/props/names";
+    }];
+  };
+};
+
+### build/catalog.d.ts#SCENE_SHAPES
+export declare const SCENE_SHAPES: readonly SceneShape[];
+
+### build/catalog.d.ts#SCRUBBER_SCENE_RECORD
+export declare const SCRUBBER_SCENE_RECORD: {
+  readonly id: "scene.scrubber";
+  readonly version: "1.0.0";
+  readonly kind: "figures";
+  readonly places: readonly ["page"];
+  readonly title: "Time control";
+  readonly hint: "A control of the time with a replay. It gives its time to the other blocks of a page.";
+  readonly icon: readonly ["M5 5l7 5-7 5z", "M3 19h18", "M15 17v4", "M8 18v2", "M20 18v2"];
+  readonly layer: "scene";
+  readonly order: 180;
+  readonly accepts: readonly [{
+    readonly shape: "scene-moments";
+    readonly min: 2;
+  }];
+  readonly props: {
+    readonly $schema: typeof PROPS_DIALECT;
+    readonly type: "object";
+    readonly additionalProperties: false;
+    readonly properties: {
+      readonly label: typeof LABEL_PROP;
+      readonly at: {
+        readonly type: readonly ["string", "number"];
+        readonly description: "The time at the start, as an ISO 8601 text or a number of milliseconds. The default is the last moment.";
+      };
+      readonly play: {
+        readonly type: "boolean";
+        readonly description: "With true, the replay starts by itself. The default is false.";
+      };
+    };
+  };
+  readonly actions: readonly [{
+    readonly event: "time";
+    readonly payload: {
+      readonly type: "object";
+      readonly additionalProperties: false;
+      readonly required: readonly ["at", "time", "playing"];
+      readonly properties: {
+        readonly at: {
+          readonly type: "number";
+        };
+        readonly time: {
+          readonly type: "string";
+        };
+        readonly playing: {
+          readonly type: "boolean";
+        };
+      };
+    };
+    readonly says: "The time changed: a person moved the handle, or the replay made a step.";
+  }];
+  readonly module: {
+    readonly href: "/shared/visuals/scenes/scrubber.js";
+    readonly export: "mountScrubber";
+  };
+  readonly fits: readonly [{
+    readonly words: readonly ["time", "replay", "scrubber", "timeline"];
+    readonly weight: 3;
+  }, {
+    readonly words: readonly ["history", "play", "moments", "when"];
+    readonly weight: 2;
+  }];
+  readonly preview: {
+    readonly props: {
+      readonly label: "The time of the map";
+      readonly at: "2026-03-01T10:00:00Z";
+    };
+    readonly rows: {
+      readonly moments: readonly [{
+        readonly time: "2026-03-01T06:00:00Z";
+        readonly label: "Start";
+      }, {
+        readonly time: "2026-03-01T08:30:00Z";
+      }, {
+        readonly time: "2026-03-01T10:00:00Z";
+      }, {
+        readonly time: "2026-03-01T13:15:00Z";
+        readonly label: "Peak";
+      }, {
+        readonly time: "2026-03-01T18:00:00Z";
+        readonly label: "End";
+      }];
+    };
+  };
+  readonly tests: {
+    readonly fit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly moments: readonly [{
+          readonly time: 0;
+        }, {
+          readonly time: 1000;
+        }];
+      };
+    }, {
+      readonly props: {
+        readonly at: 500;
+        readonly play: true;
+      };
+      readonly rows: {
+        readonly moments: readonly [{
+          readonly time: 0;
+          readonly label: "Start";
+        }, {
+          readonly time: 1000;
+          readonly label: "End";
+        }];
+      };
+    }];
+    readonly misfit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly moments: readonly [{
+          readonly time: "noon";
+        }, {
+          readonly time: 1000;
+        }];
+      };
+      readonly field: "/rows/moments/0/time";
+    }, {
+      readonly props: {};
+      readonly rows: {
+        readonly moments: readonly [{
+          readonly time: 0;
+        }];
+      };
+      readonly field: "/rows/moments";
+    }, {
+      readonly props: {
+        readonly play: "yes";
+      };
+      readonly rows: {
+        readonly moments: readonly [{
+          readonly time: 0;
+        }, {
+          readonly time: 1000;
+        }];
+      };
+      readonly field: "/props/play";
+    }];
+  };
+};
+
+### build/catalog.d.ts#SLABS_SCENE_RECORD
+export declare const SLABS_SCENE_RECORD: {
+  readonly id: "scene.slabs";
+  readonly version: "1.0.0";
+  readonly kind: "diagram";
+  readonly places: readonly ["page"];
+  readonly title: "Slabs";
+  readonly hint: "Nested boxes as slabs, with a stack of items on each box. A tall stack has many items.";
+  readonly icon: readonly ["M3 17l9 4 9-4-9-4z", "M7 12l5 2 5-2-5-2z", "M10 5h4v5h-4z"];
+  readonly layer: "scene";
+  readonly order: 150;
+  readonly accepts: readonly [{
+    readonly shape: "scene-slabs";
+    readonly min: 1;
+  }];
+  readonly props: {
+    readonly $schema: typeof PROPS_DIALECT;
+    readonly type: "object";
+    readonly additionalProperties: false;
+    readonly properties: {
+      readonly label: typeof LABEL_PROP;
+      readonly view: {
+        readonly enum: readonly ["tilt", "flat"];
+        readonly description: "The first view: from the side, or from above. The default is tilt.";
+      };
+      readonly names: typeof NAMES_PROP;
+    };
+  };
+  readonly actions: readonly [typeof PICK_ACTION];
+  readonly module: {
+    readonly href: "/shared/visuals/scenes/slabs.js";
+    readonly export: "mountSlabs";
+  };
+  readonly fits: readonly [{
+    readonly words: readonly ["slabs", "stacks", "nested", "board"];
+    readonly weight: 3;
+  }, {
+    readonly words: readonly ["boxes", "items", "areas", "3d"];
+    readonly weight: 1;
+  }];
+  readonly preview: {
+    readonly props: {
+      readonly label: "The open tasks of each part";
+    };
+    readonly rows: {
+      readonly boxes: readonly [{
+        readonly id: "app";
+        readonly label: "App";
+        readonly x: 0;
+        readonly y: 0;
+        readonly w: 600;
+        readonly h: 360;
+      }, {
+        readonly id: "web";
+        readonly label: "Web";
+        readonly parent: "app";
+        readonly x: 24;
+        readonly y: 48;
+        readonly w: 260;
+        readonly h: 280;
+      }, {
+        readonly id: "api";
+        readonly label: "API";
+        readonly parent: "app";
+        readonly x: 308;
+        readonly y: 48;
+        readonly w: 268;
+        readonly h: 280;
+      }, {
+        readonly id: "forms";
+        readonly label: "Forms";
+        readonly parent: "web";
+        readonly x: 48;
+        readonly y: 96;
+        readonly w: 210;
+        readonly h: 90;
+      }, {
+        readonly id: "store";
+        readonly label: "Store";
+        readonly parent: "api";
+        readonly x: 332;
+        readonly y: 96;
+        readonly w: 220;
+        readonly h: 200;
+      }];
+      readonly items: readonly [{
+        readonly box: "forms";
+        readonly label: "Check the dates";
+      }, {
+        readonly box: "forms";
+        readonly label: "Show the fault";
+      }, {
+        readonly box: "store";
+        readonly label: "Add an index";
+      }, {
+        readonly box: "store";
+        readonly label: "Move the log";
+      }, {
+        readonly box: "store";
+        readonly label: "Trim the table";
+      }, {
+        readonly box: "store";
+        readonly label: "Test the backup";
+      }, {
+        readonly box: "web";
+        readonly label: "New menu";
+      }];
+    };
+  };
+  readonly tests: {
+    readonly fit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly boxes: readonly [{
+          readonly id: 1;
+          readonly label: "One";
+          readonly x: 0;
+          readonly y: 0;
+          readonly w: 10;
+          readonly h: 5;
+        }];
+      };
+    }, {
+      readonly props: {
+        readonly view: "flat";
+      };
+      readonly rows: {
+        readonly boxes: readonly [{
+          readonly id: "a";
+          readonly label: "A";
+          readonly x: 0;
+          readonly y: 0;
+          readonly w: 10;
+          readonly h: 5;
+        }, {
+          readonly id: "b";
+          readonly label: "B";
+          readonly parent: "a";
+          readonly x: 1;
+          readonly y: 1;
+          readonly w: 4;
+          readonly h: 3;
+        }];
+        readonly items: readonly [{
+          readonly box: "b";
+          readonly label: "Item";
+        }];
+      };
+    }];
+    readonly misfit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly boxes: readonly [{
+          readonly id: 1;
+          readonly label: "One";
+          readonly x: 0;
+          readonly y: 0;
+          readonly w: -10;
+          readonly h: 5;
+        }];
+      };
+      readonly field: "/rows/boxes/0/w";
+    }, {
+      readonly props: {};
+      readonly rows: {
+        readonly boxes: readonly [{
+          readonly id: 1;
+          readonly label: "One";
+          readonly parent: 2;
+          readonly x: 0;
+          readonly y: 0;
+          readonly w: 10;
+          readonly h: 5;
+        }];
+      };
+      readonly field: "/rows/boxes/0/parent";
+    }, {
+      readonly props: {};
+      readonly rows: {
+        readonly boxes: readonly [{
+          readonly id: 1;
+          readonly label: "One";
+          readonly x: 0;
+          readonly y: 0;
+          readonly w: 10;
+          readonly h: 5;
+        }];
+        readonly items: readonly [{
+          readonly box: 9;
+          readonly label: "Item";
+        }];
+      };
+      readonly field: "/rows/items/0/box";
+    }, {
+      readonly props: {
+        readonly color: "red";
+      };
+      readonly rows: {
+        readonly boxes: readonly [{
+          readonly id: 1;
+          readonly label: "One";
+          readonly x: 0;
+          readonly y: 0;
+          readonly w: 10;
+          readonly h: 5;
+        }];
+      };
+      readonly field: "/props/color";
+    }];
+  };
+};
+
+### build/catalog.d.ts#STAGE_SCENE_RECORD
+export declare const STAGE_SCENE_RECORD: {
+  readonly id: "scene.stage";
+  readonly version: "1.0.0";
+  readonly kind: "diagram";
+  readonly places: readonly ["page"];
+  readonly title: "3D stage of marks";
+  readonly hint: "Points, lines, bands and a field of values in one space with three axes. A person turns it.";
+  readonly icon: readonly ["M4 18l8 3 8-3-8-3z", "M8 6v9", "M16 9v7", "M6 6h4v-2h-4z", "M14 9h4v-2h-4z"];
+  readonly layer: "scene";
+  readonly order: 100;
+  readonly accepts: readonly [{
+    readonly shape: "scene-marks";
+  }];
+  readonly props: {
+    readonly $schema: typeof PROPS_DIALECT;
+    readonly type: "object";
+    readonly additionalProperties: false;
+    readonly properties: {
+      readonly label: typeof LABEL_PROP;
+      readonly view: {
+        readonly enum: readonly ["tilt", "top"];
+        readonly description: "The first view: from the side, or from above. The default is tilt.";
+      };
+      readonly names: typeof NAMES_PROP;
+    };
+  };
+  readonly actions: readonly [typeof PICK_ACTION];
+  readonly module: {
+    readonly href: "/shared/visuals/scenes/stage.js";
+    readonly export: "mountStageScene";
+  };
+  readonly fits: readonly [{
+    readonly words: readonly ["3d", "space", "room", "field", "position"];
+    readonly weight: 3;
+  }, {
+    readonly words: readonly ["marks", "stage", "scene", "sensor", "cable"];
+    readonly weight: 2;
+  }];
+  readonly preview: {
+    readonly props: {
+      readonly label: "The heat of a room and its sensors";
+    };
+    readonly rows: {
+      readonly points: readonly [{
+        readonly id: "door";
+        readonly label: "Door";
+        readonly level: "ok";
+        readonly x: 0.5;
+        readonly y: 1.2;
+        readonly z: 0.4;
+      }, {
+        readonly id: "rack";
+        readonly label: "Rack";
+        readonly level: "over";
+        readonly x: 4.2;
+        readonly y: 2;
+        readonly z: 1.1;
+      }, {
+        readonly id: "desk";
+        readonly label: "Desk";
+        readonly level: "ok";
+        readonly x: 1.6;
+        readonly y: 0.8;
+        readonly z: 3.1;
+      }, {
+        readonly id: "vent";
+        readonly label: "Vent";
+        readonly level: "near";
+        readonly x: 4.6;
+        readonly y: 2.4;
+        readonly z: 3.4;
+      }];
+      readonly links: readonly [{
+        readonly id: "air";
+        readonly label: "Air";
+        readonly level: "near";
+        readonly from: "rack";
+        readonly to: "vent";
+      }];
+      readonly runs: readonly [{
+        readonly id: "cable";
+        readonly label: "Cable";
+        readonly level: "ok";
+        readonly width: 0.08;
+      }];
+      readonly steps: readonly [{
+        readonly run: "cable";
+        readonly x: 0.5;
+        readonly y: 0.05;
+        readonly z: 0.4;
+      }, {
+        readonly run: "cable";
+        readonly x: 4.2;
+        readonly y: 0.05;
+        readonly z: 0.4;
+      }, {
+        readonly run: "cable";
+        readonly x: 4.2;
+        readonly y: 0.05;
+        readonly z: 1.1;
+      }];
+      readonly fields: readonly [{
+        readonly id: "heat";
+        readonly label: "Heat of the floor";
+        readonly x: 0;
+        readonly y: 0;
+        readonly z: 0;
+        readonly cell: 1;
+        readonly columns: 5;
+        readonly rows: 4;
+        readonly unit: "°C";
+      }];
+      readonly cells: readonly [{
+        readonly field: "heat";
+        readonly column: 0;
+        readonly row: 0;
+        readonly value: 20;
+      }, {
+        readonly field: "heat";
+        readonly column: 1;
+        readonly row: 0;
+        readonly value: 21;
+      }, {
+        readonly field: "heat";
+        readonly column: 2;
+        readonly row: 0;
+        readonly value: 23;
+      }, {
+        readonly field: "heat";
+        readonly column: 3;
+        readonly row: 0;
+        readonly value: 27;
+      }, {
+        readonly field: "heat";
+        readonly column: 4;
+        readonly row: 0;
+        readonly value: 28;
+      }, {
+        readonly field: "heat";
+        readonly column: 0;
+        readonly row: 1;
+        readonly value: 20;
+      }, {
+        readonly field: "heat";
+        readonly column: 1;
+        readonly row: 1;
+        readonly value: 22;
+      }, {
+        readonly field: "heat";
+        readonly column: 2;
+        readonly row: 1;
+        readonly value: 25;
+      }, {
+        readonly field: "heat";
+        readonly column: 3;
+        readonly row: 1;
+        readonly value: 30;
+      }, {
+        readonly field: "heat";
+        readonly column: 4;
+        readonly row: 1;
+        readonly value: 31;
+      }, {
+        readonly field: "heat";
+        readonly column: 0;
+        readonly row: 2;
+        readonly value: 19;
+      }, {
+        readonly field: "heat";
+        readonly column: 1;
+        readonly row: 2;
+        readonly value: 21;
+      }, {
+        readonly field: "heat";
+        readonly column: 2;
+        readonly row: 2;
+        readonly value: 23;
+      }, {
+        readonly field: "heat";
+        readonly column: 3;
+        readonly row: 2;
+        readonly value: 26;
+      }, {
+        readonly field: "heat";
+        readonly column: 4;
+        readonly row: 2;
+        readonly value: 27;
+      }, {
+        readonly field: "heat";
+        readonly column: 0;
+        readonly row: 3;
+        readonly value: 19;
+      }, {
+        readonly field: "heat";
+        readonly column: 1;
+        readonly row: 3;
+        readonly value: 20;
+      }, {
+        readonly field: "heat";
+        readonly column: 2;
+        readonly row: 3;
+        readonly value: 21;
+      }, {
+        readonly field: "heat";
+        readonly column: 3;
+        readonly row: 3;
+        readonly value: 23;
+      }, {
+        readonly field: "heat";
+        readonly column: 4;
+        readonly row: 3;
+        readonly value: 24;
+      }];
+    };
+  };
+  readonly tests: {
+    readonly fit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly points: readonly [{
+          readonly id: 1;
+          readonly label: "One";
+          readonly x: 0;
+          readonly y: 0;
+          readonly z: 0;
+        }];
+      };
+    }, {
+      readonly props: {
+        readonly view: "top";
+        readonly names: false;
+      };
+      readonly rows: {
+        readonly points: readonly [{
+          readonly id: "a";
+          readonly label: "A";
+          readonly level: "near";
+          readonly x: 0;
+          readonly y: 0;
+          readonly z: 0;
+          readonly size: 0.4;
+        }, {
+          readonly id: "b";
+          readonly label: "B";
+          readonly x: 1;
+          readonly y: 2;
+          readonly z: 3;
+        }];
+        readonly links: readonly [{
+          readonly id: "ab";
+          readonly label: "A to B";
+          readonly from: "a";
+          readonly to: "b";
+        }];
+      };
+    }];
+    readonly misfit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly points: readonly [{
+          readonly id: 1;
+          readonly label: "One";
+          readonly x: "left";
+          readonly y: 0;
+          readonly z: 0;
+        }];
+      };
+      readonly field: "/rows/points/0/x";
+    }, {
+      readonly props: {};
+      readonly rows: {
+        readonly points: readonly [{
+          readonly id: 1;
+          readonly label: "One";
+          readonly x: 0;
+          readonly y: 0;
+          readonly z: 0;
+        }];
+        readonly links: readonly [{
+          readonly id: "l";
+          readonly label: "L";
+          readonly from: 1;
+          readonly to: 2;
+        }];
+      };
+      readonly field: "/rows/links/0/to";
+    }, {
+      readonly props: {};
+      readonly rows: {
+        readonly points: readonly [];
+        readonly runs: readonly [{
+          readonly id: "r";
+          readonly label: "R";
+          readonly width: -1;
+        }];
+      };
+      readonly field: "/rows/runs/0/width";
+    }, {
+      readonly props: {
+        readonly view: "back";
+      };
+      readonly rows: {
+        readonly points: readonly [];
+      };
+      readonly field: "/props/view";
+    }];
+  };
+};
+
+### build/catalog.d.ts#SceneFault
+interface SceneFault {
+  readonly pointer: string;
+  readonly part: string;
+  readonly message: string;
+}
+
+### build/catalog.d.ts#SceneField
+interface SceneField {
+  readonly name: string;
+  readonly kind: "number" | "text" | "key" | "time" | "point";
+  readonly role: "measure" | "dimension" | "time" | "id" | "ref" | "position" | "label";
+  readonly description: string;
+  readonly optional?: boolean;
+  readonly min?: number;
+  readonly max?: number;
+  readonly whole?: boolean;
+  readonly oneOf?: readonly string[];
+  readonly refers?: {
+    readonly part: string;
+    readonly acyclic?: boolean;
+  };
+}
+
+### build/catalog.d.ts#ScenePart
+interface ScenePart {
+  readonly name: string;
+  readonly fields: readonly SceneField[];
+  readonly optional?: boolean;
+  readonly description: string;
+}
+
+### build/catalog.d.ts#SceneShape
+interface SceneShape {
+  readonly id: string;
+  readonly title: string;
+  readonly description: string;
+  readonly parts: readonly ScenePart[];
+}
+
+### build/catalog.d.ts#checkScene
+export declare function checkScene(shape: string, rows: unknown): readonly SceneFault[];
+
 ### build/charts/graph-routes.d.ts#GRAPH_ROUTES_NAME
 export declare const GRAPH_ROUTES_NAME = "visuals-graph-corners";
 
@@ -4031,6 +6125,37 @@ declare function fitChipOf(chip: FitChip): {
   readonly chip: FitChip;
   readonly faults: readonly ChartOmission[];
 };
+
+### build/content.chunk.d.ts#MarkersContent
+interface MarkersContent extends StageContent<Mark, MarkersTheme> {
+  show(test: (mark: Mark) => boolean): void;
+}
+
+### build/content.chunk.d.ts#MarkersOptions
+interface MarkersOptions {
+  readonly signRadius?: number | undefined;
+  readonly linkWidth?: number | undefined;
+  readonly linkDash?: readonly [dash: number, gap: number] | undefined;
+  readonly lift?: number | undefined;
+}
+
+### build/content.chunk.d.ts#MarkersTheme
+interface MarkersTheme extends StageTheme {
+  readonly levels: Readonly<Record<Level, string>>;
+  readonly halo: string;
+  readonly accent: string;
+  readonly field: readonly string[];
+  readonly fieldOpacity?: number | undefined;
+}
+
+### build/content.chunk.d.ts#SIGN_RADIUS
+declare const SIGN_RADIUS = 7;
+
+### build/content.chunk.d.ts#createMarkers
+declare function createMarkers(marks: readonly Mark[], options?: MarkersOptions): MarkersContent;
+
+### build/content.chunk.d.ts#signReach
+declare function signReach(level: Level, radius?: number): number;
 
 ### build/dag.chunk.d.ts#DAG_BANDS
 declare const DAG_BANDS: readonly DagBand[];
@@ -4861,6 +6986,12 @@ interface ChartTick {
 ### build/frame.chunk.d.ts#plotOf
 declare function plotOf(size: ChartSize, inset: ChartInset): Rect;
 
+### build/globe-model.chunk.d.ts#GlobeSceneProps
+interface GlobeSceneProps extends SceneProps {
+  readonly center?: LatLon | undefined;
+  readonly names?: boolean | undefined;
+}
+
 ### build/globe-still.d.ts#GlobeStill
 interface GlobeStill {
   readonly svg: string;
@@ -4883,7 +7014,15 @@ interface GlobeStillOptions extends Pick<GlobeOptions<unknown>, "radius" | "grid
   readonly fieldOfView: number;
   readonly aspect: number;
   readonly height?: number | undefined;
+  readonly points?: readonly GlobeStillPoint[] | undefined;
   readonly id?: string | undefined;
+}
+
+### build/globe-still.d.ts#GlobeStillPoint
+interface GlobeStillPoint {
+  readonly place: LatLon;
+  readonly kind: string;
+  readonly size?: number | undefined;
 }
 
 ### build/globe-still.d.ts#drawGlobeStill
@@ -5158,55 +7297,8 @@ interface AimRectsOptions extends FrameOptions {
 ### build/graph.d.ts#BAR_HEIGHT
 export declare const BAR_HEIGHT = .42;
 
-### build/graph.d.ts#BoxImage
-interface BoxImage {
-  readonly src: string;
-  readonly x: number;
-  readonly y: number;
-  readonly w: number;
-  readonly h: number;
-  readonly fit?: "contain" | "cover" | undefined;
-  readonly alignX?: number | undefined;
-  readonly alignY?: number | undefined;
-  readonly radius?: number | undefined;
-  readonly fill?: string | undefined;
-}
-
-### build/graph.d.ts#BoxLook
-interface BoxLook {
-  readonly fill?: string | undefined;
-  readonly stroke?: string | undefined;
-  readonly width?: number | undefined;
-  readonly dash?: readonly number[] | undefined;
-  readonly radius?: number | undefined;
-  readonly opacity?: number | undefined;
-  readonly ring?: BoxRing | undefined;
-  readonly image?: BoxImage | undefined;
-  readonly marks?: readonly BoxMark[] | undefined;
-}
-
-### build/graph.d.ts#BoxMark
-interface BoxMark {
-  readonly shape: "dot" | "ring";
-  readonly x: number;
-  readonly y: number;
-  readonly radius: number;
-  readonly color: string;
-  readonly width?: number | undefined;
-}
-
-### build/graph.d.ts#BoxRing
-interface BoxRing {
-  readonly color: string;
-  readonly width: number;
-  readonly gap: number;
-}
-
 ### build/graph.d.ts#COVER_GAIN
 export declare const COVER_GAIN = .01;
-
-### build/graph.d.ts#DARK_PICTURE_THEME
-export declare const DARK_PICTURE_THEME: PictureTheme;
 
 ### build/graph.d.ts#DOUBLE_CLICK_ZOOM
 export declare const DOUBLE_CLICK_ZOOM = 2;
@@ -5217,9 +7309,6 @@ export declare const FIT_PADDING = 24;
 ### build/graph.d.ts#FOCUS_FADE
 export declare const FOCUS_FADE = .08;
 
-### build/graph.d.ts#FOCUS_OPACITY
-export declare const FOCUS_OPACITY: Readonly<Record<FocusLevel, number>>;
-
 ### build/graph.d.ts#FREE_LABELS
 export declare const FREE_LABELS = "labels";
 
@@ -5228,14 +7317,6 @@ interface FitOptions {
   readonly padding?: number | undefined;
   readonly most?: number | undefined;
   readonly limits?: ZoomLimits | undefined;
-}
-
-### build/graph.d.ts#FocusLevel
-type FocusLevel = "all" | "in" | "beside" | "out";
-
-### build/graph.d.ts#FocusOptions
-interface FocusOptions {
-  readonly routes?: ((route: PictureRoute) => boolean) | undefined;
 }
 
 ### build/graph.d.ts#FrameOptions
@@ -5280,33 +7361,6 @@ export declare const KEEP_IN_VIEW = 64;
 ### build/graph.d.ts#KEPT_GAP
 export declare const KEPT_GAP = 4;
 
-### build/graph.d.ts#LIGHT_PICTURE_THEME
-export declare const LIGHT_PICTURE_THEME: PictureTheme;
-
-### build/graph.d.ts#LabelLeader
-interface LabelLeader {
-  readonly color: string;
-  readonly width?: number | undefined;
-  readonly reach?: number | undefined;
-}
-
-### build/graph.d.ts#LabelLook
-interface LabelLook {
-  readonly color: string;
-  readonly opacity?: number | undefined;
-  readonly halo?: string | undefined;
-  readonly as?: "text" | "bars" | undefined;
-  readonly least?: number | undefined;
-  readonly boxed?: {
-    readonly x: number;
-    readonly y: number;
-  } | undefined;
-  readonly rank?: number | undefined;
-  readonly clear?: boolean | undefined;
-  readonly leader?: LabelLeader | undefined;
-  readonly onTop?: boolean | undefined;
-}
-
 ### build/graph.d.ts#LayoutPictureContent
 interface LayoutPictureContent<T> extends PictureContent<PictureRecord, T> {
   setPicture(picture: LayoutPicture, options?: SetPictureOptions): void;
@@ -5315,9 +7369,6 @@ interface LayoutPictureContent<T> extends PictureContent<PictureRecord, T> {
 
 ### build/graph.d.ts#MOST_IMAGES
 export declare const MOST_IMAGES = 64;
-
-### build/graph.d.ts#MOST_KEPT_LINE
-export declare const MOST_KEPT_LINE = 32;
 
 ### build/graph.d.ts#NO_POINTERS
 export declare const NO_POINTERS: Pointers;
@@ -5433,12 +7484,6 @@ interface PictureContentOptions<T> {
   readonly images?: ImageSource | undefined;
 }
 
-### build/graph.d.ts#PictureFocus
-interface PictureFocus {
-  readonly boxes: ReadonlySet<string>;
-  readonly routes: ReadonlySet<string>;
-}
-
 ### build/graph.d.ts#PictureFrame
 interface PictureFrame {
   readonly view: PictureView;
@@ -5448,18 +7493,6 @@ interface PictureFrame {
   readonly pixelRatio: number;
   readonly seconds: number;
   readonly settle: boolean;
-}
-
-### build/graph.d.ts#PictureIndex
-interface PictureIndex {
-  readonly picture: LayoutPicture;
-  readonly boxes: ReadonlyMap<string, PictureBox>;
-  readonly routes: ReadonlyMap<string, PictureRoute>;
-  readonly children: ReadonlyMap<string, readonly PictureBox[]>;
-  readonly routesAt: ReadonlyMap<string, readonly PictureRoute[]>;
-  readonly boxLabels: ReadonlyMap<string, readonly PictureLabel[]>;
-  readonly routeLabels: ReadonlyMap<string, readonly PictureLabel[]>;
-  readonly freeLabels: readonly PictureLabel[];
 }
 
 ### build/graph.d.ts#PictureKeyAction
@@ -5476,13 +7509,6 @@ interface PictureKeyOptions {
   readonly home: string;
   readonly views?: Readonly<Record<string, string>> | undefined;
   readonly limits?: ZoomLimits | undefined;
-}
-
-### build/graph.d.ts#PictureLooks
-interface PictureLooks<T> {
-  box(box: PictureBox, state: RecordState, theme: T): BoxLook | undefined;
-  route(route: PictureRoute, state: RecordState, theme: T): RouteLook | undefined;
-  label(label: PictureLabel, state: RecordState, theme: T, of: PictureRecord | undefined): LabelLook | undefined;
 }
 
 ### build/graph.d.ts#PictureMove
@@ -5504,17 +7530,6 @@ interface PicturePick<P> {
   readonly record: string;
   readonly value: P;
 }
-
-### build/graph.d.ts#PictureRecord
-type PictureRecord = {
-  readonly type: "box";
-  readonly id: string;
-  readonly box: PictureBox;
-} | {
-  readonly type: "route";
-  readonly id: string;
-  readonly route: PictureRoute;
-};
 
 ### build/graph.d.ts#PictureStage
 interface PictureStage<P, T> {
@@ -5548,31 +7563,11 @@ interface PictureStageOptions<P, T> {
   readonly onView?: ((view: PictureView) => void) | undefined;
 }
 
-### build/graph.d.ts#PictureTheme
-interface PictureTheme {
-  readonly box: string;
-  readonly boxLine: string;
-  readonly container: string;
-  readonly containerLine: string;
-  readonly text: string;
-  readonly mutedText: string;
-  readonly route: string;
-  readonly accent: string;
-  readonly paper: string;
-}
-
 ### build/graph.d.ts#PictureView
 interface PictureView {
   readonly x: number;
   readonly y: number;
   readonly k: number;
-}
-
-### build/graph.d.ts#PlainLookOptions
-interface PlainLookOptions {
-  readonly radius?: number | undefined;
-  readonly end?: RouteEnd | undefined;
-  readonly keepNames?: boolean | undefined;
 }
 
 ### build/graph.d.ts#PointerMoveResult
@@ -5605,52 +7600,13 @@ interface ReadyImage {
   readonly close?: (() => void) | undefined;
 }
 
-### build/graph.d.ts#RecordState
-interface RecordState {
-  readonly highlight: Highlight;
-  readonly focus: FocusLevel;
-  readonly zoom: number;
-  readonly container: boolean;
-}
-
 ### build/graph.d.ts#RevealOptions
 interface RevealOptions extends FrameOptions {
   readonly margin?: number | undefined;
 }
 
-### build/graph.d.ts#RouteEnd
-interface RouteEnd {
-  readonly shape: "arrow" | "dot";
-  readonly size: number;
-}
-
-### build/graph.d.ts#RouteLine
-interface RouteLine {
-  readonly bounds: Rect;
-  readonly points: readonly Point[];
-}
-
-### build/graph.d.ts#RouteLook
-interface RouteLook {
-  readonly stroke: string;
-  readonly width?: number | undefined;
-  readonly dash?: readonly number[] | undefined;
-  readonly opacity?: number | undefined;
-  readonly start?: RouteEnd | undefined;
-  readonly end?: RouteEnd | undefined;
-}
-
 ### build/graph.d.ts#SMALLEST_AREA
 export declare const SMALLEST_AREA = 80;
-
-### build/graph.d.ts#SMALLEST_BAR_LINE
-export declare const SMALLEST_BAR_LINE = 2.5;
-
-### build/graph.d.ts#SMALLEST_NAMED_BOX
-export declare const SMALLEST_NAMED_BOX = 48;
-
-### build/graph.d.ts#SMALLEST_TEXT_LINE
-export declare const SMALLEST_TEXT_LINE = 11;
 
 ### build/graph.d.ts#SetPictureOptions
 interface SetPictureOptions {
@@ -5702,9 +7658,6 @@ export declare function aimReveal(rects: readonly Rect[], options: RevealOptions
 ### build/graph.d.ts#boxDistance
 export declare function boxDistance(box: PictureBox, point: Point): number;
 
-### build/graph.d.ts#boxFocus
-export declare function boxFocus(focus: PictureFocus | undefined, box: PictureBox): FocusLevel;
-
 ### build/graph.d.ts#boxState
 export declare function boxState(index: PictureIndex, box: PictureBox, state: PaintState): RecordState;
 
@@ -5729,9 +7682,6 @@ export declare function drawShapes(context: CanvasRenderingContext2D, shapes: re
 ### build/graph.d.ts#fitRect
 export declare function fitRect(rect: Rect, area: Rect, options?: FitOptions): PictureView;
 
-### build/graph.d.ts#focusOf
-export declare function focusOf(index: PictureIndex, seeds: Iterable<string>, options?: FocusOptions): PictureFocus | undefined;
-
 ### build/graph.d.ts#frameRects
 export declare function frameRects(rects: readonly Rect[], area: Rect, options: FrameOptions): PictureView | undefined;
 
@@ -5744,17 +7694,11 @@ export declare function freeArea(size: {
 ### build/graph.d.ts#imageRect
 export declare function imageRect(area: Rect, width: number, height: number, image: Pick<PaintImage, "fit" | "alignX" | "alignY">): Rect;
 
-### build/graph.d.ts#indexPicture
-export declare function indexPicture(picture: LayoutPicture): PictureIndex;
-
 ### build/graph.d.ts#keepRect
 export declare function keepRect(view: PictureView, rect: Rect, area: Rect, least?: number): PictureView;
 
 ### build/graph.d.ts#loadImage
 export declare function loadImage(src: string): Promise<ReadyImage>;
-
-### build/graph.d.ts#lookUnit
-export declare function lookUnit(zoom: number): number;
 
 ### build/graph.d.ts#paintPicture
 export declare function paintPicture<T>(index: PictureIndex, looks: PictureLooks<T>, theme: T, state: PaintState): PaintShape[];
@@ -5773,9 +7717,6 @@ export declare function pictureMoveAt(move: PictureMove, now: number): PictureMo
 
 ### build/graph.d.ts#pinchView
 export declare function pinchView(view: PictureView, before: PointerPair, after: PointerPair, limits?: ZoomLimits): PictureView;
-
-### build/graph.d.ts#plainLooks
-export declare function plainLooks(options?: PlainLookOptions): PictureLooks<PictureTheme>;
 
 ### build/graph.d.ts#pointerCancel
 export declare function pointerCancel(pointers: Pointers, id: number): Pointers;
@@ -5797,12 +7738,6 @@ export declare function rectToScreen(view: PictureView, rect: Rect): Rect;
 
 ### build/graph.d.ts#revealRects
 export declare function revealRects(view: PictureView, rects: readonly Rect[], area: Rect, options: RevealOptions): PictureView;
-
-### build/graph.d.ts#routeFocus
-export declare function routeFocus(focus: PictureFocus | undefined, route: PictureRoute): FocusLevel;
-
-### build/graph.d.ts#routeLine
-export declare function routeLine(route: PictureRoute): RouteLine | undefined;
 
 ### build/graph.d.ts#routeState
 export declare function routeState(route: PictureRoute, state: PaintState): RecordState;
@@ -7111,6 +9046,210 @@ declare function referenceOmissions(references: readonly ChartReference[] | unde
 ### build/log.chunk.d.ts#usedLimits
 declare function usedLimits(limits: AxisLimits | undefined, low: number, high: number, part: string, floor?: number): UsedLimits;
 
+### build/looks.chunk.d.ts#BoxImage
+interface BoxImage {
+  readonly src: string;
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
+  readonly fit?: "contain" | "cover" | undefined;
+  readonly alignX?: number | undefined;
+  readonly alignY?: number | undefined;
+  readonly radius?: number | undefined;
+  readonly fill?: string | undefined;
+}
+
+### build/looks.chunk.d.ts#BoxLook
+interface BoxLook {
+  readonly fill?: string | undefined;
+  readonly stroke?: string | undefined;
+  readonly width?: number | undefined;
+  readonly dash?: readonly number[] | undefined;
+  readonly radius?: number | undefined;
+  readonly opacity?: number | undefined;
+  readonly ring?: BoxRing | undefined;
+  readonly image?: BoxImage | undefined;
+  readonly marks?: readonly BoxMark[] | undefined;
+}
+
+### build/looks.chunk.d.ts#BoxMark
+interface BoxMark {
+  readonly shape: "dot" | "ring";
+  readonly x: number;
+  readonly y: number;
+  readonly radius: number;
+  readonly color: string;
+  readonly width?: number | undefined;
+}
+
+### build/looks.chunk.d.ts#BoxRing
+interface BoxRing {
+  readonly color: string;
+  readonly width: number;
+  readonly gap: number;
+}
+
+### build/looks.chunk.d.ts#DARK_PICTURE_THEME
+declare const DARK_PICTURE_THEME: PictureTheme;
+
+### build/looks.chunk.d.ts#FOCUS_OPACITY
+declare const FOCUS_OPACITY: Readonly<Record<FocusLevel, number>>;
+
+### build/looks.chunk.d.ts#FocusLevel
+type FocusLevel = "all" | "in" | "beside" | "out";
+
+### build/looks.chunk.d.ts#FocusOptions
+interface FocusOptions {
+  readonly routes?: ((route: PictureRoute) => boolean) | undefined;
+}
+
+### build/looks.chunk.d.ts#LIGHT_PICTURE_THEME
+declare const LIGHT_PICTURE_THEME: PictureTheme;
+
+### build/looks.chunk.d.ts#LabelLeader
+interface LabelLeader {
+  readonly color: string;
+  readonly width?: number | undefined;
+  readonly reach?: number | undefined;
+}
+
+### build/looks.chunk.d.ts#LabelLook
+interface LabelLook {
+  readonly color: string;
+  readonly opacity?: number | undefined;
+  readonly halo?: string | undefined;
+  readonly as?: "text" | "bars" | undefined;
+  readonly least?: number | undefined;
+  readonly boxed?: {
+    readonly x: number;
+    readonly y: number;
+  } | undefined;
+  readonly rank?: number | undefined;
+  readonly clear?: boolean | undefined;
+  readonly leader?: LabelLeader | undefined;
+  readonly onTop?: boolean | undefined;
+}
+
+### build/looks.chunk.d.ts#MOST_KEPT_LINE
+declare const MOST_KEPT_LINE = 32;
+
+### build/looks.chunk.d.ts#PictureFocus
+interface PictureFocus {
+  readonly boxes: ReadonlySet<string>;
+  readonly routes: ReadonlySet<string>;
+}
+
+### build/looks.chunk.d.ts#PictureIndex
+interface PictureIndex {
+  readonly picture: LayoutPicture;
+  readonly boxes: ReadonlyMap<string, PictureBox>;
+  readonly routes: ReadonlyMap<string, PictureRoute>;
+  readonly children: ReadonlyMap<string, readonly PictureBox[]>;
+  readonly routesAt: ReadonlyMap<string, readonly PictureRoute[]>;
+  readonly boxLabels: ReadonlyMap<string, readonly PictureLabel[]>;
+  readonly routeLabels: ReadonlyMap<string, readonly PictureLabel[]>;
+  readonly freeLabels: readonly PictureLabel[];
+}
+
+### build/looks.chunk.d.ts#PictureLooks
+interface PictureLooks<T> {
+  box(box: PictureBox, state: RecordState, theme: T): BoxLook | undefined;
+  route(route: PictureRoute, state: RecordState, theme: T): RouteLook | undefined;
+  label(label: PictureLabel, state: RecordState, theme: T, of: PictureRecord | undefined): LabelLook | undefined;
+}
+
+### build/looks.chunk.d.ts#PictureRecord
+type PictureRecord = {
+  readonly type: "box";
+  readonly id: string;
+  readonly box: PictureBox;
+} | {
+  readonly type: "route";
+  readonly id: string;
+  readonly route: PictureRoute;
+};
+
+### build/looks.chunk.d.ts#PictureTheme
+interface PictureTheme {
+  readonly box: string;
+  readonly boxLine: string;
+  readonly container: string;
+  readonly containerLine: string;
+  readonly text: string;
+  readonly mutedText: string;
+  readonly route: string;
+  readonly accent: string;
+  readonly paper: string;
+}
+
+### build/looks.chunk.d.ts#PlainLookOptions
+interface PlainLookOptions {
+  readonly radius?: number | undefined;
+  readonly end?: RouteEnd | undefined;
+  readonly keepNames?: boolean | undefined;
+}
+
+### build/looks.chunk.d.ts#RecordState
+interface RecordState {
+  readonly highlight: Highlight;
+  readonly focus: FocusLevel;
+  readonly zoom: number;
+  readonly container: boolean;
+}
+
+### build/looks.chunk.d.ts#RouteEnd
+interface RouteEnd {
+  readonly shape: "arrow" | "dot";
+  readonly size: number;
+}
+
+### build/looks.chunk.d.ts#RouteLine
+interface RouteLine {
+  readonly bounds: Rect;
+  readonly points: readonly Point[];
+}
+
+### build/looks.chunk.d.ts#RouteLook
+interface RouteLook {
+  readonly stroke: string;
+  readonly width?: number | undefined;
+  readonly dash?: readonly number[] | undefined;
+  readonly opacity?: number | undefined;
+  readonly start?: RouteEnd | undefined;
+  readonly end?: RouteEnd | undefined;
+}
+
+### build/looks.chunk.d.ts#SMALLEST_BAR_LINE
+declare const SMALLEST_BAR_LINE = 2.5;
+
+### build/looks.chunk.d.ts#SMALLEST_NAMED_BOX
+declare const SMALLEST_NAMED_BOX = 48;
+
+### build/looks.chunk.d.ts#SMALLEST_TEXT_LINE
+declare const SMALLEST_TEXT_LINE = 11;
+
+### build/looks.chunk.d.ts#boxFocus
+declare function boxFocus(focus: PictureFocus | undefined, box: PictureBox): FocusLevel;
+
+### build/looks.chunk.d.ts#focusOf
+declare function focusOf(index: PictureIndex, seeds: Iterable<string>, options?: FocusOptions): PictureFocus | undefined;
+
+### build/looks.chunk.d.ts#indexPicture
+declare function indexPicture(picture: LayoutPicture): PictureIndex;
+
+### build/looks.chunk.d.ts#lookUnit
+declare function lookUnit(zoom: number): number;
+
+### build/looks.chunk.d.ts#plainLooks
+declare function plainLooks(options?: PlainLookOptions): PictureLooks<PictureTheme>;
+
+### build/looks.chunk.d.ts#routeFocus
+declare function routeFocus(focus: PictureFocus | undefined, route: PictureRoute): FocusLevel;
+
+### build/looks.chunk.d.ts#routeLine
+declare function routeLine(route: PictureRoute): RouteLine | undefined;
+
 ### build/mark.chunk.d.ts#FieldMark
 interface FieldMark extends MarkBase {
   readonly type: "field";
@@ -7231,37 +9370,6 @@ declare function shapeRing(shape: LevelShape, radius?: number): Ring;
 
 ### build/mark.chunk.d.ts#transformMarks
 declare function transformMarks(marks: readonly Mark[], transform: Transform3): readonly Mark[];
-
-### build/markers.d.ts#MarkersContent
-interface MarkersContent extends StageContent<Mark, MarkersTheme> {
-  show(test: (mark: Mark) => boolean): void;
-}
-
-### build/markers.d.ts#MarkersOptions
-interface MarkersOptions {
-  readonly signRadius?: number | undefined;
-  readonly linkWidth?: number | undefined;
-  readonly linkDash?: readonly [dash: number, gap: number] | undefined;
-  readonly lift?: number | undefined;
-}
-
-### build/markers.d.ts#MarkersTheme
-interface MarkersTheme extends StageTheme {
-  readonly levels: Readonly<Record<Level, string>>;
-  readonly halo: string;
-  readonly accent: string;
-  readonly field: readonly string[];
-  readonly fieldOpacity?: number | undefined;
-}
-
-### build/markers.d.ts#SIGN_RADIUS
-export declare const SIGN_RADIUS = 7;
-
-### build/markers.d.ts#createMarkers
-export declare function createMarkers(marks: readonly Mark[], options?: MarkersOptions): MarkersContent;
-
-### build/markers.d.ts#signReach
-export declare function signReach(level: Level, radius?: number): number;
 
 ### build/marks.d.ts#DIRECTION_TOLERANCE
 export declare const DIRECTION_TOLERANCE = 1e-6;
@@ -7401,6 +9509,230 @@ export declare function rollSteps(fromIndex: number, toIndex: number, count: num
 
 ### build/orbits.d.ts#startTitle
 export declare function startTitle(container: HTMLElement, options: TitleOptions): Title | undefined;
+
+### build/picture.chunk.d.ts#BLOCK_GAP
+declare const BLOCK_GAP = 2;
+
+### build/picture.chunk.d.ts#BeamMark
+interface BeamMark extends MarkBase {
+  readonly type: "beam";
+  readonly from: LinkEnd;
+  readonly to: LinkEnd;
+  readonly width: number;
+  readonly rate: number;
+}
+
+### build/picture.chunk.d.ts#BeltCounts
+interface BeltCounts {
+  readonly later: number;
+  readonly on: number;
+  readonly gone: number;
+}
+
+### build/picture.chunk.d.ts#BeltItem
+interface BeltItem {
+  readonly id: string;
+  readonly enter: number;
+}
+
+### build/picture.chunk.d.ts#BeltMark
+interface BeltMark extends MarkBase {
+  readonly type: "belt";
+  readonly path: readonly Frame[];
+  readonly width: number;
+  readonly speed: number;
+  readonly items: readonly BeltItem[];
+}
+
+### build/picture.chunk.d.ts#BeltPlace
+interface BeltPlace {
+  readonly item: BeltItem;
+  readonly distance: number;
+  readonly at: Point3;
+  readonly segment: number;
+}
+
+### build/picture.chunk.d.ts#BeltTrack
+interface BeltTrack {
+  readonly path: readonly Frame[];
+  readonly starts: readonly number[];
+  readonly length: number;
+}
+
+### build/picture.chunk.d.ts#BlockFill
+interface BlockFill {
+  readonly used: number;
+  readonly held: number;
+  readonly free: number;
+  readonly whole: number;
+  readonly excess: number;
+}
+
+### build/picture.chunk.d.ts#BlockMark
+interface BlockMark extends MarkBase {
+  readonly type: "block";
+  readonly frame: Frame;
+  readonly across: Point3;
+  readonly width: number;
+  readonly depth: number;
+  readonly height: number;
+  readonly capacity: number;
+  readonly used: number;
+  readonly held: number;
+  readonly unit: string;
+}
+
+### build/picture.chunk.d.ts#BlockPart
+interface BlockPart {
+  readonly state: CapacityState;
+  readonly amount: number;
+  readonly from: number;
+  readonly to: number;
+}
+
+### build/picture.chunk.d.ts#CAPACITY_STATES
+declare const CAPACITY_STATES: readonly ["used", "held", "free"];
+
+### build/picture.chunk.d.ts#CAPACITY_TYPES
+declare const CAPACITY_TYPES: readonly ["block", "slots", "dial", "belt", "beam"];
+
+### build/picture.chunk.d.ts#CAPACITY_WORDS
+declare const CAPACITY_WORDS: CapacityWords;
+
+### build/picture.chunk.d.ts#CapacityColors
+interface CapacityColors {
+  readonly levels: Readonly<Record<Level, string>>;
+  readonly held: string;
+  readonly free: string;
+  readonly track: string;
+  readonly accent: string;
+}
+
+### build/picture.chunk.d.ts#CapacityMark
+type CapacityMark = BlockMark | SlotsMark | DialMark | BeltMark | BeamMark;
+
+### build/picture.chunk.d.ts#CapacityPicture
+interface CapacityPicture {
+  readonly svg: string;
+  readonly viewBox: readonly [number, number, number, number];
+  readonly text: CapacityText;
+}
+
+### build/picture.chunk.d.ts#CapacityPictureOptions
+interface CapacityPictureOptions extends CapacityTextOptions {
+  readonly width?: number | undefined;
+  readonly widest?: number | undefined;
+}
+
+### build/picture.chunk.d.ts#CapacityState
+type CapacityState = (typeof CAPACITY_STATES)[number];
+
+### build/picture.chunk.d.ts#CapacityText
+interface CapacityText {
+  readonly level: string;
+  readonly state: string;
+  readonly line: string;
+}
+
+### build/picture.chunk.d.ts#CapacityTextOptions
+interface CapacityTextOptions {
+  readonly time?: number | undefined;
+  readonly words?: Partial<CapacityWords> | undefined;
+}
+
+### build/picture.chunk.d.ts#CapacityType
+type CapacityType = (typeof CAPACITY_TYPES)[number];
+
+### build/picture.chunk.d.ts#CapacityWords
+interface CapacityWords {
+  readonly levels: Readonly<Record<Level, string>>;
+  readonly block: (fill: BlockFill, unit: string) => string;
+  readonly slots: (counts: Readonly<Record<CapacityState, number>>) => string;
+  readonly dial: (value: number, limit: number | undefined) => string;
+  readonly belt: (counts: BeltCounts) => string;
+  readonly beam: (rate: number) => string;
+}
+
+### build/picture.chunk.d.ts#DIAL_START
+declare const DIAL_START: number;
+
+### build/picture.chunk.d.ts#DIAL_SWEEP
+declare const DIAL_SWEEP: number;
+
+### build/picture.chunk.d.ts#DialMark
+interface DialMark extends MarkBase {
+  readonly type: "dial";
+  readonly frame: Frame;
+  readonly across: Point3;
+  readonly radius: number;
+  readonly value: number;
+  readonly limit?: number | undefined;
+}
+
+### build/picture.chunk.d.ts#PULSE_RATE_MOST
+declare const PULSE_RATE_MOST = 8;
+
+### build/picture.chunk.d.ts#PULSE_TIME
+declare const PULSE_TIME = 1.5;
+
+### build/picture.chunk.d.ts#SlotsMark
+interface SlotsMark extends MarkBase {
+  readonly type: "slots";
+  readonly frame: Frame;
+  readonly across: Point3;
+  readonly cell: number;
+  readonly columns: number;
+  readonly slots: readonly CapacityState[];
+}
+
+### build/picture.chunk.d.ts#beamPulses
+declare function beamPulses(mark: BeamMark, time: number): readonly number[];
+
+### build/picture.chunk.d.ts#beltCounts
+declare function beltCounts(mark: BeltMark, time: number, track?: BeltTrack): BeltCounts;
+
+### build/picture.chunk.d.ts#beltLeave
+declare function beltLeave(mark: BeltMark, item: BeltItem, track?: BeltTrack): number;
+
+### build/picture.chunk.d.ts#beltPlaces
+declare function beltPlaces(mark: BeltMark, time: number, track?: BeltTrack): readonly BeltPlace[];
+
+### build/picture.chunk.d.ts#beltTrack
+declare function beltTrack(mark: BeltMark): BeltTrack;
+
+### build/picture.chunk.d.ts#blockFill
+declare function blockFill(mark: BlockMark): BlockFill;
+
+### build/picture.chunk.d.ts#blockParts
+declare function blockParts(mark: BlockMark, gap?: number): readonly BlockPart[];
+
+### build/picture.chunk.d.ts#capacityText
+declare function capacityText(mark: CapacityMark, options?: CapacityTextOptions): CapacityText;
+
+### build/picture.chunk.d.ts#dialAngle
+declare function dialAngle(value: number): number;
+
+### build/picture.chunk.d.ts#drawCapacity
+declare function drawCapacity(mark: CapacityMark, colors: CapacityColors, options?: CapacityPictureOptions): CapacityPicture;
+
+### build/picture.chunk.d.ts#slotCenter
+declare function slotCenter(mark: SlotsMark, index: number): Point3;
+
+### build/picture.chunk.d.ts#slotCounts
+declare function slotCounts(mark: SlotsMark): Readonly<Record<CapacityState, number>>;
+
+### build/picture.chunk.d.ts#slotRows
+declare function slotRows(mark: SlotsMark): number;
+
+### build/picture.chunk.d.ts#slotStates
+declare function slotStates(counts: {
+  readonly total: number;
+  readonly used: number;
+  readonly held?: number | undefined;
+}): readonly CapacityState[];
+
+### build/picture.chunk.d.ts#transformCapacity
+declare function transformCapacity(marks: readonly CapacityMark[], transform: Transform3): readonly CapacityMark[];
 
 ### build/queue.chunk.d.ts#QUEUE_FAULT_CODES
 declare const QUEUE_FAULT_CODES: readonly ["number", "size", "wait", "name", "group", "level"];
@@ -8069,6 +10401,80 @@ declare function rolloutRidges(rollout: Rollout, weight: number): RolloutRidges;
 ### build/rollout.chunk.d.ts#rolloutRows
 declare function rolloutRows(rollout: Rollout, weight: number): readonly RolloutRow[];
 
+### build/scenes/capacity.d.ts#CapacitySceneProps
+interface CapacitySceneProps extends SceneProps {
+  readonly view?: "tilt" | "front" | undefined;
+  readonly names?: boolean | undefined;
+}
+
+### build/scenes/capacity.d.ts#mountCapacity
+export declare function mountCapacity(element: HTMLElement, input: SceneMountInput<CapacitySceneProps>): SceneMount<CapacitySceneProps>;
+
+### build/scenes/floor.d.ts#FloorSceneProps
+export interface FloorSceneProps extends SceneProps {
+  readonly names?: boolean | undefined;
+}
+
+### build/scenes/floor.d.ts#mountFloor
+export declare function mountFloor(element: HTMLElement, input: SceneMountInput<FloorSceneProps>): SceneMount<FloorSceneProps>;
+
+### build/scenes/globe-still.d.ts#mountGlobeStill
+export declare function mountGlobeStill(element: HTMLElement, input: SceneMountInput<GlobeSceneProps>): SceneMount<GlobeSceneProps>;
+
+### build/scenes/globe.d.ts#mountGlobe
+export declare function mountGlobe(element: HTMLElement, input: SceneMountInput<GlobeSceneProps>): SceneMount<GlobeSceneProps>;
+
+### build/scenes/graph.d.ts#GraphSceneProps
+interface GraphSceneProps extends SceneProps {
+  readonly direction?: "down" | "right" | undefined;
+}
+
+### build/scenes/graph.d.ts#mountGraph
+export declare function mountGraph(element: HTMLElement, input: SceneMountInput<GraphSceneProps>): SceneMount<GraphSceneProps>;
+
+### build/scenes/orbits.d.ts#mountOrbits
+export declare function mountOrbits(element: HTMLElement, input: SceneMountInput<GlobeSceneProps>): SceneMount<GlobeSceneProps>;
+
+### build/scenes/scrubber.d.ts#SceneTime
+export interface SceneTime {
+  readonly at: number;
+  readonly time: string;
+  readonly playing: boolean;
+}
+
+### build/scenes/scrubber.d.ts#ScrubberSceneProps
+export interface ScrubberSceneProps extends SceneProps {
+  readonly at?: string | number | undefined;
+  readonly play?: boolean | undefined;
+}
+
+### build/scenes/scrubber.d.ts#mountScrubber
+export declare function mountScrubber(element: HTMLElement, input: SceneMountInput<ScrubberSceneProps, (event: "time", payload: SceneTime) => void>): SceneMount<ScrubberSceneProps>;
+
+### build/scenes/slabs.d.ts#SlabsSceneProps
+interface SlabsSceneProps extends SceneProps {
+  readonly view?: "tilt" | "flat" | undefined;
+  readonly names?: boolean | undefined;
+}
+
+### build/scenes/slabs.d.ts#mountSlabs
+export declare function mountSlabs(element: HTMLElement, input: SceneMountInput<SlabsSceneProps>): SceneMount<SlabsSceneProps>;
+
+### build/scenes/stage.d.ts#StageSceneProps
+export interface StageSceneProps extends SceneProps {
+  readonly view?: "tilt" | "top" | undefined;
+  readonly names?: boolean | undefined;
+}
+
+### build/scenes/stage.d.ts#markersTheme
+export declare const markersTheme: (palette: ScenePalette) => GroundTheme;
+
+### build/scenes/stage.d.ts#marksContent
+export declare function marksContent(marks: readonly Mark[], box: HTMLElement, names: boolean): StageContent<Mark, GroundTheme>;
+
+### build/scenes/stage.d.ts#mountStageScene
+export declare function mountStageScene(element: HTMLElement, input: SceneMountInput<StageSceneProps>): SceneMount<StageSceneProps>;
+
 ### build/scrubber.d.ts#FRAME_LIMIT
 export declare const FRAME_LIMIT = 250;
 
@@ -8175,223 +10581,41 @@ interface SelectionWords {
 ### build/selection.chunk.d.ts#createSelection
 declare function createSelection(keys?: Iterable<string>): Selection;
 
-### build/slabs.d.ts#FaceColors
-interface FaceColors {
-  readonly top: string;
-  readonly south: string;
-  readonly side: string;
+### build/shell.chunk.d.ts#SceneLogger
+interface SceneLogger extends ChartLogger {
+  error?(message: string, attributes: Readonly<Record<string, string>>): void;
 }
 
-### build/slabs.d.ts#Still
-interface Still {
-  readonly svg: string;
-  readonly viewBox: readonly [number, number, number, number];
-  readonly stacks: number;
-  readonly paths: number;
+### build/shell.chunk.d.ts#SceneMount
+interface SceneMount<P extends SceneProps = SceneProps> {
+  update(rows: unknown, props?: P | null, theme?: SceneTheme): void;
+  destroy(): void;
 }
 
-### build/slabs.d.ts#StillColors
-interface StillColors {
-  readonly levels: readonly [FaceColors, ...FaceColors[]];
-  readonly stack: FaceColors;
-  readonly line: StillStroke;
-  readonly edge?: StillStroke;
+### build/shell.chunk.d.ts#SceneMountInput
+interface SceneMountInput<P extends SceneProps = SceneProps, E = (event: "pick", payload: ScenePicked) => void> {
+  readonly props?: P | null | undefined;
+  readonly rows?: unknown;
+  readonly emit?: E | undefined;
+  readonly theme?: SceneTheme | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
+  readonly logger?: SceneLogger | undefined;
 }
 
-### build/slabs.d.ts#StillOptions
-interface StillOptions<B extends SlabBox> {
-  readonly metrics?: SlabMetrics;
-  readonly toneOf?: (box: B) => number;
-  readonly motion?: boolean;
-  readonly pad?: number;
+### build/shell.chunk.d.ts#ScenePicked
+interface ScenePicked {
+  readonly id: string | number | null;
 }
 
-### build/slabs.d.ts#StillStroke
-interface StillStroke {
-  readonly color: string;
-  readonly opacity: number;
+### build/shell.chunk.d.ts#SceneProps
+interface SceneProps {
+  readonly label?: string | undefined;
 }
 
-### build/slabs.d.ts#drawStill
-export declare function drawStill<B extends SlabBox>(board: SlabBoard<B>, angles: ViewAngles, colors: StillColors, options?: StillOptions<B>): Still;
-
-### build/slabs.d.ts#stillStyle
-export declare function stillStyle(colors: StillColors, motion?: boolean): string;
-
-### build/solids.chunk.d.ts#BLOCK_GAP
-declare const BLOCK_GAP = 2;
-
-### build/solids.chunk.d.ts#BeamMark
-interface BeamMark extends MarkBase {
-  readonly type: "beam";
-  readonly from: LinkEnd;
-  readonly to: LinkEnd;
-  readonly width: number;
-  readonly rate: number;
-}
-
-### build/solids.chunk.d.ts#BeltCounts
-interface BeltCounts {
-  readonly later: number;
-  readonly on: number;
-  readonly gone: number;
-}
-
-### build/solids.chunk.d.ts#BeltItem
-interface BeltItem {
-  readonly id: string;
-  readonly enter: number;
-}
-
-### build/solids.chunk.d.ts#BeltMark
-interface BeltMark extends MarkBase {
-  readonly type: "belt";
-  readonly path: readonly Frame[];
-  readonly width: number;
-  readonly speed: number;
-  readonly items: readonly BeltItem[];
-}
-
-### build/solids.chunk.d.ts#BeltPlace
-interface BeltPlace {
-  readonly item: BeltItem;
-  readonly distance: number;
-  readonly at: Point3;
-  readonly segment: number;
-}
-
-### build/solids.chunk.d.ts#BeltTrack
-interface BeltTrack {
-  readonly path: readonly Frame[];
-  readonly starts: readonly number[];
-  readonly length: number;
-}
-
-### build/solids.chunk.d.ts#BlockFill
-interface BlockFill {
-  readonly used: number;
-  readonly held: number;
-  readonly free: number;
-  readonly whole: number;
-  readonly excess: number;
-}
-
-### build/solids.chunk.d.ts#BlockMark
-interface BlockMark extends MarkBase {
-  readonly type: "block";
-  readonly frame: Frame;
-  readonly across: Point3;
-  readonly width: number;
-  readonly depth: number;
-  readonly height: number;
-  readonly capacity: number;
-  readonly used: number;
-  readonly held: number;
-  readonly unit: string;
-}
-
-### build/solids.chunk.d.ts#BlockPart
-interface BlockPart {
-  readonly state: CapacityState;
-  readonly amount: number;
-  readonly from: number;
-  readonly to: number;
-}
-
-### build/solids.chunk.d.ts#CAPACITY_STATES
-declare const CAPACITY_STATES: readonly ["used", "held", "free"];
-
-### build/solids.chunk.d.ts#CAPACITY_TYPES
-declare const CAPACITY_TYPES: readonly ["block", "slots", "dial", "belt", "beam"];
-
-### build/solids.chunk.d.ts#CAPACITY_WORDS
-declare const CAPACITY_WORDS: CapacityWords;
-
-### build/solids.chunk.d.ts#CapacityColors
-interface CapacityColors {
-  readonly levels: Readonly<Record<Level, string>>;
-  readonly held: string;
-  readonly free: string;
-  readonly track: string;
-  readonly accent: string;
-}
-
-### build/solids.chunk.d.ts#CapacityMark
-type CapacityMark = BlockMark | SlotsMark | DialMark | BeltMark | BeamMark;
-
-### build/solids.chunk.d.ts#CapacityPicture
-interface CapacityPicture {
-  readonly svg: string;
-  readonly viewBox: readonly [number, number, number, number];
-  readonly text: CapacityText;
-}
-
-### build/solids.chunk.d.ts#CapacityPictureOptions
-interface CapacityPictureOptions extends CapacityTextOptions {
-  readonly width?: number | undefined;
-  readonly widest?: number | undefined;
-}
-
-### build/solids.chunk.d.ts#CapacityState
-type CapacityState = (typeof CAPACITY_STATES)[number];
-
-### build/solids.chunk.d.ts#CapacityText
-interface CapacityText {
-  readonly level: string;
-  readonly state: string;
-  readonly line: string;
-}
-
-### build/solids.chunk.d.ts#CapacityTextOptions
-interface CapacityTextOptions {
-  readonly time?: number | undefined;
-  readonly words?: Partial<CapacityWords> | undefined;
-}
-
-### build/solids.chunk.d.ts#CapacityType
-type CapacityType = (typeof CAPACITY_TYPES)[number];
-
-### build/solids.chunk.d.ts#CapacityWords
-interface CapacityWords {
-  readonly levels: Readonly<Record<Level, string>>;
-  readonly block: (fill: BlockFill, unit: string) => string;
-  readonly slots: (counts: Readonly<Record<CapacityState, number>>) => string;
-  readonly dial: (value: number, limit: number | undefined) => string;
-  readonly belt: (counts: BeltCounts) => string;
-  readonly beam: (rate: number) => string;
-}
-
-### build/solids.chunk.d.ts#DIAL_START
-declare const DIAL_START: number;
-
-### build/solids.chunk.d.ts#DIAL_SWEEP
-declare const DIAL_SWEEP: number;
-
-### build/solids.chunk.d.ts#DialMark
-interface DialMark extends MarkBase {
-  readonly type: "dial";
-  readonly frame: Frame;
-  readonly across: Point3;
-  readonly radius: number;
-  readonly value: number;
-  readonly limit?: number | undefined;
-}
-
-### build/solids.chunk.d.ts#PULSE_RATE_MOST
-declare const PULSE_RATE_MOST = 8;
-
-### build/solids.chunk.d.ts#PULSE_TIME
-declare const PULSE_TIME = 1.5;
-
-### build/solids.chunk.d.ts#SlotsMark
-interface SlotsMark extends MarkBase {
-  readonly type: "slots";
-  readonly frame: Frame;
-  readonly across: Point3;
-  readonly cell: number;
-  readonly columns: number;
-  readonly slots: readonly CapacityState[];
-}
+### build/shell.chunk.d.ts#SceneTheme
+type SceneTheme = SceneScheme | {
+  readonly scheme?: SceneScheme | undefined;
+};
 
 ### build/solids.chunk.d.ts#Solid
 interface Solid {
@@ -8410,27 +10634,6 @@ interface SolidOptions {
 ### build/solids.chunk.d.ts#SolidRole
 type SolidRole = CapacityState | "track" | "fill" | "needle" | "limit" | "item" | "beam" | "arrow" | "pulse" | "hull";
 
-### build/solids.chunk.d.ts#beamPulses
-declare function beamPulses(mark: BeamMark, time: number): readonly number[];
-
-### build/solids.chunk.d.ts#beltCounts
-declare function beltCounts(mark: BeltMark, time: number, track?: BeltTrack): BeltCounts;
-
-### build/solids.chunk.d.ts#beltLeave
-declare function beltLeave(mark: BeltMark, item: BeltItem, track?: BeltTrack): number;
-
-### build/solids.chunk.d.ts#beltPlaces
-declare function beltPlaces(mark: BeltMark, time: number, track?: BeltTrack): readonly BeltPlace[];
-
-### build/solids.chunk.d.ts#beltTrack
-declare function beltTrack(mark: BeltMark): BeltTrack;
-
-### build/solids.chunk.d.ts#blockFill
-declare function blockFill(mark: BlockMark): BlockFill;
-
-### build/solids.chunk.d.ts#blockParts
-declare function blockParts(mark: BlockMark, gap?: number): readonly BlockPart[];
-
 ### build/solids.chunk.d.ts#capacityAnchor
 declare function capacityAnchor(mark: CapacityMark): Point3;
 
@@ -8443,95 +10646,14 @@ declare function capacitySigns(marks: readonly CapacityMark[]): readonly PointMa
 ### build/solids.chunk.d.ts#capacitySolids
 declare function capacitySolids(mark: CapacityMark, options?: SolidOptions): readonly Solid[];
 
-### build/solids.chunk.d.ts#capacityText
-declare function capacityText(mark: CapacityMark, options?: CapacityTextOptions): CapacityText;
-
 ### build/solids.chunk.d.ts#capacityView
 declare function capacityView(marks: readonly CapacityMark[], angles: ViewAngles, margin?: number): StageView;
-
-### build/solids.chunk.d.ts#dialAngle
-declare function dialAngle(value: number): number;
-
-### build/solids.chunk.d.ts#drawCapacity
-declare function drawCapacity(mark: CapacityMark, colors: CapacityColors, options?: CapacityPictureOptions): CapacityPicture;
-
-### build/solids.chunk.d.ts#slotCenter
-declare function slotCenter(mark: SlotsMark, index: number): Point3;
-
-### build/solids.chunk.d.ts#slotCounts
-declare function slotCounts(mark: SlotsMark): Readonly<Record<CapacityState, number>>;
-
-### build/solids.chunk.d.ts#slotRows
-declare function slotRows(mark: SlotsMark): number;
-
-### build/solids.chunk.d.ts#slotStates
-declare function slotStates(counts: {
-  readonly total: number;
-  readonly used: number;
-  readonly held?: number | undefined;
-}): readonly CapacityState[];
-
-### build/solids.chunk.d.ts#transformCapacity
-declare function transformCapacity(marks: readonly CapacityMark[], transform: Transform3): readonly CapacityMark[];
 
 ### build/space.chunk.d.ts#GLOBE_POLAR
 declare const GLOBE_POLAR: {
   readonly min: number;
   readonly max: number;
 };
-
-### build/space.chunk.d.ts#GlobeArea
-interface GlobeArea<P> {
-  readonly record: string;
-  readonly region: Region;
-  readonly kind: string;
-  readonly value: P;
-  readonly pick?: boolean | undefined;
-}
-
-### build/space.chunk.d.ts#GlobeOptions
-interface GlobeOptions<P> {
-  readonly areas?: readonly GlobeArea<P>[] | undefined;
-  readonly points?: readonly GlobePoint<P>[] | undefined;
-  readonly radius?: number | undefined;
-  readonly step?: number | undefined;
-  readonly grid?: number | undefined;
-  readonly nearest?: number | undefined;
-  readonly lineWidth?: number | undefined;
-  readonly highlightWidth?: number | undefined;
-  readonly gridWidth?: number | undefined;
-  readonly pointSize?: number | undefined;
-  readonly shade?: number | undefined;
-}
-
-### build/space.chunk.d.ts#GlobePoint
-interface GlobePoint<P> {
-  readonly record: string;
-  readonly place: LatLon;
-  readonly kind: string;
-  readonly value: P;
-  readonly size?: number | undefined;
-  readonly pick?: boolean | undefined;
-}
-
-### build/space.chunk.d.ts#GlobeStyle
-interface GlobeStyle {
-  readonly fill?: string | undefined;
-  readonly opacity?: number | undefined;
-  readonly line?: string | undefined;
-  readonly dash?: readonly [dash: number, gap: number] | undefined;
-}
-
-### build/space.chunk.d.ts#GlobeTheme
-interface GlobeTheme extends StageTheme {
-  readonly ball: string;
-  readonly grid: string;
-  readonly shade: string;
-  readonly styles: Readonly<Record<string, GlobeStyle>>;
-  readonly other: GlobeStyle;
-  readonly hovered: string;
-  readonly selected: string;
-}
 
 ### build/space.chunk.d.ts#globeAngles
 declare function globeAngles(place: LatLon): ViewAngles;
@@ -8706,6 +10828,49 @@ declare function tickForward<S>(process: TickProcess<S>, place: TickPlace<S>): T
 ### build/stepper.chunk.d.ts#tickStart
 declare function tickStart<S>(process: TickProcess<S>): TickPlace<S>;
 
+### build/still.chunk.d.ts#FaceColors
+interface FaceColors {
+  readonly top: string;
+  readonly south: string;
+  readonly side: string;
+}
+
+### build/still.chunk.d.ts#Still
+interface Still {
+  readonly svg: string;
+  readonly viewBox: readonly [number, number, number, number];
+  readonly stacks: number;
+  readonly paths: number;
+}
+
+### build/still.chunk.d.ts#StillColors
+interface StillColors {
+  readonly levels: readonly [FaceColors, ...FaceColors[]];
+  readonly stack: FaceColors;
+  readonly line: StillStroke;
+  readonly edge?: StillStroke;
+}
+
+### build/still.chunk.d.ts#StillOptions
+interface StillOptions<B extends SlabBox> {
+  readonly metrics?: SlabMetrics;
+  readonly toneOf?: (box: B) => number;
+  readonly motion?: boolean;
+  readonly pad?: number;
+}
+
+### build/still.chunk.d.ts#StillStroke
+interface StillStroke {
+  readonly color: string;
+  readonly opacity: number;
+}
+
+### build/still.chunk.d.ts#drawStill
+declare function drawStill<B extends SlabBox>(board: SlabBoard<B>, angles: ViewAngles, colors: StillColors, options?: StillOptions<B>): Still;
+
+### build/still.chunk.d.ts#stillStyle
+declare function stillStyle(colors: StillColors, motion?: boolean): string;
+
 ### build/table.chunk.d.ts#SHAPE_TABLES
 declare const SHAPE_TABLES: Readonly<Record<string, ShapeTableSpec>>;
 
@@ -8789,6 +10954,7 @@ interface ShapeTableLook {
 ### build/table.chunk.d.ts#ShapeTableOptions
 interface ShapeTableOptions {
   readonly shape: string;
+  readonly specs?: Readonly<Record<string, ShapeTableSpec>> | undefined;
   readonly data: unknown;
   readonly label: string;
   readonly cell?: ((value: ShapeCell, column: ShapeTableColumn) => string | undefined) | undefined;
@@ -8859,7 +11025,7 @@ declare function shapeLinkOf(value: unknown): ShapeLink | undefined;
 declare function shapeTableGaps(shapes: readonly ShapeRecord[]): readonly string[];
 
 ### build/table.chunk.d.ts#tableOf
-declare function tableOf(shape: string, data: unknown): ShapeTable;
+declare function tableOf(shape: string, data: unknown, specs?: Readonly<Record<string, ShapeTableSpec>>): ShapeTable;
 
 ### build/telemetry.chunk.d.ts#CHART_METRICS
 declare const CHART_METRICS: {
@@ -8914,12 +11080,13 @@ interface ChartMetricOptions {
 type ChartRender = (cause: ChartRenderCause, run: () => ChartRenderFacts) => void;
 
 ### build/telemetry.chunk.d.ts#ChartRenderCause
-type ChartRenderCause = "create" | "data" | "size";
+type ChartRenderCause = "create" | "data" | "size" | "theme" | "context";
 
 ### build/telemetry.chunk.d.ts#ChartRenderFacts
 interface ChartRenderFacts {
   readonly state: string;
   readonly marks: number;
+  readonly error?: unknown;
 }
 
 ### build/telemetry.chunk.d.ts#ChartSpan
@@ -8986,6 +11153,59 @@ export declare function slabContent<B extends SlabBox, I>(board: SlabBoard<B, I>
 
 ### build/three.d.ts#stackContents
 export declare function stackContents<P, T extends StageTheme = StageTheme>(contents: readonly [StageContent<P, T>, ...StageContent<P, T>[]]): StageContent<P, T>;
+
+### build/types.chunk.d.ts#GlobeArea
+interface GlobeArea<P> {
+  readonly record: string;
+  readonly region: Region;
+  readonly kind: string;
+  readonly value: P;
+  readonly pick?: boolean | undefined;
+}
+
+### build/types.chunk.d.ts#GlobeOptions
+interface GlobeOptions<P> {
+  readonly areas?: readonly GlobeArea<P>[] | undefined;
+  readonly points?: readonly GlobePoint<P>[] | undefined;
+  readonly radius?: number | undefined;
+  readonly step?: number | undefined;
+  readonly grid?: number | undefined;
+  readonly nearest?: number | undefined;
+  readonly lineWidth?: number | undefined;
+  readonly highlightWidth?: number | undefined;
+  readonly gridWidth?: number | undefined;
+  readonly pointSize?: number | undefined;
+  readonly shade?: number | undefined;
+}
+
+### build/types.chunk.d.ts#GlobePoint
+interface GlobePoint<P> {
+  readonly record: string;
+  readonly place: LatLon;
+  readonly kind: string;
+  readonly value: P;
+  readonly size?: number | undefined;
+  readonly pick?: boolean | undefined;
+}
+
+### build/types.chunk.d.ts#GlobeStyle
+interface GlobeStyle {
+  readonly fill?: string | undefined;
+  readonly opacity?: number | undefined;
+  readonly line?: string | undefined;
+  readonly dash?: readonly [dash: number, gap: number] | undefined;
+}
+
+### build/types.chunk.d.ts#GlobeTheme
+interface GlobeTheme extends StageTheme {
+  readonly ball: string;
+  readonly grid: string;
+  readonly shade: string;
+  readonly styles: Readonly<Record<string, GlobeStyle>>;
+  readonly other: GlobeStyle;
+  readonly hovered: string;
+  readonly selected: string;
+}
 
 ### build/words.chunk.d.ts#CHART_WORDS
 declare const CHART_WORDS: ChartWords;

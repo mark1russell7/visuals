@@ -9,7 +9,7 @@ import { LEVELS } from "../marks/levels.ts";
 export interface SceneField {
   /** The name of the field in each row. */
   readonly name: string;
-  /** The kind of the value. A `key` is a text or a finite number, and a `time` is an ISO 8601 text or a number of milliseconds. */
+  /** The kind of the value. A `key` is a text or a finite number, and a `time` is an ISO 8601 text or a number in milliseconds. */
   readonly kind: "number" | "text" | "key" | "time" | "point";
   /** What a viewer does with the field. */
   readonly role: "measure" | "dimension" | "time" | "id" | "ref" | "position" | "label";

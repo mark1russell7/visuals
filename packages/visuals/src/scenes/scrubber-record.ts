@@ -17,11 +17,11 @@ export const SCRUBBER_SCENE_RECORD = {
   order: 180,
   accepts: [{ shape: "scene-moments", min: 2 }],
   props: {
-    $schema: PROPS_DIALECT,
+    $schema: PROPS_DIALECT as typeof PROPS_DIALECT,
     type: "object",
     additionalProperties: false,
     properties: {
-      label: LABEL_PROP,
+      label: LABEL_PROP as typeof LABEL_PROP,
       at: { type: ["string", "number"], description: "The time at the start, as an ISO 8601 text or a number of milliseconds. The default is the last moment." },
       play: { type: "boolean", description: "With true, the replay starts by itself. The default is false." },
     },

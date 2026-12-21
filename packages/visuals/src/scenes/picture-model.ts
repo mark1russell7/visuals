@@ -1,5 +1,5 @@
 /** The model of the picture of a graph: boxes with places, or the nodes and the edges of a graph that gets its layout here. */
-import { pathOf, PICTURE_SCHEMA, type LayoutPicture, type Point, type PictureBox, type PictureLabel, type PictureRoute } from "@mark1russell7/layout-contract";
+import { pathOf, PICTURE_SCHEMA, rectCenter, type LayoutPicture, type Point, type PictureBox, type PictureLabel, type PictureRoute } from "@mark1russell7/layout-contract";
 import { graphPicture, GRAPH_FONT_SIZE, GRAPH_NODE_LIMIT, type GraphKey } from "../charts/graph-model.ts";
 import { itemOf, keyIn, numberIn, rowsBy, textIn } from "./row-values.ts";
 import type { SceneFault, SceneRead, SceneRow } from "./rows.ts";
@@ -31,11 +31,9 @@ function labelOf(id: string, text: string, box: { readonly x: number; readonly y
   return { id: `label ${id}`, box: id, ...at, w, h: LINE, lines: [line], lineHeight: LINE, font: FONT, align: holds ? "left" : "center" };
 }
 
-const middleOf = (box: PictureBox): Point => ({ x: box.x + box.w / 2, y: box.y + box.h / 2 });
-
 /** This function gives the point of the border of a box on the line from its middle to a different point. */
 function borderOf(box: PictureBox, to: Point): Point {
-  const from = middleOf(box);
+  const from = rectCenter(box);
   const [dx, dy] = [to.x - from.x, to.y - from.y];
   const part = Math.min(dx === 0 ? Infinity : box.w / 2 / Math.abs(dx), dy === 0 ? Infinity : box.h / 2 / Math.abs(dy), 1);
   return { x: from.x + dx * part, y: from.y + dy * part };
@@ -67,7 +65,7 @@ function placed(parts: SceneRead["parts"]): SceneModel<GraphModel> {
     if (source === undefined || target === undefined) return [];
     const own = (cornersOf.get(keyIn(row)) ?? []).map((corner): Point => ({ x: numberIn(corner, "x"), y: numberIn(corner, "y") }));
     if (own.length === 1) faults.push({ pointer: `/routes/${String(row.index)}`, part: `routes[${String(row.index)}]`, message: "the route has 1 corner, and it needs its two ends" });
-    const points = own.length >= 2 ? own : [borderOf(source, middleOf(target)), borderOf(target, middleOf(source))];
+    const points = own.length >= 2 ? own : [borderOf(source, rectCenter(target)), borderOf(target, rectCenter(source))];
     items.push(itemOf("routes", row, `from ${textOf.get(source.id) ?? ""} to ${textOf.get(target.id) ?? ""}`));
     return [{ id: recordName("routes", keyIn(row)), source: source.id, target: target.id, path: pathOf(points) }];
   });

@@ -1,4 +1,4 @@
-/** The typed reads of the good rows of a scene. The reader has checked each value, so a read never fails. */
+/** The typed reads of the good rows of a scene. The reader has checked each value, so a read does not fail. */
 import type { Point3 } from "@mark1russell7/layout-contract";
 import type { LatLon } from "@mark1russell7/geo";
 import type { Level } from "../marks/levels.ts";
