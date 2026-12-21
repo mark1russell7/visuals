@@ -2030,7 +2030,7 @@ createDag(document.querySelector("#finish")!, {
 
 ## The telemetry of a render
 
-The line chart and the table of a shape record each render with a span and two metrics. The page gives them its tracer and its meter.
+The line chart, the lanes and the table of a shape record each render with a span and two metrics. The page gives them its tracer and its meter.
 
 ```ts
 import { init } from "@mark1russell7/otel-ts";
@@ -2050,7 +2050,9 @@ createLine(document.body, { label: "Open items", data: { points: [{ time: 0, val
 - A render that throws has the status `ERROR`, the event `exception` and the attribute `error.type` on its span and its points.
 - No signal has the name of the chart or a text of its data.
 - An error of the tracer or the meter of the page does not stop the chart. With no telemetry, a render records nothing.
-- `mountLine` takes the same input `telemetry`. `CHART_METRICS`, `CHART_RENDER_SPAN` and `CHART_RENDER_ATTRIBUTES` give the names.
+- `mountLine` and `mountLanes` take the same input `telemetry`. The table of a lanes chart that cannot draw gets it too.
+- The marks of the lanes are the bars that the chart draws. Data with a fault has no bar.
+- `CHART_METRICS`, `CHART_RENDER_SPAN` and `CHART_RENDER_ATTRIBUTES` give the names.
 
 ## The entries and the colors of the charts
 

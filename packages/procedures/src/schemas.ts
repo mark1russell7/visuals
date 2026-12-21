@@ -5,6 +5,7 @@
 import type { LineData, LineFault, LineTable } from "@mark1russell7/visuals/charts/line";
 import type { ChartReference } from "@mark1russell7/visuals/charts/core";
 import type { Dag, DagFault, DagFinish, DagRun, DagSpread } from "@mark1russell7/visuals/charts/dag";
+import { LANES_FAULT_CODES, type LanesFault, type LanesTable, type SpanLanesOptions, type SpanRows } from "@mark1russell7/visuals/charts/lanes";
 import type { Rollout, RolloutFault, RolloutRow } from "@mark1russell7/visuals/charts/rollout";
 import type { ShapeCell, ShapeTable, ShapeTableColumn, ShapeTableFault, ShapeTablePart } from "@mark1russell7/visuals/charts/table";
 import * as z from "zod";
@@ -191,4 +192,42 @@ export const dagSpreadOutputSchema: z.ZodType<DagSpreadOutput> = z.object({
       bands: z.array(z.object({ band: bandSchema, from: z.number(), to: z.number(), count: z.number() })),
     })
     .nullable(),
+});
+
+/** The input of `charts.lanes`: the data of the shape `lanes`, and optionally the present and the first and last times of the picture. */
+export interface LanesInput extends SpanLanesOptions {
+  readonly data: SpanRows;
+}
+
+/** The schema of the input of `charts.lanes`. Each time is the count of milliseconds after 1970-01-01, 00:00 UTC. */
+export const lanesInputSchema: z.ZodType<LanesInput> = z
+  .object({
+    data: z.object({ spans: z.array(z.object({ lane: z.string(), start: z.number(), end: z.number(), label: z.string().nullish() })) }),
+    now: z.number().optional(),
+    from: z.number().optional(),
+    to: z.number().optional(),
+  })
+  .strict();
+
+/** One bar of the output of `charts.lanes`: the row of the span that it shows, its name and its times. */
+export interface LanesOutputBar {
+  /** The index of the row of the span in `data.spans`. */
+  readonly row: number;
+  readonly name: string;
+  readonly start: number;
+  readonly end: number;
+}
+
+/** The output of `charts.lanes`: the lanes with one bar for each row, the table of the lanes in UTC, and the faults. Data with a fault has no lane and no row. */
+export interface LanesOutput extends LanesTable {
+  readonly lanes: readonly { readonly name: string; readonly bars: readonly LanesOutputBar[] }[];
+  readonly faults: readonly LanesFault[];
+}
+
+/** The schema of the output of `charts.lanes`. */
+export const lanesOutputSchema: z.ZodType<LanesOutput> = z.object({
+  lanes: z.array(z.object({ name: z.string(), bars: z.array(z.object({ row: z.number(), name: z.string(), start: z.number(), end: z.number() })) })),
+  head: z.array(z.string()),
+  rows: z.array(z.array(z.string())),
+  faults: z.array(z.object({ code: z.enum(LANES_FAULT_CODES), part: z.string(), message: z.string() })),
 });
