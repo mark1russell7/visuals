@@ -1,6 +1,7 @@
 import type { CapacityTheme } from "@mark1russell7/visuals/capacity-stage";
 import type { GlobeTheme } from "@mark1russell7/visuals/globe";
 import type { ArcsTheme, MarkersTheme } from "@mark1russell7/visuals/markers";
+import type { ZoomColors } from "@mark1russell7/visuals/zoom";
 import type { RoomTheme } from "./room-solids.ts";
 import type { ThreadTheme } from "./thread/looks.ts";
 
@@ -78,6 +79,14 @@ export function capacityTheme(): CapacityDemoTheme {
     accent: color("--highlight-strong"),
     field: [],
   };
+}
+
+/** The theme of the zoom demo: the colors of the boxes on the stage and in the flat picture. */
+export interface ZoomDemoTheme extends CapacityTheme, ZoomColors {}
+
+/** This function makes the theme of the zoom demo from the colors of the page. The two pictures use the same record. */
+export function zoomTheme(): ZoomDemoTheme {
+  return { ...capacityTheme(), ink: color("--ink"), surface: color("--page") };
 }
 
 /**

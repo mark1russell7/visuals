@@ -20,6 +20,12 @@ The data of the charts of `@mark1russell7/visuals` as procedures of `@procedures
 | `capacity.check` | `{ marks }` | The faults of a list of capacity marks, each with its mark and its part. | `checkCapacity` of `/capacity` |
 | `capacity.text` | `{ marks, time? }` | The level, the values and one line of text of each mark, and the faults. | `capacityText` of `/capacity` |
 | `capacity.picture` | `{ marks, colors, time?, width?, widest? }` | The flat picture of each mark as SVG with its text, and the faults. | `drawCapacity` of `/capacity` |
+| `lens.coverage` | `{ catalog, lenses }` | The count of the parts with a lens for each level, each part with no lens, and the faults of the catalog. | `lensCoverage` of `/lens` |
+| `lens.states` | `{ lanes, time }` | The state, the level and the text of each lane of a story at a time. | `laneAt` and `laneText` of `/lens` |
+| `tokens.check` | `{ tokens }` | The faults of a list of tokens that move along links. | `checkTokens` of `/marks` |
+| `tokens.place` | `{ tokens, time }` | The place and one line of text of each token at a time, and the faults. | `tokenPlace` of `/marks` and `tokenLine` of `/capacity` |
+| `tour.check` | `{ stops }` | The faults of the stops of a guided tour, each with its part. | `checkTour` of `/tour` |
+| `zoom.boxes` | `{ root, place, zoom, open, thresholds }` | The boxes of a nest that a flat picture shows at a zoom, and which of them are open. | `nestBox` of `/capacity`, `openBoxes` and `zoomParts` of `/zoom` |
 
 ```ts
 import { createRegistry, invokePath, outputValue } from "@procedures/client";
@@ -46,7 +52,7 @@ const table = outputValue(await invokePath(path, { shape: "graph", data }, { reg
 
 ## Telemetry
 
-- Each call gets the span `charts.<name> model` or `capacity.<name> model`, inside the span of the call. It has the counts of the input and of the output.
+- Each call gets the span `charts.<name> model`, `capacity.<name> model`, `lens.<name> model`, `tokens.<name> model`, `tour.<name> model` or `zoom.<name> model`, inside the span of the call. It has the counts of the input and of the output.
 - Each call gets a point of `visuals.charts.calls` and of `visuals.charts.call.duration`, in seconds. A failed call has the attribute `error.type`.
 - Each call gets a log record of otel-ts in the trace of the span.
 - No signal has a text of the data of a chart.

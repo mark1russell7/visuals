@@ -542,7 +542,9 @@ if (capacityScene !== null) {
   check("the picture names its marks", await until(() => capacityNames() >= 3, 8000), capacityNames());
 }
 const flatMarks = $$("#capacity-cards svg");
-check("the list has a flat picture of each type and of the switch", flatMarks.length === 6, flatMarks.length);
+// One picture for each of the four types, the switch and the packets. The packets card moves with the time, as the belt and the beam do.
+check("the list has a flat picture of each type, of the switch and of the packets", flatMarks.length === 7, flatMarks.length);
+check("the packets card has its own flat picture and a name", $$(`${capacityCard("packets")} svg`).length === 1 && /^Packets?[^:]*: .+\.$/.test($(capacityCard("packets"))?.getAttribute("aria-label") ?? ""), $(capacityCard("packets"))?.getAttribute("aria-label"));
 check("each flat picture has a size, and fits in its card", flatMarks.every((picture) => picture.getBoundingClientRect().height > 30 && picture.getBoundingClientRect().right <= (picture.parentElement?.getBoundingClientRect().right ?? 0)), flatMarks.map((picture) => picture.getBoundingClientRect().height));
 check("each card has a name with its values", $$("#capacity-cards .capacity-card").every((card) => /^[^:]+: .+\.$/.test(card.getAttribute("aria-label") ?? "")), $$("#capacity-cards .capacity-card").map((card) => card.getAttribute("aria-label")));
 check("the flat pictures have the colors of the page", $(`${capacityCard("load")} [data-part="fill"]`)?.getAttribute("stroke") === getComputedStyle(document.documentElement).getPropertyValue("--level-over").trim(), $(`${capacityCard("load")} [data-part="fill"]`)?.getAttribute("stroke"));

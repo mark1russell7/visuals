@@ -35,3 +35,19 @@ export {
   type PartSide,
   type PartState,
 } from "./marks/part.ts";
+export {
+  checkTokens,
+  tokenHops,
+  tokenLink,
+  tokenPlace,
+  tokenSpan,
+  tokenTimes,
+  type TokenFault,
+  type TokenFaultCode,
+  type TokenHop,
+  type TokenLink,
+  type TokenLinkOptions,
+  type TokenMark,
+  type TokenPlace,
+  type TokenTiming,
+} from "./marks/tokens.ts";

@@ -10,6 +10,7 @@ import * as floor from "./floor.ts";
 import * as globeStill from "./globe-still.ts";
 import * as globe from "./globe.ts";
 import * as graph from "./graph.ts";
+import * as lens from "./lens.ts";
 import * as orbits from "./orbits.ts";
 import * as scrubber from "./scrubber.ts";
 import * as slabs from "./slabs.ts";
@@ -46,12 +47,13 @@ const records = [
   catalog.FLOOR_SCENE_RECORD,
   catalog.SLABS_SCENE_RECORD,
   catalog.CAPACITY_SCENE_RECORD,
+  catalog.LENS_SCENE_RECORD,
   catalog.GRAPH_SCENE_RECORD,
   catalog.SCRUBBER_SCENE_RECORD,
 ];
 type Record = (typeof records)[number];
 
-const modules = { capacity, floor, globe, "globe-still": globeStill, graph, orbits, scrubber, slabs, stage } as unknown as { readonly [name: string]: { readonly [name: string]: Mount } };
+const modules = { capacity, floor, globe, "globe-still": globeStill, graph, lens, orbits, scrubber, slabs, stage } as unknown as { readonly [name: string]: { readonly [name: string]: Mount } };
 const mountOf = ({ module: { href, export: name } }: Record): Mount => modules[href.split("/").pop()!.replace(/\.js$/, "")]![name]!;
 
 afterEach(() => {

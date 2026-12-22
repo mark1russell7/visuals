@@ -1,13 +1,13 @@
 import { h } from "@mark1russell7/site-pages/chrome";
 import { fitView, replayOf } from "@mark1russell7/visuals";
-import { capacityAnchor, capacitySigns, capacityText, drawCapacity, drawPart, type CapacityMark } from "@mark1russell7/visuals/capacity";
+import { capacityAnchor, capacitySigns, capacityText, drawCapacity, drawPart, drawTokens, tokenLine, type CapacityMark } from "@mark1russell7/visuals/capacity";
 import { createCapacity, createNest } from "@mark1russell7/visuals/capacity-stage";
 import { createLabels } from "@mark1russell7/visuals/labels";
-import { createArcs, createMarkers, signReach } from "@mark1russell7/visuals/markers";
-import { partPorts, type LinkMark, type Mark } from "@mark1russell7/visuals/marks";
+import { createArcs, createMarkers, createTokens, signReach } from "@mark1russell7/visuals/markers";
+import { partPorts, tokenPlace, type LinkMark, type Mark, type TokenMark } from "@mark1russell7/visuals/marks";
 import { createScrubber } from "@mark1russell7/visuals/scrubber";
 import { createStage, stackContents, type Stage } from "@mark1russell7/visuals/three";
-import { CAPACITY_LINKS, CAPACITY_MARKS, CAPACITY_TIMES, NEST_MARKS, NEST_PARENTS, STAGE_MARKS, SWITCH } from "./capacity-sample.ts";
+import { CAPACITY_LINKS, CAPACITY_MARKS, CAPACITY_TIMES, CAPACITY_TOKENS, NEST_MARKS, NEST_PARENTS, STAGE_MARKS, SWITCH } from "./capacity-sample.ts";
 import { capacityTheme, onThemeChange, type CapacityDemoTheme } from "./colors.ts";
 
 /** The elements of the page that the capacity demo uses. */
@@ -26,7 +26,7 @@ export interface CapacityElements {
   readonly cards: HTMLElement;
 }
 
-type Value = CapacityMark | LinkMark | Mark;
+type Value = CapacityMark | LinkMark | Mark | TokenMark;
 
 /** The smallest distance between the name of a mark and an edge of the picture, in CSS pixels. */
 const NAME_EDGE = 2;
@@ -38,6 +38,20 @@ interface Card {
   readonly line: (time: number) => string;
   /** The picture changes with the time. */
   readonly moves: boolean;
+}
+
+/** This function draws the way of the packets from the front, with each packet at its place at a time. The picture is 320 by 80 pixels. */
+function drawPackets(theme: CapacityDemoTheme, time: number): string {
+  const to = ({ x, y }: { readonly x: number; readonly y: number }): { x: number; y: number } => ({ x: 14 + (x + 4.4) * 46, y: 72 - y * 11 });
+  const ways = (CAPACITY_TOKENS[0]?.hops ?? []).map(({ points }) => `<polyline points="${points.map((point) => `${to(point).x.toFixed(1)},${to(point).y.toFixed(1)}`).join(" ")}" fill="none" stroke="${theme.track}" stroke-width="3"/>`);
+  const title = `<text x="0" y="14" font-weight="600" font-size="14" fill="currentColor">Packets</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 80" width="320" height="80">${title}${ways.join("")}${drawTokens(CAPACITY_TOKENS, time, { colors: theme, to })}</svg>`;
+}
+
+/** This function gives the lines of the packets that are on their way at a time. */
+function packetsLine(time: number): string {
+  const lines = CAPACITY_TOKENS.filter((token) => tokenPlace(token, time) !== undefined).map((token) => tokenLine(token, time));
+  return lines.length === 0 ? "Packets: no packet is on its way." : lines.join(" ");
 }
 
 /**
@@ -58,11 +72,13 @@ export function startCapacity(elements: CapacityElements): void {
   const ports = partPorts(SWITCH);
   const markers = createMarkers([...capacitySigns(named), ...ports]);
   const arcs = createArcs(CAPACITY_LINKS, { style: () => "dashed", width: 0.05 });
+  const tokens = createTokens(CAPACITY_TOKENS, { radius: 0.12 });
+  tokens.setTime(time);
   const names = createLabels(elements.picture, {
     labels: named.map((mark) => ({ record: mark.record, at: capacityAnchor(mark), text: mark.label, kind: mark.kind, clear: signReach(mark.level) })),
     edge: NAME_EDGE,
   });
-  const content = stackContents<Value, CapacityDemoTheme>([capacity, createNest(NEST_MARKS, NEST_PARENTS), arcs, markers, names]);
+  const content = stackContents<Value, CapacityDemoTheme>([capacity, createNest(NEST_MARKS, NEST_PARENTS), arcs, tokens, markers, names]);
   const stage: Stage<Value, CapacityDemoTheme> | undefined = createStage<Value, CapacityDemoTheme>(elements.picture, {
     content,
     theme,
@@ -88,6 +104,9 @@ export function startCapacity(elements: CapacityElements): void {
     const mark = CAPACITY_MARKS.find((each) => each.record === record);
     if (mark !== undefined) return capacityText(mark, { time }).line;
     if (record === SWITCH.record) return drawPart(SWITCH, theme).line;
+    const token = CAPACITY_TOKENS.find((each) => each.record === record);
+    if (token !== undefined) return tokenLine(token, time);
+    if (record === "packets") return packetsLine(time);
     return [...STAGE_MARKS, ...NEST_MARKS, ...CAPACITY_LINKS, ...ports].find((each) => each.record === record)?.label ?? "";
   };
 
@@ -99,6 +118,7 @@ export function startCapacity(elements: CapacityElements): void {
       moves: mark.type === "belt" || mark.type === "beam",
     })),
     { record: SWITCH.record, draw: (colors) => drawPart(SWITCH, colors, { mostHeight: 80 }).svg, line: () => drawPart(SWITCH, theme).line, moves: false },
+    { record: "packets", draw: drawPackets, line: packetsLine, moves: true },
   ];
   const parser = new DOMParser();
   const items = cards.map((card) => {
@@ -165,6 +185,7 @@ export function startCapacity(elements: CapacityElements): void {
     onChange: (replay) => {
       time = replay.at;
       capacity.setTime(time);
+      tokens.setTime(time);
       draw(false);
       paint();
       stage?.refresh();

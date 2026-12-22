@@ -7,6 +7,7 @@ export {
   GRAPH_INSET,
   GRAPH_NODE_LIMIT,
   GRAPH_PICTURE_FAULT_CODES,
+  GRAPH_SIGN_SPACE,
   GRAPH_TEXT_LIMIT,
   checkGraph,
   graphPicture,
@@ -22,6 +23,7 @@ export {
   type GraphLayoutOptions,
   type GraphNodePicture,
   type GraphNodeRow,
+  type GraphNodeState,
   type GraphPicture,
   type GraphPictureFault,
   type GraphPictureFaultCode,
@@ -30,5 +32,6 @@ export {
   type TreeData,
   type TreeNodeRow,
 } from "./graph-model.ts";
+export { FIT_SIGNS, FIT_TONES, type FitChip, type FitTone } from "./fit-chip.ts";
 export { GRAPH_WORDS, createGraph, type GraphLook, type GraphOptions, type GraphView, type GraphWords } from "./graph-view.ts";
 export { mountGraph, mountTree, type GraphMount, type GraphMountInput, type GraphPicked, type GraphProps } from "./graph-mount.ts";

@@ -1,5 +1,5 @@
 import { beltGate, flatNest, nestBox, nestMark, nestParents, partBlock, slotStates, type BeamMark, type BeltMark, type CapacityMark, type NestParents } from "@mark1russell7/visuals/capacity";
-import { portFrame, type LinkMark, type PartMark } from "@mark1russell7/visuals/marks";
+import { portFrame, tokenHops, tokenLink, type LinkMark, type PartMark, type TokenMark } from "@mark1russell7/visuals/marks";
 
 // The sample of the capacity demo. Each value is made up: the computer, its machines, the queue and the switch.
 // The y axis goes up, and the marks stand on the plane y = 0.
@@ -144,8 +144,20 @@ export const NEST_PARENTS: NestParents = nestParents([HOST]);
 /** The marks of a capacity that the stage draws: one of each type, the gate and the body of the switch. */
 export const STAGE_MARKS: readonly CapacityMark[] = [...CAPACITY_MARKS, ...(GATE === undefined ? [] : [GATE]), partBlock(SWITCH)];
 
+/** The link between the memory and the computer. The packets of the switch go along it. */
+const STORE_LINK: LinkMark = {
+  type: "link",
+  record: "reads",
+  kind: "reads",
+  level: "ok",
+  label: "The computer reads the memory",
+  from: { record: "memory", at: { x: -2.1, y: 2.2, z: -2 } },
+  to: { record: "host", at: { x: 1, y: 2, z: -2 } },
+};
+
 /** The links of the sample. The stage draws each of them as an arc. */
 export const CAPACITY_LINKS: readonly LinkMark[] = [
+  STORE_LINK,
   {
     type: "link",
     record: "runs-on",
@@ -156,3 +168,18 @@ export const CAPACITY_LINKS: readonly LinkMark[] = [
     to: { record: "host", at: { x: 1, y: 2, z: -2 } },
   },
 ];
+
+/** The ways of a packet: along the beam to the memory, up in the memory, and on the arc to the computer. */
+const PACKET_WAY = [
+  { link: "traffic", points: [TRAFFIC.from.at, TRAFFIC.to.at] },
+  { link: "memory", points: [TRAFFIC.to.at, STORE_LINK.from.at] },
+  tokenLink(STORE_LINK, { arc: "dashed" }),
+];
+
+/** The packets of the sample. Each of them goes from the switch to the computer. The third packet is slow. */
+export const CAPACITY_TOKENS: readonly TokenMark[] = [
+  { start: 0.5, speed: 2, level: "ok" as const },
+  { start: 4, speed: 2, level: "ok" as const },
+  { start: 5, speed: 0.8, level: "near" as const },
+  { start: 11, speed: 2, level: "unknown" as const },
+].map(({ level, ...timing }, index) => ({ type: "token", record: `packet-${String(index + 1)}`, kind: "packet", level, label: `Packet ${String(index + 1)}`, hops: tokenHops(PACKET_WAY, { ...timing, wait: 0.3 }) }));

@@ -2,7 +2,7 @@
 
 3D stages for data. A stage is one canvas of three.js with a camera that a person moves. The content of the stage is your data.
 
-The package has the entries and the four style sheets of this list:
+The package has the entries and the five style sheets of this list:
 
 - The entry `.` has the camera maths and the model of a replay. It needs no browser, and it does not need `three`.
 - The entry `/marks` has the marks that a viewer draws, as plain data. It needs no browser, and it does not need `three`.
@@ -11,6 +11,13 @@ The package has the entries and the four style sheets of this list:
 - The entry `/markers` has a content that draws the marks on a stage. It also needs `three`.
 - The entry `/capacity` has the marks of a capacity and of its work, as plain data and as flat pictures in SVG. It needs no browser, and it does not need `three`.
 - The entry `/capacity-stage` has a content that draws these marks on a stage. It also needs `three`.
+- The entry `/lens` has the lenses of a system. They tell when each level finds a fault, and which parts have no lens. It does not need `three`.
+- The entry `/lens-stage` has a content that draws the same levels as planes on a stage. It also needs `three`.
+- The entry `/zoom` has boxes in boxes that open at a zoom, as plain data and as a flat picture. It does not need `three`.
+- The entry `/zoom-stage` has a content that opens the same boxes when the camera comes near. It also needs `three`.
+- The entry `/tour` has a guided tour of a picture: a card with a text for each stop, and its buttons. It does not need `three`.
+- The file `/tour.css` is the style sheet of the tour. A page loads it after `/charts.css`.
+- The file `/lens.css` is the style sheet of the timeline. A page loads it after `/charts.css`.
 - The entry `/scrubber` has a control that sets the time of a picture. It needs a browser, and it does not need `three`.
 - The file `/scrubber.css` is the style sheet of the scrubber.
 - The entry `/labels` has the labels of a stage: a short text next to a point, as an element of the page. It needs a browser.
@@ -52,7 +59,7 @@ These records have one shape of rows each:
 npm install @mark1russell7/visuals three
 ```
 
-A package that uses only the entries `.`, `/marks`, `/capacity`, `/scrubber`, `/graph`, `/slabs` and `/charts` does not install `three`.
+A package that uses only the entries `.`, `/marks`, `/capacity`, `/lens`, `/zoom`, `/tour`, `/scrubber`, `/graph`, `/slabs` and `/charts` does not install `three`.
 
 ## A stage
 
@@ -833,6 +840,34 @@ No state is in the color alone:
 - In the flat picture, a used part is solid, a held part has a hatch, and a free part has only its line.
 - On a stage, a held part is thinner than a used part, and a free part is clear. A used cell of a grid is tall, and a free cell is flat.
 
+## Things that move along links
+
+A token is a thing that moves along a path of links, for example a packet or a request. Its place is a function of the time only. Thus a flat picture, a picture in space and a line of text show the same instant.
+
+```ts
+import { drawTokens, tokenLine } from "@mark1russell7/visuals/capacity";
+import { createArcs, createTokens } from "@mark1russell7/visuals/markers";
+import { checkTokens, tokenHops, tokenLink, tokenPlace, tokenSpan, tokenTimes, type TokenMark } from "@mark1russell7/visuals/marks";
+
+const way = [tokenLink(toSwitch, { arc: "solid" }), tokenLink(toHost, { arc: "solid" })]; // two marks of the type `link`
+const packet: TokenMark = { type: "token", record: "packet-1", kind: "packet", level: "ok", label: "Packet 1", hops: tokenHops(way, { start: 0, speed: 2, wait: 0.5 }) };
+
+checkTokens([packet]); // => []: the token has no fault
+tokenPlace(packet, 1.2); // its point, its direction, its link and the complete part of the link
+tokenLine(packet, 1.2); // => "Packet 1: 40% of to-switch. OK."
+
+const flat = drawTokens([packet], 1.2, { colors, to: (at) => ({ x: at.x * 40, y: at.z * 40 }) }); // a group for your SVG
+const tokens = createTokens([packet]); // for `stackContents`, after `createArcs([toSwitch, toHost])`
+createScrubber(box, { replay: replayOf(tokenSpan([packet])), times: tokenTimes([packet]), onChange: ({ at }) => tokens.setTime(at) });
+```
+
+- Give a start and a speed, or the two times of each hop. The time and the speed are in the unit of the page.
+- Between two hops, a token waits at the end of the first hop. Before its first hop and after its last hop, it is not in the picture.
+- The form of a token tells its level. In space it is a ball, a pyramid, a cube or a ring. The flat picture uses the sign of the level.
+- A token has a smallest size in pixels, so a person sees it from far. The pointer finds it also near its edge.
+- The option `clock` moves the tokens with no scrubber. For a person who asks for less motion, the tokens move only with `setTime`.
+- `to` of `drawTokens` also gets the link and the part. A flat picture with its own routes puts the token on them.
+
 ## One record for a part in 2D and in 3D
 
 A part mark is a part of a system with a state and ports, for example a switch of a network. The flat form and the form in space use the same record.
@@ -865,6 +900,63 @@ const solid = [createCapacity([partBlock(part)]), createMarkers(partPorts(part))
 - The plan looks from above, and the front is at the bottom. Each port has the same place in the two forms.
 - A part that is on is solid. A part that waits has a hatch in the plan and is thin in space. A part that is off has only its line, or a clear box.
 - `portFrame` gives the end of a beam or of a link. A beam between two ports shows the traffic with moving pulses.
+
+## The lenses of a system
+
+A lens is one visual of a part of a system. It has named knobs, a pure model and its lanes. A lane tells when one level of the system finds a fault. A level can also recover from it, or get no sign of it.
+
+```ts
+import { quantity } from "@mark1russell7/quantity";
+import { bandOf, createLensLanes, lanesOf, lensCoverage, type Lens, type LensStack } from "@mark1russell7/visuals/lens";
+import { createLensStack } from "@mark1russell7/visuals/lens-stage";
+import "@mark1russell7/visuals/charts.css";
+import "@mark1russell7/visuals/lens.css";
+
+interface Settings {
+  readonly limit: number;
+}
+const program: Lens<Settings> = {
+  id: "program",
+  names: { title: "The program", label: "Program", short: "Prog", term: null },
+  knobs: ["limit"],
+  lanes: ({ limit }) => [
+    { id: "program", verdict: "detects", band: bandOf(quantity(limit, "s")), summary: "The limit ends.", facts: [], marks: [], measured: [], warning: null },
+  ],
+};
+const lanes = lanesOf([program], { limit: 5 });
+
+const timeline = createLensLanes(document.querySelector("#lanes")!, {
+  label: "A cut wire",
+  lanes,
+  names: () => program.names,
+  fault: { label: "The wire is out", end: null },
+  onTime: (time) => {
+    content.setTime(time);
+    stage?.refresh();
+  },
+});
+
+const stack: LensStack = {
+  hosts: [{ id: "client", label: "Client" }, { id: "server", label: "Server" }],
+  levels: [{ id: "link", label: "Link" }, { id: "program", label: "Program" }],
+  lanes: { program: { host: "client", level: "program" } },
+  wires: [{ id: "wire", label: "the wire", from: { host: "client", level: "link" }, to: { host: "server", level: "link" }, cut: true }],
+};
+const content = createLensStack(stack, lanes, { place: timeline.axis().place }); // for createStage
+```
+
+- Each time is a quantity with a unit. `say` prints a time in a unit that suits its size.
+- `createLensLanes` draws one row for each lane: its band, its events and its measured medians. The slider moves the time, and a table has each time as text.
+- `createLensStack` draws each level of each host as a plane. A plane fills until its lane has an answer. A sign tells the state, so the color is not the only source.
+- The record of a plane is the name of its lane. Thus the timeline and the stage share one selection.
+- `lensToken` makes a request that goes through the stack. With `lost`, it ends on the wire. `lensLabels` gives the names for `createLabels`.
+- `sequence` puts the stages of one story on one timeline. A stage starts when the stage before it passes.
+- `controlsOf` gives each knob one time for a page of many lenses.
+- `lensCoverage` counts the parts of a catalog that have a lens, for each level, and names each gap. A lens that goes away opens its gap again.
+- `lensSources` counts the three sources of a lens: the computed bands, the measured medians and the facts of a diagnosis. `withDiagnosis` adds these facts.
+- The package has no list of levels. The page gives its levels, for example the layers of a network.
+- A host of components mounts the same two pictures from rows: `mountLens` of `/scenes/lens` and `mountLensLanes` of `/scenes/lens-lanes`.
+- `checkLensStack` finds a lane, a wire or a level with an unknown name. Use it in a test of the page.
 
 ## The marks of a capacity on a stage
 
@@ -942,6 +1034,71 @@ const nest = createNest(
 - The length of a box is its part of the size of its parent, and `part` is its part of the height.
 - A box is always in its parent, with a margin, and two boxes in one parent do not touch. A small box keeps a smallest size.
 - The pick gives the deepest box below the pointer, and not the glass around it. `deepestNested` has the rule with no stage.
+
+### Boxes that open at a zoom
+
+A picture with each computer, each machine and each job has too many boxes for one screen. With `/zoom`, a box shows its parts only when it is large on the screen.
+
+```ts
+import { nestBox } from "@mark1russell7/visuals/capacity";
+import { aimRects, createPictureStage } from "@mark1russell7/visuals/graph";
+import { createZoomPicture, zoomRect, type ZoomColors, type ZoomOptions } from "@mark1russell7/visuals/zoom";
+import { createZoomNest } from "@mark1russell7/visuals/zoom-stage";
+
+const computer = nestBox({ record: "computer-1", size: 64, children: [{ record: "vm-1", size: 32, children: [{ record: "job-1", size: 8 }] }] }, { x: 0, z: 0, w: 4, d: 2, h: 2 }, { margin: 0.1 });
+const options: ZoomOptions = { item: (record) => ({ label: record }), onOpen: (open) => console.log([...open]) };
+const colors: ZoomColors = { levels: { unknown: "#6b7280", ok: "#1f5fa8", near: "#d9662f", over: "#c62f2f" }, accent: "#f2b705", ink: "#1c1c1a", surface: "#ffffff" };
+
+const flat = createPictureStage(document.querySelector<HTMLElement>("#computers")!, {
+  content: createZoomPicture([computer], options),
+  theme: colors,
+  label: "The computers",
+  limits: { min: 1, max: 5000 },
+});
+flat?.setView(aimRects([zoomRect(computer.children[0]!)], { least: 1 })); // go in: the machine opens
+const nest = createZoomNest([computer], options); // the same boxes for a stage
+```
+
+- A box opens at 200 pixels and closes below 170 pixels, so a small move of the camera does not open and close it again and again. `thresholds` changes the two sizes. A picture with a short side below 480 pixels has smaller sizes.
+- The parts grow from the middle of the box, and its name goes to the top. A person who asks for less motion gets no move.
+- The size on a flat picture is the side of the square with the same area. A box that fills the picture on one axis also opens. On a stage, the size is the side of the cube with the same volume.
+- The parts of a closed box cost nothing: the picture does not have them, and the pointer does not find them.
+- A pick has the way to the box in `path`. `zoomPath` gives the boxes of the same way, for a line of names that goes back out.
+- `openBoxes` has the rule with no picture, and `createZoomLevels` has the rule with its time.
+- For names on a stage, put `createLabels` after the nest in `stackContents`. Then `onOpen` tells which names to show.
+
+### A guided tour of a picture
+
+A large picture has too much for a first look. With `/tour`, a card takes the reader from stop to stop, and the page moves the camera, the selection and the time.
+
+```ts
+import { createTour, type TourStop } from "@mark1russell7/visuals/tour";
+import "@mark1russell7/visuals/charts.css";
+import "@mark1russell7/visuals/tour.css";
+
+interface Stop extends TourStop {
+  readonly view: string; // the fields of the page
+  readonly record?: string;
+}
+const stops: readonly Stop[] = [
+  { id: "all", title: "Two computers", text: "Each plane is one level of a computer.", view: "all" },
+  { id: "wire", title: "The wire goes out", text: "The network card finds it first.", view: "wire", record: "link" },
+];
+createTour<Stop>(document.querySelector<HTMLElement>("#tour")!, {
+  label: "A tour of one fault",
+  stops,
+  onStop: ({ view, record }) => {
+    stage.setView(view); // with less motion, the stage moves with no animation
+    stage.select(record);
+  },
+  onClose: () => document.querySelector<HTMLButtonElement>("#start-tour")!.focus(),
+});
+```
+
+- The reader goes with the buttons, or with the arrow keys and `Home` while a button has the focus. `Escape` closes the tour.
+- The button Play goes to the next stop after 8 seconds. `interval` changes the time. A tour out of view waits.
+- `checkTour` finds a stop with no title or text, and two stops with one id. Use it in a test of the page.
+- An error of `onStop` stops the tour, and the tour shows it in words.
 
 ## A board of slabs
 
@@ -1910,6 +2067,7 @@ chart.setInput({ shape: "tree", data: { nodes: [{ id: "lead" }, { id: "web", par
 - The entry `/charts/graph` holds the code of `ireko`, so a page with no bundler loads it. It has its own size budget. The router has approximately 1 MB of code, so it is not in this entry.
 - `graphPictureFaults` gives the faults of a picture: a node with no box, two boxes that overlap, or an edge off its two boxes. The tests and the view use it.
 - `checkGraph` gives the faults of the data: an id two times, an edge to a missing node, a cycle of parents, or over 400 nodes. The view then shows the fault and the table of the data.
+- A node can have a `state`, for example `done`, and a `tone` of the status palette. Its box then has the sign of the tone. The legend, the readout, the summary and the table give the word.
 - A label that is longer than 32 characters ends with `…` in its box. The readout and the table show the full label.
 - The view does not draw an edge from a node to itself. It logs each part that it does not draw, the findings of `ireko` and the faults of the data to the option `logger`.
 - A click on a box or the slider chooses a node. The readout shows its edges, and the edges of the chosen node have more color.
@@ -2249,11 +2407,13 @@ A record tells which data the component takes, which props it has, which events 
 | `scene.floor` | `/scenes/floor`, `mountFloor` | `scene-floor` | Marks with panels of details on the floor. |
 | `scene.slabs` | `/scenes/slabs`, `mountSlabs` | `scene-slabs` | A board of slabs. |
 | `scene.capacity` | `/scenes/capacity`, `mountCapacity` | `scene-capacity` | A capacity and its work. |
+| `scene.lens` | `/scenes/lens`, `mountLens` | `scene-lens` | The levels of each host as planes, at one time of a fault. |
+| `scene.lens-lanes` | `/scenes/lens-lanes`, `mountLensLanes` | `scene-lens` | The lanes of the same fault, with a cursor. Its event `time` gives the time to `scene.lens`. |
 | `scene.graph` | `/scenes/graph`, `mountGraph` | `scene-picture` or `graph` | Boxes and edges on a flat canvas that a person moves. |
 | `scene.scrubber` | `/scenes/scrubber`, `mountScrubber` | `scene-moments` | The time control. Its event `time` gives the time to other blocks. |
 
 The entry `/catalog` does not import `three`. Only the module of a scene does, so a page loads it when it shows that scene.
-The still globe, the flat picture and the time control need no `three`.
+The still globe, the flat picture, the lanes and the time control need no `three`.
 
 ```ts
 import { checkCatalog } from "@mark1russell7/splay/catalog";

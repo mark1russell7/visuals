@@ -5,6 +5,8 @@
 @import "@mark1russell7/visuals/labels.css";
 @import "@mark1russell7/visuals/floor.css";
 @import "@mark1russell7/visuals/charts.css";
+@import "@mark1russell7/visuals/lens.css";
+@import "@mark1russell7/visuals/tour.css";
 @import "@mark1russell7/site-pages/scroll-cue.css";
 
 /* The colors of the page, then the colors of the chart. The globe reads the colors of the chart from here. */
@@ -301,6 +303,7 @@ button {
 
 /* The time of the picture: the scrubber of the package, with the colors of the page. It is as wide as the globe. */
 .time,
+.lens-time,
 .capacity-time {
   --scrubber-ink: var(--ink);
   --scrubber-quiet: var(--quiet);
@@ -312,6 +315,7 @@ button {
 }
 
 /* The time of the marks of a capacity is as wide as their picture. */
+.lens-time,
 .capacity-time {
   width: 100%;
 }
@@ -582,6 +586,116 @@ button {
   box-shadow: inset 3px 0 0 var(--ink);
 }
 
+/* The zoom: three computers on a stage at the left, and the same computers as a flat picture at the right. */
+.plate-zoom {
+  margin-top: 4rem;
+}
+
+.plate-zoom h2 {
+  margin-top: 0;
+}
+
+.zoom {
+  --labels-ink: var(--ink);
+  --labels-halo: var(--page);
+  --labels-size: 0.875rem;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+}
+
+.zoom-flat {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+}
+
+.zoom-path {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  min-height: 2.75rem;
+  align-items: center;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.zoom-path li + li::before {
+  content: "/" / "";
+  margin-right: 0.5rem;
+  color: var(--quiet);
+}
+
+.zoom-path span {
+  padding: 0 0.25rem;
+}
+
+.zoom-path button {
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* The lenses: the levels of two computers at the left, and the timeline of the same lanes at the right. */
+.plate-lens {
+  margin-top: 4rem;
+}
+
+.plate-lens h2 {
+  margin-top: 0;
+}
+
+.lens {
+  --labels-ink: var(--ink);
+  --labels-halo: var(--page);
+  --labels-size: 0.875rem;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+}
+
+.lens-readout {
+  min-height: 4.5em;
+}
+
+.lens-title {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1rem;
+}
+
+.lens-count {
+  margin: 0 0 0.5rem;
+}
+
+.lens-levels {
+  display: grid;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lens-levels li {
+  display: grid;
+  grid-template-columns: 5rem 5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.lens-levels meter {
+  width: 100%;
+}
+
+.lens-gaps {
+  color: var(--quiet);
+  font-size: 0.875rem;
+}
+
 /* The conversation: the third plate. Its picture is as wide as the page, so the card of a box has a column in the picture. */
 .plate-thread {
   margin-top: 4rem;
@@ -660,6 +774,8 @@ button {
   text-align: start;
 }
 
+.plate-lens .views button[aria-pressed="true"],
+.plate-zoom .views button[aria-pressed="true"],
 .plate-heat .views button[aria-pressed="true"] {
   border-color: var(--link);
   box-shadow: inset 0 0 0 1px var(--link);
