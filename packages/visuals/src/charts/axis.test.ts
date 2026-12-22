@@ -1,6 +1,6 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { axisPart, axisText, niceAxis, tickStep, tightAxis, valueText, type ChartAxis } from "./axis.ts";
+import { axisPart, axisText, fixedAxis, logAxis, niceAxis, tickStep, tightAxis, valueText, type ChartAxis } from "./axis.ts";
 
 /** The axis of a chart with no value. */
 const EMPTY: ChartAxis = { min: 0, max: 1, step: 1, ticks: [0, 1] };
@@ -330,5 +330,120 @@ describe("valueText", () => {
         expect(Number(text)).toBeCloseTo(value, 9);
       }),
     );
+  });
+});
+
+describe("logAxis", () => {
+  /** A value of a log axis: from a millionth to a thousand million. */
+  const anyFar = fc.tuple(fc.integer({ min: 100, max: 999 }), fc.integer({ min: -8, max: 7 })).map(([digits, power]) => digits * 10 ** power);
+  const anySigned = fc.oneof(fc.constant(0), anyFar, anyFar.map((value) => -value));
+  /** Two values in order, with 0 and negative values, and the smallest distance from 0 of the values. */
+  const anyEnds = fc.tuple(anySigned, anySigned).map(([a, b]) => ({ low: Math.min(a, b), high: Math.max(a, b), near: Math.min(...[a, b].filter((value) => value !== 0).map(Math.abs)) }));
+
+  it("has ticks at 1, 2 and 5 times each power of 10, and an equal length for each equal factor", () => {
+    const axis = logAxis(1, 100, 6);
+    expect(axis).toEqual({ min: 1, max: 100, step: 1, ticks: [1, 2, 5, 10, 20, 50, 100], log: 0 });
+    expect(axisPart(axis, 10)).toBeCloseTo(0.5);
+    expect(axisPart(axis, 2) - axisPart(axis, 1)).toBeCloseTo(axisPart(axis, 20) - axisPart(axis, 10));
+  });
+
+  it("grows each end to a tick, and has no error of a power of 10", () => {
+    expect(logAxis(0.3, 0.7, 6)).toMatchObject({ min: 0.2, max: 1, ticks: [0.2, 0.5, 1] });
+    expect(logAxis(3e-7, 4e22, 5)).toMatchObject({ min: 2e-7, max: 5e22 });
+  });
+
+  it("has only powers of 10 when 1, 2 and 5 are too many ticks", () => {
+    expect(logAxis(1, 1000, 5).ticks).toEqual([1, 10, 100, 1000]);
+    expect(logAxis(0.5, 3000, 5).ticks).toEqual([1, 10, 100, 1000]);
+    expect(logAxis(1, 1e8, 5).ticks).toEqual([1, 100, 10_000, 1_000_000, 100_000_000]);
+    // A range with one power of 10 also has its ends.
+    expect(logAxis(2, 50, 3).ticks).toEqual([2, 10, 50]);
+    expect(logAxis(2, 50, 1).ticks).toEqual([2, 50]);
+  });
+
+  it("is a symmetric log for a range that starts at 0", () => {
+    const axis = logAxis(0, 600, 5, { near: 1 });
+    expect(axis).toMatchObject({ min: 0, max: 1000, log: 1, ticks: [0, 10, 100, 1000] });
+    expect([axisPart(axis, 0), axisPart(axis, 1000)]).toEqual([0, 1]);
+    // The smallest value is not at the place of 0.
+    expect(axisPart(axis, 1)).toBeGreaterThan(0.09);
+    // With no `near`, the axis is almost linear to a thousandth of its end.
+    expect(logAxis(0, 600).log).toBe(1);
+  });
+
+  it("has the same place on each side of 0 for a value and its negative value", () => {
+    const axis = logAxis(-100, 100, 5, { near: 1 });
+    expect(axis.ticks).toEqual([-100, -10, 0, 10, 100]);
+    expect(axisPart(axis, 0)).toBeCloseTo(0.5);
+    expect(axisPart(axis, 30) + axisPart(axis, -30)).toBeCloseTo(1);
+    expect(logAxis(-500, -20, 5, { near: 20 })).toMatchObject({ min: -500, max: -20, ticks: [-500, -200, -100, -50, -20] });
+  });
+
+  it("shows one value in the middle of a range, and does not go below the floor", () => {
+    expect(logAxis(5, 5)).toMatchObject({ min: 2, max: 10 });
+    expect(logAxis(3, 3, 5, { floor: 3 })).toMatchObject({ min: 3, max: 5 });
+    expect(logAxis(0, 0, 5, { floor: 0 })).toMatchObject({ min: 0, max: 1 });
+  });
+
+  it("has whole ticks for a count", () => {
+    const { ticks } = logAxis(0, 40, 8, { floor: 0, whole: true, near: 1 });
+    expect(ticks.every(Number.isInteger)).toBe(true);
+    expect(logAxis(0, 40, 8, { whole: true, near: 0.01 }).log).toBe(1);
+  });
+
+  it("gives the axis from 0 to 1 for values that are not finite or not in order", () => {
+    for (const [low, high] of [[Number.NaN, 1], [1, Infinity], [2, 1]] as const) expect(logAxis(low, high)).toEqual(EMPTY);
+  });
+
+  it("has each value in its range, keeps the order of the values, and gives a finite place", () => {
+    fc.assert(
+      fc.property(anyEnds, anyCount, fc.double({ min: 0, max: 1, noNaN: true }), fc.double({ min: 0, max: 1, noNaN: true }), ({ low, high, near }, count, a, b) => {
+        const axis = logAxis(low, high, count, { near });
+        expect(axis.min).toBeLessThanOrEqual(low);
+        expect(axis.max).toBeGreaterThanOrEqual(high);
+        const [first, second] = [low + Math.min(a, b) * (high - low), low + Math.max(a, b) * (high - low)];
+        const places = [axis.min, low, first, second, high, axis.max].map((value) => axisPart(axis, value));
+        expect(places[0]).toBe(0);
+        expect(places[5]).toBeCloseTo(1, 12);
+        places.slice(1).forEach((place, at) => expect(place).toBeGreaterThanOrEqual((places[at] ?? 0) - 1e-9));
+        // Two values with a factor of 2 between them have two places.
+        if (low > 0 && high >= 2 * low) expect(axisPart(axis, high)).toBeGreaterThan(axisPart(axis, low));
+      }),
+    );
+  });
+
+  it("has two ticks or more in its range, in order, and not more than its count plus 1", () => {
+    fc.assert(
+      fc.property(anyEnds, anyCount, ({ low, high, near }, count) => {
+        const axis = logAxis(low, high, count, { near });
+        expect(axis.ticks.length).toBeGreaterThanOrEqual(2);
+        expect(axis.ticks.length).toBeLessThanOrEqual(count + 1);
+        axis.ticks.forEach((tick, at) => {
+          expect(tick).toBeGreaterThanOrEqual(axis.min);
+          expect(tick).toBeLessThanOrEqual(axis.max);
+          if (at > 0) expect(tick).toBeGreaterThan(axis.ticks[at - 1] ?? 0);
+          if (tick !== 0) expect([1, 2, 5]).toContain(firstDigit(Math.abs(tick)));
+        });
+      }),
+    );
+  });
+
+  it("gives each tick a text that is the tick, and each value two decimals more than its power of 10", () => {
+    const axis = logAxis(0.02, 3000);
+    expect([0.02, 0.5, 1, 1000].map((tick) => axisText(axis, tick))).toEqual(["0.02", "0.5", "1", "1000"]);
+    expect([0.0234, 0.5, 12.346, 1234, 0].map((value) => valueText(axis, value))).toEqual(["0.0234", "0.5", "12.35", "1234", "0"]);
+    fc.assert(
+      fc.property(anyEnds, anyCount, ({ low, high, near }, count) => {
+        const ends = logAxis(low, high, count, { near });
+        for (const tick of ends.ticks) expect(Number(axisText(ends, tick))).toBe(tick);
+      }),
+    );
+  });
+
+  it("keeps its scale with fixed ends, and has no end of 0 with no place for 0", () => {
+    const axis = logAxis(1, 1000);
+    expect(fixedAxis(axis, 5, 200)).toMatchObject({ min: 5, max: 200, log: 0, ticks: [10, 100] });
+    expect(fixedAxis(axis, 0)).toBe(axis);
+    expect(axisPart(axis, 0)).toBe(-Infinity);
   });
 });

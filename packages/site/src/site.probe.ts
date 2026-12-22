@@ -1233,6 +1233,12 @@ click(rangesSample("routes"));
 check("a button changes the sample of the range cards", await until(() => pressed(rangesSample("routes")) === "true" && pressed(rangesSample("levels")) === "false" && text(RANGES_SUMMARY) === RANGES_ROUTES), text(RANGES_SUMMARY));
 check("a card with no data of a measure has no bar for it, and says so", rangesCards().length === 5 && rangesCount("bar") === 9 && rangesCount("value[data-none]") === 1, [rangesCards().length, rangesCount("bar"), rangesCount("value[data-none]")]);
 check("the table has the cards of the second sample", rangesRows().length === 5 && rangesRows()[4]?.textContent === "POST /upload90 ms180 ms520 ms12/min", rangesRows()[4]?.textContent);
+// The waits of the last sample go from a second to 40 minutes, so its measures have log axes.
+click(rangesSample("waits"));
+check("a measure with a log axis says so", await until(() => $$("#ranges .visuals-ranges-measure").slice(0, 2).map((name) => name.textContent).join() === "Wait (log),Run (log)"), $$("#ranges .visuals-ranges-measure").map((name) => name.textContent));
+const rangesMiddles = $$("#ranges .visuals-ranges-card").map((card) => (card.querySelector(".visuals-ranges-mid")?.getBoundingClientRect().left ?? 0) - card.getBoundingClientRect().left);
+// On a linear axis, the middle values of the first two waits have less than 2 pixels between them.
+check("each middle value of the waits has its own place on the log axis", rangesMiddles.length === 4 && rangesMiddles.every((at, index) => index === 0 || at - (rangesMiddles[index - 1] ?? 0) > 15), rangesMiddles);
 click(rangesSample("levels"));
 check("the first sample of the range cards comes back", await until(() => rangesRows().length === 4 && text(RANGES_SUMMARY) === RANGES_LINE), [rangesRows().length, text(RANGES_SUMMARY)]);
 

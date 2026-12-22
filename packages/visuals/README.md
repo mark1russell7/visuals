@@ -1512,7 +1512,11 @@ chart.setData({ ...data, cards: data.cards.slice(0, 1) });
 - `checkRanges` gives the faults of the data. The chart shows the first fault as a text, and it draws no card.
 - The words of the chart are English. The option `words` gives the words of a different language, for example `low`, `mid` and `high` for quartiles.
 - The chart writes no inline style and no inline script, so it works under a strict content security policy.
-- The axis is linear. A log axis for measures across many powers of ten is planned.
+- The axis of a measure is linear. With `scale: "log"`, a measure has a log axis: 1 s to 10 s has the same length as 10 s to 100 s. Use it for values across many powers of 10.
+- A log axis has ticks at 1, 2 and 5 times each power of 10. A narrow card has only powers of 10. The name of the measure then has the text `(log)`.
+- A log axis with the value 0, or with a value below it, is a symmetric log. It is almost linear from 0 to the smallest value of the cards.
+- `logAxis` of the entry `/charts/core` gives the same axis for a chart of a page. `axisPart`, `axisText` and `valueText` work with it.
+- The prop `log` of `mountRanges` has the names of the measures with a log axis.
 
 ## Line chart
 
