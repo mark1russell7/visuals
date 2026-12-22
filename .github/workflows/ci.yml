@@ -170,6 +170,9 @@ jobs:
   # The plan of the mutation lane (mutation.json, the scores of mutation.yml) on each pull request: the disables, the
   # relative paths of the tests and the parts. A new source file of the charts in no part thus fails the pull request
   # that adds it. A pull request that changes the lane also starts the tests of each part under Stryker with no mutant.
+  # A called workflow must not ask for a permission that its caller does not give, else GitHub starts no job. The job
+  # verify of release.yml gives only contents: read, so the jobs of this file ask for no pull-requests: read. The token
+  # reads the files of a pull request of a public repository without it.
   mutation-changes:
     name: Mutation lane files
     if: github.event_name == 'pull_request'
@@ -177,7 +180,6 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      pull-requests: read
     outputs:
       match: ${{ steps.changes.outputs.match }}
     steps:
@@ -213,7 +215,6 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      pull-requests: read
     outputs:
       match: ${{ steps.changes.outputs.match }}
     steps:
@@ -290,7 +291,6 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      pull-requests: read
     outputs:
       match: ${{ steps.changes.outputs.match }}
     steps:
