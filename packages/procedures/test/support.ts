@@ -7,7 +7,7 @@ const DAY = 86_400_000;
 
 /** One case for each procedure: a good input, the counts that its span has, and an input that the procedure refuses. */
 export interface ChartsCase {
-  readonly name: "table" | "line" | "lanes" | "fan" | "queue" | "heat" | "rollout" | "dag" | "dagSpread" | "flow" | "held" | "fit" | "window";
+  readonly name: "table" | "line" | "lanes" | "workLanes" | "fan" | "queue" | "heat" | "rollout" | "dag" | "dagSpread" | "dots" | "flow" | "held" | "fit" | "window";
   readonly input: object;
   readonly counts: Readonly<Record<string, number>>;
   readonly refused: object;
@@ -38,6 +38,12 @@ export const CASES: readonly ChartsCase[] = [
     refused: { workers: 0, runs: [] },
   },
   {
+    name: "dots",
+    input: { dots: { rows: [{ name: PRIVATE_TEXT, median: 3 }, { name: "Long", mark: 9 }], dots: [{ value: 2, label: PRIVATE_TEXT }, { value: 4, open: true }, { value: 8, row: 1 }] }, width: 640, floor: 0 },
+    counts: { "visuals.charts.points": 3, "visuals.charts.rows": 3, "visuals.charts.faults": 0 },
+    refused: { dots: { dots: [{ value: "two" }] } },
+  },
+  {
     name: "flow",
     input: { data: { links: [{ source: PRIVATE_TEXT, target: "Budget", amount: 70 }, { source: "Fees", target: "Budget", amount: 30 }, { source: "Budget", target: "Schools", amount: 100 }] } },
     counts: { "visuals.charts.links": 3, "visuals.charts.nodes": 4, "visuals.charts.crossings": 0, "visuals.charts.faults": 0 },
@@ -54,6 +60,22 @@ export const CASES: readonly ChartsCase[] = [
     input: { data: { spans: [{ lane: PRIVATE_TEXT, start: 0, end: DAY, label: PRIVATE_TEXT }, { lane: "Small room", start: DAY / 2, end: 2 * DAY }, { lane: PRIVATE_TEXT, start: DAY, end: 3 * DAY }] } },
     counts: { "visuals.charts.spans": 3, "visuals.charts.lanes": 2, "visuals.charts.rows": 3, "visuals.charts.faults": 0 },
     refused: { data: { spans: [{ lane: "Hall", start: "today", end: 1 }] } },
+  },
+  {
+    name: "workLanes",
+    input: {
+      lanes: {
+        lanes: [
+          { name: PRIVATE_TEXT, capacity: 4, bars: [{ name: "Build", start: 0, end: 10, size: 3 }, { name: "Test", start: 5, end: 12, size: 2, planned: true, group: 1 }] },
+          { name: "Disk", bars: [{ name: PRIVATE_TEXT, start: 2, end: 4 }] },
+        ],
+        groups: ["Now", "Next"],
+        now: 3,
+      },
+      size: { width: 640, height: 300 },
+    },
+    counts: { "visuals.charts.lanes": 2, "visuals.charts.rows": 3, "visuals.charts.over": 1, "visuals.charts.faults": 0 },
+    refused: { lanes: { lanes: [{ name: "Disk", bars: [{ name: "Build", start: 0, end: 1, weight: 2 }] }] } },
   },
   {
     name: "fan",

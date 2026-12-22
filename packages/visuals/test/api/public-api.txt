@@ -633,6 +633,7 @@ startTitle: build/orbits.d.ts#startTitle
 
 type AxisLimits: build/log.chunk.d.ts#AxisLimits
 type AxisRule: build/axis.chunk.d.ts#AxisRule
+type AxisScale: build/axis.chunk.d.ts#AxisScale
 BARS_FAULT_CODES: build/charts/bars.d.ts#BARS_FAULT_CODES
 BARS_LIMIT: build/charts/bars.d.ts#BARS_LIMIT
 BARS_NARROW: build/charts/bars.d.ts#BARS_NARROW
@@ -707,6 +708,11 @@ DAG_BANDS: build/charts/dag.d.ts#DAG_BANDS
 DAG_KNEE_GAIN: build/charts/dag.d.ts#DAG_KNEE_GAIN
 DAG_SPREAD_BINS: build/charts/dag.d.ts#DAG_SPREAD_BINS
 DAG_WORDS: build/charts/dag.d.ts#DAG_WORDS
+DOTS_FAULT_CODES: build/charts/dots.d.ts#DOTS_FAULT_CODES
+DOTS_INSET: build/charts/dots.d.ts#DOTS_INSET
+DOTS_SIZES: build/charts/dots.d.ts#DOTS_SIZES
+DOTS_TRACK_LIMIT: build/charts/dots.d.ts#DOTS_TRACK_LIMIT
+DOTS_WORDS: build/charts/dots.d.ts#DOTS_WORDS
 type Dag: build/charts/dag.d.ts#Dag
 type DagBand: build/charts/dag.d.ts#DagBand
 type DagBandRange: build/charts/dag.d.ts#DagBandRange
@@ -724,6 +730,28 @@ type DagSpread: build/charts/dag.d.ts#DagSpread
 type DagTask: build/charts/dag.d.ts#DagTask
 type DagView: build/charts/dag.d.ts#DagView
 type DagWords: build/charts/dag.d.ts#DagWords
+type Dots: build/charts/dots.d.ts#Dots
+type DotsAxisOptions: build/charts/dots.d.ts#DotsAxisOptions
+type DotsFault: build/charts/dots.d.ts#DotsFault
+type DotsFaultCode: build/charts/dots.d.ts#DotsFaultCode
+type DotsFormat: build/charts/dots.d.ts#DotsFormat
+type DotsItem: build/charts/dots.d.ts#DotsItem
+type DotsItemTexts: build/charts/dots.d.ts#DotsItemTexts
+type DotsLook: build/charts/dots.d.ts#DotsLook
+type DotsMount: build/charts/dots.d.ts#DotsMount
+type DotsMountInput: build/charts/dots.d.ts#DotsMountInput
+type DotsOptions: build/charts/dots.d.ts#DotsOptions
+type DotsPicked: build/charts/dots.d.ts#DotsPicked
+type DotsPicture: build/charts/dots.d.ts#DotsPicture
+type DotsProps: build/charts/dots.d.ts#DotsProps
+type DotsRow: build/charts/dots.d.ts#DotsRow
+type DotsRowPicture: build/charts/dots.d.ts#DotsRowPicture
+type DotsRowProps: build/charts/dots.d.ts#DotsRowProps
+type DotsRunRow: build/charts/dots.d.ts#DotsRunRow
+type DotsRunRows: build/charts/dots.d.ts#DotsRunRows
+type DotsTable: build/charts/dots.d.ts#DotsTable
+type DotsView: build/charts/dots.d.ts#DotsView
+type DotsWords: build/charts/dots.d.ts#DotsWords
 FAN_FAULT_CODES: build/charts/fan.d.ts#FAN_FAULT_CODES
 FAN_INSET: build/charts/fan.d.ts#FAN_INSET
 FAN_LINE_LIMIT: build/charts/fan.d.ts#FAN_LINE_LIMIT
@@ -875,9 +903,12 @@ type LaneBar: build/lanes-shape.chunk.d.ts#LaneBar
 type LaneBarPicture: build/lanes-shape.chunk.d.ts#LaneBarPicture
 type LaneBarState: build/lanes-shape.chunk.d.ts#LaneBarState
 type LaneBarTexts: build/lanes-shape.chunk.d.ts#LaneBarTexts
+type LaneCapacityStep: build/lanes-shape.chunk.d.ts#LaneCapacityStep
+type LaneMarker: build/lanes-shape.chunk.d.ts#LaneMarker
 type LanePicture: build/lanes-shape.chunk.d.ts#LanePicture
 type LaneSpan: build/lanes-shape.chunk.d.ts#LaneSpan
 type Lanes: build/lanes-shape.chunk.d.ts#Lanes
+type LanesBases: build/lanes-shape.chunk.d.ts#LanesBases
 type LanesFault: build/lanes-shape.chunk.d.ts#LanesFault
 type LanesFaultCode: build/lanes-shape.chunk.d.ts#LanesFaultCode
 type LanesFormat: build/lanes-shape.chunk.d.ts#LanesFormat
@@ -934,6 +965,7 @@ type LineTable: build/line-model.chunk.d.ts#LineTable
 type LineTexts: build/line-model.chunk.d.ts#LineTexts
 type LineView: build/charts/line.d.ts#LineView
 type LineWords: build/line-model.chunk.d.ts#LineWords
+type LogAxisRule: build/charts/ranges.d.ts#LogAxisRule
 QUEUE_FAULT_CODES: build/charts/queue.d.ts#QUEUE_FAULT_CODES
 QUEUE_GROUP_LIMIT: build/charts/queue.d.ts#QUEUE_GROUP_LIMIT
 QUEUE_INSET: build/charts/queue.d.ts#QUEUE_INSET
@@ -1100,6 +1132,7 @@ barsText: build/charts/bars.d.ts#barsText
 bindWindow: build/charts/timeline.d.ts#bindWindow
 checkBars: build/charts/bars.d.ts#checkBars
 checkDag: build/charts/dag.d.ts#checkDag
+checkDots: build/charts/dots.d.ts#checkDots
 checkFan: build/charts/fan.d.ts#checkFan
 checkFlow: build/charts/flow.d.ts#checkFlow
 checkGraph: build/charts/graph.d.ts#checkGraph
@@ -1115,6 +1148,7 @@ choiceKey: build/charts/lenses.d.ts#choiceKey
 chosenLens: build/charts/lenses.d.ts#chosenLens
 createBars: build/charts/bars.d.ts#createBars
 createDag: build/charts/dag.d.ts#createDag
+createDots: build/charts/dots.d.ts#createDots
 createFan: build/charts/fan.d.ts#createFan
 createFitChip: build/fit-chip.chunk.d.ts#createFitChip
 createFlow: build/charts/flow.d.ts#createFlow
@@ -1137,6 +1171,18 @@ criticalShare: build/charts/dag.d.ts#criticalShare
 dagFinishOf: build/charts/dag.d.ts#dagFinishOf
 dagKnee: build/charts/dag.d.ts#dagKnee
 dagSpread: build/charts/dag.d.ts#dagSpread
+dotAt: build/charts/dots.d.ts#dotAt
+dotsAxis: build/charts/dots.d.ts#dotsAxis
+dotsFormat: build/charts/dots.d.ts#dotsFormat
+dotsItemText: build/charts/dots.d.ts#dotsItemText
+dotsItems: build/charts/dots.d.ts#dotsItems
+dotsLanes: build/charts/dots.d.ts#dotsLanes
+dotsOmissions: build/charts/dots.d.ts#dotsOmissions
+dotsOrder: build/charts/dots.d.ts#dotsOrder
+dotsPicture: build/charts/dots.d.ts#dotsPicture
+dotsRows: build/charts/dots.d.ts#dotsRows
+dotsTable: build/charts/dots.d.ts#dotsTable
+dotsText: build/charts/dots.d.ts#dotsText
 drawnReferences: build/log.chunk.d.ts#drawnReferences
 fanBands: build/charts/fan.d.ts#fanBands
 fanFormat: build/charts/fan.d.ts#fanFormat
@@ -1177,11 +1223,13 @@ heldValueText: build/charts/held.d.ts#heldValueText
 isShapeLink: build/charts/table.d.ts#isShapeLink
 laneBarState: build/lanes-shape.chunk.d.ts#laneBarState
 laneBarText: build/lanes-shape.chunk.d.ts#laneBarText
+laneCapacity: build/lanes-shape.chunk.d.ts#laneCapacity
 laneLoad: build/lanes-shape.chunk.d.ts#laneLoad
 laneOver: build/lanes-shape.chunk.d.ts#laneOver
 laneStack: build/lanes-shape.chunk.d.ts#laneStack
 lanesBarAt: build/lanes-shape.chunk.d.ts#lanesBarAt
 lanesBars: build/lanes-shape.chunk.d.ts#lanesBars
+lanesBases: build/lanes-shape.chunk.d.ts#lanesBases
 lanesFormat: build/lanes-shape.chunk.d.ts#lanesFormat
 lanesHeads: build/lanes-shape.chunk.d.ts#lanesHeads
 lanesOfSpans: build/lanes-shape.chunk.d.ts#lanesOfSpans
@@ -1201,10 +1249,12 @@ lineTable: build/line-model.chunk.d.ts#lineTable
 lineText: build/line-model.chunk.d.ts#lineText
 lineTimeAt: build/line-model.chunk.d.ts#lineTimeAt
 lineValue: build/charts/fan.d.ts#lineValue
+logAxis: build/charts/ranges.d.ts#logAxis
 logOmissions: build/log.chunk.d.ts#logOmissions
 mountBars: build/charts/bars.d.ts#mountBars
 mountChips: build/charts/chips.d.ts#mountChips
 mountDag: build/charts/dag.d.ts#mountDag
+mountDots: build/charts/dots.d.ts#mountDots
 mountFan: build/charts/fan.d.ts#mountFan
 mountFlow: build/charts/flow.d.ts#mountFlow
 mountGraph: build/charts/graph.d.ts#mountGraph
@@ -1343,6 +1393,7 @@ mountBars: build/charts/bars.d.ts#mountBars
 
 type AxisLimits: build/charts/bundle.d.ts#AxisLimits
 type AxisRule: build/charts/bundle.d.ts#AxisRule
+type AxisScale: build/charts/bundle.d.ts#AxisScale
 BARS_FAULT_CODES: build/charts/bundle.d.ts#BARS_FAULT_CODES
 BARS_LIMIT: build/charts/bundle.d.ts#BARS_LIMIT
 BARS_NARROW: build/charts/bundle.d.ts#BARS_NARROW
@@ -1538,6 +1589,7 @@ valueText: build/charts/bundle.d.ts#valueText
 BARS_RECORD: build/charts/catalog.d.ts#BARS_RECORD
 CHIPS_RECORD: build/charts/catalog.d.ts#CHIPS_RECORD
 DAG_RECORD: build/charts/catalog.d.ts#DAG_RECORD
+DOTS_RECORD: build/charts/catalog.d.ts#DOTS_RECORD
 FAN_RECORD: build/charts/catalog.d.ts#FAN_RECORD
 FLOW_RECORD: build/charts/catalog.d.ts#FLOW_RECORD
 GRAPH_RECORD: build/charts/catalog.d.ts#GRAPH_RECORD
@@ -1574,6 +1626,7 @@ mountChips: build/charts/chips.d.ts#mountChips
 
 type AxisLimits: build/log.chunk.d.ts#AxisLimits
 type AxisRule: build/axis.chunk.d.ts#AxisRule
+type AxisScale: build/axis.chunk.d.ts#AxisScale
 CHART_LOGGER: build/log.chunk.d.ts#CHART_LOGGER
 CHART_LOG_ATTRIBUTES: build/log.chunk.d.ts#CHART_LOG_ATTRIBUTES
 CHART_METRICS: build/telemetry.chunk.d.ts#CHART_METRICS
@@ -1655,6 +1708,51 @@ dagFinishOf: build/charts/dag.d.ts#dagFinishOf
 dagKnee: build/charts/dag.d.ts#dagKnee
 dagSpread: build/charts/dag.d.ts#dagSpread
 mountDag: build/charts/dag.d.ts#mountDag
+
+## ./charts/dots (build/charts/dots.d.ts): names
+
+DOTS_FAULT_CODES: build/charts/dots.d.ts#DOTS_FAULT_CODES
+DOTS_INSET: build/charts/dots.d.ts#DOTS_INSET
+DOTS_SIZES: build/charts/dots.d.ts#DOTS_SIZES
+DOTS_TRACK_LIMIT: build/charts/dots.d.ts#DOTS_TRACK_LIMIT
+DOTS_WORDS: build/charts/dots.d.ts#DOTS_WORDS
+type Dots: build/charts/dots.d.ts#Dots
+type DotsAxisOptions: build/charts/dots.d.ts#DotsAxisOptions
+type DotsFault: build/charts/dots.d.ts#DotsFault
+type DotsFaultCode: build/charts/dots.d.ts#DotsFaultCode
+type DotsFormat: build/charts/dots.d.ts#DotsFormat
+type DotsItem: build/charts/dots.d.ts#DotsItem
+type DotsItemTexts: build/charts/dots.d.ts#DotsItemTexts
+type DotsLook: build/charts/dots.d.ts#DotsLook
+type DotsMount: build/charts/dots.d.ts#DotsMount
+type DotsMountInput: build/charts/dots.d.ts#DotsMountInput
+type DotsOptions: build/charts/dots.d.ts#DotsOptions
+type DotsPicked: build/charts/dots.d.ts#DotsPicked
+type DotsPicture: build/charts/dots.d.ts#DotsPicture
+type DotsProps: build/charts/dots.d.ts#DotsProps
+type DotsRow: build/charts/dots.d.ts#DotsRow
+type DotsRowPicture: build/charts/dots.d.ts#DotsRowPicture
+type DotsRowProps: build/charts/dots.d.ts#DotsRowProps
+type DotsRunRow: build/charts/dots.d.ts#DotsRunRow
+type DotsRunRows: build/charts/dots.d.ts#DotsRunRows
+type DotsTable: build/charts/dots.d.ts#DotsTable
+type DotsView: build/charts/dots.d.ts#DotsView
+type DotsWords: build/charts/dots.d.ts#DotsWords
+checkDots: build/charts/dots.d.ts#checkDots
+createDots: build/charts/dots.d.ts#createDots
+dotAt: build/charts/dots.d.ts#dotAt
+dotsAxis: build/charts/dots.d.ts#dotsAxis
+dotsFormat: build/charts/dots.d.ts#dotsFormat
+dotsItemText: build/charts/dots.d.ts#dotsItemText
+dotsItems: build/charts/dots.d.ts#dotsItems
+dotsLanes: build/charts/dots.d.ts#dotsLanes
+dotsOmissions: build/charts/dots.d.ts#dotsOmissions
+dotsOrder: build/charts/dots.d.ts#dotsOrder
+dotsPicture: build/charts/dots.d.ts#dotsPicture
+dotsRows: build/charts/dots.d.ts#dotsRows
+dotsTable: build/charts/dots.d.ts#dotsTable
+dotsText: build/charts/dots.d.ts#dotsText
+mountDots: build/charts/dots.d.ts#mountDots
 
 ## ./charts/fan (build/charts/fan.d.ts): names
 
@@ -1885,9 +1983,12 @@ type LaneBar: build/lanes-shape.chunk.d.ts#LaneBar
 type LaneBarPicture: build/lanes-shape.chunk.d.ts#LaneBarPicture
 type LaneBarState: build/lanes-shape.chunk.d.ts#LaneBarState
 type LaneBarTexts: build/lanes-shape.chunk.d.ts#LaneBarTexts
+type LaneCapacityStep: build/lanes-shape.chunk.d.ts#LaneCapacityStep
+type LaneMarker: build/lanes-shape.chunk.d.ts#LaneMarker
 type LanePicture: build/lanes-shape.chunk.d.ts#LanePicture
 type LaneSpan: build/lanes-shape.chunk.d.ts#LaneSpan
 type Lanes: build/lanes-shape.chunk.d.ts#Lanes
+type LanesBases: build/lanes-shape.chunk.d.ts#LanesBases
 type LanesFault: build/lanes-shape.chunk.d.ts#LanesFault
 type LanesFaultCode: build/lanes-shape.chunk.d.ts#LanesFaultCode
 type LanesFormat: build/lanes-shape.chunk.d.ts#LanesFormat
@@ -1911,11 +2012,13 @@ checkLanes: build/lanes-shape.chunk.d.ts#checkLanes
 createLanes: build/charts/lanes.d.ts#createLanes
 laneBarState: build/lanes-shape.chunk.d.ts#laneBarState
 laneBarText: build/lanes-shape.chunk.d.ts#laneBarText
+laneCapacity: build/lanes-shape.chunk.d.ts#laneCapacity
 laneLoad: build/lanes-shape.chunk.d.ts#laneLoad
 laneOver: build/lanes-shape.chunk.d.ts#laneOver
 laneStack: build/lanes-shape.chunk.d.ts#laneStack
 lanesBarAt: build/lanes-shape.chunk.d.ts#lanesBarAt
 lanesBars: build/lanes-shape.chunk.d.ts#lanesBars
+lanesBases: build/lanes-shape.chunk.d.ts#lanesBases
 lanesFormat: build/lanes-shape.chunk.d.ts#lanesFormat
 lanesHeads: build/lanes-shape.chunk.d.ts#lanesHeads
 lanesOfSpans: build/lanes-shape.chunk.d.ts#lanesOfSpans
@@ -2089,6 +2192,7 @@ queueWidths: build/charts/queue.d.ts#queueWidths
 
 ## ./charts/ranges (build/charts/ranges.d.ts): names
 
+type LogAxisRule: build/charts/ranges.d.ts#LogAxisRule
 RANGE_FAULT_CODES: build/charts/ranges.d.ts#RANGE_FAULT_CODES
 RANGE_INSET: build/charts/ranges.d.ts#RANGE_INSET
 RANGE_MEASURES: build/charts/ranges.d.ts#RANGE_MEASURES
@@ -2119,6 +2223,7 @@ type RangesProps: build/charts/ranges.d.ts#RangesProps
 type RangesRows: build/charts/ranges.d.ts#RangesRows
 checkRanges: build/charts/ranges.d.ts#checkRanges
 createRangeCards: build/charts/ranges.d.ts#createRangeCards
+logAxis: build/charts/ranges.d.ts#logAxis
 mountRanges: build/charts/ranges.d.ts#mountRanges
 rangeAxes: build/charts/ranges.d.ts#rangeAxes
 rangeBar: build/charts/ranges.d.ts#rangeBar
@@ -2431,6 +2536,7 @@ BARS_RECORD: build/charts/catalog.d.ts#BARS_RECORD
 CAPACITY_SCENE_RECORD: build/catalog.d.ts#CAPACITY_SCENE_RECORD
 CHIPS_RECORD: build/charts/catalog.d.ts#CHIPS_RECORD
 DAG_RECORD: build/charts/catalog.d.ts#DAG_RECORD
+DOTS_RECORD: build/charts/catalog.d.ts#DOTS_RECORD
 FAN_RECORD: build/charts/catalog.d.ts#FAN_RECORD
 FLOOR_SCENE_RECORD: build/catalog.d.ts#FLOOR_SCENE_RECORD
 FLOW_RECORD: build/charts/catalog.d.ts#FLOW_RECORD
@@ -2613,12 +2719,16 @@ interface AxisRule {
   readonly whole?: boolean | undefined;
 }
 
+### build/axis.chunk.d.ts#AxisScale
+type AxisScale = "linear" | "log";
+
 ### build/axis.chunk.d.ts#ChartAxis
 interface ChartAxis {
   readonly min: number;
   readonly max: number;
   readonly step: number;
   readonly ticks: readonly number[];
+  readonly log?: number | undefined;
 }
 
 ### build/axis.chunk.d.ts#axisPart
@@ -5449,6 +5559,9 @@ interface AxisRule {
   readonly whole?: boolean | undefined;
 }
 
+### build/charts/bundle.d.ts#AxisScale
+type AxisScale = "linear" | "log";
+
 ### build/charts/bundle.d.ts#BARS_FAULT_CODES
 export declare const BARS_FAULT_CODES: readonly ["number", "name", "series"];
 
@@ -5736,6 +5849,7 @@ interface ChartAxis {
   readonly max: number;
   readonly step: number;
   readonly ticks: readonly number[];
+  readonly log?: number | undefined;
 }
 
 ### build/charts/bundle.d.ts#ChartCounter
@@ -7209,6 +7323,305 @@ export declare const DAG_RECORD: {
   };
 };
 
+### build/charts/catalog.d.ts#DOTS_RECORD
+export declare const DOTS_RECORD: {
+  readonly id: "chart.dots";
+  readonly version: "1.0.0";
+  readonly kind: "chart";
+  readonly places: readonly ["page"];
+  readonly title: "Dot plot";
+  readonly hint: "One dot for each run, in rows on one axis. A row can have its median, a band and a mark.";
+  readonly icon: readonly ["M3 19h18", "M6 8h.01", "M9 8h.01", "M15 8h.01", "M8 14h.01", "M13 14h.01", "M18 14h.01"];
+  readonly layer: "chart";
+  readonly order: 51;
+  readonly accepts: readonly [{
+    readonly shape: "distribution";
+    readonly min: 1;
+  }];
+  readonly props: {
+    readonly $schema: "https://json-schema.org/draft/2020-12/schema";
+    readonly type: "object";
+    readonly additionalProperties: false;
+    readonly properties: {
+      readonly label: {
+        readonly type: "string";
+        readonly minLength: 1;
+        readonly description: "The name of the chart for a person who does not see it.";
+      };
+      readonly unit: {
+        readonly type: "string";
+        readonly minLength: 1;
+        readonly description: "The unit of the values, for example s.";
+      };
+      readonly min: {
+        readonly type: "number";
+        readonly description: "The start of the axis. A start above the lowest value is not used.";
+      };
+      readonly max: {
+        readonly type: "number";
+        readonly description: "The end of the axis. An end below the highest value is not used.";
+      };
+      readonly rows: {
+        readonly type: "array";
+        readonly description: "The rows with a parameter, in the order of the picture. A row that only a run names comes after them.";
+        readonly items: {
+          readonly type: "object";
+          readonly additionalProperties: false;
+          readonly required: readonly ["name"];
+          readonly properties: {
+            readonly name: {
+              readonly type: "string";
+              readonly minLength: 1;
+              readonly description: "The name of the row. A run names it in its field row.";
+            };
+            readonly note: {
+              readonly type: "string";
+              readonly description: "A short text at the end of the name line.";
+            };
+            readonly median: {
+              readonly type: "number";
+              readonly description: "The median of the row.";
+            };
+            readonly low: {
+              readonly type: "number";
+              readonly description: "The low end of the band. A band needs the two ends.";
+            };
+            readonly high: {
+              readonly type: "number";
+              readonly description: "The high end of the band.";
+            };
+            readonly mark: {
+              readonly type: "number";
+              readonly description: "One value with a line.";
+            };
+            readonly tracks: {
+              readonly type: "integer";
+              readonly minimum: 1;
+              readonly maximum: 64;
+              readonly description: "The count of the lines of the row. Each run then has a track.";
+            };
+          };
+        };
+      };
+      readonly words: {
+        readonly type: "object";
+        readonly description: "The names of the parts in the legend.";
+        readonly additionalProperties: false;
+        readonly properties: {
+          readonly dot: {
+            readonly type: "string";
+            readonly minLength: 1;
+            readonly description: "The name of a full dot.";
+          };
+          readonly open: {
+            readonly type: "string";
+            readonly minLength: 1;
+            readonly description: "The name of a ring.";
+          };
+          readonly median: {
+            readonly type: "string";
+            readonly minLength: 1;
+            readonly description: "The name of the median.";
+          };
+          readonly band: {
+            readonly type: "string";
+            readonly minLength: 1;
+            readonly description: "The name of the band.";
+          };
+          readonly mark: {
+            readonly type: "string";
+            readonly minLength: 1;
+            readonly description: "The name of the mark.";
+          };
+        };
+      };
+    };
+  };
+  readonly actions: readonly [{
+    readonly event: "pick";
+    readonly payload: {
+      readonly type: "object";
+      readonly additionalProperties: false;
+      readonly required: readonly ["index", "row", "value"];
+      readonly properties: {
+        readonly index: {
+          readonly type: readonly ["integer", "null"];
+          readonly minimum: 0;
+        };
+        readonly row: {
+          readonly type: readonly ["string", "null"];
+        };
+        readonly value: {
+          readonly type: readonly ["number", "null"];
+        };
+      };
+    };
+    readonly says: "A person chose a run, or left the chart.";
+  }];
+  readonly module: {
+    readonly href: "/shared/visuals/charts/dots.js";
+    readonly export: "mountDots";
+  };
+  readonly fits: readonly [{
+    readonly words: readonly ["runs", "dots", "distribution", "samples", "spread"];
+    readonly weight: 3;
+  }, {
+    readonly words: readonly ["median", "repeats", "trials", "measured", "predicted"];
+    readonly weight: 2;
+  }];
+  readonly preview: {
+    readonly props: {
+      readonly label: "The time to find a failure, for each run";
+      readonly unit: "s";
+      readonly min: 0;
+      readonly rows: readonly [{
+        readonly name: "Short time-out";
+        readonly note: "4 of 5";
+        readonly median: 1.8;
+        readonly low: 1.2;
+        readonly high: 2.4;
+      }, {
+        readonly name: "Long time-out";
+        readonly note: "4 of 4";
+        readonly median: 5.2;
+        readonly low: 4;
+        readonly high: 6;
+        readonly mark: 5;
+      }];
+      readonly words: {
+        readonly dot: "Found";
+        readonly open: "Not found";
+        readonly band: "Predicted";
+      };
+    };
+    readonly rows: {
+      readonly values: readonly [{
+        readonly row: "Short time-out";
+        readonly label: "Run 1";
+        readonly value: 1.4;
+      }, {
+        readonly row: "Short time-out";
+        readonly label: "Run 2";
+        readonly value: 1.8;
+      }, {
+        readonly row: "Short time-out";
+        readonly label: "Run 3";
+        readonly value: 1.9;
+      }, {
+        readonly row: "Short time-out";
+        readonly label: "Run 4";
+        readonly value: 2.2;
+      }, {
+        readonly row: "Short time-out";
+        readonly label: "Run 5";
+        readonly value: 3.4;
+        readonly open: true;
+      }, {
+        readonly row: "Long time-out";
+        readonly label: "Run 1";
+        readonly value: 4.6;
+      }, {
+        readonly row: "Long time-out";
+        readonly label: "Run 2";
+        readonly value: 5.1;
+      }, {
+        readonly row: "Long time-out";
+        readonly label: "Run 3";
+        readonly value: 5.3;
+      }, {
+        readonly row: "Long time-out";
+        readonly label: "Run 4";
+        readonly value: 5.9;
+      }];
+    };
+  };
+  readonly tests: {
+    readonly fit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly values: readonly [{
+          readonly value: 3;
+        }];
+      };
+    }, {
+      readonly props: {
+        readonly rows: readonly [{
+          readonly name: "A";
+          readonly tracks: 2;
+        }];
+      };
+      readonly rows: {
+        readonly values: readonly [{
+          readonly value: 1;
+          readonly row: "A";
+          readonly track: 0;
+        }, {
+          readonly value: 2;
+          readonly row: "A";
+          readonly track: 1;
+        }, {
+          readonly value: 2;
+          readonly row: "B";
+        }];
+      };
+    }];
+    readonly misfit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly values: readonly [{
+          readonly value: "slow";
+        }];
+      };
+      readonly field: "/rows/values/0/value";
+    }, {
+      readonly props: {
+        readonly rows: readonly [{
+          readonly median: 1;
+        }];
+      };
+      readonly rows: {
+        readonly values: readonly [{
+          readonly value: 1;
+        }];
+      };
+      readonly field: "/props/rows/0/name";
+    }, {
+      readonly props: {
+        readonly rows: readonly [{
+          readonly name: "A";
+          readonly tracks: 0;
+        }];
+      };
+      readonly rows: {
+        readonly values: readonly [{
+          readonly value: 1;
+        }];
+      };
+      readonly field: "/props/rows/0/tracks";
+    }, {
+      readonly props: {
+        readonly min: "zero";
+      };
+      readonly rows: {
+        readonly values: readonly [{
+          readonly value: 1;
+        }];
+      };
+      readonly field: "/props/min";
+    }, {
+      readonly props: {
+        readonly colour: "red";
+      };
+      readonly rows: {
+        readonly values: readonly [{
+          readonly value: 1;
+        }];
+      };
+      readonly field: "/props/colour";
+    }];
+  };
+};
+
 ### build/charts/catalog.d.ts#FAN_RECORD
 export declare const FAN_RECORD: {
   readonly id: "chart.fan";
@@ -8040,11 +8453,11 @@ export declare const HELD_RECORD: {
 ### build/charts/catalog.d.ts#LANES_RECORD
 export declare const LANES_RECORD: {
   readonly id: "chart.lanes";
-  readonly version: "1.1.0";
+  readonly version: "1.2.0";
   readonly kind: "chart";
   readonly places: readonly ["page"];
   readonly title: "Lanes";
-  readonly hint: "Spans of time as bars on one axis of the time, each in its lane. Spans of one time in a lane are one above the other. A field series gives one of three colors.";
+  readonly hint: "Spans of time as bars on one axis of the time, each in its lane. Spans of one time in a lane are one above the other. A field series gives a color and a pattern, for nine series or fewer.";
   readonly icon: readonly ["M4 4v16h16", "M7 8h7", "M11 12h8", "M8 16h5"];
   readonly layer: "chart";
   readonly order: 30;
@@ -8080,9 +8493,9 @@ export declare const LANES_RECORD: {
           readonly type: "string";
           readonly minLength: 1;
         };
-        readonly maxItems: 3;
+        readonly maxItems: 9;
         readonly uniqueItems: true;
-        readonly description: "The names of the series, in the sequence of their colors. A series keeps its color when a filter removes a different series.";
+        readonly description: "The names of the series, in the sequence of their colors and patterns. A series keeps its color when a filter removes a different series.";
       };
     };
   };
@@ -8839,7 +9252,7 @@ export declare const QUEUE_RECORD: {
 ### build/charts/catalog.d.ts#RANGES_RECORD
 export declare const RANGES_RECORD: {
   readonly id: "chart.ranges";
-  readonly version: "1.0.0";
+  readonly version: "1.1.0";
   readonly kind: "cards";
   readonly places: readonly ["page"];
   readonly title: "Range cards";
@@ -8860,6 +9273,15 @@ export declare const RANGES_RECORD: {
         readonly type: "string";
         readonly minLength: 1;
         readonly description: "The name of the chart for a person who does not see it.";
+      };
+      readonly log: {
+        readonly type: "array";
+        readonly items: {
+          readonly type: "string";
+          readonly minLength: 1;
+        };
+        readonly uniqueItems: true;
+        readonly description: "The names of the measures with a log axis, for values across many powers of 10. Each other measure has a linear axis.";
       };
     };
   };
@@ -8947,6 +9369,7 @@ export declare const RANGES_RECORD: {
     }, {
       readonly props: {
         readonly label: "Cost";
+        readonly log: readonly ["Cost"];
       };
       readonly rows: {
         readonly options: readonly [{
@@ -9013,6 +9436,17 @@ export declare const RANGES_RECORD: {
         }];
       };
       readonly field: "/rows/measures/0/option";
+    }, {
+      readonly props: {
+        readonly log: readonly [""];
+      };
+      readonly rows: {
+        readonly options: readonly [{
+          readonly id: "a";
+          readonly title: "A";
+        }];
+      };
+      readonly field: "/props/log/0";
     }, {
       readonly props: {
         readonly label: "";
@@ -10076,6 +10510,249 @@ export declare function dagSpread(ends: readonly number[], bins?: number): DagSp
 ### build/charts/dag.d.ts#mountDag
 export declare function mountDag(element: HTMLElement, input: DagMountInput): DagMount;
 
+### build/charts/dots.d.ts#DOTS_FAULT_CODES
+export declare const DOTS_FAULT_CODES: readonly ["number", "order", "name", "row", "track"];
+
+### build/charts/dots.d.ts#DOTS_INSET
+export declare const DOTS_INSET: ChartInset;
+
+### build/charts/dots.d.ts#DOTS_SIZES
+export declare const DOTS_SIZES: {
+  readonly dot: number;
+  readonly head: number;
+  readonly row: number;
+  readonly after: number;
+  readonly lane: number;
+  readonly track: number;
+  readonly reach: number;
+};
+
+### build/charts/dots.d.ts#DOTS_TRACK_LIMIT
+export declare const DOTS_TRACK_LIMIT = 64;
+
+### build/charts/dots.d.ts#DOTS_WORDS
+export declare const DOTS_WORDS: DotsWords;
+
+### build/charts/dots.d.ts#Dots
+interface Dots {
+  readonly rows?: readonly DotsRow[] | undefined;
+  readonly dots: readonly DotsItem[];
+}
+
+### build/charts/dots.d.ts#DotsAxisOptions
+interface DotsAxisOptions {
+  readonly values?: AxisLimits | undefined;
+  readonly floor?: number | undefined;
+}
+
+### build/charts/dots.d.ts#DotsFault
+interface DotsFault {
+  readonly code: DotsFaultCode;
+  readonly part: string;
+  readonly message: string;
+}
+
+### build/charts/dots.d.ts#DotsFaultCode
+type DotsFaultCode = (typeof DOTS_FAULT_CODES)[number];
+
+### build/charts/dots.d.ts#DotsFormat
+type DotsFormat = (value: number) => string;
+
+### build/charts/dots.d.ts#DotsItem
+interface DotsItem {
+  readonly value: number;
+  readonly row?: number | undefined;
+  readonly label?: string | undefined;
+  readonly track?: number | undefined;
+  readonly open?: boolean | undefined;
+}
+
+### build/charts/dots.d.ts#DotsItemTexts
+interface DotsItemTexts {
+  readonly row: string | undefined;
+  readonly value: string;
+  readonly label: string | undefined;
+  readonly kind: string;
+}
+
+### build/charts/dots.d.ts#DotsLook
+interface DotsLook extends DotsAxisOptions {
+  readonly label?: string | undefined;
+  readonly format?: DotsFormat | undefined;
+  readonly words?: Partial<DotsWords> | undefined;
+}
+
+### build/charts/dots.d.ts#DotsMount
+type DotsMount = ChartMount<DotsRunRows, DotsProps>;
+
+### build/charts/dots.d.ts#DotsMountInput
+type DotsMountInput = ChartMountInput<DotsProps, DotsRunRows, (event: "pick", payload: DotsPicked) => void>;
+
+### build/charts/dots.d.ts#DotsOptions
+interface DotsOptions extends DotsLook {
+  readonly label: string;
+  readonly data: Dots;
+  readonly onDot?: ((index: number | undefined) => void) | undefined;
+  readonly logger?: ChartLogger | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
+}
+
+### build/charts/dots.d.ts#DotsPicked
+interface DotsPicked {
+  readonly index: number | null;
+  readonly row: string | null;
+  readonly value: number | null;
+}
+
+### build/charts/dots.d.ts#DotsPicture
+interface DotsPicture {
+  readonly width: number;
+  readonly height: number;
+  readonly plot: Rect;
+  readonly axis: ChartAxis;
+  readonly ticks: readonly ChartTick[];
+  readonly rows: readonly DotsRowPicture[];
+  readonly dots: readonly Point[];
+}
+
+### build/charts/dots.d.ts#DotsProps
+interface DotsProps {
+  readonly label?: string | undefined;
+  readonly unit?: string | undefined;
+  readonly min?: number | undefined;
+  readonly max?: number | undefined;
+  readonly rows?: readonly DotsRowProps[] | undefined;
+  readonly words?: Partial<Pick<DotsWords, "dot" | "open" | "median" | "band" | "mark">> | undefined;
+}
+
+### build/charts/dots.d.ts#DotsRow
+interface DotsRow {
+  readonly name?: string | undefined;
+  readonly note?: string | undefined;
+  readonly median?: number | undefined;
+  readonly band?: {
+    readonly low: number;
+    readonly high: number;
+  } | undefined;
+  readonly mark?: number | undefined;
+  readonly tracks?: number | undefined;
+}
+
+### build/charts/dots.d.ts#DotsRowPicture
+interface DotsRowPicture {
+  readonly box: Rect;
+  readonly median: number | undefined;
+  readonly band: {
+    readonly from: number;
+    readonly to: number;
+  } | undefined;
+  readonly mark: number | undefined;
+}
+
+### build/charts/dots.d.ts#DotsRowProps
+interface DotsRowProps {
+  readonly name: string;
+  readonly note?: string | undefined;
+  readonly median?: number | undefined;
+  readonly low?: number | undefined;
+  readonly high?: number | undefined;
+  readonly mark?: number | undefined;
+  readonly tracks?: number | undefined;
+}
+
+### build/charts/dots.d.ts#DotsRunRow
+interface DotsRunRow {
+  readonly value: number;
+  readonly row?: string | undefined;
+  readonly label?: string | undefined;
+  readonly track?: number | undefined;
+  readonly open?: boolean | undefined;
+}
+
+### build/charts/dots.d.ts#DotsRunRows
+interface DotsRunRows {
+  readonly values: readonly DotsRunRow[];
+}
+
+### build/charts/dots.d.ts#DotsTable
+interface DotsTable {
+  readonly head: readonly string[];
+  readonly rows: readonly (readonly string[])[];
+}
+
+### build/charts/dots.d.ts#DotsView
+interface DotsView {
+  readonly element: HTMLElement;
+  data(): Dots;
+  faults(): readonly DotsFault[];
+  setData(data: Dots, look?: DotsLook): void;
+  dot(): number | undefined;
+  setDot(index: number | undefined): void;
+  dispose(): void;
+}
+
+### build/charts/dots.d.ts#DotsWords
+interface DotsWords extends ChartWords {
+  readonly dot: string;
+  readonly open: string;
+  readonly median: string;
+  readonly band: string;
+  readonly mark: string;
+  readonly runs: string;
+  readonly range: string;
+  readonly row: string;
+  readonly value: string;
+  readonly label: string;
+  readonly kind: string;
+}
+
+### build/charts/dots.d.ts#checkDots
+export declare function checkDots(data: Dots): readonly DotsFault[];
+
+### build/charts/dots.d.ts#createDots
+export declare function createDots(container: HTMLElement, options: DotsOptions): DotsView;
+
+### build/charts/dots.d.ts#dotAt
+export declare function dotAt(picture: DotsPicture, point: Point): number | undefined;
+
+### build/charts/dots.d.ts#dotsAxis
+export declare function dotsAxis(data: Dots, count?: number, options?: DotsAxisOptions): ChartAxis;
+
+### build/charts/dots.d.ts#dotsFormat
+export declare function dotsFormat(data: Dots, options?: DotsAxisOptions): DotsFormat;
+
+### build/charts/dots.d.ts#dotsItemText
+export declare function dotsItemText(item: DotsItemTexts): string;
+
+### build/charts/dots.d.ts#dotsItems
+export declare function dotsItems(data: Dots, format?: DotsFormat, words?: DotsWords): readonly DotsItemTexts[];
+
+### build/charts/dots.d.ts#dotsLanes
+export declare function dotsLanes(xs: readonly number[]): readonly number[];
+
+### build/charts/dots.d.ts#dotsOmissions
+export declare function dotsOmissions(data: Dots, options?: DotsAxisOptions): readonly ChartOmission[];
+
+### build/charts/dots.d.ts#dotsOrder
+export declare function dotsOrder(data: Dots): readonly number[];
+
+### build/charts/dots.d.ts#dotsPicture
+export declare function dotsPicture(data: Dots, width: number, options?: DotsAxisOptions & {
+  readonly format?: DotsFormat | undefined;
+}): DotsPicture;
+
+### build/charts/dots.d.ts#dotsRows
+export declare const dotsRows: (data: Dots) => readonly DotsRow[];
+
+### build/charts/dots.d.ts#dotsTable
+export declare function dotsTable(data: Dots, format?: DotsFormat, words?: DotsWords): DotsTable;
+
+### build/charts/dots.d.ts#dotsText
+export declare function dotsText(data: Dots, format?: DotsFormat, words?: DotsWords): string;
+
+### build/charts/dots.d.ts#mountDots
+export declare function mountDots(element: HTMLElement, input: DotsMountInput): DotsMount;
+
 ### build/charts/fan.d.ts#FAN_FAULT_CODES
 export declare const FAN_FAULT_CODES: readonly ["levels", "values", "number", "order", "name", "lines"];
 
@@ -11096,7 +11773,7 @@ interface LanesOptions extends LanesLook {
   readonly label: string;
   readonly lanes: Lanes;
   readonly words?: Partial<LanesWords> | undefined;
-  readonly onBar?: ((index: number | undefined) => void) | undefined;
+  readonly onBar?: ((index: number | undefined, id: string | undefined) => void) | undefined;
   readonly telemetry?: ChartTelemetry | undefined;
   readonly logger?: ChartLogger | undefined;
 }
@@ -11119,7 +11796,7 @@ interface LanesView {
   faults(): readonly LanesFault[];
   setLanes(lanes: Lanes, look?: LanesLook): void;
   bar(): number | undefined;
-  setBar(index: number | undefined): void;
+  setBar(bar: number | string | undefined): void;
   dispose(): void;
 }
 
@@ -11539,6 +12216,11 @@ export declare function queueText(queue: Queue, format?: QueueFormat, words?: Qu
 ### build/charts/queue.d.ts#queueWidths
 export declare function queueWidths(queue: Queue): readonly number[];
 
+### build/charts/ranges.d.ts#LogAxisRule
+interface LogAxisRule extends AxisRule {
+  readonly near?: number | undefined;
+}
+
 ### build/charts/ranges.d.ts#RANGE_FAULT_CODES
 export declare const RANGE_FAULT_CODES: readonly ["number", "order", "name", "count"];
 
@@ -11643,6 +12325,7 @@ interface RangeMeasure {
   readonly floor?: number | undefined;
   readonly whole?: boolean | undefined;
   readonly span?: readonly [number, number] | undefined;
+  readonly scale?: AxisScale | undefined;
 }
 
 ### build/charts/ranges.d.ts#RangeRowPicture
@@ -11697,6 +12380,7 @@ interface RangeWords {
   readonly span: (from: string, to: string) => string;
   readonly item: (name: string, value: string) => string;
   readonly none: string;
+  readonly log: (measure: string) => string;
   readonly count: (count: number) => string;
   readonly at: (value: string, card: string) => string;
   readonly compare: (measure: string, point: string, least: string, most: string | undefined) => string;
@@ -11721,6 +12405,7 @@ interface RangesPicked {
 ### build/charts/ranges.d.ts#RangesProps
 interface RangesProps {
   readonly label?: string | undefined;
+  readonly log?: readonly string[] | undefined;
 }
 
 ### build/charts/ranges.d.ts#RangesRows
@@ -11748,6 +12433,9 @@ export declare function checkRanges(data: RangeCards): readonly RangeFault[];
 
 ### build/charts/ranges.d.ts#createRangeCards
 export declare function createRangeCards(container: HTMLElement, options: RangeCardsOptions): RangeCardsView;
+
+### build/charts/ranges.d.ts#logAxis
+export declare function logAxis(low: number, high: number, count?: number, rule?: LogAxisRule): ChartAxis;
 
 ### build/charts/ranges.d.ts#mountRanges
 export declare function mountRanges(element: HTMLElement, input: RangesMountInput): RangesMount;
@@ -13243,7 +13931,7 @@ declare const LANES_FAULT_CODES: readonly ["number", "order", "size", "name", "g
 declare const LANES_GAP = 36;
 
 ### build/lanes-shape.chunk.d.ts#LANES_GROUP_LIMIT
-declare const LANES_GROUP_LIMIT = 3;
+declare const LANES_GROUP_LIMIT = 9;
 
 ### build/lanes-shape.chunk.d.ts#LANES_INSET
 declare const LANES_INSET: ChartInset;
@@ -13258,15 +13946,18 @@ declare const LANES_WORDS: LanesWords;
 interface Lane {
   readonly name: string;
   readonly capacity?: number | undefined;
+  readonly capacitySteps?: readonly LaneCapacityStep[] | undefined;
   readonly bars: readonly LaneBar[];
 }
 
 ### build/lanes-shape.chunk.d.ts#LaneBar
 interface LaneBar {
+  readonly id?: string | undefined;
   readonly name: string;
   readonly start: number;
   readonly end: number;
   readonly size?: number | undefined;
+  readonly used?: number | undefined;
   readonly planned?: boolean | undefined;
   readonly group?: number | undefined;
 }
@@ -13278,6 +13969,7 @@ interface LaneBarPicture {
   readonly state: LaneBarState | undefined;
   readonly group: number;
   readonly box: Rect;
+  readonly used: Rect | undefined;
   readonly ghost: number;
 }
 
@@ -13292,7 +13984,20 @@ interface LaneBarTexts {
   readonly start: string;
   readonly end: string;
   readonly size: string;
+  readonly used?: string | undefined;
   readonly state: string | undefined;
+}
+
+### build/lanes-shape.chunk.d.ts#LaneCapacityStep
+interface LaneCapacityStep {
+  readonly time: number;
+  readonly capacity: number;
+}
+
+### build/lanes-shape.chunk.d.ts#LaneMarker
+interface LaneMarker {
+  readonly name: string;
+  readonly time: number;
 }
 
 ### build/lanes-shape.chunk.d.ts#LanePicture
@@ -13301,6 +14006,7 @@ interface LanePicture {
   readonly y: ChartAxis;
   readonly yTicks: readonly ChartTick[];
   readonly capacity: number | undefined;
+  readonly limit: readonly Point[];
   readonly over: readonly Rect[];
 }
 
@@ -13315,11 +14021,15 @@ interface Lanes {
   readonly lanes: readonly Lane[];
   readonly groups?: readonly string[] | undefined;
   readonly now?: number | undefined;
+  readonly markers?: readonly LaneMarker[] | undefined;
   readonly from?: number | undefined;
   readonly to?: number | undefined;
   readonly utc?: boolean | undefined;
   readonly whole?: boolean | undefined;
 }
+
+### build/lanes-shape.chunk.d.ts#LanesBases
+type LanesBases = ReadonlyMap<string, ReadonlyMap<string, number>>;
 
 ### build/lanes-shape.chunk.d.ts#LanesFault
 interface LanesFault {
@@ -13343,6 +14053,7 @@ interface LanesPicture {
   readonly x: ChartAxis;
   readonly xTicks: readonly ChartTick[];
   readonly now: ChartTick | undefined;
+  readonly markers: readonly ChartTick[];
   readonly lanes: readonly LanePicture[];
   readonly bars: readonly LaneBarPicture[];
 }
@@ -13351,6 +14062,7 @@ interface LanesPicture {
 interface LanesPictureOptions {
   readonly inset?: Partial<ChartInset> | undefined;
   readonly format?: LanesFormat | undefined;
+  readonly bases?: LanesBases | undefined;
 }
 
 ### build/lanes-shape.chunk.d.ts#LanesTable
@@ -13371,6 +14083,8 @@ interface LanesWords {
   readonly running: string;
   readonly planned: string;
   readonly capacity: string;
+  readonly used: string;
+  readonly usedPart: (used: string) => string;
   readonly over: string;
   readonly now: string;
   readonly load: (name: string, load: string, capacity: string | undefined) => string;
@@ -13425,6 +14139,9 @@ declare function laneBarState(bar: LaneBar, now: number | undefined): LaneBarSta
 ### build/lanes-shape.chunk.d.ts#laneBarText
 declare function laneBarText(bar: LaneBarTexts, words?: LanesWords): string;
 
+### build/lanes-shape.chunk.d.ts#laneCapacity
+declare function laneCapacity(lane: Lane, time: number): number | undefined;
+
 ### build/lanes-shape.chunk.d.ts#laneLoad
 declare function laneLoad(bars: readonly LaneBar[], time: number): number;
 
@@ -13432,13 +14149,16 @@ declare function laneLoad(bars: readonly LaneBar[], time: number): number;
 declare function laneOver(lane: Lane): readonly LaneSpan[];
 
 ### build/lanes-shape.chunk.d.ts#laneStack
-declare function laneStack(bars: readonly LaneBar[]): readonly number[];
+declare function laneStack(bars: readonly LaneBar[], held?: ReadonlyMap<string, number>): readonly number[];
 
 ### build/lanes-shape.chunk.d.ts#lanesBarAt
 declare function lanesBarAt(picture: LanesPicture, point: Point): number | undefined;
 
 ### build/lanes-shape.chunk.d.ts#lanesBars
 declare function lanesBars(lanes: Lanes, format?: LanesFormat, words?: LanesWords): readonly LaneBarTexts[];
+
+### build/lanes-shape.chunk.d.ts#lanesBases
+declare function lanesBases(lanes: Lanes, before?: LanesBases): LanesBases;
 
 ### build/lanes-shape.chunk.d.ts#lanesFormat
 declare function lanesFormat(lanes: Lanes, format?: LanesFormat): LanesTexts;

@@ -5,7 +5,7 @@
  */
 export const RANGES_RECORD = {
   id: "chart.ranges",
-  version: "1.0.0",
+  version: "1.1.0",
   kind: "cards",
   places: ["page"],
   title: "Range cards",
@@ -20,6 +20,7 @@ export const RANGES_RECORD = {
     additionalProperties: false,
     properties: {
       label: { type: "string", minLength: 1, description: "The name of the chart for a person who does not see it." },
+      log: { type: "array", items: { type: "string", minLength: 1 }, uniqueItems: true, description: "The names of the measures with a log axis, for values across many powers of 10. Each other measure has a linear axis." },
     },
   },
   actions: [
@@ -53,12 +54,13 @@ export const RANGES_RECORD = {
   tests: {
     fit: [
       { props: {}, rows: { options: [{ id: "a", title: "A" }] } },
-      { props: { label: "Cost" }, rows: { options: [{ id: 1, title: "A" }, { id: 2, title: "B" }], measures: [{ option: 1, name: "Cost", value: 3 }, { option: 2, name: "Cost", value: 4, lo: 2, hi: 9 }] } },
+      { props: { label: "Cost", log: ["Cost"] }, rows: { options: [{ id: 1, title: "A" }, { id: 2, title: "B" }], measures: [{ option: 1, name: "Cost", value: 3 }, { option: 2, name: "Cost", value: 4, lo: 2, hi: 9 }] } },
     ],
     misfit: [
       { props: {}, rows: { options: [{ id: "a", title: "A" }], measures: [{ option: "a", name: "Cost", value: "high" }] }, field: "/rows/measures/0/value" },
       { props: {}, rows: { options: [{ id: "a", title: "A" }], measures: [{ option: "a", name: "Cost", value: 1, lo: 5, hi: 2 }] }, field: "/rows/measures/0/hi" },
       { props: {}, rows: { options: [{ id: "a", title: "A" }], measures: [{ option: "b", name: "Cost", value: 1 }] }, field: "/rows/measures/0/option" },
+      { props: { log: [""] }, rows: { options: [{ id: "a", title: "A" }] }, field: "/props/log/0" },
       { props: { label: "" }, rows: { options: [{ id: "a", title: "A" }] }, field: "/props/label" },
       { props: { colour: "red" }, rows: { options: [{ id: "a", title: "A" }] }, field: "/props/colour" },
     ],

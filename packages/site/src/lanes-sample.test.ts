@@ -18,6 +18,9 @@ describe("the clock of the lanes", () => {
   });
 });
 
+/** The samples of the build host. */
+const HOSTS = LANES_SAMPLES.filter((sample) => sample.id !== "pool");
+
 describe("the samples of the lanes", () => {
   it("have no fault at each present", () => {
     for (const sample of LANES_SAMPLES) for (const now of TIMES) expect(checkLanes(lanesAt(sample, now))).toEqual([]);
@@ -36,11 +39,11 @@ describe("the samples of the lanes", () => {
   });
 
   it("have a plan that does not fit for 10 minutes, in each lane", () => {
-    for (const sample of LANES_SAMPLES) for (const lane of sample.lanes.lanes) expect(laneOver(lane)).toEqual([{ from: 85, to: 95 }]);
+    for (const sample of HOSTS) for (const lane of sample.lanes.lanes) expect(laneOver(lane)).toEqual([{ from: 85, to: 95 }]);
   });
 
   it("have a bar above the line of the capacity only while the plan does not fit", () => {
-    for (const sample of LANES_SAMPLES) {
+    for (const sample of HOSTS) {
       for (const lane of sample.lanes.lanes) {
         const bases = laneStack(lane.bars);
         const above = lane.bars.filter((bar, at) => (bases[at] ?? 0) + (bar.size ?? 1) > (lane.capacity ?? Infinity));
@@ -51,7 +54,7 @@ describe("the samples of the lanes", () => {
   });
 
   it("keep each bar at its place while the present moves", () => {
-    for (const sample of LANES_SAMPLES) {
+    for (const sample of HOSTS) {
       const stacks = TIMES.map((now) => lanesAt(sample, now).lanes.map((lane) => laneStack(lane.bars)));
       for (const stack of stacks) expect(stack).toEqual(stacks[0]);
     }
@@ -65,11 +68,22 @@ describe("the samples of the lanes", () => {
   });
 
   it("give a table with one row for each bar, and the texts of the clock", () => {
-    for (const sample of LANES_SAMPLES) {
+    for (const sample of HOSTS) {
       const table = lanesTable(lanesAt(sample, LANES_CLOCK.start), sample.format);
       expect(table.head).toEqual(["Lane", "Bar", "Group", "Start", "End", "Size", "State"]);
       expect(table.rows).toHaveLength(sample.lanes.lanes.length * 8);
       expect(table.rows[5]).toEqual(["Memory", "Build docs", "Build", "10:10", "10:45", "6 GB", "Planned"]);
     }
+  });
+
+  it("have a pool with nine kinds, a used part for each job, a marker and a capacity that changes", () => {
+    const pool = LANES_SAMPLES.find((sample) => sample.id === "pool");
+    if (pool === undefined) throw new Error("no pool");
+    expect(pool.lanes.groups).toHaveLength(9);
+    expect(new Set(pool.lanes.lanes[0]?.bars.map((bar) => bar.group)).size).toBe(9);
+    for (const bar of pool.lanes.lanes[0]?.bars ?? []) expect(bar.used).toBeLessThanOrEqual(bar.size ?? 1);
+    expect(lanesText(lanesAt(pool, LANES_CLOCK.start), pool.format)).toBe("Workers: 8 of 10 now. 3 running. 3 planned. Release: 10:35.");
+    expect(lanesTable(lanesAt(pool, LANES_CLOCK.start), pool.format).rows[4]).toEqual(["Workers", "Browser 9:40", "Browser", "9:40", "10:25", "4", "2.5", "Running"]);
+    expect(pool.lanes.lanes.flatMap(laneOver)).toEqual([]);
   });
 });

@@ -127,9 +127,9 @@ describe("lanesOfSpans", () => {
       );
     });
 
-    it("puts a series that the list does not have after the list, and gives a fault for more series than colors", () => {
+    it("puts a series that the list does not have after the list, and gives a fault for more series than a chart has groups", () => {
       expect(lanesOfSpans({ spans: [span("New")] }, { series: ["Done"] }).lanes.groups).toEqual(["Done", "New"]);
-      expect(checkLanes(lanesOfSpans({ spans: ["a", "b", "c", "d"].map((name) => span(name)) }).lanes).map((fault) => fault.part)).toContain("groups");
+      expect(checkLanes(lanesOfSpans({ spans: Array.from("abcdefghij", (name) => span(name)) }).lanes).map((fault) => fault.part)).toContain("groups");
     });
   });
 

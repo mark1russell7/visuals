@@ -2,14 +2,22 @@
 export interface ChartAxis {
   readonly min: number;
   readonly max: number;
-  /** The distance between two ticks. */
+  /** The distance between two ticks. On a log axis, it is the distance between the first two ticks. */
   readonly step: number;
   /** The values of the ticks, in increasing order. Each tick is in the range. */
   readonly ticks: readonly number[];
+  /**
+   * The law of the places on the axis. An axis with no `log` is linear. With the value 0, each equal factor has an equal length.
+   * With a value above 0, the axis also has the value 0 and the values below it: a symmetric log. It is almost linear from 0 to that value.
+   */
+  readonly log?: number | undefined;
 }
 
+/** The scale of an axis: `linear`, or `log` for values across many powers of 10. */
+export type AxisScale = "linear" | "log";
+
 /** The axis of a chart with no value. */
-const EMPTY: ChartAxis = { min: 0, max: 1, step: 1, ticks: [0, 1] };
+export const EMPTY_AXIS: ChartAxis = { min: 0, max: 1, step: 1, ticks: [0, 1] };
 
 /** The largest count of ticks that an axis gives. A step that is too small for its range gives the two ends only. */
 const TICK_LIMIT = 1000;
@@ -81,7 +89,7 @@ export interface AxisRule {
  * `rule` gives the floor of the quantity, and makes each tick a whole number.
  */
 export function niceAxis(low: number, high: number, count = 5, rule: AxisRule = {}): ChartAxis {
-  if (!Number.isFinite(low) || !Number.isFinite(high) || low > high) return EMPTY;
+  if (!Number.isFinite(low) || !Number.isFinite(high) || low > high) return EMPTY_AXIS;
   // One value has no range. The axis shows the value in the middle of a range.
   const pad = low === high ? (low === 0 ? 1 : Math.abs(low) / 2) : 0;
   const floor = rule.floor !== undefined && low >= rule.floor ? rule.floor : -Infinity;
@@ -102,7 +110,7 @@ export function niceAxis(low: number, high: number, count = 5, rule: AxisRule = 
  * A range with a length has two ticks or more. Thus some ranges have more ticks than `count` plus 1.
  */
 export function tightAxis(low: number, high: number, count = 5): ChartAxis {
-  if (!Number.isFinite(low) || !Number.isFinite(high) || low > high) return EMPTY;
+  if (!Number.isFinite(low) || !Number.isFinite(high) || low > high) return EMPTY_AXIS;
   if (low === high) return { min: low, max: high, step: 1, ticks: [low] };
   let step = tickStep(high - low, count);
   let ticks = ticksIn(low, high, step);
@@ -114,19 +122,45 @@ export function tightAxis(low: number, high: number, count = 5): ChartAxis {
   return { min: low, max: high, step, ticks };
 }
 
+/** The first digits of the ticks of a log axis. */
+const DIGITS = [1, 2, 5] as const;
+
+/** This function gives a tick of the log axes: 1 at 0, 2 at 1, 5 at 2, 10 at 3, and 0.5 at -1. The number comes from its text, so it has no error of a power. */
+export const logTick = (at: number): number => Number(`${String(DIGITS[((at % 3) + 3) % 3])}e${String(Math.floor(at / 3))}`);
+
+/** This function gives the place in the ticks of the log axes of the last tick that is not more than a positive value. */
+export function tickBelow(value: number): number {
+  // The start is one tick lower, because a logarithm can have a small error.
+  let at = 3 * Math.floor(Math.log10(value)) - 1;
+  while (logTick(at + 1) <= value) at += 1;
+  return at;
+}
+
+/** This function gives the place of a value on the scale of an axis, in the unit of that scale. A value of 0 or less has no place on a log axis with no 0. */
+function scaled(axis: ChartAxis, value: number): number {
+  if (axis.log === undefined) return value;
+  return axis.log > 0 ? Math.sign(value) * Math.log1p(Math.abs(value) / axis.log) : Math.log(Math.max(0, value));
+}
+
 /**
  * This function gives the place of a value on an axis: 0 at the start of the range and 1 at its end.
  * A value out of the range gives a place below 0 or above 1. An axis with one value has each value in its middle.
+ * On a log axis with no 0, a value of 0 or less gives `-Infinity`.
  */
 export function axisPart(axis: ChartAxis, value: number): number {
-  return axis.max > axis.min ? (value - axis.min) / (axis.max - axis.min) : 0.5;
+  const start = scaled(axis, axis.min);
+  return axis.max > axis.min ? (scaled(axis, value) - start) / (scaled(axis, axis.max) - start) : 0.5;
 }
 
-/** This function gives the count of the decimals of the step of an axis. A step of 0.5 has 1 decimal, and a step of 20 has 0. */
-function stepDecimals(axis: ChartAxis): number {
-  if (!(axis.step > 0) || !Number.isFinite(axis.step)) return 0;
+/**
+ * This function gives the count of the decimals of a tick near a value. A step of 0.5 has 1 decimal, and a step of 20 has 0.
+ * A log axis has no equal step, so the power of 10 of the value gives its decimals.
+ */
+function stepDecimals(axis: ChartAxis, value: number): number {
+  const step = axis.log === undefined ? axis.step : value === 0 ? 1 : 10 ** Math.floor(tickBelow(Math.abs(value)) / 3);
+  if (!(step > 0) || !Number.isFinite(step)) return 0;
   let decimals = 0;
-  while (decimals < DECIMAL_LIMIT && clean(axis.step * 10 ** decimals) % 1 !== 0) decimals += 1;
+  while (decimals < DECIMAL_LIMIT && clean(step * 10 ** decimals) % 1 !== 0) decimals += 1;
   return decimals;
 }
 
@@ -138,10 +172,10 @@ function fixed(value: number, decimals: number): string {
 
 /**
  * This function gives the text of a tick of an axis, with the decimals of the step of the axis.
- * Thus each tick of one axis has the same count of decimals. The text has no group separator.
+ * Thus each tick of one linear axis has the same count of decimals. A tick of a log axis has the decimals that it needs. The text has no group separator.
  */
 export function axisText(axis: ChartAxis, value: number): string {
-  return fixed(value, stepDecimals(axis));
+  return fixed(value, stepDecimals(axis, value));
 }
 
 /**
@@ -149,7 +183,7 @@ export function axisText(axis: ChartAxis, value: number): string {
  * The text has the decimals that the value needs. It has at most two more decimals than a tick of the axis.
  */
 export function valueText(axis: ChartAxis, value: number): string {
-  const most = Math.min(DECIMAL_LIMIT, stepDecimals(axis) + MORE_DECIMALS);
+  const most = Math.min(DECIMAL_LIMIT, stepDecimals(axis, value) + MORE_DECIMALS);
   for (let decimals = 0; decimals < most; decimals += 1) {
     if (Math.abs(value - Number(value.toFixed(decimals))) <= Math.abs(value) * 1e-12) return fixed(value, decimals);
   }
@@ -159,9 +193,11 @@ export function valueText(axis: ChartAxis, value: number): string {
 /**
  * This function gives an axis with fixed ends: `min` and `max` replace the ends of `axis`, and the ticks out of the new range go.
  * Give it ends that are in the range of `axis`, or near it. An end with no value keeps the end of `axis`. A range with no length gives `axis`.
+ * A log axis with no 0 stays as it is for a `min` of 0 or less.
  */
 export function fixedAxis(axis: ChartAxis, min: number = axis.min, max: number = axis.max): ChartAxis {
-  if (!(min < max)) return axis;
+  // A log axis with no 0 has no place for an end of 0 or less.
+  if (!(min < max) || (axis.log === 0 && min <= 0)) return axis;
   const slack = axis.step * 1e-9;
-  return { min, max, step: axis.step, ticks: axis.ticks.filter((tick) => tick >= min - slack && tick <= max + slack) };
+  return { ...axis, min, max, ticks: axis.ticks.filter((tick) => tick >= min - slack && tick <= max + slack) };
 }

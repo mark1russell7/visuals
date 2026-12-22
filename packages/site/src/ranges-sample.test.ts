@@ -1,3 +1,4 @@
+import { axisPart } from "@mark1russell7/visuals/charts/core";
 import { checkRanges, rangeAxes, rangeTable, rangeText } from "@mark1russell7/visuals/charts/ranges";
 import { describe, expect, it } from "vitest";
 import { RANGES_SAMPLES, shortNumber, unitFormat } from "./ranges-sample.ts";
@@ -26,8 +27,19 @@ describe("the samples of the range cards", () => {
     expect(new Set(RANGES_SAMPLES.map((sample) => sample.id)).size).toBe(RANGES_SAMPLES.length);
   });
 
-  it("start each axis at 0, because no measure is below 0", () => {
-    for (const sample of RANGES_SAMPLES) for (const axis of rangeAxes(sample.data)) expect(axis.min).toBe(0);
+  it("start each linear axis at 0, because no measure is below 0", () => {
+    for (const sample of RANGES_SAMPLES) for (const axis of rangeAxes(sample.data)) if (axis.log === undefined) expect(axis.min).toBe(0);
+  });
+
+  it("have waits from a second to 40 minutes on log axes, and each middle value of a wait has its own place", () => {
+    const { data } = sampleOf("waits");
+    const [wait, run] = rangeAxes(data);
+    expect(wait).toMatchObject({ min: 0, max: 5000, ticks: [0, 10, 100, 1000] });
+    expect(run).toMatchObject({ min: 2, max: 2000, log: 0, ticks: [10, 100, 1000] });
+    if (wait === undefined) return;
+    const places = data.cards.map((card) => axisPart(wait, card.ranges[0]?.mid ?? 0)).sort((a, b) => a - b);
+    // On a linear axis, the two shortest waits have places nearer than 1 part in 300.
+    places.slice(1).forEach((place, at) => expect(place - (places[at] ?? 0)).toBeGreaterThan(0.1));
   });
 
   it("give one row of the table for each card, with the unit of each value", () => {

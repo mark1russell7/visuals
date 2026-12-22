@@ -28,8 +28,8 @@ The package has the entries and the five style sheets of this list:
 - The entry `/slabs` has a board of slabs as data, its probe, its views and its still picture as SVG. It does not need `three`.
 - The entry `/orbits` has the marks that move around a ball, and a title that rolls. It also needs `three`.
 - The entry `/gltf` gives a scene as a file of glTF 2.0, for a different 3D program. It also needs `three`.
-- The entry `/charts` has the flat charts of a page. It does not need `three`. The charts are a fan for a forecast, lanes of work, a queue, range cards, a line chart, a bar chart and a heat map. It also has a rollout of policies, the finish of a task graph and a view of a graph or a tree.
-- Each chart has an entry of its own: `/charts/bars`, `/charts/fan`, `/charts/graph`, `/charts/heat`, `/charts/lanes`, `/charts/line`, `/charts/queue` and `/charts/ranges`. The entry `/charts/core` has their shared parts.
+- The entry `/charts` has the flat charts of a page. It does not need `three`. The charts are a fan for a forecast, lanes of work, a queue, range cards, a line chart, a bar chart and a heat map. It also has a dot plot of runs, a rollout of policies and the finish of a task graph. The last chart is a view of a graph or a tree.
+- Each chart has an entry of its own: `/charts/bars`, `/charts/dots`, `/charts/fan`, `/charts/graph`, `/charts/heat`, `/charts/lanes`, `/charts/line`, `/charts/queue` and `/charts/ranges`. The entry `/charts/core` has their shared parts.
 - The entry `/charts/timeline` has one window of time for the viewers of a page. A person moves the window, and each viewer shows only the rows in it.
 - The entries `/charts/lenses`, `/charts/stepper`, `/charts/rollout` and `/charts/dag` have the views of a scheduler.
 - The entry `/charts/catalog` has the records of the charts for a catalog of components, as plain data.
@@ -48,6 +48,7 @@ These records have one shape of rows each:
 | `chart.dag` | `mountDag` | `graph` | The tasks and what waits for them. The prop `finish` has the results of the runs. |
 | `chart.queue` | `mountQueue` | `categories` | One item each, in the order of service. `value` is its wait. |
 | `chart.fan` | `mountFan` | `time-series` | The series `p10`, `p50` and `p90` are quantiles. Each other series is a line. |
+| `chart.dots` | `mountDots` | `distribution` | One run each. `row` is the name of its row, and `open` makes it a ring. |
 | `chart.held` | `mountHeld` | `figures` | `value` is the held amount, and `need` is the need. |
 | `chart.ranges` | `mountRanges` | `options` | One card for each option. Each measure is a range from `lo` to `hi`. |
 | `chart.table` | `mountTable` | `table` | Records with any fields. The props `sortable` and `filterable` let a person sort and filter them. |
@@ -1599,6 +1600,26 @@ lanesTable(lanes, format).rows[2]; // => ["Memory", "Build docs", "Build", "70",
 
 // After new data, the chart draws the new lanes and keeps its look.
 chart.setLanes({ ...lanes, now: 75 });
+
+// A pool of workers with live data. Each bar has an id, a used part and a kind. The pool grows at the minute 40.
+chart.setLanes(
+  {
+    now: 60,
+    from: 0,
+    to: 120,
+    markers: [{ name: "Release", time: 95 }],
+    lanes: [
+      {
+        name: "Workers",
+        capacity: 6,
+        capacitySteps: [{ time: 40, capacity: 10 }],
+        bars: [{ id: "job-7", name: "Browser tests", start: 40, end: 85, size: 4, used: 2.5 }],
+      },
+    ],
+  },
+  { format: { y: String } },
+);
+chart.setBar("job-7");
 ```
 
 - The chart plans nothing. A producer gives the bars that started, and the bars of its plan with `planned: true`.
@@ -1610,12 +1631,20 @@ chart.setLanes({ ...lanes, now: 75 });
 - A lane with a `capacity` has a dashed line there. A hatch shows each span in which the bars hold more.
 - `laneOver` gives those spans as data. It counts the planned bars, so a span after the present tells that the plan does not fit.
 - The head of a lane tells its load at the present: the sum of the bars that run.
-- A chart has three groups or fewer. Each group has one color, and the legend names each group.
+- A chart has nine groups or fewer. Each group has one of three colors and one of three patterns: full, stripes or dots.
+  The legend names each group. A fourth color is not different enough for each person, so the fourth group has the first color with stripes.
+- A bar with `used` shows the part that the work uses in the full color. The part that it holds and does not use has less color.
+- `capacitySteps` changes the capacity of a lane at a time. The dashed line has a step there, and `laneCapacity` gives the value at a time.
+- Each item of `markers` is a line with dots and a name at one time. A marker out of the picture has no line.
+- Give each bar an `id` for live data. After `setLanes`, that bar keeps its element, its place in the lane and the choice of a person.
+  With no `id`, the choice stays at the same index, and a bar falls when the bar below it goes.
+- `setLanes` changes only the parts that are different, so a page calls it for each step of the time.
+- `lanesBases` gives the places of the bars with an `id` as data, for a page that draws `lanesPicture` itself.
 - `checkLanes` gives the faults of the data. The chart shows the first fault as a text, and it draws no picture.
 - A pointer chooses the bar below it. The readout shows the name, the size, the time, the state and the group of that bar.
 - The chart has an `input` of the type `range`. A keyboard and a screen reader go through the bars with it.
 - The key `Escape` removes the chosen bar. `laneBarText` gives the text of one bar, and `lanesText` gives the chart as one text.
-- `onBar` gets each bar that a person chooses, and `setBar` sets the bar from the page.
+- `onBar` gets the index and the `id` of each bar that a person chooses, and `setBar` takes an index or an `id`.
 - `lanesTable` gives the bars as rows of texts. A page shows them as the table view of the chart.
 - `lanesPicture` gives the geometry of the picture as plain data, with no browser. A test in Node.js examines it.
 - The option `logger` gets one warning for each fault of new data, and `telemetry` gives a span and the metrics of each draw. With no `logger`, the warnings go to otel-ts in Node, and nowhere in a browser.
@@ -1686,6 +1715,58 @@ chart.setQueue({ ...queue, items: queue.items.map((item) => ({ ...item, wait: it
 - The words of the chart are English. The option `words` gives the words of a different language.
 - The chart writes no inline style and no inline script, so it works under a strict content security policy.
 
+## Dot plot
+
+A dot plot shows each run of a measurement as one dot, in rows on one axis. A person sees the count and the spread of the runs, and not only their mean.
+
+```ts
+import { checkDots, createDots, dotsText, type Dots } from "@mark1russell7/visuals/charts/dots";
+import "@mark1russell7/visuals/charts.css";
+
+// The time to answer again after a fault, in seconds. The first run of each row is a warm-up, so it is a ring.
+const runs: Dots = {
+  rows: [
+    { name: "Short timeout", note: "2 runs count", median: 3, band: { low: 2, high: 4 } },
+    { name: "Long timeout", note: "1 run counts", median: 8, mark: 9 },
+  ],
+  dots: [
+    { row: 0, value: 6, label: "Run 1", open: true },
+    { row: 0, value: 2.5, label: "Run 2" },
+    { row: 0, value: 3.5, label: "Run 3" },
+    { row: 1, value: 8, label: "Run 1" },
+  ],
+};
+
+checkDots(runs); // => []
+const format = (value: number) => `${String(value)} s`;
+dotsText({ dots: [{ value: 2 }, { value: 4 }] }, format); // => "Runs: 2. Range: 2 s to 4 s."
+
+const chart = createDots(document.body, {
+  label: "The time to answer again after a fault",
+  data: runs,
+  format,
+  floor: 0,
+  words: { open: "Warm-up", mark: "Formula" },
+});
+
+// After new data, the chart draws the new runs and keeps its look.
+chart.setData({ ...runs, dots: [...runs.dots, { row: 1, value: 8.5, label: "Run 2" }] });
+```
+
+- The chart calculates no statistic. The page gives the median, the band and the mark of each row.
+- The band is a range behind the dots, for example the range that a model predicts. The mark is one value, for example the value of a formula.
+- A dot with `open: true` is a ring. Use it for a run that does not count.
+- Dots that touch each other go to three lanes, so a person sees each run. The lane has no meaning.
+- With `tracks`, a row has a line for each kind of event, and each dot names its `track`.
+- The option `floor` gives the lowest value that the quantity can have. The axis does not start below it.
+- The height of the picture comes from the rows.
+- `checkDots` gives the faults of the data. The chart shows the first fault as a text, and it draws no picture.
+- A pointer chooses the nearest dot. The readout shows the row, the value and the name of that run.
+- The chart has an `input` of the type `range`. A keyboard and a screen reader go through the runs by row and by value.
+- `dotsTable` gives the runs as rows of texts, and `dotsPicture` gives the geometry with no browser.
+- The options `logger` and `telemetry` do the same as for a queue.
+- The procedure `charts.dots` of `@procedures/visuals` gives the text, the table, the picture and the faults as one JSON call.
+
 ## Range cards
 
 The fourth chart of the entry `/charts` is a grid of range cards. It has one small card for each group, for example each level of a queue.
@@ -1751,7 +1832,11 @@ chart.setData({ ...data, cards: data.cards.slice(0, 1) });
 - `checkRanges` gives the faults of the data. The chart shows the first fault as a text, and it draws no card.
 - The words of the chart are English. The option `words` gives the words of a different language, for example `low`, `mid` and `high` for quartiles.
 - The chart writes no inline style and no inline script, so it works under a strict content security policy.
-- The axis is linear. A log axis for measures across many powers of ten is planned.
+- The axis of a measure is linear. With `scale: "log"`, a measure has a log axis: 1 s to 10 s has the same length as 10 s to 100 s. Use it for values across many powers of 10.
+- A log axis has ticks at 1, 2 and 5 times each power of 10. A narrow card has only powers of 10. The name of the measure then has the text `(log)`.
+- A log axis with the value 0, or with a value below it, is a symmetric log. It is almost linear from 0 to the smallest value of the cards.
+- `logAxis` of the entry `/charts/ranges` gives the same axis for a chart of a page. `axisPart`, `axisText` and `valueText` work with it.
+- The prop `log` of `mountRanges` has the names of the measures with a log axis.
 
 ## Line chart
 
@@ -1960,9 +2045,9 @@ mount.destroy();
 - Each row has one bar in its lane. The lanes are in the sequence of their first rows.
 - A bar has the label of its row, or "Span" and the number of its row. Each bar has the size 1.
 - The props `now`, `from` and `to` are optional times.
-- A row can have a `series`, for example the state of a job. The bars of one series have one color, and the legend names each series.
-- The prop `series` gives the sequence of the names. A name keeps its color when a filter hides the rows of a different name.
-- The colors have three steps. With a fourth series, `checkLanes` gives a fault, and the chart shows the table.
+- A row can have a `series`, for example the state of a job. The bars of one series have one color and one pattern, and the legend names each series.
+- The prop `series` gives the sequence of the names. A name keeps its look when a filter hides the rows of a different name.
+- A chart has nine series or fewer. With a tenth series, `checkLanes` gives a fault, and the chart shows the table.
 - The event `pick` gives the index of the row and its lane.
 - A chart that cannot draw shows the table of the shape, and the logger gets one warning.
   That occurs for a row with a fault and for more lanes than `LANES_MOUNT_LIMIT`.
@@ -2515,6 +2600,7 @@ Each chart has an entry of its own. A page with no bundler loads only the chart 
 | --- | --- |
 | `/charts/bars` | The bar chart: its data, its check, its picture, its view and its mount function. |
 | `/charts/chips` | The fit chip: its tones, the signs of the tones and its view. |
+| `/charts/dots` | The dot plot: its data, its check, its picture, its view and its mount function. |
 | `/charts/fan` | The fan: its data, its check, its picture and its view. |
 | `/charts/flow` | The flow chart: its data, its check, its picture, its view and its mount function. |
 | `/charts/heat` | The heat map: its data, its check, its scale, its picture, its view and its mount function. |
@@ -2526,7 +2612,7 @@ Each chart has an entry of its own. A page with no bundler loads only the chart 
 | `/charts/table` | The table of each data shape: its columns, its rows and its view. |
 | `/charts/timeline` | The timeline: the window of time of a page, its picture, its view, its mount function and the rows of a shape in a window. |
 | `/charts/core` | The parts that the charts share: the axes, the frame of a plot, the shared words and the selection of many viewers. |
-| `/charts` | Each name of the thirteen entries above. A page with a bundler imports from it. |
+| `/charts` | Each name of the fourteen entries above. A page with a bundler imports from it. |
 | `/charts/bundle` | The names of `/charts/bars`, `/charts/line`, `/charts/core` and `/charts/table` in one file. A page with no bundler loads one file for these charts. |
 | `/charts/otel` | `chartTelemetry` and `stageTelemetry`: the telemetry of the charts and of a stage from the providers of the page. It imports `@opentelemetry/api`. |
 | `/charts/catalog` | The records of the charts for a catalog of components. The line chart, the bar chart, the flow chart, the heat map, the lanes, the timeline, the lens bar and the rollout have a record. |

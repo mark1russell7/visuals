@@ -241,7 +241,7 @@ export function createRangeCards(container: HTMLElement, options: RangeCardsOpti
         const measure = data.measures[row.measure];
         const range = told?.ranges[row.measure];
         const name = shape("text", "visuals-ranges-measure", { x: fmt(row.track.x), y: fmt(row.top + line / 2), dy: "0.35em" });
-        name.textContent = measure?.name ?? "";
+        name.textContent = measure === undefined ? "" : measure.scale === "log" ? words.log(measure.name) : measure.name;
         const said = shape("text", "visuals-ranges-value", { x: fmt(row.track.x + row.track.w), y: fmt(row.top + line / 2), dy: "0.35em", "text-anchor": "end" });
         said.textContent = range === undefined ? words.none : range.mid !== undefined ? words.point(words.mid, range.mid) : words.span(range.low, range.high);
         said.toggleAttribute("data-none", range === undefined);

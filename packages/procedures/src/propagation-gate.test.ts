@@ -1,12 +1,12 @@
 /**
- * The propagation gate of rigor-testkit on each transport of the procedures `charts.fan`, `charts.lanes`, `charts.queue`, `charts.held`, `capacity.text`, `lens.coverage`, `tokens.place`, `tour.check` and `zoom.boxes`.
+ * The propagation gate of rigor-testkit on each transport of the procedures `charts.dots`, `charts.fan`, `charts.lanes`, `charts.workLanes`, `charts.queue`, `charts.held`, `capacity.text`, `lens.coverage`, `tokens.place`, `tour.check` and `zoom.boxes`.
  * One context id goes from the caller to the spans, the log records and the metrics. The context is the one of otel-ts, as in a service.
  * The gate also sends a call on a broken copy of each transport, and that call must fail.
  *
  * The procedures are pure and call no host function, so an interceptor reaches the gate in the context of their call.
  * For each procedure, the gate also reads the span that the procedure makes: it must be in the trace of the caller, with the context id.
  *
- * The transports are HTTP, WebSocket, a port and a local call. MCP and the CLI are not here: their hosts are in packages that this package does not use.
+ * The transports are HTTP, WebSocket, a port, a local call and MCP. The CLI is not here: the gate of `@procedures/mark` has it, because the CLI calls each procedure through one path.
  * In CI, the report goes to the summary of the job.
  */
 import { appendFileSync } from "node:fs";
@@ -18,13 +18,16 @@ import { startNodeContext, type NodeContext } from "@mark1russell7/otel-ts/node/
 import { exportMeterProvider } from "@mark1russell7/otel-ts/node/export";
 import { captureTelemetry } from "@mark1russell7/rigor-testkit/otel";
 import { formatPropagationReport, localTransport, propagationGate, type PropagationTransport } from "@mark1russell7/rigor-testkit/propagation";
-import { metrics, trace, type MeterProvider } from "@opentelemetry/api";
+import { Client as McpClient } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { context, metrics, propagation, ROOT_CONTEXT, trace, type MeterProvider } from "@opentelemetry/api";
 import { LoggerProvider, SimpleLogRecordProcessor } from "@opentelemetry/sdk-logs";
 import { AggregationTemporality, InMemoryMetricExporter } from "@opentelemetry/sdk-metrics";
 import { SimpleSpanProcessor } from "@opentelemetry/sdk-trace";
 import { Client, createRegistry, invokePath, outputValue, pathToMethod, PortTransport, ProcedureServer, tracingInterceptor, type Transport } from "@procedures/client";
 import { HttpTransport, WebSocketTransport } from "@procedures/client/client";
 import { procedureHandler, upgradeHandler } from "@procedures/client/node";
+import { createMcpHost } from "@procedures/mcp-server";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { CASES } from "../test/support.ts";
 import { CHARTS_SCOPE, chartsModule } from "./index.ts";
@@ -40,7 +43,7 @@ interface GateCall {
   readonly answer: object;
 }
 const CALLS: readonly GateCall[] = [
-  ...["fan", "lanes", "queue"].map((name): GateCall => ({ path: ["charts", name], input: inputOf(name), answer: { faults: [] } })),
+  ...["dots", "fan", "lanes", "workLanes", "queue"].map((name): GateCall => ({ path: ["charts", name], input: inputOf(name), answer: { faults: [] } })),
   { path: ["charts", "held"], input: { bars: [] }, answer: { faults: 0 } },
   { path: ["capacity", "text"], input: { marks: [] }, answer: { faults: [] } },
   { path: ["zoom", "boxes"], input: { root: { record: "a", size: 1 }, place: { x: 0, z: 0, w: 1, d: 1, h: 1 }, zoom: 1 }, answer: { boxes: [{ record: "a", open: false }] } },
@@ -95,6 +98,7 @@ const channel = new MessageChannel();
 const cleanups: (() => Promise<unknown> | void)[] = [];
 let service: NodeContext | undefined;
 let port = 0;
+let mcp: McpClient;
 
 beforeAll(async () => {
   defineContextKeys({ [KEY]: { cardinality: "high", propagate: "internal" } });
@@ -124,6 +128,17 @@ beforeAll(async () => {
     await server.stop();
     http.closeAllConnections();
     await new Promise<void>((resolve) => http.close(() => resolve()));
+  });
+
+  // The MCP host in this process is local, so the baggage of its client comes in.
+  const [serverSide, clientSide] = InMemoryTransport.createLinkedPair();
+  const host = createMcpHost({ modules: [chartsModule], faces: { sdk: serverSide }, interceptors });
+  await host.start();
+  mcp = new McpClient({ name: "propagation-gate", version: "0" });
+  await mcp.connect(clientSide);
+  cleanups.push(async () => {
+    await mcp.close();
+    await host.stop();
   });
 });
 
@@ -167,6 +182,16 @@ const viaClient = (name: string, transport: Transport): ((call: GateCall) => Pro
 /** The transport `engine`: a call in this process. */
 const viaEngine = (call: GateCall): PropagationTransport => gate("engine", call, async () => outputValue(await invokePath([...call.path], call.input, { registry, interceptors })));
 
+/** The transport `mcp`: a tool call in the root context. Thus the trace context goes only in the `_meta` of the call. */
+const viaMcp = (call: GateCall): PropagationTransport =>
+  gate("mcp", call, async () => {
+    const _meta: Record<string, string> = {};
+    withInternalCall(() => propagation.inject(context.active(), _meta));
+    const result = await context.with(ROOT_CONTEXT, () => mcp.callTool({ name: nameOf(call), arguments: { ...call.input }, _meta }));
+    if (result.isError === true) throw new Error(`the tool call failed: ${JSON.stringify(result.content)}`);
+    return result.structuredContent ?? JSON.parse((result.content as { text: string }[])[0]!.text);
+  });
+
 describe("the propagation gate on each transport of the procedures", () => {
   it("takes the context id from the caller to each procedure, and into each span, log record and metric", async () => {
     const faces = [
@@ -174,6 +199,7 @@ describe("the propagation gate on each transport of the procedures", () => {
       viaClient("websocket", new WebSocketTransport({ url: `ws://127.0.0.1:${String(port)}/ws?token=${TOKEN}`, heartbeat: { enabled: false } })),
       viaClient("port", new PortTransport(channel.port2)),
       viaEngine,
+      viaMcp,
     ];
     const transports = [localTransport(withInternalCall), ...faces.flatMap((face) => CALLS.map(face))];
     const report = await propagationGate({

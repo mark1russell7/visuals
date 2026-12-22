@@ -5,8 +5,9 @@
 import type { LineData, LineFault, LineTable } from "@mark1russell7/visuals/charts/line";
 import type { ChartReference } from "@mark1russell7/visuals/charts/core";
 import type { Dag, DagFault, DagFinish, DagRun, DagSpread } from "@mark1russell7/visuals/charts/dag";
+import { DOTS_FAULT_CODES, type Dots, type DotsAxisOptions, type DotsFault, type DotsPicture, type DotsTable } from "@mark1russell7/visuals/charts/dots";
 import { FAN_FAULT_CODES, type Fan, type FanFault, type FanPicture, type FanTable } from "@mark1russell7/visuals/charts/fan";
-import { LANES_FAULT_CODES, type LanesFault, type LanesPicture, type LanesTable, type SpanLanesOptions, type SpanRows } from "@mark1russell7/visuals/charts/lanes";
+import { LANES_FAULT_CODES, type LaneBarState, type LaneSpan, type Lanes, type LanesFault, type LanesPicture, type LanesTable, type SpanLanesOptions, type SpanRows } from "@mark1russell7/visuals/charts/lanes";
 import { QUEUE_FAULT_CODES, type Queue, type QueueFault, type QueuePicture, type QueueTable } from "@mark1russell7/visuals/charts/queue";
 import { FLOW_FAULT_CODES, type FlowData, type FlowFault, type FlowModel } from "@mark1russell7/visuals/charts/flow";
 import type { ChartOmission, HeatData, HeatFault, HeatLegendEntry, HeatStep } from "@mark1russell7/visuals/charts/heat";
@@ -273,14 +274,111 @@ const lanesPictureSchema: z.ZodType<LanesPicture> = z.object({
   x: axisSchema,
   xTicks: z.array(tickSchema),
   now: z.union([tickSchema, z.undefined()]),
-  lanes: z.array(z.object({ plot: rectSchema, y: axisSchema, yTicks: z.array(tickSchema), capacity: z.union([z.number(), z.undefined()]), over: z.array(rectSchema) })),
-  bars: z.array(z.object({ index: z.number(), lane: z.number(), state: z.union([z.enum(["done", "running", "planned"]), z.undefined()]), group: z.number(), box: rectSchema, ghost: z.number() })),
+  markers: z.array(tickSchema),
+  lanes: z.array(z.object({ plot: rectSchema, y: axisSchema, yTicks: z.array(tickSchema), capacity: z.union([z.number(), z.undefined()]), limit: z.array(pointAtSchema), over: z.array(rectSchema) })),
+  bars: z.array(z.object({ index: z.number(), lane: z.number(), state: z.union([z.enum(["done", "running", "planned"]), z.undefined()]), group: z.number(), box: rectSchema, used: z.union([rectSchema, z.undefined()]), ghost: z.number() })),
 });
 
 /** The schema of the output of `charts.lanes`. */
 export const lanesOutputSchema: z.ZodType<LanesOutput> = z.object({
   lanes: z.array(z.object({ name: z.string(), bars: z.array(z.object({ row: z.number(), name: z.string(), start: z.number(), end: z.number(), series: z.number().nullable() })) })),
   series: z.array(z.string()),
+  text: z.string(),
+  head: z.array(z.string()),
+  rows: z.array(z.array(z.string())),
+  picture: lanesPictureSchema.nullable(),
+  faults: z.array(z.object({ code: z.enum(LANES_FAULT_CODES), part: z.string(), message: z.string() })),
+});
+
+/**
+ * The input of `charts.workLanes`: the lanes of a chart as JSON, and optionally the size of the picture.
+ * A lane can have a capacity and its changes. A bar can have an id, a size, a used part and a group, and it can be planned.
+ */
+export interface WorkLanesInput {
+  readonly lanes: Lanes;
+  /** The size of the picture. With no size, the output has no picture. */
+  readonly size?: PictureSize | undefined;
+}
+
+const lanesDataSchema: z.ZodType<Lanes> = z
+  .object({
+    lanes: z.array(
+      z
+        .object({
+          name: z.string(),
+          capacity: z.number().optional(),
+          capacitySteps: z.array(z.object({ time: z.number(), capacity: z.number() }).strict()).optional(),
+          bars: z.array(
+            z
+              .object({
+                id: z.string().optional(),
+                name: z.string(),
+                start: z.number(),
+                end: z.number(),
+                size: z.number().optional(),
+                used: z.number().optional(),
+                planned: z.boolean().optional(),
+                group: z.number().optional(),
+              })
+              .strict(),
+          ),
+        })
+        .strict(),
+    ),
+    groups: z.array(z.string()).optional(),
+    now: z.number().optional(),
+    markers: z.array(z.object({ name: z.string(), time: z.number() }).strict()).optional(),
+    from: z.number().optional(),
+    to: z.number().optional(),
+    utc: z.boolean().optional(),
+    whole: z.boolean().optional(),
+  })
+  .strict();
+
+/** The schema of the input of `charts.workLanes`. A field that a lane or a bar does not have gives a refusal, so no value goes away without a word. */
+export const workLanesInputSchema: z.ZodType<WorkLanesInput> = z.object({ lanes: lanesDataSchema, size: sizeSchema.optional() }).strict();
+
+/** One lane of the output of `charts.workLanes`. */
+export interface WorkLanesOutputLane {
+  readonly name: string;
+  /** The value of `lanesHeads`: the name, and with `now` the load at the present and the capacity. */
+  readonly head: string;
+  /** The capacity at the present, or `null` for a lane with no capacity then. Data with no `now` gives the capacity before the first change. */
+  readonly capacity: number | null;
+  /** The sum of the sizes of the bars that run at the present, or `null` for data with no `now`. A planned bar does not count. */
+  readonly load: number | null;
+  /** The spans of time with more load than the capacity, with the planned bars: the value of `laneOver`. */
+  readonly over: readonly LaneSpan[];
+  /** The state and the base of each bar, in the sequence of the input. A bar with no state has `null`. */
+  readonly bars: readonly { readonly state: LaneBarState | null; readonly base: number }[];
+}
+
+/**
+ * The output of `charts.workLanes`. It has the load, the spans above the capacity and the places of the bars of each lane.
+ * It also has the text, the table, the picture and the faults.
+ * Data with a fault has no lane, no row, no text and no picture.
+ */
+export interface WorkLanesOutput extends LanesTable {
+  readonly lanes: readonly WorkLanesOutputLane[];
+  /** The lanes as one text, for a person who does not see the chart. */
+  readonly text: string;
+  /** The value of `lanesPicture` for the size of the input, or `null` with no size. */
+  readonly picture: LanesPicture | null;
+  readonly faults: readonly LanesFault[];
+}
+
+/** The schema of the output of `charts.workLanes`. */
+export const workLanesOutputSchema: z.ZodType<WorkLanesOutput> = z.object({
+  lanes: z.array(
+    z.object({
+      name: z.string(),
+      head: z.string(),
+      capacity: z.number().nullable(),
+      load: z.number().nullable(),
+      over: z.array(z.object({ from: z.number(), to: z.number() })),
+      bars: z.array(z.object({ state: z.enum(["done", "running", "planned"]).nullable(), base: z.number() })),
+    }),
+  ),
   text: z.string(),
   head: z.array(z.string()),
   rows: z.array(z.array(z.string())),
@@ -348,6 +446,74 @@ export const fanOutputSchema: z.ZodType<FanOutput> = z.object({
   rows: z.array(z.array(z.string())),
   picture: fanPictureSchema.nullable(),
   faults: z.array(z.object({ code: z.enum(FAN_FAULT_CODES), part: z.string(), message: z.string() })),
+});
+
+/** The input of `charts.dots`: rows of runs on one axis, and optionally the width of the picture and the limits of the axis. */
+export interface DotsInput extends DotsAxisOptions {
+  readonly dots: Dots;
+  /** The width of the picture, in CSS pixels. Its height comes from the rows. With no width, the output has no picture. */
+  readonly width?: number | undefined;
+}
+
+/** The schema of the input of `charts.dots`. A dot with no row gives a fault in the output, not a refusal. */
+export const dotsInputSchema: z.ZodType<DotsInput> = z
+  .object({
+    dots: z
+      .object({
+        rows: z
+          .array(
+            z.object({
+              name: z.string().optional(),
+              note: z.string().optional(),
+              median: z.number().optional(),
+              band: z.object({ low: z.number(), high: z.number() }).optional(),
+              mark: z.number().optional(),
+              tracks: z.number().optional(),
+            }),
+          )
+          .optional(),
+        dots: z.array(z.object({ value: z.number(), row: z.number().optional(), label: z.string().optional(), track: z.number().optional(), open: z.boolean().optional() })),
+      })
+      .strict(),
+    width: z.number().positive().max(100_000).optional(),
+    values: z.object({ min: z.number().optional(), max: z.number().optional() }).strict().optional(),
+    floor: z.number().optional(),
+  })
+  .strict();
+
+/** The output of `charts.dots`. It has one text, and one row of the table for each dot. Data with a fault has only its faults. */
+export interface DotsOutput extends DotsTable {
+  /** The value of `dotsText`: the count, the range and the parameters of each row, for a person who does not see the chart. */
+  readonly text: string;
+  /** The value of `dotsPicture` for the width of the input, or `null` with no width. */
+  readonly picture: DotsPicture | null;
+  readonly faults: readonly DotsFault[];
+}
+
+const dotsPictureSchema: z.ZodType<DotsPicture> = z.object({
+  width: z.number(),
+  height: z.number(),
+  plot: rectSchema,
+  axis: axisSchema,
+  ticks: z.array(tickSchema),
+  rows: z.array(
+    z.object({
+      box: rectSchema,
+      median: z.union([z.number(), z.undefined()]),
+      band: z.union([z.object({ from: z.number(), to: z.number() }), z.undefined()]),
+      mark: z.union([z.number(), z.undefined()]),
+    }),
+  ),
+  dots: z.array(pointAtSchema),
+});
+
+/** The schema of the output of `charts.dots`. */
+export const dotsOutputSchema: z.ZodType<DotsOutput> = z.object({
+  text: z.string(),
+  head: z.array(z.string()),
+  rows: z.array(z.array(z.string())),
+  picture: dotsPictureSchema.nullable(),
+  faults: z.array(z.object({ code: z.enum(DOTS_FAULT_CODES), part: z.string(), message: z.string() })),
 });
 
 /** The input of `charts.queue`: a queue in the order of service, and optionally the size of the picture. */

@@ -19,6 +19,8 @@ export interface RangesRows {
 export interface RangesProps {
   /** The name of the chart for a person who does not see it. */
   readonly label?: string | undefined;
+  /** The names of the measures with a log axis, for values across many powers of 10. Each other measure has a linear axis. */
+  readonly log?: readonly string[] | undefined;
 }
 
 /** The payload of the event `pick` of the range cards: the id of the chosen option, or `null` when a person leaves the chart. */
@@ -43,8 +45,8 @@ interface RangesOfRows {
   readonly faults: readonly ChartOmission[];
 }
 
-/** This function reads the range cards from the rows of the shape `options`. */
-function rangesOf(rows: unknown): RangesOfRows {
+/** This function reads the range cards from the rows of the shape `options`. `log` has the names of the measures with a log axis. */
+function rangesOf(rows: unknown, log: readonly string[] = []): RangesOfRows {
   const options = partRows(rows, "options");
   const measures = fieldOf(rows, "measures") === undefined ? { list: [], faults: [] } : partRows(rows, "measures");
   const faults: ChartOmission[] = [...options.faults, ...measures.faults];
@@ -79,7 +81,7 @@ function rangesOf(rows: unknown): RangesOfRows {
       ranges: names.map((_name, measure) => (id === null ? undefined : ranges.get(id)?.get(measure))),
     };
   });
-  const data: RangeCards = { measures: names.map((name) => ({ name })), cards };
+  const data: RangeCards = { measures: names.map((name) => ({ name, scale: log.includes(name) ? "log" : "linear" })), cards };
   const plain = rangeFormat(data);
   const value = (number: number, measure: number): string => {
     const unit = units.get(measure);
@@ -96,7 +98,7 @@ export function mountRanges(element: HTMLElement, input: RangesMountInput): Rang
   const { emit, theme, telemetry, logger } = input;
   const log = omissionLog("ranges", logger, CHART_FAULT_MESSAGE);
   const labelOf = (props: RangesProps | null | undefined): string => props?.label ?? "The range of each measure of each choice";
-  let now = rangesOf(input.rows);
+  let now = rangesOf(input.rows, input.props?.log);
   const view = createRangeCards(element, {
     label: labelOf(input.props),
     data: now.data,
@@ -110,7 +112,7 @@ export function mountRanges(element: HTMLElement, input: RangesMountInput): Rang
   return {
     update(rows, props): void {
       if (!on) return;
-      now = rangesOf(rows);
+      now = rangesOf(rows, props?.log);
       view.setData(now.data, { label: labelOf(props), format: now.format });
       void log(labelOf(props), [...now.faults, ...view.faults()]);
     },

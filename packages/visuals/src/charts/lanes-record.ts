@@ -5,11 +5,11 @@
  */
 export const LANES_RECORD = {
   id: "chart.lanes",
-  version: "1.1.0",
+  version: "1.2.0",
   kind: "chart",
   places: ["page"],
   title: "Lanes",
-  hint: "Spans of time as bars on one axis of the time, each in its lane. Spans of one time in a lane are one above the other. A field series gives one of three colors.",
+  hint: "Spans of time as bars on one axis of the time, each in its lane. Spans of one time in a lane are one above the other. A field series gives a color and a pattern, for nine series or fewer.",
   icon: ["M4 4v16h16", "M7 8h7", "M11 12h8", "M8 16h5"],
   layer: "chart",
   order: 30,
@@ -23,7 +23,7 @@ export const LANES_RECORD = {
       now: { type: "number", description: "The time of the present, in milliseconds. The chart has a line there." },
       from: { type: "number", description: "The first time that the chart shows, in milliseconds. The default is the first start." },
       to: { type: "number", description: "The last time that the chart shows, in milliseconds. It is after from. The default is the last end." },
-      series: { type: "array", items: { type: "string", minLength: 1 }, maxItems: 3, uniqueItems: true, description: "The names of the series, in the sequence of their colors. A series keeps its color when a filter removes a different series." },
+      series: { type: "array", items: { type: "string", minLength: 1 }, maxItems: 9, uniqueItems: true, description: "The names of the series, in the sequence of their colors and patterns. A series keeps its color when a filter removes a different series." },
     },
   },
   actions: [

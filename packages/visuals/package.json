@@ -59,6 +59,7 @@
     "./charts/chips": "./src/charts/chips.ts",
     "./charts/core": "./src/charts/core.ts",
     "./charts/dag": "./src/charts/dag.ts",
+    "./charts/dots": "./src/charts/dots.ts",
     "./charts/fan": "./src/charts/fan.ts",
     "./charts/flow": "./src/charts/flow.ts",
     "./charts/graph": "./src/charts/graph.ts",
@@ -272,6 +273,11 @@
         "types": "./build/charts/dag.d.ts",
         "import": "./build/charts/dag.js",
         "default": "./build/charts/dag.js"
+      },
+      "./charts/dots": {
+        "types": "./build/charts/dots.d.ts",
+        "import": "./build/charts/dots.js",
+        "default": "./build/charts/dots.js"
       },
       "./charts/fan": {
         "types": "./build/charts/fan.d.ts",

@@ -39,6 +39,10 @@ interface FakePage {
   tab(): void;
   /** This function gives the focus to a different element of the page. */
   away(): void;
+  /** This function tells if the chart shows the focus ring. A browser shows it for each slider with the focus, and `data-pressed` hides it. */
+  ring(): boolean;
+  /** This function leaves the window and comes back. The slider gets `blur` and `focus`, and it stays the element with the focus. */
+  window(): void;
   /** This function stops the chart: it calls the function that `followChoice` gave. */
   stop(): void;
 }
@@ -75,7 +79,11 @@ function fakePage(options: FakeOptions = {}): FakePage {
   };
   const root = options.shadow === true ? tree : page;
   const plot = Object.assign(new EventTarget(), { ownerDocument: page, getRootNode: () => root });
+  const attributes = new Map<string, string>();
   const range = Object.assign(new EventTarget(), {
+    hasAttribute: (name: string): boolean => attributes.has(name),
+    setAttribute: (name: string, value: string): void => void attributes.set(name, value),
+    removeAttribute: (name: string): void => void attributes.delete(name),
     ownerDocument: page,
     getRootNode: () => root,
     disabled: false,
@@ -141,6 +149,11 @@ function fakePage(options: FakeOptions = {}): FakePage {
     },
     away() {
       focus(other);
+    },
+    ring: () => active === range && !attributes.has("data-pressed"),
+    window() {
+      range.dispatchEvent(event("blur"));
+      range.dispatchEvent(event("focus"));
     },
     stop,
   };
@@ -252,6 +265,36 @@ describe("followChoice", () => {
       expect(page.chosen()).toBe(6);
     });
 
+    it.each(["mouse", "touch"] as const)("shows no focus ring after a press of a %s, and shows it after the first key", (pointer) => {
+      const page = fakePage(options);
+      page.press(pointer, 3);
+      expect(hasFocus(page.range)).toBe(true);
+      expect(page.ring()).toBe(false);
+      page.key("ArrowRight", 4);
+      expect(page.ring()).toBe(true);
+      page.press(pointer, 5);
+      expect(page.ring()).toBe(false);
+    });
+
+    it("shows the focus ring when the focus comes with the key Tab, also after a press", () => {
+      const page = fakePage(options);
+      page.tab();
+      expect(page.ring()).toBe(true);
+      page.press("mouse", 3);
+      page.away();
+      page.tab();
+      expect(page.ring()).toBe(true);
+    });
+
+    it("shows no focus ring when a person comes back to the window after a press", () => {
+      const page = fakePage(options);
+      page.press("mouse", 3);
+      page.window();
+      expect(page.ring()).toBe(false);
+      page.key("ArrowRight", 4);
+      expect(page.ring()).toBe(true);
+    });
+
     it("chooses no item for a press on no item", () => {
       const page = fakePage(options);
       page.press("mouse", undefined);
@@ -329,6 +372,15 @@ describe("followChoice", () => {
   });
 });
 
+describe("the focus ring in the style sheet", () => {
+  it("has no ring for a slider with the focus of a press", () => {
+    const styles = readFileSync(new URL("../../styles/charts.css", import.meta.url), "utf8");
+    const rules = styles.match(/\.visuals-(?:bars|fan|flow|lanes|line|queue|ranges|timeline)-(?:range|start|end):focus-visible[^ ]*/g) ?? [];
+    expect(rules.length).toBeGreaterThanOrEqual(10);
+    expect(rules.filter((rule) => !rule.endsWith(":not([data-pressed])"))).toEqual([]);
+  });
+});
+
 describe("the focus in the charts", () => {
   // A view that moves or reads the focus with its own code does not have the rules that the tests of this file hold.
   it("moves and reads the focus in dom.ts only", () => {
@@ -338,5 +390,20 @@ describe("the focus in the charts", () => {
     expect(sources).toContain("lanes-view.ts");
     const withFocus = sources.filter((name) => /\.focus\(|\.blur\(|activeElement/.test(readFileSync(new URL(name, folder), "utf8")));
     expect(withFocus).toEqual(["dom.ts"]);
+  });
+});
+
+describe("the focus ring of the style sheet", () => {
+  it("does not show after a press, in each chart that uses followChoice", () => {
+    const folder = new URL("./", import.meta.url);
+    const views = readdirSync(folder).filter((file) => file.endsWith("-view.ts") && readFileSync(new URL(file, folder), "utf8").includes("followChoice("));
+    const styles = readFileSync(new URL("../../styles/charts.css", import.meta.url), "utf8");
+    expect(views).toContain("dots-view.ts");
+    for (const view of views) {
+      const name = `.visuals-${view.replace("-view.ts", "")}-range:focus-visible`;
+      const rules = styles.split(name).slice(1);
+      expect([view, rules.length > 0]).toEqual([view, true]);
+      expect([view, rules.filter((rule) => !rule.startsWith(":not([data-pressed])"))]).toEqual([view, []]);
+    }
   });
 });
