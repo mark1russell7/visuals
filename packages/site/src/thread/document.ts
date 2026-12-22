@@ -24,6 +24,7 @@ export type ThreadBox = Omit<LayoutBox, "w" | "h"> & { readonly w?: number | und
  * - A topic has `topic` as its first kind. Its second kind is a tag, and its `data.state` can be `done`.
  * - An entry is a box with no box in it that is not a part, a topic or a panel. Its tag is its second kind.
  * - An entry can have `data.waits`: the id of who the entry waits on, for example a person. The entry stands out in the picture.
+ * - An entry, a message and a group can have `data.authorKind` and `data.author`: the author. `authorOf` in `author.ts` gives the badge of the card.
  * - An entry can have `data.image`: the address of an image, for example a small picture of the page of its `data.ref`.
  * - An entry with `data.topics: false` takes no topic. It only collects other boxes of the page, so its card shows no topics.
  * - A panel has `panel` as its first kind, and no parent. It is the place of a form of the page, next to the box of its `data.of`.
@@ -51,6 +52,8 @@ export interface ThreadLegend {
   readonly relations?: readonly LegendName[] | undefined;
   /** The names of who an entry waits on: the ids of `data.waits`. With no name, the view shows the id. */
   readonly waits?: readonly LegendName[] | undefined;
+  /** The names of the kinds of authors that have one name for each box: the ids of `data.authorKind`, for example the owner of a page. */
+  readonly authors?: readonly LegendName[] | undefined;
 }
 
 /** The title of one id of a legend. */

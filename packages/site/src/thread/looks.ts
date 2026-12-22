@@ -1,4 +1,4 @@
-import { pathBounds, type PictureBox, type PictureRoute } from "@mark1russell7/layout-contract";
+import { pathBounds, type PictureBox, type PictureLabel, type PictureRoute } from "@mark1russell7/layout-contract";
 import { KEPT_GAP, type BoxImage, type BoxLook, type BoxMark, type LabelLook, type PictureLooks, type RouteLook } from "@mark1russell7/visuals/graph";
 import { choiceOf, edgeKind, edgeState, imageOf, isDone, isLinked, isProposal, relationOf, waitsOf } from "./document.ts";
 import { isPanelLine, type ThreadPicture } from "./picture.ts";
@@ -163,6 +163,12 @@ export function waitsColor(theme: ThreadTheme): string {
   return theme.waits ?? theme.open;
 }
 
+/** This function gives the color of the name of an author. Only a kind that the legend names has the accent, and an unknown author is quiet. */
+function authorColor(label: PictureLabel, theme: ThreadTheme): string {
+  if (label.data?.["named"] === true) return theme.accent;
+  return label.data?.["known"] === true ? theme.text : theme.muted;
+}
+
 /** What the looks of a thread picture read at the time of each paint. */
 export interface ThreadLookState {
   /** The picture that the stage shows. */
@@ -297,6 +303,7 @@ export function threadLooks(read: () => ThreadLookState): PictureLooks<ThreadThe
       }
       if (kind === "group" && of?.type === "box") {
         // The text of a finding and its sign have the color of a sign that asks for work. A far view has no room for them.
+        if (role === "author") return far ? undefined : { color: authorColor(label, theme) };
         if (role === "issue" || role === "sign") return far ? undefined : { color: theme.open };
         const color = state.highlight > 0 ? theme.accent : theme.text;
         // In a far view, the name of a group keeps a height that a person reads. A group at the top keeps a larger name.
@@ -304,6 +311,7 @@ export function threadLooks(read: () => ThreadLookState): PictureLooks<ThreadThe
       }
       // In a near view, the slot of the view has the content of a panel. In a far view the slot is hidden, so the name tells the panel.
       if (kind === "panel") return far ? { color: theme.text, halo: theme.surface, least: PANEL_NAME_LINE, rank: FAR_RANK.group, clear: true } : undefined;
+      if (role === "author") return far ? undefined : { color: authorColor(label, theme) };
       if (role === "waits") return far ? undefined : { color: waitsColor(theme) };
       if (role === "date" || role === "tag") return far ? undefined : { color: theme.muted };
       if (!far) return { color: theme.text };

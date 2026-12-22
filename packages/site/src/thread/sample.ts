@@ -34,6 +34,8 @@ interface SampleEntry {
   readonly text: string;
   readonly topic: string;
   readonly after?: string;
+  /** The kind of the author and the name of the author. */
+  readonly author?: { readonly authorKind: string; readonly author?: string };
   /** One more topic of the entry. The topic of `topic` is its home. */
   readonly link?: string;
   /** The id of who the entry waits on. The card of the entry has a button for an answer. */
@@ -239,9 +241,9 @@ const MESSAGES: readonly SampleMessage[] = [
 ];
 
 const ENTRIES: readonly SampleEntry[] = [
-  { id: "e01", tag: "ask", at: "2026-09-03T09:00:00Z", text: "Who pays for the gravel of the trench?", topic: "trench", thread: "t01" },
-  { id: "e02", tag: "comment", at: "2026-09-03T09:25:00Z", text: "The repair fund pays. It has 140 left.", topic: "trench", after: "e01", thread: "t01" },
-  { id: "e03", tag: "decision", at: "2026-09-03T10:10:00Z", text: "The tomatoes move to bed 6 this week.", topic: "tomatoes" },
+  { id: "e01", tag: "ask", at: "2026-09-03T09:00:00Z", text: "Who pays for the gravel of the trench?", topic: "trench", thread: "t01", author: { authorKind: "person", author: "Ana" } },
+  { id: "e02", tag: "comment", at: "2026-09-03T09:25:00Z", text: "The repair fund pays. It has 140 left.", topic: "trench", after: "e01", thread: "t01", author: { authorKind: "owner" } },
+  { id: "e03", tag: "decision", at: "2026-09-03T10:10:00Z", text: "The tomatoes move to bed 6 this week.", topic: "tomatoes", author: { authorKind: "unknown" } },
   { id: "e04", tag: "request", at: "2026-09-03T11:40:00Z", text: "Order two cubic meters of gravel before Saturday.", topic: "trench", link: "market", waits: "reader" },
 ];
 
@@ -305,9 +307,9 @@ export function sampleThread(): ThreadDocument {
     if (entry.thread !== undefined && !threads.has(entry.thread)) {
       threads.add(entry.thread);
       const count = ENTRIES.filter((other) => other.thread === entry.thread).length;
-      boxes.push({ id: entry.thread, parent: entry.topic, data: { kinds: [THREAD, entry.tag], label: entry.text, text: entry.text, at: entry.at, entries: count } });
+      boxes.push({ id: entry.thread, parent: entry.topic, data: { kinds: [THREAD, entry.tag], label: entry.text, text: entry.text, at: entry.at, entries: count, ...entry.author } });
     }
-    boxes.push({ id: entry.id, ...(entry.thread === undefined ? {} : { parent: entry.thread }), data: { kinds: ["entry", entry.tag], label: entry.text, text: entry.text, at: entry.at, ...waits } });
+    boxes.push({ id: entry.id, ...(entry.thread === undefined ? {} : { parent: entry.thread }), data: { kinds: ["entry", entry.tag], label: entry.text, text: entry.text, at: entry.at, ...entry.author, ...waits } });
     edges.push({ id: `touches:${entry.id}:${entry.topic}`, source: entry.id, target: entry.topic, data: { kind: "touches", choice: entry.id, state: "chosen", by: SORTER } });
     if (entry.link !== undefined) edges.push({ id: `touches:${entry.id}:${entry.link}`, source: entry.id, target: entry.link, data: { kind: "touches", choice: entry.id, state: "linked" } });
     if (entry.after !== undefined) edges.push({ id: `reply:${entry.after}:${entry.id}`, source: entry.after, target: entry.id, data: { kind: "reply" } });
@@ -333,6 +335,7 @@ export const SAMPLE_LEGEND: ThreadLegend = {
     { id: "related", title: "Related" },
   ],
   waits: [{ id: "reader", title: "you" }],
+  authors: [{ id: "owner", title: "The owner" }],
 };
 
 /** The start of the id of each answer that `answerEntry` makes. */

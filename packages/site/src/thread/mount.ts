@@ -805,6 +805,7 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
       "p",
       { class: "thread-meta" },
       [model.title, model.date, model.done && "done"].filter((text): text is string => typeof text === "string").join(", "),
+      model.author !== undefined && h("span", { class: "thread-author", "data-author": model.author.named ? "named" : model.author.known ? "known" : "unknown" }, model.author.text),
       model.waits !== undefined && h("span", { class: "thread-waiting" }, `Waits on ${model.waits}`),
     );
     const link = model.link !== undefined && h("a", { class: "thread-link", href: model.link }, "Open");

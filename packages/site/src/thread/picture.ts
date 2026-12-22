@@ -1,6 +1,7 @@
 import type { CurveOptions } from "@mark1russell7/highways";
 import { pictureOf, topBoxes, type LayoutBox, type LayoutEdge, type LayoutPicture, type PictureLabel, type PictureRoute, type PictureRouteSource, type Rect } from "@mark1russell7/layout-contract";
-import type { AdvanceFn } from "@mark1russell7/layout-contract/text";
+import { createMeasurer, layoutText, type AdvanceFn } from "@mark1russell7/layout-contract/text";
+import { authorOf, type ThreadAuthor } from "./author.ts";
 import { choiceOf, edgeKind, holdsOf, isDrawn, isProposal, partStates, soundDocument, tagOf, threadKinds, timeOf, waitsOf, type PartState, type ThreadBox, type ThreadDocument, type ThreadKind, type ThreadLegend } from "./document.ts";
 import { routeGround, shownDocument, type NestState, type RouteGround } from "./nest.ts";
 import { placePanels, splitPanels, type PanelSide } from "./panels.ts";
@@ -86,7 +87,7 @@ export interface ThreadPicture {
 }
 
 /** The names of the labels of a box. A look reads `data.role` of a label. The labels `issue` and `sign` tell a finding about the layout of a group. */
-export const LABEL_ROLES = ["text", "count", "date", "tag", "waits", "issue", "sign"] as const;
+export const LABEL_ROLES = ["text", "count", "date", "tag", "waits", "author", "issue", "sign"] as const;
 
 /** The role of a label of a thread picture. */
 export type LabelRole = (typeof LABEL_ROLES)[number];
@@ -120,6 +121,9 @@ function textLabel(box: string, row: Rect, size: LeafSize): PictureLabel {
 /** The space between two texts of the header of a card. */
 export const HEADER_GAP = 8;
 
+/** The least width of the name of an author in a header. A header with less room has no date, and a header with less room and no date has no name. */
+export const AUTHOR_LEAST = 48;
+
 /** The width at the right end of the header of a group for the sign of a finding about its layout. */
 export const ISSUE_SIGN = 16;
 
@@ -134,6 +138,7 @@ export function waitsText(waits: string, legend?: ThreadLegend): string {
 /**
  * This function gives the labels of the header of a card. The tag of an entry is on the left, then who the entry waits on.
  * The date is on the right. With no text on the left, the date is on the left. A header with no room for the date has no date.
+ * The name of the author is after the texts on the left. A long name ends with an ellipsis, so the date keeps its room.
  */
 function headerLabels(box: ThreadBox, card: Rect, options: ThreadPictureOptions, advance: AdvanceFn, waits?: string): PictureLabel[] {
   const at = timeOf(box);
@@ -142,8 +147,8 @@ function headerLabels(box: ThreadBox, card: Rect, options: ThreadPictureOptions,
   const out: PictureLabel[] = [];
   /** The width that the texts on the left use, with the space after each of them. */
   let used = 0;
-  const left = (role: LabelRole, text: string): void => {
-    out.push({ id: labelId(role, box.id), box: box.id, ...band, x: band.x + used, w: Math.max(1, band.w - used), lines: [text], font: TAG_FONT, data: { role } });
+  const left = (role: LabelRole, text: string, data: Readonly<Record<string, unknown>> = {}): void => {
+    out.push({ id: labelId(role, box.id), box: box.id, ...band, x: band.x + used, w: Math.max(1, band.w - used), lines: [text], font: TAG_FONT, data: { role, ...data } });
     used += Math.ceil(advance(text, TAG_FONT)) + HEADER_GAP;
   };
   const holds = holdsOf(box);
@@ -152,11 +157,24 @@ function headerLabels(box: ThreadBox, card: Rect, options: ThreadPictureOptions,
   if (holds !== undefined) left("tag", `${name ?? "Group"} (${String(holds)})`);
   else if (name !== undefined) left("tag", name);
   if (waits !== undefined) left("waits", waitsText(waits, options.legend));
-  if (at === undefined) return out;
-  const date = timeText(at, options.locale, options.timeZone);
+  const date = at === undefined ? undefined : timeText(at, options.locale, options.timeZone);
+  const author = authorOf(box, options.legend);
+  if (author !== undefined) {
+    const room = band.w - used;
+    const beside = date === undefined ? room : room - Math.ceil(advance(date, MESSAGE_LOOK.dateFont)) - HEADER_GAP;
+    const name = shortName(author.text, beside >= AUTHOR_LEAST ? beside : room, advance);
+    if (name !== undefined) left("author", name, { known: author.known, named: author.named });
+  }
+  if (date === undefined) return out;
   if (used > 0 && used + Math.ceil(advance(date, MESSAGE_LOOK.dateFont)) > band.w) return out;
   out.push({ id: labelId("date", box.id), box: box.id, ...band, lines: [date], font: MESSAGE_LOOK.dateFont, ...(used === 0 ? {} : { align: "right" as const }), data: { role: "date" } });
   return out;
+}
+
+/** This function gives a name on one line of `width` or less. A longer name ends with an ellipsis. A width below `AUTHOR_LEAST` gives no name. */
+function shortName(name: string, width: number, advance: AdvanceFn): string | undefined {
+  if (width < AUTHOR_LEAST) return undefined;
+  return layoutText(name, { font: TAG_FONT, measurer: createMeasurer(advance), lineHeight: MESSAGE_LOOK.dateLine, wrapWidth: width, maxLines: 1, wordBreak: "anywhere" }).lines[0];
 }
 
 /** This function gives the short text of a finding about the layout of a group, for the header of the group. */
@@ -168,15 +186,22 @@ export function issueText(issue: Pick<PlaceIssue, "code">): string {
  * This function gives the labels of the header of a group: its name on one line at the left.
  * A group with a finding about its layout has a sign at the right end of its header: the label `sign`.
  * The short text of the finding is before the sign, when the header has room for it: the label `issue`.
+ * A group with an author and no finding has the name of the author at the right end, when the header has room for it.
  */
-function groupLabels(box: string, frame: Rect, size: LeafSize, issue: PlaceIssue | undefined, advance: AdvanceFn): PictureLabel[] {
+function groupLabels(box: string, author: ThreadAuthor | undefined, frame: Rect, size: LeafSize, issue: PlaceIssue | undefined, advance: AdvanceFn): PictureLabel[] {
   const { look, text } = size;
   const band = { box, y: frame.y + (GROUP_LOOK.header - look.lineHeight) / 2, h: look.lineHeight, lineHeight: look.lineHeight };
   const room = Math.max(1, frame.w - 2 * look.padX);
   const name = Math.min(widestLine(text), room);
   const out: PictureLabel[] = [{ id: labelId("text", box), ...band, x: frame.x + look.padX, w: Math.max(1, name), lines: text.lines, font: look.font, data: { role: "text" } }];
-  if (issue === undefined) return out;
   const end = frame.x + frame.w - look.padX;
+  if (issue === undefined) {
+    const by = author === undefined ? undefined : shortName(author.text, room - name - 2 * HEADER_GAP, advance);
+    if (author === undefined || by === undefined) return out;
+    const width = Math.ceil(advance(by, TAG_FONT));
+    out.push({ id: labelId("author", box), ...band, x: end - width, w: width, lines: [by], font: TAG_FONT, align: "right", data: { role: "author", known: author.known, named: author.named } });
+    return out;
+  }
   out.push({ id: labelId("sign", box), ...band, x: end - ISSUE_SIGN, w: ISSUE_SIGN, lines: [ISSUE_MARK], font: look.font, align: "right", data: { role: "sign" } });
   const words = issueText(issue);
   const width = Math.ceil(advance(words, TAG_FONT));
@@ -202,7 +227,7 @@ function threadLabels(document: ThreadDocument, kinds: ReadonlyMap<string, Threa
     const size = sizes.get(box.id);
     if (kind === "message") out.push(...headerLabels(box, place, options, advance));
     if (size === undefined) continue;
-    if (kind === "group") out.push(...groupLabels(box.id, place, size, found.get(box.id), advance));
+    if (kind === "group") out.push(...groupLabels(box.id, authorOf(box, options.legend), place, size, found.get(box.id), advance));
     if (kind === "part") out.push(textLabel(box.id, place, size));
     if (kind === "entry") out.push(...headerLabels(box, place, options, advance, waitsOf(box)), textLabel(box.id, entryRow(place, size), size));
     if (kind !== "topic") continue;

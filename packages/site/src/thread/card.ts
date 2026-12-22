@@ -1,4 +1,5 @@
 import type { LayoutEdge } from "@mark1russell7/layout-contract";
+import { authorOf, type ThreadAuthor } from "./author.ts";
 import { actionsOf, byRank, choiceOf, choicesOf, edgeKind, edgeState, holdsOf, isChosen, isDone, isTopicBox, labelOf, linkOf, tagOf, takesTopic, textOf, threadKinds, timeOf, waitsOf, type ThreadAction, type ThreadBox, type ThreadDocument, type ThreadKind, type ThreadLegend } from "./document.ts";
 import { timeText, titleOf, type ThreadPicture, type ThreadPictureOptions } from "./picture.ts";
 
@@ -44,6 +45,8 @@ export interface CardModel extends CardName {
   readonly done: boolean;
   /** The name of who an entry waits on: the title of the legend, or the id. A box that waits on no one has `undefined`. */
   readonly waits: string | undefined;
+  /** The author of an entry, a message or a group. A box with no kind of author has `undefined`. */
+  readonly author: ThreadAuthor | undefined;
   /** This value is true for a part or an entry that can take a topic. The card shows its topics only then. */
   readonly choosable: boolean;
   /** The topics of a part or of an entry, in the order of the sorter. A different box has an empty list. */
@@ -120,6 +123,7 @@ export function cardOf(thread: ThreadPicture, id: string, options: Pick<ThreadPi
     link: linkOf(box),
     done: isDone(box),
     waits: waits === undefined ? undefined : titleOf(options.legend?.waits, waits),
+    author: kind === "part" || kind === "topic" ? undefined : authorOf(box, options.legend),
     choosable: has,
     choices,
     by: ranked.find((choice) => choice.chosen)?.by,
