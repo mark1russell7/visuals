@@ -1,7 +1,7 @@
 import { ALL_STRATEGIES, CURVE_TYPES, ROUTERS, type CurveType, type Router } from "@mark1russell7/highways";
 
 /**
- * The strategy of the lines of a picture, as data: a router of the catalog of `highways`, and the curve through the points of each route.
+ * The strategy of the lines of a picture, as data. It is a router of the catalog of `highways` and the curve through the points of each route.
  * A page keeps it as JSON, and a race compares two of them.
  */
 export interface LineStrategy {
