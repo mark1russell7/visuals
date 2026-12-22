@@ -208,7 +208,7 @@ importers:
         version: 0.2.34
       '@mark1russell7/ste-lint':
         specifier: ^0.12.0
-        version: 0.12.1
+        version: 0.12.2
       '@mark1russell7/template-cli':
         specifier: ^0.1.8
         version: 0.1.18
@@ -1398,8 +1398,8 @@ packages:
     resolution: {integrity: sha512-2Arx6SW1HI3ezMX+9tmhNzhm8jy21TvMAR08kSfvyTzNz500UWd2tOVAqpM375k7mcjOhLqMxaEfs9CCFd83zw==}
     engines: {node: '>=22'}
 
-  '@mark1russell7/ste-lint@0.12.1':
-    resolution: {integrity: sha512-wu4/cj7h8QAHn7LjdPxe5LbYubAfjlundRz5YCkqFmrMNWS8nShjaK0gPuqnlZoRUF9TRBXCduDUzljLfrPYrw==}
+  '@mark1russell7/ste-lint@0.12.2':
+    resolution: {integrity: sha512-dBS4IZ8ZLDyY1W52TBBU2vAClvhIIJleGgfoiW+wp29khWpLiBQAFDZ4iIz9N85h/sZr8EVQ3dC6VEO2KFQnBA==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -4128,7 +4128,7 @@ snapshots:
     dependencies:
       '@mark1russell7/optional': 1.9.0
 
-  '@mark1russell7/ste-lint@0.12.1':
+  '@mark1russell7/ste-lint@0.12.2':
     dependencies:
       '@babel/parser': 7.29.21
       '@mark1russell7/files': 0.0.13
