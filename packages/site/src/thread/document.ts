@@ -38,6 +38,7 @@ export type ThreadBox = Omit<LayoutBox, "w" | "h"> & { readonly w?: number | und
  *
  * - A container that is not a message is a group: a frame around its boxes, with its name in a header. A topic can be a group.
  * - A group can have `data.layout`: the name of a strategy of the layout engine, or an object with the name `type` and the options.
+ * - The strategies are the ones of `ireko`, and the packers `skyline`, `maxrects`, `guillotine` and `shelf` of `packing`.
  * - A group with no `data.layout` gets a layout from the number of its boxes.
  * - A container with `data.closed` as `true` is closed at the start: the picture shows it as one box, with no box in it.
  */
