@@ -1,12 +1,13 @@
 /**
- * The mount functions of the charts of `catalog.ts` that came with the component records of the eight views: events, updates, texts, wrong rows and telemetry.
+ * The mount functions of the charts of `catalog.ts` that came with the component records of the nine views: events, updates, texts, wrong rows and telemetry.
  */
 import { captureTelemetry } from "@mark1russell7/rigor-testkit/otel";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { fakeHost, type FakeElement } from "../../test/fake-page.ts";
-import { CHIPS_RECORD, DAG_RECORD, FAN_RECORD, HELD_RECORD, QUEUE_RECORD, RANGES_RECORD, STEPPER_RECORD, TABLE_RECORD } from "./catalog.ts";
+import { CHIPS_RECORD, DAG_RECORD, DOTS_RECORD, FAN_RECORD, HELD_RECORD, QUEUE_RECORD, RANGES_RECORD, STEPPER_RECORD, TABLE_RECORD } from "./catalog.ts";
 import { mountChips } from "./chips-mount.ts";
 import { mountDag } from "./dag-mount.ts";
+import { mountDots } from "./dots-mount.ts";
 import { mountFan } from "./fan-mount.ts";
 import { mountHeld } from "./held-mount.ts";
 import { CHART_LOG_ATTRIBUTES, type ChartLogger } from "./log.ts";
@@ -175,10 +176,11 @@ describe("mountChips", () => {
   });
 });
 
-/** Each of the eight mounts, with its record and its kind in the logs and the telemetry. */
-const EIGHT = [
+/** Each of the nine mounts, with its record and its kind in the logs and the telemetry. */
+const NINE = [
   { kind: "stepper", mount: mountStepper, record: STEPPER_RECORD, wrong: { items: [null, { title: 3 }] } },
   { kind: "dag", mount: mountDag, record: DAG_RECORD, wrong: { nodes: [null, 7], edges: [{ source: "x", target: "y" }] } },
+  { kind: "dots", mount: mountDots, record: DOTS_RECORD, wrong: { values: [null, { value: "slow" }] } },
   { kind: "queue", mount: mountQueue, record: QUEUE_RECORD, wrong: { items: [null, { name: "A", value: "long" }] } },
   { kind: "fan", mount: mountFan, record: FAN_RECORD, wrong: { points: [null, { time: "soon", value: 1 }] } },
   { kind: "held", mount: mountHeld, record: HELD_RECORD, wrong: { figures: [null, { label: "A", value: "much" }] } },
@@ -187,7 +189,7 @@ const EIGHT = [
   { kind: "chip", mount: mountChips, record: CHIPS_RECORD, wrong: { items: [null, { title: "A", state: "great" }] } },
 ] as const;
 
-describe.each(EIGHT)("the mount of the $kind chart with wrong rows", ({ kind, mount, record, wrong }) => {
+describe.each(NINE)("the mount of the $kind chart with wrong rows", ({ kind, mount, record, wrong }) => {
   it("logs a warning and does not throw, for wrong rows, for a part that is not a list and for data that is not a record", () => {
     for (const rows of [wrong, { items: 1, nodes: 1, points: 1, figures: 1, options: 1, rows: 1 }, "text"]) {
       const { chart, warnings } = mounted(mount as never, { rows: record.preview.rows, props: record.preview.props });
@@ -214,7 +216,7 @@ afterAll(async () => {
   await capture.shutdown();
 });
 
-describe.each(EIGHT)("the telemetry of the mount of the $kind chart", ({ kind, mount, record }) => {
+describe.each(NINE)("the telemetry of the mount of the $kind chart", ({ kind, mount, record }) => {
   it("has a span and the metrics of the first render and of the render of new data", async () => {
     const { chart } = mounted(mount as never, { rows: record.preview.rows, props: record.preview.props, telemetry: chartTelemetry() });
     chart.update(null as never, record.preview.props as never);

@@ -684,6 +684,11 @@ DAG_BANDS: build/charts/dag.d.ts#DAG_BANDS
 DAG_KNEE_GAIN: build/charts/dag.d.ts#DAG_KNEE_GAIN
 DAG_SPREAD_BINS: build/charts/dag.d.ts#DAG_SPREAD_BINS
 DAG_WORDS: build/charts/dag.d.ts#DAG_WORDS
+DOTS_FAULT_CODES: build/charts/dots.d.ts#DOTS_FAULT_CODES
+DOTS_INSET: build/charts/dots.d.ts#DOTS_INSET
+DOTS_SIZES: build/charts/dots.d.ts#DOTS_SIZES
+DOTS_TRACK_LIMIT: build/charts/dots.d.ts#DOTS_TRACK_LIMIT
+DOTS_WORDS: build/charts/dots.d.ts#DOTS_WORDS
 type Dag: build/charts/dag.d.ts#Dag
 type DagBand: build/charts/dag.d.ts#DagBand
 type DagBandRange: build/charts/dag.d.ts#DagBandRange
@@ -701,6 +706,28 @@ type DagSpread: build/charts/dag.d.ts#DagSpread
 type DagTask: build/charts/dag.d.ts#DagTask
 type DagView: build/charts/dag.d.ts#DagView
 type DagWords: build/charts/dag.d.ts#DagWords
+type Dots: build/charts/dots.d.ts#Dots
+type DotsAxisOptions: build/charts/dots.d.ts#DotsAxisOptions
+type DotsFault: build/charts/dots.d.ts#DotsFault
+type DotsFaultCode: build/charts/dots.d.ts#DotsFaultCode
+type DotsFormat: build/charts/dots.d.ts#DotsFormat
+type DotsItem: build/charts/dots.d.ts#DotsItem
+type DotsItemTexts: build/charts/dots.d.ts#DotsItemTexts
+type DotsLook: build/charts/dots.d.ts#DotsLook
+type DotsMount: build/charts/dots.d.ts#DotsMount
+type DotsMountInput: build/charts/dots.d.ts#DotsMountInput
+type DotsOptions: build/charts/dots.d.ts#DotsOptions
+type DotsPicked: build/charts/dots.d.ts#DotsPicked
+type DotsPicture: build/charts/dots.d.ts#DotsPicture
+type DotsProps: build/charts/dots.d.ts#DotsProps
+type DotsRow: build/charts/dots.d.ts#DotsRow
+type DotsRowPicture: build/charts/dots.d.ts#DotsRowPicture
+type DotsRowProps: build/charts/dots.d.ts#DotsRowProps
+type DotsRunRow: build/charts/dots.d.ts#DotsRunRow
+type DotsRunRows: build/charts/dots.d.ts#DotsRunRows
+type DotsTable: build/charts/dots.d.ts#DotsTable
+type DotsView: build/charts/dots.d.ts#DotsView
+type DotsWords: build/charts/dots.d.ts#DotsWords
 FAN_FAULT_CODES: build/charts/fan.d.ts#FAN_FAULT_CODES
 FAN_INSET: build/charts/fan.d.ts#FAN_INSET
 FAN_LINE_LIMIT: build/charts/fan.d.ts#FAN_LINE_LIMIT
@@ -1075,6 +1102,7 @@ barsText: build/charts/bars.d.ts#barsText
 bindWindow: build/charts/timeline.d.ts#bindWindow
 checkBars: build/charts/bars.d.ts#checkBars
 checkDag: build/charts/dag.d.ts#checkDag
+checkDots: build/charts/dots.d.ts#checkDots
 checkFan: build/charts/fan.d.ts#checkFan
 checkFlow: build/charts/flow.d.ts#checkFlow
 checkGraph: build/charts/graph.d.ts#checkGraph
@@ -1090,6 +1118,7 @@ choiceKey: build/charts/lenses.d.ts#choiceKey
 chosenLens: build/charts/lenses.d.ts#chosenLens
 createBars: build/charts/bars.d.ts#createBars
 createDag: build/charts/dag.d.ts#createDag
+createDots: build/charts/dots.d.ts#createDots
 createFan: build/charts/fan.d.ts#createFan
 createFitChip: build/charts/chips.d.ts#createFitChip
 createFlow: build/charts/flow.d.ts#createFlow
@@ -1112,6 +1141,18 @@ criticalShare: build/charts/dag.d.ts#criticalShare
 dagFinishOf: build/charts/dag.d.ts#dagFinishOf
 dagKnee: build/charts/dag.d.ts#dagKnee
 dagSpread: build/charts/dag.d.ts#dagSpread
+dotAt: build/charts/dots.d.ts#dotAt
+dotsAxis: build/charts/dots.d.ts#dotsAxis
+dotsFormat: build/charts/dots.d.ts#dotsFormat
+dotsItemText: build/charts/dots.d.ts#dotsItemText
+dotsItems: build/charts/dots.d.ts#dotsItems
+dotsLanes: build/charts/dots.d.ts#dotsLanes
+dotsOmissions: build/charts/dots.d.ts#dotsOmissions
+dotsOrder: build/charts/dots.d.ts#dotsOrder
+dotsPicture: build/charts/dots.d.ts#dotsPicture
+dotsRows: build/charts/dots.d.ts#dotsRows
+dotsTable: build/charts/dots.d.ts#dotsTable
+dotsText: build/charts/dots.d.ts#dotsText
 drawnReferences: build/log.chunk.d.ts#drawnReferences
 fanBands: build/charts/fan.d.ts#fanBands
 fanFormat: build/charts/fan.d.ts#fanFormat
@@ -1180,6 +1221,7 @@ logOmissions: build/log.chunk.d.ts#logOmissions
 mountBars: build/charts/bars.d.ts#mountBars
 mountChips: build/charts/chips.d.ts#mountChips
 mountDag: build/charts/dag.d.ts#mountDag
+mountDots: build/charts/dots.d.ts#mountDots
 mountFan: build/charts/fan.d.ts#mountFan
 mountFlow: build/charts/flow.d.ts#mountFlow
 mountGraph: build/charts/graph.d.ts#mountGraph
@@ -1513,6 +1555,7 @@ valueText: build/charts/bundle.d.ts#valueText
 BARS_RECORD: build/charts/catalog.d.ts#BARS_RECORD
 CHIPS_RECORD: build/charts/catalog.d.ts#CHIPS_RECORD
 DAG_RECORD: build/charts/catalog.d.ts#DAG_RECORD
+DOTS_RECORD: build/charts/catalog.d.ts#DOTS_RECORD
 FAN_RECORD: build/charts/catalog.d.ts#FAN_RECORD
 FLOW_RECORD: build/charts/catalog.d.ts#FLOW_RECORD
 GRAPH_RECORD: build/charts/catalog.d.ts#GRAPH_RECORD
@@ -1630,6 +1673,51 @@ dagFinishOf: build/charts/dag.d.ts#dagFinishOf
 dagKnee: build/charts/dag.d.ts#dagKnee
 dagSpread: build/charts/dag.d.ts#dagSpread
 mountDag: build/charts/dag.d.ts#mountDag
+
+## ./charts/dots (build/charts/dots.d.ts): names
+
+DOTS_FAULT_CODES: build/charts/dots.d.ts#DOTS_FAULT_CODES
+DOTS_INSET: build/charts/dots.d.ts#DOTS_INSET
+DOTS_SIZES: build/charts/dots.d.ts#DOTS_SIZES
+DOTS_TRACK_LIMIT: build/charts/dots.d.ts#DOTS_TRACK_LIMIT
+DOTS_WORDS: build/charts/dots.d.ts#DOTS_WORDS
+type Dots: build/charts/dots.d.ts#Dots
+type DotsAxisOptions: build/charts/dots.d.ts#DotsAxisOptions
+type DotsFault: build/charts/dots.d.ts#DotsFault
+type DotsFaultCode: build/charts/dots.d.ts#DotsFaultCode
+type DotsFormat: build/charts/dots.d.ts#DotsFormat
+type DotsItem: build/charts/dots.d.ts#DotsItem
+type DotsItemTexts: build/charts/dots.d.ts#DotsItemTexts
+type DotsLook: build/charts/dots.d.ts#DotsLook
+type DotsMount: build/charts/dots.d.ts#DotsMount
+type DotsMountInput: build/charts/dots.d.ts#DotsMountInput
+type DotsOptions: build/charts/dots.d.ts#DotsOptions
+type DotsPicked: build/charts/dots.d.ts#DotsPicked
+type DotsPicture: build/charts/dots.d.ts#DotsPicture
+type DotsProps: build/charts/dots.d.ts#DotsProps
+type DotsRow: build/charts/dots.d.ts#DotsRow
+type DotsRowPicture: build/charts/dots.d.ts#DotsRowPicture
+type DotsRowProps: build/charts/dots.d.ts#DotsRowProps
+type DotsRunRow: build/charts/dots.d.ts#DotsRunRow
+type DotsRunRows: build/charts/dots.d.ts#DotsRunRows
+type DotsTable: build/charts/dots.d.ts#DotsTable
+type DotsView: build/charts/dots.d.ts#DotsView
+type DotsWords: build/charts/dots.d.ts#DotsWords
+checkDots: build/charts/dots.d.ts#checkDots
+createDots: build/charts/dots.d.ts#createDots
+dotAt: build/charts/dots.d.ts#dotAt
+dotsAxis: build/charts/dots.d.ts#dotsAxis
+dotsFormat: build/charts/dots.d.ts#dotsFormat
+dotsItemText: build/charts/dots.d.ts#dotsItemText
+dotsItems: build/charts/dots.d.ts#dotsItems
+dotsLanes: build/charts/dots.d.ts#dotsLanes
+dotsOmissions: build/charts/dots.d.ts#dotsOmissions
+dotsOrder: build/charts/dots.d.ts#dotsOrder
+dotsPicture: build/charts/dots.d.ts#dotsPicture
+dotsRows: build/charts/dots.d.ts#dotsRows
+dotsTable: build/charts/dots.d.ts#dotsTable
+dotsText: build/charts/dots.d.ts#dotsText
+mountDots: build/charts/dots.d.ts#mountDots
 
 ## ./charts/fan (build/charts/fan.d.ts): names
 
@@ -2257,6 +2345,7 @@ BARS_RECORD: build/charts/catalog.d.ts#BARS_RECORD
 CAPACITY_SCENE_RECORD: build/catalog.d.ts#CAPACITY_SCENE_RECORD
 CHIPS_RECORD: build/charts/catalog.d.ts#CHIPS_RECORD
 DAG_RECORD: build/charts/catalog.d.ts#DAG_RECORD
+DOTS_RECORD: build/charts/catalog.d.ts#DOTS_RECORD
 FAN_RECORD: build/charts/catalog.d.ts#FAN_RECORD
 FLOOR_SCENE_RECORD: build/catalog.d.ts#FLOOR_SCENE_RECORD
 FLOW_RECORD: build/charts/catalog.d.ts#FLOW_RECORD
@@ -6697,6 +6786,305 @@ export declare const DAG_RECORD: {
   };
 };
 
+### build/charts/catalog.d.ts#DOTS_RECORD
+export declare const DOTS_RECORD: {
+  readonly id: "chart.dots";
+  readonly version: "1.0.0";
+  readonly kind: "chart";
+  readonly places: readonly ["page"];
+  readonly title: "Dot plot";
+  readonly hint: "One dot for each run, in rows on one axis. A row can have its median, a band and a mark.";
+  readonly icon: readonly ["M3 19h18", "M6 8h.01", "M9 8h.01", "M15 8h.01", "M8 14h.01", "M13 14h.01", "M18 14h.01"];
+  readonly layer: "chart";
+  readonly order: 51;
+  readonly accepts: readonly [{
+    readonly shape: "distribution";
+    readonly min: 1;
+  }];
+  readonly props: {
+    readonly $schema: "https://json-schema.org/draft/2020-12/schema";
+    readonly type: "object";
+    readonly additionalProperties: false;
+    readonly properties: {
+      readonly label: {
+        readonly type: "string";
+        readonly minLength: 1;
+        readonly description: "The name of the chart for a person who does not see it.";
+      };
+      readonly unit: {
+        readonly type: "string";
+        readonly minLength: 1;
+        readonly description: "The unit of the values, for example s.";
+      };
+      readonly min: {
+        readonly type: "number";
+        readonly description: "The start of the axis. A start above the lowest value is not used.";
+      };
+      readonly max: {
+        readonly type: "number";
+        readonly description: "The end of the axis. An end below the highest value is not used.";
+      };
+      readonly rows: {
+        readonly type: "array";
+        readonly description: "The rows with a parameter, in the order of the picture. A row that only a run names comes after them.";
+        readonly items: {
+          readonly type: "object";
+          readonly additionalProperties: false;
+          readonly required: readonly ["name"];
+          readonly properties: {
+            readonly name: {
+              readonly type: "string";
+              readonly minLength: 1;
+              readonly description: "The name of the row. A run names it in its field row.";
+            };
+            readonly note: {
+              readonly type: "string";
+              readonly description: "A short text at the end of the name line.";
+            };
+            readonly median: {
+              readonly type: "number";
+              readonly description: "The median of the row.";
+            };
+            readonly low: {
+              readonly type: "number";
+              readonly description: "The low end of the band. A band needs the two ends.";
+            };
+            readonly high: {
+              readonly type: "number";
+              readonly description: "The high end of the band.";
+            };
+            readonly mark: {
+              readonly type: "number";
+              readonly description: "One value with a line.";
+            };
+            readonly tracks: {
+              readonly type: "integer";
+              readonly minimum: 1;
+              readonly maximum: 64;
+              readonly description: "The count of the lines of the row. Each run then has a track.";
+            };
+          };
+        };
+      };
+      readonly words: {
+        readonly type: "object";
+        readonly description: "The names of the parts in the legend.";
+        readonly additionalProperties: false;
+        readonly properties: {
+          readonly dot: {
+            readonly type: "string";
+            readonly minLength: 1;
+            readonly description: "The name of a full dot.";
+          };
+          readonly open: {
+            readonly type: "string";
+            readonly minLength: 1;
+            readonly description: "The name of a ring.";
+          };
+          readonly median: {
+            readonly type: "string";
+            readonly minLength: 1;
+            readonly description: "The name of the median.";
+          };
+          readonly band: {
+            readonly type: "string";
+            readonly minLength: 1;
+            readonly description: "The name of the band.";
+          };
+          readonly mark: {
+            readonly type: "string";
+            readonly minLength: 1;
+            readonly description: "The name of the mark.";
+          };
+        };
+      };
+    };
+  };
+  readonly actions: readonly [{
+    readonly event: "pick";
+    readonly payload: {
+      readonly type: "object";
+      readonly additionalProperties: false;
+      readonly required: readonly ["index", "row", "value"];
+      readonly properties: {
+        readonly index: {
+          readonly type: readonly ["integer", "null"];
+          readonly minimum: 0;
+        };
+        readonly row: {
+          readonly type: readonly ["string", "null"];
+        };
+        readonly value: {
+          readonly type: readonly ["number", "null"];
+        };
+      };
+    };
+    readonly says: "A person chose a run, or left the chart.";
+  }];
+  readonly module: {
+    readonly href: "/shared/visuals/charts/dots.js";
+    readonly export: "mountDots";
+  };
+  readonly fits: readonly [{
+    readonly words: readonly ["runs", "dots", "distribution", "samples", "spread"];
+    readonly weight: 3;
+  }, {
+    readonly words: readonly ["median", "repeats", "trials", "measured", "predicted"];
+    readonly weight: 2;
+  }];
+  readonly preview: {
+    readonly props: {
+      readonly label: "The time to find a failure, for each run";
+      readonly unit: "s";
+      readonly min: 0;
+      readonly rows: readonly [{
+        readonly name: "Short time-out";
+        readonly note: "4 of 5";
+        readonly median: 1.8;
+        readonly low: 1.2;
+        readonly high: 2.4;
+      }, {
+        readonly name: "Long time-out";
+        readonly note: "4 of 4";
+        readonly median: 5.2;
+        readonly low: 4;
+        readonly high: 6;
+        readonly mark: 5;
+      }];
+      readonly words: {
+        readonly dot: "Found";
+        readonly open: "Not found";
+        readonly band: "Predicted";
+      };
+    };
+    readonly rows: {
+      readonly values: readonly [{
+        readonly row: "Short time-out";
+        readonly label: "Run 1";
+        readonly value: 1.4;
+      }, {
+        readonly row: "Short time-out";
+        readonly label: "Run 2";
+        readonly value: 1.8;
+      }, {
+        readonly row: "Short time-out";
+        readonly label: "Run 3";
+        readonly value: 1.9;
+      }, {
+        readonly row: "Short time-out";
+        readonly label: "Run 4";
+        readonly value: 2.2;
+      }, {
+        readonly row: "Short time-out";
+        readonly label: "Run 5";
+        readonly value: 3.4;
+        readonly open: true;
+      }, {
+        readonly row: "Long time-out";
+        readonly label: "Run 1";
+        readonly value: 4.6;
+      }, {
+        readonly row: "Long time-out";
+        readonly label: "Run 2";
+        readonly value: 5.1;
+      }, {
+        readonly row: "Long time-out";
+        readonly label: "Run 3";
+        readonly value: 5.3;
+      }, {
+        readonly row: "Long time-out";
+        readonly label: "Run 4";
+        readonly value: 5.9;
+      }];
+    };
+  };
+  readonly tests: {
+    readonly fit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly values: readonly [{
+          readonly value: 3;
+        }];
+      };
+    }, {
+      readonly props: {
+        readonly rows: readonly [{
+          readonly name: "A";
+          readonly tracks: 2;
+        }];
+      };
+      readonly rows: {
+        readonly values: readonly [{
+          readonly value: 1;
+          readonly row: "A";
+          readonly track: 0;
+        }, {
+          readonly value: 2;
+          readonly row: "A";
+          readonly track: 1;
+        }, {
+          readonly value: 2;
+          readonly row: "B";
+        }];
+      };
+    }];
+    readonly misfit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly values: readonly [{
+          readonly value: "slow";
+        }];
+      };
+      readonly field: "/rows/values/0/value";
+    }, {
+      readonly props: {
+        readonly rows: readonly [{
+          readonly median: 1;
+        }];
+      };
+      readonly rows: {
+        readonly values: readonly [{
+          readonly value: 1;
+        }];
+      };
+      readonly field: "/props/rows/0/name";
+    }, {
+      readonly props: {
+        readonly rows: readonly [{
+          readonly name: "A";
+          readonly tracks: 0;
+        }];
+      };
+      readonly rows: {
+        readonly values: readonly [{
+          readonly value: 1;
+        }];
+      };
+      readonly field: "/props/rows/0/tracks";
+    }, {
+      readonly props: {
+        readonly min: "zero";
+      };
+      readonly rows: {
+        readonly values: readonly [{
+          readonly value: 1;
+        }];
+      };
+      readonly field: "/props/min";
+    }, {
+      readonly props: {
+        readonly colour: "red";
+      };
+      readonly rows: {
+        readonly values: readonly [{
+          readonly value: 1;
+        }];
+      };
+      readonly field: "/props/colour";
+    }];
+  };
+};
+
 ### build/charts/catalog.d.ts#FAN_RECORD
 export declare const FAN_RECORD: {
   readonly id: "chart.fan";
@@ -9595,6 +9983,249 @@ export declare function dagSpread(ends: readonly number[], bins?: number): DagSp
 
 ### build/charts/dag.d.ts#mountDag
 export declare function mountDag(element: HTMLElement, input: DagMountInput): DagMount;
+
+### build/charts/dots.d.ts#DOTS_FAULT_CODES
+export declare const DOTS_FAULT_CODES: readonly ["number", "order", "name", "row", "track"];
+
+### build/charts/dots.d.ts#DOTS_INSET
+export declare const DOTS_INSET: ChartInset;
+
+### build/charts/dots.d.ts#DOTS_SIZES
+export declare const DOTS_SIZES: {
+  readonly dot: number;
+  readonly head: number;
+  readonly row: number;
+  readonly after: number;
+  readonly lane: number;
+  readonly track: number;
+  readonly reach: number;
+};
+
+### build/charts/dots.d.ts#DOTS_TRACK_LIMIT
+export declare const DOTS_TRACK_LIMIT = 64;
+
+### build/charts/dots.d.ts#DOTS_WORDS
+export declare const DOTS_WORDS: DotsWords;
+
+### build/charts/dots.d.ts#Dots
+interface Dots {
+  readonly rows?: readonly DotsRow[] | undefined;
+  readonly dots: readonly DotsItem[];
+}
+
+### build/charts/dots.d.ts#DotsAxisOptions
+interface DotsAxisOptions {
+  readonly values?: AxisLimits | undefined;
+  readonly floor?: number | undefined;
+}
+
+### build/charts/dots.d.ts#DotsFault
+interface DotsFault {
+  readonly code: DotsFaultCode;
+  readonly part: string;
+  readonly message: string;
+}
+
+### build/charts/dots.d.ts#DotsFaultCode
+type DotsFaultCode = (typeof DOTS_FAULT_CODES)[number];
+
+### build/charts/dots.d.ts#DotsFormat
+type DotsFormat = (value: number) => string;
+
+### build/charts/dots.d.ts#DotsItem
+interface DotsItem {
+  readonly value: number;
+  readonly row?: number | undefined;
+  readonly label?: string | undefined;
+  readonly track?: number | undefined;
+  readonly open?: boolean | undefined;
+}
+
+### build/charts/dots.d.ts#DotsItemTexts
+interface DotsItemTexts {
+  readonly row: string | undefined;
+  readonly value: string;
+  readonly label: string | undefined;
+  readonly kind: string;
+}
+
+### build/charts/dots.d.ts#DotsLook
+interface DotsLook extends DotsAxisOptions {
+  readonly label?: string | undefined;
+  readonly format?: DotsFormat | undefined;
+  readonly words?: Partial<DotsWords> | undefined;
+}
+
+### build/charts/dots.d.ts#DotsMount
+type DotsMount = ChartMount<DotsRunRows, DotsProps>;
+
+### build/charts/dots.d.ts#DotsMountInput
+type DotsMountInput = ChartMountInput<DotsProps, DotsRunRows, (event: "pick", payload: DotsPicked) => void>;
+
+### build/charts/dots.d.ts#DotsOptions
+interface DotsOptions extends DotsLook {
+  readonly label: string;
+  readonly data: Dots;
+  readonly onDot?: ((index: number | undefined) => void) | undefined;
+  readonly logger?: ChartLogger | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
+}
+
+### build/charts/dots.d.ts#DotsPicked
+interface DotsPicked {
+  readonly index: number | null;
+  readonly row: string | null;
+  readonly value: number | null;
+}
+
+### build/charts/dots.d.ts#DotsPicture
+interface DotsPicture {
+  readonly width: number;
+  readonly height: number;
+  readonly plot: Rect;
+  readonly axis: ChartAxis;
+  readonly ticks: readonly ChartTick[];
+  readonly rows: readonly DotsRowPicture[];
+  readonly dots: readonly Point[];
+}
+
+### build/charts/dots.d.ts#DotsProps
+interface DotsProps {
+  readonly label?: string | undefined;
+  readonly unit?: string | undefined;
+  readonly min?: number | undefined;
+  readonly max?: number | undefined;
+  readonly rows?: readonly DotsRowProps[] | undefined;
+  readonly words?: Partial<Pick<DotsWords, "dot" | "open" | "median" | "band" | "mark">> | undefined;
+}
+
+### build/charts/dots.d.ts#DotsRow
+interface DotsRow {
+  readonly name?: string | undefined;
+  readonly note?: string | undefined;
+  readonly median?: number | undefined;
+  readonly band?: {
+    readonly low: number;
+    readonly high: number;
+  } | undefined;
+  readonly mark?: number | undefined;
+  readonly tracks?: number | undefined;
+}
+
+### build/charts/dots.d.ts#DotsRowPicture
+interface DotsRowPicture {
+  readonly box: Rect;
+  readonly median: number | undefined;
+  readonly band: {
+    readonly from: number;
+    readonly to: number;
+  } | undefined;
+  readonly mark: number | undefined;
+}
+
+### build/charts/dots.d.ts#DotsRowProps
+interface DotsRowProps {
+  readonly name: string;
+  readonly note?: string | undefined;
+  readonly median?: number | undefined;
+  readonly low?: number | undefined;
+  readonly high?: number | undefined;
+  readonly mark?: number | undefined;
+  readonly tracks?: number | undefined;
+}
+
+### build/charts/dots.d.ts#DotsRunRow
+interface DotsRunRow {
+  readonly value: number;
+  readonly row?: string | undefined;
+  readonly label?: string | undefined;
+  readonly track?: number | undefined;
+  readonly open?: boolean | undefined;
+}
+
+### build/charts/dots.d.ts#DotsRunRows
+interface DotsRunRows {
+  readonly values: readonly DotsRunRow[];
+}
+
+### build/charts/dots.d.ts#DotsTable
+interface DotsTable {
+  readonly head: readonly string[];
+  readonly rows: readonly (readonly string[])[];
+}
+
+### build/charts/dots.d.ts#DotsView
+interface DotsView {
+  readonly element: HTMLElement;
+  data(): Dots;
+  faults(): readonly DotsFault[];
+  setData(data: Dots, look?: DotsLook): void;
+  dot(): number | undefined;
+  setDot(index: number | undefined): void;
+  dispose(): void;
+}
+
+### build/charts/dots.d.ts#DotsWords
+interface DotsWords extends ChartWords {
+  readonly dot: string;
+  readonly open: string;
+  readonly median: string;
+  readonly band: string;
+  readonly mark: string;
+  readonly runs: string;
+  readonly range: string;
+  readonly row: string;
+  readonly value: string;
+  readonly label: string;
+  readonly kind: string;
+}
+
+### build/charts/dots.d.ts#checkDots
+export declare function checkDots(data: Dots): readonly DotsFault[];
+
+### build/charts/dots.d.ts#createDots
+export declare function createDots(container: HTMLElement, options: DotsOptions): DotsView;
+
+### build/charts/dots.d.ts#dotAt
+export declare function dotAt(picture: DotsPicture, point: Point): number | undefined;
+
+### build/charts/dots.d.ts#dotsAxis
+export declare function dotsAxis(data: Dots, count?: number, options?: DotsAxisOptions): ChartAxis;
+
+### build/charts/dots.d.ts#dotsFormat
+export declare function dotsFormat(data: Dots, options?: DotsAxisOptions): DotsFormat;
+
+### build/charts/dots.d.ts#dotsItemText
+export declare function dotsItemText(item: DotsItemTexts): string;
+
+### build/charts/dots.d.ts#dotsItems
+export declare function dotsItems(data: Dots, format?: DotsFormat, words?: DotsWords): readonly DotsItemTexts[];
+
+### build/charts/dots.d.ts#dotsLanes
+export declare function dotsLanes(xs: readonly number[]): readonly number[];
+
+### build/charts/dots.d.ts#dotsOmissions
+export declare function dotsOmissions(data: Dots, options?: DotsAxisOptions): readonly ChartOmission[];
+
+### build/charts/dots.d.ts#dotsOrder
+export declare function dotsOrder(data: Dots): readonly number[];
+
+### build/charts/dots.d.ts#dotsPicture
+export declare function dotsPicture(data: Dots, width: number, options?: DotsAxisOptions & {
+  readonly format?: DotsFormat | undefined;
+}): DotsPicture;
+
+### build/charts/dots.d.ts#dotsRows
+export declare const dotsRows: (data: Dots) => readonly DotsRow[];
+
+### build/charts/dots.d.ts#dotsTable
+export declare function dotsTable(data: Dots, format?: DotsFormat, words?: DotsWords): DotsTable;
+
+### build/charts/dots.d.ts#dotsText
+export declare function dotsText(data: Dots, format?: DotsFormat, words?: DotsWords): string;
+
+### build/charts/dots.d.ts#mountDots
+export declare function mountDots(element: HTMLElement, input: DotsMountInput): DotsMount;
 
 ### build/charts/fan.d.ts#FAN_FAULT_CODES
 export declare const FAN_FAULT_CODES: readonly ["levels", "values", "number", "order", "name", "lines"];

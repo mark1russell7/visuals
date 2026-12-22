@@ -7,7 +7,7 @@ const DAY = 86_400_000;
 
 /** One case for each procedure: a good input, the counts that its span has, and an input that the procedure refuses. */
 export interface ChartsCase {
-  readonly name: "table" | "line" | "lanes" | "fan" | "queue" | "heat" | "rollout" | "dag" | "dagSpread" | "flow" | "held" | "fit" | "window";
+  readonly name: "table" | "line" | "lanes" | "fan" | "queue" | "heat" | "rollout" | "dag" | "dagSpread" | "dots" | "flow" | "held" | "fit" | "window";
   readonly input: object;
   readonly counts: Readonly<Record<string, number>>;
   readonly refused: object;
@@ -36,6 +36,12 @@ export const CASES: readonly ChartsCase[] = [
     input: { workers: 2, runs: [{ end: 10, critical: ["core", "ship"] }, { end: 12, critical: ["core"] }, { end: null, critical: [PRIVATE_TEXT] }], bins: 4 },
     counts: { "visuals.charts.runs": 3, "visuals.charts.bins": 4 },
     refused: { workers: 0, runs: [] },
+  },
+  {
+    name: "dots",
+    input: { dots: { rows: [{ name: PRIVATE_TEXT, median: 3 }, { name: "Long", mark: 9 }], dots: [{ value: 2, label: PRIVATE_TEXT }, { value: 4, open: true }, { value: 8, row: 1 }] }, width: 640, floor: 0 },
+    counts: { "visuals.charts.points": 3, "visuals.charts.rows": 3, "visuals.charts.faults": 0 },
+    refused: { dots: { dots: [{ value: "two" }] } },
   },
   {
     name: "flow",

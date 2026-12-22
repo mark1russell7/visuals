@@ -2,6 +2,7 @@
 export { BARS_RECORD } from "./bars-record.ts";
 export { CHIPS_RECORD } from "./chips-record.ts";
 export { DAG_RECORD } from "./dag-record.ts";
+export { DOTS_RECORD } from "./dots-record.ts";
 export { FAN_RECORD } from "./fan-record.ts";
 export { FLOW_RECORD } from "./flow-record.ts";
 export { GRAPH_RECORD, TREE_RECORD } from "./graph-record.ts";

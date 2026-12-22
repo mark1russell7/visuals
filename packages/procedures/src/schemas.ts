@@ -5,6 +5,7 @@
 import type { LineData, LineFault, LineTable } from "@mark1russell7/visuals/charts/line";
 import type { ChartReference } from "@mark1russell7/visuals/charts/core";
 import type { Dag, DagFault, DagFinish, DagRun, DagSpread } from "@mark1russell7/visuals/charts/dag";
+import { DOTS_FAULT_CODES, type Dots, type DotsAxisOptions, type DotsFault, type DotsPicture, type DotsTable } from "@mark1russell7/visuals/charts/dots";
 import { FAN_FAULT_CODES, type Fan, type FanFault, type FanPicture, type FanTable } from "@mark1russell7/visuals/charts/fan";
 import { LANES_FAULT_CODES, type LanesFault, type LanesPicture, type LanesTable, type SpanLanesOptions, type SpanRows } from "@mark1russell7/visuals/charts/lanes";
 import { QUEUE_FAULT_CODES, type Queue, type QueueFault, type QueuePicture, type QueueTable } from "@mark1russell7/visuals/charts/queue";
@@ -348,6 +349,74 @@ export const fanOutputSchema: z.ZodType<FanOutput> = z.object({
   rows: z.array(z.array(z.string())),
   picture: fanPictureSchema.nullable(),
   faults: z.array(z.object({ code: z.enum(FAN_FAULT_CODES), part: z.string(), message: z.string() })),
+});
+
+/** The input of `charts.dots`: rows of runs on one axis, and optionally the width of the picture and the limits of the axis. */
+export interface DotsInput extends DotsAxisOptions {
+  readonly dots: Dots;
+  /** The width of the picture, in CSS pixels. Its height comes from the rows. With no width, the output has no picture. */
+  readonly width?: number | undefined;
+}
+
+/** The schema of the input of `charts.dots`. A dot with no row gives a fault in the output, not a refusal. */
+export const dotsInputSchema: z.ZodType<DotsInput> = z
+  .object({
+    dots: z
+      .object({
+        rows: z
+          .array(
+            z.object({
+              name: z.string().optional(),
+              note: z.string().optional(),
+              median: z.number().optional(),
+              band: z.object({ low: z.number(), high: z.number() }).optional(),
+              mark: z.number().optional(),
+              tracks: z.number().optional(),
+            }),
+          )
+          .optional(),
+        dots: z.array(z.object({ value: z.number(), row: z.number().optional(), label: z.string().optional(), track: z.number().optional(), open: z.boolean().optional() })),
+      })
+      .strict(),
+    width: z.number().positive().max(100_000).optional(),
+    values: z.object({ min: z.number().optional(), max: z.number().optional() }).strict().optional(),
+    floor: z.number().optional(),
+  })
+  .strict();
+
+/** The output of `charts.dots`. It has one text, and one row of the table for each dot. Data with a fault has only its faults. */
+export interface DotsOutput extends DotsTable {
+  /** The value of `dotsText`: the count, the range and the parameters of each row, for a person who does not see the chart. */
+  readonly text: string;
+  /** The value of `dotsPicture` for the width of the input, or `null` with no width. */
+  readonly picture: DotsPicture | null;
+  readonly faults: readonly DotsFault[];
+}
+
+const dotsPictureSchema: z.ZodType<DotsPicture> = z.object({
+  width: z.number(),
+  height: z.number(),
+  plot: rectSchema,
+  axis: axisSchema,
+  ticks: z.array(tickSchema),
+  rows: z.array(
+    z.object({
+      box: rectSchema,
+      median: z.union([z.number(), z.undefined()]),
+      band: z.union([z.object({ from: z.number(), to: z.number() }), z.undefined()]),
+      mark: z.union([z.number(), z.undefined()]),
+    }),
+  ),
+  dots: z.array(pointAtSchema),
+});
+
+/** The schema of the output of `charts.dots`. */
+export const dotsOutputSchema: z.ZodType<DotsOutput> = z.object({
+  text: z.string(),
+  head: z.array(z.string()),
+  rows: z.array(z.array(z.string())),
+  picture: dotsPictureSchema.nullable(),
+  faults: z.array(z.object({ code: z.enum(DOTS_FAULT_CODES), part: z.string(), message: z.string() })),
 });
 
 /** The input of `charts.queue`: a queue in the order of service, and optionally the size of the picture. */
