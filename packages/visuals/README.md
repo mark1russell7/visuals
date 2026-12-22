@@ -2,7 +2,7 @@
 
 3D stages for data. A stage is one canvas of three.js with a camera that a person moves. The content of the stage is your data.
 
-The package has the entries and the four style sheets of this list:
+The package has the entries and the five style sheets of this list:
 
 - The entry `.` has the camera maths and the model of a replay. It needs no browser, and it does not need `three`.
 - The entry `/marks` has the marks that a viewer draws, as plain data. It needs no browser, and it does not need `three`.
@@ -11,6 +11,9 @@ The package has the entries and the four style sheets of this list:
 - The entry `/markers` has a content that draws the marks on a stage. It also needs `three`.
 - The entry `/capacity` has the marks of a capacity and of its work, as plain data and as flat pictures in SVG. It needs no browser, and it does not need `three`.
 - The entry `/capacity-stage` has a content that draws these marks on a stage. It also needs `three`.
+- The entry `/lens` has the lenses of a system. They tell when each level finds a fault, and which parts have no lens. It does not need `three`.
+- The entry `/lens-stage` has a content that draws the same levels as planes on a stage. It also needs `three`.
+- The file `/lens.css` is the style sheet of the timeline. A page loads it after `/charts.css`.
 - The entry `/scrubber` has a control that sets the time of a picture. It needs a browser, and it does not need `three`.
 - The file `/scrubber.css` is the style sheet of the scrubber.
 - The entry `/labels` has the labels of a stage: a short text next to a point, as an element of the page. It needs a browser.
@@ -52,7 +55,7 @@ These records have one shape of rows each:
 npm install @mark1russell7/visuals three
 ```
 
-A package that uses only the entries `.`, `/marks`, `/capacity`, `/scrubber`, `/graph`, `/slabs` and `/charts` does not install `three`.
+A package that uses only the entries `.`, `/marks`, `/capacity`, `/lens`, `/scrubber`, `/graph`, `/slabs` and `/charts` does not install `three`.
 
 ## A stage
 
@@ -893,6 +896,63 @@ const solid = [createCapacity([partBlock(part)]), createMarkers(partPorts(part))
 - The plan looks from above, and the front is at the bottom. Each port has the same place in the two forms.
 - A part that is on is solid. A part that waits has a hatch in the plan and is thin in space. A part that is off has only its line, or a clear box.
 - `portFrame` gives the end of a beam or of a link. A beam between two ports shows the traffic with moving pulses.
+
+## The lenses of a system
+
+A lens is one visual of a part of a system. It has named knobs, a pure model and its lanes. A lane tells when one level of the system finds a fault. A level can also recover from it, or get no sign of it.
+
+```ts
+import { quantity } from "@mark1russell7/quantity";
+import { bandOf, createLensLanes, lanesOf, lensCoverage, type Lens, type LensStack } from "@mark1russell7/visuals/lens";
+import { createLensStack } from "@mark1russell7/visuals/lens-stage";
+import "@mark1russell7/visuals/charts.css";
+import "@mark1russell7/visuals/lens.css";
+
+interface Settings {
+  readonly limit: number;
+}
+const program: Lens<Settings> = {
+  id: "program",
+  names: { title: "The program", label: "Program", short: "Prog", term: null },
+  knobs: ["limit"],
+  lanes: ({ limit }) => [
+    { id: "program", verdict: "detects", band: bandOf(quantity(limit, "s")), summary: "The limit ends.", facts: [], marks: [], measured: [], warning: null },
+  ],
+};
+const lanes = lanesOf([program], { limit: 5 });
+
+const timeline = createLensLanes(document.querySelector("#lanes")!, {
+  label: "A cut wire",
+  lanes,
+  names: () => program.names,
+  fault: { label: "The wire is out", end: null },
+  onTime: (time) => {
+    content.setTime(time);
+    stage?.refresh();
+  },
+});
+
+const stack: LensStack = {
+  hosts: [{ id: "client", label: "Client" }, { id: "server", label: "Server" }],
+  levels: [{ id: "link", label: "Link" }, { id: "program", label: "Program" }],
+  lanes: { program: { host: "client", level: "program" } },
+  wires: [{ id: "wire", label: "the wire", from: { host: "client", level: "link" }, to: { host: "server", level: "link" }, cut: true }],
+};
+const content = createLensStack(stack, lanes, { place: timeline.axis().place }); // for createStage
+```
+
+- Each time is a quantity with a unit. `say` prints a time in a unit that suits its size.
+- `createLensLanes` draws one row for each lane: its band, its events and its measured medians. The slider moves the time, and a table has each time as text.
+- `createLensStack` draws each level of each host as a plane. A plane fills until its lane has an answer. A sign tells the state, so the color is not the only source.
+- The record of a plane is the name of its lane. Thus the timeline and the stage share one selection.
+- `lensToken` makes a request that goes through the stack. With `lost`, it ends on the wire. `lensLabels` gives the names for `createLabels`.
+- `sequence` puts the stages of one story on one timeline. A stage starts when the stage before it passes.
+- `controlsOf` gives each knob one time for a page of many lenses.
+- `lensCoverage` counts the parts of a catalog that have a lens, for each level, and names each gap. A lens that goes away opens its gap again.
+- `lensSources` counts the three sources of a lens: the computed bands, the measured medians and the facts of a diagnosis. `withDiagnosis` adds these facts.
+- The package has no list of levels. The page gives its levels, for example the layers of a network.
+- A host of components mounts the same two pictures from rows: `mountLens` of `/scenes/lens` and `mountLensLanes` of `/scenes/lens-lanes`.
+- `checkLensStack` finds a lane, a wire or a level with an unknown name. Use it in a test of the page.
 
 ## The marks of a capacity on a stage
 
@@ -2278,11 +2338,13 @@ A record tells which data the component takes, which props it has, which events 
 | `scene.floor` | `/scenes/floor`, `mountFloor` | `scene-floor` | Marks with panels of details on the floor. |
 | `scene.slabs` | `/scenes/slabs`, `mountSlabs` | `scene-slabs` | A board of slabs. |
 | `scene.capacity` | `/scenes/capacity`, `mountCapacity` | `scene-capacity` | A capacity and its work. |
+| `scene.lens` | `/scenes/lens`, `mountLens` | `scene-lens` | The levels of each host as planes, at one time of a fault. |
+| `scene.lens-lanes` | `/scenes/lens-lanes`, `mountLensLanes` | `scene-lens` | The lanes of the same fault, with a cursor. Its event `time` gives the time to `scene.lens`. |
 | `scene.graph` | `/scenes/graph`, `mountGraph` | `scene-picture` or `graph` | Boxes and edges on a flat canvas that a person moves. |
 | `scene.scrubber` | `/scenes/scrubber`, `mountScrubber` | `scene-moments` | The time control. Its event `time` gives the time to other blocks. |
 
 The entry `/catalog` does not import `three`. Only the module of a scene does, so a page loads it when it shows that scene.
-The still globe, the flat picture and the time control need no `three`.
+The still globe, the flat picture, the lanes and the time control need no `three`.
 
 ```ts
 import { checkCatalog } from "@mark1russell7/splay/catalog";

@@ -41,6 +41,13 @@ describe("the home page", () => {
     expect(page).toContain('import { createCapacity } from "@mark1russell7/visuals/capacity-stage";');
   });
 
+  it("has one fault as a stack in space and as a timeline, and tells that it is sample data", () => {
+    const ids = [...entry.matchAll(/byId(?:<[^>]+>)?\("(lens[^"]*)"\)/g)].map((match) => match[1]);
+    expect(ids).toHaveLength(7);
+    expect(ids.filter((id) => !page.includes(`id="${String(id)}"`))).toEqual([]);
+    expect(page).toContain("Sample data. The computers and each time are made up.");
+  });
+
   it("shows how to put marks on a scene", () => {
     expect(page).toContain('import { createMarkers } from "@mark1russell7/visuals/markers";');
     expect(page).toContain("stackContents([room, markers])");

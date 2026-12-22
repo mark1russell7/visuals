@@ -24,6 +24,8 @@ const SCENES: Readonly<Record<string, string>> = {
   "./floor": "scene.floor",
   "./slabs": "scene.slabs",
   "./capacity-stage": "scene.capacity",
+  "./lens": "scene.lens-lanes",
+  "./lens-stage": "scene.lens",
   "./graph": "scene.graph",
   "./scrubber": "scene.scrubber",
 };

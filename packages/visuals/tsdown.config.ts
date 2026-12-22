@@ -128,13 +128,16 @@ const BUNDLE_BUDGET = 104_700;
  * The measure does not have the packages that a scene imports, for example three.js.
  */
 const SCENE_BUDGETS: ReadonlyMap<string, number> = new Map([
-  // Measured: 112,121 bytes on 2026-12-21, with no doc comments. 112,121 × 1.1 = 123,334. Each record is plain data with its preview.
-  // The records of the charts are 54,376 bytes of it, in the same file as the entry `./charts/catalog`.
-  ["catalog", 123_400],
+  // Measured: 125,226 bytes on 2026-12-22, with the two records of a lens. 125,226 × 1.1 = 137,749.
+  ["catalog", 137_800],
   // Measured: 69,215 bytes on 2026-12-22, with the flat form of the tokens. 69,215 × 1.1 = 76,136.
   ["capacity", 76_200],
   // Measured: 40,936 bytes on 2026-12-22, with no doc comments. 40,936 × 1.1 = 45,030.
   ["capacity-stage", 45_100],
+  // Measured: 52,178 bytes on 2026-12-22, with no doc comments. 52,178 × 1.1 = 57,396.
+  ["lens", 57_400],
+  // Measured: 100,135 bytes on 2026-12-22, with no doc comments. 100,135 × 1.1 = 110,149.
+  ["lens-stage", 110_200],
   // Measured: 53,450 bytes on 2026-12-22, with the tokens on a stage. 53,450 × 1.1 = 58,795.
   ["markers", 58_800],
   // Measured: 22,437 bytes on 2026-12-22, with the record of the tokens and its maths. 22,437 × 1.1 = 24,681.
@@ -145,18 +148,22 @@ const SCENE_BUDGETS: ReadonlyMap<string, number> = new Map([
   ["scenes/floor", 204_700],
   // Measured: 179,099 bytes on 2026-12-21, with no doc comments. 179,099 × 1.1 = 197,009.
   ["scenes/globe", 197_100],
-  // Measured: 116,432 bytes on 2026-12-21, with no doc comments. 116,432 × 1.1 = 128,075.
-  ["scenes/globe-still", 128_100],
+  // Measured: 128,237 bytes on 2026-12-22, with the shape of a lens in the check of the rows. 128,237 × 1.1 = 141,061.
+  ["scenes/globe-still", 141_100],
   // Measured: 270,996 bytes on 2026-12-21, with no doc comments. 270,996 × 1.1 = 298,096. The layout engine `ireko` is approximately 105,000 bytes of it.
   ["scenes/graph", 298_100],
+  // Measured: 235,193 bytes on 2026-12-22, with no doc comments. 235,193 × 1.1 = 258,712.
+  ["scenes/lens", 258_800],
+  // Measured: 142,630 bytes on 2026-12-22, with no doc comments. 142,630 × 1.1 = 156,893.
+  ["scenes/lens-lanes", 156_900],
   // Measured: 199,631 bytes on 2026-12-21, with no doc comments. 199,631 × 1.1 = 219,594.
   ["scenes/orbits", 219_600],
-  // Measured: 106,814 bytes on 2026-12-21, with no doc comments. 106,814 × 1.1 = 117,495.
-  ["scenes/scrubber", 117_500],
-  // Measured: 137,327 bytes on 2026-12-21, with no doc comments. 137,327 × 1.1 = 151,060.
-  ["scenes/slabs", 151_100],
-  // Measured: 148,147 bytes on 2026-12-21, with no doc comments. 148,147 × 1.1 = 162,962.
-  ["scenes/stage", 163_000],
+  // Measured: 118,874 bytes on 2026-12-22, with the shape of a lens in the check of the rows. 118,874 × 1.1 = 130,761.
+  ["scenes/scrubber", 130_800],
+  // Measured: 153,180 bytes on 2026-12-22, with the shape of a lens in the check of the rows. 153,180 × 1.1 = 168,498.
+  ["scenes/slabs", 168_500],
+  // Measured: 164,000 bytes on 2026-12-22, with the shape of a lens in the check of the rows. 164,000 × 1.1 = 180,400.
+  ["scenes/stage", 180_400],
 ]);
 
 /** The entries outside the views that a page with no bundler loads from a CDN. They import no package. */
@@ -299,6 +306,8 @@ export default defineConfig([
       "src/markers.ts",
       "src/capacity.ts",
       "src/capacity-stage.ts",
+      "src/lens.ts",
+      "src/lens-stage.ts",
       "src/scrubber.ts",
       "src/labels.ts",
       "src/floor.ts",
@@ -334,6 +343,8 @@ export default defineConfig([
       "src/scenes/globe.ts",
       "src/scenes/globe-still.ts",
       "src/scenes/graph.ts",
+      "src/scenes/lens.ts",
+      "src/scenes/lens-lanes.ts",
       "src/scenes/orbits.ts",
       "src/scenes/scrubber.ts",
       "src/scenes/slabs.ts",

@@ -114,6 +114,34 @@
     </div>
   </section>
 
+  <section class="plate plate-lens" aria-label="A live fault on the way of a request">
+    <div class="title">
+      <h2>One fault, seen at each level</h2>
+      <p class="lead">A wire between two computers goes out. Each level of the computer finds the fault at its own time, and some levels do not find it.</p>
+    </div>
+
+    <div class="chart">
+      <div id="lens" class="lens">
+        <noscript><p class="note">The picture needs JavaScript.</p></noscript>
+      </div>
+      <p id="lens-readout" class="readout lens-readout"></p>
+      <div id="lens-time" class="lens-time"></div>
+      <div id="lens-outages" class="views" role="group" aria-label="The time that the wire is out">
+        <button type="button" data-outage="5" aria-pressed="true">Out for 5 s</button>
+        <button type="button" data-outage="45" aria-pressed="false">Out for 45 s</button>
+        <button type="button" data-outage="always" aria-pressed="false">Out for good</button>
+      </div>
+      <p id="lens-hint" class="hint">Play the story. A plane fills until its level has an answer. The request waits in the kernel, and each lost retry ends on the wire.</p>
+    </div>
+
+    <div class="panel">
+      <div id="lens-lanes"></div>
+      <h3 class="lens-title">Which parts have a lens</h3>
+      <div id="lens-coverage"></div>
+      <p class="note">Sample data. The computers and each time are made up.</p>
+    </div>
+  </section>
+
   <section class="plate plate-thread" aria-label="A live conversation and its topics">
     <div class="title">
       <h2>A conversation and its topics</h2>

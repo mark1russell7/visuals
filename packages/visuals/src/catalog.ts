@@ -6,6 +6,7 @@ export { FLOOR_SCENE_RECORD } from "./scenes/floor-record.ts";
 export { GLOBE_SCENE_RECORD } from "./scenes/globe-record.ts";
 export { GLOBE_STILL_SCENE_RECORD } from "./scenes/globe-still-record.ts";
 export { GRAPH_SCENE_RECORD } from "./scenes/graph-record.ts";
+export { LENS_LANES_RECORD, LENS_SCENE_RECORD } from "./scenes/lens-record.ts";
 export { ORBITS_SCENE_RECORD } from "./scenes/orbits-record.ts";
 export { SCRUBBER_SCENE_RECORD } from "./scenes/scrubber-record.ts";
 export { SLABS_SCENE_RECORD } from "./scenes/slabs-record.ts";

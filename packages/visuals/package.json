@@ -76,12 +76,17 @@
     "./charts/table": "./src/charts/table.ts",
     "./charts/timeline": "./src/charts/timeline.ts",
     "./charts.css": "./styles/charts.css",
+    "./lens": "./src/lens.ts",
+    "./lens-stage": "./src/lens-stage.ts",
+    "./lens.css": "./styles/lens.css",
     "./catalog": "./src/catalog.ts",
     "./scenes/capacity": "./src/scenes/capacity.ts",
     "./scenes/floor": "./src/scenes/floor.ts",
     "./scenes/globe": "./src/scenes/globe.ts",
     "./scenes/globe-still": "./src/scenes/globe-still.ts",
     "./scenes/graph": "./src/scenes/graph.ts",
+    "./scenes/lens": "./src/scenes/lens.ts",
+    "./scenes/lens-lanes": "./src/scenes/lens-lanes.ts",
     "./scenes/orbits": "./src/scenes/orbits.ts",
     "./scenes/scrubber": "./src/scenes/scrubber.ts",
     "./scenes/slabs": "./src/scenes/slabs.ts",
@@ -104,6 +109,7 @@
     "@mark1russell7/layout-contract": "^0.12.0",
     "@mark1russell7/optional": "^1.7.0",
     "@mark1russell7/otel-ts": "^0.16.9",
+    "@mark1russell7/quantity": "^0.5.4",
     "@mark1russell7/rigor-statistics": "^0.2.45",
     "@opentelemetry/api": "^1.10.0"
   },
@@ -344,6 +350,17 @@
         "default": "./build/charts/timeline.js"
       },
       "./charts.css": "./styles/charts.css",
+      "./lens": {
+        "types": "./build/lens.d.ts",
+        "import": "./build/lens.js",
+        "default": "./build/lens.js"
+      },
+      "./lens-stage": {
+        "types": "./build/lens-stage.d.ts",
+        "import": "./build/lens-stage.js",
+        "default": "./build/lens-stage.js"
+      },
+      "./lens.css": "./styles/lens.css",
       "./catalog": {
         "types": "./build/catalog.d.ts",
         "import": "./build/catalog.js",
@@ -373,6 +390,16 @@
         "types": "./build/scenes/graph.d.ts",
         "import": "./build/scenes/graph.js",
         "default": "./build/scenes/graph.js"
+      },
+      "./scenes/lens": {
+        "types": "./build/scenes/lens.d.ts",
+        "import": "./build/scenes/lens.js",
+        "default": "./build/scenes/lens.js"
+      },
+      "./scenes/lens-lanes": {
+        "types": "./build/scenes/lens-lanes.d.ts",
+        "import": "./build/scenes/lens-lanes.js",
+        "default": "./build/scenes/lens-lanes.js"
       },
       "./scenes/orbits": {
         "types": "./build/scenes/orbits.d.ts",

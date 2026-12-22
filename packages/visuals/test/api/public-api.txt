@@ -227,51 +227,51 @@ transformMarks: build/mark.chunk.d.ts#transformMarks
 
 ## ./markers (build/markers.d.ts): names
 
-type ArcsContent: build/markers.d.ts#ArcsContent
-type ArcsContentOptions: build/markers.d.ts#ArcsContentOptions
-type ArcsTheme: build/markers.d.ts#ArcsTheme
-type MarkersContent: build/content.chunk.d.ts#MarkersContent
-type MarkersOptions: build/content.chunk.d.ts#MarkersOptions
-type MarkersTheme: build/content.chunk.d.ts#MarkersTheme
-SIGN_RADIUS: build/content.chunk.d.ts#SIGN_RADIUS
+type ArcsContent: build/arcs.chunk.d.ts#ArcsContent
+type ArcsContentOptions: build/arcs.chunk.d.ts#ArcsContentOptions
+type ArcsTheme: build/arcs.chunk.d.ts#ArcsTheme
+type MarkersContent: build/content.chunk2.d.ts#MarkersContent
+type MarkersOptions: build/content.chunk2.d.ts#MarkersOptions
+type MarkersTheme: build/content.chunk2.d.ts#MarkersTheme
+SIGN_RADIUS: build/content.chunk2.d.ts#SIGN_RADIUS
 type TokensContent: build/markers.d.ts#TokensContent
 type TokensOptions: build/markers.d.ts#TokensOptions
 type TokensTheme: build/markers.d.ts#TokensTheme
-createArcs: build/markers.d.ts#createArcs
-createMarkers: build/content.chunk.d.ts#createMarkers
+createArcs: build/arcs.chunk.d.ts#createArcs
+createMarkers: build/content.chunk2.d.ts#createMarkers
 createTokens: build/markers.d.ts#createTokens
-signReach: build/content.chunk.d.ts#signReach
+signReach: build/content.chunk2.d.ts#signReach
 
 ## ./capacity (build/capacity.d.ts): names
 
 BLOCK_GAP: build/picture.chunk.d.ts#BLOCK_GAP
-type BeamMark: build/picture.chunk.d.ts#BeamMark
+type BeamMark: build/mark.chunk2.d.ts#BeamMark
 type BeltCounts: build/picture.chunk.d.ts#BeltCounts
-type BeltItem: build/picture.chunk.d.ts#BeltItem
-type BeltMark: build/picture.chunk.d.ts#BeltMark
+type BeltItem: build/mark.chunk2.d.ts#BeltItem
+type BeltMark: build/mark.chunk2.d.ts#BeltMark
 type BeltPlace: build/picture.chunk.d.ts#BeltPlace
 type BeltTrack: build/picture.chunk.d.ts#BeltTrack
 type BlockFill: build/picture.chunk.d.ts#BlockFill
-type BlockMark: build/picture.chunk.d.ts#BlockMark
+type BlockMark: build/mark.chunk2.d.ts#BlockMark
 type BlockPart: build/picture.chunk.d.ts#BlockPart
 CAPACITY_FAULT_CODES: build/capacity.d.ts#CAPACITY_FAULT_CODES
-CAPACITY_STATES: build/picture.chunk.d.ts#CAPACITY_STATES
-CAPACITY_TYPES: build/picture.chunk.d.ts#CAPACITY_TYPES
+CAPACITY_STATES: build/mark.chunk2.d.ts#CAPACITY_STATES
+CAPACITY_TYPES: build/mark.chunk2.d.ts#CAPACITY_TYPES
 CAPACITY_WORDS: build/picture.chunk.d.ts#CAPACITY_WORDS
 type CapacityColors: build/picture.chunk.d.ts#CapacityColors
 type CapacityFault: build/capacity.d.ts#CapacityFault
 type CapacityFaultCode: build/capacity.d.ts#CapacityFaultCode
-type CapacityMark: build/picture.chunk.d.ts#CapacityMark
+type CapacityMark: build/mark.chunk2.d.ts#CapacityMark
 type CapacityPicture: build/picture.chunk.d.ts#CapacityPicture
 type CapacityPictureOptions: build/picture.chunk.d.ts#CapacityPictureOptions
-type CapacityState: build/picture.chunk.d.ts#CapacityState
+type CapacityState: build/mark.chunk2.d.ts#CapacityState
 type CapacityText: build/picture.chunk.d.ts#CapacityText
 type CapacityTextOptions: build/picture.chunk.d.ts#CapacityTextOptions
-type CapacityType: build/picture.chunk.d.ts#CapacityType
+type CapacityType: build/mark.chunk2.d.ts#CapacityType
 type CapacityWords: build/picture.chunk.d.ts#CapacityWords
 DIAL_START: build/picture.chunk.d.ts#DIAL_START
 DIAL_SWEEP: build/picture.chunk.d.ts#DIAL_SWEEP
-type DialMark: build/picture.chunk.d.ts#DialMark
+type DialMark: build/mark.chunk2.d.ts#DialMark
 type FloorRect: build/nest.chunk.d.ts#FloorRect
 type GateParts: build/capacity.d.ts#GateParts
 type LaneInput: build/capacity.d.ts#LaneInput
@@ -289,10 +289,10 @@ PULSE_TIME: build/picture.chunk.d.ts#PULSE_TIME
 type PartPicture: build/capacity.d.ts#PartPicture
 type PartPictureOptions: build/capacity.d.ts#PartPictureOptions
 type PartWords: build/capacity.d.ts#PartWords
-type SlotsMark: build/picture.chunk.d.ts#SlotsMark
-type Solid: build/nest.chunk.d.ts#Solid
-type SolidOptions: build/nest.chunk.d.ts#SolidOptions
-type SolidRole: build/nest.chunk.d.ts#SolidRole
+type SlotsMark: build/mark.chunk2.d.ts#SlotsMark
+type Solid: build/solids.chunk.d.ts#Solid
+type SolidOptions: build/solids.chunk.d.ts#SolidOptions
+type SolidRole: build/solids.chunk.d.ts#SolidRole
 TOKEN_WORDS: build/capacity.d.ts#TOKEN_WORDS
 type TokenWords: build/capacity.d.ts#TokenWords
 type TokensPictureOptions: build/capacity.d.ts#TokensPictureOptions
@@ -304,12 +304,12 @@ beltPlaces: build/picture.chunk.d.ts#beltPlaces
 beltTrack: build/picture.chunk.d.ts#beltTrack
 blockFill: build/picture.chunk.d.ts#blockFill
 blockParts: build/picture.chunk.d.ts#blockParts
-capacityAnchor: build/nest.chunk.d.ts#capacityAnchor
-capacityExtent: build/nest.chunk.d.ts#capacityExtent
-capacitySigns: build/nest.chunk.d.ts#capacitySigns
-capacitySolids: build/nest.chunk.d.ts#capacitySolids
+capacityAnchor: build/solids.chunk.d.ts#capacityAnchor
+capacityExtent: build/solids.chunk.d.ts#capacityExtent
+capacitySigns: build/solids.chunk.d.ts#capacitySigns
+capacitySolids: build/solids.chunk.d.ts#capacitySolids
 capacityText: build/picture.chunk.d.ts#capacityText
-capacityView: build/nest.chunk.d.ts#capacityView
+capacityView: build/solids.chunk.d.ts#capacityView
 checkCapacity: build/capacity.d.ts#checkCapacity
 deepestNested: build/nest.chunk.d.ts#deepestNested
 dialAngle: build/picture.chunk.d.ts#dialAngle
@@ -327,17 +327,17 @@ sliceRect: build/nest.chunk.d.ts#sliceRect
 slotCenter: build/picture.chunk.d.ts#slotCenter
 slotCounts: build/picture.chunk.d.ts#slotCounts
 slotRows: build/picture.chunk.d.ts#slotRows
-slotStates: build/picture.chunk.d.ts#slotStates
+slotStates: build/mark.chunk2.d.ts#slotStates
 spreadValues: build/capacity.d.ts#spreadValues
 tokenLine: build/capacity.d.ts#tokenLine
-transformCapacity: build/picture.chunk.d.ts#transformCapacity
+transformCapacity: build/mark.chunk2.d.ts#transformCapacity
 
 ## ./capacity-stage (build/capacity-stage.d.ts): names
 
-type CapacityContent: build/capacity-stage.d.ts#CapacityContent
-type CapacityOptions: build/capacity-stage.d.ts#CapacityOptions
-type CapacityTheme: build/capacity-stage.d.ts#CapacityTheme
-createCapacity: build/capacity-stage.d.ts#createCapacity
+type CapacityContent: build/content.chunk.d.ts#CapacityContent
+type CapacityOptions: build/content.chunk.d.ts#CapacityOptions
+type CapacityTheme: build/content.chunk.d.ts#CapacityTheme
+createCapacity: build/content.chunk.d.ts#createCapacity
 createNest: build/capacity-stage.d.ts#createNest
 
 ## ./scrubber (build/scrubber.d.ts): names
@@ -365,16 +365,16 @@ file ./scrubber.css: styles/scrubber.css
 
 ## ./labels (build/labels.d.ts): names
 
-LABEL_GAP: build/leader.chunk.d.ts#LABEL_GAP
-LABEL_SIDES: build/leader.chunk.d.ts#LABEL_SIDES
+LABEL_GAP: build/place.chunk.d.ts#LABEL_GAP
+LABEL_SIDES: build/place.chunk.d.ts#LABEL_SIDES
 LEADER_GAP: build/leader.chunk.d.ts#LEADER_GAP
 LEADER_REACH: build/leader.chunk.d.ts#LEADER_REACH
 LEADER_SIDES: build/leader.chunk.d.ts#LEADER_SIDES
 LEADER_TRIES: build/leader.chunk.d.ts#LEADER_TRIES
-type LabelAnchor: build/leader.chunk.d.ts#LabelAnchor
-type LabelFrame: build/leader.chunk.d.ts#LabelFrame
-type LabelPlace: build/leader.chunk.d.ts#LabelPlace
-type LabelSide: build/leader.chunk.d.ts#LabelSide
+type LabelAnchor: build/place.chunk.d.ts#LabelAnchor
+type LabelFrame: build/place.chunk.d.ts#LabelFrame
+type LabelPlace: build/place.chunk.d.ts#LabelPlace
+type LabelSide: build/place.chunk.d.ts#LabelSide
 type LabelsContent: build/labels.d.ts#LabelsContent
 type LabelsOptions: build/labels.d.ts#LabelsOptions
 type LeaderOptions: build/leader.chunk.d.ts#LeaderOptions
@@ -382,10 +382,10 @@ type LeaderPlace: build/leader.chunk.d.ts#LeaderPlace
 type LeaderSide: build/leader.chunk.d.ts#LeaderSide
 type StageLabel: build/labels.d.ts#StageLabel
 createLabels: build/labels.d.ts#createLabels
-labelBox: build/leader.chunk.d.ts#labelBox
+labelBox: build/place.chunk.d.ts#labelBox
 leaderLine: build/leader.chunk.d.ts#leaderLine
 leaderPlaces: build/leader.chunk.d.ts#leaderPlaces
-placeLabels: build/leader.chunk.d.ts#placeLabels
+placeLabels: build/place.chunk.d.ts#placeLabels
 placeLeader: build/leader.chunk.d.ts#placeLeader
 
 ## ./labels.css: no declaration file for ./styles/labels.css
@@ -2282,6 +2282,99 @@ timelineX: build/charts/timeline.d.ts#timelineX
 
 file ./charts.css: styles/charts.css
 
+## ./lens (build/lens.d.ts): names
+
+type Band: build/axis.chunk2.d.ts#Band
+EMPTY_PLANE: build/stack.chunk.d.ts#EMPTY_PLANE
+type Exit: build/axis.chunk2.d.ts#Exit
+type Fact: build/axis.chunk2.d.ts#Fact
+type FactSource: build/axis.chunk2.d.ts#FactSource
+LANE_LEVELS: build/lens.d.ts#LANE_LEVELS
+LANE_PLANE: build/stack.chunk.d.ts#LANE_PLANE
+LANE_STATES: build/lens.d.ts#LANE_STATES
+LENS_WORDS: build/lens.d.ts#LENS_WORDS
+type Lane: build/axis.chunk2.d.ts#Lane
+type LaneAt: build/lens.d.ts#LaneAt
+type LaneEvent: build/axis.chunk2.d.ts#LaneEvent
+type LaneEventKind: build/axis.chunk2.d.ts#LaneEventKind
+type LaneNames: build/axis.chunk2.d.ts#LaneNames
+type LaneState: build/lens.d.ts#LaneState
+type Lens: build/axis.chunk2.d.ts#Lens
+type LensAxis: build/axis.chunk2.d.ts#LensAxis
+type LensAxisOptions: build/axis.chunk2.d.ts#LensAxisOptions
+type LensCatalog: build/stack.chunk.d.ts#LensCatalog
+type LensCatalogFault: build/stack.chunk.d.ts#LensCatalogFault
+type LensCatalogFaultCode: build/stack.chunk.d.ts#LensCatalogFaultCode
+type LensCount: build/stack.chunk.d.ts#LensCount
+type LensCoverage: build/stack.chunk.d.ts#LensCoverage
+type LensFault: build/axis.chunk2.d.ts#LensFault
+type LensHost: build/stack.chunk.d.ts#LensHost
+type LensLabel: build/stack.chunk.d.ts#LensLabel
+type LensLanesOptions: build/lens.d.ts#LensLanesOptions
+type LensLanesView: build/lens.d.ts#LensLanesView
+type LensLanesWords: build/lens.d.ts#LensLanesWords
+type LensLevel: build/stack.chunk.d.ts#LensLevel
+type LensPart: build/stack.chunk.d.ts#LensPart
+type LensPlane: build/stack.chunk.d.ts#LensPlane
+type LensScale: build/axis.chunk2.d.ts#LensScale
+type LensSources: build/stack.chunk.d.ts#LensSources
+type LensSpot: build/stack.chunk.d.ts#LensSpot
+type LensStack: build/stack.chunk.d.ts#LensStack
+type LensStackFault: build/stack.chunk.d.ts#LensStackFault
+type LensStackFaultCode: build/stack.chunk.d.ts#LensStackFaultCode
+type LensStackOptions: build/stack.chunk.d.ts#LensStackOptions
+type LensStackSize: build/stack.chunk.d.ts#LensStackSize
+type LensStage: build/axis.chunk2.d.ts#LensStage
+type LensStop: build/stack.chunk.d.ts#LensStop
+type LensWire: build/stack.chunk.d.ts#LensWire
+type LensWords: build/lens.d.ts#LensWords
+type Measured: build/axis.chunk2.d.ts#Measured
+type StagedLenses: build/axis.chunk2.d.ts#StagedLenses
+type Verdict: build/axis.chunk2.d.ts#Verdict
+bandOf: build/axis.chunk2.d.ts#bandOf
+checkLensStack: build/stack.chunk.d.ts#checkLensStack
+controlsOf: build/axis.chunk2.d.ts#controlsOf
+createLensLanes: build/lens.d.ts#createLensLanes
+faultAt: build/stack.chunk.d.ts#faultAt
+finite: build/axis.chunk2.d.ts#finite
+laneAt: build/lens.d.ts#laneAt
+laneLine: build/lens.d.ts#laneLine
+laneText: build/lens.d.ts#laneText
+laneTimes: build/axis.chunk2.d.ts#laneTimes
+lanesOf: build/axis.chunk2.d.ts#lanesOf
+lensAxis: build/axis.chunk2.d.ts#lensAxis
+lensBlocks: build/stack.chunk.d.ts#lensBlocks
+lensCoverage: build/stack.chunk.d.ts#lensCoverage
+lensCuts: build/stack.chunk.d.ts#lensCuts
+lensLabels: build/stack.chunk.d.ts#lensLabels
+lensPlanes: build/stack.chunk.d.ts#lensPlanes
+lensSigns: build/stack.chunk.d.ts#lensSigns
+lensSources: build/stack.chunk.d.ts#lensSources
+lensToken: build/stack.chunk.d.ts#lensToken
+lensWires: build/stack.chunk.d.ts#lensWires
+memo: build/axis.chunk2.d.ts#memo
+say: build/axis.chunk2.d.ts#say
+sayBand: build/axis.chunk2.d.ts#sayBand
+secondsOf: build/axis.chunk2.d.ts#secondsOf
+sequence: build/axis.chunk2.d.ts#sequence
+shiftBand: build/axis.chunk2.d.ts#shiftBand
+shiftExit: build/axis.chunk2.d.ts#shiftExit
+shiftLane: build/axis.chunk2.d.ts#shiftLane
+spotRecord: build/stack.chunk.d.ts#spotRecord
+withDiagnosis: build/axis.chunk2.d.ts#withDiagnosis
+
+## ./lens-stage (build/lens-stage.d.ts): names
+
+type LensStackContent: build/lens-stage.d.ts#LensStackContent
+type LensStackPick: build/lens-stage.d.ts#LensStackPick
+type LensStackTheme: build/lens-stage.d.ts#LensStackTheme
+type LensStageOptions: build/lens-stage.d.ts#LensStageOptions
+createLensStack: build/lens-stage.d.ts#createLensStack
+
+## ./lens.css: no declaration file for ./styles/lens.css
+
+file ./lens.css: styles/lens.css
+
 ## ./catalog (build/catalog.d.ts): names
 
 BARS_RECORD: build/charts/catalog.d.ts#BARS_RECORD
@@ -2299,6 +2392,8 @@ HEAT_RECORD: build/charts/catalog.d.ts#HEAT_RECORD
 HELD_RECORD: build/charts/catalog.d.ts#HELD_RECORD
 LANES_RECORD: build/charts/catalog.d.ts#LANES_RECORD
 LENSES_RECORD: build/charts/catalog.d.ts#LENSES_RECORD
+LENS_LANES_RECORD: build/catalog.d.ts#LENS_LANES_RECORD
+LENS_SCENE_RECORD: build/catalog.d.ts#LENS_SCENE_RECORD
 LINE_RECORD: build/charts/catalog.d.ts#LINE_RECORD
 ORBITS_SCENE_RECORD: build/catalog.d.ts#ORBITS_SCENE_RECORD
 QUEUE_RECORD: build/charts/catalog.d.ts#QUEUE_RECORD
@@ -2373,6 +2468,25 @@ type SceneProps: build/shell.chunk.d.ts#SceneProps
 type SceneTheme: build/shell.chunk.d.ts#SceneTheme
 mountGraph: build/scenes/graph.d.ts#mountGraph
 
+## ./scenes/lens (build/scenes/lens.d.ts): names
+
+LensSceneProps: build/scenes/lens.d.ts#LensSceneProps
+type SceneLogger: build/shell.chunk.d.ts#SceneLogger
+type SceneMount: build/shell.chunk.d.ts#SceneMount
+type SceneMountInput: build/shell.chunk.d.ts#SceneMountInput
+type ScenePicked: build/shell.chunk.d.ts#ScenePicked
+type SceneProps: build/shell.chunk.d.ts#SceneProps
+type SceneTheme: build/shell.chunk.d.ts#SceneTheme
+mountLens: build/scenes/lens.d.ts#mountLens
+
+## ./scenes/lens-lanes (build/scenes/lens-lanes.d.ts): names
+
+LensLanePicked: build/scenes/lens-lanes.d.ts#LensLanePicked
+LensLanesEmit: build/scenes/lens-lanes.d.ts#LensLanesEmit
+LensLanesProps: build/scenes/lens-lanes.d.ts#LensLanesProps
+LensLanesTime: build/scenes/lens-lanes.d.ts#LensLanesTime
+mountLensLanes: build/scenes/lens-lanes.d.ts#mountLensLanes
+
 ## ./scenes/orbits (build/scenes/orbits.d.ts): names
 
 type GlobeSceneProps: build/globe-model.chunk.d.ts#GlobeSceneProps
@@ -2422,6 +2536,27 @@ mountStageScene: build/scenes/stage.d.ts#mountStageScene
 
 ## Declarations
 
+### build/arcs.chunk.d.ts#ArcsContent
+interface ArcsContent extends StageContent<LinkMark, ArcsTheme> {
+  show(test: (link: LinkMark) => boolean): void;
+}
+
+### build/arcs.chunk.d.ts#ArcsContentOptions
+interface ArcsContentOptions extends ArcOptions {
+  readonly width?: number | undefined;
+  readonly style?: ((link: LinkMark) => ArcStyle) | undefined;
+}
+
+### build/arcs.chunk.d.ts#ArcsTheme
+interface ArcsTheme extends StageTheme {
+  readonly levels: Readonly<Record<Level, string>>;
+  readonly accent: string;
+  readonly kinds?: Readonly<Record<string, string>> | undefined;
+}
+
+### build/arcs.chunk.d.ts#createArcs
+declare function createArcs(links: readonly LinkMark[], options?: ArcsContentOptions): ArcsContent;
+
 ### build/axis.chunk.d.ts#AxisRule
 interface AxisRule {
   readonly floor?: number | undefined;
@@ -2456,6 +2591,171 @@ declare function tightAxis(low: number, high: number, count?: number): ChartAxis
 
 ### build/axis.chunk.d.ts#valueText
 declare function valueText(axis: ChartAxis, value: number): string;
+
+### build/axis.chunk2.d.ts#Band
+interface Band {
+  readonly low: Quantity;
+  readonly high: Quantity;
+}
+
+### build/axis.chunk2.d.ts#Exit
+type Exit = {
+  readonly kind: "pass";
+  readonly at: Band;
+  readonly label: string;
+} | {
+  readonly kind: "end";
+  readonly at: Band | null;
+  readonly label: string;
+};
+
+### build/axis.chunk2.d.ts#Fact
+interface Fact {
+  readonly label: string;
+  readonly value: string;
+  readonly source?: FactSource | undefined;
+}
+
+### build/axis.chunk2.d.ts#FactSource
+type FactSource = "model" | "diagnosis";
+
+### build/axis.chunk2.d.ts#Lane
+interface Lane<Id extends string = string> {
+  readonly id: Id;
+  readonly verdict: Verdict;
+  readonly band: Band | null;
+  readonly summary: string;
+  readonly facts: readonly Fact[];
+  readonly marks: readonly LaneEvent[];
+  readonly measured: readonly Measured[];
+  readonly warning: string | null;
+}
+
+### build/axis.chunk2.d.ts#LaneEvent
+interface LaneEvent {
+  readonly t: Quantity;
+  readonly label: string;
+  readonly kind: LaneEventKind;
+}
+
+### build/axis.chunk2.d.ts#LaneEventKind
+type LaneEventKind = "send" | "fire" | "probe" | "detect" | "recover";
+
+### build/axis.chunk2.d.ts#LaneNames
+interface LaneNames {
+  readonly title: string;
+  readonly label: string;
+  readonly short: string;
+  readonly term: string | null;
+}
+
+### build/axis.chunk2.d.ts#Lens
+interface Lens<S, Id extends string = string> {
+  readonly id: Id;
+  readonly names: LaneNames;
+  readonly knobs: ReadonlyArray<keyof S & string>;
+  readonly lanes: (settings: S) => ReadonlyArray<Lane<Id>>;
+}
+
+### build/axis.chunk2.d.ts#LensAxis
+interface LensAxis {
+  readonly place: (time: number) => number;
+  readonly time: (place: number) => number;
+  readonly end: number;
+  readonly ticks: readonly number[];
+}
+
+### build/axis.chunk2.d.ts#LensAxisOptions
+interface LensAxisOptions {
+  readonly scale?: LensScale | undefined;
+  readonly fault?: LensFault | null | undefined;
+  readonly least?: Quantity | undefined;
+}
+
+### build/axis.chunk2.d.ts#LensFault
+interface LensFault {
+  readonly label: string;
+  readonly start?: Quantity | undefined;
+  readonly end: Quantity | null;
+}
+
+### build/axis.chunk2.d.ts#LensScale
+type LensScale = "log" | "linear";
+
+### build/axis.chunk2.d.ts#LensStage
+interface LensStage<S, Id extends string = string> {
+  readonly id: string;
+  readonly title: string;
+  readonly short: string;
+  readonly lenses: ReadonlyArray<Lens<S, Id>>;
+  readonly exit: (settings: S) => Exit;
+}
+
+### build/axis.chunk2.d.ts#Measured
+interface Measured {
+  readonly cell: string;
+  readonly measured: string;
+  readonly computed: string;
+  readonly href: string;
+  readonly at: Quantity | null;
+}
+
+### build/axis.chunk2.d.ts#StagedLenses
+interface StagedLenses<S, Id extends string = string> {
+  readonly stage: LensStage<S, Id>;
+  readonly start: Band | null;
+  readonly own: ReadonlyArray<Lane<Id>>;
+  readonly lanes: ReadonlyArray<Lane<Id>>;
+  readonly exit: Exit | null;
+}
+
+### build/axis.chunk2.d.ts#Verdict
+type Verdict = "detects" | "recovers" | "silent" | "blind";
+
+### build/axis.chunk2.d.ts#bandOf
+declare function bandOf(low: Quantity, high?: Quantity): Band;
+
+### build/axis.chunk2.d.ts#controlsOf
+declare function controlsOf<S>(lenses: ReadonlyArray<Lens<S>>): ReadonlyMap<string, ReadonlyArray<keyof S & string>>;
+
+### build/axis.chunk2.d.ts#finite
+declare function finite(extent: Extent | Unknown | undefined): extent is Quantity;
+
+### build/axis.chunk2.d.ts#laneTimes
+declare function laneTimes(lanes: readonly Lane[]): readonly number[];
+
+### build/axis.chunk2.d.ts#lanesOf
+declare function lanesOf<S, Id extends string>(lenses: ReadonlyArray<Lens<S, Id>>, settings: S): Array<Lane<Id>>;
+
+### build/axis.chunk2.d.ts#lensAxis
+declare function lensAxis(lanes: readonly Lane[], { scale, fault, least }?: LensAxisOptions): LensAxis;
+
+### build/axis.chunk2.d.ts#memo
+declare function memo<S extends object, R>(model: (settings: S) => R): (settings: S) => R;
+
+### build/axis.chunk2.d.ts#say
+declare function say(extent: Extent | Unknown | undefined): string;
+
+### build/axis.chunk2.d.ts#sayBand
+declare function sayBand(band: Band): string;
+
+### build/axis.chunk2.d.ts#secondsOf
+declare const secondsOf: (time: Quantity) => number;
+
+### build/axis.chunk2.d.ts#sequence
+declare function sequence<S, Id extends string>(stages: ReadonlyArray<LensStage<S, Id>>, settings: S): Array<StagedLenses<S, Id>>;
+
+### build/axis.chunk2.d.ts#shiftBand
+declare function shiftBand(band: Band, by: Band): Band;
+
+### build/axis.chunk2.d.ts#shiftExit
+declare function shiftExit(exit: Exit, by: Band): Exit;
+
+### build/axis.chunk2.d.ts#shiftLane
+declare function shiftLane<Id extends string>(lane: Lane<Id>, by: Band): Lane<Id>;
+
+### build/axis.chunk2.d.ts#withDiagnosis
+declare function withDiagnosis<Id extends string>(lane: Lane<Id>, facts: readonly Pick<Fact, "label" | "value">[]): Lane<Id>;
 
 ### build/board.chunk.d.ts#Footprint
 interface Footprint {
@@ -2557,24 +2857,6 @@ declare function stackOrder<B extends SlabBox>(board: SlabBoard<B>, labelOf?: (b
 
 ### build/board.chunk.d.ts#stackOverlaps
 declare function stackOverlaps(board: SlabBoard, metrics?: SlabMetrics): StackOverlap[];
-
-### build/capacity-stage.d.ts#CapacityContent
-interface CapacityContent extends StageContent<CapacityMark, CapacityTheme> {
-  setMarks(marks: readonly CapacityMark[]): void;
-  setTime(seconds: number): void;
-  show(test: (mark: CapacityMark) => boolean): void;
-}
-
-### build/capacity-stage.d.ts#CapacityOptions
-interface CapacityOptions {
-  readonly clock?: (() => number) | undefined;
-}
-
-### build/capacity-stage.d.ts#CapacityTheme
-interface CapacityTheme extends StageTheme, CapacityColors {}
-
-### build/capacity-stage.d.ts#createCapacity
-export declare function createCapacity(marks: readonly CapacityMark[], options?: CapacityOptions): CapacityContent;
 
 ### build/capacity-stage.d.ts#createNest
 export declare function createNest(marks: readonly CapacityMark[], parents: NestParents, options?: CapacityOptions): StageContent<CapacityMark, CapacityTheme>;
@@ -3782,6 +4064,165 @@ export declare const GRAPH_SCENE_RECORD: {
         }];
       };
       readonly field: "/props/direction";
+    }];
+  };
+};
+
+### build/catalog.d.ts#LENS_LANES_RECORD
+export declare const LENS_LANES_RECORD: {
+  readonly id: "scene.lens-lanes";
+  readonly version: "1.0.0";
+  readonly kind: "diagram";
+  readonly places: readonly ["page"];
+  readonly title: "Lanes of a fault";
+  readonly hint: "One lane for each level: when it learns of the fault, and when it recovers. A slider moves the time.";
+  readonly icon: readonly ["M3 6h18", "M3 12h18", "M3 18h18", "M7 4v4", "M12 10v4", "M17 16v4"];
+  readonly layer: "scene";
+  readonly order: 171;
+  readonly accepts: readonly [{
+    readonly shape: "scene-lens";
+  }];
+  readonly props: {
+    readonly $schema: typeof PROPS_DIALECT;
+    readonly type: "object";
+    readonly additionalProperties: false;
+    readonly properties: {
+      readonly label: typeof LABEL_PROP;
+      readonly time: typeof TIME_PROP;
+      readonly scale: {
+        readonly enum: readonly ["log", "linear"];
+        readonly description: "The scale of the axis. The default is log, which shows the whole story.";
+      };
+    };
+  };
+  readonly actions: readonly [typeof PICK_ACTION, {
+    readonly event: "time";
+    readonly payload: {
+      readonly type: "object";
+      readonly additionalProperties: false;
+      readonly required: readonly ["at"];
+      readonly properties: {
+        readonly at: {
+          readonly type: "number";
+        };
+      };
+    };
+    readonly says: "A person moved the cursor. The value is in seconds from the start of the story.";
+  }];
+  readonly module: {
+    readonly href: "/shared/visuals/scenes/lens-lanes.js";
+    readonly export: "mountLensLanes";
+  };
+  readonly fits: readonly [{
+    readonly words: readonly ["fault", "lanes", "timeline", "detect", "recover"];
+    readonly weight: 3;
+  }, {
+    readonly words: readonly ["outage", "retry", "timeout", "when"];
+    readonly weight: 2;
+  }];
+  readonly preview: {
+    readonly props: {
+      readonly label: "When each level learns of the fault";
+      readonly time: 3;
+    };
+    readonly rows: typeof STORY;
+  };
+  readonly tests: {
+    readonly fit: readonly [{
+      readonly props: {};
+      readonly rows: typeof ONE;
+    }, {
+      readonly props: {
+        readonly scale: "linear";
+      };
+      readonly rows: typeof STORY;
+    }];
+    readonly misfit: readonly [{
+      readonly props: {};
+      readonly rows: typeof WRONG_VERDICT;
+      readonly field: "/rows/lanes/0/verdict";
+    }, {
+      readonly props: {
+        readonly scale: "square";
+      };
+      readonly rows: typeof ONE;
+      readonly field: "/props/scale";
+    }];
+  };
+};
+
+### build/catalog.d.ts#LENS_SCENE_RECORD
+export declare const LENS_SCENE_RECORD: {
+  readonly id: "scene.lens";
+  readonly version: "1.0.0";
+  readonly kind: "diagram";
+  readonly places: readonly ["page"];
+  readonly title: "Levels of a system";
+  readonly hint: "The levels of each computer as planes. Each plane fills until its level knows of the fault.";
+  readonly icon: readonly ["M12 3l9 4-9 4-9-4z", "M3 12l9 4 9-4", "M3 17l9 4 9-4"];
+  readonly layer: "scene";
+  readonly order: 170;
+  readonly accepts: readonly [{
+    readonly shape: "scene-lens";
+  }];
+  readonly props: {
+    readonly $schema: typeof PROPS_DIALECT;
+    readonly type: "object";
+    readonly additionalProperties: false;
+    readonly properties: {
+      readonly label: typeof LABEL_PROP;
+      readonly time: typeof TIME_PROP;
+      readonly view: {
+        readonly enum: readonly ["tilt", "front"];
+        readonly description: "The first view: from the side, or from the front. The default is tilt.";
+      };
+      readonly names: typeof NAMES_PROP;
+    };
+  };
+  readonly actions: readonly [typeof PICK_ACTION];
+  readonly module: {
+    readonly href: "/shared/visuals/scenes/lens.js";
+    readonly export: "mountLens";
+  };
+  readonly fits: readonly [{
+    readonly words: readonly ["fault", "levels", "stack", "network", "layers"];
+    readonly weight: 3;
+  }, {
+    readonly words: readonly ["outage", "detect", "recover", "wire", "protocol"];
+    readonly weight: 2;
+  }];
+  readonly preview: {
+    readonly props: {
+      readonly label: "Two computers and a wire that goes out";
+      readonly time: 3;
+    };
+    readonly rows: typeof STORY;
+  };
+  readonly tests: {
+    readonly fit: readonly [{
+      readonly props: {};
+      readonly rows: typeof ONE;
+    }, {
+      readonly props: {
+        readonly view: "front";
+        readonly names: false;
+      };
+      readonly rows: typeof STORY;
+    }];
+    readonly misfit: readonly [{
+      readonly props: {};
+      readonly rows: typeof WRONG_VERDICT;
+      readonly field: "/rows/lanes/0/verdict";
+    }, {
+      readonly props: {};
+      readonly rows: typeof WRONG_HOST;
+      readonly field: "/rows/lanes/0/host";
+    }, {
+      readonly props: {
+        readonly time: -1;
+      };
+      readonly rows: typeof ONE;
+      readonly field: "/props/time";
     }];
   };
 };
@@ -11939,12 +12380,30 @@ export declare function timelineTime(picture: TimelinePicture, x: number): numbe
 ### build/charts/timeline.d.ts#timelineX
 export declare const timelineX: (picture: TimelinePicture, time: number) => number;
 
-### build/content.chunk.d.ts#MarkersContent
+### build/content.chunk.d.ts#CapacityContent
+interface CapacityContent extends StageContent<CapacityMark, CapacityTheme> {
+  setMarks(marks: readonly CapacityMark[]): void;
+  setTime(seconds: number): void;
+  show(test: (mark: CapacityMark) => boolean): void;
+}
+
+### build/content.chunk.d.ts#CapacityOptions
+interface CapacityOptions {
+  readonly clock?: (() => number) | undefined;
+}
+
+### build/content.chunk.d.ts#CapacityTheme
+interface CapacityTheme extends StageTheme, CapacityColors {}
+
+### build/content.chunk.d.ts#createCapacity
+declare function createCapacity(marks: readonly CapacityMark[], options?: CapacityOptions): CapacityContent;
+
+### build/content.chunk2.d.ts#MarkersContent
 interface MarkersContent extends StageContent<Mark, MarkersTheme> {
   show(test: (mark: Mark) => boolean): void;
 }
 
-### build/content.chunk.d.ts#MarkersOptions
+### build/content.chunk2.d.ts#MarkersOptions
 interface MarkersOptions {
   readonly signRadius?: number | undefined;
   readonly linkWidth?: number | undefined;
@@ -11952,7 +12411,7 @@ interface MarkersOptions {
   readonly lift?: number | undefined;
 }
 
-### build/content.chunk.d.ts#MarkersTheme
+### build/content.chunk2.d.ts#MarkersTheme
 interface MarkersTheme extends StageTheme {
   readonly levels: Readonly<Record<Level, string>>;
   readonly halo: string;
@@ -11961,13 +12420,13 @@ interface MarkersTheme extends StageTheme {
   readonly fieldOpacity?: number | undefined;
 }
 
-### build/content.chunk.d.ts#SIGN_RADIUS
+### build/content.chunk2.d.ts#SIGN_RADIUS
 declare const SIGN_RADIUS = 7;
 
-### build/content.chunk.d.ts#createMarkers
+### build/content.chunk2.d.ts#createMarkers
 declare function createMarkers(marks: readonly Mark[], options?: MarkersOptions): MarkersContent;
 
-### build/content.chunk.d.ts#signReach
+### build/content.chunk2.d.ts#signReach
 declare function signReach(level: Level, radius?: number): number;
 
 ### build/extent.chunk.d.ts#FIELD_OF_VIEW
@@ -13305,12 +13764,6 @@ declare function lanesTable(lanes: Lanes, format?: LanesFormat, words?: LanesWor
 ### build/lanes-shape.chunk.d.ts#lanesText
 declare function lanesText(lanes: Lanes, format?: LanesFormat, words?: LanesWords): string;
 
-### build/leader.chunk.d.ts#LABEL_GAP
-declare const LABEL_GAP = 4;
-
-### build/leader.chunk.d.ts#LABEL_SIDES
-declare const LABEL_SIDES: readonly LabelSide[];
-
 ### build/leader.chunk.d.ts#LEADER_GAP
 declare const LEADER_GAP = 6;
 
@@ -13322,33 +13775,6 @@ declare const LEADER_SIDES: readonly LeaderSide[];
 
 ### build/leader.chunk.d.ts#LEADER_TRIES
 declare const LEADER_TRIES = 64;
-
-### build/leader.chunk.d.ts#LabelAnchor
-interface LabelAnchor {
-  readonly x: number;
-  readonly y: number;
-  readonly width: number;
-  readonly height: number;
-  readonly clear?: number | undefined;
-  readonly sides?: readonly LabelSide[] | undefined;
-}
-
-### build/leader.chunk.d.ts#LabelFrame
-interface LabelFrame {
-  readonly width: number;
-  readonly height: number;
-  readonly gap?: number | undefined;
-  readonly edge?: number | undefined;
-}
-
-### build/leader.chunk.d.ts#LabelPlace
-interface LabelPlace {
-  readonly side: LabelSide;
-  readonly box: Rect;
-}
-
-### build/leader.chunk.d.ts#LabelSide
-type LabelSide = "right" | "left" | "above" | "below" | "center";
 
 ### build/leader.chunk.d.ts#LeaderOptions
 interface LeaderOptions {
@@ -13369,9 +13795,6 @@ interface LeaderPlace {
 ### build/leader.chunk.d.ts#LeaderSide
 type LeaderSide = Exclude<LabelSide, "center">;
 
-### build/leader.chunk.d.ts#labelBox
-declare function labelBox(label: LabelAnchor, side: LabelSide, gap?: number): Rect;
-
 ### build/leader.chunk.d.ts#leaderLine
 declare function leaderLine(box: Rect, label: Rect): [Point, Point];
 
@@ -13381,14 +13804,110 @@ declare function leaderPlaces(box: Rect, size: {
   readonly height: number;
 }, options?: LeaderOptions): LeaderPlace[];
 
-### build/leader.chunk.d.ts#placeLabels
-declare function placeLabels(labels: readonly LabelAnchor[], frame: LabelFrame): (LabelPlace | undefined)[];
-
 ### build/leader.chunk.d.ts#placeLeader
 declare function placeLeader(box: Rect, size: {
   readonly width: number;
   readonly height: number;
 }, free: (place: LeaderPlace) => boolean, options?: LeaderOptions): LeaderPlace | undefined;
+
+### build/lens-stage.d.ts#LensStackContent
+interface LensStackContent extends StageContent<LensStackPick, LensStackTheme> {
+  setTime(time: number): void;
+}
+
+### build/lens-stage.d.ts#LensStackPick
+type LensStackPick = CapacityMark | Mark | LinkMark | TokenMark;
+
+### build/lens-stage.d.ts#LensStackTheme
+interface LensStackTheme extends CapacityTheme, MarkersTheme, ArcsTheme {}
+
+### build/lens-stage.d.ts#LensStageOptions
+interface LensStageOptions extends LensStackOptions {
+  readonly tokens?: readonly TokenMark[] | undefined;
+  readonly fault?: LensFault | undefined;
+}
+
+### build/lens-stage.d.ts#createLensStack
+export declare function createLensStack(stack: LensStack, lanes: readonly Lane[], options?: LensStageOptions): LensStackContent;
+
+### build/lens.d.ts#LANE_LEVELS
+export declare const LANE_LEVELS: Readonly<Record<LaneState, Level>>;
+
+### build/lens.d.ts#LANE_STATES
+export declare const LANE_STATES: readonly ["waits", "maybe", "knows", "recovered", "silent", "blind"];
+
+### build/lens.d.ts#LENS_WORDS
+export declare const LENS_WORDS: LensWords;
+
+### build/lens.d.ts#LaneAt
+interface LaneAt {
+  readonly state: LaneState;
+  readonly toBand: number;
+  readonly inBand: number;
+}
+
+### build/lens.d.ts#LaneState
+type LaneState = (typeof LANE_STATES)[number];
+
+### build/lens.d.ts#LensLanesOptions
+interface LensLanesOptions {
+  readonly label: string;
+  readonly lanes: readonly Lane[];
+  readonly names: (id: string) => LaneNames;
+  readonly fault?: LensFault | null | undefined;
+  readonly scale?: LensScale | undefined;
+  readonly least?: Quantity | undefined;
+  readonly time?: number | undefined;
+  readonly onTime?: ((time: number) => void) | undefined;
+  readonly onLane?: ((id: string | undefined) => void) | undefined;
+  readonly words?: LensLanesWords | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
+}
+
+### build/lens.d.ts#LensLanesView
+interface LensLanesView {
+  readonly element: HTMLElement;
+  axis(): LensAxis;
+  time(): number;
+  setTime(time: number): void;
+  setLanes(lanes: readonly Lane[], next?: {
+    readonly fault?: LensFault | null | undefined;
+    readonly scale?: LensScale | undefined;
+  }): void;
+  lane(): string | undefined;
+  setLane(id: string | undefined): void;
+  dispose(): void;
+}
+
+### build/lens.d.ts#LensLanesWords
+interface LensLanesWords extends Partial<LensWords> {
+  readonly at?: ((time: string, known: number, lanes: number) => string) | undefined;
+  readonly table?: string | undefined;
+  readonly columns?: readonly [time: string, lane: string, event: string] | undefined;
+  readonly empty?: string | undefined;
+}
+
+### build/lens.d.ts#LensWords
+interface LensWords {
+  readonly waits: (when: string, recovers: boolean) => string;
+  readonly maybe: (when: string, recovers: boolean) => string;
+  readonly knows: (when: string) => string;
+  readonly recovered: (when: string) => string;
+  readonly silent: string;
+  readonly blind: string;
+}
+
+### build/lens.d.ts#createLensLanes
+export declare function createLensLanes(container: HTMLElement, options: LensLanesOptions): LensLanesView;
+
+### build/lens.d.ts#laneAt
+export declare function laneAt(lane: Lane, time: number, place?: (time: number) => number): LaneAt;
+
+### build/lens.d.ts#laneLine
+export declare function laneLine(lane: Lane, names: Pick<LaneNames, "title">, time: number, words?: Partial<LensWords>): string;
+
+### build/lens.d.ts#laneText
+export declare function laneText(lane: Lane, time: number, words?: Partial<LensWords>): string;
 
 ### build/line-model.chunk.d.ts#LINE_FAULT_CODES
 declare const LINE_FAULT_CODES: readonly ["number", "time", "band", "series", "difference"];
@@ -14029,23 +14548,88 @@ declare function shapeRing(shape: LevelShape, radius?: number): Ring;
 ### build/mark.chunk.d.ts#transformMarks
 declare function transformMarks(marks: readonly Mark[], transform: Transform3): readonly Mark[];
 
-### build/markers.d.ts#ArcsContent
-interface ArcsContent extends StageContent<LinkMark, ArcsTheme> {
-  show(test: (link: LinkMark) => boolean): void;
+### build/mark.chunk2.d.ts#BeamMark
+interface BeamMark extends MarkBase {
+  readonly type: "beam";
+  readonly from: LinkEnd;
+  readonly to: LinkEnd;
+  readonly width: number;
+  readonly rate: number;
 }
 
-### build/markers.d.ts#ArcsContentOptions
-interface ArcsContentOptions extends ArcOptions {
-  readonly width?: number | undefined;
-  readonly style?: ((link: LinkMark) => ArcStyle) | undefined;
+### build/mark.chunk2.d.ts#BeltItem
+interface BeltItem {
+  readonly id: string;
+  readonly enter: number;
 }
 
-### build/markers.d.ts#ArcsTheme
-interface ArcsTheme extends StageTheme {
-  readonly levels: Readonly<Record<Level, string>>;
-  readonly accent: string;
-  readonly kinds?: Readonly<Record<string, string>> | undefined;
+### build/mark.chunk2.d.ts#BeltMark
+interface BeltMark extends MarkBase {
+  readonly type: "belt";
+  readonly path: readonly Frame[];
+  readonly width: number;
+  readonly speed: number;
+  readonly items: readonly BeltItem[];
 }
+
+### build/mark.chunk2.d.ts#BlockMark
+interface BlockMark extends MarkBase {
+  readonly type: "block";
+  readonly frame: Frame;
+  readonly across: Point3;
+  readonly width: number;
+  readonly depth: number;
+  readonly height: number;
+  readonly capacity: number;
+  readonly used: number;
+  readonly held: number;
+  readonly unit: string;
+}
+
+### build/mark.chunk2.d.ts#CAPACITY_STATES
+declare const CAPACITY_STATES: readonly ["used", "held", "free"];
+
+### build/mark.chunk2.d.ts#CAPACITY_TYPES
+declare const CAPACITY_TYPES: readonly ["block", "slots", "dial", "belt", "beam"];
+
+### build/mark.chunk2.d.ts#CapacityMark
+type CapacityMark = BlockMark | SlotsMark | DialMark | BeltMark | BeamMark;
+
+### build/mark.chunk2.d.ts#CapacityState
+type CapacityState = (typeof CAPACITY_STATES)[number];
+
+### build/mark.chunk2.d.ts#CapacityType
+type CapacityType = (typeof CAPACITY_TYPES)[number];
+
+### build/mark.chunk2.d.ts#DialMark
+interface DialMark extends MarkBase {
+  readonly type: "dial";
+  readonly frame: Frame;
+  readonly across: Point3;
+  readonly radius: number;
+  readonly value: number;
+  readonly limit?: number | undefined;
+}
+
+### build/mark.chunk2.d.ts#SlotsMark
+interface SlotsMark extends MarkBase {
+  readonly type: "slots";
+  readonly frame: Frame;
+  readonly across: Point3;
+  readonly cell: number;
+  readonly columns: number;
+  readonly slots: readonly CapacityState[];
+}
+
+### build/mark.chunk2.d.ts#slotStates
+declare function slotStates(counts: {
+  readonly total: number;
+  readonly used: number;
+  readonly held?: number | undefined;
+}): readonly CapacityState[];
+
+### build/mark.chunk2.d.ts#transformCapacity
+declare function transformCapacity(marks: readonly CapacityMark[], transform: Transform3): readonly CapacityMark[];
 
 ### build/markers.d.ts#TokensContent
 interface TokensContent extends StageContent<TokenMark, TokensTheme> {
@@ -14062,9 +14646,6 @@ interface TokensOptions {
 
 ### build/markers.d.ts#TokensTheme
 type TokensTheme = ArcsTheme;
-
-### build/markers.d.ts#createArcs
-export declare function createArcs(links: readonly LinkMark[], options?: ArcsContentOptions): ArcsContent;
 
 ### build/markers.d.ts#createTokens
 export declare function createTokens(tokens: readonly TokenMark[], options?: TokensOptions): TokensContent;
@@ -14152,38 +14733,6 @@ interface NestPlace extends FloorRect {
   readonly y?: number | undefined;
   readonly h: number;
 }
-
-### build/nest.chunk.d.ts#Solid
-interface Solid {
-  readonly role: SolidRole;
-  readonly center: Point3;
-  readonly axes: readonly [Point3, Point3, Point3];
-  readonly size: readonly [number, number, number];
-}
-
-### build/nest.chunk.d.ts#SolidOptions
-interface SolidOptions {
-  readonly time?: number | undefined;
-  readonly gap?: number | undefined;
-}
-
-### build/nest.chunk.d.ts#SolidRole
-type SolidRole = CapacityState | "track" | "fill" | "needle" | "limit" | "item" | "beam" | "arrow" | "pulse" | "hull";
-
-### build/nest.chunk.d.ts#capacityAnchor
-declare function capacityAnchor(mark: CapacityMark): Point3;
-
-### build/nest.chunk.d.ts#capacityExtent
-declare function capacityExtent(marks: readonly CapacityMark[]): StageExtent;
-
-### build/nest.chunk.d.ts#capacitySigns
-declare function capacitySigns(marks: readonly CapacityMark[]): readonly PointMark[];
-
-### build/nest.chunk.d.ts#capacitySolids
-declare function capacitySolids(mark: CapacityMark, options?: SolidOptions): readonly Solid[];
-
-### build/nest.chunk.d.ts#capacityView
-declare function capacityView(marks: readonly CapacityMark[], angles: ViewAngles, margin?: number): StageView;
 
 ### build/nest.chunk.d.ts#deepestNested
 declare function deepestNested<P extends {
@@ -14392,35 +14941,11 @@ declare function portRecord(part: Pick<PartMark, "record">, port: Pick<PartPort,
 ### build/picture.chunk.d.ts#BLOCK_GAP
 declare const BLOCK_GAP = 2;
 
-### build/picture.chunk.d.ts#BeamMark
-interface BeamMark extends MarkBase {
-  readonly type: "beam";
-  readonly from: LinkEnd;
-  readonly to: LinkEnd;
-  readonly width: number;
-  readonly rate: number;
-}
-
 ### build/picture.chunk.d.ts#BeltCounts
 interface BeltCounts {
   readonly later: number;
   readonly on: number;
   readonly gone: number;
-}
-
-### build/picture.chunk.d.ts#BeltItem
-interface BeltItem {
-  readonly id: string;
-  readonly enter: number;
-}
-
-### build/picture.chunk.d.ts#BeltMark
-interface BeltMark extends MarkBase {
-  readonly type: "belt";
-  readonly path: readonly Frame[];
-  readonly width: number;
-  readonly speed: number;
-  readonly items: readonly BeltItem[];
 }
 
 ### build/picture.chunk.d.ts#BeltPlace
@@ -14447,20 +14972,6 @@ interface BlockFill {
   readonly excess: number;
 }
 
-### build/picture.chunk.d.ts#BlockMark
-interface BlockMark extends MarkBase {
-  readonly type: "block";
-  readonly frame: Frame;
-  readonly across: Point3;
-  readonly width: number;
-  readonly depth: number;
-  readonly height: number;
-  readonly capacity: number;
-  readonly used: number;
-  readonly held: number;
-  readonly unit: string;
-}
-
 ### build/picture.chunk.d.ts#BlockPart
 interface BlockPart {
   readonly state: CapacityState;
@@ -14468,12 +14979,6 @@ interface BlockPart {
   readonly from: number;
   readonly to: number;
 }
-
-### build/picture.chunk.d.ts#CAPACITY_STATES
-declare const CAPACITY_STATES: readonly ["used", "held", "free"];
-
-### build/picture.chunk.d.ts#CAPACITY_TYPES
-declare const CAPACITY_TYPES: readonly ["block", "slots", "dial", "belt", "beam"];
 
 ### build/picture.chunk.d.ts#CAPACITY_WORDS
 declare const CAPACITY_WORDS: CapacityWords;
@@ -14486,9 +14991,6 @@ interface CapacityColors {
   readonly track: string;
   readonly accent: string;
 }
-
-### build/picture.chunk.d.ts#CapacityMark
-type CapacityMark = BlockMark | SlotsMark | DialMark | BeltMark | BeamMark;
 
 ### build/picture.chunk.d.ts#CapacityPicture
 interface CapacityPicture {
@@ -14503,9 +15005,6 @@ interface CapacityPictureOptions extends CapacityTextOptions {
   readonly widest?: number | undefined;
 }
 
-### build/picture.chunk.d.ts#CapacityState
-type CapacityState = (typeof CAPACITY_STATES)[number];
-
 ### build/picture.chunk.d.ts#CapacityText
 interface CapacityText {
   readonly level: string;
@@ -14518,9 +15017,6 @@ interface CapacityTextOptions {
   readonly time?: number | undefined;
   readonly words?: Partial<CapacityWords> | undefined;
 }
-
-### build/picture.chunk.d.ts#CapacityType
-type CapacityType = (typeof CAPACITY_TYPES)[number];
 
 ### build/picture.chunk.d.ts#CapacityWords
 interface CapacityWords {
@@ -14538,31 +15034,11 @@ declare const DIAL_START: number;
 ### build/picture.chunk.d.ts#DIAL_SWEEP
 declare const DIAL_SWEEP: number;
 
-### build/picture.chunk.d.ts#DialMark
-interface DialMark extends MarkBase {
-  readonly type: "dial";
-  readonly frame: Frame;
-  readonly across: Point3;
-  readonly radius: number;
-  readonly value: number;
-  readonly limit?: number | undefined;
-}
-
 ### build/picture.chunk.d.ts#PULSE_RATE_MOST
 declare const PULSE_RATE_MOST = 8;
 
 ### build/picture.chunk.d.ts#PULSE_TIME
 declare const PULSE_TIME = 1.5;
-
-### build/picture.chunk.d.ts#SlotsMark
-interface SlotsMark extends MarkBase {
-  readonly type: "slots";
-  readonly frame: Frame;
-  readonly across: Point3;
-  readonly cell: number;
-  readonly columns: number;
-  readonly slots: readonly CapacityState[];
-}
 
 ### build/picture.chunk.d.ts#beamPulses
 declare function beamPulses(mark: BeamMark, time: number): readonly number[];
@@ -14603,15 +15079,44 @@ declare function slotCounts(mark: SlotsMark): Readonly<Record<CapacityState, num
 ### build/picture.chunk.d.ts#slotRows
 declare function slotRows(mark: SlotsMark): number;
 
-### build/picture.chunk.d.ts#slotStates
-declare function slotStates(counts: {
-  readonly total: number;
-  readonly used: number;
-  readonly held?: number | undefined;
-}): readonly CapacityState[];
+### build/place.chunk.d.ts#LABEL_GAP
+declare const LABEL_GAP = 4;
 
-### build/picture.chunk.d.ts#transformCapacity
-declare function transformCapacity(marks: readonly CapacityMark[], transform: Transform3): readonly CapacityMark[];
+### build/place.chunk.d.ts#LABEL_SIDES
+declare const LABEL_SIDES: readonly LabelSide[];
+
+### build/place.chunk.d.ts#LabelAnchor
+interface LabelAnchor {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+  readonly clear?: number | undefined;
+  readonly sides?: readonly LabelSide[] | undefined;
+}
+
+### build/place.chunk.d.ts#LabelFrame
+interface LabelFrame {
+  readonly width: number;
+  readonly height: number;
+  readonly gap?: number | undefined;
+  readonly edge?: number | undefined;
+}
+
+### build/place.chunk.d.ts#LabelPlace
+interface LabelPlace {
+  readonly side: LabelSide;
+  readonly box: Rect;
+}
+
+### build/place.chunk.d.ts#LabelSide
+type LabelSide = "right" | "left" | "above" | "below" | "center";
+
+### build/place.chunk.d.ts#labelBox
+declare function labelBox(label: LabelAnchor, side: LabelSide, gap?: number): Rect;
+
+### build/place.chunk.d.ts#placeLabels
+declare function placeLabels(labels: readonly LabelAnchor[], frame: LabelFrame): (LabelPlace | undefined)[];
 
 ### build/replay.chunk.d.ts#Lifetime
 interface Lifetime {
@@ -14726,6 +15231,39 @@ interface GraphSceneProps extends SceneProps {
 
 ### build/scenes/graph.d.ts#mountGraph
 export declare function mountGraph(element: HTMLElement, input: SceneMountInput<GraphSceneProps>): SceneMount<GraphSceneProps>;
+
+### build/scenes/lens-lanes.d.ts#LensLanePicked
+export interface LensLanePicked {
+  readonly id: string | number | null;
+}
+
+### build/scenes/lens-lanes.d.ts#LensLanesEmit
+export type LensLanesEmit = (event: "pick" | "time", payload: LensLanePicked | LensLanesTime) => void;
+
+### build/scenes/lens-lanes.d.ts#LensLanesProps
+export interface LensLanesProps {
+  readonly label?: string | undefined;
+  readonly time?: number | undefined;
+  readonly scale?: LensScale | undefined;
+}
+
+### build/scenes/lens-lanes.d.ts#LensLanesTime
+export interface LensLanesTime {
+  readonly at: number;
+}
+
+### build/scenes/lens-lanes.d.ts#mountLensLanes
+export declare function mountLensLanes(element: HTMLElement, input: ChartMountInput<LensLanesProps, unknown, LensLanesEmit>): ChartMount<unknown, LensLanesProps>;
+
+### build/scenes/lens.d.ts#LensSceneProps
+export interface LensSceneProps extends SceneProps {
+  readonly time?: number | undefined;
+  readonly view?: "tilt" | "front" | undefined;
+  readonly names?: boolean | undefined;
+}
+
+### build/scenes/lens.d.ts#mountLens
+export declare function mountLens(element: HTMLElement, input: SceneMountInput<LensSceneProps>): SceneMount<LensSceneProps>;
 
 ### build/scenes/orbits.d.ts#mountOrbits
 export declare function mountOrbits(element: HTMLElement, input: SceneMountInput<GlobeSceneProps>): SceneMount<GlobeSceneProps>;
@@ -14907,6 +15445,38 @@ type SceneTheme = SceneScheme | {
   readonly scheme?: SceneScheme | undefined;
 };
 
+### build/solids.chunk.d.ts#Solid
+interface Solid {
+  readonly role: SolidRole;
+  readonly center: Point3;
+  readonly axes: readonly [Point3, Point3, Point3];
+  readonly size: readonly [number, number, number];
+}
+
+### build/solids.chunk.d.ts#SolidOptions
+interface SolidOptions {
+  readonly time?: number | undefined;
+  readonly gap?: number | undefined;
+}
+
+### build/solids.chunk.d.ts#SolidRole
+type SolidRole = CapacityState | "track" | "fill" | "needle" | "limit" | "item" | "beam" | "arrow" | "pulse" | "hull";
+
+### build/solids.chunk.d.ts#capacityAnchor
+declare function capacityAnchor(mark: CapacityMark): Point3;
+
+### build/solids.chunk.d.ts#capacityExtent
+declare function capacityExtent(marks: readonly CapacityMark[]): StageExtent;
+
+### build/solids.chunk.d.ts#capacitySigns
+declare function capacitySigns(marks: readonly CapacityMark[]): readonly PointMark[];
+
+### build/solids.chunk.d.ts#capacitySolids
+declare function capacitySolids(mark: CapacityMark, options?: SolidOptions): readonly Solid[];
+
+### build/solids.chunk.d.ts#capacityView
+declare function capacityView(marks: readonly CapacityMark[], angles: ViewAngles, margin?: number): StageView;
+
 ### build/space.chunk.d.ts#GLOBE_POLAR
 declare const GLOBE_POLAR: {
   readonly min: number;
@@ -14936,6 +15506,179 @@ declare function rayBall(origin: Point3, direction: Point3, radius: number): Poi
 
 ### build/space.chunk.d.ts#regionView
 declare function regionView(regions: readonly Region[], margin?: number): StageView;
+
+### build/stack.chunk.d.ts#EMPTY_PLANE
+declare const EMPTY_PLANE = "empty";
+
+### build/stack.chunk.d.ts#LANE_PLANE
+declare const LANE_PLANE = "lane";
+
+### build/stack.chunk.d.ts#LensCatalog
+interface LensCatalog {
+  readonly levels: readonly LensLevel[];
+  readonly parts: readonly LensPart[];
+}
+
+### build/stack.chunk.d.ts#LensCatalogFault
+interface LensCatalogFault {
+  readonly code: LensCatalogFaultCode;
+  readonly part: string;
+  readonly message: string;
+}
+
+### build/stack.chunk.d.ts#LensCatalogFaultCode
+type LensCatalogFaultCode = "twice" | "unknown";
+
+### build/stack.chunk.d.ts#LensCount
+interface LensCount {
+  readonly shown: number;
+  readonly parts: number;
+}
+
+### build/stack.chunk.d.ts#LensCoverage
+interface LensCoverage extends LensCount {
+  readonly levels: readonly (LensLevel & LensCount & {
+    readonly gaps: readonly LensLevel[];
+  })[];
+  readonly spare: readonly string[];
+  readonly faults: readonly LensCatalogFault[];
+}
+
+### build/stack.chunk.d.ts#LensHost
+interface LensHost extends LensLevel {
+  readonly levels?: readonly string[] | undefined;
+}
+
+### build/stack.chunk.d.ts#LensLabel
+interface LensLabel {
+  readonly record: string;
+  readonly at: Point3;
+  readonly text: string;
+  readonly kind: "host" | "level";
+  readonly rank: number;
+  readonly sides: readonly LabelSide[];
+}
+
+### build/stack.chunk.d.ts#LensLevel
+interface LensLevel {
+  readonly id: string;
+  readonly label: string;
+}
+
+### build/stack.chunk.d.ts#LensPart
+interface LensPart extends LensLevel {
+  readonly level: string;
+  readonly lenses: readonly string[];
+}
+
+### build/stack.chunk.d.ts#LensPlane
+interface LensPlane extends LensSpot {
+  readonly record: string;
+  readonly label: string;
+  readonly center: Point3;
+  readonly lanes: readonly string[];
+}
+
+### build/stack.chunk.d.ts#LensSources
+interface LensSources {
+  readonly bands: number;
+  readonly measured: number;
+  readonly diagnosis: number;
+}
+
+### build/stack.chunk.d.ts#LensSpot
+interface LensSpot {
+  readonly host: string;
+  readonly level: string;
+}
+
+### build/stack.chunk.d.ts#LensStack
+interface LensStack {
+  readonly hosts: readonly LensHost[];
+  readonly levels: readonly LensLevel[];
+  readonly lanes: Readonly<Record<string, LensSpot>>;
+  readonly wires: readonly LensWire[];
+}
+
+### build/stack.chunk.d.ts#LensStackFault
+interface LensStackFault {
+  readonly code: LensStackFaultCode;
+  readonly part: string;
+  readonly message: string;
+}
+
+### build/stack.chunk.d.ts#LensStackFaultCode
+type LensStackFaultCode = "twice" | "unknown";
+
+### build/stack.chunk.d.ts#LensStackOptions
+interface LensStackOptions extends LensStackSize {
+  readonly place?: ((time: number) => number) | undefined;
+}
+
+### build/stack.chunk.d.ts#LensStackSize
+interface LensStackSize {
+  readonly width?: number | undefined;
+  readonly depth?: number | undefined;
+  readonly thick?: number | undefined;
+  readonly rise?: number | undefined;
+  readonly gap?: number | undefined;
+}
+
+### build/stack.chunk.d.ts#LensStop
+interface LensStop extends LensSpot {
+  readonly at: Quantity;
+}
+
+### build/stack.chunk.d.ts#LensWire
+interface LensWire {
+  readonly id: string;
+  readonly label: string;
+  readonly from: LensSpot;
+  readonly to: LensSpot;
+  readonly cut?: boolean | undefined;
+}
+
+### build/stack.chunk.d.ts#checkLensStack
+declare function checkLensStack(stack: LensStack): readonly LensStackFault[];
+
+### build/stack.chunk.d.ts#faultAt
+declare function faultAt(fault: LensFault, time: number): boolean;
+
+### build/stack.chunk.d.ts#lensBlocks
+declare function lensBlocks(stack: LensStack, lanes: readonly Lane[], time: number, options?: LensStackOptions): readonly BlockMark[];
+
+### build/stack.chunk.d.ts#lensCoverage
+declare function lensCoverage(catalog: LensCatalog, lenses: readonly string[]): LensCoverage;
+
+### build/stack.chunk.d.ts#lensCuts
+declare function lensCuts(stack: LensStack, fault: LensFault, size?: LensStackSize): readonly PointMark[];
+
+### build/stack.chunk.d.ts#lensLabels
+declare function lensLabels(stack: LensStack, size?: LensStackSize): readonly LensLabel[];
+
+### build/stack.chunk.d.ts#lensPlanes
+declare function lensPlanes(stack: LensStack, size?: LensStackSize): readonly LensPlane[];
+
+### build/stack.chunk.d.ts#lensSigns
+declare function lensSigns(stack: LensStack, lanes: readonly Lane[], size?: LensStackSize): readonly PointMark[];
+
+### build/stack.chunk.d.ts#lensSources
+declare function lensSources(lanes: readonly Lane[]): LensSources;
+
+### build/stack.chunk.d.ts#lensToken
+declare function lensToken(stack: LensStack, { record, label, level, stops, lost }: {
+  readonly record: string;
+  readonly label: string;
+  readonly level?: TokenMark["level"] | undefined;
+  readonly stops: readonly LensStop[];
+  readonly lost?: boolean | undefined;
+}, size?: LensStackSize): TokenMark;
+
+### build/stack.chunk.d.ts#lensWires
+declare function lensWires(stack: LensStack, size?: LensStackSize): readonly LinkMark[];
+
+### build/stack.chunk.d.ts#spotRecord
+declare const spotRecord: ({ host, level }: LensSpot) => string;
 
 ### build/stage.chunk.d.ts#STAGE_LIGHTS
 declare const STAGE_LIGHTS: StageLights;

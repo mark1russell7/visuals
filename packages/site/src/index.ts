@@ -8,6 +8,7 @@ import { startFlow } from "./flow-demo.ts";
 import { startGraph } from "./graph-demo.ts";
 import { startHeat } from "./heat-demo.ts";
 import { startLanes } from "./lanes-demo.ts";
+import { startLens } from "./lens-demo.ts";
 import { startLine } from "./line-demo.ts";
 import { startLinked } from "./linked-demo.ts";
 import { startTimeline } from "./timeline-demo.ts";
@@ -54,6 +55,16 @@ startCapacity({
   views: byId("capacity-views"),
   hint: byId("capacity-hint"),
   cards: byId("capacity-cards"),
+});
+
+startLens({
+  picture: byId("lens"),
+  readout: byId("lens-readout"),
+  time: byId("lens-time"),
+  outages: byId("lens-outages"),
+  lanes: byId("lens-lanes"),
+  coverage: byId("lens-coverage"),
+  hint: byId("lens-hint"),
 });
 
 startFan({

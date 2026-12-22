@@ -1,0 +1,221 @@
+/*
+ * The style sheet of the timeline of lanes of @mark1russell7/visuals. A page loads it after charts.css, which gives its colors.
+ *
+ *   --lens-band      the band in which a lane finds the fault. The default is the first series
+ *   --lens-recover   the band in which a lane recovers. The default is the tone good
+ *   --lens-fault     the fault. The default is the color of an alert
+ *   --lens-measured  the dot of a measured median. The default is the color of the ink
+ */
+.visuals-lens {
+  --_band: var(--lens-band, var(--_series-1));
+  --_recover: var(--lens-recover, var(--_good));
+  --_fault: var(--lens-fault, var(--_alert));
+  --_measured: var(--lens-measured, var(--_ink));
+}
+
+.visuals-lens-plot {
+  position: relative;
+  direction: ltr;
+}
+
+.visuals-lens-plot[hidden],
+.visuals-lens-message[hidden],
+.visuals-lens-readout[hidden],
+.visuals-lens-events[hidden] {
+  display: none;
+}
+
+.visuals-lens-picture {
+  display: block;
+  max-width: 100%;
+  overflow: visible;
+  font-size: 12px;
+}
+
+/* The slider is below the lanes, on the texts of the axis and above. The picture shows its thumb as the cursor. */
+.visuals-lens-range {
+  position: absolute;
+  inset: auto 14px 0 112px;
+  z-index: 1;
+  width: calc(100% - 126px);
+  height: 2.75rem;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+.visuals-lens-range[data-narrow="true"] {
+  inset-inline-start: 64px;
+  width: calc(100% - 78px);
+}
+
+.visuals-lens-range:focus-visible + .visuals-lens-picture {
+  border-radius: 0.125rem;
+  outline: 2px solid var(--_focus);
+  outline-offset: 2px;
+}
+
+.visuals-lens-fault-span {
+  fill: color-mix(in srgb, var(--_fault) 9%, transparent);
+}
+
+.visuals-lens-fault-edge {
+  fill: none;
+  stroke: var(--_fault);
+  stroke-width: 1.5px;
+}
+
+.visuals-lens-fault-name {
+  fill: var(--_ink);
+  font-weight: 600;
+}
+
+.visuals-lens-grid,
+.visuals-lens-line {
+  fill: none;
+  stroke: var(--_line);
+}
+
+.visuals-lens-row {
+  fill: transparent;
+}
+
+.visuals-lens-lane {
+  cursor: pointer;
+}
+
+.visuals-lens-lane:hover .visuals-lens-row {
+  fill: color-mix(in srgb, currentColor 4%, transparent);
+}
+
+.visuals-lens-lane[data-chosen="true"] .visuals-lens-row {
+  fill: color-mix(in srgb, var(--_series-1) 12%, transparent);
+}
+
+.visuals-lens-name {
+  fill: var(--_ink);
+  font-weight: 600;
+}
+
+.visuals-lens-note,
+.visuals-lens-later,
+.visuals-lens-when {
+  fill: var(--_quiet);
+}
+
+.visuals-lens-lane[data-state="knows"] .visuals-lens-when,
+.visuals-lens-lane[data-state="recovered"] .visuals-lens-when {
+  fill: var(--_ink);
+}
+
+.visuals-lens-band {
+  fill: color-mix(in srgb, var(--_band) 55%, var(--_surface));
+  stroke: var(--_band);
+}
+
+.visuals-lens-lane[data-verdict="recovers"] .visuals-lens-band {
+  fill: color-mix(in srgb, var(--_recover) 55%, var(--_surface));
+  stroke: var(--_recover);
+}
+
+.visuals-lens-event {
+  fill: var(--_surface);
+  stroke: var(--_ink);
+  stroke-width: 1.5px;
+}
+
+.visuals-lens-event[data-kind="detect"] {
+  fill: var(--_band);
+}
+
+.visuals-lens-event[data-kind="recover"] {
+  fill: var(--_recover);
+}
+
+.visuals-lens-measured {
+  fill: var(--_measured);
+  stroke: var(--_surface);
+  stroke-width: 1.5px;
+}
+
+/* The part of the story after the cursor is weak, and it stays visible. */
+.visuals-lens-picture [data-seen="false"] {
+  opacity: 0.35;
+}
+
+.visuals-lens-cursor {
+  stroke: var(--_ink);
+  stroke-width: 1.5px;
+}
+
+.visuals-lens-now {
+  fill: var(--_ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.visuals-lens-message {
+  margin: 0;
+  color: var(--_quiet);
+  font-size: 0.875rem;
+}
+
+.visuals-lens-readout {
+  min-height: 3em;
+  margin: 0.5rem 0;
+  font-size: 0.875rem;
+}
+
+.visuals-lens-open {
+  cursor: pointer;
+  font-size: 0.875rem;
+}
+
+.visuals-lens-open:focus-visible {
+  outline: 2px solid var(--_focus);
+  outline-offset: 2px;
+}
+
+.visuals-lens-scroll {
+  overflow-x: auto;
+}
+
+.visuals-lens-table {
+  width: 100%;
+  margin-top: 0.5rem;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.visuals-lens-table th,
+.visuals-lens-table td {
+  padding: 0.375rem 0.75rem 0.375rem 0;
+  border-bottom: 1px solid var(--_line);
+  text-align: start;
+  vertical-align: top;
+}
+
+.visuals-lens-table th {
+  color: var(--_quiet);
+  font-weight: 600;
+}
+
+@media (forced-colors: active) {
+  .visuals-lens-band,
+  .visuals-lens-event[data-kind="detect"],
+  .visuals-lens-event[data-kind="recover"] {
+    fill: Highlight;
+    stroke: CanvasText;
+  }
+
+  .visuals-lens-fault-span {
+    fill: none;
+  }
+
+  .visuals-lens-lane[data-chosen="true"] .visuals-lens-row {
+    fill: none;
+    stroke: Highlight;
+  }
+}
