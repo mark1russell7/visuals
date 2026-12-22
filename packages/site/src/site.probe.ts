@@ -7,6 +7,14 @@ declare const $$: (selector: string) => HTMLElement[];
 declare const click: (element: Element | string) => void;
 declare const until: (fn: () => unknown, ms?: number) => Promise<unknown>;
 declare const wait: (ms: number) => Promise<void>;
+/** A point of the screen, in CSS pixels. */
+interface ScreenPoint {
+  readonly x: number;
+  readonly y: number;
+}
+// The trusted input of the site check: the browser gets the input of a person, and it does each default of a press itself.
+declare const mouse: { readonly move: (point: ScreenPoint) => Promise<void>; readonly click: (point: ScreenPoint) => Promise<void> };
+declare const touchscreen: { readonly tap: (point: ScreenPoint) => Promise<void> };
 
 const text = (selector: string): string => $(selector)?.textContent ?? "";
 const pressed = (selector: string): string | null => $(selector)?.getAttribute("aria-pressed") ?? null;
@@ -35,46 +43,35 @@ const frames = (count: number): Promise<void> =>
     };
     next(count);
   });
-/**
- * This function takes the focus from the element that has it. It is the default of a press on an element that cannot have the focus.
- * A browser gives no focus event in a page that does not have the focus of the system. The probe gives the event then.
- */
+/** This function takes the focus from the element that has it. */
 const unfocus = (): void => {
-  const active = document.activeElement;
-  if (!(active instanceof HTMLElement) || active === document.body) return;
-  active.blur();
-  if (!document.hasFocus()) active.dispatchEvent(new FocusEvent("blur"));
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
 };
 /**
- * This function does a full press in the plot of a chart, with a mouse or with a touch.
- * It sends each event of a click or of a tap, in the sequence of a browser.
- * The probe has no real pointer, so it also does the default of `mousedown`: the focus leaves, unless the page stops the default.
+ * This function presses a point of the plot of a chart, with the mouse or with a finger. The point starts at the top left of the plot.
+ * The input is trusted. Thus the browser itself moves the focus at the press, unless the page stops that default.
+ * The mouse leaves the plot after its click, so a later check does not get the item of a mouse that stayed.
  */
-const press = (plot: HTMLElement, pointerType: "mouse" | "touch", x: number, y: number): void => {
-  const at = { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y };
-  const pointer = (type: string, buttons: number): boolean => plot.dispatchEvent(new PointerEvent(type, { ...at, pointerId: 1, pointerType, isPrimary: true, button: type === "pointermove" ? -1 : 0, buttons }));
-  const mouse = (type: string, buttons: number): boolean => plot.dispatchEvent(new MouseEvent(type, { ...at, button: 0, buttons, detail: 1 }));
-  if (pointerType === "mouse") pointer("pointermove", 0);
-  pointer("pointerdown", 1);
-  // The pointer of a touch ends when the finger lifts. A browser sends the mouse events of a tap after that.
-  if (pointerType === "touch") {
-    pointer("pointerup", 0);
-    plot.dispatchEvent(new PointerEvent("pointerleave", { pointerId: 1, pointerType, isPrimary: true, clientX: x, clientY: y }));
-  }
-  if (mouse("mousedown", 1)) unfocus();
-  if (pointerType === "mouse") pointer("pointerup", 0);
-  mouse("mouseup", 0);
-  mouse("click", 0);
+const press = async (plot: HTMLElement, pointerType: "mouse" | "touch", point: ScreenPoint): Promise<void> => {
+  plot.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+  const box = plot.getBoundingClientRect();
+  const at = { x: box.left + point.x, y: box.top + point.y };
+  const hit = document.elementFromPoint(at.x, at.y);
+  if (!plot.contains(hit)) throw new Error(`A person cannot press ${plot.className} at ${at.x}, ${at.y}: ${hit?.className ?? "no element"} is there.`);
+  if (pointerType === "touch") return touchscreen.tap(at);
+  await mouse.click(at);
+  await mouse.move({ x: 0, y: 0 });
 };
 /**
  * This function checks that a press in the plot of a chart keeps its item, for a mouse and for a touch.
  * The fault of this class: a press moves the focus from the slider of the chart, and the loss of the focus removes the item.
- * `read` gives the text of the item in the readout, and `item` is the text of the item at the point of the press.
+ * `read` gives the text of the item in the readout. `item` is the text of the item at the point `x`, `y` of the screen.
  */
 const pressKeeps = async (name: string, plot: HTMLElement, slider: HTMLElement | null, read: () => string, item: string, x: number, y: number): Promise<void> => {
+  const { left, top } = plot.getBoundingClientRect();
   for (const pointer of ["mouse", "touch"] as const) {
     const kind = pointer === "mouse" ? "a click" : "a tap";
-    press(plot, pointer, x, y);
+    await press(plot, pointer, { x: x - left, y: y - top });
     await frames(2);
     check(`${name} keeps the item of ${kind}`, item !== "" && read() === item, [item, read()]);
     check(`the slider of ${name} has the focus after ${kind}, so the arrow keys continue`, document.activeElement === slider, document.activeElement?.className);
@@ -980,7 +977,10 @@ check("no job is selected before a pick", linkedEmpty(), text("#linked-count"));
 {
   const plot = $("#linked-steps .visuals-bars-plot");
   const docs = $$("#linked-steps .visuals-bars-picture .visuals-bars-mark")[3]?.getBoundingClientRect();
-  if (plot !== null && docs !== undefined) press(plot, "mouse", docs.left + docs.width / 2, docs.top + docs.height / 2);
+  if (plot !== null && docs !== undefined) {
+    const { left, top } = plot.getBoundingClientRect();
+    await press(plot, "mouse", { x: docs.left + docs.width / 2 - left, y: docs.top + docs.height / 2 - top });
+  }
   check("a click on a bar highlights its jobs in the line chart and in the table", await until(() => linkedDots().join() === "some,some" && linkedJobs().join() === "docs-10,docs-12"), [linkedMarks(), linkedDots(), linkedJobs()]);
   check("the page tells the count of the selected jobs", text("#linked-count") === "2 of 12 jobs selected, with 13 minutes.", text("#linked-count"));
   unfocus();
