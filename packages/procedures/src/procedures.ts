@@ -1,8 +1,9 @@
 /**
- * The procedures of the charts: `charts.table`, `charts.line`, `charts.lanes`, `charts.workLanes`, `charts.fan`, `charts.queue`, `charts.heat`, `charts.rollout`, `charts.dag`, `charts.dagSpread`, `charts.flow`, `charts.held`, `charts.fit` and `charts.window`. Each procedure gives the value of the plain function of `@mark1russell7/visuals`.
+ * The procedures of the charts: `charts.table`, `charts.line`, `charts.lanes`, `charts.workLanes`, `charts.fan`, `charts.queue`, `charts.heat`, `charts.rollout`, `charts.dag`, `charts.dagSpread`, `charts.dots`, `charts.flow`, `charts.held`, `charts.fit` and `charts.window`. Each procedure gives the value of the plain function of `@mark1russell7/visuals`.
  * A procedure has no effect, and the telemetry is in the wrapper only.
  */
 import { checkDag, criticalPath, dagFinishOf, dagKnee, dagSpread } from "@mark1russell7/visuals/charts/dag";
+import { checkDots, dotsFormat, dotsPicture, dotsTable, dotsText } from "@mark1russell7/visuals/charts/dots";
 import { checkHeat, heatOmissions, heatPicture, heatSet } from "@mark1russell7/visuals/charts/heat";
 import { flowModel } from "@mark1russell7/visuals/charts/flow";
 import { checkRollout, rolloutRows } from "@mark1russell7/visuals/charts/rollout";
@@ -15,7 +16,7 @@ import { rowsInWindow, shapeTimes } from "@mark1russell7/visuals/charts/timeline
 import { heldPicture, heldScale } from "@mark1russell7/visuals/charts/held";
 import { fitChipOf, type FitChip, type FitTone } from "@mark1russell7/visuals/charts/chips";
 import { createProcedure, PURE_EFFECTS, type AnyProcedure } from "@procedures/client/browser";
-import { fanInputSchema, fanOutputSchema, queueInputSchema, queueOutputSchema, type FanInput, type FanOutput, type QueueInput, type QueueOutput, fitInputSchema, fitOutputSchema, heldInputSchema, heldOutputSchema, type FitFault, type FitInput, type FitOutput, type HeldInput, type HeldOutput, flowInputSchema, flowOutputSchema, type FlowInput, type FlowOutput, dagInputSchema, dagOutputSchema, dagSpreadInputSchema, dagSpreadOutputSchema, type DagSpreadInput, type DagSpreadOutput, heatInputSchema, heatOutputSchema, type HeatInput, type HeatOutput, lanesInputSchema, lanesOutputSchema, type LanesInput, type LanesOutput, lineInputSchema, lineOutputSchema, rolloutInputSchema, rolloutOutputSchema, tableInputSchema, tableOutputSchema, type DagInput, type DagOutput, type LineInput, type LineOutput, type RolloutInput, type RolloutOutput, type TableInput, windowInputSchema, windowOutputSchema, type WindowInput, type WindowOutput, workLanesInputSchema, workLanesOutputSchema, type WorkLanesInput, type WorkLanesOutput } from "./schemas.ts";
+import { dotsInputSchema, dotsOutputSchema, type DotsInput, type DotsOutput, fanInputSchema, fanOutputSchema, queueInputSchema, queueOutputSchema, type FanInput, type FanOutput, type QueueInput, type QueueOutput, fitInputSchema, fitOutputSchema, heldInputSchema, heldOutputSchema, type FitFault, type FitInput, type FitOutput, type HeldInput, type HeldOutput, flowInputSchema, flowOutputSchema, type FlowInput, type FlowOutput, dagInputSchema, dagOutputSchema, dagSpreadInputSchema, dagSpreadOutputSchema, type DagSpreadInput, type DagSpreadOutput, heatInputSchema, heatOutputSchema, type HeatInput, type HeatOutput, lanesInputSchema, lanesOutputSchema, type LanesInput, type LanesOutput, lineInputSchema, lineOutputSchema, rolloutInputSchema, rolloutOutputSchema, tableInputSchema, tableOutputSchema, type DagInput, type DagOutput, type LineInput, type LineOutput, type RolloutInput, type RolloutOutput, type TableInput, windowInputSchema, windowOutputSchema, type WindowInput, type WindowOutput, workLanesInputSchema, workLanesOutputSchema, type WorkLanesInput, type WorkLanesOutput } from "./schemas.ts";
 import { observed } from "./telemetry.ts";
 
 /** This function gives the count of the rows of each part of a table. */
@@ -176,6 +177,34 @@ export const chartsFan: AnyProcedure = createProcedure()
           output: (result: FanOutput) => ({ "visuals.charts.rows": result.rows.length, "visuals.charts.faults": result.faults.length }),
         },
         () => fanOutput(input),
+      ),
+  )
+  .build();
+
+/** This function gives the output of `charts.dots`. Data with a fault gives only the faults of `checkDots`. */
+function dotsOutput({ dots, width, values, floor }: DotsInput): DotsOutput {
+  const faults = checkDots(dots);
+  if (faults.length > 0) return { text: "", head: [], rows: [], picture: null, faults };
+  const options = { values, floor };
+  const format = dotsFormat(dots, options);
+  return { text: dotsText(dots, format), ...dotsTable(dots, format), picture: width === undefined ? null : dotsPicture(dots, width, options), faults };
+}
+
+/** The procedure `charts.dots`: the text and the table of runs in rows on one axis, the picture for a width, and the faults. */
+export const chartsDots: AnyProcedure = createProcedure()
+  .path(["charts", "dots"])
+  .input(dotsInputSchema)
+  .output(dotsOutputSchema)
+  .meta({ description: "Give runs in rows on one axis: the text, one row of a table for each run, the picture for a width, and the faults", output: "json", effects: PURE_EFFECTS })
+  .handler(
+    async (input: DotsInput): Promise<DotsOutput> =>
+      observed(
+        {
+          path: ["charts", "dots"],
+          input: { "visuals.charts.points": input.dots.dots.length },
+          output: (result: DotsOutput) => ({ "visuals.charts.rows": result.rows.length, "visuals.charts.faults": result.faults.length }),
+        },
+        () => dotsOutput(input),
       ),
   )
   .build();
@@ -414,4 +443,4 @@ export const chartsWindow: AnyProcedure = createProcedure()
   .build();
 
 /** The procedures of the package, in the order of their paths. */
-export const chartsProcedures: readonly AnyProcedure[] = [chartsDag, chartsDagSpread, chartsFan, chartsFit, chartsFlow, chartsHeat, chartsHeld, chartsLanes, chartsLine, chartsQueue, chartsRollout, chartsTable, chartsWindow, chartsWorkLanes];
+export const chartsProcedures: readonly AnyProcedure[] = [chartsDag, chartsDagSpread, chartsDots, chartsFan, chartsFit, chartsFlow, chartsHeat, chartsHeld, chartsLanes, chartsLine, chartsQueue, chartsRollout, chartsTable, chartsWindow, chartsWorkLanes];

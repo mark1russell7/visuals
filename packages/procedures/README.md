@@ -9,6 +9,7 @@ The data of the charts of `@mark1russell7/visuals` as procedures of `@procedures
 | `charts.lanes` | `{ data, now?, from?, to?, series?, size? }` | One bar for each span in the lane of its row, the names of the series, the text and the table of the bars in UTC, the picture and the faults. | `lanesOfSpans`, `lanesText`, `lanesTable`, `lanesPicture` and `checkLanes` of `/charts/lanes` |
 | `charts.workLanes` | `{ lanes, size? }` | The load at the present, the capacity, the spans above the capacity and the place of each bar for each lane, the text, the table, the picture and the faults. | `lanesHeads`, `laneOver`, `laneStack`, `lanesText`, `lanesTable`, `lanesPicture` and `checkLanes` of `/charts/lanes` |
 | `charts.fan` | `{ fan, size?, zero?, floor?, whole? }` | One text and one row of the table for each step, the picture and the faults. | `fanText`, `fanTable`, `fanPicture` and `checkFan` of `/charts/fan` |
+| `charts.dots` | `{ dots, width?, values?, floor? }` | The text of the rows, one row of the table for each run, the picture and the faults. | `dotsText`, `dotsTable`, `dotsPicture` and `checkDots` of `/charts/dots` |
 | `charts.queue` | `{ queue, size? }` | The text of the queue, one row of the table for each item, the picture and the faults. | `queueText`, `queueTable`, `queuePicture` and `checkQueue` of `/charts/queue` |
 | `charts.heat` | `{ data, steps?, whole? }` | The names of the rows and the columns, the steps of the color scale, the legend, one cell for each pair, the omissions and the faults. | `heatPicture`, `heatOmissions` and `checkHeat` of `/charts/heat` |
 | `charts.rollout` | `{ rollout, weight }` | The mean cost, the quantiles and the opportunity cost of each policy, and the faults. | `rolloutRows` and `checkRollout` of `/charts/rollout` |
@@ -37,7 +38,8 @@ const table = outputValue(await invokePath(path, { shape: "graph", data }, { reg
 - An input of a wrong form, for example a time that is a text, gets the code `VALIDATION_ERROR`.
 - `charts.lanes` takes the rows of the shape `lanes`. For lanes with a capacity, sizes or planned bars, use `charts.workLanes`.
 - `charts.lanes`, `charts.workLanes`, `charts.fan` and `charts.queue` give a picture only for an input with a `size`, in CSS pixels. With no `size`, the picture is `null`.
-- For `charts.fan` and `charts.queue`, data with a fault gives only the faults: the texts and the table are empty.
+- `charts.dots` gives a picture only for an input with a `width`. The height of the picture comes from the rows.
+- For `charts.dots`, `charts.fan` and `charts.queue`, data with a fault gives only the faults: the texts and the table are empty.
 - `charts.flow` refuses more than `FLOW_MAX_LINKS` links (2000). Data with a loop gives the fault `cycle` and no model, so each call ends.
 - A held bar with no scale in the input uses `heldScale` of all the bars, so the rows of a table share one track length.
 - A fit chip with an empty word gets the word of its tone, so a chip does not show only a color.
@@ -52,5 +54,5 @@ const table = outputValue(await invokePath(path, { shape: "graph", data }, { reg
 - Each call gets a point of `visuals.charts.calls` and of `visuals.charts.call.duration`, in seconds. A failed call has the attribute `error.type`.
 - Each call gets a log record of otel-ts in the trace of the span.
 - No signal has a text of the data of a chart.
-- A test sends the calls of `charts.fan`, `charts.lanes`, `charts.workLanes` and `charts.queue` over HTTP, WebSocket, a port, a local call and MCP. The trace and the context ids of the caller go to each signal.
+- A test sends the calls of `charts.dots`, `charts.fan`, `charts.lanes`, `charts.workLanes` and `charts.queue` over HTTP, WebSocket, a port, a local call and MCP. The trace and the context ids of the caller go to each signal.
 - The host registers the providers. With no provider, each signal is a no-op.

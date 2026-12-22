@@ -38,6 +38,8 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // The measure is 34,659 bytes on 2026-12-21, with `linearHistogram` of `@mark1russell7/rigor-statistics` for the bins. The budget stays, because the entry fits.
   // Measured: 42,394 bytes on 2026-12-21, with no doc comments. 42,394 × 1.1 = 46,633. The view now has `mountDag` for the catalog of splay, with the read of the rows.
   ["charts/dag", 46_700],
+  // Measured: 42,610 bytes on 2026-12-22, with no doc comments. 42,610 × 1.1 = 46,871. The dot plot: its model, its view and `mountDots`.
+  ["charts/dots", 46_900],
   // Measured: 25,752 bytes on 2026-12-12, with no doc comments. 25,752 × 1.1 = 28,327.
   // Measured: 45,434 bytes on 2026-12-21, with no doc comments. 45,434 × 1.1 = 49,977. The view now has `mountFan` for the catalog of splay, with the read of the rows, the axis of the time, a table of the values and a span and the metrics of each render.
   ["charts/fan", 50_000],
@@ -312,6 +314,7 @@ export default defineConfig([
       "src/charts/chips.ts",
       "src/charts/core.ts",
       "src/charts/dag.ts",
+      "src/charts/dots.ts",
       "src/charts/fan.ts",
       "src/charts/flow.ts",
       "src/charts/graph.ts",

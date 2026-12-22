@@ -3,6 +3,7 @@ import { seedOf } from "@mark1russell7/rigor-generators";
 import { dagFinishOf, dagSpread } from "@mark1russell7/visuals/charts/dag";
 import { checkFan, fanPicture, fanReadout, fanTable, fanText, type Fan } from "@mark1russell7/visuals/charts/fan";
 import { checkLanes, laneOver, laneStack, lanesHeads, lanesOfSpans, lanesPicture, lanesTable, lanesText, type Lanes } from "@mark1russell7/visuals/charts/lanes";
+import { checkDots, dotsFormat, dotsPicture, dotsTable, dotsText, type Dots } from "@mark1russell7/visuals/charts/dots";
 import { checkQueue, queuePicture, queueTable, queueText, type Queue } from "@mark1russell7/visuals/charts/queue";
 import { flowModel, type FlowData } from "@mark1russell7/visuals/charts/flow";
 import { checkHeat, heatModel, type HeatData } from "@mark1russell7/visuals/charts/heat";
@@ -15,7 +16,7 @@ import { createRegistry, invokePath, outputValue } from "@procedures/client";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { CASES } from "../test/support.ts";
-import { chartsModule, chartsProcedures, FLOW_MAX_LINKS, type FanOutput, type HeatOutput, type LanesOutput, type QueueOutput, type WindowOutput, type WorkLanesOutput } from "./index.ts";
+import { chartsModule, chartsProcedures, FLOW_MAX_LINKS, type DotsOutput, type FanOutput, type HeatOutput, type LanesOutput, type QueueOutput, type WindowOutput, type WorkLanesOutput } from "./index.ts";
 
 const registry = createRegistry(chartsModule);
 /** This function calls a procedure with the JSON form of an input, as a call over a wire does. */
@@ -97,6 +98,18 @@ const queueArb: fc.Arbitrary<Queue> = fc.record(
   { requiredKeys: ["items", "groups", "levels"] },
 );
 
+/** The arbitrary of a dot plot: two rows, and some runs. Some data has a run with no row or a band with its ends in the wrong order. */
+const dotsArb: fc.Arbitrary<Dots> = fc
+  .record({
+    median: fc.option(fc.integer({ min: 0, max: 90 }), { nil: undefined }),
+    band: fc.option(fc.tuple(fc.integer({ min: 0, max: 50 }), fc.oneof({ weight: 9, arbitrary: fc.integer({ min: 50, max: 90 }) }, { weight: 1, arbitrary: fc.constant(-1) })), { nil: undefined }),
+    dots: fc.array(
+      fc.record({ value: fc.double({ min: 0, max: 100, noNaN: true }), row: fc.oneof({ weight: 30, arbitrary: fc.integer({ min: 0, max: 1 }) }, { weight: 1, arbitrary: fc.constant(2) }), label: fc.constantFrom("Run 1", "Run 2"), open: fc.boolean() }, { requiredKeys: ["value"] }),
+      { maxLength: 12 },
+    ),
+  })
+  .map(({ median, band, dots }) => ({ rows: [{ name: "Short", median, ...(band === undefined ? {} : { band: { low: band[0], high: band[1] } }) }, { name: "Long", note: "2 of 3", mark: 40, tracks: undefined }], dots }));
+
 /** The arbitrary of the data of a flow: links between a few names, with loops, amounts below 0 and empty names. */
 const flowDataArb: fc.Arbitrary<FlowData> = fc
   .array(
@@ -125,8 +138,8 @@ const heatDataArb: fc.Arbitrary<HeatData> = fc
   .map((cells) => ({ cells }));
 
 describe("the procedures of the charts", () => {
-  it("are charts.dag, charts.dagSpread, charts.fan, charts.fit, charts.flow, charts.heat, charts.held, charts.lanes, charts.line, charts.queue, charts.rollout, charts.table, charts.window and charts.workLanes, each with no effect", () => {
-    expect(chartsProcedures.map((procedure) => procedure.path.join("."))).toEqual(["charts.dag", "charts.dagSpread", "charts.fan", "charts.fit", "charts.flow", "charts.heat", "charts.held", "charts.lanes", "charts.line", "charts.queue", "charts.rollout", "charts.table", "charts.window", "charts.workLanes"]);
+  it("are charts.dag, charts.dagSpread, charts.dots, charts.fan, charts.fit, charts.flow, charts.heat, charts.held, charts.lanes, charts.line, charts.queue, charts.rollout, charts.table, charts.window and charts.workLanes, each with no effect", () => {
+    expect(chartsProcedures.map((procedure) => procedure.path.join("."))).toEqual(["charts.dag", "charts.dagSpread", "charts.dots", "charts.fan", "charts.fit", "charts.flow", "charts.heat", "charts.held", "charts.lanes", "charts.line", "charts.queue", "charts.rollout", "charts.table", "charts.window", "charts.workLanes"]);
   });
 
   it("charts.flow gives the model of flowModel, or no model and its faults", async () => {
@@ -404,6 +417,34 @@ describe("the procedures of the charts", () => {
       { seed: seedOf("procedures/charts.queue"), numRuns: 200 },
     );
     expect(Math.min(good, wrong)).toBeGreaterThan(20);
+  });
+
+  it("charts.dots gives the text, the table and the picture of the functions of the dot plot, or only the faults of checkDots", async () => {
+    let good = 0;
+    let wrong = 0;
+    const width = fc.option(fc.integer({ min: 200, max: 1200 }), { nil: undefined });
+    const limits = fc.record({ values: fc.record({ min: fc.integer({ min: -20, max: 20 }), max: fc.integer({ min: 80, max: 200 }) }, { requiredKeys: [] }), floor: fc.constant(0) }, { requiredKeys: [] });
+    await fc.assert(
+      fc.asyncProperty(dotsArb, width, limits, async (dots, wide, options) => {
+        const result = (await call("dots", { dots, width: wide, ...options })) as DotsOutput;
+        const faults = checkDots(dots);
+        if (faults.length > 0) {
+          wrong += 1;
+          expect(result).toEqual({ text: "", head: [], rows: [], picture: null, faults });
+          return;
+        }
+        good += 1;
+        const format = dotsFormat(dots, options);
+        const { head, rows } = dotsTable(dots, format);
+        expect(asJson(result)).toEqual(asJson({ text: dotsText(dots, format), head, rows, picture: wide === undefined ? null : dotsPicture(dots, wide, options), faults: [] }));
+      }),
+      { seed: seedOf("procedures/charts.dots"), numRuns: 200 },
+    );
+    expect(Math.min(good, wrong)).toBeGreaterThan(20);
+  });
+
+  it("charts.dots refuses a picture with no width", async () => {
+    await expect(call("dots", { dots: { dots: [{ value: 1 }] }, width: 0 })).rejects.toThrow();
   });
 
   it.each(["fan", "queue", "lanes", "workLanes"])("charts.%s refuses a picture with no width", async (name) => {

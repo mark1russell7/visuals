@@ -9,7 +9,7 @@
  *   --chart-line      the lines of the grid
  *   --chart-surface   the color behind the chart: the ring of a dot, of a line and of the name of a reference line, and the line between two bars of a stack
  *   --chart-focus     the outline of the picture that has the keyboard
- *   --chart-series-1  the first series: the bins of the spread of a task graph, the boxes of a graph and the edges of its chosen node, the bands and the middle line of a fan, the bands from the first column of a flow, the first line of a line chart, the first group of lanes and of a queue, the bars of range cards, and the first series of a bar chart
+ *   --chart-series-1  the first series: the bins of the spread of a task graph, the boxes of a graph and the edges of its chosen node, the bands and the middle line of a fan, the bands from the first column of a flow, the first line of a line chart, the first group of lanes and of a queue, the bars of range cards, the dots and the bands of a dot plot, and the first series of a bar chart
  *   --chart-series-2  the second series: the first line of a fan, the bands from the second column of a flow, the second line of a line chart, the second group of lanes and of a queue, and the second series of a bar chart
  *   --chart-series-3  the third series: the second line of a fan, the bands from the third column of a flow, the third line of a line chart, the third group of lanes and of a queue, and the third series of a bar chart
  *   --chart-heat-low  the lightest color of the scale of a heat map. The other colors mix it with --chart-heat-high
@@ -130,6 +130,7 @@
  * A pointer does not use it: the plot finds the step that is nearest to the pointer.
  */
 .visuals-bars-range,
+.visuals-dots-range,
 .visuals-fan-range,
 .visuals-flow-range,
 .visuals-lanes-range,
@@ -152,6 +153,7 @@
 }
 
 .visuals-bars-range:focus-visible + .visuals-bars-picture,
+.visuals-dots-range:focus-visible + .visuals-dots-picture,
 .visuals-fan-range:focus-visible + .visuals-fan-picture,
 .visuals-flow-range:focus-visible + .visuals-flow-picture,
 .visuals-lanes-range:focus-visible + .visuals-lanes-picture,
@@ -163,6 +165,7 @@
 }
 
 .visuals-bars-message,
+.visuals-dots-message,
 .visuals-fan-message,
 .visuals-flow-message,
 .visuals-lanes-message,
@@ -181,6 +184,7 @@
 }
 
 .visuals-bars-message[hidden],
+.visuals-dots-message[hidden],
 .visuals-fan-message[hidden],
 .visuals-flow-message[hidden],
 .visuals-lanes-message[hidden],
@@ -262,6 +266,7 @@
 
 /* The readout: the chosen step, then the value of each part. It keeps its height with no step, so the page below does not move. */
 .visuals-bars-readout,
+.visuals-dots-readout,
 .visuals-fan-readout,
 .visuals-flow-readout,
 .visuals-lanes-readout,
@@ -287,6 +292,7 @@
   }
 
   .visuals-bars-readout,
+  .visuals-dots-readout,
   .visuals-lanes-readout,
   .visuals-queue-readout,
   .visuals-ranges-readout {
@@ -295,6 +301,7 @@
 }
 
 .visuals-bars-at,
+.visuals-dots-value,
 .visuals-fan-at,
 .visuals-lanes-name,
 .visuals-line-at,
@@ -303,6 +310,7 @@
   font-weight: 600;
 }
 
+.visuals-dots-fact,
 .visuals-lanes-fact,
 .visuals-queue-fact,
 .visuals-ranges-fact {
@@ -311,6 +319,7 @@
 }
 
 .visuals-bars-item,
+.visuals-dots-value,
 .visuals-fan-item,
 .visuals-lanes-name,
 .visuals-line-item,
@@ -614,6 +623,7 @@
 
 /* The chart as one text. A person does not see it, and a screen reader reads it. */
 .visuals-bars-summary,
+.visuals-dots-summary,
 .visuals-flow-summary,
 .visuals-graph-summary,
 .visuals-lanes-summary,
@@ -629,6 +639,72 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* A dot plot. Its height comes from its rows, so the picture gives the height of the plot. A chart with no picture has the space of its message. */
+.visuals-dots-plot {
+  position: relative;
+  min-height: 4rem;
+  direction: ltr;
+  touch-action: pan-y;
+}
+
+.visuals-dots-picture {
+  display: block;
+  position: relative;
+  max-width: 100%;
+  overflow: visible;
+}
+
+.visuals-dots-name {
+  fill: var(--_ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.visuals-dots-band {
+  fill: light-dark(color-mix(in srgb, var(--_series-1) 16%, transparent), color-mix(in srgb, var(--_series-1) 24%, transparent));
+  stroke: none;
+}
+
+.visuals-dots-median,
+.visuals-dots-mark {
+  fill: none;
+  stroke: var(--_quiet);
+  stroke-width: 1.5px;
+}
+
+/* The median has dashes, and the mark is a full line. */
+.visuals-dots-median {
+  stroke-dasharray: 3 3;
+}
+
+.visuals-dots-mark {
+  stroke: var(--_ink);
+}
+
+/* The ring of the color of the surface keeps two dots that touch each other apart. */
+.visuals-dots-dot {
+  fill: var(--_series-1);
+  stroke: var(--_surface);
+  stroke-width: 1px;
+}
+
+/* An open run is a ring, so its kind is not only a color. */
+.visuals-dots-dot[data-open] {
+  fill: var(--_surface);
+  stroke: var(--_series-1);
+  stroke-width: 1.5px;
+}
+
+.visuals-dots-ring {
+  fill: none;
+  stroke: var(--_ink);
+  stroke-width: 1.5px;
+}
+
+.visuals-dots-ring:not([data-on]) {
+  display: none;
 }
 
 /* The head of a lane: its name, and its load at the present. */
@@ -1693,6 +1769,26 @@
   }
 
   .visuals-lanes-mark[data-on] > * {
+    stroke: Highlight;
+  }
+
+  /* The band of a dot plot has only its border. A full dot has the color of the text, and a ring has only its border. */
+  .visuals-dots-band {
+    fill: none;
+    stroke: CanvasText;
+  }
+
+  .visuals-dots-dot {
+    fill: CanvasText;
+    stroke: Canvas;
+  }
+
+  .visuals-dots-dot[data-open] {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+
+  .visuals-dots-ring {
     stroke: Highlight;
   }
 
