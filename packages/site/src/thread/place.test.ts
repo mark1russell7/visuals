@@ -472,6 +472,20 @@ describe("layoutThread", () => {
     expect(Math.max(tall / 0.5, 0.5 / tall), `tall ${tall.toFixed(2)}`).toBeLessThan(1.6);
   });
 
+  it("packs the boxes of a group that names a packer, in its frame and below its header", () => {
+    for (const layout of ["skyline", "maxrects", "guillotine", { type: "shelf", shape: 2 }]) {
+      const { places, issues } = layoutOf(group(9, layout));
+      expect(issues).toEqual([]);
+      const frame = places.get("g")!;
+      const entries = Array.from({ length: 9 }, (_unused, place) => places.get(`x${String(place)}`)!);
+      for (const entry of entries) {
+        expect(inside(entry, frame)).toBe(true);
+        expect(entry.y).toBeGreaterThanOrEqual(frame.y + GROUP_LOOK.header - 1e-6);
+      }
+      expect(new Set(entries.map((entry) => `${String(entry.x)} ${String(entry.y)}`)).size).toBe(9);
+    }
+  });
+
   it("gives a finding for a layout that the engine does not have, and places the boxes", () => {
     const { places, issues } = layoutOf(group(2, "spiral"));
     expect(issues).toHaveLength(1);

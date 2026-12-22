@@ -17,9 +17,10 @@ import { edgeKind, edgeState, isLandmark, isMessageBox, panelOf, relationOf, typ
  * - `author`: the card of an entry, a message and a group shows its author. The legend names the kinds of authors with `authors`.
  * - `roles`: a box with `data.role: "landmark"` has the look of a topic, also when its kind is not `topic`.
  * - `card-more`: the option `cardMore` puts a node of the page at the end of the card, so one card holds the two.
+ * - `packers`: a group can name a packer as its layout (`data.layout`): `skyline`, `maxrects`, `guillotine` or `shelf`.
  * - `lines`: the function `setLines` changes the router and the curve of the lines, and `lines` measures them.
  */
-export const THREAD_FEATURES: readonly string[] = ["nests", "covered", "images", "legend-open", "hosts", "no-topic", "wheel", "frame", "frame-still", "card-more", "shape", "force-start", "linked", "author", "covered-rects", "roles", "lines"];
+export const THREAD_FEATURES: readonly string[] = ["nests", "covered", "images", "legend-open", "hosts", "no-topic", "wheel", "frame", "frame-still", "card-more", "shape", "force-start", "linked", "author", "covered-rects", "roles", "lines", "packers"];
 
 /** How a view shows the containers of a document. */
 export interface NestState {

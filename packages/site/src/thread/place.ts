@@ -2,6 +2,7 @@ import { boxTree, siblingEdges, type BoxNode, type LayoutBox, type Rect } from "
 import { createEngine, type EdgeSpec, type Engine, type LayoutRef, type NodeSpec } from "ireko";
 import { forceStrategy, relaxForces, type RelaxNode } from "ireko/strategies/force";
 import { isSpring, threadKinds, type ThreadBox, type ThreadDocument } from "./document.ts";
+import { packingStrategies } from "./packings.ts";
 import { GROUP_LOOK, IMAGE_LOOK, MESSAGE_LOOK, type LeafSize } from "./sizes.ts";
 
 /**
@@ -119,9 +120,9 @@ export function aimOf(options: Pick<PlaceOptions, "aspect">): number | undefined
   return options.aspect !== undefined && Number.isFinite(options.aspect) ? Math.min(ASPECT_RANGE.most, Math.max(ASPECT_RANGE.least, options.aspect)) : undefined;
 }
 
-/** This function makes the layout engine of a thread picture: the strategies of `ireko`, and its strategy `force`. */
+/** This function makes the layout engine of a thread picture: the strategies of `ireko`, its strategy `force`, and the packers of `packing`. */
 export function threadEngine(): Engine {
-  return createEngine({ strategies: [forceStrategy] });
+  return createEngine({ strategies: [forceStrategy, ...packingStrategies] });
 }
 
 /**
