@@ -6,6 +6,7 @@
 @import "@mark1russell7/visuals/floor.css";
 @import "@mark1russell7/visuals/charts.css";
 @import "@mark1russell7/visuals/lens.css";
+@import "@mark1russell7/visuals/tour.css";
 @import "@mark1russell7/site-pages/scroll-cue.css";
 
 /* The colors of the page, then the colors of the chart. The globe reads the colors of the chart from here. */

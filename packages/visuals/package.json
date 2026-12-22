@@ -79,6 +79,8 @@
     "./lens": "./src/lens.ts",
     "./lens-stage": "./src/lens-stage.ts",
     "./lens.css": "./styles/lens.css",
+    "./tour": "./src/tour.ts",
+    "./tour.css": "./styles/tour.css",
     "./zoom": "./src/zoom.ts",
     "./zoom-stage": "./src/zoom-stage.ts",
     "./catalog": "./src/catalog.ts",
@@ -363,6 +365,12 @@
         "default": "./build/lens-stage.js"
       },
       "./lens.css": "./styles/lens.css",
+      "./tour": {
+        "types": "./build/tour.d.ts",
+        "import": "./build/tour.js",
+        "default": "./build/tour.js"
+      },
+      "./tour.css": "./styles/tour.css",
       "./zoom": {
         "types": "./build/zoom.d.ts",
         "import": "./build/zoom.js",

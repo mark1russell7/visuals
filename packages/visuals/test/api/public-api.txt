@@ -2375,6 +2375,23 @@ createLensStack: build/lens-stage.d.ts#createLensStack
 
 file ./lens.css: styles/lens.css
 
+## ./tour (build/tour.d.ts): names
+
+TOUR_INTERVAL: build/tour.d.ts#TOUR_INTERVAL
+TOUR_WORDS: build/tour.d.ts#TOUR_WORDS
+type TourFault: build/tour.d.ts#TourFault
+type TourFaultCode: build/tour.d.ts#TourFaultCode
+type TourOptions: build/tour.d.ts#TourOptions
+type TourStop: build/tour.d.ts#TourStop
+type TourView: build/tour.d.ts#TourView
+type TourWords: build/tour.d.ts#TourWords
+checkTour: build/tour.d.ts#checkTour
+createTour: build/tour.d.ts#createTour
+
+## ./tour.css: no declaration file for ./styles/tour.css
+
+file ./tour.css: styles/tour.css
+
 ## ./zoom (build/zoom.d.ts): names
 
 ZOOM_THRESHOLDS: build/picture.chunk.d.ts#ZOOM_THRESHOLDS
@@ -16248,6 +16265,73 @@ declare function tokenSpan(tokens: readonly Pick<TokenMark, "hops">[]): TimeSpan
 
 ### build/tokens.chunk.d.ts#tokenTimes
 declare function tokenTimes(tokens: readonly Pick<TokenMark, "hops">[]): readonly number[];
+
+### build/tour.d.ts#TOUR_INTERVAL
+export declare const TOUR_INTERVAL = 8e3;
+
+### build/tour.d.ts#TOUR_WORDS
+export declare const TOUR_WORDS: TourWords;
+
+### build/tour.d.ts#TourFault
+interface TourFault {
+  readonly code: TourFaultCode;
+  readonly part: string;
+  readonly message: string;
+}
+
+### build/tour.d.ts#TourFaultCode
+type TourFaultCode = "empty" | "id" | "duplicate" | "title" | "text";
+
+### build/tour.d.ts#TourOptions
+interface TourOptions<T extends TourStop> {
+  readonly label: string;
+  readonly stops: readonly T[];
+  readonly onStop: (stop: T, index: number) => void;
+  readonly onClose?: (() => void) | undefined;
+  readonly interval?: number | undefined;
+  readonly autoplay?: boolean | undefined;
+  readonly words?: Partial<TourWords> | undefined;
+  readonly logger?: ChartLogger | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
+}
+
+### build/tour.d.ts#TourStop
+interface TourStop {
+  readonly id: string;
+  readonly title: string;
+  readonly text: string;
+}
+
+### build/tour.d.ts#TourView
+interface TourView<T extends TourStop> {
+  readonly element: HTMLElement;
+  stop(): T | undefined;
+  playing(): boolean;
+  play(): void;
+  pause(): void;
+  next(): void;
+  back(): void;
+  restart(): void;
+  dispose(): void;
+}
+
+### build/tour.d.ts#TourWords
+interface TourWords {
+  readonly play: string;
+  readonly pause: string;
+  readonly next: string;
+  readonly back: string;
+  readonly restart: string;
+  readonly close: string;
+  readonly at: (number: number, count: number) => string;
+  readonly fault: (message: string) => string;
+}
+
+### build/tour.d.ts#checkTour
+export declare function checkTour(stops: readonly TourStop[]): readonly TourFault[];
+
+### build/tour.d.ts#createTour
+export declare function createTour<T extends TourStop>(container: HTMLElement, options: TourOptions<T>): TourView<T>;
 
 ### build/types.chunk.d.ts#GlobeArea
 interface GlobeArea<P> {

@@ -43,7 +43,7 @@ describe("the home page", () => {
 
   it("has one fault as a stack in space and as a timeline, and tells that it is sample data", () => {
     const ids = [...entry.matchAll(/byId(?:<[^>]+>)?\("(lens[^"]*)"\)/g)].map((match) => match[1]);
-    expect(ids).toHaveLength(7);
+    expect(ids).toHaveLength(9);
     expect(ids.filter((id) => !page.includes(`id="${String(id)}"`))).toEqual([]);
     expect(page).toContain("Sample data. The computers and each time are made up.");
   });

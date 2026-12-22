@@ -15,6 +15,8 @@ The package has the entries and the five style sheets of this list:
 - The entry `/lens-stage` has a content that draws the same levels as planes on a stage. It also needs `three`.
 - The entry `/zoom` has boxes in boxes that open at a zoom, as plain data and as a flat picture. It does not need `three`.
 - The entry `/zoom-stage` has a content that opens the same boxes when the camera comes near. It also needs `three`.
+- The entry `/tour` has a guided tour of a picture: a card with a text for each stop, and its buttons. It does not need `three`.
+- The file `/tour.css` is the style sheet of the tour. A page loads it after `/charts.css`.
 - The file `/lens.css` is the style sheet of the timeline. A page loads it after `/charts.css`.
 - The entry `/scrubber` has a control that sets the time of a picture. It needs a browser, and it does not need `three`.
 - The file `/scrubber.css` is the style sheet of the scrubber.
@@ -57,7 +59,7 @@ These records have one shape of rows each:
 npm install @mark1russell7/visuals three
 ```
 
-A package that uses only the entries `.`, `/marks`, `/capacity`, `/lens`, `/zoom`, `/scrubber`, `/graph`, `/slabs` and `/charts` does not install `three`.
+A package that uses only the entries `.`, `/marks`, `/capacity`, `/lens`, `/zoom`, `/tour`, `/scrubber`, `/graph`, `/slabs` and `/charts` does not install `three`.
 
 ## A stage
 
@@ -1064,6 +1066,39 @@ const nest = createZoomNest([computer], options); // the same boxes for a stage
 - A pick has the way to the box in `path`. `zoomPath` gives the boxes of the same way, for a line of names that goes back out.
 - `openBoxes` has the rule with no picture, and `createZoomLevels` has the rule with its time.
 - For names on a stage, put `createLabels` after the nest in `stackContents`. Then `onOpen` tells which names to show.
+
+### A guided tour of a picture
+
+A large picture has too much for a first look. With `/tour`, a card takes the reader from stop to stop, and the page moves the camera, the selection and the time.
+
+```ts
+import { createTour, type TourStop } from "@mark1russell7/visuals/tour";
+import "@mark1russell7/visuals/charts.css";
+import "@mark1russell7/visuals/tour.css";
+
+interface Stop extends TourStop {
+  readonly view: string; // the fields of the page
+  readonly record?: string;
+}
+const stops: readonly Stop[] = [
+  { id: "all", title: "Two computers", text: "Each plane is one level of a computer.", view: "all" },
+  { id: "wire", title: "The wire goes out", text: "The network card finds it first.", view: "wire", record: "link" },
+];
+createTour<Stop>(document.querySelector<HTMLElement>("#tour")!, {
+  label: "A tour of one fault",
+  stops,
+  onStop: ({ view, record }) => {
+    stage.setView(view); // with less motion, the stage moves with no animation
+    stage.select(record);
+  },
+  onClose: () => document.querySelector<HTMLButtonElement>("#start-tour")!.focus(),
+});
+```
+
+- The reader goes with the buttons, or with the arrow keys and `Home` while a button has the focus. `Escape` closes the tour.
+- The button Play goes to the next stop after 8 seconds. `interval` changes the time. A tour out of view waits.
+- `checkTour` finds a stop with no title or text, and two stops with one id. Use it in a test of the page.
+- An error of `onStop` stops the tour, and the tour shows it in words.
 
 ## A board of slabs
 

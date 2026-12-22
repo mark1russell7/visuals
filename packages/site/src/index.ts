@@ -72,6 +72,8 @@ startLens({
   readout: byId("lens-readout"),
   time: byId("lens-time"),
   outages: byId("lens-outages"),
+  tourOpen: byId<HTMLButtonElement>("lens-tour-open"),
+  tour: byId("lens-tour"),
   lanes: byId("lens-lanes"),
   coverage: byId("lens-coverage"),
   hint: byId("lens-hint"),

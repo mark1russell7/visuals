@@ -1,12 +1,14 @@
-import { quantity } from "@mark1russell7/quantity";
+import { quantity, valueIn } from "@mark1russell7/quantity";
 import { h } from "@mark1russell7/site-pages/chrome";
-import { fitView, replayOf } from "@mark1russell7/visuals";
+import { replayOf } from "@mark1russell7/visuals";
 import { createLabels } from "@mark1russell7/visuals/labels";
 import { createLensLanes, laneLine, laneTimes, lanesOf, lensCoverage, lensLabels, say, type LaneNames } from "@mark1russell7/visuals/lens";
 import { createLensStack, type LensStackContent, type LensStackPick } from "@mark1russell7/visuals/lens-stage";
 import { createScrubber } from "@mark1russell7/visuals/scrubber";
 import { createStage, stackContents, type StageContent } from "@mark1russell7/visuals/three";
+import { createTour } from "@mark1russell7/visuals/tour";
 import { capacityTheme, onThemeChange, type CapacityDemoTheme } from "./colors.ts";
+import { STORY_STOPS, STORY_VIEWS, TOUR_OUTAGE, type StoryStop } from "./lens-tour.ts";
 import { STORY_CATALOG, STORY_LENSES, STORY_STACK, storyFault, storyTokens, type StorySettings } from "./lens-sample.ts";
 
 /** The elements of the page that the lens demo uses. */
@@ -19,6 +21,10 @@ export interface LensElements {
   readonly time: HTMLElement;
   /** The box of the buttons of the outage. Each button has its time in seconds in `data-outage`, or `always`. */
   readonly outages: HTMLElement;
+  /** The button that starts the tour of the story. */
+  readonly tourOpen: HTMLButtonElement;
+  /** The box of the tour. */
+  readonly tour: HTMLElement;
   /** The box of the timeline of the lanes. */
   readonly lanes: HTMLElement;
   /** The box of the count of the parts with a lens. */
@@ -94,7 +100,7 @@ export function startLens(elements: LensElements): void {
     content: first,
     theme,
     label: "The levels of two computers and the wire between them",
-    views: { all: fitView({ polar: 1.2, azimuth: 0.3 }, 1.15) },
+    views: STORY_VIEWS,
     home: "all",
     onHover: (pick) => {
       hovered = pick?.record;
@@ -154,20 +160,45 @@ export function startLens(elements: LensElements): void {
   }
 
   const buttons = [...elements.outages.querySelectorAll<HTMLButtonElement>("button[data-outage]")];
+  function setOutage(value: string): void {
+    settings = { ...settings, outage: value === "always" ? null : quantity(Number(value), "s") };
+    for (const each of buttons) each.setAttribute("aria-pressed", String(each.dataset["outage"] === value));
+    lanes = lanesOf(STORY_LENSES, settings);
+    timeline.setLanes(lanes, { fault: storyFault(settings) });
+    time = timeline.time();
+    stage?.setContent(content());
+    scrubber.setTimes(placeTimes());
+    showReplay();
+    select(selected);
+  }
   for (const button of buttons) {
     button.addEventListener("click", () => {
-      const value = button.dataset["outage"] ?? "always";
-      settings = { ...settings, outage: value === "always" ? null : quantity(Number(value), "s") };
-      for (const each of buttons) each.setAttribute("aria-pressed", String(each === button));
-      lanes = lanesOf(STORY_LENSES, settings);
-      timeline.setLanes(lanes, { fault: storyFault(settings) });
-      time = timeline.time();
-      stage?.setContent(content());
-      scrubber.setTimes(placeTimes());
-      showReplay();
-      select(selected);
+      setOutage(button.dataset["outage"] ?? "always");
     });
   }
+
+  // The tour tells the story of an outage of 5 seconds, so it sets that outage first.
+  elements.tourOpen.addEventListener("click", () => {
+    setOutage(String(valueIn(TOUR_OUTAGE, "s")));
+    elements.tourOpen.hidden = true;
+    const tour = createTour<StoryStop>(elements.tour, {
+      label: "A tour of one fault",
+      stops: STORY_STOPS,
+      onStop: (stop) => {
+        select(stop.record);
+        setTime(stop.time);
+        timeline.setTime(time);
+        showReplay();
+        stage?.setView(stop.view);
+      },
+      onClose: () => {
+        elements.tourOpen.hidden = false;
+        elements.tourOpen.focus();
+        stage?.setView("all");
+      },
+    });
+    tour.element.querySelector<HTMLButtonElement>(".visuals-stepper-step")?.focus();
+  });
 
   onThemeChange(() => {
     theme = capacityTheme();
