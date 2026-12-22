@@ -18,12 +18,16 @@ import { fakeAdvance } from "../src/thread/advance.test-util.ts";
 import { denseSample } from "../src/thread/dense.test-util.ts";
 import { withPanels } from "../src/thread/panel.test-util.ts";
 import { demoValue, regroup } from "../src/thread/regroup.ts";
-import { caseOf, PUSH_OF, TOPICS } from "./thread-picture-gate.ts";
+import { caseOf, PUSH_OF, TOPICS, type Work } from "./thread-picture-gate.ts";
 
 type PictureModule = typeof import("../src/thread/picture.ts");
 
-/** The counted samples of each child. An odd count makes the median one of the samples. */
-const SAMPLES = 3;
+/**
+ * The counted samples of each child, by the work. An odd count makes the median one of the samples.
+ * A short stop of the runner makes one or two samples slow. The median of three samples then has that time, and the median of nine has not.
+ * A flat picture and a new grouping take a longer time, so they have three samples.
+ */
+const SAMPLES: Readonly<Record<Work, number>> = { nested: 9, push: 9, flat: 3, regroup: 3 };
 
 const { values } = parseArgs({ options: { case: { type: "string" }, package: { type: "string" }, slow: { type: "string" } }, strict: true });
 const { work, groups } = caseOf(values.case);
@@ -42,7 +46,7 @@ const draw = (): ReturnType<typeof threadPicture> => threadPicture(next ?? docum
 
 const { picture } = draw();
 const answer = canonicalHash([picture.boxes.length, picture.routes.length]);
-const time = timeArm(() => draw().picture.boxes.length, { samples: SAMPLES, slow });
+const time = timeArm(() => draw().picture.boxes.length, { samples: SAMPLES[work], slow });
 createPrinter({ out: process.stdout, err: process.stderr }).line(
   JSON.stringify({ ms: time.ms, calls: time.calls, ...(time.warm === undefined ? {} : { warm: time.warm }), hash: answer }),
 );
