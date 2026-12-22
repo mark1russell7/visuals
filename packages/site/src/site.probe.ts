@@ -66,8 +66,23 @@ const press = (plot: HTMLElement, pointerType: "mouse" | "touch", x: number, y: 
   mouse("mouseup", 0);
   mouse("click", 0);
 };
+/** This function gives the style rules of a list of rules, also of the groups in it. */
+const styleRules = (rules: CSSRuleList): CSSStyleRule[] =>
+  [...rules].flatMap((rule) => (rule instanceof CSSStyleRule ? [rule] : "cssRules" in rule ? styleRules(rule.cssRules as CSSRuleList) : []));
+/** The selectors of the focus rings of the flat charts. Each selector has no `:focus-visible`. */
+const RINGS = [...document.styleSheets]
+  .flatMap((sheet) => styleRules(sheet.cssRules))
+  .filter((rule) => /^\.visuals-[a-z]+-(?:range|start|end):/.test(rule.selectorText) && rule.selectorText.includes(":focus-visible") && rule.style.outline !== "")
+  .map((rule) => rule.selectorText.replaceAll(":focus-visible", ""));
+/**
+ * This function tells if a chart shows a focus ring when its slider has the focus.
+ * The page of the probe does not have the focus of the system, so no element matches `:focus-visible` in it.
+ * A browser matches it for each slider with the focus, thus the function reads the other parts of the selector of each ring.
+ */
+const ringed = (plot: HTMLElement): boolean => RINGS.some((selector) => plot.querySelector(selector) !== null);
 /**
  * This function checks that a press in the plot of a chart keeps its item, for a mouse and for a touch.
+ * A press shows no focus ring, and the first key after it shows the ring.
  * The fault of this class: a press moves the focus from the slider of the chart, and the loss of the focus removes the item.
  * `read` gives the text of the item in the readout, and `item` is the text of the item at the point of the press.
  */
@@ -78,9 +93,18 @@ const pressKeeps = async (name: string, plot: HTMLElement, slider: HTMLElement |
     await frames(2);
     check(`${name} keeps the item of ${kind}`, item !== "" && read() === item, [item, read()]);
     check(`the slider of ${name} has the focus after ${kind}, so the arrow keys continue`, document.activeElement === slider, document.activeElement?.className);
+    check(`${kind} in ${name} shows no focus ring`, !ringed(plot), slider?.getAttribute("data-pressed"));
+    // The key Shift changes no item. The ring comes with each key.
+    slider?.dispatchEvent(new KeyboardEvent("keydown", { key: "Shift", bubbles: true, cancelable: true }));
+    check(`the first key after ${kind} in ${name} shows the focus ring`, ringed(plot), slider?.getAttribute("data-pressed"));
     unfocus();
     check(`the item of ${kind} leaves ${name} with the focus`, await until(() => read() === ""), read());
   }
+  // The key Tab gives the focus with no press.
+  slider?.focus({ preventScroll: true });
+  check(`the focus with no press shows the focus ring of ${name}`, document.activeElement === slider && ringed(plot), slider?.getAttribute("data-pressed"));
+  unfocus();
+  await until(() => read() === "");
 };
 /** The names of the places that are in the picture. */
 const names = (): HTMLElement[] => $$("#globe .visuals-label").filter((name) => !name.classList.contains("visuals-label-off"));
@@ -787,6 +811,34 @@ if (lanesSlider !== null) {
   check("a size of the second lane has the unit of that lane", lanesSlider.getAttribute("aria-valuetext") === "Processors. Build docs: 4. Build. 10:10 to 10:45. Planned.", lanesSlider.getAttribute("aria-valuetext"));
   lanesSlider.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
 }
+// The third sample has each part of a pool: nine kinds, the used part of a job, a marker and a capacity that changes.
+click(lanesSample("pool"));
+check("the third sample has nine kinds with three colors and three patterns", await until(() => new Set($$(`${LANES} .visuals-chart-entry`).slice(0, 9).map((entry) => `${entry.querySelector("[data-series]")?.getAttribute("data-series") ?? ""} ${entry.querySelector("[data-pattern]")?.getAttribute("data-pattern") ?? ""}`)).size === 9), lanesParts());
+check("a bar shows the part that its job uses", lanesCount("used") === 7 && lanesParts().includes("Used"), [lanesCount("used"), lanesParts()]);
+{
+  const line = $(`${LANES_PICTURE} .visuals-lanes-capacity`)?.getAttribute("d") ?? "";
+  check("the line of the capacity has a step at each change", line.split("L").length === 6, line);
+  const names = $$(`${LANES_PICTURE} .visuals-lanes-at`).map((name) => name.textContent).join(", ");
+  check("the marker has a line and its name", names === "Now, Release" && ($(`${LANES_PICTURE} .visuals-lanes-marker`)?.getAttribute("d") ?? "") !== "", names);
+  const held = $(`${LANES_PICTURE} .visuals-lanes-bar[data-held]`);
+  const used = $(`${LANES_PICTURE} .visuals-lanes-used`);
+  check("the used part and the held part have different colors", held !== null && used !== null && getComputedStyle(held).fill !== getComputedStyle(used).fill, [held === null ? "" : getComputedStyle(held).fill, used === null ? "" : getComputedStyle(used).fill]);
+}
+{
+  // A step of the present keeps the elements of the bars, and the chosen bar stays chosen.
+  const before = $$(`${LANES_PICTURE} .visuals-lanes-mark`);
+  if (lanesSlider !== null) {
+    lanesSlider.value = "6";
+    lanesSlider.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  lanesAt(65);
+  await until(() => text("#lanes-now-text") === "10:05");
+  const after = $$(`${LANES_PICTURE} .visuals-lanes-mark`);
+  check("new data keeps the element of each bar with an id", before.length === 10 && before.every((mark, at) => mark === after[at]), [before.length, after.length]);
+  check("new data keeps the chosen bar", text(`${LANES_READOUT} .visuals-lanes-name`) === "Fuzz 9:45: 2" && lanesFacts().startsWith("1 used") && lanesOn() === 1, text(LANES_READOUT));
+  lanesSlider?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+  lanesAt(60);
+}
 click(lanesSample("memory"));
 check("the first sample of the lanes comes back", await until(() => lanesRows().length === 8 && $(LANES)?.getAttribute("data-lanes") === "1" && text(LANES_READOUT) === ""), [lanesRows().length, text(LANES_READOUT)]);
 
@@ -1238,6 +1290,12 @@ click(rangesSample("routes"));
 check("a button changes the sample of the range cards", await until(() => pressed(rangesSample("routes")) === "true" && pressed(rangesSample("levels")) === "false" && text(RANGES_SUMMARY) === RANGES_ROUTES), text(RANGES_SUMMARY));
 check("a card with no data of a measure has no bar for it, and says so", rangesCards().length === 5 && rangesCount("bar") === 9 && rangesCount("value[data-none]") === 1, [rangesCards().length, rangesCount("bar"), rangesCount("value[data-none]")]);
 check("the table has the cards of the second sample", rangesRows().length === 5 && rangesRows()[4]?.textContent === "POST /upload90 ms180 ms520 ms12/min", rangesRows()[4]?.textContent);
+// The waits of the last sample go from a second to 40 minutes, so its measures have log axes.
+click(rangesSample("waits"));
+check("a measure with a log axis says so", await until(() => $$("#ranges .visuals-ranges-measure").slice(0, 2).map((name) => name.textContent).join() === "Wait (log),Run (log)"), $$("#ranges .visuals-ranges-measure").map((name) => name.textContent));
+const rangesMiddles = $$("#ranges .visuals-ranges-card").map((card) => (card.querySelector(".visuals-ranges-mid")?.getBoundingClientRect().left ?? 0) - card.getBoundingClientRect().left);
+// On a linear axis, the middle values of the first two waits have less than 2 pixels between them.
+check("each middle value of the waits has its own place on the log axis", rangesMiddles.length === 4 && rangesMiddles.every((at, index) => index === 0 || at - (rangesMiddles[index - 1] ?? 0) > 15), rangesMiddles);
 click(rangesSample("levels"));
 check("the first sample of the range cards comes back", await until(() => rangesRows().length === 4 && text(RANGES_SUMMARY) === RANGES_LINE), [rangesRows().length, text(RANGES_SUMMARY)]);
 

@@ -38,6 +38,7 @@
         "graph": ["src/charts/graph-*.ts"],
         "shared": [
           "src/charts/axis.ts",
+          "src/charts/log-axis.ts",
           "src/charts/dom.ts",
           "src/charts/frame.ts",
           "src/charts/chips-*.ts",

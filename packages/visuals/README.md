@@ -1600,6 +1600,26 @@ lanesTable(lanes, format).rows[2]; // => ["Memory", "Build docs", "Build", "70",
 
 // After new data, the chart draws the new lanes and keeps its look.
 chart.setLanes({ ...lanes, now: 75 });
+
+// A pool of workers with live data. Each bar has an id, a used part and a kind. The pool grows at the minute 40.
+chart.setLanes(
+  {
+    now: 60,
+    from: 0,
+    to: 120,
+    markers: [{ name: "Release", time: 95 }],
+    lanes: [
+      {
+        name: "Workers",
+        capacity: 6,
+        capacitySteps: [{ time: 40, capacity: 10 }],
+        bars: [{ id: "job-7", name: "Browser tests", start: 40, end: 85, size: 4, used: 2.5 }],
+      },
+    ],
+  },
+  { format: { y: String } },
+);
+chart.setBar("job-7");
 ```
 
 - The chart plans nothing. A producer gives the bars that started, and the bars of its plan with `planned: true`.
@@ -1611,12 +1631,20 @@ chart.setLanes({ ...lanes, now: 75 });
 - A lane with a `capacity` has a dashed line there. A hatch shows each span in which the bars hold more.
 - `laneOver` gives those spans as data. It counts the planned bars, so a span after the present tells that the plan does not fit.
 - The head of a lane tells its load at the present: the sum of the bars that run.
-- A chart has three groups or fewer. Each group has one color, and the legend names each group.
+- A chart has nine groups or fewer. Each group has one of three colors and one of three patterns: full, stripes or dots.
+  The legend names each group. A fourth color is not different enough for each person, so the fourth group has the first color with stripes.
+- A bar with `used` shows the part that the work uses in the full color. The part that it holds and does not use has less color.
+- `capacitySteps` changes the capacity of a lane at a time. The dashed line has a step there, and `laneCapacity` gives the value at a time.
+- Each item of `markers` is a line with dots and a name at one time. A marker out of the picture has no line.
+- Give each bar an `id` for live data. After `setLanes`, that bar keeps its element, its place in the lane and the choice of a person.
+  With no `id`, the choice stays at the same index, and a bar falls when the bar below it goes.
+- `setLanes` changes only the parts that are different, so a page calls it for each step of the time.
+- `lanesBases` gives the places of the bars with an `id` as data, for a page that draws `lanesPicture` itself.
 - `checkLanes` gives the faults of the data. The chart shows the first fault as a text, and it draws no picture.
 - A pointer chooses the bar below it. The readout shows the name, the size, the time, the state and the group of that bar.
 - The chart has an `input` of the type `range`. A keyboard and a screen reader go through the bars with it.
 - The key `Escape` removes the chosen bar. `laneBarText` gives the text of one bar, and `lanesText` gives the chart as one text.
-- `onBar` gets each bar that a person chooses, and `setBar` sets the bar from the page.
+- `onBar` gets the index and the `id` of each bar that a person chooses, and `setBar` takes an index or an `id`.
 - `lanesTable` gives the bars as rows of texts. A page shows them as the table view of the chart.
 - `lanesPicture` gives the geometry of the picture as plain data, with no browser. A test in Node.js examines it.
 - The option `logger` gets one warning for each fault of new data, and `telemetry` gives a span and the metrics of each draw. With no `logger`, the warnings go to otel-ts in Node, and nowhere in a browser.
@@ -1804,7 +1832,11 @@ chart.setData({ ...data, cards: data.cards.slice(0, 1) });
 - `checkRanges` gives the faults of the data. The chart shows the first fault as a text, and it draws no card.
 - The words of the chart are English. The option `words` gives the words of a different language, for example `low`, `mid` and `high` for quartiles.
 - The chart writes no inline style and no inline script, so it works under a strict content security policy.
-- The axis is linear. A log axis for measures across many powers of ten is planned.
+- The axis of a measure is linear. With `scale: "log"`, a measure has a log axis: 1 s to 10 s has the same length as 10 s to 100 s. Use it for values across many powers of 10.
+- A log axis has ticks at 1, 2 and 5 times each power of 10. A narrow card has only powers of 10. The name of the measure then has the text `(log)`.
+- A log axis with the value 0, or with a value below it, is a symmetric log. It is almost linear from 0 to the smallest value of the cards.
+- `logAxis` of the entry `/charts/core` gives the same axis for a chart of a page. `axisPart`, `axisText` and `valueText` work with it.
+- The prop `log` of `mountRanges` has the names of the measures with a log axis.
 
 ## Line chart
 
@@ -2013,9 +2045,9 @@ mount.destroy();
 - Each row has one bar in its lane. The lanes are in the sequence of their first rows.
 - A bar has the label of its row, or "Span" and the number of its row. Each bar has the size 1.
 - The props `now`, `from` and `to` are optional times.
-- A row can have a `series`, for example the state of a job. The bars of one series have one color, and the legend names each series.
-- The prop `series` gives the sequence of the names. A name keeps its color when a filter hides the rows of a different name.
-- The colors have three steps. With a fourth series, `checkLanes` gives a fault, and the chart shows the table.
+- A row can have a `series`, for example the state of a job. The bars of one series have one color and one pattern, and the legend names each series.
+- The prop `series` gives the sequence of the names. A name keeps its look when a filter hides the rows of a different name.
+- A chart has nine series or fewer. With a tenth series, `checkLanes` gives a fault, and the chart shows the table.
 - The event `pick` gives the index of the row and its lane.
 - A chart that cannot draw shows the table of the shape, and the logger gets one warning.
   That occurs for a row with a fault and for more lanes than `LANES_MOUNT_LIMIT`.

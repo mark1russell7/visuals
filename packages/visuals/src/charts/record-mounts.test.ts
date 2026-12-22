@@ -136,6 +136,14 @@ describe("mountRanges", () => {
     expect(one("visuals-ranges-range").getAttribute("aria-valuetext")).toContain("61 min");
     expect(events).toEqual([["pick", { id: "low" }]]);
   });
+
+  it("gives a log axis to each measure that the prop log names, and new props set it again", () => {
+    const { rows } = RANGES_RECORD.preview;
+    const { texts, chart } = mounted(mountRanges, { props: { log: ["Wait"] }, rows });
+    expect(texts("visuals-ranges-measure").slice(0, 2)).toEqual(["Wait (log)", "Run"]);
+    chart.update(rows, { log: ["Run"] });
+    expect(texts("visuals-ranges-measure").slice(0, 2)).toEqual(["Wait", "Run (log)"]);
+  });
 });
 
 describe("mountTable", () => {

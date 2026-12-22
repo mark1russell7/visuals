@@ -633,6 +633,7 @@ startTitle: build/orbits.d.ts#startTitle
 
 type AxisLimits: build/log.chunk.d.ts#AxisLimits
 type AxisRule: build/axis.chunk.d.ts#AxisRule
+type AxisScale: build/axis.chunk.d.ts#AxisScale
 BARS_FAULT_CODES: build/charts/bars.d.ts#BARS_FAULT_CODES
 BARS_LIMIT: build/charts/bars.d.ts#BARS_LIMIT
 BARS_NARROW: build/charts/bars.d.ts#BARS_NARROW
@@ -902,9 +903,12 @@ type LaneBar: build/lanes-shape.chunk.d.ts#LaneBar
 type LaneBarPicture: build/lanes-shape.chunk.d.ts#LaneBarPicture
 type LaneBarState: build/lanes-shape.chunk.d.ts#LaneBarState
 type LaneBarTexts: build/lanes-shape.chunk.d.ts#LaneBarTexts
+type LaneCapacityStep: build/lanes-shape.chunk.d.ts#LaneCapacityStep
+type LaneMarker: build/lanes-shape.chunk.d.ts#LaneMarker
 type LanePicture: build/lanes-shape.chunk.d.ts#LanePicture
 type LaneSpan: build/lanes-shape.chunk.d.ts#LaneSpan
 type Lanes: build/lanes-shape.chunk.d.ts#Lanes
+type LanesBases: build/lanes-shape.chunk.d.ts#LanesBases
 type LanesFault: build/lanes-shape.chunk.d.ts#LanesFault
 type LanesFaultCode: build/lanes-shape.chunk.d.ts#LanesFaultCode
 type LanesFormat: build/lanes-shape.chunk.d.ts#LanesFormat
@@ -961,6 +965,7 @@ type LineTable: build/line-model.chunk.d.ts#LineTable
 type LineTexts: build/line-model.chunk.d.ts#LineTexts
 type LineView: build/charts/line.d.ts#LineView
 type LineWords: build/line-model.chunk.d.ts#LineWords
+type LogAxisRule: build/charts/core.d.ts#LogAxisRule
 QUEUE_FAULT_CODES: build/charts/queue.d.ts#QUEUE_FAULT_CODES
 QUEUE_GROUP_LIMIT: build/charts/queue.d.ts#QUEUE_GROUP_LIMIT
 QUEUE_INSET: build/charts/queue.d.ts#QUEUE_INSET
@@ -1218,11 +1223,13 @@ heldValueText: build/charts/held.d.ts#heldValueText
 isShapeLink: build/charts/table.d.ts#isShapeLink
 laneBarState: build/lanes-shape.chunk.d.ts#laneBarState
 laneBarText: build/lanes-shape.chunk.d.ts#laneBarText
+laneCapacity: build/lanes-shape.chunk.d.ts#laneCapacity
 laneLoad: build/lanes-shape.chunk.d.ts#laneLoad
 laneOver: build/lanes-shape.chunk.d.ts#laneOver
 laneStack: build/lanes-shape.chunk.d.ts#laneStack
 lanesBarAt: build/lanes-shape.chunk.d.ts#lanesBarAt
 lanesBars: build/lanes-shape.chunk.d.ts#lanesBars
+lanesBases: build/lanes-shape.chunk.d.ts#lanesBases
 lanesFormat: build/lanes-shape.chunk.d.ts#lanesFormat
 lanesHeads: build/lanes-shape.chunk.d.ts#lanesHeads
 lanesOfSpans: build/lanes-shape.chunk.d.ts#lanesOfSpans
@@ -1242,6 +1249,7 @@ lineTable: build/line-model.chunk.d.ts#lineTable
 lineText: build/line-model.chunk.d.ts#lineText
 lineTimeAt: build/line-model.chunk.d.ts#lineTimeAt
 lineValue: build/charts/fan.d.ts#lineValue
+logAxis: build/charts/core.d.ts#logAxis
 logOmissions: build/log.chunk.d.ts#logOmissions
 mountBars: build/charts/bars.d.ts#mountBars
 mountChips: build/charts/chips.d.ts#mountChips
@@ -1617,6 +1625,7 @@ mountChips: build/charts/chips.d.ts#mountChips
 
 type AxisLimits: build/log.chunk.d.ts#AxisLimits
 type AxisRule: build/axis.chunk.d.ts#AxisRule
+type AxisScale: build/axis.chunk.d.ts#AxisScale
 CHART_LOGGER: build/log.chunk.d.ts#CHART_LOGGER
 CHART_LOG_ATTRIBUTES: build/log.chunk.d.ts#CHART_LOG_ATTRIBUTES
 CHART_METRICS: build/telemetry.chunk.d.ts#CHART_METRICS
@@ -1648,6 +1657,7 @@ type ChartTheme: build/mount-parts.chunk.d.ts#ChartTheme
 type ChartTick: build/frame.chunk.d.ts#ChartTick
 type ChartTracer: build/telemetry.chunk.d.ts#ChartTracer
 type ChartWords: build/words.chunk.d.ts#ChartWords
+type LogAxisRule: build/charts/core.d.ts#LogAxisRule
 SELECTION_WORDS: build/selection.chunk.d.ts#SELECTION_WORDS
 type Selection: build/selection.chunk.d.ts#Selection
 type SelectionWords: build/selection.chunk.d.ts#SelectionWords
@@ -1657,6 +1667,7 @@ axisText: build/axis.chunk.d.ts#axisText
 createSelection: build/selection.chunk.d.ts#createSelection
 drawnReferences: build/log.chunk.d.ts#drawnReferences
 fixedAxis: build/axis.chunk.d.ts#fixedAxis
+logAxis: build/charts/core.d.ts#logAxis
 logOmissions: build/log.chunk.d.ts#logOmissions
 niceAxis: build/axis.chunk.d.ts#niceAxis
 plotOf: build/frame.chunk.d.ts#plotOf
@@ -1973,9 +1984,12 @@ type LaneBar: build/lanes-shape.chunk.d.ts#LaneBar
 type LaneBarPicture: build/lanes-shape.chunk.d.ts#LaneBarPicture
 type LaneBarState: build/lanes-shape.chunk.d.ts#LaneBarState
 type LaneBarTexts: build/lanes-shape.chunk.d.ts#LaneBarTexts
+type LaneCapacityStep: build/lanes-shape.chunk.d.ts#LaneCapacityStep
+type LaneMarker: build/lanes-shape.chunk.d.ts#LaneMarker
 type LanePicture: build/lanes-shape.chunk.d.ts#LanePicture
 type LaneSpan: build/lanes-shape.chunk.d.ts#LaneSpan
 type Lanes: build/lanes-shape.chunk.d.ts#Lanes
+type LanesBases: build/lanes-shape.chunk.d.ts#LanesBases
 type LanesFault: build/lanes-shape.chunk.d.ts#LanesFault
 type LanesFaultCode: build/lanes-shape.chunk.d.ts#LanesFaultCode
 type LanesFormat: build/lanes-shape.chunk.d.ts#LanesFormat
@@ -1999,11 +2013,13 @@ checkLanes: build/lanes-shape.chunk.d.ts#checkLanes
 createLanes: build/charts/lanes.d.ts#createLanes
 laneBarState: build/lanes-shape.chunk.d.ts#laneBarState
 laneBarText: build/lanes-shape.chunk.d.ts#laneBarText
+laneCapacity: build/lanes-shape.chunk.d.ts#laneCapacity
 laneLoad: build/lanes-shape.chunk.d.ts#laneLoad
 laneOver: build/lanes-shape.chunk.d.ts#laneOver
 laneStack: build/lanes-shape.chunk.d.ts#laneStack
 lanesBarAt: build/lanes-shape.chunk.d.ts#lanesBarAt
 lanesBars: build/lanes-shape.chunk.d.ts#lanesBars
+lanesBases: build/lanes-shape.chunk.d.ts#lanesBases
 lanesFormat: build/lanes-shape.chunk.d.ts#lanesFormat
 lanesHeads: build/lanes-shape.chunk.d.ts#lanesHeads
 lanesOfSpans: build/lanes-shape.chunk.d.ts#lanesOfSpans
@@ -2702,12 +2718,16 @@ interface AxisRule {
   readonly whole?: boolean | undefined;
 }
 
+### build/axis.chunk.d.ts#AxisScale
+type AxisScale = "linear" | "log";
+
 ### build/axis.chunk.d.ts#ChartAxis
 interface ChartAxis {
   readonly min: number;
   readonly max: number;
   readonly step: number;
   readonly ticks: readonly number[];
+  readonly log?: number | undefined;
 }
 
 ### build/axis.chunk.d.ts#axisPart
@@ -8428,11 +8448,11 @@ export declare const HELD_RECORD: {
 ### build/charts/catalog.d.ts#LANES_RECORD
 export declare const LANES_RECORD: {
   readonly id: "chart.lanes";
-  readonly version: "1.1.0";
+  readonly version: "1.2.0";
   readonly kind: "chart";
   readonly places: readonly ["page"];
   readonly title: "Lanes";
-  readonly hint: "Spans of time as bars on one axis of the time, each in its lane. Spans of one time in a lane are one above the other. A field series gives one of three colors.";
+  readonly hint: "Spans of time as bars on one axis of the time, each in its lane. Spans of one time in a lane are one above the other. A field series gives a color and a pattern, for nine series or fewer.";
   readonly icon: readonly ["M4 4v16h16", "M7 8h7", "M11 12h8", "M8 16h5"];
   readonly layer: "chart";
   readonly order: 30;
@@ -8468,9 +8488,9 @@ export declare const LANES_RECORD: {
           readonly type: "string";
           readonly minLength: 1;
         };
-        readonly maxItems: 3;
+        readonly maxItems: 9;
         readonly uniqueItems: true;
-        readonly description: "The names of the series, in the sequence of their colors. A series keeps its color when a filter removes a different series.";
+        readonly description: "The names of the series, in the sequence of their colors and patterns. A series keeps its color when a filter removes a different series.";
       };
     };
   };
@@ -9227,7 +9247,7 @@ export declare const QUEUE_RECORD: {
 ### build/charts/catalog.d.ts#RANGES_RECORD
 export declare const RANGES_RECORD: {
   readonly id: "chart.ranges";
-  readonly version: "1.0.0";
+  readonly version: "1.1.0";
   readonly kind: "cards";
   readonly places: readonly ["page"];
   readonly title: "Range cards";
@@ -9248,6 +9268,15 @@ export declare const RANGES_RECORD: {
         readonly type: "string";
         readonly minLength: 1;
         readonly description: "The name of the chart for a person who does not see it.";
+      };
+      readonly log: {
+        readonly type: "array";
+        readonly items: {
+          readonly type: "string";
+          readonly minLength: 1;
+        };
+        readonly uniqueItems: true;
+        readonly description: "The names of the measures with a log axis, for values across many powers of 10. Each other measure has a linear axis.";
       };
     };
   };
@@ -9335,6 +9364,7 @@ export declare const RANGES_RECORD: {
     }, {
       readonly props: {
         readonly label: "Cost";
+        readonly log: readonly ["Cost"];
       };
       readonly rows: {
         readonly options: readonly [{
@@ -9401,6 +9431,17 @@ export declare const RANGES_RECORD: {
         }];
       };
       readonly field: "/rows/measures/0/option";
+    }, {
+      readonly props: {
+        readonly log: readonly [""];
+      };
+      readonly rows: {
+        readonly options: readonly [{
+          readonly id: "a";
+          readonly title: "A";
+        }];
+      };
+      readonly field: "/props/log/0";
     }, {
       readonly props: {
         readonly label: "";
@@ -10287,6 +10328,14 @@ interface ChipsRows {
 
 ### build/charts/chips.d.ts#mountChips
 export declare function mountChips(element: HTMLElement, input: ChipsMountInput): ChipsMount;
+
+### build/charts/core.d.ts#LogAxisRule
+interface LogAxisRule extends AxisRule {
+  readonly near?: number | undefined;
+}
+
+### build/charts/core.d.ts#logAxis
+export declare function logAxis(low: number, high: number, count?: number, rule?: LogAxisRule): ChartAxis;
 
 ### build/charts/dag.d.ts#DAG_BANDS
 export declare const DAG_BANDS: readonly DagBand[];
@@ -11727,7 +11776,7 @@ interface LanesOptions extends LanesLook {
   readonly label: string;
   readonly lanes: Lanes;
   readonly words?: Partial<LanesWords> | undefined;
-  readonly onBar?: ((index: number | undefined) => void) | undefined;
+  readonly onBar?: ((index: number | undefined, id: string | undefined) => void) | undefined;
   readonly telemetry?: ChartTelemetry | undefined;
   readonly logger?: ChartLogger | undefined;
 }
@@ -11750,7 +11799,7 @@ interface LanesView {
   faults(): readonly LanesFault[];
   setLanes(lanes: Lanes, look?: LanesLook): void;
   bar(): number | undefined;
-  setBar(index: number | undefined): void;
+  setBar(bar: number | string | undefined): void;
   dispose(): void;
 }
 
@@ -12274,6 +12323,7 @@ interface RangeMeasure {
   readonly floor?: number | undefined;
   readonly whole?: boolean | undefined;
   readonly span?: readonly [number, number] | undefined;
+  readonly scale?: AxisScale | undefined;
 }
 
 ### build/charts/ranges.d.ts#RangeRowPicture
@@ -12328,6 +12378,7 @@ interface RangeWords {
   readonly span: (from: string, to: string) => string;
   readonly item: (name: string, value: string) => string;
   readonly none: string;
+  readonly log: (measure: string) => string;
   readonly count: (count: number) => string;
   readonly at: (value: string, card: string) => string;
   readonly compare: (measure: string, point: string, least: string, most: string | undefined) => string;
@@ -12352,6 +12403,7 @@ interface RangesPicked {
 ### build/charts/ranges.d.ts#RangesProps
 interface RangesProps {
   readonly label?: string | undefined;
+  readonly log?: readonly string[] | undefined;
 }
 
 ### build/charts/ranges.d.ts#RangesRows
@@ -13874,7 +13926,7 @@ declare const LANES_FAULT_CODES: readonly ["number", "order", "size", "name", "g
 declare const LANES_GAP = 36;
 
 ### build/lanes-shape.chunk.d.ts#LANES_GROUP_LIMIT
-declare const LANES_GROUP_LIMIT = 3;
+declare const LANES_GROUP_LIMIT = 9;
 
 ### build/lanes-shape.chunk.d.ts#LANES_INSET
 declare const LANES_INSET: ChartInset;
@@ -13889,15 +13941,18 @@ declare const LANES_WORDS: LanesWords;
 interface Lane {
   readonly name: string;
   readonly capacity?: number | undefined;
+  readonly capacitySteps?: readonly LaneCapacityStep[] | undefined;
   readonly bars: readonly LaneBar[];
 }
 
 ### build/lanes-shape.chunk.d.ts#LaneBar
 interface LaneBar {
+  readonly id?: string | undefined;
   readonly name: string;
   readonly start: number;
   readonly end: number;
   readonly size?: number | undefined;
+  readonly used?: number | undefined;
   readonly planned?: boolean | undefined;
   readonly group?: number | undefined;
 }
@@ -13909,6 +13964,7 @@ interface LaneBarPicture {
   readonly state: LaneBarState | undefined;
   readonly group: number;
   readonly box: Rect;
+  readonly used: Rect | undefined;
   readonly ghost: number;
 }
 
@@ -13923,7 +13979,20 @@ interface LaneBarTexts {
   readonly start: string;
   readonly end: string;
   readonly size: string;
+  readonly used?: string | undefined;
   readonly state: string | undefined;
+}
+
+### build/lanes-shape.chunk.d.ts#LaneCapacityStep
+interface LaneCapacityStep {
+  readonly time: number;
+  readonly capacity: number;
+}
+
+### build/lanes-shape.chunk.d.ts#LaneMarker
+interface LaneMarker {
+  readonly name: string;
+  readonly time: number;
 }
 
 ### build/lanes-shape.chunk.d.ts#LanePicture
@@ -13932,6 +14001,7 @@ interface LanePicture {
   readonly y: ChartAxis;
   readonly yTicks: readonly ChartTick[];
   readonly capacity: number | undefined;
+  readonly limit: readonly Point[];
   readonly over: readonly Rect[];
 }
 
@@ -13946,11 +14016,15 @@ interface Lanes {
   readonly lanes: readonly Lane[];
   readonly groups?: readonly string[] | undefined;
   readonly now?: number | undefined;
+  readonly markers?: readonly LaneMarker[] | undefined;
   readonly from?: number | undefined;
   readonly to?: number | undefined;
   readonly utc?: boolean | undefined;
   readonly whole?: boolean | undefined;
 }
+
+### build/lanes-shape.chunk.d.ts#LanesBases
+type LanesBases = ReadonlyMap<string, ReadonlyMap<string, number>>;
 
 ### build/lanes-shape.chunk.d.ts#LanesFault
 interface LanesFault {
@@ -13974,6 +14048,7 @@ interface LanesPicture {
   readonly x: ChartAxis;
   readonly xTicks: readonly ChartTick[];
   readonly now: ChartTick | undefined;
+  readonly markers: readonly ChartTick[];
   readonly lanes: readonly LanePicture[];
   readonly bars: readonly LaneBarPicture[];
 }
@@ -13982,6 +14057,7 @@ interface LanesPicture {
 interface LanesPictureOptions {
   readonly inset?: Partial<ChartInset> | undefined;
   readonly format?: LanesFormat | undefined;
+  readonly bases?: LanesBases | undefined;
 }
 
 ### build/lanes-shape.chunk.d.ts#LanesTable
@@ -14002,6 +14078,8 @@ interface LanesWords {
   readonly running: string;
   readonly planned: string;
   readonly capacity: string;
+  readonly used: string;
+  readonly usedPart: (used: string) => string;
   readonly over: string;
   readonly now: string;
   readonly load: (name: string, load: string, capacity: string | undefined) => string;
@@ -14056,6 +14134,9 @@ declare function laneBarState(bar: LaneBar, now: number | undefined): LaneBarSta
 ### build/lanes-shape.chunk.d.ts#laneBarText
 declare function laneBarText(bar: LaneBarTexts, words?: LanesWords): string;
 
+### build/lanes-shape.chunk.d.ts#laneCapacity
+declare function laneCapacity(lane: Lane, time: number): number | undefined;
+
 ### build/lanes-shape.chunk.d.ts#laneLoad
 declare function laneLoad(bars: readonly LaneBar[], time: number): number;
 
@@ -14063,13 +14144,16 @@ declare function laneLoad(bars: readonly LaneBar[], time: number): number;
 declare function laneOver(lane: Lane): readonly LaneSpan[];
 
 ### build/lanes-shape.chunk.d.ts#laneStack
-declare function laneStack(bars: readonly LaneBar[]): readonly number[];
+declare function laneStack(bars: readonly LaneBar[], held?: ReadonlyMap<string, number>): readonly number[];
 
 ### build/lanes-shape.chunk.d.ts#lanesBarAt
 declare function lanesBarAt(picture: LanesPicture, point: Point): number | undefined;
 
 ### build/lanes-shape.chunk.d.ts#lanesBars
 declare function lanesBars(lanes: Lanes, format?: LanesFormat, words?: LanesWords): readonly LaneBarTexts[];
+
+### build/lanes-shape.chunk.d.ts#lanesBases
+declare function lanesBases(lanes: Lanes, before?: LanesBases): LanesBases;
 
 ### build/lanes-shape.chunk.d.ts#lanesFormat
 declare function lanesFormat(lanes: Lanes, format?: LanesFormat): LanesTexts;

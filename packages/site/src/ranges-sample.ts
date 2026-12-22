@@ -164,5 +164,26 @@ const BUILDS: RangesSample = {
   },
 };
 
+/** The checks of a change in a CI: the wait of a check for a computer, and its run time. The waits go from a second to 40 minutes. */
+const WAITS: RangesSample = {
+  id: "waits",
+  title: "The wait and the run time of the checks of a change, in seconds, on log axes",
+  name: "Waits on a log axis",
+  read: `${READ} The waits go from a second to 40 minutes. On a log axis, 1 s to 10 s has almost the same length as 10 s to 100 s, so each short wait stays in view. The axis of the wait also has the value 0.`,
+  format: unitFormat(["s", "s"]),
+  data: {
+    measures: [
+      { name: "Wait", floor: 0, scale: "log" },
+      { name: "Run", floor: 0, scale: "log" },
+    ],
+    cards: [
+      { name: "Lint", note: "No wait for most changes.", ranges: [{ low: 0, mid: 1.2, high: 6 }, { low: 3, mid: 8, high: 20 }] },
+      { name: "Unit tests", ranges: [{ low: 2, mid: 14, high: 75 }, { low: 30, mid: 70, high: 180 }] },
+      { name: "Browser tests", note: "One computer has the browsers.", ranges: [{ low: 20, mid: 140, high: 900 }, { low: 240, mid: 600, high: 1500 }] },
+      { name: "Release", note: "One release at a time.", ranges: [{ low: 60, mid: 480, high: 2400 }, { low: 15, mid: 40, high: 95 }] },
+    ],
+  },
+};
+
 /** The samples of the range cards, in the order of their buttons. */
-export const RANGES_SAMPLES: readonly RangesSample[] = [LEVELS, ROUTES, BUILDS];
+export const RANGES_SAMPLES: readonly RangesSample[] = [LEVELS, ROUTES, BUILDS, WAITS];

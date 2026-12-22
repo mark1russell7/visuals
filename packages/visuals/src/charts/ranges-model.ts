@@ -1,5 +1,6 @@
 import type { Rect } from "@mark1russell7/layout-contract";
-import { axisPart, axisText, niceAxis, valueText, type ChartAxis } from "./axis.ts";
+import { axisPart, axisText, niceAxis, valueText, type AxisScale, type ChartAxis } from "./axis.ts";
+import { logAxis } from "./log-axis.ts";
 import { plotOf, ticksAcross, type ChartInset, type ChartSize, type ChartTick } from "./frame.ts";
 import { CHART_WORDS } from "./words.ts";
 
@@ -21,6 +22,11 @@ export interface RangeMeasure {
   readonly whole?: boolean | undefined;
   /** The values that the axis shows also when no card has them. Give them to keep the axis through updates. */
   readonly span?: readonly [number, number] | undefined;
+  /**
+   * The scale of the axis. Use `log` for values across many powers of 10, for example waits from a second to an hour. The default is `linear`.
+   * A log axis can also have the value 0 and values below it: the axis is almost linear from 0 to the smallest value.
+   */
+  readonly scale?: AxisScale | undefined;
 }
 
 /** One fact of a card as text, for example the count of its items. */
@@ -152,14 +158,33 @@ function extent(data: RangeCards, measure: number): readonly [number, number] | 
   return low <= high ? [low, high] : undefined;
 }
 
+/** The smallest distance from 0 of a value of a measure, except 0. A measure with no such value gives `Infinity`. */
+function nearest(data: RangeCards, measure: number): number {
+  let near = Infinity;
+  const see = (value: number | undefined): void => {
+    if (value !== undefined && value !== 0) near = Math.min(near, Math.abs(value));
+  };
+  data.measures[measure]?.span?.forEach(see);
+  for (const { ranges } of data.cards) {
+    const range = ranges[measure];
+    see(range?.low);
+    see(range?.mid);
+    see(range?.high);
+  }
+  return near;
+}
+
 /**
  * This function gives the axis of each measure, in the sequence of the measures. Each card shows a measure on this axis.
- * An axis goes from the lowest value of each card to the highest, and aims at `count` steps.
+ * An axis goes from the lowest value of each card to the highest, and aims at `count` steps. The option `scale` of a measure gives a log axis.
  */
 export function rangeAxes(data: RangeCards, count = 5): readonly ChartAxis[] {
   return data.measures.map((measure, at) => {
     const ends = extent(data, at);
-    return ends === undefined ? niceAxis(0, 1, count, { whole: measure.whole }) : niceAxis(ends[0], ends[1], count, { floor: measure.floor, whole: measure.whole });
+    const { floor, whole } = measure;
+    if (ends === undefined) return niceAxis(0, 1, count, { whole });
+    if (measure.scale !== "log") return niceAxis(ends[0], ends[1], count, { floor, whole });
+    return logAxis(ends[0], ends[1], count, { floor, whole, near: nearest(data, at) });
   });
 }
 
@@ -198,6 +223,8 @@ export interface RangeWords {
   readonly item: (name: string, value: string) => string;
   /** The text of a measure that a card has no data for. */
   readonly none: string;
+  /** This function gives the name of a measure with a log axis in the picture. Thus a person does not read its lengths as a linear axis. */
+  readonly log: (measure: string) => string;
   /** This function gives the text of the count of the cards. */
   readonly count: (count: number) => string;
   /** This function gives the text of a value of a card, for example "2 s (L0)". */
@@ -229,6 +256,7 @@ export const RANGE_WORDS: RangeWords = {
   span: CHART_WORDS.span,
   item: CHART_WORDS.item,
   none: "No data",
+  log: (measure) => `${measure} (log)`,
   count: (count) => (count === 1 ? "1 card" : `${String(count)} cards`),
   at: (value, card) => `${value} (${card})`,
   compare: (measure, point, least, most) => (most === undefined ? `${measure} ${point} ${least}` : `${measure} ${point} from ${least} to ${most}`),

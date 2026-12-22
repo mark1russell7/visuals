@@ -83,7 +83,8 @@ const anyRange: fc.Arbitrary<RangeValues> = fc
 /** Data with no fault: up to 3 measures and up to 8 cards. A card can have no data for a measure. */
 const anyCards: fc.Arbitrary<RangeCards> = fc.integer({ min: 0, max: 3 }).chain((count) =>
   fc.record({
-    measures: fc.constant(Array.from({ length: count }, (_, at) => ({ name: `M${String(at)}`, floor: at === 0 ? 0 : undefined }))),
+    // Each second measure has a log axis, also for a value of 0 or less.
+    measures: fc.constant(Array.from({ length: count }, (_, at) => ({ name: `M${String(at)}`, floor: at === 0 ? 0 : undefined, scale: at === 1 ? ("log" as const) : undefined }))),
     cards: fc
       .array(fc.array(fc.option(anyRange, { nil: undefined }), { minLength: count, maxLength: count }), { maxLength: 8 })
       .map((list) => list.map((ranges, at) => ({ name: `C${String(at)}`, ranges }))),
@@ -169,6 +170,25 @@ describe("rangeAxes", () => {
   it("covers the span of a measure, also with no card", () => {
     expect(rangeAxes({ measures: [{ name: "M", span: [0, 1000] }], cards: [] })[0]).toMatchObject({ min: 0, max: 1000 });
     expect(rangeAxes({ measures: [{ name: "M", span: [0, 1000] }], cards: [{ name: "A", ranges: [{ low: 5, high: 2000 }] }] })[0]).toMatchObject({ min: 0, max: 2000 });
+  });
+
+  it("gives a measure with the scale log a log axis, and the smallest value of a card has a place that is not 0", () => {
+    const scale = "log";
+    const data = { ...LEVELS, measures: [{ name: "Wait", floor: 0, scale }, { name: "Run", floor: 0, scale }] } as const;
+    const [wait, run] = rangeAxes(data);
+    // The wait starts at 0, thus its axis is a symmetric log. Its smallest value is the middle value 1 of L0.
+    expect(wait).toMatchObject({ min: 0, max: 1000, log: 1, ticks: [0, 10, 100, 1000] });
+    expect(run).toMatchObject({ min: 0.2, max: 50, log: 0, ticks: [1, 10] });
+    const strip = rangeStrip(data, 0, 304, [wait!, run!]);
+    // The place of 1 is log(2) / log(1001) of the track of 300 pixels.
+    expect(strip.rows[0]?.bar?.mid).toBeCloseTo(RANGE_INSET.left + (Math.log(2) / Math.log(1001)) * 300);
+    expect(strip.rows[1]?.ticks.map((tick) => tick.text)).toEqual(["1", "10"]);
+  });
+
+  it("gives a measure with the scale log and no value the axis from 0 to 1, and one with only 0 an axis with the 0", () => {
+    const measures = [{ name: "M", scale: "log", floor: 0 }] as const;
+    expect(rangeAxes({ measures, cards: [] })[0]).toMatchObject({ min: 0, max: 1 });
+    expect(rangeAxes({ measures, cards: [{ name: "A", ranges: [{ low: 0, high: 0 }] }] })[0]).toMatchObject({ min: 0, max: 1 });
   });
 
   it("gives a measure with no value an axis from 0 to 1", () => {
