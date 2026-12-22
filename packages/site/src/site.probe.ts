@@ -66,8 +66,23 @@ const press = (plot: HTMLElement, pointerType: "mouse" | "touch", x: number, y: 
   mouse("mouseup", 0);
   mouse("click", 0);
 };
+/** This function gives the style rules of a list of rules, also of the groups in it. */
+const styleRules = (rules: CSSRuleList): CSSStyleRule[] =>
+  [...rules].flatMap((rule) => (rule instanceof CSSStyleRule ? [rule] : "cssRules" in rule ? styleRules(rule.cssRules as CSSRuleList) : []));
+/** The selectors of the focus rings of the flat charts. Each selector has no `:focus-visible`. */
+const RINGS = [...document.styleSheets]
+  .flatMap((sheet) => styleRules(sheet.cssRules))
+  .filter((rule) => /^\.visuals-[a-z]+-(?:range|start|end):/.test(rule.selectorText) && rule.selectorText.includes(":focus-visible") && rule.style.outline !== "")
+  .map((rule) => rule.selectorText.replaceAll(":focus-visible", ""));
+/**
+ * This function tells if a chart shows a focus ring when its slider has the focus.
+ * The page of the probe does not have the focus of the system, so no element matches `:focus-visible` in it.
+ * A browser matches it for each slider with the focus, thus the function reads the other parts of the selector of each ring.
+ */
+const ringed = (plot: HTMLElement): boolean => RINGS.some((selector) => plot.querySelector(selector) !== null);
 /**
  * This function checks that a press in the plot of a chart keeps its item, for a mouse and for a touch.
+ * A press shows no focus ring, and the first key after it shows the ring.
  * The fault of this class: a press moves the focus from the slider of the chart, and the loss of the focus removes the item.
  * `read` gives the text of the item in the readout, and `item` is the text of the item at the point of the press.
  */
@@ -78,9 +93,18 @@ const pressKeeps = async (name: string, plot: HTMLElement, slider: HTMLElement |
     await frames(2);
     check(`${name} keeps the item of ${kind}`, item !== "" && read() === item, [item, read()]);
     check(`the slider of ${name} has the focus after ${kind}, so the arrow keys continue`, document.activeElement === slider, document.activeElement?.className);
+    check(`${kind} in ${name} shows no focus ring`, !ringed(plot), slider?.getAttribute("data-pressed"));
+    // The key Shift changes no item. The ring comes with each key.
+    slider?.dispatchEvent(new KeyboardEvent("keydown", { key: "Shift", bubbles: true, cancelable: true }));
+    check(`the first key after ${kind} in ${name} shows the focus ring`, ringed(plot), slider?.getAttribute("data-pressed"));
     unfocus();
     check(`the item of ${kind} leaves ${name} with the focus`, await until(() => read() === ""), read());
   }
+  // The key Tab gives the focus with no press.
+  slider?.focus({ preventScroll: true });
+  check(`the focus with no press shows the focus ring of ${name}`, document.activeElement === slider && ringed(plot), slider?.getAttribute("data-pressed"));
+  unfocus();
+  await until(() => read() === "");
 };
 /** The names of the places that are in the picture. */
 const names = (): HTMLElement[] => $$("#globe .visuals-label").filter((name) => !name.classList.contains("visuals-label-off"));

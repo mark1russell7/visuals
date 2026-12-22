@@ -134,6 +134,35 @@ export function giveFocus(element: HTMLElement): void {
   element.focus({ preventScroll: true });
 }
 
+/** The attribute of an element that has its focus from a pointer. The style sheet shows no focus ring on its chart. */
+const PRESSED = "data-pressed";
+
+/**
+ * This function gives the focus to the slider of a chart after a press of a pointer in its plot.
+ * A browser shows the focus ring of a slider also after a press, because a slider takes keys. The attribute `data-pressed` tells
+ * the style sheet that no key came yet. The first key and the loss of the focus remove the attribute.
+ */
+export function pressFocus(element: HTMLElement): void {
+  giveFocus(element);
+  if (!hasFocus(element) || element.hasAttribute(PRESSED)) return;
+  element.setAttribute(PRESSED, "");
+  const stop = new AbortController();
+  const on = { signal: stop.signal };
+  const end = (): void => {
+    element.removeAttribute(PRESSED);
+    stop.abort();
+  };
+  element.addEventListener("keydown", end, on);
+  element.addEventListener(
+    "blur",
+    () => {
+      // A window that a person leaves keeps its element with the focus. The focus comes back with no key.
+      if (!hasFocus(element)) end();
+    },
+    on,
+  );
+}
+
 /**
  * This function gives the one tab stop of a list to one of its items. The arrow keys of the list give the focus to the other items.
  * With `focus`, the item also gets the focus.
@@ -165,7 +194,7 @@ export function followChoice(
       const index = under(event);
       choose(index);
       // The arrow keys then continue from the item of the pointer.
-      if (index !== undefined && !range.disabled) giveFocus(range);
+      if (index !== undefined && !range.disabled) pressFocus(range);
     },
     on,
   );

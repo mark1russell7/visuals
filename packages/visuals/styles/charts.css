@@ -151,12 +151,13 @@
   appearance: none;
 }
 
-.visuals-bars-range:focus-visible + .visuals-bars-picture,
-.visuals-fan-range:focus-visible + .visuals-fan-picture,
-.visuals-flow-range:focus-visible + .visuals-flow-picture,
-.visuals-lanes-range:focus-visible + .visuals-lanes-picture,
-.visuals-line-range:focus-visible + .visuals-line-picture,
-.visuals-queue-range:focus-visible + .visuals-queue-picture {
+/* A browser shows the ring of a slider after a press too. The view gives the slider the attribute data-pressed until the first key. */
+.visuals-bars-range:focus-visible:not([data-pressed]) + .visuals-bars-picture,
+.visuals-fan-range:focus-visible:not([data-pressed]) + .visuals-fan-picture,
+.visuals-flow-range:focus-visible:not([data-pressed]) + .visuals-flow-picture,
+.visuals-lanes-range:focus-visible:not([data-pressed]) + .visuals-lanes-picture,
+.visuals-line-range:focus-visible:not([data-pressed]) + .visuals-line-picture,
+.visuals-queue-range:focus-visible:not([data-pressed]) + .visuals-queue-picture {
   border-radius: 0.125rem;
   outline: 2px solid var(--_focus);
   outline-offset: 2px;
@@ -522,7 +523,7 @@
 }
 
 /* The bar that has the keyboard has the color of the focus. */
-.visuals-bars-range:focus-visible + .visuals-bars-picture .visuals-bars-ring {
+.visuals-bars-range:focus-visible:not([data-pressed]) + .visuals-bars-picture .visuals-bars-ring {
   stroke: var(--_focus);
   stroke-width: 3px;
 }
@@ -821,7 +822,7 @@
   display: none;
 }
 
-.visuals-ranges-range:focus-visible ~ .visuals-ranges-grid {
+.visuals-ranges-range:focus-visible:not([data-pressed]) ~ .visuals-ranges-grid {
   border-radius: 0.5rem;
   outline: 2px solid var(--_focus);
   outline-offset: 2px;
@@ -1136,8 +1137,8 @@
 }
 
 /* The end of the window that has the keyboard. */
-.visuals-timeline-start:focus-visible ~ .visuals-timeline-picture .visuals-timeline-handle[data-end="start"] .visuals-timeline-grip,
-.visuals-timeline-end:focus-visible ~ .visuals-timeline-picture .visuals-timeline-handle[data-end="end"] .visuals-timeline-grip {
+.visuals-timeline-start:focus-visible:not([data-pressed]) ~ .visuals-timeline-picture .visuals-timeline-handle[data-end="start"] .visuals-timeline-grip,
+.visuals-timeline-end:focus-visible:not([data-pressed]) ~ .visuals-timeline-picture .visuals-timeline-handle[data-end="end"] .visuals-timeline-grip {
   outline: 2px solid var(--_focus);
   outline-offset: 2px;
 }
