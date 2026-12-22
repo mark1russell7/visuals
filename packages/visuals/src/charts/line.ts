@@ -43,9 +43,9 @@ export {
   type LineWords,
 } from "./line-model.ts";
 export { CHART_LOGGER, CHART_LOG_ATTRIBUTES, CHART_OMISSION_MESSAGE, type ChartLogger } from "./log.ts";
-export { type AxisLimits, type ChartOmission, type ChartReference } from "./parts.ts";
+export { type AxisLimits, type ChartOmission, type ChartReference, type ReferenceTone } from "./parts.ts";
 export { mountLine, type LineMount, type LineMountInput, type LineProps } from "./line-mount.ts";
-export { createLine, type LineLook, type LineOptions, type LineView } from "./line-view.ts";
+export { createLine, type LineLayer, type LineLayerInput, type LineLayerNote, type LineLook, type LineOptions, type LineShown, type LineView } from "./line-view.ts";
 export { TIME_LIMIT, timeAxis, timeTexts, timeTicks, type TimeAxis, type TimeUnit } from "./time-axis.ts";
 export { SELECTION_WORDS, createSelection, type ChartSelection, type Selection, type SelectionWords } from "./selection.ts";
 export { CHART_METRICS, CHART_RENDER_ATTRIBUTES, CHART_RENDER_SPAN, CHART_SCOPE, type ChartAttributes, type ChartCounter, type ChartHistogram, type ChartMeter, type ChartMetricOptions, type ChartRenderCause, type ChartSpan, type ChartTelemetry, type ChartTracer } from "./telemetry.ts";

@@ -5,11 +5,11 @@
  */
 export const LINE_RECORD = {
   id: "chart.line",
-  version: "1.2.0",
+  version: "1.3.0",
   kind: "chart",
   places: ["page"],
   title: "Line chart",
-  hint: "Values over time: one to three lines, the band around a line, the difference of two lines, and dashed reference lines.",
+  hint: "Values over time: one to three lines with a color, more lines in gray, the band around a line, the difference of two lines, and dashed reference lines.",
   icon: ["M4 4v16h16", "M7 15l4-5 4 3 5-7"],
   layer: "chart",
   order: 10,
@@ -41,12 +41,14 @@ export const LINE_RECORD = {
             name: { type: "string", minLength: 1 },
             value: { type: "number" },
             alert: { type: "boolean", description: "With true, the line has the color of an alert." },
+            tone: { enum: ["good", "warning", "serious", "critical"], description: "The tone of a line that is a level. It replaces the color of alert." },
           },
         },
         description: "The reference lines, for example a target and a limit. Each line is dashed, with its name at its end. A reference line is not a series.",
       },
       series: { type: "array", items: { type: "string", minLength: 1 }, maxItems: 3, uniqueItems: true, description: "The names of the series, in the sequence of their colors. A series keeps its color when a filter removes a different series." },
       dashed: { type: "array", items: { type: "string", minLength: 1 }, uniqueItems: true, description: "The names of the series with a dashed line, for example a plan." },
+      muted: { type: "array", items: { type: "string", minLength: 1 }, uniqueItems: true, description: "The names of the series with a thin gray line. A chart has three series with a color or fewer, and any count of muted series." },
       times: {
         type: "object",
         additionalProperties: false,
@@ -94,12 +96,17 @@ export const LINE_RECORD = {
         props: { references: [{ name: "Target", value: 2 }, { name: "Limit", value: 4, alert: true }], dashed: ["Plan"], times: { max: 120_000 }, values: { max: 5 } },
         rows: { points: [{ time: 0, value: 1, series: "Plan" }, { time: 60_000, value: 2, series: "Plan" }, { time: 0, value: 1, series: "Actual" }] },
       },
+      {
+        props: { references: [{ name: "Slow", value: 3, tone: "warning" }], muted: ["Host 1"] },
+        rows: { points: [{ time: 0, value: 1, series: "Host 1" }, { time: 0, value: 2, series: "Host 2" }] },
+      },
     ],
     misfit: [
       { props: {}, rows: { points: [{ time: "2026-12-01", value: "ten" }] }, field: "/rows/points/0/value" },
       { props: { difference: ["Plan"] }, rows: { points: [{ time: "2026-12-01", value: 1 }] }, field: "/props/difference" },
       { props: { colour: "red" }, rows: { points: [{ time: "2026-12-01", value: 1 }] }, field: "/props/colour" },
       { props: { references: [{ name: "Limit", value: "high" }] }, rows: { points: [{ time: "2026-12-01", value: 1 }] }, field: "/props/references/0/value" },
+      { props: { references: [{ name: "Slow", value: 3, tone: "red" }] }, rows: { points: [{ time: "2026-12-01", value: 1 }] }, field: "/props/references/0/tone" },
     ],
   },
 } as const;

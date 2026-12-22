@@ -1,7 +1,7 @@
 import type { Point, Rect } from "@mark1russell7/layout-contract";
 import { axisText, fixedAxis, niceAxis, valueText, type AxisRule, type ChartAxis } from "./axis.ts";
 import { X_TICK_SPACE, Y_TICK_SPACE, linesAcross, nearestAt, pathOf, placeIn, plotOf, stepCount, ticksAcross, ticksUp, type ChartInset, type ChartSize, type ChartTick } from "./frame.ts";
-import { drawnReferences, referenceOmissions, usedLimits, type AxisLimits, type ChartOmission, type ChartReference, type UsedLimits } from "./parts.ts";
+import { drawnReferences, referenceOmissions, usedLimits, type AxisLimits, type ChartOmission, type ChartReference, type ReferenceTone, type UsedLimits } from "./parts.ts";
 import { TIME_LIMIT, timeAxis, timeTexts, timeTicks, type TimeAxis } from "./time-axis.ts";
 import { CHART_WORDS, type ChartWords } from "./words.ts";
 
@@ -27,8 +27,8 @@ export interface LineData {
 export type LinePair = readonly [string, string];
 
 /**
- * The largest count of the series of a line chart.
- * Three colors stay different for each person, also for a person who does not see each color.
+ * The largest count of the series with a color in a line chart.
+ * Three colors stay different for each person, also for a person who does not see each color. A muted series has no color, so this limit does not count it.
  */
 export const LINE_SERIES_LIMIT = 3;
 
@@ -38,7 +38,7 @@ export const LINE_SERIES_LIMIT = 3;
  * - `number`: a value is not a finite number.
  * - `time`: a time is not a time of a date, or a series has two points at one time.
  * - `band`: a point has one end of a band only, or its band does not hold its value.
- * - `series`: the name of a series is empty, or the data has more than `LINE_SERIES_LIMIT` series.
+ * - `series`: the name of a series is empty, or the data has more than `LINE_SERIES_LIMIT` series that are not muted.
  * - `difference`: the difference does not name two different series of the data.
  */
 export const LINE_FAULT_CODES = ["number", "time", "band", "series", "difference"] as const;
@@ -84,7 +84,7 @@ export interface LineDifference {
 
 /** The data of a line chart by series, in the sequence that a picture needs. `lineSet` makes it. */
 export interface LineSet {
-  /** The series: first the names of the choice, and then the sequence of their first points in the data. A series keeps its color when a page adds a series after it. */
+  /** The series: first the names of the choice, and then the sequence of their first points in the data. The muted series come after each series with a color. A series keeps its color when a page adds a series after it. */
   readonly series: readonly LineSeries[];
   /** Each time that a series has, in increasing order and one time only. */
   readonly times: readonly number[];
@@ -106,6 +106,11 @@ export interface LineChoice extends LineDifferenceChoice {
    * A series with no point has its name in the legend and no line. A series of the data that is not in this list comes after it.
    */
   readonly series?: readonly string[] | undefined;
+  /**
+   * The names of the series with no color of their own. They are thin gray lines behind the other lines, so a chart can show more than `LINE_SERIES_LIMIT` series.
+   * The layer `seriesNames` of `./charts/line-layers` writes the name of each line at its end. A name that the data does not have is not drawn: `lineOmissions` tells it.
+   */
+  readonly muted?: readonly string[] | undefined;
   /**
    * The reference lines, for example a target and a limit. Each line is dashed, and its name is at its end, in the legend and in the table.
    * A line with an empty name, or with a value that is not a finite number, is not drawn: `lineOmissions` tells it.
@@ -152,7 +157,8 @@ export function checkLine(data: LineData, choice: LineChoice = {}): readonly Lin
     if (number && ends && !(lo <= value && value <= hi)) fault("band", part, `the band of ${part} does not hold its value: ${String(value)} is not from ${String(lo)} to ${String(hi)}`);
   });
   const known = new Set([...(choice.series ?? []), ...seen.keys()]);
-  if (known.size > LINE_SERIES_LIMIT) fault("series", "points", `the data has ${String(known.size)} series, and a line chart has ${String(LINE_SERIES_LIMIT)} series or fewer`);
+  const colored = [...known].filter((name) => !choice.muted?.includes(name)).length;
+  if (colored > LINE_SERIES_LIMIT) fault("series", "points", `the data has ${String(colored)} series, and a line chart has ${String(LINE_SERIES_LIMIT)} series or fewer`);
   const pair = choice.difference;
   if (pair !== undefined && seen.size > 0) {
     const missing = pair.find((name) => !known.has(name));
@@ -216,7 +222,8 @@ export function lineSet(data: LineData, choice: LineChoice = {}): LineSet {
     groups.set(name, knots);
     knots.push({ time, value, band: absent(lo) || absent(hi) ? undefined : { from: lo, to: hi } });
   }
-  const series = [...groups].map(([name, knots]): LineSeries => ({ name, knots: knots.sort((a, b) => a.time - b.time) }));
+  const behind = (name: string): number => Number(choice.muted?.includes(name) ?? false);
+  const series = [...groups].map(([name, knots]): LineSeries => ({ name, knots: knots.sort((a, b) => a.time - b.time) })).sort((a, b) => behind(a.name) - behind(b.name));
   const [first, second] = (choice.difference ?? []).map((name) => series.find((item) => item.name === name));
   return {
     series,
@@ -461,6 +468,8 @@ export interface LineReferenceMark {
   readonly value: number;
   /** This value is true for a line with the color of an alert. */
   readonly alert: boolean;
+  /** The tone of a line that is a level. */
+  readonly tone: ReferenceTone | undefined;
   /** The `y` of the line. */
   readonly y: number;
   /** The path of the line, across the plot. */
@@ -564,7 +573,7 @@ function scopeOf(set: LineSet, options: LinePictureOptions): LineScope {
 /**
  * This function gives the parts of the options of a line chart that its picture does not draw, with the reason. Data with no time gives an empty list.
  * The parts are a reference line with an empty name or with no finite value, and a limit that cuts a value.
- * A dashed name that the data does not have is also a part.
+ * A dashed name or a muted name that the data does not have is also a part.
  * The view logs them as warnings through otel-ts.
  */
 export function lineOmissions(set: LineSet, options: LinePictureOptions & LineChoice = {}): readonly ChartOmission[] {
@@ -573,10 +582,12 @@ export function lineOmissions(set: LineSet, options: LinePictureOptions & LineCh
   const scope = scopeOf(set, options);
   return [
     ...referenceOmissions(options.references),
-    ...(options.dashed ?? []).flatMap((name, at): ChartOmission[] => {
-      const part = `dashed[${String(at)}]`;
-      return names.has(name) ? [] : [{ part, message: `${part} names a series that the data does not have: ${name}` }];
-    }),
+    ...(["dashed", "muted"] as const).flatMap((list) =>
+      (options[list] ?? []).flatMap((name, at): ChartOmission[] => {
+        const part = `${list}[${String(at)}]`;
+        return names.has(name) ? [] : [{ part, message: `${part} names a series that the data does not have: ${name}` }];
+      }),
+    ),
     ...scope.times.omissions,
     ...scope.values.omissions,
   ];
@@ -639,6 +650,7 @@ export function linePicture(set: LineSet, size: ChartSize, options: LinePictureO
             name: line.name,
             value: line.value,
             alert: line.alert === true,
+            tone: line.tone,
             y: at,
             path: linesAcross(plot, [at]),
             label: { x: plot.x + plot.w, y: below ? at + NAME_GAP + NAME_HEIGHT - 3 : at - NAME_GAP },

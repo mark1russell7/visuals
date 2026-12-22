@@ -68,6 +68,8 @@ export interface LineInput {
   readonly references?: readonly ChartReference[] | undefined;
   /** The names of the series, in the sequence of their colors. */
   readonly series?: readonly string[] | undefined;
+  /** The names of the series with no color of their own. They do not count toward the limit of the series. */
+  readonly muted?: readonly string[] | undefined;
 }
 
 const pointSchema = z.object({
@@ -83,8 +85,9 @@ export const lineInputSchema: z.ZodType<LineInput> = z
   .object({
     data: z.object({ points: z.array(pointSchema) }),
     difference: z.tuple([z.string(), z.string()]).optional(),
-    references: z.array(z.object({ name: z.string(), value: z.number(), alert: z.boolean().optional() })).optional(),
+    references: z.array(z.object({ name: z.string(), value: z.number(), alert: z.boolean().optional(), tone: z.enum(["good", "warning", "serious", "critical"]).optional() })).optional(),
     series: z.array(z.string()).optional(),
+    muted: z.array(z.string()).optional(),
   })
   .strict();
 

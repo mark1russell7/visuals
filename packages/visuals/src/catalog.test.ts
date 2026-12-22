@@ -47,6 +47,7 @@ const PARTS: Readonly<Record<string, string>> = {
   "./charts/catalog": "the records of the charts",
   "./charts/core": "the shared parts of the charts",
   "./charts/graph-routes": "the router of the graph chart, which is an option of it",
+  "./charts/line-layers": "more marks of the line chart, which are an option of it",
   "./charts/otel": "the tracer and the meter of the charts",
 };
 

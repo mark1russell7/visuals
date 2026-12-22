@@ -5,7 +5,7 @@
  */
 export const BARS_RECORD = {
   id: "chart.bars",
-  version: "1.1.0",
+  version: "1.2.0",
   kind: "chart",
   places: ["page"],
   title: "Bar chart",
@@ -35,6 +35,7 @@ export const BARS_RECORD = {
             name: { type: "string", minLength: 1 },
             value: { type: "number" },
             alert: { type: "boolean", description: "With true, the line has the color of an alert." },
+            tone: { enum: ["good", "warning", "serious", "critical"], description: "The tone of a line that is a level. It replaces the color of alert." },
           },
         },
         description: "The reference lines across the bars, for example a target and a limit. Each line is dashed, with its name at its end.",
