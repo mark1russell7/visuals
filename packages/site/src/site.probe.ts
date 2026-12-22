@@ -453,6 +453,18 @@ if (part !== undefined) {
   check("the selected part stays selected after a regroup", focused !== undefined && cardBox() === focused && $(CARD)?.hidden === false, [focused, cardBox()]);
   shows("topic");
   check("the old group gives the same selected part", await until(() => cardBox() === focused), [focused, cardBox()]);
+  // A different router changes only the lines. The selected part stays selected, and the line of the measures tells the change.
+  const router = $("#thread-router") as HTMLSelectElement | null;
+  const measured = text("#thread-lines");
+  check("the picture tells the measures of its lines", measured.startsWith("Mixed lines ") && !measured.includes("through a box"), measured);
+  if (router !== null) {
+    router.value = "corners-smooth";
+    router.dispatchEvent(new Event("change"));
+    check("a different router gives other lines and keeps the selected part", text("#thread-lines") !== measured && cardBox() === focused, [measured, text("#thread-lines"), cardBox()]);
+    router.value = "shared";
+    router.dispatchEvent(new Event("change"));
+    check("the default router gives the first lines again", text("#thread-lines") === measured, [measured, text("#thread-lines")]);
+  }
   click(`${CARD} .thread-close`);
   check("the button of the card closes it", await until(() => $(CARD)?.hidden === true), cardBox());
 }

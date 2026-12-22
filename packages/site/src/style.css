@@ -540,6 +540,13 @@ button {
 }
 
 /* The box of the picture of the conversation. The view fills it. */
+.thread-lines {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.5rem;
+}
+
 .thread-demo {
   height: 35rem;
   border: 1px solid var(--line);

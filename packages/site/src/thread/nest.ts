@@ -14,8 +14,9 @@ import { edgeKind, edgeState, isLandmark, isMessageBox, panelOf, relationOf, typ
  * - `frame-still`: the function `frame` takes `animate`. With `false`, the camera goes to the group at once.
  * - `roles`: a box with `data.role: "landmark"` has the look of a topic, also when its kind is not `topic`.
  * - `card-more`: the option `cardMore` puts a node of the page at the end of the card, so one card holds the two.
+ * - `lines`: the function `setLines` changes the router and the curve of the lines, and `lines` measures them.
  */
-export const THREAD_FEATURES: readonly string[] = ["nests", "covered", "images", "legend-open", "hosts", "no-topic", "wheel", "frame", "frame-still", "card-more", "shape", "force-start", "roles"];
+export const THREAD_FEATURES: readonly string[] = ["nests", "covered", "images", "legend-open", "hosts", "no-topic", "wheel", "frame", "frame-still", "card-more", "shape", "force-start", "roles", "lines"];
 
 /** How a view shows the containers of a document. */
 export interface NestState {
@@ -220,6 +221,9 @@ export function closedOf(document: ThreadDocument, changes: ReadonlyMap<string, 
   return out;
 }
 
+/** The height of the way between the header of a group and the header of a group in it, for a router. */
+const HEADER_WAY = 8;
+
 /** The boxes and the edges that a router reads: the result of `routeGround`. */
 export interface RouteGround<E> {
   readonly boxes: readonly LayoutBox[];
@@ -230,6 +234,7 @@ export interface RouteGround<E> {
  * This function gives the boxes and the edges that a router reads for a picture with groups. `kinds` tells which boxes are groups.
  *
  * - A group that is an end of an edge is one box: its header, with the height `header`. A different group is no box, so a line goes across it.
+ * - The header of a group with a group in it loses `HEADER_WAY` of its height. Two headers that touch leave no way to the side between them, so a line to that side goes through the cards.
  * - Each other box in a group has no parent, so each card is an obstacle of a line. A part keeps its message.
  * - An edge with one end in its other end is not in the result.
  *
@@ -244,11 +249,13 @@ export function routeGround<E extends LayoutEdge>(boxes: readonly LayoutBox[], e
   };
   const kept = edges.filter((edge) => !within(edge.source, edge.target) && !within(edge.target, edge.source));
   const ends = new Set(kept.flatMap((edge) => [edge.source, edge.target]));
+  // The groups with a group in them that is an end of an edge too.
+  const holders = new Set(boxes.filter((box) => ends.has(box.id) && kinds.get(box.id) === "group").flatMap((box) => (box.parent === undefined ? [] : [box.parent])));
   const out: LayoutBox[] = [];
   for (const box of boxes) {
     const { parent, ...rest } = box;
     if (kinds.get(box.id) === "group") {
-      if (ends.has(box.id)) out.push({ ...rest, h: Math.min(header, box.h ?? header) });
+      if (ends.has(box.id)) out.push({ ...rest, h: Math.max(1, Math.min(header, box.h ?? header) - (holders.has(box.id) ? HEADER_WAY : 0)) });
       continue;
     }
     out.push(parent !== undefined && kinds.get(parent) === "group" ? rest : box);

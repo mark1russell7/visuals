@@ -2,6 +2,7 @@ import type { CurveOptions } from "@mark1russell7/highways";
 import { pictureOf, topBoxes, type LayoutBox, type LayoutEdge, type LayoutPicture, type PictureLabel, type PictureRoute, type PictureRouteSource, type Rect } from "@mark1russell7/layout-contract";
 import type { AdvanceFn } from "@mark1russell7/layout-contract/text";
 import { choiceOf, edgeKind, holdsOf, isDrawn, isLandmark, isProposal, partStates, soundDocument, tagOf, takesTopic, threadKinds, timeOf, waitsOf, type PartState, type ThreadBox, type ThreadDocument, type ThreadKind, type ThreadLegend } from "./document.ts";
+import { DEFAULT_LINES } from "./lines.ts";
 import { routeGround, shownDocument, type NestState, type RouteGround } from "./nest.ts";
 import { placePanels, splitPanels, type PanelSide } from "./panels.ts";
 import { entryRow, layoutThread, sizedBoxes, type PlaceIssue, type PlaceOptions } from "./place.ts";
@@ -23,7 +24,7 @@ export interface ThreadRouteOptions {
   readonly router?: string | undefined;
   /** The router of `highways` for the proposals. The default is `corners`. */
   readonly proposalRouter?: string | undefined;
-  /** The curve of each route. The default is `spline`. */
+  /** The curve of each route. The default is the curve of `DEFAULT_LINES`. */
   readonly curve?: CurveOptions["type"] | undefined;
 }
 
@@ -473,15 +474,28 @@ export function threadPicture(input: ThreadDocument, advance: AdvanceFn, options
   // The routes of the other edges read no panel. Thus a panel is no obstacle of a line, and a picture with a panel has the lines of the picture with none.
   const plainBoxes = plain === document ? boxes : placedBoxes(plain, sizes, places);
   const behind = proposalRoutes(plain, plainBoxes, kinds, proposals, options);
-  const ground = routeGround(
-    plainBoxes,
+  const ground = mainGround(plain, plainBoxes, kinds);
+  const { routes: main, keep: curves } = routeKept(document.id, ground.boxes, ground.edges, { router: options.router ?? DEFAULT_LINES.router, curve: options.curve, bundle: true }, keep?.curves);
+  const picture = pictureOf({ id: document.id, boxes, edges }, { routes: [...behind, ...main, ...lines], labels: [...threadLabels(plain, kinds, sizes, places, issues, options, advance), ...names] });
+  return { ...facts, picture, proposals, curves };
+}
+
+/** This function gives the boxes and the edges that the router of the main lines reads: each drawn edge that is not a proposal. */
+function mainGround(plain: ThreadDocument, boxes: readonly LayoutBox[], kinds: ReadonlyMap<string, ThreadKind>): RouteGround<LayoutEdge> {
+  return routeGround(
+    boxes,
     (plain.edges ?? []).filter((edge) => isDrawn(edge) && !isProposal(edge)),
     kinds,
     GROUP_LOOK.header,
   );
-  const { routes: main, keep: curves } = routeKept(document.id, ground.boxes, ground.edges, { router: options.router ?? "shared", curve: options.curve, bundle: true }, keep?.curves);
-  const picture = pictureOf({ id: document.id, boxes, edges }, { routes: [...behind, ...main, ...lines], labels: [...threadLabels(plain, kinds, sizes, places, issues, options, advance), ...names] });
-  return { ...facts, picture, proposals, curves };
+}
+
+/**
+ * This function gives the boxes and the edges that the router of the main lines read for a picture.
+ * A race of the line strategies routes them again with each strategy, so each box keeps its place.
+ */
+export function lineGround(thread: ThreadPicture): RouteGround<LayoutEdge> {
+  return mainGround(thread.plain, placedBoxes(thread.plain, thread.sizes, thread.places), thread.kinds);
 }
 
 /**

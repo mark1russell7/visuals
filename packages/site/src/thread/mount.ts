@@ -8,6 +8,8 @@ import { fillCard } from "./card-fill.ts";
 import { aroundLegend, controlsTop, legendOpenAt, placeControls, shapeIn, type ShapeLimits } from "./controls.ts";
 import { cardOf, relationNames, type CardChoice, type CardModel, type CardName, type TopicChoiceEvent } from "./card.ts";
 import { edgeKind, isChosen, isProposal, labelOf, waitsOf, type ThreadBox, type ThreadDocument, type ThreadLegend } from "./document.ts";
+import { readLines, type LineStrategy } from "./lines.ts";
+import { measureLines, type LineRead } from "./race.ts";
 import { boundsOf, focusRects, focusStep } from "./focus.ts";
 import { TEXT_ZOOM, threadLooks, type ThreadLookState, type ThreadTheme } from "./looks.ts";
 import { ancestorsOf, closedOf, containersOf, flatHides, hasGroups, openFor } from "./nest.ts";
@@ -104,6 +106,13 @@ export interface ThreadView {
   setDocument(document: ThreadDocument): void;
   /** This function changes the names of the kinds and of the relations. */
   setLegend(legend: ThreadLegend | undefined): void;
+  /**
+   * This function changes the router and the curve of the lines. Each box keeps its place, and the selection and the camera stay.
+   * `readLines` makes a strategy from the values of a picker. A build has this function when `THREAD_FEATURES` has `lines`.
+   */
+  setLines(strategy: LineStrategy): void;
+  /** This function gives the strategy of the main lines and their measures. The router finds the lines again, so use it after a change, not for each drawing. */
+  lines(): { readonly strategy: LineStrategy; readonly read: LineRead };
   /** This function changes the colors. */
   setTheme(theme: ThreadTheme): void;
   /**
@@ -354,6 +363,8 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
 
   const measure = page.createElement("canvas").getContext("2d");
   let legend = options.legend;
+  /** The router and the curve of the lines. A name that is not in the catalog gives the default. */
+  let strategy = readLines(options.router, options.curve);
   /** The shape of the area at the time of the first picture. A later change of the size keeps the place of each box. */
   let aspect = shapeNow();
   let proposals = options.proposals ?? false;
@@ -368,9 +379,9 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
   const making = (document: ThreadDocument, shown: readonly string[] = []): ThreadPictureOptions => ({
     closed: closedOf(document, changes),
     flat,
-    router: options.router,
+    router: strategy.router,
     proposalRouter: options.proposalRouter,
-    curve: options.curve,
+    curve: strategy.curve,
     force: options.force,
     start: options.start,
     aspect,
@@ -488,8 +499,8 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
   const images = createImageStore({ onReady: () => stage?.refresh() });
   const content = createPictureContent(thread.picture, { looks: threadLooks(() => ({ thread, proposals, part: chooser(), hint })), images: images.get });
 
-  /** The options of the routes of the proposals that the view adds after the start. */
-  const routeOptions: ThreadRouteOptions = { proposalRouter: options.proposalRouter, curve: options.curve };
+  /** This function gives the options of the routes of the proposals that the view adds after the start. */
+  const routeOptions = (): ThreadRouteOptions => ({ proposalRouter: options.proposalRouter, curve: strategy.curve });
   /** The router of the proposals of a large picture. It keeps the ways around the boxes between two selections. */
   let router: ProposalRouter | undefined;
   /** The places of the picture for which `planRouter` made its plan. */
@@ -503,7 +514,7 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
       router.dispose();
       router = undefined;
     }
-    return (router ??= proposalRouter(thread, routeOptions));
+    return (router ??= proposalRouter(thread, routeOptions()));
   };
 
   /**
@@ -512,7 +523,7 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
    */
   const routeProposals = (): boolean => {
     // A picture with a route for each proposal needs no router.
-    const next = withProposals(thread, routedProposals(thread.document, shownParts(), proposals), routeOptions, thread.proposals === "each" ? undefined : routerOf());
+    const next = withProposals(thread, routedProposals(thread.document, shownParts(), proposals), routeOptions(), thread.proposals === "each" ? undefined : routerOf());
     if (next === thread) return false;
     thread = next;
     // The boxes are the same, so the colors change in a short time, and each new line comes into the picture.
@@ -1130,6 +1141,18 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
       if (JSON.stringify(next) === JSON.stringify(legend)) return;
       legend = next;
       remake(thread.source);
+    },
+    setLines(next) {
+      const read = readLines(next.router, next.curve, strategy);
+      if (read.router === strategy.router && read.curve === strategy.curve) return;
+      strategy = read;
+      // The router of the proposals has the old curve.
+      router?.dispose();
+      router = undefined;
+      remake(thread.source);
+    },
+    lines() {
+      return { strategy, read: measureLines(thread, strategy) };
     },
     setTheme(theme) {
       setColors(theme);

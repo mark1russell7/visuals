@@ -1,11 +1,12 @@
-import { curveOf, curveSpace, inputGraph, nearestSide, ROUTERS, routerSession, SIDE_NORMAL, type CurveOptions, type Graph, type Result, type Router } from "@mark1russell7/highways";
+import { curveOf, curveSpace, inputGraph, nearestSide, routerSession, SIDE_NORMAL, type CurveOptions, type Graph, type Result, type Router } from "@mark1russell7/highways";
 import { flattenInput, topBoxes, type LayoutBox, type LayoutEdge, type PictureRouteSource } from "@mark1russell7/layout-contract";
+import { DEFAULT_LINES, lineRouter } from "./lines.ts";
 
 /** The options of `routeThread`. */
 export interface RouteOptions {
-  /** The name of a router of `highways`. The default is `corners`. A name that is not a router gives the first router. */
+  /** The name of a router of the catalog (refer to `lineRouter`). The default is `corners`. A name that is not a router gives the first router. */
   readonly router?: string | undefined;
-  /** The curve through the points of each route. The default is `spline`. */
+  /** The curve through the points of each route. The default is the curve of `DEFAULT_LINES`. */
   readonly curve?: CurveOptions["type"] | undefined;
   /**
    * With `true`, the edges to one target are one collection. A router with shared ways gives them one trunk.
@@ -70,12 +71,10 @@ function groundOf(id: string, boxes: readonly LayoutBox[], edges: readonly Layou
   const flat = flattenInput({ schema: "layout-input/1", id, boxes: boxes.filter((box) => placed.has(top.get(box.id) ?? box.id) && placed.has(box.id)), edges: sent });
   if ((flat.edges ?? []).length === 0) return undefined;
   const graph = inputGraph(flat);
-  const router = ROUTERS.find((entry) => entry.name === (options.router ?? "corners")) ?? ROUTERS[0];
-  if (router === undefined) return undefined;
   return {
-    router,
+    router: lineRouter(options.router ?? "corners"),
     graph,
-    type: options.curve ?? "spline",
+    type: options.curve ?? DEFAULT_LINES.curve,
     ends: new Map((flat.edges ?? []).map((edge) => [edge.id, edge])),
     boxOf: new Map(graph.nodes.map((node) => [node.id, node.box])),
     space: curveSpace(graph.nodes.map((node) => node.box)),
@@ -126,6 +125,22 @@ function curved(result: Result, ground: Ground, before?: CurveKeep["curves"], ke
 export function routeThread(id: string, boxes: readonly LayoutBox[], edges: readonly LayoutEdge[], options: RouteOptions = {}): PictureRouteSource[] {
   const ground = groundOf(id, boxes, edges, options);
   return ground === undefined ? [] : curved(ground.router.route(ground.graph), ground);
+}
+
+/** The routes of a router and their curves, with the graph that the router read. The measures of `highways` read them. */
+export interface RouteCurves {
+  readonly graph: Graph;
+  readonly result: Result;
+  /** This function gives the curve of each route for a type of curve, by the id of its edge. */
+  curves(type: CurveOptions["type"]): ReadonlyMap<string, NonNullable<PictureRouteSource["path"]>>;
+}
+
+/** This function gives the routes of `routeThread` in the form that the measures of `highways` read. It gives `undefined` when no edge can have a route. */
+export function routeCurves(id: string, boxes: readonly LayoutBox[], edges: readonly LayoutEdge[], options: Omit<RouteOptions, "curve"> = {}): RouteCurves | undefined {
+  const ground = groundOf(id, boxes, edges, options);
+  if (ground === undefined) return undefined;
+  const result = ground.router.route(ground.graph);
+  return { graph: ground.graph, result, curves: (type) => new Map(curved(result, { ...ground, type }).flatMap(({ edge, path }) => (path === undefined ? [] : [[edge, path] as const]))) };
 }
 
 /**
