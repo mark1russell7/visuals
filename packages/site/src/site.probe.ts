@@ -1203,4 +1203,27 @@ check("the table has the cards of the second sample", rangesRows().length === 5 
 click(rangesSample("levels"));
 check("the first sample of the range cards comes back", await until(() => rangesRows().length === 4 && text(RANGES_SUMMARY) === RANGES_LINE), [rangesRows().length, text(RANGES_SUMMARY)]);
 
+/**
+ * This function gives the controls of the page that have no name for a person who does not see them.
+ * A name is an aria-label, the text of aria-labelledby, the text of a label, a title, or the text in the control.
+ */
+const nameless = (): string[] =>
+  $$("a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=slider], [role=checkbox], [role=switch], [role=tab]")
+    .filter((control) => {
+      const byId = (control.getAttribute("aria-labelledby") ?? "").split(/\s+/).map((id) => (id === "" ? "" : (document.getElementById(id)?.textContent ?? "")));
+      const labels = [...((control as HTMLInputElement).labels ?? [])].map((each) => each.textContent);
+      const images = [...control.querySelectorAll("img[alt], svg[aria-label]")].map((each) => each.getAttribute("alt") ?? each.getAttribute("aria-label") ?? "");
+      const texts = control instanceof HTMLSelectElement ? [] : [control.textContent];
+      return [control.getAttribute("aria-label") ?? "", control.title, ...byId, ...labels, ...images, ...texts].every((name) => name.trim() === "");
+    })
+    .map((control) => control.outerHTML.slice(0, 120));
+check("each control of the page has a name", nameless().length === 0, nameless());
+
+// The check above must find a control with no name: the probe takes the name from the button of the scrubber and gives it back.
+const named = $(PLAY);
+const itsName = named?.getAttribute("aria-label") ?? "";
+named?.removeAttribute("aria-label");
+check("the check of the names finds a button that lost its name", itsName !== "" && nameless().length === 1, nameless());
+named?.setAttribute("aria-label", itsName);
+
 export {};
