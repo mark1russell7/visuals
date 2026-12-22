@@ -1,5 +1,6 @@
-import { addPoints3, distance3, scalePoint3, subtractPoints3, type Point3 } from "@mark1russell7/layout-contract";
+import type { Point3 } from "@mark1russell7/layout-contract";
 import type { Frame } from "../marks/mark.ts";
+import { pathPart, pathStarts, pointBetween3 } from "../marks/path.ts";
 import { facePoint, type BeamMark, type BeltItem, type BeltMark, type BlockMark, type CapacityState, type DialMark, type SlotsMark } from "./mark.ts";
 
 const clamp = (value: number, low: number, high: number): number => Math.min(Math.max(value, low), high);
@@ -118,14 +119,8 @@ export interface BeltPlace {
 
 /** This function gives the path of a belt with its lengths. */
 export function beltTrack(mark: BeltMark): BeltTrack {
-  const starts: number[] = [];
-  let length = 0;
-  mark.path.forEach((frame, index) => {
-    const before = mark.path[index - 1];
-    if (before !== undefined) length += distance3(before.at, frame.at);
-    starts.push(length);
-  });
-  return { path: mark.path, starts, length };
+  const starts = pathStarts(mark.path.map((frame) => frame.at));
+  return { path: mark.path, starts, length: starts.at(-1) ?? 0 };
 }
 
 /** This function gives the time at which an item leaves a belt, in seconds. The item needs the length divided by the speed, after its start. */
@@ -135,16 +130,11 @@ export function beltLeave(mark: BeltMark, item: BeltItem, track: BeltTrack = bel
 
 /** This function gives the point of a belt at a distance from its start, with the index of its segment. */
 export function beltPoint(track: BeltTrack, distance: number): { readonly at: Point3; readonly segment: number } {
-  const { path, starts } = track;
-  let segment = 0;
-  while (segment < path.length - 2 && distance >= (starts[segment + 1] ?? Infinity)) segment += 1;
-  const from = path[segment];
-  const to = path[segment + 1];
+  const { segment, part } = pathPart(track.starts, distance);
+  const from = track.path[segment];
+  const to = track.path[segment + 1];
   if (from === undefined || to === undefined) throw new RangeError("A belt needs a path with 2 or more points.");
-  const start = starts[segment] ?? 0;
-  const span = (starts[segment + 1] ?? start) - start;
-  const part = span > 0 ? clamp((distance - start) / span, 0, 1) : 0;
-  return { at: addPoints3(from.at, scalePoint3(subtractPoints3(to.at, from.at), part)), segment };
+  return { at: pointBetween3(from.at, to.at, part), segment };
 }
 
 /**
@@ -205,5 +195,5 @@ export function beamPulses(mark: BeamMark, time: number): readonly number[] {
 
 /** This function gives the point of a beam at a place from 0 to 1. */
 export function beamPoint(mark: BeamMark, place: number): Point3 {
-  return addPoints3(mark.from.at, scalePoint3(subtractPoints3(mark.to.at, mark.from.at), place));
+  return pointBetween3(mark.from.at, mark.to.at, place);
 }

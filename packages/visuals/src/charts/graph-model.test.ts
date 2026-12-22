@@ -2,7 +2,7 @@ import { seedOf } from "@mark1russell7/rigor-generators";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { graphRoutes } from "./graph-routes.ts";
-import { GRAPH_NODE_LIMIT, checkGraph, graphPicture, graphPictureFaults, type GraphData, type GraphInput, type GraphPicture, type GraphLayoutOptions, type TreeData } from "./graph-model.ts";
+import { GRAPH_NODE_LIMIT, GRAPH_SIGN_SPACE, checkGraph, graphPicture, graphPictureFaults, type GraphData, type GraphInput, type GraphPicture, type GraphLayoutOptions, type TreeData } from "./graph-model.ts";
 
 const SYSTEM: GraphData = {
   nodes: [{ id: "web", label: "Web app" }, { id: "api" }, { id: "db", label: "Database" }, { id: "queue" }, { id: 5, label: "Worker" }],
@@ -41,6 +41,14 @@ describe("graphPicture", () => {
     expect(picture.edges.map((edge) => [edge.source, edge.target])).toEqual([[0, 1], [1, 2], [1, 3], [3, 4], [4, 2], [4, 1]]);
     expect(graphPictureFaults(picture, SYSTEM.nodes.length)).toEqual([]);
     expect(picture.nodes[4]).toMatchObject({ key: "5", label: "Worker" });
+  });
+
+  it.each(ROUTERS)("gives a node with a state more width for its sign, and the picture stays correct (%s)", (_, options) => {
+    const nodes = SYSTEM.nodes.map((node, index) => (index === 1 ? { ...node, state: "down", tone: "critical" as const } : node));
+    const [plain, stated] = [pictureOf({ shape: "graph", data: SYSTEM }, options), pictureOf({ shape: "graph", data: { ...SYSTEM, nodes } }, options)];
+    expect(stated.nodes.map((node, index) => Math.round(node.box.w - (plain.nodes[index]?.box.w ?? 0)))).toEqual([0, GRAPH_SIGN_SPACE, 0, 0, 0]);
+    expect(stated.nodes.map((node) => node.state)).toEqual([undefined, { word: "down", tone: "critical" }, undefined, undefined, undefined]);
+    expect(graphPictureFaults(stated, nodes.length)).toEqual([]);
   });
 
   it.each(ROUTERS)("gives each node of a forest one box, and an edge from each parent to each child (%s)", (_, options) => {

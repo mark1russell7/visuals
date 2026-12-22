@@ -105,12 +105,64 @@
         <button type="button" data-view="plan">Plan</button>
         <button type="button" data-view="front">Front</button>
       </div>
-      <p id="capacity-hint" class="hint">Drag to turn the picture. Point at a job in the computer, and the line gives the name of the job, not of the glass around it. Move the time, and the jobs of the queue move.</p>
+      <p id="capacity-hint" class="hint">Drag to turn the picture. Point at a job in the computer, and the line gives the name of the job, not of the glass around it. Move the time, and the jobs of the queue and the packets of the switch move.</p>
     </div>
 
     <div class="panel">
       <ul id="capacity-cards" class="capacity-cards" aria-label="The same marks as flat pictures"></ul>
       <p class="note">Sample data. The computer and each value are made up.</p>
+    </div>
+  </section>
+
+  <section class="plate plate-zoom" aria-label="A live zoom through three levels">
+    <div class="title">
+      <h2>One box, then the boxes in it</h2>
+      <p class="lead">From far away, a computer is one box. Come nearer, and it opens: its machines and its network card come out. Come nearer again, and you see the jobs and the queues.</p>
+    </div>
+
+    <div class="chart">
+      <div id="zoom" class="zoom">
+        <noscript><p class="note">The picture needs JavaScript.</p></noscript>
+      </div>
+      <p id="zoom-readout" class="readout"></p>
+      <div id="zoom-stops" class="views" role="group" aria-label="Boxes of the zoom"></div>
+      <p id="zoom-hint" class="hint">Select a box to go to it, or scroll to come nearer. A box closes again when you go away from it.</p>
+    </div>
+
+    <div class="panel">
+      <ol id="zoom-path" class="zoom-path" aria-label="The way to the chosen box"></ol>
+      <div id="zoom-flat" class="zoom-flat"></div>
+      <p class="note">Sample data. The computers and each value are made up.</p>
+    </div>
+  </section>
+
+  <section class="plate plate-lens" aria-label="A live fault on the way of a request">
+    <div class="title">
+      <h2>One fault, seen at each level</h2>
+      <p class="lead">A wire between two computers goes out. Each level of the computer finds the fault at its own time, and some levels do not find it.</p>
+    </div>
+
+    <div class="chart">
+      <div id="lens" class="lens">
+        <noscript><p class="note">The picture needs JavaScript.</p></noscript>
+      </div>
+      <p id="lens-readout" class="readout lens-readout"></p>
+      <div id="lens-time" class="lens-time"></div>
+      <div id="lens-outages" class="views" role="group" aria-label="The time that the wire is out">
+        <button type="button" data-outage="5" aria-pressed="true">Out for 5 s</button>
+        <button type="button" data-outage="45" aria-pressed="false">Out for 45 s</button>
+        <button type="button" data-outage="always" aria-pressed="false">Out for good</button>
+      </div>
+      <p class="views"><button type="button" id="lens-tour-open">Take the tour</button></p>
+      <div id="lens-tour" class="lens-tour"></div>
+      <p id="lens-hint" class="hint">Play the story. A plane fills until its level has an answer. The request waits in the kernel, and each lost retry ends on the wire.</p>
+    </div>
+
+    <div class="panel">
+      <div id="lens-lanes"></div>
+      <h3 class="lens-title">Which parts have a lens</h3>
+      <div id="lens-coverage"></div>
+      <p class="note">Sample data. The computers and each time are made up.</p>
     </div>
   </section>
 

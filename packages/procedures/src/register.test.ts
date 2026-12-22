@@ -5,12 +5,12 @@ import { expect, it } from "vitest";
 const registered = (): string[] =>
   PROCEDURE_REGISTRY.getAll()
     .map((procedure) => procedure.path.join("."))
-    .filter((path) => /^(?:capacity|charts)\./.test(path))
+    .filter((path) => /^(?:capacity|charts|lens|tokens|tour|zoom)\./.test(path))
     .sort();
 
 it("registers the procedures only with the import of register", async () => {
   await import("./index.ts");
   expect(registered()).toEqual([]);
   await import("./register.ts");
-  expect(registered()).toEqual(["capacity.check", "capacity.picture", "capacity.text", "charts.dag", "charts.dagSpread", "charts.dots", "charts.fan", "charts.fit", "charts.flow", "charts.heat", "charts.held", "charts.lanes", "charts.line", "charts.queue", "charts.rollout", "charts.table", "charts.window", "charts.workLanes"]);
+  expect(registered()).toEqual(["capacity.check", "capacity.picture", "capacity.text", "charts.dag", "charts.dagSpread", "charts.dots", "charts.fan", "charts.fit", "charts.flow", "charts.heat", "charts.held", "charts.lanes", "charts.line", "charts.queue", "charts.rollout", "charts.table", "charts.window", "charts.workLanes", "lens.coverage", "lens.states", "tokens.check", "tokens.place", "tour.check", "zoom.boxes"]);
 });

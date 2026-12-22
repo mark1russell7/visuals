@@ -13,7 +13,7 @@ export interface GraphSample {
   readonly input: GraphInput;
 }
 
-/** The samples of the graph view: a graph of services, a tree of teams, and a graph with an edge to a missing node. */
+/** The samples of the graph view: services, jobs with their states, a tree of teams, and a graph with a fault. */
 export const GRAPH_SAMPLES: readonly GraphSample[] = [
   {
     id: "services",
@@ -41,6 +41,35 @@ export const GRAPH_SAMPLES: readonly GraphSample[] = [
           { source: "queue", target: "mail" },
           { source: "stock", target: "db" },
           { source: "pay", target: "db" },
+        ],
+      },
+    },
+  },
+  {
+    id: "jobs",
+    title: "The jobs of a release",
+    name: "Jobs",
+    read: "Each arrow goes from a job to a job that waits for it. The sign in a box tells the state of the job.",
+    input: {
+      shape: "graph",
+      data: {
+        nodes: [
+          { id: "types", label: "Types", state: "done", tone: "good" },
+          { id: "units", label: "Unit tests", state: "done", tone: "good" },
+          { id: "build", label: "Build", state: "running", tone: "warning" },
+          { id: "browser", label: "Browser tests", state: "failed", tone: "critical" },
+          { id: "size", label: "Size budget", state: "waits", tone: "unknown" },
+          { id: "publish", label: "Publish", state: "waits", tone: "unknown" },
+          { id: "notes", label: "Notes", state: "late", tone: "serious" },
+        ],
+        edges: [
+          { source: "types", target: "build" },
+          { source: "units", target: "build" },
+          { source: "types", target: "browser" },
+          { source: "build", target: "size" },
+          { source: "size", target: "publish" },
+          { source: "browser", target: "publish" },
+          { source: "notes", target: "publish" },
         ],
       },
     },

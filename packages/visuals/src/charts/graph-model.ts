@@ -8,6 +8,7 @@
 import { fitText, layout, type EdgeSpec, type GraphRouter, type NodeSpec } from "ireko";
 import type { Rect } from "@mark1russell7/layout-contract";
 import { isRecord } from "@mark1russell7/optional/read";
+import { fitChipOf, type FitChip, type FitTone } from "./fit-chip.ts";
 import type { ChartOmission } from "./parts.ts";
 
 /** The two shapes of the graph view. */
@@ -16,8 +17,16 @@ export type GraphShape = "graph" | "tree";
 /** The id of a node: a text or a finite number. Two ids with the same text are the same id. */
 export type GraphKey = string | number;
 
+/** The state of a node, for example of a job of a task graph. A node with no word and no tone has no sign. */
+export interface GraphNodeState {
+  /** The word of the state, for example "done" or "blocked". With no word, the state has the word of its tone. */
+  readonly state?: string | null | undefined;
+  /** The tone of the state in the status palette. Each tone has its own sign. With no tone, the state has the sign of `unknown`. */
+  readonly tone?: FitTone | null | undefined;
+}
+
 /** A node of the shape `graph`. */
-export interface GraphNodeRow {
+export interface GraphNodeRow extends GraphNodeState {
   readonly id: GraphKey;
   /** The text of the box. With no label, the box shows the id. */
   readonly label?: string | null | undefined;
@@ -37,7 +46,7 @@ export interface GraphData {
 }
 
 /** A node of the shape `tree`. A node with no parent is a root. */
-export interface TreeNodeRow {
+export interface TreeNodeRow extends GraphNodeState {
   readonly id: GraphKey;
   readonly parent?: GraphKey | null | undefined;
   readonly label?: string | null | undefined;
@@ -125,6 +134,8 @@ export interface GraphNodePicture {
   /** The text in the box: the label, cut at `GRAPH_TEXT_LIMIT` characters. */
   readonly text: string;
   readonly box: Rect;
+  /** The state of the node: its word and its tone. A node with no state has no value here. */
+  readonly state?: FitChip | undefined;
 }
 
 /** The route of one edge in the picture. */
@@ -203,6 +214,19 @@ const cut = (text: string): string => {
 interface CheckedNode {
   readonly key: string;
   readonly label: string;
+  readonly state?: FitChip | undefined;
+  /** The parts of the state that are not correct. The box shows the state all the same. */
+  readonly omissions?: readonly ChartOmission[];
+}
+
+/** This function gives the state of a node. A row with no word and no tone has no state. */
+function stateOf(row: Readonly<Record<string, unknown>>): Pick<CheckedNode, "state" | "omissions"> {
+  const { state, tone } = row;
+  const word = typeof state === "string" ? state.trim() : "";
+  if (word === "" && (tone === undefined || tone === null)) return {};
+  // The check of the chip examines the tone, so a tone that the palette does not have gives the tone `unknown`.
+  const { chip, faults } = fitChipOf({ word, tone: (tone ?? "unknown") as FitTone });
+  return { state: chip, omissions: faults.filter((fault) => fault.part === "tone") };
 }
 
 /** The data after the check: the nodes, and each link between two nodes by their indexes. */
@@ -239,7 +263,7 @@ function checkNodes(rows: unknown, faults: GraphFault[]): { readonly nodes: Chec
     }
     if (at.has(key)) faults.push({ code: "duplicate", part: `${part}.id`, message: `Two nodes have the id ${key}.` });
     else at.set(key, index);
-    nodes.push({ key, label: labelOf(row, key) });
+    nodes.push({ key, label: labelOf(row, key), ...stateOf(row) });
   });
   return { nodes, at };
 }
@@ -319,6 +343,9 @@ export function checkGraph(input: GraphInput): readonly GraphFault[] {
 /** The function that gives the size of a box from its text. */
 const measure = fitText({ fontSize: GRAPH_FONT_SIZE });
 
+/** The width that the sign of a state takes in a box, in CSS pixels: the sign and the space after it. */
+export const GRAPH_SIGN_SPACE = 18;
+
 /** This function gives the input of the layout engine for the data. */
 function layoutInput(shape: GraphShape, checked: Checked, direction: GraphDirection): { readonly root: NodeSpec; readonly edges: readonly EdgeSpec[] } {
   const side = direction === "right" ? "right" : "bottom";
@@ -361,10 +388,18 @@ function picture(shape: GraphShape, checked: Checked, options: GraphLayoutOption
       omissions.push({ part: `edges[${String(link.index)}]`, message: `The view does not draw the edge from the node ${checked.nodes[link.source]?.key ?? ""} to itself.` });
     }
   }
+  checked.nodes.forEach((node, index) => {
+    for (const { part, message } of node.omissions ?? []) omissions.push({ part: `nodes[${String(index)}].${part}`, message });
+  });
+  /** This function gives the size of a box: the size of its text, and the space of the sign of its state. */
+  const sizeOf = (node: NodeSpec): ReturnType<typeof measure> => {
+    const size = measure(node);
+    return size === undefined || checked.nodes[indexOf(node.id)]?.state === undefined ? size : { ...size, width: size.width + GRAPH_SIGN_SPACE };
+  };
   const result = layout(layoutInput(shape, checked, options.direction ?? "down"), {
     router: "avoid",
     treeEdges: "linked",
-    measure: (node) => (node.id === ROOT ? undefined : measure(node)),
+    measure: (node) => (node.id === ROOT ? undefined : sizeOf(node)),
     ...(options.router === undefined ? {} : { graphRouter: options.router }),
   });
   const errors = result.issues.filter((issue) => issue.severity === "error");
@@ -382,8 +417,8 @@ function picture(shape: GraphShape, checked: Checked, options: GraphLayoutOption
   const nodes = boxes
     .map((node): GraphNodePicture => {
       const index = indexOf(node.id);
-      const row = checked.nodes[index] ?? { key: "", label: "" };
-      return { index, key: row.key, label: row.label, text: node.label, box: { x: node.x - left, y: node.y - top, w: node.width, h: node.height } };
+      const row: CheckedNode = checked.nodes[index] ?? { key: "", label: "" };
+      return { index, key: row.key, label: row.label, text: node.label, box: { x: node.x - left, y: node.y - top, w: node.width, h: node.height }, ...(row.state === undefined ? {} : { state: row.state }) };
     })
     .sort((a, b) => a.index - b.index);
   const edges = routes

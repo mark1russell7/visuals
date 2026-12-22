@@ -16,7 +16,7 @@
  *   --chart-heat-high the strongest color of the scale of a heat map. Each step of the scale has a different lightness
  *   --chart-graph-height  the largest height of the picture of a graph or a tree. A larger picture becomes smaller to fit
  *   --chart-alert     the hatch of lanes, where the bars hold more than the capacity, the aging bar of an aged item of a queue, and a reference line of an alert
- *   --chart-good      the status palette: the sign of a fit chip of the tone good. A tone is a state, never a series
+ *   --chart-good      the status palette: the sign of a fit chip and of a state of a graph, of the tone good. A tone is a state, never a series
  *   --chart-warning   the sign of a fit chip of the tone warning
  *   --chart-serious   the sign of a fit chip of the tone serious
  *   --chart-critical  the sign of a fit chip of the tone critical, and the gap of a held bar. The default is --chart-alert
@@ -1407,19 +1407,27 @@
   white-space: nowrap;
 }
 
-.visuals-chip[data-tone="good"] {
+.visuals-graph-sign {
+  --_tone: var(--_quiet);
+}
+
+.visuals-chip[data-tone="good"],
+.visuals-graph-sign[data-tone="good"] {
   --_tone: var(--_good);
 }
 
-.visuals-chip[data-tone="warning"] {
+.visuals-chip[data-tone="warning"],
+.visuals-graph-sign[data-tone="warning"] {
   --_tone: var(--_warning);
 }
 
-.visuals-chip[data-tone="serious"] {
+.visuals-chip[data-tone="serious"],
+.visuals-graph-sign[data-tone="serious"] {
   --_tone: var(--_serious);
 }
 
-.visuals-chip[data-tone="critical"] {
+.visuals-chip[data-tone="critical"],
+.visuals-graph-sign[data-tone="critical"] {
   --_tone: var(--_critical);
 }
 
@@ -1430,7 +1438,8 @@
   overflow: visible;
 }
 
-.visuals-chip-shape {
+.visuals-chip-shape,
+.visuals-graph-sign {
   fill: var(--_tone);
   stroke: var(--_tone);
   stroke-width: 1.75px;
@@ -1441,7 +1450,10 @@
 /* The check, the cross and the ring are lines. */
 .visuals-chip[data-tone="good"] .visuals-chip-shape,
 .visuals-chip[data-tone="critical"] .visuals-chip-shape,
-.visuals-chip[data-tone="unknown"] .visuals-chip-shape {
+.visuals-chip[data-tone="unknown"] .visuals-chip-shape,
+.visuals-graph-sign[data-tone="good"],
+.visuals-graph-sign[data-tone="critical"],
+.visuals-graph-sign[data-tone="unknown"] {
   fill: none;
 }
 
@@ -1594,6 +1606,7 @@
   direction: ltr;
 }
 
+.visuals-graph-legend[hidden],
 .visuals-graph-plot[hidden],
 .visuals-graph-message[hidden],
 .visuals-graph-readout[hidden],
@@ -1645,6 +1658,17 @@
 .visuals-graph-node[data-chosen="true"] .visuals-graph-box {
   fill: color-mix(in srgb, var(--_series-1) 16%, var(--_surface));
   stroke-width: 2.5px;
+}
+
+.visuals-graph-sign {
+  pointer-events: none;
+}
+
+.visuals-graph-key {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  overflow: visible;
 }
 
 .visuals-graph-label {

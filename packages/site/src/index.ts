@@ -8,6 +8,7 @@ import { startFlow } from "./flow-demo.ts";
 import { startGraph } from "./graph-demo.ts";
 import { startHeat } from "./heat-demo.ts";
 import { startLanes } from "./lanes-demo.ts";
+import { startLens } from "./lens-demo.ts";
 import { startLine } from "./line-demo.ts";
 import { startLinked } from "./linked-demo.ts";
 import { startTimeline } from "./timeline-demo.ts";
@@ -15,6 +16,7 @@ import { startQueue } from "./queue-demo.ts";
 import { startRanges } from "./ranges-demo.ts";
 import { startRoom } from "./room.ts";
 import { startScheduler } from "./scheduler-demo.ts";
+import { startZoom } from "./zoom-demo.ts";
 
 setupTheme(byId<HTMLButtonElement>("theme"), "theme");
 
@@ -54,6 +56,27 @@ startCapacity({
   views: byId("capacity-views"),
   hint: byId("capacity-hint"),
   cards: byId("capacity-cards"),
+});
+
+startZoom({
+  picture: byId("zoom"),
+  flat: byId("zoom-flat"),
+  path: byId("zoom-path"),
+  stops: byId("zoom-stops"),
+  readout: byId("zoom-readout"),
+  hint: byId("zoom-hint"),
+});
+
+startLens({
+  picture: byId("lens"),
+  readout: byId("lens-readout"),
+  time: byId("lens-time"),
+  outages: byId("lens-outages"),
+  tourOpen: byId<HTMLButtonElement>("lens-tour-open"),
+  tour: byId("lens-tour"),
+  lanes: byId("lens-lanes"),
+  coverage: byId("lens-coverage"),
+  hint: byId("lens-hint"),
 });
 
 startFan({

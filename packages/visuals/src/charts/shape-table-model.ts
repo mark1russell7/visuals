@@ -22,6 +22,8 @@ export interface ShapeTableField {
   readonly kind: ShapeTableKind;
   /** A row can leave out an optional field. The table has no column for a field that no row has. */
   readonly optional?: boolean;
+  /** The view of the shape reads this field, and the registry of splay does not have it. An extra field is also optional. */
+  readonly extra?: boolean;
 }
 
 /** The table of one part of a shape, for example the edges of a graph. */
@@ -113,6 +115,8 @@ export interface ShapeTable {
 
 const column = (field: string, name: string, kind: ShapeTableKind): ShapeTableField => ({ field, name, kind });
 const maybe = (field: string, name: string, kind: ShapeTableKind): ShapeTableField => ({ field, name, kind, optional: true });
+/** The state of a node: a word and its tone. The graph view and the tree view show it. */
+const STATE: readonly ShapeTableField[] = [{ ...maybe("state", "State", "text"), extra: true }, { ...maybe("tone", "Tone", "text"), extra: true }];
 const spec = (title: string, ...parts: readonly ShapeTablePartSpec[]): ShapeTableSpec => ({ title, parts });
 const part = (name: string, title: string, ...columns: readonly ShapeTableField[]): ShapeTablePartSpec => ({ name, title, columns });
 
@@ -126,10 +130,10 @@ export const SHAPE_TABLES: Readonly<Record<string, ShapeTableSpec>> = {
   distribution: spec("Distribution", part("values", "Values", column("value", "Value", "number"))),
   graph: spec(
     "Graph",
-    part("nodes", "Nodes", column("id", "Id", "key"), maybe("label", "Label", "text")),
+    part("nodes", "Nodes", column("id", "Id", "key"), maybe("label", "Label", "text"), ...STATE),
     part("edges", "Edges", column("source", "From", "key"), column("target", "To", "key"), maybe("weight", "Weight", "number")),
   ),
-  tree: spec("Tree", part("nodes", "Nodes", column("id", "Id", "key"), maybe("parent", "Parent", "key"), maybe("label", "Label", "text"), maybe("value", "Value", "number"))),
+  tree: spec("Tree", part("nodes", "Nodes", column("id", "Id", "key"), maybe("parent", "Parent", "key"), maybe("label", "Label", "text"), maybe("value", "Value", "number"), ...STATE)),
   table: spec("Table", part("rows", "Rows")),
   lanes: spec("Lanes", part("spans", "Spans", column("lane", "Lane", "text"), column("start", "Start", "time"), column("end", "End", "time"), maybe("label", "Label", "text"))),
   flow: spec("Flow", part("links", "Amounts", column("source", "From", "text"), column("target", "To", "text"), column("amount", "Amount", "number"))),
@@ -185,7 +189,7 @@ export function shapeTableGaps(shapes: readonly ShapeRecord[]): readonly string[
         if (head === undefined) gaps.push(`The table of ${shape.id} has no column ${at}.`);
         else if (kindText(head) !== kindText(field)) gaps.push(`The column ${at} of ${shape.id} is not the field of the shape: ${kindText(head)} and ${kindText(field)}.`);
       }
-      for (const head of table.columns) if (!one.fields.some((field) => field.name === head.field)) gaps.push(`The shape ${shape.id} has no field ${one.name}.${head.field}.`);
+      for (const head of table.columns) if (head.extra !== true && !one.fields.some((field) => field.name === head.field)) gaps.push(`The shape ${shape.id} has no field ${one.name}.${head.field}.`);
     }
     for (const table of known.parts) if (!shape.parts.some((one) => one.name === table.name)) gaps.push(`The shape ${shape.id} has no part ${table.name}.`);
   }

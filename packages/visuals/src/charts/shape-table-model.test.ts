@@ -188,6 +188,11 @@ describe("shapeTableGaps", () => {
     expect(Object.keys(SHAPE_TABLES).sort()).toEqual(SHAPES.map((shape) => shape.id).sort());
   });
 
+  it("has the state of a node as an extra field, and shows it only for data with a state", () => {
+    expect(headsOf(tableOf("graph", { nodes: [{ id: "a", state: "done", tone: "good" }], edges: [] }))).toEqual(["Id", "State", "Tone"]);
+    expect(headsOf(tableOf("tree", { nodes: [{ id: "a" }] }))).toEqual(["Id"]);
+  });
+
   it("tells a shape that has no table", () => {
     expect(shapeTableGaps([...SHAPES, { id: "ring", parts: [{ name: "arcs", fields: [] }] }])).toEqual(["The shape ring has no table."]);
   });

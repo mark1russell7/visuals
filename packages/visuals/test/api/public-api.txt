@@ -159,13 +159,13 @@ regionView: build/space.chunk.d.ts#regionView
 
 ## ./marks (build/marks.d.ts): names
 
-ARC_SHAPES: build/arcs.chunk.d.ts#ARC_SHAPES
-ARC_STYLES: build/arcs.chunk.d.ts#ARC_STYLES
-type ArcBeam: build/arcs.chunk.d.ts#ArcBeam
-type ArcOptions: build/arcs.chunk.d.ts#ArcOptions
-type ArcShape: build/arcs.chunk.d.ts#ArcShape
-type ArcStyle: build/arcs.chunk.d.ts#ArcStyle
-DIRECTION_TOLERANCE: build/part.chunk.d.ts#DIRECTION_TOLERANCE
+ARC_SHAPES: build/tokens.chunk.d.ts#ARC_SHAPES
+ARC_STYLES: build/tokens.chunk.d.ts#ARC_STYLES
+type ArcBeam: build/tokens.chunk.d.ts#ArcBeam
+type ArcOptions: build/tokens.chunk.d.ts#ArcOptions
+type ArcShape: build/tokens.chunk.d.ts#ArcShape
+type ArcStyle: build/tokens.chunk.d.ts#ArcStyle
+DIRECTION_TOLERANCE: build/tokens.chunk.d.ts#DIRECTION_TOLERANCE
 type FieldMark: build/mark.chunk.d.ts#FieldMark
 type FieldScale: build/mark.chunk.d.ts#FieldScale
 type Frame: build/mark.chunk.d.ts#Frame
@@ -195,10 +195,19 @@ type PointMark: build/mark.chunk.d.ts#PointMark
 type RunMark: build/mark.chunk.d.ts#RunMark
 SHAPE_OUTLINES: build/mark.chunk.d.ts#SHAPE_OUTLINES
 type ShapeOutline: build/mark.chunk.d.ts#ShapeOutline
-arcBeams: build/arcs.chunk.d.ts#arcBeams
-arcPoints: build/arcs.chunk.d.ts#arcPoints
+type TokenFault: build/tokens.chunk.d.ts#TokenFault
+type TokenFaultCode: build/tokens.chunk.d.ts#TokenFaultCode
+type TokenHop: build/tokens.chunk.d.ts#TokenHop
+type TokenLink: build/tokens.chunk.d.ts#TokenLink
+type TokenLinkOptions: build/tokens.chunk.d.ts#TokenLinkOptions
+type TokenMark: build/tokens.chunk.d.ts#TokenMark
+type TokenPlace: build/tokens.chunk.d.ts#TokenPlace
+type TokenTiming: build/tokens.chunk.d.ts#TokenTiming
+arcBeams: build/tokens.chunk.d.ts#arcBeams
+arcPoints: build/tokens.chunk.d.ts#arcPoints
 checkMarks: build/marks.d.ts#checkMarks
 checkParts: build/part.chunk.d.ts#checkParts
+checkTokens: build/tokens.chunk.d.ts#checkTokens
 fieldCellCenter: build/mark.chunk.d.ts#fieldCellCenter
 fieldRowStep: build/mark.chunk.d.ts#fieldRowStep
 fieldValue: build/mark.chunk.d.ts#fieldValue
@@ -209,51 +218,60 @@ portFrame: build/part.chunk.d.ts#portFrame
 portPlan: build/part.chunk.d.ts#portPlan
 portRecord: build/part.chunk.d.ts#portRecord
 shapeRing: build/mark.chunk.d.ts#shapeRing
+tokenHops: build/tokens.chunk.d.ts#tokenHops
+tokenLink: build/tokens.chunk.d.ts#tokenLink
+tokenPlace: build/tokens.chunk.d.ts#tokenPlace
+tokenSpan: build/tokens.chunk.d.ts#tokenSpan
+tokenTimes: build/tokens.chunk.d.ts#tokenTimes
 transformMarks: build/mark.chunk.d.ts#transformMarks
 
 ## ./markers (build/markers.d.ts): names
 
-type ArcsContent: build/markers.d.ts#ArcsContent
-type ArcsContentOptions: build/markers.d.ts#ArcsContentOptions
-type ArcsTheme: build/markers.d.ts#ArcsTheme
-type MarkersContent: build/content.chunk.d.ts#MarkersContent
-type MarkersOptions: build/content.chunk.d.ts#MarkersOptions
-type MarkersTheme: build/content.chunk.d.ts#MarkersTheme
-SIGN_RADIUS: build/content.chunk.d.ts#SIGN_RADIUS
-createArcs: build/markers.d.ts#createArcs
-createMarkers: build/content.chunk.d.ts#createMarkers
-signReach: build/content.chunk.d.ts#signReach
+type ArcsContent: build/arcs.chunk.d.ts#ArcsContent
+type ArcsContentOptions: build/arcs.chunk.d.ts#ArcsContentOptions
+type ArcsTheme: build/arcs.chunk.d.ts#ArcsTheme
+type MarkersContent: build/content.chunk2.d.ts#MarkersContent
+type MarkersOptions: build/content.chunk2.d.ts#MarkersOptions
+type MarkersTheme: build/content.chunk2.d.ts#MarkersTheme
+SIGN_RADIUS: build/content.chunk2.d.ts#SIGN_RADIUS
+type TokensContent: build/markers.d.ts#TokensContent
+type TokensOptions: build/markers.d.ts#TokensOptions
+type TokensTheme: build/markers.d.ts#TokensTheme
+createArcs: build/arcs.chunk.d.ts#createArcs
+createMarkers: build/content.chunk2.d.ts#createMarkers
+createTokens: build/markers.d.ts#createTokens
+signReach: build/content.chunk2.d.ts#signReach
 
 ## ./capacity (build/capacity.d.ts): names
 
-BLOCK_GAP: build/picture.chunk.d.ts#BLOCK_GAP
-type BeamMark: build/picture.chunk.d.ts#BeamMark
-type BeltCounts: build/picture.chunk.d.ts#BeltCounts
-type BeltItem: build/picture.chunk.d.ts#BeltItem
-type BeltMark: build/picture.chunk.d.ts#BeltMark
-type BeltPlace: build/picture.chunk.d.ts#BeltPlace
-type BeltTrack: build/picture.chunk.d.ts#BeltTrack
-type BlockFill: build/picture.chunk.d.ts#BlockFill
-type BlockMark: build/picture.chunk.d.ts#BlockMark
-type BlockPart: build/picture.chunk.d.ts#BlockPart
+BLOCK_GAP: build/picture.chunk2.d.ts#BLOCK_GAP
+type BeamMark: build/mark.chunk2.d.ts#BeamMark
+type BeltCounts: build/picture.chunk2.d.ts#BeltCounts
+type BeltItem: build/mark.chunk2.d.ts#BeltItem
+type BeltMark: build/mark.chunk2.d.ts#BeltMark
+type BeltPlace: build/picture.chunk2.d.ts#BeltPlace
+type BeltTrack: build/picture.chunk2.d.ts#BeltTrack
+type BlockFill: build/picture.chunk2.d.ts#BlockFill
+type BlockMark: build/mark.chunk2.d.ts#BlockMark
+type BlockPart: build/picture.chunk2.d.ts#BlockPart
 CAPACITY_FAULT_CODES: build/capacity.d.ts#CAPACITY_FAULT_CODES
-CAPACITY_STATES: build/picture.chunk.d.ts#CAPACITY_STATES
-CAPACITY_TYPES: build/picture.chunk.d.ts#CAPACITY_TYPES
-CAPACITY_WORDS: build/picture.chunk.d.ts#CAPACITY_WORDS
-type CapacityColors: build/picture.chunk.d.ts#CapacityColors
+CAPACITY_STATES: build/mark.chunk2.d.ts#CAPACITY_STATES
+CAPACITY_TYPES: build/mark.chunk2.d.ts#CAPACITY_TYPES
+CAPACITY_WORDS: build/picture.chunk2.d.ts#CAPACITY_WORDS
+type CapacityColors: build/picture.chunk2.d.ts#CapacityColors
 type CapacityFault: build/capacity.d.ts#CapacityFault
 type CapacityFaultCode: build/capacity.d.ts#CapacityFaultCode
-type CapacityMark: build/picture.chunk.d.ts#CapacityMark
-type CapacityPicture: build/picture.chunk.d.ts#CapacityPicture
-type CapacityPictureOptions: build/picture.chunk.d.ts#CapacityPictureOptions
-type CapacityState: build/picture.chunk.d.ts#CapacityState
-type CapacityText: build/picture.chunk.d.ts#CapacityText
-type CapacityTextOptions: build/picture.chunk.d.ts#CapacityTextOptions
-type CapacityType: build/picture.chunk.d.ts#CapacityType
-type CapacityWords: build/picture.chunk.d.ts#CapacityWords
-DIAL_START: build/picture.chunk.d.ts#DIAL_START
-DIAL_SWEEP: build/picture.chunk.d.ts#DIAL_SWEEP
-type DialMark: build/picture.chunk.d.ts#DialMark
+type CapacityMark: build/mark.chunk2.d.ts#CapacityMark
+type CapacityPicture: build/picture.chunk2.d.ts#CapacityPicture
+type CapacityPictureOptions: build/picture.chunk2.d.ts#CapacityPictureOptions
+type CapacityState: build/mark.chunk2.d.ts#CapacityState
+type CapacityText: build/picture.chunk2.d.ts#CapacityText
+type CapacityTextOptions: build/picture.chunk2.d.ts#CapacityTextOptions
+type CapacityType: build/mark.chunk2.d.ts#CapacityType
+type CapacityWords: build/picture.chunk2.d.ts#CapacityWords
+DIAL_START: build/picture.chunk2.d.ts#DIAL_START
+DIAL_SWEEP: build/picture.chunk2.d.ts#DIAL_SWEEP
+type DialMark: build/mark.chunk2.d.ts#DialMark
 type FloorRect: build/nest.chunk.d.ts#FloorRect
 type GateParts: build/capacity.d.ts#GateParts
 type LaneInput: build/capacity.d.ts#LaneInput
@@ -266,34 +284,38 @@ type NestOptions: build/nest.chunk.d.ts#NestOptions
 type NestParents: build/nest.chunk.d.ts#NestParents
 type NestPlace: build/nest.chunk.d.ts#NestPlace
 PART_WORDS: build/capacity.d.ts#PART_WORDS
-PULSE_RATE_MOST: build/picture.chunk.d.ts#PULSE_RATE_MOST
-PULSE_TIME: build/picture.chunk.d.ts#PULSE_TIME
+PULSE_RATE_MOST: build/picture.chunk2.d.ts#PULSE_RATE_MOST
+PULSE_TIME: build/picture.chunk2.d.ts#PULSE_TIME
 type PartPicture: build/capacity.d.ts#PartPicture
 type PartPictureOptions: build/capacity.d.ts#PartPictureOptions
 type PartWords: build/capacity.d.ts#PartWords
-type SlotsMark: build/picture.chunk.d.ts#SlotsMark
-type Solid: build/nest.chunk.d.ts#Solid
-type SolidOptions: build/nest.chunk.d.ts#SolidOptions
-type SolidRole: build/nest.chunk.d.ts#SolidRole
-beamPulses: build/picture.chunk.d.ts#beamPulses
-beltCounts: build/picture.chunk.d.ts#beltCounts
+type SlotsMark: build/mark.chunk2.d.ts#SlotsMark
+type Solid: build/solids.chunk.d.ts#Solid
+type SolidOptions: build/solids.chunk.d.ts#SolidOptions
+type SolidRole: build/solids.chunk.d.ts#SolidRole
+TOKEN_WORDS: build/capacity.d.ts#TOKEN_WORDS
+type TokenWords: build/capacity.d.ts#TokenWords
+type TokensPictureOptions: build/capacity.d.ts#TokensPictureOptions
+beamPulses: build/picture.chunk2.d.ts#beamPulses
+beltCounts: build/picture.chunk2.d.ts#beltCounts
 beltGate: build/capacity.d.ts#beltGate
-beltLeave: build/picture.chunk.d.ts#beltLeave
-beltPlaces: build/picture.chunk.d.ts#beltPlaces
-beltTrack: build/picture.chunk.d.ts#beltTrack
-blockFill: build/picture.chunk.d.ts#blockFill
-blockParts: build/picture.chunk.d.ts#blockParts
-capacityAnchor: build/nest.chunk.d.ts#capacityAnchor
-capacityExtent: build/nest.chunk.d.ts#capacityExtent
-capacitySigns: build/nest.chunk.d.ts#capacitySigns
-capacitySolids: build/nest.chunk.d.ts#capacitySolids
-capacityText: build/picture.chunk.d.ts#capacityText
-capacityView: build/nest.chunk.d.ts#capacityView
+beltLeave: build/picture.chunk2.d.ts#beltLeave
+beltPlaces: build/picture.chunk2.d.ts#beltPlaces
+beltTrack: build/picture.chunk2.d.ts#beltTrack
+blockFill: build/picture.chunk2.d.ts#blockFill
+blockParts: build/picture.chunk2.d.ts#blockParts
+capacityAnchor: build/solids.chunk.d.ts#capacityAnchor
+capacityExtent: build/solids.chunk.d.ts#capacityExtent
+capacitySigns: build/solids.chunk.d.ts#capacitySigns
+capacitySolids: build/solids.chunk.d.ts#capacitySolids
+capacityText: build/picture.chunk2.d.ts#capacityText
+capacityView: build/solids.chunk.d.ts#capacityView
 checkCapacity: build/capacity.d.ts#checkCapacity
 deepestNested: build/nest.chunk.d.ts#deepestNested
-dialAngle: build/picture.chunk.d.ts#dialAngle
-drawCapacity: build/picture.chunk.d.ts#drawCapacity
+dialAngle: build/picture.chunk2.d.ts#dialAngle
+drawCapacity: build/picture.chunk2.d.ts#drawCapacity
 drawPart: build/capacity.d.ts#drawPart
+drawTokens: build/capacity.d.ts#drawTokens
 flatNest: build/nest.chunk.d.ts#flatNest
 lanePaths: build/capacity.d.ts#lanePaths
 nestBox: build/nest.chunk.d.ts#nestBox
@@ -302,19 +324,20 @@ nestMark: build/nest.chunk.d.ts#nestMark
 nestParents: build/nest.chunk.d.ts#nestParents
 partBlock: build/capacity.d.ts#partBlock
 sliceRect: build/nest.chunk.d.ts#sliceRect
-slotCenter: build/picture.chunk.d.ts#slotCenter
-slotCounts: build/picture.chunk.d.ts#slotCounts
-slotRows: build/picture.chunk.d.ts#slotRows
-slotStates: build/picture.chunk.d.ts#slotStates
+slotCenter: build/picture.chunk2.d.ts#slotCenter
+slotCounts: build/picture.chunk2.d.ts#slotCounts
+slotRows: build/picture.chunk2.d.ts#slotRows
+slotStates: build/mark.chunk2.d.ts#slotStates
 spreadValues: build/capacity.d.ts#spreadValues
-transformCapacity: build/picture.chunk.d.ts#transformCapacity
+tokenLine: build/capacity.d.ts#tokenLine
+transformCapacity: build/mark.chunk2.d.ts#transformCapacity
 
 ## ./capacity-stage (build/capacity-stage.d.ts): names
 
-type CapacityContent: build/capacity-stage.d.ts#CapacityContent
-type CapacityOptions: build/capacity-stage.d.ts#CapacityOptions
-type CapacityTheme: build/capacity-stage.d.ts#CapacityTheme
-createCapacity: build/capacity-stage.d.ts#createCapacity
+type CapacityContent: build/content.chunk.d.ts#CapacityContent
+type CapacityOptions: build/content.chunk.d.ts#CapacityOptions
+type CapacityTheme: build/content.chunk.d.ts#CapacityTheme
+createCapacity: build/content.chunk.d.ts#createCapacity
 createNest: build/capacity-stage.d.ts#createNest
 
 ## ./scrubber (build/scrubber.d.ts): names
@@ -342,16 +365,16 @@ file ./scrubber.css: styles/scrubber.css
 
 ## ./labels (build/labels.d.ts): names
 
-LABEL_GAP: build/leader.chunk.d.ts#LABEL_GAP
-LABEL_SIDES: build/leader.chunk.d.ts#LABEL_SIDES
+LABEL_GAP: build/place.chunk.d.ts#LABEL_GAP
+LABEL_SIDES: build/place.chunk.d.ts#LABEL_SIDES
 LEADER_GAP: build/leader.chunk.d.ts#LEADER_GAP
 LEADER_REACH: build/leader.chunk.d.ts#LEADER_REACH
 LEADER_SIDES: build/leader.chunk.d.ts#LEADER_SIDES
 LEADER_TRIES: build/leader.chunk.d.ts#LEADER_TRIES
-type LabelAnchor: build/leader.chunk.d.ts#LabelAnchor
-type LabelFrame: build/leader.chunk.d.ts#LabelFrame
-type LabelPlace: build/leader.chunk.d.ts#LabelPlace
-type LabelSide: build/leader.chunk.d.ts#LabelSide
+type LabelAnchor: build/place.chunk.d.ts#LabelAnchor
+type LabelFrame: build/place.chunk.d.ts#LabelFrame
+type LabelPlace: build/place.chunk.d.ts#LabelPlace
+type LabelSide: build/place.chunk.d.ts#LabelSide
 type LabelsContent: build/labels.d.ts#LabelsContent
 type LabelsOptions: build/labels.d.ts#LabelsOptions
 type LeaderOptions: build/leader.chunk.d.ts#LeaderOptions
@@ -359,10 +382,10 @@ type LeaderPlace: build/leader.chunk.d.ts#LeaderPlace
 type LeaderSide: build/leader.chunk.d.ts#LeaderSide
 type StageLabel: build/labels.d.ts#StageLabel
 createLabels: build/labels.d.ts#createLabels
-labelBox: build/leader.chunk.d.ts#labelBox
+labelBox: build/place.chunk.d.ts#labelBox
 leaderLine: build/leader.chunk.d.ts#leaderLine
 leaderPlaces: build/leader.chunk.d.ts#leaderPlaces
-placeLabels: build/leader.chunk.d.ts#placeLabels
+placeLabels: build/place.chunk.d.ts#placeLabels
 placeLeader: build/leader.chunk.d.ts#placeLeader
 
 ## ./labels.css: no declaration file for ./styles/labels.css
@@ -419,33 +442,33 @@ sceneGltf: build/gltf.d.ts#sceneGltf
 
 ## ./graph (build/graph.d.ts): names
 
-ARROW_SPREAD: build/graph.d.ts#ARROW_SPREAD
-type AimFrame: build/graph.d.ts#AimFrame
-type AimRectsOptions: build/graph.d.ts#AimRectsOptions
-BAR_HEIGHT: build/graph.d.ts#BAR_HEIGHT
+ARROW_SPREAD: build/paint.chunk.d.ts#ARROW_SPREAD
+type AimFrame: build/paint.chunk.d.ts#AimFrame
+type AimRectsOptions: build/paint.chunk.d.ts#AimRectsOptions
+BAR_HEIGHT: build/paint.chunk.d.ts#BAR_HEIGHT
 type BoxImage: build/looks.chunk.d.ts#BoxImage
 type BoxLook: build/looks.chunk.d.ts#BoxLook
 type BoxMark: build/looks.chunk.d.ts#BoxMark
 type BoxRing: build/looks.chunk.d.ts#BoxRing
-COVER_GAIN: build/graph.d.ts#COVER_GAIN
+COVER_GAIN: build/paint.chunk.d.ts#COVER_GAIN
 DARK_PICTURE_THEME: build/looks.chunk.d.ts#DARK_PICTURE_THEME
-DOUBLE_CLICK_ZOOM: build/graph.d.ts#DOUBLE_CLICK_ZOOM
-FIT_PADDING: build/graph.d.ts#FIT_PADDING
+DOUBLE_CLICK_ZOOM: build/paint.chunk.d.ts#DOUBLE_CLICK_ZOOM
+FIT_PADDING: build/paint.chunk.d.ts#FIT_PADDING
 FOCUS_FADE: build/graph.d.ts#FOCUS_FADE
 FOCUS_OPACITY: build/looks.chunk.d.ts#FOCUS_OPACITY
-FREE_LABELS: build/graph.d.ts#FREE_LABELS
-type FitOptions: build/graph.d.ts#FitOptions
+FREE_LABELS: build/paint.chunk.d.ts#FREE_LABELS
+type FitOptions: build/paint.chunk.d.ts#FitOptions
 type FocusLevel: build/looks.chunk.d.ts#FocusLevel
 type FocusOptions: build/looks.chunk.d.ts#FocusOptions
-type FrameOptions: build/graph.d.ts#FrameOptions
-HALO_WIDTH: build/graph.d.ts#HALO_WIDTH
+type FrameOptions: build/paint.chunk.d.ts#FrameOptions
+HALO_WIDTH: build/paint.chunk.d.ts#HALO_WIDTH
 type ImageSource: build/graph.d.ts#ImageSource
 type ImageState: build/graph.d.ts#ImageState
 type ImageStore: build/graph.d.ts#ImageStore
 type ImageStoreOptions: build/graph.d.ts#ImageStoreOptions
-type Insets: build/graph.d.ts#Insets
-KEEP_IN_VIEW: build/graph.d.ts#KEEP_IN_VIEW
-KEPT_GAP: build/graph.d.ts#KEPT_GAP
+type Insets: build/paint.chunk.d.ts#Insets
+KEEP_IN_VIEW: build/paint.chunk.d.ts#KEEP_IN_VIEW
+KEPT_GAP: build/paint.chunk.d.ts#KEPT_GAP
 LIGHT_PICTURE_THEME: build/looks.chunk.d.ts#LIGHT_PICTURE_THEME
 type LabelLeader: build/looks.chunk.d.ts#LabelLeader
 type LabelLook: build/looks.chunk.d.ts#LabelLook
@@ -453,105 +476,105 @@ type LayoutPictureContent: build/graph.d.ts#LayoutPictureContent
 MOST_IMAGES: build/graph.d.ts#MOST_IMAGES
 MOST_KEPT_LINE: build/looks.chunk.d.ts#MOST_KEPT_LINE
 NO_POINTERS: build/graph.d.ts#NO_POINTERS
-PICK_SLACK: build/graph.d.ts#PICK_SLACK
-type PaintImage: build/graph.d.ts#PaintImage
-type PaintOutline: build/graph.d.ts#PaintOutline
-type PaintOutlined: build/graph.d.ts#PaintOutlined
-type PaintShape: build/graph.d.ts#PaintShape
-type PaintState: build/graph.d.ts#PaintState
-type PaintText: build/graph.d.ts#PaintText
-type PickAt: build/graph.d.ts#PickAt
+PICK_SLACK: build/paint.chunk.d.ts#PICK_SLACK
+type PaintImage: build/paint.chunk.d.ts#PaintImage
+type PaintOutline: build/paint.chunk.d.ts#PaintOutline
+type PaintOutlined: build/paint.chunk.d.ts#PaintOutlined
+type PaintShape: build/paint.chunk.d.ts#PaintShape
+type PaintState: build/paint.chunk.d.ts#PaintState
+type PaintText: build/paint.chunk.d.ts#PaintText
+type PickAt: build/paint.chunk.d.ts#PickAt
 type PickOptions: build/graph.d.ts#PickOptions
-type PictureAim: build/graph.d.ts#PictureAim
-type PictureContent: build/graph.d.ts#PictureContent
+type PictureAim: build/paint.chunk.d.ts#PictureAim
+type PictureContent: build/paint.chunk.d.ts#PictureContent
 type PictureContentOptions: build/graph.d.ts#PictureContentOptions
 type PictureFocus: build/looks.chunk.d.ts#PictureFocus
-type PictureFrame: build/graph.d.ts#PictureFrame
+type PictureFrame: build/paint.chunk.d.ts#PictureFrame
 type PictureIndex: build/looks.chunk.d.ts#PictureIndex
 type PictureKeyAction: build/graph.d.ts#PictureKeyAction
 type PictureKeyOptions: build/graph.d.ts#PictureKeyOptions
 type PictureLooks: build/looks.chunk.d.ts#PictureLooks
-type PictureMove: build/graph.d.ts#PictureMove
-type PictureMoveStep: build/graph.d.ts#PictureMoveStep
-type PicturePick: build/graph.d.ts#PicturePick
+type PictureMove: build/paint.chunk.d.ts#PictureMove
+type PictureMoveStep: build/paint.chunk.d.ts#PictureMoveStep
+type PicturePick: build/paint.chunk.d.ts#PicturePick
 type PictureRecord: build/looks.chunk.d.ts#PictureRecord
-type PictureStage: build/graph.d.ts#PictureStage
-type PictureStageOptions: build/graph.d.ts#PictureStageOptions
+type PictureStage: build/paint.chunk.d.ts#PictureStage
+type PictureStageOptions: build/paint.chunk.d.ts#PictureStageOptions
 type PictureTheme: build/looks.chunk.d.ts#PictureTheme
-type PictureView: build/graph.d.ts#PictureView
+type PictureView: build/paint.chunk.d.ts#PictureView
 type PlainLookOptions: build/looks.chunk.d.ts#PlainLookOptions
 type PointerMoveResult: build/graph.d.ts#PointerMoveResult
-type PointerPair: build/graph.d.ts#PointerPair
+type PointerPair: build/paint.chunk.d.ts#PointerPair
 type PointerUpResult: build/graph.d.ts#PointerUpResult
 type Pointers: build/graph.d.ts#Pointers
 type ReadyImage: build/graph.d.ts#ReadyImage
 type RecordState: build/looks.chunk.d.ts#RecordState
-type RevealOptions: build/graph.d.ts#RevealOptions
+type RevealOptions: build/paint.chunk.d.ts#RevealOptions
 type RouteEnd: build/looks.chunk.d.ts#RouteEnd
 type RouteLine: build/looks.chunk.d.ts#RouteLine
 type RouteLook: build/looks.chunk.d.ts#RouteLook
-SMALLEST_AREA: build/graph.d.ts#SMALLEST_AREA
+SMALLEST_AREA: build/paint.chunk.d.ts#SMALLEST_AREA
 SMALLEST_BAR_LINE: build/looks.chunk.d.ts#SMALLEST_BAR_LINE
 SMALLEST_NAMED_BOX: build/looks.chunk.d.ts#SMALLEST_NAMED_BOX
 SMALLEST_TEXT_LINE: build/looks.chunk.d.ts#SMALLEST_TEXT_LINE
 type SetPictureOptions: build/graph.d.ts#SetPictureOptions
 TOUCH_CLICK_DISTANCE: build/graph.d.ts#TOUCH_CLICK_DISTANCE
-TOUCH_PICK_SLACK: build/graph.d.ts#TOUCH_PICK_SLACK
-UNIT_VIEW: build/graph.d.ts#UNIT_VIEW
-VIEW_MARGIN: build/graph.d.ts#VIEW_MARGIN
-WHEEL_LINE: build/graph.d.ts#WHEEL_LINE
-WHEEL_PINCH: build/graph.d.ts#WHEEL_PINCH
-WHEEL_SPEED: build/graph.d.ts#WHEEL_SPEED
-ZOOM_LIMITS: build/graph.d.ts#ZOOM_LIMITS
-type ZoomLimits: build/graph.d.ts#ZoomLimits
-aimAll: build/graph.d.ts#aimAll
-aimLive: build/graph.d.ts#aimLive
-aimRects: build/graph.d.ts#aimRects
-aimReveal: build/graph.d.ts#aimReveal
+TOUCH_PICK_SLACK: build/paint.chunk.d.ts#TOUCH_PICK_SLACK
+UNIT_VIEW: build/paint.chunk.d.ts#UNIT_VIEW
+VIEW_MARGIN: build/paint.chunk.d.ts#VIEW_MARGIN
+WHEEL_LINE: build/paint.chunk.d.ts#WHEEL_LINE
+WHEEL_PINCH: build/paint.chunk.d.ts#WHEEL_PINCH
+WHEEL_SPEED: build/paint.chunk.d.ts#WHEEL_SPEED
+ZOOM_LIMITS: build/paint.chunk.d.ts#ZOOM_LIMITS
+type ZoomLimits: build/paint.chunk.d.ts#ZoomLimits
+aimAll: build/paint.chunk.d.ts#aimAll
+aimLive: build/paint.chunk.d.ts#aimLive
+aimRects: build/paint.chunk.d.ts#aimRects
+aimReveal: build/paint.chunk.d.ts#aimReveal
 boxDistance: build/graph.d.ts#boxDistance
 boxFocus: build/looks.chunk.d.ts#boxFocus
-boxState: build/graph.d.ts#boxState
-clampZoom: build/graph.d.ts#clampZoom
-coverArea: build/graph.d.ts#coverArea
+boxState: build/paint.chunk.d.ts#boxState
+clampZoom: build/paint.chunk.d.ts#clampZoom
+coverArea: build/paint.chunk.d.ts#coverArea
 createImageStore: build/graph.d.ts#createImageStore
 createPictureContent: build/graph.d.ts#createPictureContent
-createPictureStage: build/graph.d.ts#createPictureStage
+createPictureStage: build/paint.chunk.d.ts#createPictureStage
 drawShapes: build/graph.d.ts#drawShapes
-fitRect: build/graph.d.ts#fitRect
+fitRect: build/paint.chunk.d.ts#fitRect
 focusOf: build/looks.chunk.d.ts#focusOf
-frameRects: build/graph.d.ts#frameRects
-freeArea: build/graph.d.ts#freeArea
+frameRects: build/paint.chunk.d.ts#frameRects
+freeArea: build/paint.chunk.d.ts#freeArea
 imageRect: build/graph.d.ts#imageRect
 indexPicture: build/looks.chunk.d.ts#indexPicture
-keepRect: build/graph.d.ts#keepRect
+keepRect: build/paint.chunk.d.ts#keepRect
 loadImage: build/graph.d.ts#loadImage
 lookUnit: build/looks.chunk.d.ts#lookUnit
-paintPicture: build/graph.d.ts#paintPicture
-panView: build/graph.d.ts#panView
+paintPicture: build/paint.chunk.d.ts#paintPicture
+panView: build/paint.chunk.d.ts#panView
 pickRecord: build/graph.d.ts#pickRecord
 pictureKeyAction: build/graph.d.ts#pictureKeyAction
-pictureMoveAt: build/graph.d.ts#pictureMoveAt
-pinchView: build/graph.d.ts#pinchView
+pictureMoveAt: build/paint.chunk.d.ts#pictureMoveAt
+pinchView: build/paint.chunk.d.ts#pinchView
 plainLooks: build/looks.chunk.d.ts#plainLooks
 pointerCancel: build/graph.d.ts#pointerCancel
 pointerDown: build/graph.d.ts#pointerDown
 pointerMove: build/graph.d.ts#pointerMove
 pointerUp: build/graph.d.ts#pointerUp
-recordKey: build/graph.d.ts#recordKey
-rectToScreen: build/graph.d.ts#rectToScreen
-revealRects: build/graph.d.ts#revealRects
+recordKey: build/paint.chunk.d.ts#recordKey
+rectToScreen: build/paint.chunk.d.ts#rectToScreen
+revealRects: build/paint.chunk.d.ts#revealRects
 routeFocus: build/looks.chunk.d.ts#routeFocus
 routeLine: build/looks.chunk.d.ts#routeLine
-routeState: build/graph.d.ts#routeState
-showsRect: build/graph.d.ts#showsRect
+routeState: build/paint.chunk.d.ts#routeState
+showsRect: build/paint.chunk.d.ts#showsRect
 stackPictureContents: build/graph.d.ts#stackPictureContents
-toPicture: build/graph.d.ts#toPicture
-toScreen: build/graph.d.ts#toScreen
-viewAt: build/graph.d.ts#viewAt
-viewBetween: build/graph.d.ts#viewBetween
-wheelFactor: build/graph.d.ts#wheelFactor
-zoomLimitsFor: build/graph.d.ts#zoomLimitsFor
-zoomView: build/graph.d.ts#zoomView
+toPicture: build/paint.chunk.d.ts#toPicture
+toScreen: build/paint.chunk.d.ts#toScreen
+viewAt: build/paint.chunk.d.ts#viewAt
+viewBetween: build/paint.chunk.d.ts#viewBetween
+wheelFactor: build/paint.chunk.d.ts#wheelFactor
+zoomLimitsFor: build/paint.chunk.d.ts#zoomLimitsFor
+zoomView: build/paint.chunk.d.ts#zoomView
 
 ## ./slabs (build/slabs.d.ts): names
 
@@ -732,8 +755,8 @@ FAN_FAULT_CODES: build/charts/fan.d.ts#FAN_FAULT_CODES
 FAN_INSET: build/charts/fan.d.ts#FAN_INSET
 FAN_LINE_LIMIT: build/charts/fan.d.ts#FAN_LINE_LIMIT
 FAN_WORDS: build/charts/fan.d.ts#FAN_WORDS
-FIT_SIGNS: build/charts/chips.d.ts#FIT_SIGNS
-FIT_TONES: build/charts/chips.d.ts#FIT_TONES
+FIT_SIGNS: build/fit-chip.chunk.d.ts#FIT_SIGNS
+FIT_TONES: build/fit-chip.chunk.d.ts#FIT_TONES
 FLOW_FAULT_CODES: build/charts/flow.d.ts#FLOW_FAULT_CODES
 FLOW_GAP: build/charts/flow.d.ts#FLOW_GAP
 FLOW_INSET: build/charts/flow.d.ts#FLOW_INSET
@@ -761,10 +784,10 @@ type FanTable: build/charts/fan.d.ts#FanTable
 type FanTexts: build/charts/fan.d.ts#FanTexts
 type FanView: build/charts/fan.d.ts#FanView
 type FanWords: build/charts/fan.d.ts#FanWords
-type FitChip: build/charts/chips.d.ts#FitChip
-type FitChipOptions: build/charts/chips.d.ts#FitChipOptions
-type FitChipView: build/charts/chips.d.ts#FitChipView
-type FitTone: build/charts/chips.d.ts#FitTone
+type FitChip: build/fit-chip.chunk.d.ts#FitChip
+type FitChipOptions: build/fit-chip.chunk.d.ts#FitChipOptions
+type FitChipView: build/fit-chip.chunk.d.ts#FitChipView
+type FitTone: build/fit-chip.chunk.d.ts#FitTone
 type FlowBand: build/charts/flow.d.ts#FlowBand
 type FlowData: build/charts/flow.d.ts#FlowData
 type FlowFault: build/charts/flow.d.ts#FlowFault
@@ -787,6 +810,7 @@ GRAPH_FONT_SIZE: build/charts/graph.d.ts#GRAPH_FONT_SIZE
 GRAPH_INSET: build/charts/graph.d.ts#GRAPH_INSET
 GRAPH_NODE_LIMIT: build/charts/graph.d.ts#GRAPH_NODE_LIMIT
 GRAPH_PICTURE_FAULT_CODES: build/charts/graph.d.ts#GRAPH_PICTURE_FAULT_CODES
+GRAPH_SIGN_SPACE: build/charts/graph.d.ts#GRAPH_SIGN_SPACE
 GRAPH_TEXT_LIMIT: build/charts/graph.d.ts#GRAPH_TEXT_LIMIT
 GRAPH_WORDS: build/charts/graph.d.ts#GRAPH_WORDS
 type GraphData: build/charts/graph.d.ts#GraphData
@@ -803,6 +827,7 @@ type GraphMount: build/charts/graph.d.ts#GraphMount
 type GraphMountInput: build/charts/graph.d.ts#GraphMountInput
 type GraphNodePicture: build/charts/graph.d.ts#GraphNodePicture
 type GraphNodeRow: build/charts/graph.d.ts#GraphNodeRow
+type GraphNodeState: build/charts/graph.d.ts#GraphNodeState
 type GraphOptions: build/charts/graph.d.ts#GraphOptions
 type GraphPicked: build/charts/graph.d.ts#GraphPicked
 type GraphPicture: build/charts/graph.d.ts#GraphPicture
@@ -1120,7 +1145,7 @@ createBars: build/charts/bars.d.ts#createBars
 createDag: build/charts/dag.d.ts#createDag
 createDots: build/charts/dots.d.ts#createDots
 createFan: build/charts/fan.d.ts#createFan
-createFitChip: build/charts/chips.d.ts#createFitChip
+createFitChip: build/fit-chip.chunk.d.ts#createFitChip
 createFlow: build/charts/flow.d.ts#createFlow
 createGraph: build/charts/graph.d.ts#createGraph
 createHeat: build/charts/heat.d.ts#createHeat
@@ -1165,7 +1190,7 @@ fanReadout: build/charts/fan.d.ts#fanReadout
 fanStepAt: build/charts/fan.d.ts#fanStepAt
 fanTable: build/charts/fan.d.ts#fanTable
 fanText: build/charts/fan.d.ts#fanText
-fitChipOf: build/charts/chips.d.ts#fitChipOf
+fitChipOf: build/fit-chip.chunk.d.ts#fitChipOf
 fixedAxis: build/axis.chunk.d.ts#fixedAxis
 flowBandAt: build/charts/flow.d.ts#flowBandAt
 flowBandPath: build/charts/flow.d.ts#flowBandPath
@@ -1578,14 +1603,14 @@ type ChipsMount: build/charts/chips.d.ts#ChipsMount
 type ChipsMountInput: build/charts/chips.d.ts#ChipsMountInput
 type ChipsProps: build/charts/chips.d.ts#ChipsProps
 type ChipsRows: build/charts/chips.d.ts#ChipsRows
-FIT_SIGNS: build/charts/chips.d.ts#FIT_SIGNS
-FIT_TONES: build/charts/chips.d.ts#FIT_TONES
-type FitChip: build/charts/chips.d.ts#FitChip
-type FitChipOptions: build/charts/chips.d.ts#FitChipOptions
-type FitChipView: build/charts/chips.d.ts#FitChipView
-type FitTone: build/charts/chips.d.ts#FitTone
-createFitChip: build/charts/chips.d.ts#createFitChip
-fitChipOf: build/charts/chips.d.ts#fitChipOf
+FIT_SIGNS: build/fit-chip.chunk.d.ts#FIT_SIGNS
+FIT_TONES: build/fit-chip.chunk.d.ts#FIT_TONES
+type FitChip: build/fit-chip.chunk.d.ts#FitChip
+type FitChipOptions: build/fit-chip.chunk.d.ts#FitChipOptions
+type FitChipView: build/fit-chip.chunk.d.ts#FitChipView
+type FitTone: build/fit-chip.chunk.d.ts#FitTone
+createFitChip: build/fit-chip.chunk.d.ts#createFitChip
+fitChipOf: build/fit-chip.chunk.d.ts#fitChipOf
 mountChips: build/charts/chips.d.ts#mountChips
 
 ## ./charts/core (build/charts/core.d.ts): names
@@ -1804,12 +1829,17 @@ mountFlow: build/charts/flow.d.ts#mountFlow
 
 ## ./charts/graph (build/charts/graph.d.ts): names
 
+FIT_SIGNS: build/fit-chip.chunk.d.ts#FIT_SIGNS
+FIT_TONES: build/fit-chip.chunk.d.ts#FIT_TONES
+type FitChip: build/fit-chip.chunk.d.ts#FitChip
+type FitTone: build/fit-chip.chunk.d.ts#FitTone
 GRAPH_END_TOLERANCE: build/charts/graph.d.ts#GRAPH_END_TOLERANCE
 GRAPH_FAULT_CODES: build/charts/graph.d.ts#GRAPH_FAULT_CODES
 GRAPH_FONT_SIZE: build/charts/graph.d.ts#GRAPH_FONT_SIZE
 GRAPH_INSET: build/charts/graph.d.ts#GRAPH_INSET
 GRAPH_NODE_LIMIT: build/charts/graph.d.ts#GRAPH_NODE_LIMIT
 GRAPH_PICTURE_FAULT_CODES: build/charts/graph.d.ts#GRAPH_PICTURE_FAULT_CODES
+GRAPH_SIGN_SPACE: build/charts/graph.d.ts#GRAPH_SIGN_SPACE
 GRAPH_TEXT_LIMIT: build/charts/graph.d.ts#GRAPH_TEXT_LIMIT
 GRAPH_WORDS: build/charts/graph.d.ts#GRAPH_WORDS
 type GraphData: build/charts/graph.d.ts#GraphData
@@ -1826,6 +1856,7 @@ type GraphMount: build/charts/graph.d.ts#GraphMount
 type GraphMountInput: build/charts/graph.d.ts#GraphMountInput
 type GraphNodePicture: build/charts/graph.d.ts#GraphNodePicture
 type GraphNodeRow: build/charts/graph.d.ts#GraphNodeRow
+type GraphNodeState: build/charts/graph.d.ts#GraphNodeState
 type GraphOptions: build/charts/graph.d.ts#GraphOptions
 type GraphPicked: build/charts/graph.d.ts#GraphPicked
 type GraphPicture: build/charts/graph.d.ts#GraphPicture
@@ -2339,6 +2370,149 @@ timelineX: build/charts/timeline.d.ts#timelineX
 
 file ./charts.css: styles/charts.css
 
+## ./lens (build/lens.d.ts): names
+
+type Band: build/axis.chunk2.d.ts#Band
+EMPTY_PLANE: build/stack.chunk.d.ts#EMPTY_PLANE
+type Exit: build/axis.chunk2.d.ts#Exit
+type Fact: build/axis.chunk2.d.ts#Fact
+type FactSource: build/axis.chunk2.d.ts#FactSource
+LANE_LEVELS: build/lens.d.ts#LANE_LEVELS
+LANE_PLANE: build/stack.chunk.d.ts#LANE_PLANE
+LANE_STATES: build/lens.d.ts#LANE_STATES
+LENS_WORDS: build/lens.d.ts#LENS_WORDS
+type Lane: build/axis.chunk2.d.ts#Lane
+type LaneAt: build/lens.d.ts#LaneAt
+type LaneEvent: build/axis.chunk2.d.ts#LaneEvent
+type LaneEventKind: build/axis.chunk2.d.ts#LaneEventKind
+type LaneNames: build/axis.chunk2.d.ts#LaneNames
+type LaneState: build/lens.d.ts#LaneState
+type Lens: build/axis.chunk2.d.ts#Lens
+type LensAxis: build/axis.chunk2.d.ts#LensAxis
+type LensAxisOptions: build/axis.chunk2.d.ts#LensAxisOptions
+type LensCatalog: build/stack.chunk.d.ts#LensCatalog
+type LensCatalogFault: build/stack.chunk.d.ts#LensCatalogFault
+type LensCatalogFaultCode: build/stack.chunk.d.ts#LensCatalogFaultCode
+type LensCount: build/stack.chunk.d.ts#LensCount
+type LensCoverage: build/stack.chunk.d.ts#LensCoverage
+type LensFault: build/axis.chunk2.d.ts#LensFault
+type LensHost: build/stack.chunk.d.ts#LensHost
+type LensLabel: build/stack.chunk.d.ts#LensLabel
+type LensLanesOptions: build/lens.d.ts#LensLanesOptions
+type LensLanesView: build/lens.d.ts#LensLanesView
+type LensLanesWords: build/lens.d.ts#LensLanesWords
+type LensLevel: build/stack.chunk.d.ts#LensLevel
+type LensPart: build/stack.chunk.d.ts#LensPart
+type LensPlane: build/stack.chunk.d.ts#LensPlane
+type LensScale: build/axis.chunk2.d.ts#LensScale
+type LensSources: build/stack.chunk.d.ts#LensSources
+type LensSpot: build/stack.chunk.d.ts#LensSpot
+type LensStack: build/stack.chunk.d.ts#LensStack
+type LensStackFault: build/stack.chunk.d.ts#LensStackFault
+type LensStackFaultCode: build/stack.chunk.d.ts#LensStackFaultCode
+type LensStackOptions: build/stack.chunk.d.ts#LensStackOptions
+type LensStackSize: build/stack.chunk.d.ts#LensStackSize
+type LensStage: build/axis.chunk2.d.ts#LensStage
+type LensStop: build/stack.chunk.d.ts#LensStop
+type LensWire: build/stack.chunk.d.ts#LensWire
+type LensWords: build/lens.d.ts#LensWords
+type Measured: build/axis.chunk2.d.ts#Measured
+type StagedLenses: build/axis.chunk2.d.ts#StagedLenses
+type Verdict: build/axis.chunk2.d.ts#Verdict
+bandOf: build/axis.chunk2.d.ts#bandOf
+checkLensStack: build/stack.chunk.d.ts#checkLensStack
+controlsOf: build/axis.chunk2.d.ts#controlsOf
+createLensLanes: build/lens.d.ts#createLensLanes
+faultAt: build/stack.chunk.d.ts#faultAt
+finite: build/axis.chunk2.d.ts#finite
+laneAt: build/lens.d.ts#laneAt
+laneLine: build/lens.d.ts#laneLine
+laneText: build/lens.d.ts#laneText
+laneTimes: build/axis.chunk2.d.ts#laneTimes
+lanesOf: build/axis.chunk2.d.ts#lanesOf
+lensAxis: build/axis.chunk2.d.ts#lensAxis
+lensBlocks: build/stack.chunk.d.ts#lensBlocks
+lensCoverage: build/stack.chunk.d.ts#lensCoverage
+lensCuts: build/stack.chunk.d.ts#lensCuts
+lensLabels: build/stack.chunk.d.ts#lensLabels
+lensPlanes: build/stack.chunk.d.ts#lensPlanes
+lensSigns: build/stack.chunk.d.ts#lensSigns
+lensSources: build/stack.chunk.d.ts#lensSources
+lensToken: build/stack.chunk.d.ts#lensToken
+lensWires: build/stack.chunk.d.ts#lensWires
+memo: build/axis.chunk2.d.ts#memo
+say: build/axis.chunk2.d.ts#say
+sayBand: build/axis.chunk2.d.ts#sayBand
+secondsOf: build/axis.chunk2.d.ts#secondsOf
+sequence: build/axis.chunk2.d.ts#sequence
+shiftBand: build/axis.chunk2.d.ts#shiftBand
+shiftExit: build/axis.chunk2.d.ts#shiftExit
+shiftLane: build/axis.chunk2.d.ts#shiftLane
+spotRecord: build/stack.chunk.d.ts#spotRecord
+withDiagnosis: build/axis.chunk2.d.ts#withDiagnosis
+
+## ./lens-stage (build/lens-stage.d.ts): names
+
+type LensStackContent: build/lens-stage.d.ts#LensStackContent
+type LensStackPick: build/lens-stage.d.ts#LensStackPick
+type LensStackTheme: build/lens-stage.d.ts#LensStackTheme
+type LensStageOptions: build/lens-stage.d.ts#LensStageOptions
+createLensStack: build/lens-stage.d.ts#createLensStack
+
+## ./lens.css: no declaration file for ./styles/lens.css
+
+file ./lens.css: styles/lens.css
+
+## ./tour (build/tour.d.ts): names
+
+TOUR_INTERVAL: build/tour.d.ts#TOUR_INTERVAL
+TOUR_WORDS: build/tour.d.ts#TOUR_WORDS
+type TourFault: build/tour.d.ts#TourFault
+type TourFaultCode: build/tour.d.ts#TourFaultCode
+type TourOptions: build/tour.d.ts#TourOptions
+type TourStop: build/tour.d.ts#TourStop
+type TourView: build/tour.d.ts#TourView
+type TourWords: build/tour.d.ts#TourWords
+checkTour: build/tour.d.ts#checkTour
+createTour: build/tour.d.ts#createTour
+
+## ./tour.css: no declaration file for ./styles/tour.css
+
+file ./tour.css: styles/tour.css
+
+## ./zoom (build/zoom.d.ts): names
+
+ZOOM_THRESHOLDS: build/picture.chunk.d.ts#ZOOM_THRESHOLDS
+ZOOM_TIME: build/picture.chunk.d.ts#ZOOM_TIME
+type ZoomColors: build/picture.chunk.d.ts#ZoomColors
+type ZoomItem: build/picture.chunk.d.ts#ZoomItem
+type ZoomLevels: build/picture.chunk.d.ts#ZoomLevels
+type ZoomLevelsOptions: build/picture.chunk.d.ts#ZoomLevelsOptions
+type ZoomNode: build/picture.chunk.d.ts#ZoomNode
+type ZoomOptions: build/picture.chunk.d.ts#ZoomOptions
+type ZoomPaint: build/picture.chunk.d.ts#ZoomPaint
+type ZoomPart: build/picture.chunk.d.ts#ZoomPart
+type ZoomPick: build/picture.chunk.d.ts#ZoomPick
+type ZoomStep: build/picture.chunk.d.ts#ZoomStep
+type ZoomThresholds: build/picture.chunk.d.ts#ZoomThresholds
+createZoomLevels: build/picture.chunk.d.ts#createZoomLevels
+createZoomPicture: build/picture.chunk.d.ts#createZoomPicture
+openBoxes: build/picture.chunk.d.ts#openBoxes
+pictureSize: build/picture.chunk.d.ts#pictureSize
+zoomFactor: build/picture.chunk.d.ts#zoomFactor
+zoomParts: build/picture.chunk.d.ts#zoomParts
+zoomPath: build/picture.chunk.d.ts#zoomPath
+zoomPick: build/picture.chunk.d.ts#zoomPick
+zoomRect: build/picture.chunk.d.ts#zoomRect
+zoomShapes: build/picture.chunk.d.ts#zoomShapes
+zoomSize: build/picture.chunk.d.ts#zoomSize
+
+## ./zoom-stage (build/zoom-stage.d.ts): names
+
+createZoomNest: build/zoom-stage.d.ts#createZoomNest
+stageSize: build/zoom-stage.d.ts#stageSize
+zoomMark: build/zoom-stage.d.ts#zoomMark
+
 ## ./catalog (build/catalog.d.ts): names
 
 BARS_RECORD: build/charts/catalog.d.ts#BARS_RECORD
@@ -2357,6 +2531,8 @@ HEAT_RECORD: build/charts/catalog.d.ts#HEAT_RECORD
 HELD_RECORD: build/charts/catalog.d.ts#HELD_RECORD
 LANES_RECORD: build/charts/catalog.d.ts#LANES_RECORD
 LENSES_RECORD: build/charts/catalog.d.ts#LENSES_RECORD
+LENS_LANES_RECORD: build/catalog.d.ts#LENS_LANES_RECORD
+LENS_SCENE_RECORD: build/catalog.d.ts#LENS_SCENE_RECORD
 LINE_RECORD: build/charts/catalog.d.ts#LINE_RECORD
 ORBITS_SCENE_RECORD: build/catalog.d.ts#ORBITS_SCENE_RECORD
 QUEUE_RECORD: build/charts/catalog.d.ts#QUEUE_RECORD
@@ -2431,6 +2607,25 @@ type SceneProps: build/shell.chunk.d.ts#SceneProps
 type SceneTheme: build/shell.chunk.d.ts#SceneTheme
 mountGraph: build/scenes/graph.d.ts#mountGraph
 
+## ./scenes/lens (build/scenes/lens.d.ts): names
+
+LensSceneProps: build/scenes/lens.d.ts#LensSceneProps
+type SceneLogger: build/shell.chunk.d.ts#SceneLogger
+type SceneMount: build/shell.chunk.d.ts#SceneMount
+type SceneMountInput: build/shell.chunk.d.ts#SceneMountInput
+type ScenePicked: build/shell.chunk.d.ts#ScenePicked
+type SceneProps: build/shell.chunk.d.ts#SceneProps
+type SceneTheme: build/shell.chunk.d.ts#SceneTheme
+mountLens: build/scenes/lens.d.ts#mountLens
+
+## ./scenes/lens-lanes (build/scenes/lens-lanes.d.ts): names
+
+LensLanePicked: build/scenes/lens-lanes.d.ts#LensLanePicked
+LensLanesEmit: build/scenes/lens-lanes.d.ts#LensLanesEmit
+LensLanesProps: build/scenes/lens-lanes.d.ts#LensLanesProps
+LensLanesTime: build/scenes/lens-lanes.d.ts#LensLanesTime
+mountLensLanes: build/scenes/lens-lanes.d.ts#mountLensLanes
+
 ## ./scenes/orbits (build/scenes/orbits.d.ts): names
 
 type GlobeSceneProps: build/globe-model.chunk.d.ts#GlobeSceneProps
@@ -2480,41 +2675,26 @@ mountStageScene: build/scenes/stage.d.ts#mountStageScene
 
 ## Declarations
 
-### build/arcs.chunk.d.ts#ARC_SHAPES
-declare const ARC_SHAPES: Readonly<Record<ArcStyle, ArcShape>>;
-
-### build/arcs.chunk.d.ts#ARC_STYLES
-declare const ARC_STYLES: readonly ["solid", "dashed", "dotted"];
-
-### build/arcs.chunk.d.ts#ArcBeam
-interface ArcBeam {
-  readonly from: Point3;
-  readonly to: Point3;
-  readonly part: number;
+### build/arcs.chunk.d.ts#ArcsContent
+interface ArcsContent extends StageContent<LinkMark, ArcsTheme> {
+  show(test: (link: LinkMark) => boolean): void;
 }
 
-### build/arcs.chunk.d.ts#ArcOptions
-interface ArcOptions {
-  readonly steps?: number | undefined;
-  readonly rise?: number | undefined;
-  readonly mostRise?: number | undefined;
+### build/arcs.chunk.d.ts#ArcsContentOptions
+interface ArcsContentOptions extends ArcOptions {
+  readonly width?: number | undefined;
+  readonly style?: ((link: LinkMark) => ArcStyle) | undefined;
 }
 
-### build/arcs.chunk.d.ts#ArcShape
-interface ArcShape {
-  readonly beams: number;
-  readonly fill: number;
-  readonly lift: number;
+### build/arcs.chunk.d.ts#ArcsTheme
+interface ArcsTheme extends StageTheme {
+  readonly levels: Readonly<Record<Level, string>>;
+  readonly accent: string;
+  readonly kinds?: Readonly<Record<string, string>> | undefined;
 }
 
-### build/arcs.chunk.d.ts#ArcStyle
-type ArcStyle = (typeof ARC_STYLES)[number];
-
-### build/arcs.chunk.d.ts#arcBeams
-declare function arcBeams(link: Pick<LinkMark, "from" | "to">, style?: ArcStyle, options?: ArcOptions): readonly ArcBeam[];
-
-### build/arcs.chunk.d.ts#arcPoints
-declare function arcPoints(from: Point3, to: Point3, options?: ArcOptions, lift?: number): readonly Point3[];
+### build/arcs.chunk.d.ts#createArcs
+declare function createArcs(links: readonly LinkMark[], options?: ArcsContentOptions): ArcsContent;
 
 ### build/axis.chunk.d.ts#AxisRule
 interface AxisRule {
@@ -2550,6 +2730,171 @@ declare function tightAxis(low: number, high: number, count?: number): ChartAxis
 
 ### build/axis.chunk.d.ts#valueText
 declare function valueText(axis: ChartAxis, value: number): string;
+
+### build/axis.chunk2.d.ts#Band
+interface Band {
+  readonly low: Quantity;
+  readonly high: Quantity;
+}
+
+### build/axis.chunk2.d.ts#Exit
+type Exit = {
+  readonly kind: "pass";
+  readonly at: Band;
+  readonly label: string;
+} | {
+  readonly kind: "end";
+  readonly at: Band | null;
+  readonly label: string;
+};
+
+### build/axis.chunk2.d.ts#Fact
+interface Fact {
+  readonly label: string;
+  readonly value: string;
+  readonly source?: FactSource | undefined;
+}
+
+### build/axis.chunk2.d.ts#FactSource
+type FactSource = "model" | "diagnosis";
+
+### build/axis.chunk2.d.ts#Lane
+interface Lane<Id extends string = string> {
+  readonly id: Id;
+  readonly verdict: Verdict;
+  readonly band: Band | null;
+  readonly summary: string;
+  readonly facts: readonly Fact[];
+  readonly marks: readonly LaneEvent[];
+  readonly measured: readonly Measured[];
+  readonly warning: string | null;
+}
+
+### build/axis.chunk2.d.ts#LaneEvent
+interface LaneEvent {
+  readonly t: Quantity;
+  readonly label: string;
+  readonly kind: LaneEventKind;
+}
+
+### build/axis.chunk2.d.ts#LaneEventKind
+type LaneEventKind = "send" | "fire" | "probe" | "detect" | "recover";
+
+### build/axis.chunk2.d.ts#LaneNames
+interface LaneNames {
+  readonly title: string;
+  readonly label: string;
+  readonly short: string;
+  readonly term: string | null;
+}
+
+### build/axis.chunk2.d.ts#Lens
+interface Lens<S, Id extends string = string> {
+  readonly id: Id;
+  readonly names: LaneNames;
+  readonly knobs: ReadonlyArray<keyof S & string>;
+  readonly lanes: (settings: S) => ReadonlyArray<Lane<Id>>;
+}
+
+### build/axis.chunk2.d.ts#LensAxis
+interface LensAxis {
+  readonly place: (time: number) => number;
+  readonly time: (place: number) => number;
+  readonly end: number;
+  readonly ticks: readonly number[];
+}
+
+### build/axis.chunk2.d.ts#LensAxisOptions
+interface LensAxisOptions {
+  readonly scale?: LensScale | undefined;
+  readonly fault?: LensFault | null | undefined;
+  readonly least?: Quantity | undefined;
+}
+
+### build/axis.chunk2.d.ts#LensFault
+interface LensFault {
+  readonly label: string;
+  readonly start?: Quantity | undefined;
+  readonly end: Quantity | null;
+}
+
+### build/axis.chunk2.d.ts#LensScale
+type LensScale = "log" | "linear";
+
+### build/axis.chunk2.d.ts#LensStage
+interface LensStage<S, Id extends string = string> {
+  readonly id: string;
+  readonly title: string;
+  readonly short: string;
+  readonly lenses: ReadonlyArray<Lens<S, Id>>;
+  readonly exit: (settings: S) => Exit;
+}
+
+### build/axis.chunk2.d.ts#Measured
+interface Measured {
+  readonly cell: string;
+  readonly measured: string;
+  readonly computed: string;
+  readonly href: string;
+  readonly at: Quantity | null;
+}
+
+### build/axis.chunk2.d.ts#StagedLenses
+interface StagedLenses<S, Id extends string = string> {
+  readonly stage: LensStage<S, Id>;
+  readonly start: Band | null;
+  readonly own: ReadonlyArray<Lane<Id>>;
+  readonly lanes: ReadonlyArray<Lane<Id>>;
+  readonly exit: Exit | null;
+}
+
+### build/axis.chunk2.d.ts#Verdict
+type Verdict = "detects" | "recovers" | "silent" | "blind";
+
+### build/axis.chunk2.d.ts#bandOf
+declare function bandOf(low: Quantity, high?: Quantity): Band;
+
+### build/axis.chunk2.d.ts#controlsOf
+declare function controlsOf<S>(lenses: ReadonlyArray<Lens<S>>): ReadonlyMap<string, ReadonlyArray<keyof S & string>>;
+
+### build/axis.chunk2.d.ts#finite
+declare function finite(extent: Extent | Unknown | undefined): extent is Quantity;
+
+### build/axis.chunk2.d.ts#laneTimes
+declare function laneTimes(lanes: readonly Lane[]): readonly number[];
+
+### build/axis.chunk2.d.ts#lanesOf
+declare function lanesOf<S, Id extends string>(lenses: ReadonlyArray<Lens<S, Id>>, settings: S): Array<Lane<Id>>;
+
+### build/axis.chunk2.d.ts#lensAxis
+declare function lensAxis(lanes: readonly Lane[], { scale, fault, least }?: LensAxisOptions): LensAxis;
+
+### build/axis.chunk2.d.ts#memo
+declare function memo<S extends object, R>(model: (settings: S) => R): (settings: S) => R;
+
+### build/axis.chunk2.d.ts#say
+declare function say(extent: Extent | Unknown | undefined): string;
+
+### build/axis.chunk2.d.ts#sayBand
+declare function sayBand(band: Band): string;
+
+### build/axis.chunk2.d.ts#secondsOf
+declare const secondsOf: (time: Quantity) => number;
+
+### build/axis.chunk2.d.ts#sequence
+declare function sequence<S, Id extends string>(stages: ReadonlyArray<LensStage<S, Id>>, settings: S): Array<StagedLenses<S, Id>>;
+
+### build/axis.chunk2.d.ts#shiftBand
+declare function shiftBand(band: Band, by: Band): Band;
+
+### build/axis.chunk2.d.ts#shiftExit
+declare function shiftExit(exit: Exit, by: Band): Exit;
+
+### build/axis.chunk2.d.ts#shiftLane
+declare function shiftLane<Id extends string>(lane: Lane<Id>, by: Band): Lane<Id>;
+
+### build/axis.chunk2.d.ts#withDiagnosis
+declare function withDiagnosis<Id extends string>(lane: Lane<Id>, facts: readonly Pick<Fact, "label" | "value">[]): Lane<Id>;
 
 ### build/board.chunk.d.ts#Footprint
 interface Footprint {
@@ -2652,24 +2997,6 @@ declare function stackOrder<B extends SlabBox>(board: SlabBoard<B>, labelOf?: (b
 ### build/board.chunk.d.ts#stackOverlaps
 declare function stackOverlaps(board: SlabBoard, metrics?: SlabMetrics): StackOverlap[];
 
-### build/capacity-stage.d.ts#CapacityContent
-interface CapacityContent extends StageContent<CapacityMark, CapacityTheme> {
-  setMarks(marks: readonly CapacityMark[]): void;
-  setTime(seconds: number): void;
-  show(test: (mark: CapacityMark) => boolean): void;
-}
-
-### build/capacity-stage.d.ts#CapacityOptions
-interface CapacityOptions {
-  readonly clock?: (() => number) | undefined;
-}
-
-### build/capacity-stage.d.ts#CapacityTheme
-interface CapacityTheme extends StageTheme, CapacityColors {}
-
-### build/capacity-stage.d.ts#createCapacity
-export declare function createCapacity(marks: readonly CapacityMark[], options?: CapacityOptions): CapacityContent;
-
 ### build/capacity-stage.d.ts#createNest
 export declare function createNest(marks: readonly CapacityMark[], parents: NestParents, options?: CapacityOptions): StageContent<CapacityMark, CapacityTheme>;
 
@@ -2749,6 +3076,25 @@ interface PartWords {
   readonly ports: (count: number) => string;
 }
 
+### build/capacity.d.ts#TOKEN_WORDS
+export declare const TOKEN_WORDS: TokenWords;
+
+### build/capacity.d.ts#TokenWords
+interface TokenWords extends Pick<typeof CAPACITY_WORDS, "levels"> {
+  readonly moves: (link: string, part: number) => string;
+  readonly waits: (link: string) => string;
+  readonly later: string;
+  readonly gone: string;
+}
+
+### build/capacity.d.ts#TokensPictureOptions
+interface TokensPictureOptions {
+  readonly colors: Pick<CapacityColors, "levels">;
+  readonly to: (at: Point3, place: TokenPlace) => Point;
+  readonly radius?: number | undefined;
+  readonly words?: Partial<TokenWords> | undefined;
+}
+
 ### build/capacity.d.ts#beltGate
 export declare function beltGate(belt: Pick<BeltMark, "path" | "width">, parts: GateParts): BlockMark | undefined;
 
@@ -2758,6 +3104,9 @@ export declare function checkCapacity(marks: readonly CapacityMark[]): readonly 
 ### build/capacity.d.ts#drawPart
 export declare function drawPart(part: PartMark, colors: CapacityColors, options?: PartPictureOptions): PartPicture;
 
+### build/capacity.d.ts#drawTokens
+export declare function drawTokens(tokens: readonly TokenMark[], time: number, { colors, to, radius, words }: TokensPictureOptions): string;
+
 ### build/capacity.d.ts#lanePaths
 export declare function lanePaths(lanes: readonly LaneInput[], options: LanesOptions): readonly LanePath[];
 
@@ -2766,6 +3115,9 @@ export declare function partBlock({ record, kind, level, label, frame, across, w
 
 ### build/capacity.d.ts#spreadValues
 export declare function spreadValues(wanted: readonly number[], step: number): readonly number[];
+
+### build/capacity.d.ts#tokenLine
+export declare function tokenLine(token: TokenMark, time: number, words?: Partial<TokenWords>): string;
 
 ### build/catalog.d.ts#CAPACITY_SCENE_RECORD
 export declare const CAPACITY_SCENE_RECORD: {
@@ -3851,6 +4203,165 @@ export declare const GRAPH_SCENE_RECORD: {
         }];
       };
       readonly field: "/props/direction";
+    }];
+  };
+};
+
+### build/catalog.d.ts#LENS_LANES_RECORD
+export declare const LENS_LANES_RECORD: {
+  readonly id: "scene.lens-lanes";
+  readonly version: "1.0.0";
+  readonly kind: "diagram";
+  readonly places: readonly ["page"];
+  readonly title: "Lanes of a fault";
+  readonly hint: "One lane for each level: when it learns of the fault, and when it recovers. A slider moves the time.";
+  readonly icon: readonly ["M3 6h18", "M3 12h18", "M3 18h18", "M7 4v4", "M12 10v4", "M17 16v4"];
+  readonly layer: "scene";
+  readonly order: 171;
+  readonly accepts: readonly [{
+    readonly shape: "scene-lens";
+  }];
+  readonly props: {
+    readonly $schema: typeof PROPS_DIALECT;
+    readonly type: "object";
+    readonly additionalProperties: false;
+    readonly properties: {
+      readonly label: typeof LABEL_PROP;
+      readonly time: typeof TIME_PROP;
+      readonly scale: {
+        readonly enum: readonly ["log", "linear"];
+        readonly description: "The scale of the axis. The default is log, which shows the whole story.";
+      };
+    };
+  };
+  readonly actions: readonly [typeof PICK_ACTION, {
+    readonly event: "time";
+    readonly payload: {
+      readonly type: "object";
+      readonly additionalProperties: false;
+      readonly required: readonly ["at"];
+      readonly properties: {
+        readonly at: {
+          readonly type: "number";
+        };
+      };
+    };
+    readonly says: "A person moved the cursor. The value is in seconds from the start of the story.";
+  }];
+  readonly module: {
+    readonly href: "/shared/visuals/scenes/lens-lanes.js";
+    readonly export: "mountLensLanes";
+  };
+  readonly fits: readonly [{
+    readonly words: readonly ["fault", "lanes", "timeline", "detect", "recover"];
+    readonly weight: 3;
+  }, {
+    readonly words: readonly ["outage", "retry", "timeout", "when"];
+    readonly weight: 2;
+  }];
+  readonly preview: {
+    readonly props: {
+      readonly label: "When each level learns of the fault";
+      readonly time: 3;
+    };
+    readonly rows: typeof STORY;
+  };
+  readonly tests: {
+    readonly fit: readonly [{
+      readonly props: {};
+      readonly rows: typeof ONE;
+    }, {
+      readonly props: {
+        readonly scale: "linear";
+      };
+      readonly rows: typeof STORY;
+    }];
+    readonly misfit: readonly [{
+      readonly props: {};
+      readonly rows: typeof WRONG_VERDICT;
+      readonly field: "/rows/lanes/0/verdict";
+    }, {
+      readonly props: {
+        readonly scale: "square";
+      };
+      readonly rows: typeof ONE;
+      readonly field: "/props/scale";
+    }];
+  };
+};
+
+### build/catalog.d.ts#LENS_SCENE_RECORD
+export declare const LENS_SCENE_RECORD: {
+  readonly id: "scene.lens";
+  readonly version: "1.0.0";
+  readonly kind: "diagram";
+  readonly places: readonly ["page"];
+  readonly title: "Levels of a system";
+  readonly hint: "The levels of each computer as planes. Each plane fills until its level knows of the fault.";
+  readonly icon: readonly ["M12 3l9 4-9 4-9-4z", "M3 12l9 4 9-4", "M3 17l9 4 9-4"];
+  readonly layer: "scene";
+  readonly order: 170;
+  readonly accepts: readonly [{
+    readonly shape: "scene-lens";
+  }];
+  readonly props: {
+    readonly $schema: typeof PROPS_DIALECT;
+    readonly type: "object";
+    readonly additionalProperties: false;
+    readonly properties: {
+      readonly label: typeof LABEL_PROP;
+      readonly time: typeof TIME_PROP;
+      readonly view: {
+        readonly enum: readonly ["tilt", "front"];
+        readonly description: "The first view: from the side, or from the front. The default is tilt.";
+      };
+      readonly names: typeof NAMES_PROP;
+    };
+  };
+  readonly actions: readonly [typeof PICK_ACTION];
+  readonly module: {
+    readonly href: "/shared/visuals/scenes/lens.js";
+    readonly export: "mountLens";
+  };
+  readonly fits: readonly [{
+    readonly words: readonly ["fault", "levels", "stack", "network", "layers"];
+    readonly weight: 3;
+  }, {
+    readonly words: readonly ["outage", "detect", "recover", "wire", "protocol"];
+    readonly weight: 2;
+  }];
+  readonly preview: {
+    readonly props: {
+      readonly label: "Two computers and a wire that goes out";
+      readonly time: 3;
+    };
+    readonly rows: typeof STORY;
+  };
+  readonly tests: {
+    readonly fit: readonly [{
+      readonly props: {};
+      readonly rows: typeof ONE;
+    }, {
+      readonly props: {
+        readonly view: "front";
+        readonly names: false;
+      };
+      readonly rows: typeof STORY;
+    }];
+    readonly misfit: readonly [{
+      readonly props: {};
+      readonly rows: typeof WRONG_VERDICT;
+      readonly field: "/rows/lanes/0/verdict";
+    }, {
+      readonly props: {};
+      readonly rows: typeof WRONG_HOST;
+      readonly field: "/rows/lanes/0/host";
+    }, {
+      readonly props: {
+        readonly time: -1;
+      };
+      readonly rows: typeof ONE;
+      readonly field: "/props/time";
     }];
   };
 };
@@ -5796,6 +6307,7 @@ interface ShapeTableField {
   readonly name: string;
   readonly kind: ShapeTableKind;
   readonly optional?: boolean;
+  readonly extra?: boolean;
 }
 
 ### build/charts/bundle.d.ts#ShapeTableKind
@@ -7434,7 +7946,7 @@ export declare const GRAPH_RECORD: {
   readonly kind: "chart";
   readonly places: readonly ["page"];
   readonly title: "Graph";
-  readonly hint: "Nodes as boxes and edges as arrows that go around the boxes. Data that does not fit shows as a table.";
+  readonly hint: "Nodes as boxes and edges as arrows that go around the boxes. A node with a state has a sign, for example a job that is done. Data that does not fit shows as a table.";
   readonly icon: readonly ["M4 4h6v4H4z", "M14 16h6v4h-6z", "M14 4h6v4h-6z", "M7 8v4h10v4", "M10 6h4"];
   readonly layer: "chart";
   readonly order: 60;
@@ -7500,9 +8012,13 @@ export declare const GRAPH_RECORD: {
       }, {
         readonly id: "queue";
         readonly label: "Queue";
+        readonly state: "near its limit";
+        readonly tone: "warning";
       }, {
         readonly id: "worker";
         readonly label: "Worker";
+        readonly state: "down";
+        readonly tone: "critical";
       }];
       readonly edges: readonly [{
         readonly source: "web";
@@ -7539,6 +8055,8 @@ export declare const GRAPH_RECORD: {
       readonly rows: {
         readonly nodes: readonly [{
           readonly id: "a";
+          readonly state: "done";
+          readonly tone: "good";
         }, {
           readonly id: 2;
           readonly label: "B";
@@ -9767,44 +10285,6 @@ interface ChipsRows {
   }[];
 }
 
-### build/charts/chips.d.ts#FIT_SIGNS
-export declare const FIT_SIGNS: Readonly<Record<FitTone, string>>;
-
-### build/charts/chips.d.ts#FIT_TONES
-export declare const FIT_TONES: readonly ["good", "warning", "serious", "critical", "unknown"];
-
-### build/charts/chips.d.ts#FitChip
-interface FitChip {
-  readonly word: string;
-  readonly tone: FitTone;
-}
-
-### build/charts/chips.d.ts#FitChipOptions
-interface FitChipOptions {
-  readonly chip: FitChip;
-  readonly logger?: ChartLogger | undefined;
-}
-
-### build/charts/chips.d.ts#FitChipView
-interface FitChipView {
-  readonly element: HTMLElement;
-  chip(): FitChip;
-  setChip(chip: FitChip): void;
-  dispose(): void;
-}
-
-### build/charts/chips.d.ts#FitTone
-type FitTone = (typeof FIT_TONES)[number];
-
-### build/charts/chips.d.ts#createFitChip
-export declare function createFitChip(container: HTMLElement, options: FitChipOptions): FitChipView;
-
-### build/charts/chips.d.ts#fitChipOf
-export declare function fitChipOf(chip: FitChip): {
-  readonly chip: FitChip;
-  readonly faults: readonly ChartOmission[];
-};
-
 ### build/charts/chips.d.ts#mountChips
 export declare function mountChips(element: HTMLElement, input: ChipsMountInput): ChipsMount;
 
@@ -10645,6 +11125,9 @@ export declare const GRAPH_NODE_LIMIT = 400;
 ### build/charts/graph.d.ts#GRAPH_PICTURE_FAULT_CODES
 export declare const GRAPH_PICTURE_FAULT_CODES: readonly ["box", "overlap", "end"];
 
+### build/charts/graph.d.ts#GRAPH_SIGN_SPACE
+export declare const GRAPH_SIGN_SPACE = 18;
+
 ### build/charts/graph.d.ts#GRAPH_TEXT_LIMIT
 export declare const GRAPH_TEXT_LIMIT = 32;
 
@@ -10732,12 +11215,19 @@ interface GraphNodePicture {
   readonly label: string;
   readonly text: string;
   readonly box: Rect;
+  readonly state?: FitChip | undefined;
 }
 
 ### build/charts/graph.d.ts#GraphNodeRow
-interface GraphNodeRow {
+interface GraphNodeRow extends GraphNodeState {
   readonly id: GraphKey;
   readonly label?: string | null | undefined;
+}
+
+### build/charts/graph.d.ts#GraphNodeState
+interface GraphNodeState {
+  readonly state?: string | null | undefined;
+  readonly tone?: FitTone | null | undefined;
 }
 
 ### build/charts/graph.d.ts#GraphOptions
@@ -10808,6 +11298,7 @@ interface GraphWords {
   readonly fault: (message: string) => string;
   readonly summary: (nodes: number, edges: number, shape: GraphInput["shape"]) => string;
   readonly node: (label: string, into: number, out: number, shape: GraphInput["shape"]) => string;
+  readonly state: (word: string, nodes?: number) => string;
 }
 
 ### build/charts/graph.d.ts#TreeData
@@ -10816,7 +11307,7 @@ interface TreeData {
 }
 
 ### build/charts/graph.d.ts#TreeNodeRow
-interface TreeNodeRow {
+interface TreeNodeRow extends GraphNodeState {
   readonly id: GraphKey;
   readonly parent?: GraphKey | null | undefined;
   readonly label?: string | null | undefined;
@@ -12264,6 +12755,7 @@ interface ShapeTableField {
   readonly name: string;
   readonly kind: ShapeTableKind;
   readonly optional?: boolean;
+  readonly extra?: boolean;
 }
 
 ### build/charts/table.d.ts#ShapeTableKind
@@ -12569,12 +13061,30 @@ export declare function timelineTime(picture: TimelinePicture, x: number): numbe
 ### build/charts/timeline.d.ts#timelineX
 export declare const timelineX: (picture: TimelinePicture, time: number) => number;
 
-### build/content.chunk.d.ts#MarkersContent
+### build/content.chunk.d.ts#CapacityContent
+interface CapacityContent extends StageContent<CapacityMark, CapacityTheme> {
+  setMarks(marks: readonly CapacityMark[]): void;
+  setTime(seconds: number): void;
+  show(test: (mark: CapacityMark) => boolean): void;
+}
+
+### build/content.chunk.d.ts#CapacityOptions
+interface CapacityOptions {
+  readonly clock?: (() => number) | undefined;
+}
+
+### build/content.chunk.d.ts#CapacityTheme
+interface CapacityTheme extends StageTheme, CapacityColors {}
+
+### build/content.chunk.d.ts#createCapacity
+declare function createCapacity(marks: readonly CapacityMark[], options?: CapacityOptions): CapacityContent;
+
+### build/content.chunk2.d.ts#MarkersContent
 interface MarkersContent extends StageContent<Mark, MarkersTheme> {
   show(test: (mark: Mark) => boolean): void;
 }
 
-### build/content.chunk.d.ts#MarkersOptions
+### build/content.chunk2.d.ts#MarkersOptions
 interface MarkersOptions {
   readonly signRadius?: number | undefined;
   readonly linkWidth?: number | undefined;
@@ -12582,7 +13092,7 @@ interface MarkersOptions {
   readonly lift?: number | undefined;
 }
 
-### build/content.chunk.d.ts#MarkersTheme
+### build/content.chunk2.d.ts#MarkersTheme
 interface MarkersTheme extends StageTheme {
   readonly levels: Readonly<Record<Level, string>>;
   readonly halo: string;
@@ -12591,13 +13101,13 @@ interface MarkersTheme extends StageTheme {
   readonly fieldOpacity?: number | undefined;
 }
 
-### build/content.chunk.d.ts#SIGN_RADIUS
+### build/content.chunk2.d.ts#SIGN_RADIUS
 declare const SIGN_RADIUS = 7;
 
-### build/content.chunk.d.ts#createMarkers
+### build/content.chunk2.d.ts#createMarkers
 declare function createMarkers(marks: readonly Mark[], options?: MarkersOptions): MarkersContent;
 
-### build/content.chunk.d.ts#signReach
+### build/content.chunk2.d.ts#signReach
 declare function signReach(level: Level, radius?: number): number;
 
 ### build/extent.chunk.d.ts#FIELD_OF_VIEW
@@ -12712,6 +13222,44 @@ declare function viewAxes(view: ViewAngles): ViewAxes;
 ### build/extent.chunk.d.ts#viewOf
 declare function viewOf(camera: Point3, target: Point3): ViewAngles & {
   readonly distance: number;
+};
+
+### build/fit-chip.chunk.d.ts#FIT_SIGNS
+declare const FIT_SIGNS: Readonly<Record<FitTone, string>>;
+
+### build/fit-chip.chunk.d.ts#FIT_TONES
+declare const FIT_TONES: readonly ["good", "warning", "serious", "critical", "unknown"];
+
+### build/fit-chip.chunk.d.ts#FitChip
+interface FitChip {
+  readonly word: string;
+  readonly tone: FitTone;
+}
+
+### build/fit-chip.chunk.d.ts#FitChipOptions
+interface FitChipOptions {
+  readonly chip: FitChip;
+  readonly logger?: ChartLogger | undefined;
+}
+
+### build/fit-chip.chunk.d.ts#FitChipView
+interface FitChipView {
+  readonly element: HTMLElement;
+  chip(): FitChip;
+  setChip(chip: FitChip): void;
+  dispose(): void;
+}
+
+### build/fit-chip.chunk.d.ts#FitTone
+type FitTone = (typeof FIT_TONES)[number];
+
+### build/fit-chip.chunk.d.ts#createFitChip
+declare function createFitChip(container: HTMLElement, options: FitChipOptions): FitChipView;
+
+### build/fit-chip.chunk.d.ts#fitChipOf
+declare function fitChipOf(chip: FitChip): {
+  readonly chip: FitChip;
+  readonly faults: readonly ChartOmission[];
 };
 
 ### build/floor.d.ts#FLOOR_FAR
@@ -13040,54 +13588,8 @@ export declare function gltfObjects(objects: readonly Object3D[], name?: string)
 ### build/gltf.d.ts#sceneGltf
 export declare function sceneGltf(objects: readonly Object3D[], options?: GltfOptions): Promise<GltfFile>;
 
-### build/graph.d.ts#ARROW_SPREAD
-export declare const ARROW_SPREAD = .45;
-
-### build/graph.d.ts#AimFrame
-interface AimFrame {
-  readonly bounds: Rect;
-  readonly area: Rect;
-  readonly view: PictureView;
-  readonly limits: ZoomLimits;
-}
-
-### build/graph.d.ts#AimRectsOptions
-interface AimRectsOptions extends FrameOptions {
-  readonly cover?: readonly Rect[] | undefined;
-}
-
-### build/graph.d.ts#BAR_HEIGHT
-export declare const BAR_HEIGHT = .42;
-
-### build/graph.d.ts#COVER_GAIN
-export declare const COVER_GAIN = .01;
-
-### build/graph.d.ts#DOUBLE_CLICK_ZOOM
-export declare const DOUBLE_CLICK_ZOOM = 2;
-
-### build/graph.d.ts#FIT_PADDING
-export declare const FIT_PADDING = 24;
-
 ### build/graph.d.ts#FOCUS_FADE
 export declare const FOCUS_FADE = .08;
-
-### build/graph.d.ts#FREE_LABELS
-export declare const FREE_LABELS = "labels";
-
-### build/graph.d.ts#FitOptions
-interface FitOptions {
-  readonly padding?: number | undefined;
-  readonly most?: number | undefined;
-  readonly limits?: ZoomLimits | undefined;
-}
-
-### build/graph.d.ts#FrameOptions
-interface FrameOptions extends FitOptions {
-  readonly least: number;
-}
-
-### build/graph.d.ts#HALO_WIDTH
-export declare const HALO_WIDTH = .25;
 
 ### build/graph.d.ts#ImageSource
 type ImageSource = (src: string) => ReadyImage | undefined;
@@ -13109,20 +13611,6 @@ interface ImageStoreOptions {
   readonly most?: number | undefined;
 }
 
-### build/graph.d.ts#Insets
-interface Insets {
-  readonly top: number;
-  readonly right: number;
-  readonly bottom: number;
-  readonly left: number;
-}
-
-### build/graph.d.ts#KEEP_IN_VIEW
-export declare const KEEP_IN_VIEW = 64;
-
-### build/graph.d.ts#KEPT_GAP
-export declare const KEPT_GAP = 4;
-
 ### build/graph.d.ts#LayoutPictureContent
 interface LayoutPictureContent<T> extends PictureContent<PictureRecord, T> {
   setPicture(picture: LayoutPicture, options?: SetPictureOptions): void;
@@ -13135,108 +13623,10 @@ export declare const MOST_IMAGES = 64;
 ### build/graph.d.ts#NO_POINTERS
 export declare const NO_POINTERS: Pointers;
 
-### build/graph.d.ts#PICK_SLACK
-export declare const PICK_SLACK = 5;
-
-### build/graph.d.ts#PaintImage
-interface PaintImage {
-  readonly src: string;
-  readonly fit: "contain" | "cover";
-  readonly alignX: number;
-  readonly alignY: number;
-}
-
-### build/graph.d.ts#PaintOutline
-type PaintOutline = {
-  readonly kind: "rect";
-  readonly x: number;
-  readonly y: number;
-  readonly w: number;
-  readonly h: number;
-  readonly radius: number;
-} | {
-  readonly kind: "ellipse";
-  readonly cx: number;
-  readonly cy: number;
-  readonly rx: number;
-  readonly ry: number;
-} | {
-  readonly kind: "polygon";
-  readonly rings: readonly Ring[];
-} | {
-  readonly kind: "path";
-  readonly path: readonly PathSegment[];
-};
-
-### build/graph.d.ts#PaintOutlined
-interface PaintOutlined {
-  readonly type: "shape";
-  readonly outline: PaintOutline;
-  readonly fill?: string | undefined;
-  readonly stroke?: string | undefined;
-  readonly lineWidth?: number | undefined;
-  readonly dash?: readonly number[] | undefined;
-  readonly opacity: number;
-  readonly image?: PaintImage | undefined;
-  readonly box?: string | undefined;
-}
-
-### build/graph.d.ts#PaintShape
-type PaintShape = PaintOutlined | PaintText;
-
-### build/graph.d.ts#PaintState
-interface PaintState {
-  readonly zoom: number;
-  readonly highlight: (record: string) => Highlight;
-  readonly focus?: PictureFocus | undefined;
-  readonly visible?: Rect | undefined;
-  readonly free?: Rect | undefined;
-  readonly covered?: readonly Rect[] | undefined;
-  readonly measure?: ((font: string, text: string) => number) | undefined;
-  readonly fade?: ((key: string, goal: number) => number) | undefined;
-}
-
-### build/graph.d.ts#PaintText
-interface PaintText {
-  readonly type: "text";
-  readonly text: string;
-  readonly x: number;
-  readonly y: number;
-  readonly font: string;
-  readonly align: LabelAlign;
-  readonly fill: string;
-  readonly halo?: {
-    readonly color: string;
-    readonly width: number;
-  } | undefined;
-  readonly opacity: number;
-  readonly scale?: number | undefined;
-}
-
-### build/graph.d.ts#PickAt
-interface PickAt {
-  readonly point: Point;
-  readonly screen: Point;
-  readonly view: PictureView;
-  readonly slack: number;
-}
-
 ### build/graph.d.ts#PickOptions
 interface PickOptions {
   readonly slack?: number | undefined;
   readonly picks?: ((record: PictureRecord) => boolean) | undefined;
-}
-
-### build/graph.d.ts#PictureAim
-type PictureAim = (frame: AimFrame) => PictureView;
-
-### build/graph.d.ts#PictureContent
-interface PictureContent<P, T> {
-  readonly bounds: Rect;
-  has(record: string): boolean;
-  pick(at: PickAt): PicturePick<P> | undefined;
-  draw(context: CanvasRenderingContext2D, frame: PictureFrame, theme: T, highlight: (record: string) => Highlight): boolean;
-  dispose?(): void;
 }
 
 ### build/graph.d.ts#PictureContentOptions
@@ -13245,18 +13635,6 @@ interface PictureContentOptions<T> {
   readonly picks?: ((record: PictureRecord) => boolean) | undefined;
   readonly focus?: "selection" | "none" | undefined;
   readonly images?: ImageSource | undefined;
-}
-
-### build/graph.d.ts#PictureFrame
-interface PictureFrame {
-  readonly view: PictureView;
-  readonly width: number;
-  readonly height: number;
-  readonly area: Rect;
-  readonly covered?: readonly Rect[] | undefined;
-  readonly pixelRatio: number;
-  readonly seconds: number;
-  readonly settle: boolean;
 }
 
 ### build/graph.d.ts#PictureKeyAction
@@ -13275,75 +13653,11 @@ interface PictureKeyOptions {
   readonly limits?: ZoomLimits | undefined;
 }
 
-### build/graph.d.ts#PictureMove
-interface PictureMove {
-  readonly from: PictureView;
-  readonly to: PictureView;
-  readonly start: number;
-  readonly duration: number;
-}
-
-### build/graph.d.ts#PictureMoveStep
-interface PictureMoveStep {
-  readonly view: PictureView;
-  readonly done: boolean;
-}
-
-### build/graph.d.ts#PicturePick
-interface PicturePick<P> {
-  readonly record: string;
-  readonly value: P;
-}
-
-### build/graph.d.ts#PictureStage
-interface PictureStage<P, T> {
-  readonly canvas: HTMLCanvasElement;
-  setContent(content: PictureContent<P, T>): void;
-  setTheme(theme: T): void;
-  setView(view: string | PictureAim, animate?: boolean): void;
-  setInsets(insets: Partial<Insets>): void;
-  setCovered(covered: readonly Rect[] | undefined): void;
-  view(): PictureView;
-  area(): Rect;
-  zoomBy(factor: number, animate?: boolean): void;
-  highlight(records: readonly string[]): void;
-  select(record: string | undefined): void;
-  refresh(): void;
-  dispose(): void;
-}
-
-### build/graph.d.ts#PictureStageOptions
-interface PictureStageOptions<P, T> {
-  readonly content: PictureContent<P, T>;
-  readonly theme: T;
-  readonly label: string;
-  readonly views?: Readonly<Record<string, PictureAim>> | undefined;
-  readonly home?: string | undefined;
-  readonly keys?: Readonly<Record<string, string>> | undefined;
-  readonly limits?: ZoomLimits | undefined;
-  readonly insets?: Partial<Insets> | undefined;
-  readonly covered?: readonly Rect[] | undefined;
-  readonly wheel?: "always" | "in-use" | undefined;
-  readonly onHover?: ((pick: P | undefined) => void) | undefined;
-  readonly onSelect?: ((pick: P | undefined) => void) | undefined;
-  readonly onView?: ((view: PictureView) => void) | undefined;
-}
-
-### build/graph.d.ts#PictureView
-interface PictureView {
-  readonly x: number;
-  readonly y: number;
-  readonly k: number;
-}
-
 ### build/graph.d.ts#PointerMoveResult
 interface PointerMoveResult {
   readonly pointers: Pointers;
   readonly view: PictureView;
 }
-
-### build/graph.d.ts#PointerPair
-type PointerPair = readonly [Point, Point];
 
 ### build/graph.d.ts#PointerUpResult
 interface PointerUpResult {
@@ -13366,14 +13680,6 @@ interface ReadyImage {
   readonly close?: (() => void) | undefined;
 }
 
-### build/graph.d.ts#RevealOptions
-interface RevealOptions extends FrameOptions {
-  readonly margin?: number | undefined;
-}
-
-### build/graph.d.ts#SMALLEST_AREA
-export declare const SMALLEST_AREA = 80;
-
 ### build/graph.d.ts#SetPictureOptions
 interface SetPictureOptions {
   readonly fade?: boolean | undefined;
@@ -13382,56 +13688,8 @@ interface SetPictureOptions {
 ### build/graph.d.ts#TOUCH_CLICK_DISTANCE
 export declare const TOUCH_CLICK_DISTANCE = 10;
 
-### build/graph.d.ts#TOUCH_PICK_SLACK
-export declare const TOUCH_PICK_SLACK = 12;
-
-### build/graph.d.ts#UNIT_VIEW
-export declare const UNIT_VIEW: PictureView;
-
-### build/graph.d.ts#VIEW_MARGIN
-export declare const VIEW_MARGIN = 24;
-
-### build/graph.d.ts#WHEEL_LINE
-export declare const WHEEL_LINE = 16;
-
-### build/graph.d.ts#WHEEL_PINCH
-export declare const WHEEL_PINCH = 10;
-
-### build/graph.d.ts#WHEEL_SPEED
-export declare const WHEEL_SPEED = .0015;
-
-### build/graph.d.ts#ZOOM_LIMITS
-export declare const ZOOM_LIMITS: ZoomLimits;
-
-### build/graph.d.ts#ZoomLimits
-interface ZoomLimits {
-  readonly min: number;
-  readonly max: number;
-}
-
-### build/graph.d.ts#aimAll
-export declare function aimAll(options?: FitOptions): PictureAim;
-
-### build/graph.d.ts#aimLive
-export declare function aimLive(make: () => PictureAim | undefined): PictureAim;
-
-### build/graph.d.ts#aimRects
-export declare function aimRects(rects: readonly Rect[], options: AimRectsOptions): PictureAim;
-
-### build/graph.d.ts#aimReveal
-export declare function aimReveal(rects: readonly Rect[], options: RevealOptions): PictureAim;
-
 ### build/graph.d.ts#boxDistance
 export declare function boxDistance(box: PictureBox, point: Point): number;
-
-### build/graph.d.ts#boxState
-export declare function boxState(index: PictureIndex, box: PictureBox, state: PaintState): RecordState;
-
-### build/graph.d.ts#clampZoom
-export declare function clampZoom(k: number, limits?: ZoomLimits): number;
-
-### build/graph.d.ts#coverArea
-export declare function coverArea(view: PictureView, keep: Rect, rects: readonly Rect[], area: Rect, margin?: number): PictureView;
 
 ### build/graph.d.ts#createImageStore
 export declare function createImageStore(options?: ImageStoreOptions): ImageStore;
@@ -13439,50 +13697,20 @@ export declare function createImageStore(options?: ImageStoreOptions): ImageStor
 ### build/graph.d.ts#createPictureContent
 export declare function createPictureContent<T>(picture: LayoutPicture, options: PictureContentOptions<T>): LayoutPictureContent<T>;
 
-### build/graph.d.ts#createPictureStage
-export declare function createPictureStage<P, T>(container: HTMLElement, options: PictureStageOptions<P, T>): PictureStage<P, T> | undefined;
-
 ### build/graph.d.ts#drawShapes
 export declare function drawShapes(context: CanvasRenderingContext2D, shapes: readonly PaintShape[], view: PictureView, images?: ImageSource): void;
-
-### build/graph.d.ts#fitRect
-export declare function fitRect(rect: Rect, area: Rect, options?: FitOptions): PictureView;
-
-### build/graph.d.ts#frameRects
-export declare function frameRects(rects: readonly Rect[], area: Rect, options: FrameOptions): PictureView | undefined;
-
-### build/graph.d.ts#freeArea
-export declare function freeArea(size: {
-  readonly width: number;
-  readonly height: number;
-}, insets?: Partial<Insets>): Rect;
 
 ### build/graph.d.ts#imageRect
 export declare function imageRect(area: Rect, width: number, height: number, image: Pick<PaintImage, "fit" | "alignX" | "alignY">): Rect;
 
-### build/graph.d.ts#keepRect
-export declare function keepRect(view: PictureView, rect: Rect, area: Rect, least?: number): PictureView;
-
 ### build/graph.d.ts#loadImage
 export declare function loadImage(src: string): Promise<ReadyImage>;
-
-### build/graph.d.ts#paintPicture
-export declare function paintPicture<T>(index: PictureIndex, looks: PictureLooks<T>, theme: T, state: PaintState): PaintShape[];
-
-### build/graph.d.ts#panView
-export declare function panView(view: PictureView, dx: number, dy: number): PictureView;
 
 ### build/graph.d.ts#pickRecord
 export declare function pickRecord(index: PictureIndex, point: Point, options?: PickOptions): PictureRecord | undefined;
 
 ### build/graph.d.ts#pictureKeyAction
 export declare function pictureKeyAction(key: string, now: PictureView, area: Rect, options: PictureKeyOptions): PictureKeyAction | undefined;
-
-### build/graph.d.ts#pictureMoveAt
-export declare function pictureMoveAt(move: PictureMove, now: number): PictureMoveStep;
-
-### build/graph.d.ts#pinchView
-export declare function pinchView(view: PictureView, before: PointerPair, after: PointerPair, limits?: ZoomLimits): PictureView;
 
 ### build/graph.d.ts#pointerCancel
 export declare function pointerCancel(pointers: Pointers, id: number): Pointers;
@@ -13496,44 +13724,8 @@ export declare function pointerMove(pointers: Pointers, id: number, at: Point, v
 ### build/graph.d.ts#pointerUp
 export declare function pointerUp(pointers: Pointers, id: number, at: Point, limit?: number): PointerUpResult;
 
-### build/graph.d.ts#recordKey
-export declare function recordKey(type: PictureRecord["type"], id: string): string;
-
-### build/graph.d.ts#rectToScreen
-export declare function rectToScreen(view: PictureView, rect: Rect): Rect;
-
-### build/graph.d.ts#revealRects
-export declare function revealRects(view: PictureView, rects: readonly Rect[], area: Rect, options: RevealOptions): PictureView;
-
-### build/graph.d.ts#routeState
-export declare function routeState(route: PictureRoute, state: PaintState): RecordState;
-
-### build/graph.d.ts#showsRect
-export declare function showsRect(view: PictureView, rect: Rect, area: Rect, margin?: number): boolean;
-
 ### build/graph.d.ts#stackPictureContents
 export declare function stackPictureContents<P, T>(contents: readonly [PictureContent<P, T>, ...PictureContent<P, T>[]]): PictureContent<P, T>;
-
-### build/graph.d.ts#toPicture
-export declare function toPicture(view: PictureView, screen: Point): Point;
-
-### build/graph.d.ts#toScreen
-export declare function toScreen(view: PictureView, point: Point): Point;
-
-### build/graph.d.ts#viewAt
-export declare function viewAt(point: Point, at: Point, k: number): PictureView;
-
-### build/graph.d.ts#viewBetween
-export declare function viewBetween(from: PictureView, to: PictureView, part: number): PictureView;
-
-### build/graph.d.ts#wheelFactor
-export declare function wheelFactor(deltaY: number, deltaMode?: number, pinch?: boolean): number;
-
-### build/graph.d.ts#zoomLimitsFor
-export declare function zoomLimitsFor(bounds: Rect, area: Rect, limits?: ZoomLimits, padding?: number): ZoomLimits;
-
-### build/graph.d.ts#zoomView
-export declare function zoomView(view: PictureView, at: Point, factor: number, limits?: ZoomLimits): PictureView;
 
 ### build/highlight.chunk.d.ts#CLICK_DISTANCE
 declare const CLICK_DISTANCE = 4;
@@ -13897,12 +14089,6 @@ declare function lanesTable(lanes: Lanes, format?: LanesFormat, words?: LanesWor
 ### build/lanes-shape.chunk.d.ts#lanesText
 declare function lanesText(lanes: Lanes, format?: LanesFormat, words?: LanesWords): string;
 
-### build/leader.chunk.d.ts#LABEL_GAP
-declare const LABEL_GAP = 4;
-
-### build/leader.chunk.d.ts#LABEL_SIDES
-declare const LABEL_SIDES: readonly LabelSide[];
-
 ### build/leader.chunk.d.ts#LEADER_GAP
 declare const LEADER_GAP = 6;
 
@@ -13914,33 +14100,6 @@ declare const LEADER_SIDES: readonly LeaderSide[];
 
 ### build/leader.chunk.d.ts#LEADER_TRIES
 declare const LEADER_TRIES = 64;
-
-### build/leader.chunk.d.ts#LabelAnchor
-interface LabelAnchor {
-  readonly x: number;
-  readonly y: number;
-  readonly width: number;
-  readonly height: number;
-  readonly clear?: number | undefined;
-  readonly sides?: readonly LabelSide[] | undefined;
-}
-
-### build/leader.chunk.d.ts#LabelFrame
-interface LabelFrame {
-  readonly width: number;
-  readonly height: number;
-  readonly gap?: number | undefined;
-  readonly edge?: number | undefined;
-}
-
-### build/leader.chunk.d.ts#LabelPlace
-interface LabelPlace {
-  readonly side: LabelSide;
-  readonly box: Rect;
-}
-
-### build/leader.chunk.d.ts#LabelSide
-type LabelSide = "right" | "left" | "above" | "below" | "center";
 
 ### build/leader.chunk.d.ts#LeaderOptions
 interface LeaderOptions {
@@ -13961,9 +14120,6 @@ interface LeaderPlace {
 ### build/leader.chunk.d.ts#LeaderSide
 type LeaderSide = Exclude<LabelSide, "center">;
 
-### build/leader.chunk.d.ts#labelBox
-declare function labelBox(label: LabelAnchor, side: LabelSide, gap?: number): Rect;
-
 ### build/leader.chunk.d.ts#leaderLine
 declare function leaderLine(box: Rect, label: Rect): [Point, Point];
 
@@ -13973,14 +14129,110 @@ declare function leaderPlaces(box: Rect, size: {
   readonly height: number;
 }, options?: LeaderOptions): LeaderPlace[];
 
-### build/leader.chunk.d.ts#placeLabels
-declare function placeLabels(labels: readonly LabelAnchor[], frame: LabelFrame): (LabelPlace | undefined)[];
-
 ### build/leader.chunk.d.ts#placeLeader
 declare function placeLeader(box: Rect, size: {
   readonly width: number;
   readonly height: number;
 }, free: (place: LeaderPlace) => boolean, options?: LeaderOptions): LeaderPlace | undefined;
+
+### build/lens-stage.d.ts#LensStackContent
+interface LensStackContent extends StageContent<LensStackPick, LensStackTheme> {
+  setTime(time: number): void;
+}
+
+### build/lens-stage.d.ts#LensStackPick
+type LensStackPick = CapacityMark | Mark | LinkMark | TokenMark;
+
+### build/lens-stage.d.ts#LensStackTheme
+interface LensStackTheme extends CapacityTheme, MarkersTheme, ArcsTheme {}
+
+### build/lens-stage.d.ts#LensStageOptions
+interface LensStageOptions extends LensStackOptions {
+  readonly tokens?: readonly TokenMark[] | undefined;
+  readonly fault?: LensFault | undefined;
+}
+
+### build/lens-stage.d.ts#createLensStack
+export declare function createLensStack(stack: LensStack, lanes: readonly Lane[], options?: LensStageOptions): LensStackContent;
+
+### build/lens.d.ts#LANE_LEVELS
+export declare const LANE_LEVELS: Readonly<Record<LaneState, Level>>;
+
+### build/lens.d.ts#LANE_STATES
+export declare const LANE_STATES: readonly ["waits", "maybe", "knows", "recovered", "silent", "blind"];
+
+### build/lens.d.ts#LENS_WORDS
+export declare const LENS_WORDS: LensWords;
+
+### build/lens.d.ts#LaneAt
+interface LaneAt {
+  readonly state: LaneState;
+  readonly toBand: number;
+  readonly inBand: number;
+}
+
+### build/lens.d.ts#LaneState
+type LaneState = (typeof LANE_STATES)[number];
+
+### build/lens.d.ts#LensLanesOptions
+interface LensLanesOptions {
+  readonly label: string;
+  readonly lanes: readonly Lane[];
+  readonly names: (id: string) => LaneNames;
+  readonly fault?: LensFault | null | undefined;
+  readonly scale?: LensScale | undefined;
+  readonly least?: Quantity | undefined;
+  readonly time?: number | undefined;
+  readonly onTime?: ((time: number) => void) | undefined;
+  readonly onLane?: ((id: string | undefined) => void) | undefined;
+  readonly words?: LensLanesWords | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
+}
+
+### build/lens.d.ts#LensLanesView
+interface LensLanesView {
+  readonly element: HTMLElement;
+  axis(): LensAxis;
+  time(): number;
+  setTime(time: number): void;
+  setLanes(lanes: readonly Lane[], next?: {
+    readonly fault?: LensFault | null | undefined;
+    readonly scale?: LensScale | undefined;
+  }): void;
+  lane(): string | undefined;
+  setLane(id: string | undefined): void;
+  dispose(): void;
+}
+
+### build/lens.d.ts#LensLanesWords
+interface LensLanesWords extends Partial<LensWords> {
+  readonly at?: ((time: string, known: number, lanes: number) => string) | undefined;
+  readonly table?: string | undefined;
+  readonly columns?: readonly [time: string, lane: string, event: string] | undefined;
+  readonly empty?: string | undefined;
+}
+
+### build/lens.d.ts#LensWords
+interface LensWords {
+  readonly waits: (when: string, recovers: boolean) => string;
+  readonly maybe: (when: string, recovers: boolean) => string;
+  readonly knows: (when: string) => string;
+  readonly recovered: (when: string) => string;
+  readonly silent: string;
+  readonly blind: string;
+}
+
+### build/lens.d.ts#createLensLanes
+export declare function createLensLanes(container: HTMLElement, options: LensLanesOptions): LensLanesView;
+
+### build/lens.d.ts#laneAt
+export declare function laneAt(lane: Lane, time: number, place?: (time: number) => number): LaneAt;
+
+### build/lens.d.ts#laneLine
+export declare function laneLine(lane: Lane, names: Pick<LaneNames, "title">, time: number, words?: Partial<LensWords>): string;
+
+### build/lens.d.ts#laneText
+export declare function laneText(lane: Lane, time: number, words?: Partial<LensWords>): string;
 
 ### build/line-model.chunk.d.ts#LINE_FAULT_CODES
 declare const LINE_FAULT_CODES: readonly ["number", "time", "band", "series", "difference"];
@@ -14621,26 +14873,107 @@ declare function shapeRing(shape: LevelShape, radius?: number): Ring;
 ### build/mark.chunk.d.ts#transformMarks
 declare function transformMarks(marks: readonly Mark[], transform: Transform3): readonly Mark[];
 
-### build/markers.d.ts#ArcsContent
-interface ArcsContent extends StageContent<LinkMark, ArcsTheme> {
-  show(test: (link: LinkMark) => boolean): void;
+### build/mark.chunk2.d.ts#BeamMark
+interface BeamMark extends MarkBase {
+  readonly type: "beam";
+  readonly from: LinkEnd;
+  readonly to: LinkEnd;
+  readonly width: number;
+  readonly rate: number;
 }
 
-### build/markers.d.ts#ArcsContentOptions
-interface ArcsContentOptions extends ArcOptions {
-  readonly width?: number | undefined;
-  readonly style?: ((link: LinkMark) => ArcStyle) | undefined;
+### build/mark.chunk2.d.ts#BeltItem
+interface BeltItem {
+  readonly id: string;
+  readonly enter: number;
 }
 
-### build/markers.d.ts#ArcsTheme
-interface ArcsTheme extends StageTheme {
-  readonly levels: Readonly<Record<Level, string>>;
-  readonly accent: string;
-  readonly kinds?: Readonly<Record<string, string>> | undefined;
+### build/mark.chunk2.d.ts#BeltMark
+interface BeltMark extends MarkBase {
+  readonly type: "belt";
+  readonly path: readonly Frame[];
+  readonly width: number;
+  readonly speed: number;
+  readonly items: readonly BeltItem[];
 }
 
-### build/markers.d.ts#createArcs
-export declare function createArcs(links: readonly LinkMark[], options?: ArcsContentOptions): ArcsContent;
+### build/mark.chunk2.d.ts#BlockMark
+interface BlockMark extends MarkBase {
+  readonly type: "block";
+  readonly frame: Frame;
+  readonly across: Point3;
+  readonly width: number;
+  readonly depth: number;
+  readonly height: number;
+  readonly capacity: number;
+  readonly used: number;
+  readonly held: number;
+  readonly unit: string;
+}
+
+### build/mark.chunk2.d.ts#CAPACITY_STATES
+declare const CAPACITY_STATES: readonly ["used", "held", "free"];
+
+### build/mark.chunk2.d.ts#CAPACITY_TYPES
+declare const CAPACITY_TYPES: readonly ["block", "slots", "dial", "belt", "beam"];
+
+### build/mark.chunk2.d.ts#CapacityMark
+type CapacityMark = BlockMark | SlotsMark | DialMark | BeltMark | BeamMark;
+
+### build/mark.chunk2.d.ts#CapacityState
+type CapacityState = (typeof CAPACITY_STATES)[number];
+
+### build/mark.chunk2.d.ts#CapacityType
+type CapacityType = (typeof CAPACITY_TYPES)[number];
+
+### build/mark.chunk2.d.ts#DialMark
+interface DialMark extends MarkBase {
+  readonly type: "dial";
+  readonly frame: Frame;
+  readonly across: Point3;
+  readonly radius: number;
+  readonly value: number;
+  readonly limit?: number | undefined;
+}
+
+### build/mark.chunk2.d.ts#SlotsMark
+interface SlotsMark extends MarkBase {
+  readonly type: "slots";
+  readonly frame: Frame;
+  readonly across: Point3;
+  readonly cell: number;
+  readonly columns: number;
+  readonly slots: readonly CapacityState[];
+}
+
+### build/mark.chunk2.d.ts#slotStates
+declare function slotStates(counts: {
+  readonly total: number;
+  readonly used: number;
+  readonly held?: number | undefined;
+}): readonly CapacityState[];
+
+### build/mark.chunk2.d.ts#transformCapacity
+declare function transformCapacity(marks: readonly CapacityMark[], transform: Transform3): readonly CapacityMark[];
+
+### build/markers.d.ts#TokensContent
+interface TokensContent extends StageContent<TokenMark, TokensTheme> {
+  setTokens(tokens: readonly TokenMark[]): void;
+  setTime(time: number): void;
+}
+
+### build/markers.d.ts#TokensOptions
+interface TokensOptions {
+  readonly radius?: number | undefined;
+  readonly leastPixels?: number | undefined;
+  readonly clock?: (() => number) | undefined;
+}
+
+### build/markers.d.ts#TokensTheme
+type TokensTheme = ArcsTheme;
+
+### build/markers.d.ts#createTokens
+export declare function createTokens(tokens: readonly TokenMark[], options?: TokensOptions): TokensContent;
 
 ### build/marks.d.ts#MARK_FAULT_CODES
 export declare const MARK_FAULT_CODES: readonly ["type", "level", "name", "label", "number", "direction", "angle", "size", "grid", "values", "scale", "path"];
@@ -14725,38 +15058,6 @@ interface NestPlace extends FloorRect {
   readonly y?: number | undefined;
   readonly h: number;
 }
-
-### build/nest.chunk.d.ts#Solid
-interface Solid {
-  readonly role: SolidRole;
-  readonly center: Point3;
-  readonly axes: readonly [Point3, Point3, Point3];
-  readonly size: readonly [number, number, number];
-}
-
-### build/nest.chunk.d.ts#SolidOptions
-interface SolidOptions {
-  readonly time?: number | undefined;
-  readonly gap?: number | undefined;
-}
-
-### build/nest.chunk.d.ts#SolidRole
-type SolidRole = CapacityState | "track" | "fill" | "needle" | "limit" | "item" | "beam" | "arrow" | "pulse" | "hull";
-
-### build/nest.chunk.d.ts#capacityAnchor
-declare function capacityAnchor(mark: CapacityMark): Point3;
-
-### build/nest.chunk.d.ts#capacityExtent
-declare function capacityExtent(marks: readonly CapacityMark[]): StageExtent;
-
-### build/nest.chunk.d.ts#capacitySigns
-declare function capacitySigns(marks: readonly CapacityMark[]): readonly PointMark[];
-
-### build/nest.chunk.d.ts#capacitySolids
-declare function capacitySolids(mark: CapacityMark, options?: SolidOptions): readonly Solid[];
-
-### build/nest.chunk.d.ts#capacityView
-declare function capacityView(marks: readonly CapacityMark[], angles: ViewAngles, margin?: number): StageView;
 
 ### build/nest.chunk.d.ts#deepestNested
 declare function deepestNested<P extends {
@@ -14899,8 +15200,361 @@ export declare function rollSteps(fromIndex: number, toIndex: number, count: num
 ### build/orbits.d.ts#startTitle
 export declare function startTitle(container: HTMLElement, options: TitleOptions): Title | undefined;
 
-### build/part.chunk.d.ts#DIRECTION_TOLERANCE
-declare const DIRECTION_TOLERANCE = 1e-6;
+### build/paint.chunk.d.ts#ARROW_SPREAD
+declare const ARROW_SPREAD = .45;
+
+### build/paint.chunk.d.ts#AimFrame
+interface AimFrame {
+  readonly bounds: Rect;
+  readonly area: Rect;
+  readonly view: PictureView;
+  readonly limits: ZoomLimits;
+}
+
+### build/paint.chunk.d.ts#AimRectsOptions
+interface AimRectsOptions extends FrameOptions {
+  readonly cover?: readonly Rect[] | undefined;
+}
+
+### build/paint.chunk.d.ts#BAR_HEIGHT
+declare const BAR_HEIGHT = .42;
+
+### build/paint.chunk.d.ts#COVER_GAIN
+declare const COVER_GAIN = .01;
+
+### build/paint.chunk.d.ts#DOUBLE_CLICK_ZOOM
+declare const DOUBLE_CLICK_ZOOM = 2;
+
+### build/paint.chunk.d.ts#FIT_PADDING
+declare const FIT_PADDING = 24;
+
+### build/paint.chunk.d.ts#FREE_LABELS
+declare const FREE_LABELS = "labels";
+
+### build/paint.chunk.d.ts#FitOptions
+interface FitOptions {
+  readonly padding?: number | undefined;
+  readonly most?: number | undefined;
+  readonly limits?: ZoomLimits | undefined;
+}
+
+### build/paint.chunk.d.ts#FrameOptions
+interface FrameOptions extends FitOptions {
+  readonly least: number;
+}
+
+### build/paint.chunk.d.ts#HALO_WIDTH
+declare const HALO_WIDTH = .25;
+
+### build/paint.chunk.d.ts#Insets
+interface Insets {
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+  readonly left: number;
+}
+
+### build/paint.chunk.d.ts#KEEP_IN_VIEW
+declare const KEEP_IN_VIEW = 64;
+
+### build/paint.chunk.d.ts#KEPT_GAP
+declare const KEPT_GAP = 4;
+
+### build/paint.chunk.d.ts#PICK_SLACK
+declare const PICK_SLACK = 5;
+
+### build/paint.chunk.d.ts#PaintImage
+interface PaintImage {
+  readonly src: string;
+  readonly fit: "contain" | "cover";
+  readonly alignX: number;
+  readonly alignY: number;
+}
+
+### build/paint.chunk.d.ts#PaintOutline
+type PaintOutline = {
+  readonly kind: "rect";
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
+  readonly radius: number;
+} | {
+  readonly kind: "ellipse";
+  readonly cx: number;
+  readonly cy: number;
+  readonly rx: number;
+  readonly ry: number;
+} | {
+  readonly kind: "polygon";
+  readonly rings: readonly Ring[];
+} | {
+  readonly kind: "path";
+  readonly path: readonly PathSegment[];
+};
+
+### build/paint.chunk.d.ts#PaintOutlined
+interface PaintOutlined {
+  readonly type: "shape";
+  readonly outline: PaintOutline;
+  readonly fill?: string | undefined;
+  readonly stroke?: string | undefined;
+  readonly lineWidth?: number | undefined;
+  readonly dash?: readonly number[] | undefined;
+  readonly opacity: number;
+  readonly image?: PaintImage | undefined;
+  readonly box?: string | undefined;
+}
+
+### build/paint.chunk.d.ts#PaintShape
+type PaintShape = PaintOutlined | PaintText;
+
+### build/paint.chunk.d.ts#PaintState
+interface PaintState {
+  readonly zoom: number;
+  readonly highlight: (record: string) => Highlight;
+  readonly focus?: PictureFocus | undefined;
+  readonly visible?: Rect | undefined;
+  readonly free?: Rect | undefined;
+  readonly covered?: readonly Rect[] | undefined;
+  readonly measure?: ((font: string, text: string) => number) | undefined;
+  readonly fade?: ((key: string, goal: number) => number) | undefined;
+}
+
+### build/paint.chunk.d.ts#PaintText
+interface PaintText {
+  readonly type: "text";
+  readonly text: string;
+  readonly x: number;
+  readonly y: number;
+  readonly font: string;
+  readonly align: LabelAlign;
+  readonly fill: string;
+  readonly halo?: {
+    readonly color: string;
+    readonly width: number;
+  } | undefined;
+  readonly opacity: number;
+  readonly scale?: number | undefined;
+}
+
+### build/paint.chunk.d.ts#PickAt
+interface PickAt {
+  readonly point: Point;
+  readonly screen: Point;
+  readonly view: PictureView;
+  readonly slack: number;
+}
+
+### build/paint.chunk.d.ts#PictureAim
+type PictureAim = (frame: AimFrame) => PictureView;
+
+### build/paint.chunk.d.ts#PictureContent
+interface PictureContent<P, T> {
+  readonly bounds: Rect;
+  has(record: string): boolean;
+  pick(at: PickAt): PicturePick<P> | undefined;
+  draw(context: CanvasRenderingContext2D, frame: PictureFrame, theme: T, highlight: (record: string) => Highlight): boolean;
+  dispose?(): void;
+}
+
+### build/paint.chunk.d.ts#PictureFrame
+interface PictureFrame {
+  readonly view: PictureView;
+  readonly width: number;
+  readonly height: number;
+  readonly area: Rect;
+  readonly covered?: readonly Rect[] | undefined;
+  readonly pixelRatio: number;
+  readonly seconds: number;
+  readonly settle: boolean;
+}
+
+### build/paint.chunk.d.ts#PictureMove
+interface PictureMove {
+  readonly from: PictureView;
+  readonly to: PictureView;
+  readonly start: number;
+  readonly duration: number;
+}
+
+### build/paint.chunk.d.ts#PictureMoveStep
+interface PictureMoveStep {
+  readonly view: PictureView;
+  readonly done: boolean;
+}
+
+### build/paint.chunk.d.ts#PicturePick
+interface PicturePick<P> {
+  readonly record: string;
+  readonly value: P;
+}
+
+### build/paint.chunk.d.ts#PictureStage
+interface PictureStage<P, T> {
+  readonly canvas: HTMLCanvasElement;
+  setContent(content: PictureContent<P, T>): void;
+  setTheme(theme: T): void;
+  setView(view: string | PictureAim, animate?: boolean): void;
+  setInsets(insets: Partial<Insets>): void;
+  setCovered(covered: readonly Rect[] | undefined): void;
+  view(): PictureView;
+  area(): Rect;
+  zoomBy(factor: number, animate?: boolean): void;
+  highlight(records: readonly string[]): void;
+  select(record: string | undefined): void;
+  refresh(): void;
+  dispose(): void;
+}
+
+### build/paint.chunk.d.ts#PictureStageOptions
+interface PictureStageOptions<P, T> {
+  readonly content: PictureContent<P, T>;
+  readonly theme: T;
+  readonly label: string;
+  readonly views?: Readonly<Record<string, PictureAim>> | undefined;
+  readonly home?: string | undefined;
+  readonly keys?: Readonly<Record<string, string>> | undefined;
+  readonly limits?: ZoomLimits | undefined;
+  readonly insets?: Partial<Insets> | undefined;
+  readonly covered?: readonly Rect[] | undefined;
+  readonly wheel?: "always" | "in-use" | undefined;
+  readonly onHover?: ((pick: P | undefined) => void) | undefined;
+  readonly onSelect?: ((pick: P | undefined) => void) | undefined;
+  readonly onView?: ((view: PictureView) => void) | undefined;
+}
+
+### build/paint.chunk.d.ts#PictureView
+interface PictureView {
+  readonly x: number;
+  readonly y: number;
+  readonly k: number;
+}
+
+### build/paint.chunk.d.ts#PointerPair
+type PointerPair = readonly [Point, Point];
+
+### build/paint.chunk.d.ts#RevealOptions
+interface RevealOptions extends FrameOptions {
+  readonly margin?: number | undefined;
+}
+
+### build/paint.chunk.d.ts#SMALLEST_AREA
+declare const SMALLEST_AREA = 80;
+
+### build/paint.chunk.d.ts#TOUCH_PICK_SLACK
+declare const TOUCH_PICK_SLACK = 12;
+
+### build/paint.chunk.d.ts#UNIT_VIEW
+declare const UNIT_VIEW: PictureView;
+
+### build/paint.chunk.d.ts#VIEW_MARGIN
+declare const VIEW_MARGIN = 24;
+
+### build/paint.chunk.d.ts#WHEEL_LINE
+declare const WHEEL_LINE = 16;
+
+### build/paint.chunk.d.ts#WHEEL_PINCH
+declare const WHEEL_PINCH = 10;
+
+### build/paint.chunk.d.ts#WHEEL_SPEED
+declare const WHEEL_SPEED = .0015;
+
+### build/paint.chunk.d.ts#ZOOM_LIMITS
+declare const ZOOM_LIMITS: ZoomLimits;
+
+### build/paint.chunk.d.ts#ZoomLimits
+interface ZoomLimits {
+  readonly min: number;
+  readonly max: number;
+}
+
+### build/paint.chunk.d.ts#aimAll
+declare function aimAll(options?: FitOptions): PictureAim;
+
+### build/paint.chunk.d.ts#aimLive
+declare function aimLive(make: () => PictureAim | undefined): PictureAim;
+
+### build/paint.chunk.d.ts#aimRects
+declare function aimRects(rects: readonly Rect[], options: AimRectsOptions): PictureAim;
+
+### build/paint.chunk.d.ts#aimReveal
+declare function aimReveal(rects: readonly Rect[], options: RevealOptions): PictureAim;
+
+### build/paint.chunk.d.ts#boxState
+declare function boxState(index: PictureIndex, box: PictureBox, state: PaintState): RecordState;
+
+### build/paint.chunk.d.ts#clampZoom
+declare function clampZoom(k: number, limits?: ZoomLimits): number;
+
+### build/paint.chunk.d.ts#coverArea
+declare function coverArea(view: PictureView, keep: Rect, rects: readonly Rect[], area: Rect, margin?: number): PictureView;
+
+### build/paint.chunk.d.ts#createPictureStage
+declare function createPictureStage<P, T>(container: HTMLElement, options: PictureStageOptions<P, T>): PictureStage<P, T> | undefined;
+
+### build/paint.chunk.d.ts#fitRect
+declare function fitRect(rect: Rect, area: Rect, options?: FitOptions): PictureView;
+
+### build/paint.chunk.d.ts#frameRects
+declare function frameRects(rects: readonly Rect[], area: Rect, options: FrameOptions): PictureView | undefined;
+
+### build/paint.chunk.d.ts#freeArea
+declare function freeArea(size: {
+  readonly width: number;
+  readonly height: number;
+}, insets?: Partial<Insets>): Rect;
+
+### build/paint.chunk.d.ts#keepRect
+declare function keepRect(view: PictureView, rect: Rect, area: Rect, least?: number): PictureView;
+
+### build/paint.chunk.d.ts#paintPicture
+declare function paintPicture<T>(index: PictureIndex, looks: PictureLooks<T>, theme: T, state: PaintState): PaintShape[];
+
+### build/paint.chunk.d.ts#panView
+declare function panView(view: PictureView, dx: number, dy: number): PictureView;
+
+### build/paint.chunk.d.ts#pictureMoveAt
+declare function pictureMoveAt(move: PictureMove, now: number): PictureMoveStep;
+
+### build/paint.chunk.d.ts#pinchView
+declare function pinchView(view: PictureView, before: PointerPair, after: PointerPair, limits?: ZoomLimits): PictureView;
+
+### build/paint.chunk.d.ts#recordKey
+declare function recordKey(type: PictureRecord["type"], id: string): string;
+
+### build/paint.chunk.d.ts#rectToScreen
+declare function rectToScreen(view: PictureView, rect: Rect): Rect;
+
+### build/paint.chunk.d.ts#revealRects
+declare function revealRects(view: PictureView, rects: readonly Rect[], area: Rect, options: RevealOptions): PictureView;
+
+### build/paint.chunk.d.ts#routeState
+declare function routeState(route: PictureRoute, state: PaintState): RecordState;
+
+### build/paint.chunk.d.ts#showsRect
+declare function showsRect(view: PictureView, rect: Rect, area: Rect, margin?: number): boolean;
+
+### build/paint.chunk.d.ts#toPicture
+declare function toPicture(view: PictureView, screen: Point): Point;
+
+### build/paint.chunk.d.ts#toScreen
+declare function toScreen(view: PictureView, point: Point): Point;
+
+### build/paint.chunk.d.ts#viewAt
+declare function viewAt(point: Point, at: Point, k: number): PictureView;
+
+### build/paint.chunk.d.ts#viewBetween
+declare function viewBetween(from: PictureView, to: PictureView, part: number): PictureView;
+
+### build/paint.chunk.d.ts#wheelFactor
+declare function wheelFactor(deltaY: number, deltaMode?: number, pinch?: boolean): number;
+
+### build/paint.chunk.d.ts#zoomLimitsFor
+declare function zoomLimitsFor(bounds: Rect, area: Rect, limits?: ZoomLimits, padding?: number): ZoomLimits;
+
+### build/paint.chunk.d.ts#zoomView
+declare function zoomView(view: PictureView, at: Point, factor: number, limits?: ZoomLimits): PictureView;
 
 ### build/part.chunk.d.ts#PART_SIDES
 declare const PART_SIDES: readonly ["left", "right", "front", "back"];
@@ -14965,41 +15619,137 @@ declare function portPlan(part: Pick<PartMark, "width" | "depth">, port: Pick<Pa
 ### build/part.chunk.d.ts#portRecord
 declare function portRecord(part: Pick<PartMark, "record">, port: Pick<PartPort, "id">): string;
 
-### build/picture.chunk.d.ts#BLOCK_GAP
-declare const BLOCK_GAP = 2;
+### build/picture.chunk.d.ts#ZOOM_THRESHOLDS
+declare const ZOOM_THRESHOLDS: ZoomThresholds;
 
-### build/picture.chunk.d.ts#BeamMark
-interface BeamMark extends MarkBase {
-  readonly type: "beam";
-  readonly from: LinkEnd;
-  readonly to: LinkEnd;
-  readonly width: number;
-  readonly rate: number;
+### build/picture.chunk.d.ts#ZOOM_TIME
+declare const ZOOM_TIME = .32;
+
+### build/picture.chunk.d.ts#ZoomColors
+interface ZoomColors extends Pick<CapacityColors, "levels" | "accent"> {
+  readonly ink: string;
+  readonly surface: string;
 }
 
-### build/picture.chunk.d.ts#BeltCounts
+### build/picture.chunk.d.ts#ZoomItem
+interface ZoomItem {
+  readonly label: string;
+  readonly text?: string | undefined;
+  readonly level?: Level | undefined;
+}
+
+### build/picture.chunk.d.ts#ZoomLevels
+interface ZoomLevels<B> {
+  step(sizeOf: (box: B) => number, seconds: number, settle?: boolean): ZoomStep;
+  parts(): readonly ZoomPart<B>[];
+  open(): ReadonlySet<string>;
+}
+
+### build/picture.chunk.d.ts#ZoomLevelsOptions
+interface ZoomLevelsOptions {
+  readonly thresholds?: ZoomThresholds | undefined;
+  readonly time?: number | undefined;
+  readonly open?: Iterable<string> | undefined;
+}
+
+### build/picture.chunk.d.ts#ZoomNode
+interface ZoomNode<B> {
+  readonly record: string;
+  readonly children: readonly B[];
+}
+
+### build/picture.chunk.d.ts#ZoomOptions
+interface ZoomOptions extends ZoomLevelsOptions {
+  readonly item: (record: string) => ZoomItem;
+  readonly onOpen?: ((open: ReadonlySet<string>) => void) | undefined;
+}
+
+### build/picture.chunk.d.ts#ZoomPaint
+interface ZoomPaint {
+  readonly view: PictureView;
+  readonly width: number;
+  readonly height: number;
+  readonly colors: ZoomColors;
+  readonly item: ZoomOptions["item"];
+  readonly highlight: (record: string) => Highlight;
+  readonly measure: (font: string, text: string) => number;
+}
+
+### build/picture.chunk.d.ts#ZoomPart
+interface ZoomPart<B> {
+  readonly box: B;
+  readonly show: number;
+  readonly open: number;
+}
+
+### build/picture.chunk.d.ts#ZoomPick
+interface ZoomPick {
+  readonly record: string;
+  readonly label: string;
+  readonly path: readonly string[];
+}
+
+### build/picture.chunk.d.ts#ZoomStep
+interface ZoomStep {
+  readonly turned: boolean;
+  readonly changed: boolean;
+  readonly active: boolean;
+}
+
+### build/picture.chunk.d.ts#ZoomThresholds
+interface ZoomThresholds {
+  readonly open: number;
+  readonly close: number;
+}
+
+### build/picture.chunk.d.ts#createZoomLevels
+declare function createZoomLevels<B extends ZoomNode<B>>(roots: readonly B[], options?: ZoomLevelsOptions): ZoomLevels<B>;
+
+### build/picture.chunk.d.ts#createZoomPicture
+declare function createZoomPicture(roots: readonly NestBox[], options: ZoomOptions): PictureContent<ZoomPick, ZoomColors>;
+
+### build/picture.chunk.d.ts#openBoxes
+declare function openBoxes<B extends ZoomNode<B>>(roots: readonly B[], sizeOf: (box: B) => number, was?: ReadonlySet<string>, thresholds?: ZoomThresholds): ReadonlySet<string>;
+
+### build/picture.chunk.d.ts#pictureSize
+declare function pictureSize(box: Pick<NestBox, "w" | "d">, frame: {
+  readonly view: Pick<PictureView, "k">;
+  readonly width: number;
+  readonly height: number;
+}, thresholds?: ZoomThresholds): number;
+
+### build/picture.chunk.d.ts#zoomFactor
+declare function zoomFactor(side: number): number;
+
+### build/picture.chunk.d.ts#zoomParts
+declare function zoomParts<B extends ZoomNode<B>>(roots: readonly B[], shareOf: (record: string) => number): readonly ZoomPart<B>[];
+
+### build/picture.chunk.d.ts#zoomPath
+declare function zoomPath<B extends ZoomNode<B>>(roots: readonly B[], record: string): readonly B[];
+
+### build/picture.chunk.d.ts#zoomPick
+declare function zoomPick(roots: readonly NestBox[], record: string, item: ZoomOptions["item"]): ZoomPick;
+
+### build/picture.chunk.d.ts#zoomRect
+declare function zoomRect(box: Pick<NestBox, "x" | "z" | "w" | "d">): Rect;
+
+### build/picture.chunk.d.ts#zoomShapes
+declare function zoomShapes(parts: readonly ZoomPart<NestBox>[], paint: ZoomPaint): readonly PaintShape[];
+
+### build/picture.chunk.d.ts#zoomSize
+declare function zoomSize(box: Pick<NestBox, "w" | "d">, view: Pick<PictureView, "k">): number;
+
+### build/picture.chunk2.d.ts#BLOCK_GAP
+declare const BLOCK_GAP = 2;
+
+### build/picture.chunk2.d.ts#BeltCounts
 interface BeltCounts {
   readonly later: number;
   readonly on: number;
   readonly gone: number;
 }
 
-### build/picture.chunk.d.ts#BeltItem
-interface BeltItem {
-  readonly id: string;
-  readonly enter: number;
-}
-
-### build/picture.chunk.d.ts#BeltMark
-interface BeltMark extends MarkBase {
-  readonly type: "belt";
-  readonly path: readonly Frame[];
-  readonly width: number;
-  readonly speed: number;
-  readonly items: readonly BeltItem[];
-}
-
-### build/picture.chunk.d.ts#BeltPlace
+### build/picture.chunk2.d.ts#BeltPlace
 interface BeltPlace {
   readonly item: BeltItem;
   readonly distance: number;
@@ -15007,14 +15757,14 @@ interface BeltPlace {
   readonly segment: number;
 }
 
-### build/picture.chunk.d.ts#BeltTrack
+### build/picture.chunk2.d.ts#BeltTrack
 interface BeltTrack {
   readonly path: readonly Frame[];
   readonly starts: readonly number[];
   readonly length: number;
 }
 
-### build/picture.chunk.d.ts#BlockFill
+### build/picture.chunk2.d.ts#BlockFill
 interface BlockFill {
   readonly used: number;
   readonly held: number;
@@ -15023,21 +15773,7 @@ interface BlockFill {
   readonly excess: number;
 }
 
-### build/picture.chunk.d.ts#BlockMark
-interface BlockMark extends MarkBase {
-  readonly type: "block";
-  readonly frame: Frame;
-  readonly across: Point3;
-  readonly width: number;
-  readonly depth: number;
-  readonly height: number;
-  readonly capacity: number;
-  readonly used: number;
-  readonly held: number;
-  readonly unit: string;
-}
-
-### build/picture.chunk.d.ts#BlockPart
+### build/picture.chunk2.d.ts#BlockPart
 interface BlockPart {
   readonly state: CapacityState;
   readonly amount: number;
@@ -15045,16 +15781,10 @@ interface BlockPart {
   readonly to: number;
 }
 
-### build/picture.chunk.d.ts#CAPACITY_STATES
-declare const CAPACITY_STATES: readonly ["used", "held", "free"];
-
-### build/picture.chunk.d.ts#CAPACITY_TYPES
-declare const CAPACITY_TYPES: readonly ["block", "slots", "dial", "belt", "beam"];
-
-### build/picture.chunk.d.ts#CAPACITY_WORDS
+### build/picture.chunk2.d.ts#CAPACITY_WORDS
 declare const CAPACITY_WORDS: CapacityWords;
 
-### build/picture.chunk.d.ts#CapacityColors
+### build/picture.chunk2.d.ts#CapacityColors
 interface CapacityColors {
   readonly levels: Readonly<Record<Level, string>>;
   readonly held: string;
@@ -15063,42 +15793,33 @@ interface CapacityColors {
   readonly accent: string;
 }
 
-### build/picture.chunk.d.ts#CapacityMark
-type CapacityMark = BlockMark | SlotsMark | DialMark | BeltMark | BeamMark;
-
-### build/picture.chunk.d.ts#CapacityPicture
+### build/picture.chunk2.d.ts#CapacityPicture
 interface CapacityPicture {
   readonly svg: string;
   readonly viewBox: readonly [number, number, number, number];
   readonly text: CapacityText;
 }
 
-### build/picture.chunk.d.ts#CapacityPictureOptions
+### build/picture.chunk2.d.ts#CapacityPictureOptions
 interface CapacityPictureOptions extends CapacityTextOptions {
   readonly width?: number | undefined;
   readonly widest?: number | undefined;
 }
 
-### build/picture.chunk.d.ts#CapacityState
-type CapacityState = (typeof CAPACITY_STATES)[number];
-
-### build/picture.chunk.d.ts#CapacityText
+### build/picture.chunk2.d.ts#CapacityText
 interface CapacityText {
   readonly level: string;
   readonly state: string;
   readonly line: string;
 }
 
-### build/picture.chunk.d.ts#CapacityTextOptions
+### build/picture.chunk2.d.ts#CapacityTextOptions
 interface CapacityTextOptions {
   readonly time?: number | undefined;
   readonly words?: Partial<CapacityWords> | undefined;
 }
 
-### build/picture.chunk.d.ts#CapacityType
-type CapacityType = (typeof CAPACITY_TYPES)[number];
-
-### build/picture.chunk.d.ts#CapacityWords
+### build/picture.chunk2.d.ts#CapacityWords
 interface CapacityWords {
   readonly levels: Readonly<Record<Level, string>>;
   readonly block: (fill: BlockFill, unit: string) => string;
@@ -15108,86 +15829,95 @@ interface CapacityWords {
   readonly beam: (rate: number) => string;
 }
 
-### build/picture.chunk.d.ts#DIAL_START
+### build/picture.chunk2.d.ts#DIAL_START
 declare const DIAL_START: number;
 
-### build/picture.chunk.d.ts#DIAL_SWEEP
+### build/picture.chunk2.d.ts#DIAL_SWEEP
 declare const DIAL_SWEEP: number;
 
-### build/picture.chunk.d.ts#DialMark
-interface DialMark extends MarkBase {
-  readonly type: "dial";
-  readonly frame: Frame;
-  readonly across: Point3;
-  readonly radius: number;
-  readonly value: number;
-  readonly limit?: number | undefined;
-}
-
-### build/picture.chunk.d.ts#PULSE_RATE_MOST
+### build/picture.chunk2.d.ts#PULSE_RATE_MOST
 declare const PULSE_RATE_MOST = 8;
 
-### build/picture.chunk.d.ts#PULSE_TIME
+### build/picture.chunk2.d.ts#PULSE_TIME
 declare const PULSE_TIME = 1.5;
 
-### build/picture.chunk.d.ts#SlotsMark
-interface SlotsMark extends MarkBase {
-  readonly type: "slots";
-  readonly frame: Frame;
-  readonly across: Point3;
-  readonly cell: number;
-  readonly columns: number;
-  readonly slots: readonly CapacityState[];
-}
-
-### build/picture.chunk.d.ts#beamPulses
+### build/picture.chunk2.d.ts#beamPulses
 declare function beamPulses(mark: BeamMark, time: number): readonly number[];
 
-### build/picture.chunk.d.ts#beltCounts
+### build/picture.chunk2.d.ts#beltCounts
 declare function beltCounts(mark: BeltMark, time: number, track?: BeltTrack): BeltCounts;
 
-### build/picture.chunk.d.ts#beltLeave
+### build/picture.chunk2.d.ts#beltLeave
 declare function beltLeave(mark: BeltMark, item: BeltItem, track?: BeltTrack): number;
 
-### build/picture.chunk.d.ts#beltPlaces
+### build/picture.chunk2.d.ts#beltPlaces
 declare function beltPlaces(mark: BeltMark, time: number, track?: BeltTrack): readonly BeltPlace[];
 
-### build/picture.chunk.d.ts#beltTrack
+### build/picture.chunk2.d.ts#beltTrack
 declare function beltTrack(mark: BeltMark): BeltTrack;
 
-### build/picture.chunk.d.ts#blockFill
+### build/picture.chunk2.d.ts#blockFill
 declare function blockFill(mark: BlockMark): BlockFill;
 
-### build/picture.chunk.d.ts#blockParts
+### build/picture.chunk2.d.ts#blockParts
 declare function blockParts(mark: BlockMark, gap?: number): readonly BlockPart[];
 
-### build/picture.chunk.d.ts#capacityText
+### build/picture.chunk2.d.ts#capacityText
 declare function capacityText(mark: CapacityMark, options?: CapacityTextOptions): CapacityText;
 
-### build/picture.chunk.d.ts#dialAngle
+### build/picture.chunk2.d.ts#dialAngle
 declare function dialAngle(value: number): number;
 
-### build/picture.chunk.d.ts#drawCapacity
+### build/picture.chunk2.d.ts#drawCapacity
 declare function drawCapacity(mark: CapacityMark, colors: CapacityColors, options?: CapacityPictureOptions): CapacityPicture;
 
-### build/picture.chunk.d.ts#slotCenter
+### build/picture.chunk2.d.ts#slotCenter
 declare function slotCenter(mark: SlotsMark, index: number): Point3;
 
-### build/picture.chunk.d.ts#slotCounts
+### build/picture.chunk2.d.ts#slotCounts
 declare function slotCounts(mark: SlotsMark): Readonly<Record<CapacityState, number>>;
 
-### build/picture.chunk.d.ts#slotRows
+### build/picture.chunk2.d.ts#slotRows
 declare function slotRows(mark: SlotsMark): number;
 
-### build/picture.chunk.d.ts#slotStates
-declare function slotStates(counts: {
-  readonly total: number;
-  readonly used: number;
-  readonly held?: number | undefined;
-}): readonly CapacityState[];
+### build/place.chunk.d.ts#LABEL_GAP
+declare const LABEL_GAP = 4;
 
-### build/picture.chunk.d.ts#transformCapacity
-declare function transformCapacity(marks: readonly CapacityMark[], transform: Transform3): readonly CapacityMark[];
+### build/place.chunk.d.ts#LABEL_SIDES
+declare const LABEL_SIDES: readonly LabelSide[];
+
+### build/place.chunk.d.ts#LabelAnchor
+interface LabelAnchor {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+  readonly clear?: number | undefined;
+  readonly sides?: readonly LabelSide[] | undefined;
+}
+
+### build/place.chunk.d.ts#LabelFrame
+interface LabelFrame {
+  readonly width: number;
+  readonly height: number;
+  readonly gap?: number | undefined;
+  readonly edge?: number | undefined;
+}
+
+### build/place.chunk.d.ts#LabelPlace
+interface LabelPlace {
+  readonly side: LabelSide;
+  readonly box: Rect;
+}
+
+### build/place.chunk.d.ts#LabelSide
+type LabelSide = "right" | "left" | "above" | "below" | "center";
+
+### build/place.chunk.d.ts#labelBox
+declare function labelBox(label: LabelAnchor, side: LabelSide, gap?: number): Rect;
+
+### build/place.chunk.d.ts#placeLabels
+declare function placeLabels(labels: readonly LabelAnchor[], frame: LabelFrame): (LabelPlace | undefined)[];
 
 ### build/replay.chunk.d.ts#Lifetime
 interface Lifetime {
@@ -15302,6 +16032,39 @@ interface GraphSceneProps extends SceneProps {
 
 ### build/scenes/graph.d.ts#mountGraph
 export declare function mountGraph(element: HTMLElement, input: SceneMountInput<GraphSceneProps>): SceneMount<GraphSceneProps>;
+
+### build/scenes/lens-lanes.d.ts#LensLanePicked
+export interface LensLanePicked {
+  readonly id: string | number | null;
+}
+
+### build/scenes/lens-lanes.d.ts#LensLanesEmit
+export type LensLanesEmit = (event: "pick" | "time", payload: LensLanePicked | LensLanesTime) => void;
+
+### build/scenes/lens-lanes.d.ts#LensLanesProps
+export interface LensLanesProps {
+  readonly label?: string | undefined;
+  readonly time?: number | undefined;
+  readonly scale?: LensScale | undefined;
+}
+
+### build/scenes/lens-lanes.d.ts#LensLanesTime
+export interface LensLanesTime {
+  readonly at: number;
+}
+
+### build/scenes/lens-lanes.d.ts#mountLensLanes
+export declare function mountLensLanes(element: HTMLElement, input: ChartMountInput<LensLanesProps, unknown, LensLanesEmit>): ChartMount<unknown, LensLanesProps>;
+
+### build/scenes/lens.d.ts#LensSceneProps
+export interface LensSceneProps extends SceneProps {
+  readonly time?: number | undefined;
+  readonly view?: "tilt" | "front" | undefined;
+  readonly names?: boolean | undefined;
+}
+
+### build/scenes/lens.d.ts#mountLens
+export declare function mountLens(element: HTMLElement, input: SceneMountInput<LensSceneProps>): SceneMount<LensSceneProps>;
 
 ### build/scenes/orbits.d.ts#mountOrbits
 export declare function mountOrbits(element: HTMLElement, input: SceneMountInput<GlobeSceneProps>): SceneMount<GlobeSceneProps>;
@@ -15483,6 +16246,38 @@ type SceneTheme = SceneScheme | {
   readonly scheme?: SceneScheme | undefined;
 };
 
+### build/solids.chunk.d.ts#Solid
+interface Solid {
+  readonly role: SolidRole;
+  readonly center: Point3;
+  readonly axes: readonly [Point3, Point3, Point3];
+  readonly size: readonly [number, number, number];
+}
+
+### build/solids.chunk.d.ts#SolidOptions
+interface SolidOptions {
+  readonly time?: number | undefined;
+  readonly gap?: number | undefined;
+}
+
+### build/solids.chunk.d.ts#SolidRole
+type SolidRole = CapacityState | "track" | "fill" | "needle" | "limit" | "item" | "beam" | "arrow" | "pulse" | "hull";
+
+### build/solids.chunk.d.ts#capacityAnchor
+declare function capacityAnchor(mark: CapacityMark): Point3;
+
+### build/solids.chunk.d.ts#capacityExtent
+declare function capacityExtent(marks: readonly CapacityMark[]): StageExtent;
+
+### build/solids.chunk.d.ts#capacitySigns
+declare function capacitySigns(marks: readonly CapacityMark[]): readonly PointMark[];
+
+### build/solids.chunk.d.ts#capacitySolids
+declare function capacitySolids(mark: CapacityMark, options?: SolidOptions): readonly Solid[];
+
+### build/solids.chunk.d.ts#capacityView
+declare function capacityView(marks: readonly CapacityMark[], angles: ViewAngles, margin?: number): StageView;
+
 ### build/space.chunk.d.ts#GLOBE_POLAR
 declare const GLOBE_POLAR: {
   readonly min: number;
@@ -15512,6 +16307,179 @@ declare function rayBall(origin: Point3, direction: Point3, radius: number): Poi
 
 ### build/space.chunk.d.ts#regionView
 declare function regionView(regions: readonly Region[], margin?: number): StageView;
+
+### build/stack.chunk.d.ts#EMPTY_PLANE
+declare const EMPTY_PLANE = "empty";
+
+### build/stack.chunk.d.ts#LANE_PLANE
+declare const LANE_PLANE = "lane";
+
+### build/stack.chunk.d.ts#LensCatalog
+interface LensCatalog {
+  readonly levels: readonly LensLevel[];
+  readonly parts: readonly LensPart[];
+}
+
+### build/stack.chunk.d.ts#LensCatalogFault
+interface LensCatalogFault {
+  readonly code: LensCatalogFaultCode;
+  readonly part: string;
+  readonly message: string;
+}
+
+### build/stack.chunk.d.ts#LensCatalogFaultCode
+type LensCatalogFaultCode = "twice" | "unknown";
+
+### build/stack.chunk.d.ts#LensCount
+interface LensCount {
+  readonly shown: number;
+  readonly parts: number;
+}
+
+### build/stack.chunk.d.ts#LensCoverage
+interface LensCoverage extends LensCount {
+  readonly levels: readonly (LensLevel & LensCount & {
+    readonly gaps: readonly LensLevel[];
+  })[];
+  readonly spare: readonly string[];
+  readonly faults: readonly LensCatalogFault[];
+}
+
+### build/stack.chunk.d.ts#LensHost
+interface LensHost extends LensLevel {
+  readonly levels?: readonly string[] | undefined;
+}
+
+### build/stack.chunk.d.ts#LensLabel
+interface LensLabel {
+  readonly record: string;
+  readonly at: Point3;
+  readonly text: string;
+  readonly kind: "host" | "level";
+  readonly rank: number;
+  readonly sides: readonly LabelSide[];
+}
+
+### build/stack.chunk.d.ts#LensLevel
+interface LensLevel {
+  readonly id: string;
+  readonly label: string;
+}
+
+### build/stack.chunk.d.ts#LensPart
+interface LensPart extends LensLevel {
+  readonly level: string;
+  readonly lenses: readonly string[];
+}
+
+### build/stack.chunk.d.ts#LensPlane
+interface LensPlane extends LensSpot {
+  readonly record: string;
+  readonly label: string;
+  readonly center: Point3;
+  readonly lanes: readonly string[];
+}
+
+### build/stack.chunk.d.ts#LensSources
+interface LensSources {
+  readonly bands: number;
+  readonly measured: number;
+  readonly diagnosis: number;
+}
+
+### build/stack.chunk.d.ts#LensSpot
+interface LensSpot {
+  readonly host: string;
+  readonly level: string;
+}
+
+### build/stack.chunk.d.ts#LensStack
+interface LensStack {
+  readonly hosts: readonly LensHost[];
+  readonly levels: readonly LensLevel[];
+  readonly lanes: Readonly<Record<string, LensSpot>>;
+  readonly wires: readonly LensWire[];
+}
+
+### build/stack.chunk.d.ts#LensStackFault
+interface LensStackFault {
+  readonly code: LensStackFaultCode;
+  readonly part: string;
+  readonly message: string;
+}
+
+### build/stack.chunk.d.ts#LensStackFaultCode
+type LensStackFaultCode = "twice" | "unknown";
+
+### build/stack.chunk.d.ts#LensStackOptions
+interface LensStackOptions extends LensStackSize {
+  readonly place?: ((time: number) => number) | undefined;
+}
+
+### build/stack.chunk.d.ts#LensStackSize
+interface LensStackSize {
+  readonly width?: number | undefined;
+  readonly depth?: number | undefined;
+  readonly thick?: number | undefined;
+  readonly rise?: number | undefined;
+  readonly gap?: number | undefined;
+}
+
+### build/stack.chunk.d.ts#LensStop
+interface LensStop extends LensSpot {
+  readonly at: Quantity;
+}
+
+### build/stack.chunk.d.ts#LensWire
+interface LensWire {
+  readonly id: string;
+  readonly label: string;
+  readonly from: LensSpot;
+  readonly to: LensSpot;
+  readonly cut?: boolean | undefined;
+}
+
+### build/stack.chunk.d.ts#checkLensStack
+declare function checkLensStack(stack: LensStack): readonly LensStackFault[];
+
+### build/stack.chunk.d.ts#faultAt
+declare function faultAt(fault: LensFault, time: number): boolean;
+
+### build/stack.chunk.d.ts#lensBlocks
+declare function lensBlocks(stack: LensStack, lanes: readonly Lane[], time: number, options?: LensStackOptions): readonly BlockMark[];
+
+### build/stack.chunk.d.ts#lensCoverage
+declare function lensCoverage(catalog: LensCatalog, lenses: readonly string[]): LensCoverage;
+
+### build/stack.chunk.d.ts#lensCuts
+declare function lensCuts(stack: LensStack, fault: LensFault, size?: LensStackSize): readonly PointMark[];
+
+### build/stack.chunk.d.ts#lensLabels
+declare function lensLabels(stack: LensStack, size?: LensStackSize): readonly LensLabel[];
+
+### build/stack.chunk.d.ts#lensPlanes
+declare function lensPlanes(stack: LensStack, size?: LensStackSize): readonly LensPlane[];
+
+### build/stack.chunk.d.ts#lensSigns
+declare function lensSigns(stack: LensStack, lanes: readonly Lane[], size?: LensStackSize): readonly PointMark[];
+
+### build/stack.chunk.d.ts#lensSources
+declare function lensSources(lanes: readonly Lane[]): LensSources;
+
+### build/stack.chunk.d.ts#lensToken
+declare function lensToken(stack: LensStack, { record, label, level, stops, lost }: {
+  readonly record: string;
+  readonly label: string;
+  readonly level?: TokenMark["level"] | undefined;
+  readonly stops: readonly LensStop[];
+  readonly lost?: boolean | undefined;
+}, size?: LensStackSize): TokenMark;
+
+### build/stack.chunk.d.ts#lensWires
+declare function lensWires(stack: LensStack, size?: LensStackSize): readonly LinkMark[];
+
+### build/stack.chunk.d.ts#spotRecord
+declare const spotRecord: ({ host, level }: LensSpot) => string;
 
 ### build/stage.chunk.d.ts#STAGE_LIGHTS
 declare const STAGE_LIGHTS: StageLights;
@@ -15817,6 +16785,185 @@ export declare function slabContent<B extends SlabBox, I>(board: SlabBoard<B, I>
 ### build/three.d.ts#stackContents
 export declare function stackContents<P, T extends StageTheme = StageTheme>(contents: readonly [StageContent<P, T>, ...StageContent<P, T>[]]): StageContent<P, T>;
 
+### build/tokens.chunk.d.ts#ARC_SHAPES
+declare const ARC_SHAPES: Readonly<Record<ArcStyle, ArcShape>>;
+
+### build/tokens.chunk.d.ts#ARC_STYLES
+declare const ARC_STYLES: readonly ["solid", "dashed", "dotted"];
+
+### build/tokens.chunk.d.ts#ArcBeam
+interface ArcBeam {
+  readonly from: Point3;
+  readonly to: Point3;
+  readonly part: number;
+}
+
+### build/tokens.chunk.d.ts#ArcOptions
+interface ArcOptions {
+  readonly steps?: number | undefined;
+  readonly rise?: number | undefined;
+  readonly mostRise?: number | undefined;
+}
+
+### build/tokens.chunk.d.ts#ArcShape
+interface ArcShape {
+  readonly beams: number;
+  readonly fill: number;
+  readonly lift: number;
+}
+
+### build/tokens.chunk.d.ts#ArcStyle
+type ArcStyle = (typeof ARC_STYLES)[number];
+
+### build/tokens.chunk.d.ts#DIRECTION_TOLERANCE
+declare const DIRECTION_TOLERANCE = 1e-6;
+
+### build/tokens.chunk.d.ts#TokenFault
+interface TokenFault {
+  readonly code: TokenFaultCode;
+  readonly index: number;
+  readonly record: string;
+  readonly part: string;
+  readonly message: string;
+}
+
+### build/tokens.chunk.d.ts#TokenFaultCode
+type TokenFaultCode = Exclude<ProbeCode, "grid" | "size" | "direction" | "angle"> | "path" | "order";
+
+### build/tokens.chunk.d.ts#TokenHop
+interface TokenHop {
+  readonly link: string;
+  readonly points: readonly Point3[];
+  readonly leave: number;
+  readonly arrive: number;
+}
+
+### build/tokens.chunk.d.ts#TokenLink
+type TokenLink = Pick<TokenHop, "link" | "points">;
+
+### build/tokens.chunk.d.ts#TokenLinkOptions
+interface TokenLinkOptions {
+  readonly back?: boolean | undefined;
+  readonly arc?: ArcStyle | undefined;
+  readonly arcs?: ArcOptions | undefined;
+}
+
+### build/tokens.chunk.d.ts#TokenMark
+interface TokenMark extends MarkBase {
+  readonly type: "token";
+  readonly hops: readonly TokenHop[];
+}
+
+### build/tokens.chunk.d.ts#TokenPlace
+interface TokenPlace {
+  readonly at: Point3;
+  readonly ahead: Point3;
+  readonly hop: number;
+  readonly link: string;
+  readonly part: number;
+  readonly waits: boolean;
+}
+
+### build/tokens.chunk.d.ts#TokenTiming
+type TokenTiming = {
+  readonly start: number;
+  readonly speed: number;
+  readonly wait?: number | undefined;
+} | {
+  readonly times: readonly Pick<TokenHop, "leave" | "arrive">[];
+};
+
+### build/tokens.chunk.d.ts#arcBeams
+declare function arcBeams(link: Pick<LinkMark, "from" | "to">, style?: ArcStyle, options?: ArcOptions): readonly ArcBeam[];
+
+### build/tokens.chunk.d.ts#arcPoints
+declare function arcPoints(from: Point3, to: Point3, options?: ArcOptions, lift?: number): readonly Point3[];
+
+### build/tokens.chunk.d.ts#checkTokens
+declare function checkTokens(tokens: readonly TokenMark[]): readonly TokenFault[];
+
+### build/tokens.chunk.d.ts#tokenHops
+declare function tokenHops(links: readonly TokenLink[], timing: TokenTiming): readonly TokenHop[];
+
+### build/tokens.chunk.d.ts#tokenLink
+declare function tokenLink(link: LinkMark, { back, arc, arcs }?: TokenLinkOptions): TokenLink;
+
+### build/tokens.chunk.d.ts#tokenPlace
+declare function tokenPlace(token: Pick<TokenMark, "hops">, time: number): TokenPlace | undefined;
+
+### build/tokens.chunk.d.ts#tokenSpan
+declare function tokenSpan(tokens: readonly Pick<TokenMark, "hops">[]): TimeSpan | undefined;
+
+### build/tokens.chunk.d.ts#tokenTimes
+declare function tokenTimes(tokens: readonly Pick<TokenMark, "hops">[]): readonly number[];
+
+### build/tour.d.ts#TOUR_INTERVAL
+export declare const TOUR_INTERVAL = 8e3;
+
+### build/tour.d.ts#TOUR_WORDS
+export declare const TOUR_WORDS: TourWords;
+
+### build/tour.d.ts#TourFault
+interface TourFault {
+  readonly code: TourFaultCode;
+  readonly part: string;
+  readonly message: string;
+}
+
+### build/tour.d.ts#TourFaultCode
+type TourFaultCode = "empty" | "id" | "duplicate" | "title" | "text";
+
+### build/tour.d.ts#TourOptions
+interface TourOptions<T extends TourStop> {
+  readonly label: string;
+  readonly stops: readonly T[];
+  readonly onStop: (stop: T, index: number) => void;
+  readonly onClose?: (() => void) | undefined;
+  readonly interval?: number | undefined;
+  readonly autoplay?: boolean | undefined;
+  readonly words?: Partial<TourWords> | undefined;
+  readonly logger?: ChartLogger | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
+}
+
+### build/tour.d.ts#TourStop
+interface TourStop {
+  readonly id: string;
+  readonly title: string;
+  readonly text: string;
+}
+
+### build/tour.d.ts#TourView
+interface TourView<T extends TourStop> {
+  readonly element: HTMLElement;
+  stop(): T | undefined;
+  playing(): boolean;
+  play(): void;
+  pause(): void;
+  next(): void;
+  back(): void;
+  restart(): void;
+  dispose(): void;
+}
+
+### build/tour.d.ts#TourWords
+interface TourWords {
+  readonly play: string;
+  readonly pause: string;
+  readonly next: string;
+  readonly back: string;
+  readonly restart: string;
+  readonly close: string;
+  readonly at: (number: number, count: number) => string;
+  readonly fault: (message: string) => string;
+}
+
+### build/tour.d.ts#checkTour
+export declare function checkTour(stops: readonly TourStop[]): readonly TourFault[];
+
+### build/tour.d.ts#createTour
+export declare function createTour<T extends TourStop>(container: HTMLElement, options: TourOptions<T>): TourView<T>;
+
 ### build/types.chunk.d.ts#GlobeArea
 interface GlobeArea<P> {
   readonly record: string;
@@ -15880,3 +17027,16 @@ interface ChartWords {
   readonly empty: string;
   readonly fault: (message: string) => string;
 }
+
+### build/zoom-stage.d.ts#createZoomNest
+export declare function createZoomNest(roots: readonly NestBox[], options: ZoomOptions): StageContent<ZoomPick, CapacityTheme>;
+
+### build/zoom-stage.d.ts#stageSize
+export declare function stageSize(box: NestBox, eye: {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+}, pixel: number): number;
+
+### build/zoom-stage.d.ts#zoomMark
+export declare function zoomMark({ box, open }: Pick<ZoomPart<NestBox>, "box" | "open">, item: ZoomOptions["item"]): BlockMark;
