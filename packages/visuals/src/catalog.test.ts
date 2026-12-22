@@ -35,6 +35,7 @@ const PARTS: Readonly<Record<string, string>> = {
   "./markers": "the marks of a stage, which are rows of scene.stage",
   "./capacity": "the data and the maths of scene.capacity",
   "./labels": "the names of a stage, which each scene has as a prop",
+  "./gltf": "the export of a scene as a file, which draws nothing",
   "./catalog": "the records",
   "./charts": "each chart in one entry, for a page with a bundler",
   "./charts/catalog": "the records of the charts",
