@@ -242,6 +242,11 @@
   font-weight: 500;
   user-select: none;
 }
+/* A legend in a host element of the page is in the flow of that host, so it covers no part of the picture. */
+.thread-hosted > .thread-legend {
+  position: static;
+  max-width: none;
+}
 .thread-legend ul {
   display: grid;
   gap: 3px;
