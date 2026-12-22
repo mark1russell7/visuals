@@ -137,7 +137,7 @@
     "@mark1russell7/rigor-generators": "^0.2.9",
     "@mark1russell7/rigor-testkit": "^0.2.16",
     "@mark1russell7/splay": "^0.2.8",
-    "@mark1russell7/text": "^0.0.40",
+    "@mark1russell7/text": "^0.0.43",
     "@opentelemetry/api-logs": "^0.223.0",
     "@opentelemetry/context-async-hooks": "^3.2.0",
     "@opentelemetry/sdk-logs": "^3.2.0",
