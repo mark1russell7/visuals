@@ -494,6 +494,33 @@ if ($(ANSWER) !== null) {
   check("the list counts the answer at the topic of its entry", partsOf("trench") === before + 1, [before, partsOf("trench")]);
 }
 
+// The marks of a capacity: one record gives the form in space and the flat form. Its picture needs WebGL 2, and the list does not.
+$("#capacity")?.scrollIntoView();
+const capacityCard = (record: string): string => `#capacity-cards .capacity-card[data-record="${record}"]`;
+const capacityScene = $("#capacity canvas");
+check("the page shows the capacity, or it tells why it does not", capacityScene !== null || text("#capacity-hint").includes("WebGL 2"), text("#capacity-hint"));
+if (capacityScene !== null) {
+  const height = capacityScene.getBoundingClientRect().height;
+  check("the picture of the capacity has a height of 150 pixels or more", height >= 150, height);
+  const capacityNames = (): number => $$("#capacity .visuals-label").filter((name) => !name.classList.contains("visuals-label-off")).length;
+  check("the picture names its marks", await until(() => capacityNames() >= 3, 8000), capacityNames());
+}
+const flatMarks = $$("#capacity-cards svg");
+check("the list has a flat picture of each type and of the switch", flatMarks.length === 6, flatMarks.length);
+check("each flat picture has a size, and fits in its card", flatMarks.every((picture) => picture.getBoundingClientRect().height > 30 && picture.getBoundingClientRect().right <= (picture.parentElement?.getBoundingClientRect().right ?? 0)), flatMarks.map((picture) => picture.getBoundingClientRect().height));
+check("each card has a name with its values", $$("#capacity-cards .capacity-card").every((card) => /^[^:]+: .+\.$/.test(card.getAttribute("aria-label") ?? "")), $$("#capacity-cards .capacity-card").map((card) => card.getAttribute("aria-label")));
+check("the flat pictures have the colors of the page", $(`${capacityCard("load")} [data-part="fill"]`)?.getAttribute("stroke") === getComputedStyle(document.documentElement).getPropertyValue("--level-over").trim(), $(`${capacityCard("load")} [data-part="fill"]`)?.getAttribute("stroke"));
+check("the switch has its five ports", $$(`${capacityCard("switch")} [data-port]`).length === 5, $$(`${capacityCard("switch")} [data-port]`).length);
+click(capacityCard("memory"));
+check("a card selects its mark", await until(() => pressed(capacityCard("memory")) === "true" && text("#capacity-readout") === "Memory: 28 GB used, 12 GB held, 24 GB free of 64 GB. OK."), text("#capacity-readout"));
+click(capacityCard("memory"));
+check("a second click on the card removes the selection", await until(() => pressed(capacityCard("memory")) === "false" && text("#capacity-readout") === ""), text("#capacity-readout"));
+const capacityTime = $("#capacity-time [role=slider], #capacity-time input[type=range]");
+const queueBefore = $(`${capacityCard("queue")} svg`)?.outerHTML;
+capacityTime?.focus();
+capacityTime?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }));
+check("the control of the time moves the jobs of the flat queue", await until(() => $(`${capacityCard("queue")} svg`)?.outerHTML !== queueBefore, 4000), capacityTime?.getAttribute("aria-valuetext"));
+
 // The chart of a forecast: a fan of the entry `charts`. Its slider gives the steps to a keyboard, and the pointer finds the nearest step.
 $("#fan")?.scrollIntoView();
 const FAN = "#fan .visuals-fan";

@@ -81,6 +81,32 @@
     </div>
   </section>
 
+  <section class="plate plate-capacity" aria-label="A live capacity and its work">
+    <div class="title">
+      <h2>A capacity and its work</h2>
+      <p class="lead">A block, a grid of places, a dial, a belt and a beam show what is used, held and free. One record gives the form in space and the flat form.</p>
+    </div>
+
+    <div class="chart">
+      <div id="capacity" class="capacity">
+        <noscript><p class="note">The picture needs JavaScript.</p></noscript>
+      </div>
+      <p id="capacity-readout" class="readout"></p>
+      <div id="capacity-time" class="capacity-time"></div>
+      <div id="capacity-views" class="views" role="group" aria-label="Views of the capacity">
+        <button type="button" data-view="all">All</button>
+        <button type="button" data-view="plan">Plan</button>
+        <button type="button" data-view="front">Front</button>
+      </div>
+      <p id="capacity-hint" class="hint">Drag to turn the picture. Point at a job in the computer, and the line gives the name of the job, not of the glass around it. Move the time, and the jobs of the queue move.</p>
+    </div>
+
+    <div class="panel">
+      <ul id="capacity-cards" class="capacity-cards" aria-label="The same marks as flat pictures"></ul>
+      <p class="note">Sample data. The computer and each value are made up.</p>
+    </div>
+  </section>
+
   <section class="plate plate-thread" aria-label="A live conversation and its topics">
     <div class="title">
       <h2>A conversation and its topics</h2>
@@ -510,6 +536,39 @@ const stage = createStage(box, {
       <li>No text is on a different text or on a mark. When two texts have one place, the label with the higher rank stays.</li>
       <li>Each label is an HTML element. So the text is sharp, and it has the font of the page.</li>
       <li>The label of a highlighted record is first, and it gets the look of the highlight.</li>
+    </ul>
+
+    <h2>Show a capacity in space and flat</h2>
+<pre><code>import { checkCapacity, drawCapacity } from "@mark1russell7/visuals/capacity";
+import { createCapacity } from "@mark1russell7/visuals/capacity-stage";
+
+const memory = {
+  type: "block",
+  record: "memory",
+  kind: "block",
+  level: "ok",
+  label: "Memory",
+  // The center of the base, and the direction in which the block grows.
+  frame: { at: { x: 0, y: 0, z: 0 }, out: { x: 0, y: 1, z: 0 } },
+  across: { x: 1, y: 0, z: 0 },
+  width: 1,
+  depth: 1,
+  height: 2,
+  capacity: 64,
+  used: 28,
+  held: 12,
+  unit: "GB",
+};
+// A list with no fault gives an empty list.
+console.log(checkCapacity([memory]));
+
+const content = createCapacity([memory]); // for createStage
+const { svg } = drawCapacity(memory, colors); // for a page with no WebGL 2</code></pre>
+    <ul class="points">
+      <li>A used part is solid, a held part has a hatch or is thin, and a free part is clear. No state is in the color alone.</li>
+      <li>The time is an input in seconds. The same time always gives the same picture.</li>
+      <li><code>createNest</code> draws boxes in boxes, and the pick gives the deepest box below the pointer.</li>
+      <li><code>drawPart</code> and <code>partBlock</code> give the two forms of one part with its ports.</li>
     </ul>
 
     <h2>Put marks on a scene</h2>
