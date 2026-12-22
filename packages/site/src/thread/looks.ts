@@ -189,6 +189,12 @@ export const TOPIC_NAME_PAD = { x: 8, y: 4 } as const;
 /** The longest line from a pill to its name in a far view, in CSS pixels. A name farther from its pill is hard to connect to it. */
 export const TOPIC_LEADER_REACH = 96;
 
+/** The dashes of the line from a name to its topic. No route has these dashes together with a dot, so a person does not read the line as an edge. */
+export const TOPIC_LEADER_DASH: readonly number[] = [2, 2];
+
+/** The radius of the dot on the border of the topic, at the end of the line from its name, in units of a look. */
+export const TOPIC_LEADER_DOT = 2.5;
+
 /**
  * This function gives the image of the card of an entry: the image of its `data.image`, between the header and the text.
  *
@@ -288,7 +294,7 @@ export function threadLooks(read: () => ThreadLookState): PictureLooks<ThreadThe
         // A pill with no free place for its name gets the name in a pill near it, with a thin line to it.
         // With no free place near it, the name shows below the pointer, after a tap and for the row of the card with the focus.
         const onTop = state.highlight > 0 || read().hint?.topic === of.id;
-        return { color: theme.topicText, least, boxed: TOPIC_NAME_PAD, rank: FAR_RANK.topic, clear: true, leader: { color: theme.muted, reach: TOPIC_LEADER_REACH }, onTop };
+        return { color: theme.topicText, least, boxed: TOPIC_NAME_PAD, rank: FAR_RANK.topic, clear: true, leader: { color: theme.muted, reach: TOPIC_LEADER_REACH, dash: TOPIC_LEADER_DASH, dot: TOPIC_LEADER_DOT }, onTop };
       }
       if (kind === "group" && of?.type === "box") {
         // The text of a finding and its sign have the color of a sign that asks for work. A far view has no room for them.

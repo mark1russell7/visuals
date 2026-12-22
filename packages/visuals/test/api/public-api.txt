@@ -12190,6 +12190,8 @@ interface LabelLeader {
   readonly color: string;
   readonly width?: number | undefined;
   readonly reach?: number | undefined;
+  readonly dash?: readonly number[] | undefined;
+  readonly dot?: number | undefined;
 }
 
 ### build/looks.chunk.d.ts#LabelLook

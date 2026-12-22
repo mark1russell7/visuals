@@ -1083,6 +1083,14 @@ describe("a label that keeps a height on the screen", () => {
           expect(shapes.slice(-3)).toEqual([BELOW_LINE, BELOW, { ...TOPIC_TEXT, y: 168 }]);
         });
 
+        it("gives the line its dash, and a dot on the border of its box, in units of a look", () => {
+          const own: LabelLook = { ...leaderLook, leader: { color: "#888", dash: [2, 3], dot: 2.5 } };
+          const shapes = grown({}, pillLooks(pillLook, own), crowded(near, left));
+          // The zoom is 0.25, so one unit of a look is 4 units of the picture.
+          const dot: PaintOutlined = { type: "shape", outline: { kind: "ellipse", cx: 230, cy: 120, rx: 10, ry: 10 }, fill: "#888", opacity: 1 };
+          expect(shapes.slice(-4)).toEqual([{ ...BELOW_LINE, dash: [8, 12] }, dot, BELOW, { ...TOPIC_TEXT, y: 168 }]);
+        });
+
         it("puts the plate and the line on no box with no child", () => {
           const under: PictureBox = { id: "under", x: 220, y: 160, w: 10, h: 10 };
           const shapes = grown({}, pillLooks(pillLook, leaderLook), crowded(near, left, under));

@@ -192,6 +192,10 @@ export interface LabelLeader {
   readonly width?: number | undefined;
   /** The longest line, in units of a look. The default is `LEADER_REACH` of `@mark1russell7/visuals/labels`. */
   readonly reach?: number | undefined;
+  /** The lengths of the dashes and the gaps, in units of a look. The default is a full line. */
+  readonly dash?: readonly number[] | undefined;
+  /** The radius of a dot on the border of the box, at the end of the line, in units of a look. The default is no dot. */
+  readonly dot?: number | undefined;
 }
 
 /** The largest height on the screen that a label keeps with `least`, in CSS pixels. A larger value of `least` becomes this value. */
