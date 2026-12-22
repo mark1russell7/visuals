@@ -16,6 +16,7 @@ import { startQueue } from "./queue-demo.ts";
 import { startRanges } from "./ranges-demo.ts";
 import { startRoom } from "./room.ts";
 import { startScheduler } from "./scheduler-demo.ts";
+import { startZoom } from "./zoom-demo.ts";
 
 setupTheme(byId<HTMLButtonElement>("theme"), "theme");
 
@@ -55,6 +56,15 @@ startCapacity({
   views: byId("capacity-views"),
   hint: byId("capacity-hint"),
   cards: byId("capacity-cards"),
+});
+
+startZoom({
+  picture: byId("zoom"),
+  flat: byId("zoom-flat"),
+  path: byId("zoom-path"),
+  stops: byId("zoom-stops"),
+  readout: byId("zoom-readout"),
+  hint: byId("zoom-hint"),
 });
 
 startLens({

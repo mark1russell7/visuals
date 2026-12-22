@@ -236,14 +236,14 @@ export function lensLabels(stack: LensStack, size: LensStackSize = {}): readonly
   const { width, rise } = sizeOf(size);
   const planes = lensPlanes(stack, size);
   const lanes = new Map(Object.entries(stack.lanes).map(([lane, spot]) => [spotRecord(spot), lane]));
-  const recordOf = (plane: LensPlane): string => lanes.get(plane.record) ?? plane.record;
+  const planeRecord = (plane: LensPlane): string => lanes.get(plane.record) ?? plane.record;
   const hosts = stack.hosts.flatMap((host): LensLabel[] => {
     const top = planes.filter((plane) => plane.host === host.id).at(-1);
-    return top === undefined ? [] : [{ record: recordOf(top), at: { ...top.center, y: top.center.y + rise * 0.7 }, text: host.label, kind: "host", rank: 1, sides: ["above"] }];
+    return top === undefined ? [] : [{ record: planeRecord(top), at: { ...top.center, y: top.center.y + rise * 0.7 }, text: host.label, kind: "host", rank: 1, sides: ["above"] }];
   });
   const levels = stack.levels.flatMap((level): LensLabel[] => {
     const first = planes.find((plane) => plane.level === level.id);
-    return first === undefined ? [] : [{ record: recordOf(first), at: { ...first.center, x: first.center.x - width / 2 - 0.2 }, text: level.label, kind: "level", rank: 0, sides: ["left"] }];
+    return first === undefined ? [] : [{ record: planeRecord(first), at: { ...first.center, x: first.center.x - width / 2 - 0.2 }, text: level.label, kind: "level", rank: 0, sides: ["left"] }];
   });
   return [...hosts, ...levels];
 }

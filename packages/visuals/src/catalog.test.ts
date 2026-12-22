@@ -36,6 +36,8 @@ const PARTS: Readonly<Record<string, string>> = {
   "./marks": "the types and the check of the marks, which are rows of scene.stage",
   "./markers": "the marks of a stage, which are rows of scene.stage",
   "./capacity": "the data and the maths of scene.capacity",
+  "./zoom": "the levels of a nest and their flat picture: a page gives it the boxes as functions and objects, which no row has",
+  "./zoom-stage": "the same levels on a stage of the page",
   "./labels": "the names of a stage, which each scene has as a prop",
   "./gltf": "the export of a scene as a file, which draws nothing",
   "./catalog": "the records",

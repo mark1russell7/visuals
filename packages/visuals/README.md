@@ -13,6 +13,8 @@ The package has the entries and the five style sheets of this list:
 - The entry `/capacity-stage` has a content that draws these marks on a stage. It also needs `three`.
 - The entry `/lens` has the lenses of a system. They tell when each level finds a fault, and which parts have no lens. It does not need `three`.
 - The entry `/lens-stage` has a content that draws the same levels as planes on a stage. It also needs `three`.
+- The entry `/zoom` has boxes in boxes that open at a zoom, as plain data and as a flat picture. It does not need `three`.
+- The entry `/zoom-stage` has a content that opens the same boxes when the camera comes near. It also needs `three`.
 - The file `/lens.css` is the style sheet of the timeline. A page loads it after `/charts.css`.
 - The entry `/scrubber` has a control that sets the time of a picture. It needs a browser, and it does not need `three`.
 - The file `/scrubber.css` is the style sheet of the scrubber.
@@ -55,7 +57,7 @@ These records have one shape of rows each:
 npm install @mark1russell7/visuals three
 ```
 
-A package that uses only the entries `.`, `/marks`, `/capacity`, `/lens`, `/scrubber`, `/graph`, `/slabs` and `/charts` does not install `three`.
+A package that uses only the entries `.`, `/marks`, `/capacity`, `/lens`, `/zoom`, `/scrubber`, `/graph`, `/slabs` and `/charts` does not install `three`.
 
 ## A stage
 
@@ -1030,6 +1032,38 @@ const nest = createNest(
 - The length of a box is its part of the size of its parent, and `part` is its part of the height.
 - A box is always in its parent, with a margin, and two boxes in one parent do not touch. A small box keeps a smallest size.
 - The pick gives the deepest box below the pointer, and not the glass around it. `deepestNested` has the rule with no stage.
+
+### Boxes that open at a zoom
+
+A picture with each computer, each machine and each job has too many boxes for one screen. With `/zoom`, a box shows its parts only when it is large on the screen.
+
+```ts
+import { nestBox } from "@mark1russell7/visuals/capacity";
+import { aimRects, createPictureStage } from "@mark1russell7/visuals/graph";
+import { createZoomPicture, zoomRect, type ZoomColors, type ZoomOptions } from "@mark1russell7/visuals/zoom";
+import { createZoomNest } from "@mark1russell7/visuals/zoom-stage";
+
+const computer = nestBox({ record: "computer-1", size: 64, children: [{ record: "vm-1", size: 32, children: [{ record: "job-1", size: 8 }] }] }, { x: 0, z: 0, w: 4, d: 2, h: 2 }, { margin: 0.1 });
+const options: ZoomOptions = { item: (record) => ({ label: record }), onOpen: (open) => console.log([...open]) };
+const colors: ZoomColors = { levels: { unknown: "#6b7280", ok: "#1f5fa8", near: "#d9662f", over: "#c62f2f" }, accent: "#f2b705", ink: "#1c1c1a", surface: "#ffffff" };
+
+const flat = createPictureStage(document.querySelector<HTMLElement>("#computers")!, {
+  content: createZoomPicture([computer], options),
+  theme: colors,
+  label: "The computers",
+  limits: { min: 1, max: 5000 },
+});
+flat?.setView(aimRects([zoomRect(computer.children[0]!)], { least: 1 })); // go in: the machine opens
+const nest = createZoomNest([computer], options); // the same boxes for a stage
+```
+
+- A box opens at 200 pixels and closes below 170 pixels, so a small move of the camera does not open and close it again and again. `thresholds` changes the two sizes. A picture with a short side below 480 pixels has smaller sizes.
+- The parts grow from the middle of the box, and its name goes to the top. A person who asks for less motion gets no move.
+- The size on a flat picture is the side of the square with the same area. A box that fills the picture on one axis also opens. On a stage, the size is the side of the cube with the same volume.
+- The parts of a closed box cost nothing: the picture does not have them, and the pointer does not find them.
+- A pick has the way to the box in `path`. `zoomPath` gives the boxes of the same way, for a line of names that goes back out.
+- `openBoxes` has the rule with no picture, and `createZoomLevels` has the rule with its time.
+- For names on a stage, put `createLabels` after the nest in `stackContents`. Then `onOpen` tells which names to show.
 
 ## A board of slabs
 

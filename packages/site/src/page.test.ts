@@ -48,6 +48,13 @@ describe("the home page", () => {
     expect(page).toContain("Sample data. The computers and each time are made up.");
   });
 
+  it("has three levels of boxes in space and as a flat picture, and tells that they are sample data", () => {
+    const ids = [...entry.matchAll(/byId(?:<[^>]+>)?\("(zoom[^"]*)"\)/g)].map((match) => match[1]);
+    expect(ids).toHaveLength(6);
+    expect(ids.filter((id) => !page.includes(`id="${String(id)}"`))).toEqual([]);
+    expect(page).toContain("Sample data. The computers and each value are made up.");
+  });
+
   it("shows how to put marks on a scene", () => {
     expect(page).toContain('import { createMarkers } from "@mark1russell7/visuals/markers";');
     expect(page).toContain("stackContents([room, markers])");

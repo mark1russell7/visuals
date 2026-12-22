@@ -585,6 +585,61 @@ button {
   box-shadow: inset 3px 0 0 var(--ink);
 }
 
+/* The zoom: three computers on a stage at the left, and the same computers as a flat picture at the right. */
+.plate-zoom {
+  margin-top: 4rem;
+}
+
+.plate-zoom h2 {
+  margin-top: 0;
+}
+
+.zoom {
+  --labels-ink: var(--ink);
+  --labels-halo: var(--page);
+  --labels-size: 0.875rem;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+}
+
+.zoom-flat {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+}
+
+.zoom-path {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  min-height: 2.75rem;
+  align-items: center;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.zoom-path li + li::before {
+  content: "/" / "";
+  margin-right: 0.5rem;
+  color: var(--quiet);
+}
+
+.zoom-path span {
+  padding: 0 0.25rem;
+}
+
+.zoom-path button {
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 /* The lenses: the levels of two computers at the left, and the timeline of the same lanes at the right. */
 .plate-lens {
   margin-top: 4rem;
@@ -719,6 +774,7 @@ button {
 }
 
 .plate-lens .views button[aria-pressed="true"],
+.plate-zoom .views button[aria-pressed="true"],
 .plate-heat .views button[aria-pressed="true"] {
   border-color: var(--link);
   box-shadow: inset 0 0 0 1px var(--link);

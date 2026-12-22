@@ -3,6 +3,7 @@
  * The procedures `capacity.check`, `capacity.picture` and `capacity.text` do the same for the capacity marks.
  * The procedures `tokens.check` and `tokens.place` do the same for the tokens that move along links.
  * The procedures `lens.coverage` and `lens.states` do the same for the lenses of a system.
+ * The procedure `zoom.boxes` does the same for boxes that open at a zoom.
  * The import registers nothing: a host gives `chartsModule` to its registry.
  */
 export { chartsModule, registerChartsProcedures } from "./module.ts";
@@ -27,3 +28,5 @@ export { LENS_MAX, type LensCoverageInput, type LensState, type LensStatesInput,
 export { tokensCheck, tokensPlace, tokensProcedures } from "./tokens.ts";
 export { TOKENS_MAX, type TokensCheckInput, type TokensCheckOutput, type TokensPlaceInput, type TokensPlaceOutput, type TokenState } from "./tokens-schemas.ts";
 export { CHARTS_METRICS, CHARTS_SCOPE, PROCEDURE_ATTRIBUTE } from "./telemetry.ts";
+export { zoomBoxes, zoomProcedures } from "./zoom.ts";
+export { ZOOM_MAX, type ZoomBox, type ZoomBoxesInput, type ZoomBoxesOutput } from "./zoom-schemas.ts";

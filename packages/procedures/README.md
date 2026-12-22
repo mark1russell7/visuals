@@ -24,6 +24,7 @@ The data of the charts of `@mark1russell7/visuals` as procedures of `@procedures
 | `lens.states` | `{ lanes, time }` | The state, the level and the text of each lane of a story at a time. | `laneAt` and `laneText` of `/lens` |
 | `tokens.check` | `{ tokens }` | The faults of a list of tokens that move along links. | `checkTokens` of `/marks` |
 | `tokens.place` | `{ tokens, time }` | The place and one line of text of each token at a time, and the faults. | `tokenPlace` of `/marks` and `tokenLine` of `/capacity` |
+| `zoom.boxes` | `{ root, place, zoom, open, thresholds }` | The boxes of a nest that a flat picture shows at a zoom, and which of them are open. | `nestBox` of `/capacity`, `openBoxes` and `zoomParts` of `/zoom` |
 
 ```ts
 import { createRegistry, invokePath, outputValue } from "@procedures/client";
@@ -50,7 +51,7 @@ const table = outputValue(await invokePath(path, { shape: "graph", data }, { reg
 
 ## Telemetry
 
-- Each call gets the span `charts.<name> model`, `capacity.<name> model`, `lens.<name> model` or `tokens.<name> model`, inside the span of the call. It has the counts of the input and of the output.
+- Each call gets the span `charts.<name> model`, `capacity.<name> model`, `lens.<name> model`, `tokens.<name> model` or `zoom.<name> model`, inside the span of the call. It has the counts of the input and of the output.
 - Each call gets a point of `visuals.charts.calls` and of `visuals.charts.call.duration`, in seconds. A failed call has the attribute `error.type`.
 - Each call gets a log record of otel-ts in the trace of the span.
 - No signal has a text of the data of a chart.

@@ -164,6 +164,10 @@ const SCENE_BUDGETS: ReadonlyMap<string, number> = new Map([
   ["scenes/slabs", 168_500],
   // Measured: 164,000 bytes on 2026-12-22, with the shape of a lens in the check of the rows. 164,000 × 1.1 = 180,400.
   ["scenes/stage", 180_400],
+  // Measured: 27,907 bytes on 2026-12-22, with no doc comments. 27,907 × 1.1 = 30,698.
+  ["zoom", 30_700],
+  // Measured: 62,392 bytes on 2026-12-22, with no doc comments. 62,392 × 1.1 = 68,631.
+  ["zoom-stage", 68_700],
 ]);
 
 /** The entries outside the views that a page with no bundler loads from a CDN. They import no package. */
@@ -308,6 +312,8 @@ export default defineConfig([
       "src/capacity-stage.ts",
       "src/lens.ts",
       "src/lens-stage.ts",
+      "src/zoom.ts",
+      "src/zoom-stage.ts",
       "src/scrubber.ts",
       "src/labels.ts",
       "src/floor.ts",
