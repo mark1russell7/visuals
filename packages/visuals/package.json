@@ -48,6 +48,7 @@
     "./labels.css": "./styles/labels.css",
     "./floor": "./src/floor.ts",
     "./floor.css": "./styles/floor.css",
+    "./gltf": "./src/gltf.ts",
     "./graph": "./src/graph.ts",
     "./slabs": "./src/slabs.ts",
     "./orbits": "./src/orbits.ts",
@@ -205,6 +206,11 @@
         "default": "./build/floor.js"
       },
       "./floor.css": "./styles/floor.css",
+      "./gltf": {
+        "types": "./build/gltf.d.ts",
+        "import": "./build/gltf.js",
+        "default": "./build/gltf.js"
+      },
       "./graph": {
         "types": "./build/graph.d.ts",
         "import": "./build/graph.js",

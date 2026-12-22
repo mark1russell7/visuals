@@ -1,0 +1,47 @@
+/**
+ * One child of the speed gate of the thread picture (refer to `thread-picture-gate.ts`). It makes the document of the case,
+ * times `threadPicture` with `timeArm` of rigor-bench, and prints one JSON line. `thread-picture.ts` starts it through
+ * `freshRun` of rigor-bench. Node runs the source with its type strip, so no build is necessary.
+ *
+ * The child loads the picture code of the package in `--package`. Thus the base arm uses the code of the base commit. The
+ * document and the new grouping come from the checkout of the child, so each arm gets the same input.
+ *
+ * Usage: `node bench/thread-picture-child.ts --case nested-200 [--package <folder>] [--slow <factor>]`
+ */
+import { join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { parseArgs } from "node:util";
+import { timeArm } from "@mark1russell7/rigor-bench";
+import { canonicalHash } from "@mark1russell7/rigor-generators";
+import { createPrinter } from "@mark1russell7/text/print";
+import { fakeAdvance } from "../src/thread/advance.test-util.ts";
+import { denseSample } from "../src/thread/dense.test-util.ts";
+import { demoValue, regroup } from "../src/thread/regroup.ts";
+import { caseOf, TOPICS } from "./thread-picture-gate.ts";
+
+type PictureModule = typeof import("../src/thread/picture.ts");
+
+/** The counted samples of each child. An odd count makes the median one of the samples. */
+const SAMPLES = 3;
+
+const { values } = parseArgs({ options: { case: { type: "string" }, package: { type: "string" }, slow: { type: "string" } }, strict: true });
+const { work, groups } = caseOf(values.case);
+const slow = values.slow === undefined ? 1 : Number(values.slow);
+if (!Number.isFinite(slow) || slow < 1) throw new RangeError(`--slow is a number of 1 or more, not ${String(values.slow)}.`);
+
+const root = values.package === undefined ? fileURLToPath(new URL("..", import.meta.url)) : resolve(values.package);
+const { threadPicture } = (await import(pathToFileURL(join(root, "src/thread/picture.ts")).href)) as PictureModule;
+
+const document = denseSample(groups, TOPICS);
+const byDay = regroup(document, "day", (box) => demoValue(box, "day"));
+const flat = work === "flat";
+// A new grouping starts from the picture on the screen, as the view does after a choice of a field.
+const shown = work === "regroup" ? threadPicture(document, fakeAdvance) : undefined;
+const draw = (): ReturnType<typeof threadPicture> => (shown === undefined ? threadPicture(document, fakeAdvance, { flat }) : threadPicture(byDay, fakeAdvance, { keep: shown }));
+
+const { picture } = draw();
+const answer = canonicalHash([picture.boxes.length, picture.routes.length]);
+const time = timeArm(() => draw().picture.boxes.length, { samples: SAMPLES, slow });
+createPrinter({ out: process.stdout, err: process.stderr }).line(
+  JSON.stringify({ ms: time.ms, calls: time.calls, ...(time.warm === undefined ? {} : { warm: time.warm }), hash: answer }),
+);

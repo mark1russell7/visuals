@@ -1,6 +1,7 @@
+import { compareScenes } from "@mark1russell7/visuals";
 import { LEVELS, checkMarks, fieldValue, type FieldMark, type Mark } from "@mark1russell7/visuals/marks";
 import { describe, expect, it } from "vitest";
-import { COMPUTER, LEVEL_NAMES, ROOM, ROOM_KINDS, ROOM_MARKS, ROOM_RECORDS, ROOM_SOLIDS, type RoomPoint } from "./room-sample.ts";
+import { COMPUTER, LEVEL_NAMES, ROOM, ROOM_KINDS, ROOM_MARKS, ROOM_RECORDS, ROOM_SOLIDS, ROOM_SOLIDS_NEW, differenceText, type RoomPoint } from "./room-sample.ts";
 
 const field = ROOM_MARKS.find((mark): mark is FieldMark => mark.type === "field");
 
@@ -41,7 +42,7 @@ describe("the sample of the room", () => {
   });
 
   it("has each box in the room, with a size on each axis", () => {
-    for (const { low, high } of ROOM_SOLIDS) {
+    for (const { low, high } of [...ROOM_SOLIDS, ...ROOM_SOLIDS_NEW]) {
       for (const axis of ["x", "y", "z"] as const) expect(high[axis]).toBeGreaterThan(low[axis]);
       expect(low.x).toBeGreaterThanOrEqual(0);
       expect(high.x).toBeLessThanOrEqual(ROOM.width);
@@ -66,6 +67,11 @@ describe("the sample of the room", () => {
     expect(ROOM_MARKS.some((mark) => mark.record === feed?.from.record && mark.type === "point")).toBe(true);
     expect(feed?.to.record).toBe(COMPUTER);
     expect(ROOM_SOLIDS.some((solid) => solid.record === COMPUTER)).toBe(true);
+  });
+
+  it("tells each difference between its two layouts", () => {
+    const differences = compareScenes(ROOM_SOLIDS, ROOM_SOLIDS_NEW, { record: (solid) => solid.record, points: (solid) => [solid.low, solid.high] });
+    expect(differences.map(differenceText)).toEqual(["Desk: moved 0.6 m", "Computer: no change", "Shelf: added"]);
   });
 
   it("has the light on all of the floor", () => {

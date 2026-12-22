@@ -315,6 +315,9 @@ importers:
       '@mark1russell7/packing':
         specifier: ^0.20.0
         version: 0.20.0(zod@4.6.7)
+      '@mark1russell7/rigor-bench':
+        specifier: ^0.3.36
+        version: 0.3.36(esbuild@0.28.2)
       '@mark1russell7/rigor-generators':
         specifier: ^0.2.10
         version: 0.2.10

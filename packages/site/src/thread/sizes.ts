@@ -1,5 +1,5 @@
 import { createMeasurer, layoutText, type AdvanceFn, type TextLayout } from "@mark1russell7/layout-contract/text";
-import { imageOf, labelOf, threadKinds, topicCounts, type ThreadDocument, type ThreadKind } from "./document.ts";
+import { imageOf, isLandmark, labelOf, threadKinds, topicCounts, type ThreadDocument, type ThreadKind } from "./document.ts";
 
 /** The font family of the text of a thread picture: the font of the system. */
 export const THREAD_FAMILY = "system-ui, -apple-system, 'Segoe UI', sans-serif";
@@ -90,6 +90,9 @@ export const GROUP_LOOK: TextLook & { readonly header: number; readonly padding:
 /** The measures of a group at the top: a group with no box around it. Its name is larger, so the groups at the top are the main headings of the picture. */
 export const GROUP_TOP_LOOK: typeof GROUP_LOOK = { ...GROUP_LOOK, font: `700 17px ${THREAD_FAMILY}`, lineHeight: 22, padY: 8 };
 
+/** The font of the count of the parts of a topic with boxes in it, after its name in the header of its frame. */
+export const GROUP_COUNT_FONT = `500 13px ${THREAD_FAMILY}`;
+
 /** The measures of a topic. They add the count of the parts of the topic to the measures of a text. */
 export interface TopicLook extends TextLook {
   /** The size of the font of the name, in pixels. */
@@ -133,7 +136,7 @@ export interface LeafSize {
   /** The lines of the short name of the box. */
   readonly text: TextLayout;
   readonly look: TextLook | TopicLook;
-  /** The number of parts of a topic. A box that is not a topic has 0. */
+  /** The number of parts of a topic, also of a topic with boxes in it. A box that is not a topic has 0. */
   readonly count: number;
   /** The width of the text of the count. A box that is not a topic has 0. */
   readonly countWidth: number;
@@ -153,6 +156,11 @@ export function isTopicLook(look: TextLook | TopicLook): look is TopicLook {
 /** This function gives the width of the longest line of a text, as a whole number. */
 export function widestLine(text: TextLayout): number {
   return Math.ceil(Math.max(0, ...text.widths));
+}
+
+/** This function gives the width of the count in the header of a group. A group with no count has 0. */
+function groupCount(count: number, advance: AdvanceFn): number {
+  return count === 0 ? 0 : Math.ceil(advance(String(count), GROUP_COUNT_FONT));
 }
 
 /**
@@ -178,7 +186,7 @@ export function threadSizes(document: ThreadDocument, advance: AdvanceFn, keep?:
   for (const box of document.boxes) {
     const kind = kinds.get(box.id) ?? "topic";
     if (kind === "message") continue;
-    const count = kind === "topic" ? (counts.get(box.id) ?? 0) : 0;
+    const count = kind === "topic" || (kind === "group" && isLandmark(box)) ? (counts.get(box.id) ?? 0) : 0;
     const label = labelOf(box);
     const kept = keep?.get(box.id);
     if (kind === "panel") {
@@ -191,14 +199,14 @@ export function threadSizes(document: ThreadDocument, advance: AdvanceFn, keep?:
     // An entry whose image comes or goes gets a new size, so the layout gives its card a new height.
     const image = kind === "entry" && imageOf(box) !== undefined ? IMAGE_LOOK.height + IMAGE_LOOK.gap : undefined;
     if (kept !== undefined && kept.kind === kind && kept.label === label && kept.image === image) {
-      const countWidth = isTopicLook(kept.look) ? Math.ceil(advance(String(count), kept.look.countFont)) : 0;
+      const countWidth = isTopicLook(kept.look) ? Math.ceil(advance(String(count), kept.look.countFont)) : groupCount(count, advance);
       out.set(box.id, { ...kept, count, countWidth });
       continue;
     }
     if (kind === "group") {
       const look = box.parent === undefined ? GROUP_TOP_LOOK : GROUP_LOOK;
       const text = layoutText(label, { font: look.font, measurer, lineHeight: look.lineHeight, wrapWidth: look.wrapWidth, maxLines: look.maxLines, wordBreak: "anywhere" });
-      out.set(box.id, { kind, label, text, look, count: 0, countWidth: 0, w: widestLine(text) + 2 * look.padX, h: look.header });
+      out.set(box.id, { kind, label, text, look, count, countWidth: groupCount(count, advance), w: widestLine(text) + 2 * look.padX, h: look.header });
       continue;
     }
     if (kind === "topic") {

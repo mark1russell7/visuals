@@ -1,13 +1,16 @@
-import { pictureBounds, type Rect } from "@mark1russell7/layout-contract";
+import type { Rect } from "@mark1russell7/layout-contract";
 import { canvasAdvance } from "@mark1russell7/layout-contract/text";
 import { h, svg } from "@mark1russell7/site-pages/chrome";
 import { countOf } from "@mark1russell7/text";
-import { aimAll, aimLive, aimRects, aimReveal, createImageStore, createPictureContent, createPictureStage, freeArea, rectToScreen, revealRects, toPicture, type Insets, type PictureAim, type PictureContent, type PictureRecord, type PictureStage, type PictureView } from "@mark1russell7/visuals/graph";
+import { aimAll, aimLive, aimRects, aimReveal, createImageStore, createPictureContent, createPictureStage, freeArea, rectToScreen, revealRects, showsRect, toPicture, type Insets, type PictureAim, type PictureContent, type PictureRecord, type PictureStage, type PictureView } from "@mark1russell7/visuals/graph";
 import { anchorRect } from "./anchor.ts";
 import { fillCard } from "./card-fill.ts";
-import { controlsTop, legendOpenAt, placeControls, shapeIn, type ShapeLimits } from "./controls.ts";
+import { aroundLegend, controlsTop, legendOpenAt, placeControls, shapeIn, type ShapeLimits } from "./controls.ts";
 import { cardOf, relationNames, type CardChoice, type CardModel, type CardName, type TopicChoiceEvent } from "./card.ts";
-import { choiceOf, edgeKind, edgeState, isChosen, isProposal, labelOf, waitsOf, type ThreadBox, type ThreadDocument, type ThreadLegend } from "./document.ts";
+import { edgeKind, isChosen, isProposal, labelOf, waitsOf, type ThreadBox, type ThreadDocument, type ThreadLegend } from "./document.ts";
+import { readLines, type LineStrategy } from "./lines.ts";
+import { measureLines, type LineRead } from "./race.ts";
+import { boundsOf, focusRects, focusStep } from "./focus.ts";
 import { TEXT_ZOOM, threadLooks, type ThreadLookState, type ThreadTheme } from "./looks.ts";
 import { ancestorsOf, closedOf, containersOf, flatHides, hasGroups, openFor } from "./nest.ts";
 import { phaseTeller, type ThreadPhaseEvent } from "./phases.ts";
@@ -103,6 +106,13 @@ export interface ThreadView {
   setDocument(document: ThreadDocument): void;
   /** This function changes the names of the kinds and of the relations. */
   setLegend(legend: ThreadLegend | undefined): void;
+  /**
+   * This function changes the router and the curve of the lines. Each box keeps its place, and the selection and the camera stay.
+   * `readLines` makes a strategy from the values of a picker. A build has this function when `THREAD_FEATURES` has `lines`.
+   */
+  setLines(strategy: LineStrategy): void;
+  /** This function gives the strategy of the main lines and their measures. The router finds the lines again, so use it after a change, not for each drawing. */
+  lines(): { readonly strategy: LineStrategy; readonly read: LineRead };
   /** This function changes the colors. */
   setTheme(theme: ThreadTheme): void;
   /**
@@ -299,7 +309,7 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
   const placed = placeControls<HTMLElement>({ jumps, tools }, { jumps: options.jumps, tools: options.tools }, controls, (part) => h("div", { class: "thread thread-hosted" }, part));
   const card = h("aside", { class: "thread-card", hidden: true, "aria-label": "The selected box" });
   const legendList = h("ul");
-  const legendBox = h("details", { class: "thread-legend", open: options.legendOpen ?? true }, h("summary", {}, "Legend"), legendList);
+  const legendBox = h("details", { class: "thread-legend", hidden: true, open: options.legendOpen ?? true }, h("summary", {}, "Legend"), legendList);
   const tip = h("div", { class: "thread-tip", role: "tooltip", hidden: true });
   const root = h("div", { class: "thread" }, stageBox, slotLayer, note, controls, card, legendBox, tip);
 
@@ -320,7 +330,7 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
   let pageCovers: Partial<Insets> = options.covered ?? {};
 
   /** This function gives the parts of the view that the page and the card cover. `more` has parts that the page covers for one move of the camera. */
-  const insetsNow =(more: Partial<Insets> = {}): Insets => {
+  const coversNow = (more: Partial<Insets> = {}): Insets => {
     const narrow = root.clientWidth <= NARROW;
     // The buttons of the walks are in two rows in a view that has no room for them in one row, so the row of the controls gives the height.
     const rowEnd = controls.offsetHeight === 0 ? 0 : controls.offsetTop + controls.offsetHeight + 4;
@@ -330,13 +340,22 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
     return { top: most("top"), right: most("right"), bottom: most("bottom"), left: most("left") };
   };
 
+  /** This function gives the parts of `coversNow` with the open legend. A closed legend is one small line, and a narrow view has no room beside a legend. */
+  const insetsNow = (more: Partial<Insets> = {}): Insets => {
+    const covers = coversNow(more);
+    if (!legendBox.open || legendBox.hidden || root.clientWidth <= NARROW) return covers;
+    const legendSize = { w: legendBox.offsetLeft + legendBox.offsetWidth, h: root.clientHeight - legendBox.offsetTop };
+    return aroundLegend(covers, legendBox.offsetWidth === 0 ? { w: 0, h: 0 } : legendSize, { w: root.clientWidth, h: root.clientHeight });
+  };
+
   /**
    * This function gives the shape of the picture in the limits of the option `shape`.
    * The shape is the shape of the area that shows the picture, to one decimal place.
    * It gives `undefined` for a view with no size.
    */
   const shapeNow = (): number | undefined => {
-    const insets = insetsNow();
+    // The rows of the legend come from the picture, so the shape of the picture does not read them.
+    const insets = coversNow();
     const width = root.clientWidth - insets.left - insets.right;
     const height = root.clientHeight - insets.top - insets.bottom;
     return shapeIn(width > 0 && height > 0 ? Math.round((width / height) * 10) / 10 : undefined, options.shape);
@@ -344,10 +363,14 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
 
   const measure = page.createElement("canvas").getContext("2d");
   let legend = options.legend;
+  /** The router and the curve of the lines. A name that is not in the catalog gives the default. */
+  let strategy = readLines(options.router, options.curve);
   /** The shape of the area at the time of the first picture. A later change of the size keeps the place of each box. */
   let aspect = shapeNow();
   let proposals = options.proposals ?? false;
   let selected: string | undefined;
+  /** The box that the page showed last with `reveal`. A selection and `frame` end it. */
+  let revealed: string | undefined;
   /** This value is true for the flat view: the picture shows no group. */
   let flat = false;
   /** The containers that the view closed (`true`) or opened (`false`), by the id of the container. They come before `data.closed` of the document. */
@@ -356,9 +379,9 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
   const making = (document: ThreadDocument, shown: readonly string[] = []): ThreadPictureOptions => ({
     closed: closedOf(document, changes),
     flat,
-    router: options.router,
+    router: strategy.router,
     proposalRouter: options.proposalRouter,
-    curve: options.curve,
+    curve: strategy.curve,
     force: options.force,
     start: options.start,
     aspect,
@@ -411,6 +434,43 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
   /** The position of the pointer in the view, in CSS pixels from its top left corner. */
   let pointer = { x: 0, y: 0 };
   let hovered: ThreadBox | undefined;
+  /** This function gives the entries that wait, in the order of the document. */
+  const waitingEntries = (): string[] => thread.document.boxes.filter((box) => thread.kinds.get(box.id) === "entry" && waitsOf(box) !== undefined).map((box) => box.id);
+
+  /** This function gives who the entries of the document wait on, when it is one id for each of them. Entries that wait on two ids or more give `undefined`. */
+  const waitedOn = (): string | undefined => {
+    const ids = new Set(thread.document.boxes.filter((box) => thread.kinds.get(box.id) === "entry").map((box) => waitsOf(box)));
+    ids.delete(undefined);
+    const [only] = ids;
+    return ids.size === 1 ? only : undefined;
+  };
+
+  /** This function shows the rows of the legend: the lines and the signs that the picture has. */
+  const drawLegend = (): void => {
+    const edges = thread.document.edges ?? [];
+    const item = (sample: SVGSVGElement, text: string): HTMLLIElement => h("li", {}, sample, text);
+    const states = new Set(thread.states.values());
+    const waiting = waitingEntries();
+    const on = waitedOn();
+    legendList.replaceChildren(
+      ...(edges.some(isChosen) ? [item(lineSample({ dot: true }), "Topic of a part")] : []),
+      ...(edges.some(isProposal) ? [item(lineSample({ dash: "5 4" }), "Proposal")] : []),
+      ...(edges.some((edge) => edgeKind(edge) === "reply") ? [item(lineSample({ arrow: true, strong: true }), "Reply")] : []),
+      ...relationNames(thread.document, legend).map((relation) => item(lineSample({ dash: "1 5", arrow: relation.id === "sub" }), relation.label)),
+      ...(states.has("changed") ? [item(signSample("is-changed"), "Not the first proposal")] : []),
+      ...(states.has("open") ? [item(signSample("is-open"), "No topic yet")] : []),
+      ...(waiting.length > 0 ? [item(waitsSample(), on === undefined ? "Waits on a person" : waitsText(on, legend))] : []),
+      // The header of each group with a finding has the sign. The row tells the number of those groups and the cause of the first finding.
+      ...[...new Set(thread.issues.map(issueText))].map((words) => {
+        const found = thread.issues.filter((issue) => issueText(issue) === words);
+        return item(issueSample(), `${words} in ${countOf(new Set(found.map((issue) => issue.box)).size, "group", "groups")}. ${found[0]?.message ?? ""}`);
+      }),
+    );
+    legendBox.hidden = legendList.childElementCount === 0;
+  };
+  // The legend has its size before the first insets, so the first view of the camera goes around it.
+  drawLegend();
+
   /** The insets of the stage at its start. The stage has them from its first picture, so the camera does not move after the start. */
   const firstInsets = insetsNow();
   /** The insets that the stage has, as a text. */
@@ -439,8 +499,8 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
   const images = createImageStore({ onReady: () => stage?.refresh() });
   const content = createPictureContent(thread.picture, { looks: threadLooks(() => ({ thread, proposals, part: chooser(), hint })), images: images.get });
 
-  /** The options of the routes of the proposals that the view adds after the start. */
-  const routeOptions: ThreadRouteOptions = { proposalRouter: options.proposalRouter, curve: options.curve };
+  /** This function gives the options of the routes of the proposals that the view adds after the start. */
+  const routeOptions = (): ThreadRouteOptions => ({ proposalRouter: options.proposalRouter, curve: strategy.curve });
   /** The router of the proposals of a large picture. It keeps the ways around the boxes between two selections. */
   let router: ProposalRouter | undefined;
   /** The places of the picture for which `planRouter` made its plan. */
@@ -454,7 +514,7 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
       router.dispose();
       router = undefined;
     }
-    return (router ??= proposalRouter(thread, routeOptions));
+    return (router ??= proposalRouter(thread, routeOptions()));
   };
 
   /**
@@ -463,7 +523,7 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
    */
   const routeProposals = (): boolean => {
     // A picture with a route for each proposal needs no router.
-    const next = withProposals(thread, routedProposals(thread.document, shownParts(), proposals), routeOptions, thread.proposals === "each" ? undefined : routerOf());
+    const next = withProposals(thread, routedProposals(thread.document, shownParts(), proposals), routeOptions(), thread.proposals === "each" ? undefined : routerOf());
     if (next === thread) return false;
     thread = next;
     // The boxes are the same, so the colors change in a short time, and each new line comes into the picture.
@@ -609,12 +669,6 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
     stage?.setInsets(next);
   };
 
-  /** This function gives the bounds of a group of boxes. */
-  const boundsOf = (ids: readonly string[]): Rect | undefined => {
-    const wanted = new Set(ids);
-    return pictureBounds({ ...thread.picture, boxes: thread.picture.boxes.filter((box) => wanted.has(box.id)), routes: [], labels: [] });
-  };
-
   /** This function gives the smallest zoom of the camera for a box. A far view is correct for a topic and for a group. */
   const leastZoom = (id: string): number => {
     const kind = thread.kinds.get(id);
@@ -625,29 +679,7 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
    * This function gives the aim of the camera for a selected box. The camera tries the largest group of boxes first.
    * A part needs text that a person reads. A topic shows where its parts are, and a group shows its frame.
    */
-  const revealOf = (id: string): PictureAim => {
-    const edges = thread.document.edges ?? [];
-    const kind = thread.kinds.get(id);
-    // The card of a part is its message. A box in a group is its own card.
-    const topOf = (box: string): string => {
-      const parent = boxes.get(box)?.parent;
-      return parent !== undefined && thread.kinds.get(parent) === "message" ? parent : box;
-    };
-    let groups: string[][];
-    if (kind === "topic" || kind === "group") {
-      groups = [[id, ...edges.filter((edge) => isChosen(edge) && edge.target === id).map((edge) => topOf(choiceOf(edge)))], [id]];
-    } else if (kind === "message") {
-      groups = [[id, ...edges.filter((edge) => isChosen(edge) && topOf(choiceOf(edge)) === id).map((edge) => edge.target)], [id]];
-    } else {
-      const own = edges.filter((edge) => edgeKind(edge) === "touches" && edgeState(edge) !== "refused" && choiceOf(edge) === id);
-      const base = [topOf(id), id];
-      const chosen = own.filter(isChosen).map((edge) => edge.target);
-      // The last group is the part alone. Thus a card that is larger than the free area does not hide its selected part.
-      groups = [[...base, ...chosen, ...own.filter(isProposal).map((edge) => edge.target)], [...base, ...chosen], base, [id]];
-    }
-    const rects = groups.map(boundsOf).filter((rect): rect is Rect => rect !== undefined);
-    return aimReveal(rects, { least: leastZoom(id), most: MOST_ZOOM, margin: 24 });
-  };
+  const revealOf = (id: string): PictureAim => aimReveal(focusRects(thread, id), { least: leastZoom(id), most: MOST_ZOOM, margin: 24 });
   /** This aim reads the places of the boxes at each use, so a new picture keeps the selected box in view. */
   const aimOf = (id: string): PictureAim => aimLive(() => revealOf(id));
 
@@ -670,6 +702,13 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
     return to;
   };
 
+  /** This function tells if a person sees all of a box in the free area. */
+  const inView = (id: string): boolean => {
+    const place = thread.places.get(id);
+    if (stage === undefined || place === undefined) return false;
+    return showsRect(stage.view(), place, freeArea({ width: stage.canvas.clientWidth, height: stage.canvas.clientHeight }, insetsNow()), 0);
+  };
+
   /** This function gives the rectangle of a box in the viewport of the page for a view of the camera. */
   const anchorAt = (id: string, view: PictureView): DOMRect | undefined => {
     const place = thread.places.get(id);
@@ -689,17 +728,6 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
 
   /** This function gives the parts and the entries that have proposals and no topic, in the order of the document. */
   const openParts =(): string[] => thread.document.boxes.filter((box) => thread.states.get(box.id) === "open").map((box) => box.id);
-
-  /** This function gives the entries that wait, in the order of the document. */
-  const waitingEntries = (): string[] => thread.document.boxes.filter((box) => thread.kinds.get(box.id) === "entry" && waitsOf(box) !== undefined).map((box) => box.id);
-
-  /** This function gives who the entries of the document wait on, when it is one id for each of them. Entries that wait on two ids or more give `undefined`. */
-  const waitedOn = (): string | undefined => {
-    const ids = new Set(thread.document.boxes.filter((box) => thread.kinds.get(box.id) === "entry").map((box) => waitsOf(box)));
-    ids.delete(undefined);
-    const [only] = ids;
-    return ids.size === 1 ? only : undefined;
-  };
 
   /** This function shows the text of the box below the pointer, when the picture is too small to read. */
   function showTip(): void {
@@ -885,25 +913,9 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
   /** This function shows what depends on the document and not on the selection: the legend, the switch, the button and the note. */
   const drawFrame = (): void => {
     const edges = thread.document.edges ?? [];
-    const item = (sample: SVGSVGElement, text: string): HTMLLIElement => h("li", {}, sample, text);
-    const states = new Set(thread.states.values());
     const waiting = waitingEntries();
     const on = waitedOn();
-    legendList.replaceChildren(
-      ...(edges.some(isChosen) ? [item(lineSample({ dot: true }), "Topic of a part")] : []),
-      ...(edges.some(isProposal) ? [item(lineSample({ dash: "5 4" }), "Proposal")] : []),
-      ...(edges.some((edge) => edgeKind(edge) === "reply") ? [item(lineSample({ arrow: true, strong: true }), "Reply")] : []),
-      ...relationNames(thread.document, legend).map((relation) => item(lineSample({ dash: "1 5", arrow: relation.id === "sub" }), relation.label)),
-      ...(states.has("changed") ? [item(signSample("is-changed"), "Not the first proposal")] : []),
-      ...(states.has("open") ? [item(signSample("is-open"), "No topic yet")] : []),
-      ...(waiting.length > 0 ? [item(waitsSample(), on === undefined ? "Waits on a person" : waitsText(on, legend))] : []),
-      // The header of each group with a finding has the sign. The row tells the number of those groups and the cause of the first finding.
-      ...[...new Set(thread.issues.map(issueText))].map((words) => {
-        const found = thread.issues.filter((issue) => issueText(issue) === words);
-        return item(issueSample(), `${words} in ${countOf(new Set(found.map((issue) => issue.box)).size, "group", "groups")}. ${found[0]?.message ?? ""}`);
-      }),
-    );
-    legendBox.hidden = legendList.childElementCount === 0;
+    drawLegend();
     proposalsSwitch.hidden = !edges.some(isProposal);
     // A document with no group has one picture, so it has no switch.
     nestedSwitch.hidden = !hasGroups(thread.source);
@@ -979,6 +991,7 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
       return;
     }
     selected = id !== undefined && thread.kinds.has(id) ? id : undefined;
+    if (selected !== undefined) revealed = undefined;
     hint = undefined;
     hovered = undefined;
     routeProposals();
@@ -995,7 +1008,9 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
 
   /** This function makes the picture again from a document. Each box keeps its place when the boxes are the same and `fresh` is not true. */
   const remake = (document: ThreadDocument, fresh = false): void => {
-    const before = selected === undefined ? undefined : JSON.stringify(boundsOf([selected]));
+    const before = thread;
+    // The page can show a box with no selection, for example a box with an open panel. The camera follows such a box while a person sees it.
+    const seen = selected === undefined && revealed !== undefined && inView(revealed) ? revealed : undefined;
     thread = pictureFor(document, shownParts(), fresh ? undefined : thread);
     // A router of other places or other proposals gives wrong routes, so it goes. A panel that pushes no box keeps it.
     if (router?.fits(thread) === false) {
@@ -1006,8 +1021,10 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
     containers = containersOf(thread.source);
     content.setPicture(thread.picture);
     syncSlots();
-    const gone = selected !== undefined && !thread.kinds.has(selected);
+    const step = selected === undefined ? undefined : focusStep(before, thread, selected);
+    const gone = step === "gone";
     if (gone) selected = undefined;
+    if (revealed !== undefined && !thread.places.has(revealed)) revealed = undefined;
     hint = undefined;
     stage?.select(selected);
     drawFrame();
@@ -1015,7 +1032,8 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
     if (gone) stage?.setView(aimStay, false);
     setInsets();
     // The aim of the stage has the places of the old picture. A selected box with a different place gets the camera again.
-    if (selected !== undefined && JSON.stringify(boundsOf([selected])) !== before) stage?.setView(aimOf(selected));
+    if (selected !== undefined && step === "show") stage?.setView(aimOf(selected));
+    if (seen !== undefined && focusStep(before, thread, seen) === "show") bring(seen);
     stage?.refresh();
     // The page did not select: the view tells it that the selected box is not in the new document.
     if (gone) options.onPick?.(undefined);
@@ -1105,6 +1123,8 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
   observer.observe(root);
   // The card of a narrow view covers the bottom of the picture. Its height changes when a person opens a list in it.
   observer.observe(card);
+  // The free area changes when a person opens or closes the legend, and when a new document gives it other rows.
+  observer.observe(legendBox);
   drawFrame();
   setInsets();
   syncSlots();
@@ -1122,6 +1142,18 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
       legend = next;
       remake(thread.source);
     },
+    setLines(next) {
+      const read = readLines(next.router, next.curve, strategy);
+      if (read.router === strategy.router && read.curve === strategy.curve) return;
+      strategy = read;
+      // The router of the proposals has the old curve.
+      router?.dispose();
+      router = undefined;
+      remake(thread.source);
+    },
+    lines() {
+      return { strategy, read: measureLines(thread, strategy) };
+    },
     setTheme(theme) {
       setColors(theme);
       stage?.setTheme(theme);
@@ -1135,7 +1167,7 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
     frame(groups, animate = true) {
       // The aim reads the places of the groups at each use. A new picture with other places then keeps the groups in view.
       const aimNow = (): PictureAim | undefined => {
-        const rects = groups.map(boundsOf).filter((rect): rect is Rect => rect !== undefined);
+        const rects = groups.map((group) => boundsOf(thread, group)).filter((rect): rect is Rect => rect !== undefined);
         if (rects.length === 0) return undefined;
         // The cards are the boxes with no box in it. A group at the end of a column then shows the cards next to it, not empty screen.
         const cover = [...thread.sizes.keys()].filter((id) => thread.kinds.get(id) !== "panel").flatMap((id): Rect[] => {
@@ -1145,6 +1177,7 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
         return aimRects(rects, { least: TEXT_ZOOM, most: MOST_ZOOM, cover });
       };
       if (stage === undefined || aimNow() === undefined) return false;
+      revealed = undefined;
       stage.setView(aimLive(aimNow), animate);
       return true;
     },
@@ -1154,6 +1187,7 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
       // A box in a closed container has no place. The containers above it open first.
       uncover(id);
       bring(id, covered);
+      revealed = thread.places.has(id) ? id : undefined;
     },
     setCovered(next) {
       pageCovers = next ?? {};

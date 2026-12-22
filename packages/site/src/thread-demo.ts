@@ -2,9 +2,12 @@ import { h } from "@mark1russell7/site-pages/chrome";
 import { onThemeChange, threadTheme } from "./colors.ts";
 import { chooseTopic } from "./thread/card.ts";
 import { isTopicBox, labelOf, topicCounts, type ThreadDocument } from "./thread/document.ts";
+import { DEFAULT_LINES, LINE_CURVES, LINE_ROUTERS, readLines } from "./thread/lines.ts";
 import { mountThreadView, type ThreadActionEvent, type ThreadView } from "./thread/mount.ts";
 import { panelId, withPanel } from "./thread/panels.ts";
 import { phaseText, type ThreadPhaseEvent } from "./thread/phases.ts";
+import { linesText } from "./thread/race.ts";
+import { DEMO_FIELDS, demoValue, regroup } from "./thread/regroup.ts";
 import { answerEntry, SAMPLE_ANSWER, SAMPLE_LEGEND, sampleThread, withSampleImage } from "./thread/sample.ts";
 
 /** The elements of the page that the conversation demo uses. */
@@ -13,6 +16,14 @@ export interface ThreadElements {
   readonly picture: HTMLElement;
   /** The box of the topics. The demo puts one button for each topic in it. */
   readonly topics: HTMLElement;
+  /** The choice of the field that groups the boxes: a field of `DEMO_FIELDS`, or the topics of the sample. */
+  readonly group: HTMLSelectElement;
+  /** The empty choice of the router of the lines. The demo puts one option for each router of the catalog in it. */
+  readonly router: HTMLSelectElement;
+  /** The empty choice of the curve of the lines. */
+  readonly curve: HTMLSelectElement;
+  /** The line of the measures of the lines. */
+  readonly lines: HTMLElement;
   /** The line of the times of the picture. It is hidden until the view draws its first picture. */
   readonly time: HTMLElement;
   /** The empty form of an answer, in the frame of the picture. It is hidden until a person uses the button of an answer. */
@@ -72,8 +83,14 @@ export function startThread(elements: ThreadElements): ThreadView {
   /** The id of the entry of the open form. */
   let answering: string | undefined;
 
-  /** This function gives the document of the picture: the copy of the page, and the panel of the open form on a wide page. */
-  const shown = (): ThreadDocument => (answering === undefined || narrow.matches ? current : withPanel(current, answering, SAMPLE_ANSWER));
+  /** This function gives the copy of the page in the groups of the field that a person chose. */
+  const grouped = (): ThreadDocument => {
+    const field = DEMO_FIELDS.find((name) => name === elements.group.value);
+    return field === undefined ? current : regroup(current, field, (box) => demoValue(box, field));
+  };
+
+  /** This function gives the document of the picture: the groups of the page, and the panel of the open form on a wide page. */
+  const shown = (): ThreadDocument => (answering === undefined || narrow.matches ? grouped() : withPanel(grouped(), answering, SAMPLE_ANSWER));
 
   /**
    * This function shows the document, and puts the form in its place: the panel of its entry.
@@ -150,6 +167,28 @@ export function startThread(elements: ThreadElements): ThreadView {
     });
   }
 
+  // A different field changes only the containers. The view keeps the selected box, and its camera goes to the new place of the box.
+  elements.group.addEventListener("change", () => {
+    view.setDocument(shown());
+    tellLines();
+  });
+
+  // The choices of the lines come from the catalog of the routers. The boxes keep their places, so a person sees only the lines change.
+  elements.router.append(...LINE_ROUTERS.map(({ name, describe }) => h("option", { value: name, title: describe, selected: name === DEFAULT_LINES.router }, name)));
+  elements.curve.append(...LINE_CURVES.map((name) => h("option", { value: name, selected: name === DEFAULT_LINES.curve }, name)));
+  /** This function shows the measures of the lines, and the text of the router. */
+  const tellLines = (): void => {
+    const { strategy, read } = view.lines();
+    elements.lines.textContent = linesText(read);
+    elements.lines.title = LINE_ROUTERS.find(({ name }) => name === strategy.router)?.describe ?? "";
+  };
+  for (const select of [elements.router, elements.curve]) {
+    select.addEventListener("change", () => {
+      view.setLines(readLines(elements.router.value, elements.curve.value));
+      tellLines();
+    });
+  }
+
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     const text = field.value.trim();
@@ -179,5 +218,6 @@ export function startThread(elements: ThreadElements): ThreadView {
     view.setTheme(threadTheme());
   });
   paint();
+  tellLines();
   return view;
 }

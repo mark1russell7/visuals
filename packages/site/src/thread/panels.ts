@@ -1,8 +1,7 @@
-import { topBoxes, type LayoutEdge, type Rect } from "@mark1russell7/layout-contract";
+import type { LayoutEdge, Rect } from "@mark1russell7/layout-contract";
 import { pushCascade, Rect as PushRect } from "@mark1russell7/packing/push";
-import { edgeKind, panelOf, type ThreadAction, type ThreadBox, type ThreadDocument, type ThreadKind } from "./document.ts";
-import { sizedBoxes } from "./place.ts";
-import type { LeafSize } from "./sizes.ts";
+import { edgeKind, panelOf, threadKinds, type ThreadAction, type ThreadBox, type ThreadDocument, type ThreadKind } from "./document.ts";
+import { GROUP_LOOK, type LeafSize } from "./sizes.ts";
 
 /** The space between a panel and its box, and between a panel and each box that the panel pushes. */
 export const PANEL_GAP = 24;
@@ -91,23 +90,23 @@ function isNear(rect: Rect, others: Iterable<Rect>): boolean {
 }
 
 /**
- * This function moves each rectangle that is nearer than the gap to a placed rectangle. It gives the move of each moved rectangle, by its id.
+ * This function moves each rectangle that is nearer than `gap` to a placed rectangle. It gives the move of each moved rectangle, by its id.
  * The moves come from the push cascade of `packing`. A rectangle goes along the axis of its smaller overlap, away from the pusher.
  * A moved rectangle pushes the next rectangles in the same direction. The cascade has a limit of 8 moves for each rectangle.
  */
-function pushAway(placed: Rect, others: ReadonlyMap<string, Rect>): Map<string, { dx: number; dy: number }> {
+function pushAway(placed: Rect, others: ReadonlyMap<string, Rect>, gap = PANEL_GAP): Map<string, { dx: number; dy: number }> {
   // The cascade reads an overlap. Thus each rectangle grows by one half of the gap: two rectangles that touch are then at the gap.
-  const grow = PANEL_GAP / 2 - ROUNDING;
+  const grow = gap / 2 - ROUNDING;
   // The cascade keeps each rectangle at 0 or more. Thus each rectangle starts far from 0, with room for the longest chain of pushes.
   let left = placed.x;
   let top = placed.y;
-  let wide = placed.w + PANEL_GAP;
-  let high = placed.h + PANEL_GAP;
+  let wide = placed.w + gap;
+  let high = placed.h + gap;
   for (const rect of others.values()) {
     left = Math.min(left, rect.x);
     top = Math.min(top, rect.y);
-    wide += rect.w + PANEL_GAP;
-    high += rect.h + PANEL_GAP;
+    wide += rect.w + gap;
+    high += rect.h + gap;
   }
   const shift = { x: 2 * wide - left, y: 2 * high - top };
   const grown = (rect: Rect, id?: string): PushRect<string> => {
@@ -132,6 +131,22 @@ function pushAway(placed: Rect, others: ReadonlyMap<string, Rect>): Map<string, 
   return out;
 }
 
+/** This function gives the frame of a group around its boxes: the frame itself, larger when a box needs more room. */
+function frameAround(frame: Rect, boxes: Iterable<Rect>): Rect {
+  const { header, padding } = GROUP_LOOK;
+  let { x: left, y: top } = frame;
+  let right = frame.x + frame.w;
+  let bottom = frame.y + frame.h;
+  for (const box of boxes) {
+    left = Math.min(left, box.x - padding);
+    top = Math.min(top, box.y - header);
+    right = Math.max(right, box.x + box.w + padding);
+    bottom = Math.max(bottom, box.y + box.h + padding);
+  }
+  const { x, y, w, h } = frame;
+  return left === x && top === y && right === x + w && bottom === y + h ? frame : { x: left, y: top, w: right - left, h: bottom - top };
+}
+
 /**
  * This function places the panels of a document. `base` has the place of each other box, and `sizes` has the size of each panel.
  *
@@ -142,30 +157,62 @@ function pushAway(placed: Rect, others: ReadonlyMap<string, Rect>): Map<string, 
  * - Each push starts from `base`, so the boxes go back when the panel goes.
  * - A panel with no box of `data.of` in the picture goes next to the first card of the document.
  *
+ * A panel of a box in a group stays in that group, next to its box. It pushes only the boxes of the group.
+ * The frame of the group then grows around them. A larger frame pushes the boxes next to it, and so on to the top of the picture.
+ *
  * A document with no panel gives `base` itself.
  */
 export function placePanels(document: ThreadDocument, panels: readonly ThreadBox[], sizes: ReadonlyMap<string, LeafSize>, base: ReadonlyMap<string, Rect>, before?: ReadonlyMap<string, PanelSide>): PanelPlaces {
   const sides = new Map<string, PanelSide>();
   if (panels.length === 0) return { places: base, sides };
-  const tops = topBoxes(sizedBoxes(document, sizes));
+  const kinds = threadKinds(document);
+  const parents = new Map(document.boxes.map((box) => [box.id, box.parent]));
   const places = new Map(base);
-  /** Each card, topic and placed panel, with its place: the boxes that are in no box. */
-  const cards = new Map<string, Rect>();
-  /** The boxes in each card, by the id of the card. They move with the card. */
-  const within = new Map<string, string[]>();
+  /** The card of each box: its message for a part, and the box for each other box. */
+  const cardOf = (id: string): string => (kinds.get(id) === "part" ? (parents.get(id) ?? id) : id);
+  /** The cards, the topics, the groups and the placed panels in each group, with their places. `undefined` is the top of the picture. */
+  const levels = new Map<string | undefined, Map<string, Rect>>();
+  /** The parts in each message, by the id of the message. They move with the message. */
+  const parts = new Map<string, string[]>();
+  const levelOf = (group: string | undefined): Map<string, Rect> => {
+    const known = levels.get(group);
+    if (known !== undefined) return known;
+    const made = new Map<string, Rect>();
+    levels.set(group, made);
+    return made;
+  };
   for (const box of document.boxes) {
     const place = base.get(box.id);
     if (place === undefined) continue;
-    const card = tops.get(box.id) ?? box.id;
-    if (card === box.id) cards.set(box.id, place);
-    else within.set(card, [...(within.get(card) ?? []), box.id]);
+    const card = cardOf(box.id);
+    if (card === box.id) levelOf(box.parent).set(box.id, place);
+    else parts.set(card, [...(parts.get(card) ?? []), box.id]);
   }
-  const [first] = cards.values();
+  /** This function moves a card, a panel or a group with each box in it. */
+  const move = (level: Map<string, Rect>, id: string, by: { readonly dx: number; readonly dy: number }): void => {
+    const moved = (rect: Rect): Rect => ({ x: rect.x + by.dx, y: rect.y + by.dy, w: rect.w, h: rect.h });
+    const at = level.get(id);
+    if (at === undefined) return;
+    const next = moved(at);
+    level.set(id, next);
+    places.set(id, next);
+    for (const part of parts.get(id) ?? []) {
+      const rect = places.get(part);
+      if (rect !== undefined) places.set(part, moved(rect));
+    }
+    const inner = levels.get(id);
+    if (inner !== undefined) for (const child of inner.keys()) move(inner, child, by);
+  };
+  const [first] = levelOf(undefined).values();
   for (const panel of panels) {
     const size = sizes.get(panel.id);
     if (size === undefined) continue;
     const of = panelOf(panel);
-    const own = of === undefined ? undefined : cards.get(tops.get(of) ?? of);
+    const cardId = of === undefined ? undefined : cardOf(of);
+    const own = cardId === undefined ? undefined : places.get(cardId);
+    /** The group that gets the panel, or `undefined` for the top of the picture. */
+    const group = own === undefined || cardId === undefined ? undefined : parents.get(cardId);
+    const cards = levelOf(group);
     const card = own ?? first ?? { x: 0, y: 0, w: 0, h: 0 };
     const row = (own === undefined || of === undefined ? undefined : places.get(of)) ?? card;
     const on = (side: PanelSide): Rect => panelRect(side, card, row, size);
@@ -182,18 +229,24 @@ export function placePanels(document: ThreadDocument, panels: readonly ThreadBox
     }
     side ??= "right";
     const place = on(side);
-    for (const [id, move] of moves ?? pushAway(place, cards)) {
-      for (const moved of [id, ...(within.get(id) ?? [])]) {
-        const rect = places.get(moved);
-        if (rect === undefined) continue;
-        const next = { x: rect.x + move.dx, y: rect.y + move.dy, w: rect.w, h: rect.h };
-        places.set(moved, next);
-        if (moved === id) cards.set(id, next);
-      }
-    }
+    for (const [id, by] of moves ?? pushAway(place, cards)) move(cards, id, by);
     places.set(panel.id, place);
     cards.set(panel.id, place);
     sides.set(panel.id, side);
+    // Each frame above the panel gets room for its boxes, from the nearest group to the top. A frame that does not grow stops the search.
+    for (let at = group; at !== undefined; at = parents.get(at)) {
+      const frame = places.get(at);
+      if (frame === undefined) break;
+      const next = frameAround(frame, levelOf(at).values());
+      if (next === frame) break;
+      const above = parents.get(at);
+      const level = levelOf(above);
+      const others = new Map(level);
+      others.delete(at);
+      for (const [id, by] of pushAway(next, others, above === undefined ? PANEL_GAP : GROUP_LOOK.gap)) move(level, id, by);
+      level.set(at, next);
+      places.set(at, next);
+    }
   }
   return { places, sides };
 }

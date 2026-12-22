@@ -1,6 +1,6 @@
 import { pathBounds, type PictureBox, type PictureRoute } from "@mark1russell7/layout-contract";
 import { KEPT_GAP, type BoxImage, type BoxLook, type BoxMark, type LabelLook, type PictureLooks, type RouteLook } from "@mark1russell7/visuals/graph";
-import { choiceOf, edgeKind, edgeState, imageOf, isDone, isProposal, relationOf, waitsOf } from "./document.ts";
+import { choiceOf, edgeKind, edgeState, hasLandmarkRole, imageOf, isDone, isProposal, relationOf, waitsOf } from "./document.ts";
 import { isPanelLine, type ThreadPicture } from "./picture.ts";
 import { entryImage, entryRow } from "./place.ts";
 import { GROUP_LOOK, IMAGE_LOOK, isTopicLook, MESSAGE_LOOK, type LeafSize } from "./sizes.ts";
@@ -189,6 +189,12 @@ export const TOPIC_NAME_PAD = { x: 8, y: 4 } as const;
 /** The longest line from a pill to its name in a far view, in CSS pixels. A name farther from its pill is hard to connect to it. */
 export const TOPIC_LEADER_REACH = 96;
 
+/** The dashes of the line from a name to its topic. No route has these dashes together with a dot, so a person does not read the line as an edge. */
+export const TOPIC_LEADER_DASH: readonly number[] = [2, 2];
+
+/** The radius of the dot on the border of the topic, at the end of the line from its name, in units of a look. */
+export const TOPIC_LEADER_DOT = 2.5;
+
 /**
  * This function gives the image of the card of an entry: the image of its `data.image`, between the header and the text.
  *
@@ -288,14 +294,17 @@ export function threadLooks(read: () => ThreadLookState): PictureLooks<ThreadThe
         // A pill with no free place for its name gets the name in a pill near it, with a thin line to it.
         // With no free place near it, the name shows below the pointer, after a tap and for the row of the card with the focus.
         const onTop = state.highlight > 0 || read().hint?.topic === of.id;
-        return { color: theme.topicText, least, boxed: TOPIC_NAME_PAD, rank: FAR_RANK.topic, clear: true, leader: { color: theme.muted, reach: TOPIC_LEADER_REACH }, onTop };
+        return { color: theme.topicText, least, boxed: TOPIC_NAME_PAD, rank: FAR_RANK.topic, clear: true, leader: { color: theme.muted, reach: TOPIC_LEADER_REACH, dash: TOPIC_LEADER_DASH, dot: TOPIC_LEADER_DOT }, onTop };
       }
       if (kind === "group" && of?.type === "box") {
         // The text of a finding and its sign have the color of a sign that asks for work. A far view has no room for them.
         if (role === "issue" || role === "sign") return far ? undefined : { color: theme.open };
+        if (role === "count") return far ? undefined : { color: theme.muted };
         const color = state.highlight > 0 ? theme.accent : theme.text;
         // In a far view, the name of a group keeps a height that a person reads. A group at the top keeps a larger name.
-        return far ? { color, halo: theme.background, least: groupNameLine(state.zoom, of.box.parent === undefined), rank: FAR_RANK.group, clear: true } : { color };
+        // The name of a group with the role `landmark` has the first choice of a place, as the name of a topic with no box in it.
+        const rank = hasLandmarkRole(of.box) ? FAR_RANK.topic : FAR_RANK.group;
+        return far ? { color, halo: theme.background, least: groupNameLine(state.zoom, of.box.parent === undefined), rank, clear: true } : { color };
       }
       // In a near view, the slot of the view has the content of a panel. In a far view the slot is hidden, so the name tells the panel.
       if (kind === "panel") return far ? { color: theme.text, halo: theme.surface, least: PANEL_NAME_LINE, rank: FAR_RANK.group, clear: true } : undefined;

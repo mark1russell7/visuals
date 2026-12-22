@@ -38,6 +38,9 @@ startRoom({
   levels: byId("room-levels"),
   scale: byId("room-scale"),
   views: byId("room-views"),
+  layouts: byId("room-layouts"),
+  changes: byId("room-changes"),
+  save: byId("room-save"),
   hint: byId("room-hint"),
   legend: byId("room-legend"),
   records: byId("room-records"),
@@ -150,5 +153,5 @@ startScheduler({
 
 // The conversation has its own layout engines. The page loads them after the two stages, so the globe does not wait.
 void import("./thread-demo.ts").then(({ startThread }) => {
-  startThread({ picture: byId("thread"), topics: byId("thread-topics"), time: byId("thread-time"), form: byId<HTMLFormElement>("thread-form") });
+  startThread({ picture: byId("thread"), topics: byId("thread-topics"), group: byId<HTMLSelectElement>("thread-group"), router: byId<HTMLSelectElement>("thread-router"), curve: byId<HTMLSelectElement>("thread-curve"), lines: byId("thread-lines"), time: byId("thread-time"), form: byId<HTMLFormElement>("thread-form") });
 });

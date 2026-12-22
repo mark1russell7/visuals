@@ -1,5 +1,5 @@
 import type { LayoutEdge } from "@mark1russell7/layout-contract";
-import { actionsOf, choiceOf, choicesOf, edgeKind, edgeState, holdsOf, isChosen, isDone, isTopicBox, labelOf, linkOf, tagOf, takesTopic, textOf, threadKinds, timeOf, waitsOf, type ThreadAction, type ThreadBox, type ThreadDocument, type ThreadKind, type ThreadLegend } from "./document.ts";
+import { actionsOf, choiceOf, choicesOf, edgeKind, edgeState, holdsOf, isChosen, isDone, isLandmark, isTopicBox, labelOf, linkOf, tagOf, takesTopic, textOf, threadKinds, timeOf, waitsOf, type ThreadAction, type ThreadBox, type ThreadDocument, type ThreadKind, type ThreadLegend } from "./document.ts";
 import { timeText, titleOf, type ThreadPicture, type ThreadPictureOptions } from "./picture.ts";
 
 /** A box that a card names: its id and its short name. */
@@ -88,7 +88,7 @@ export function cardOf(thread: ThreadPicture, id: string, options: Pick<ThreadPi
   const contains = (closed ? document : thread.plain).boxes.filter((entry) => entry.parent === id);
   const container = contains.length > 0 && kind !== "message";
   const title =
-    kind === "part" ? `Part ${String(siblings.indexOf(box) + 1)} of ${String(siblings.length)}` : kind === "message" ? "Message" : isTopicBox(box) ? (named ?? "Topic") : kind === "group" ? (named ?? "Group") : (named ?? "Entry");
+    kind === "part" ? `Part ${String(siblings.indexOf(box) + 1)} of ${String(siblings.length)}` : kind === "message" ? "Message" : isTopicBox(box) ? (named ?? "Topic") : kind === "topic" ? (named ?? "Landmark") : kind === "group" ? (named ?? "Group") : (named ?? "Entry");
   // A container is not a part of a choice, also when it is closed and the picture shows it as one box.
   const has = (kind === "part" || kind === "entry") && !container && takesTopic(box);
   const ranked = has ? choicesOf(edges, id) : [];
@@ -98,9 +98,10 @@ export function cardOf(thread: ThreadPicture, id: string, options: Pick<ThreadPi
   const waits = kind === "entry" ? waitsOf(box) : undefined;
   // A topic with boxes in it is a group in the picture, and it stays a topic that a part can have.
   const all = has ? threadKinds(document) : undefined;
-  const isTopic = (entry: ThreadBox): boolean => all?.get(entry.id) === "topic" || (all?.get(entry.id) === "group" && isTopicBox(entry));
+  const isTopic = (entry: ThreadBox): boolean => isTopicBox(entry) && (all?.get(entry.id) === "topic" || all?.get(entry.id) === "group");
   const others = has ? document.boxes.filter((entry) => isTopic(entry) && !shown.has(entry.id) && !isDone(entry)).map((entry) => nameOf(entry.id)) : [];
-  const topic = isTopicBox(box);
+  // A landmark that is not a topic lists its parts when a chosen edge joins one to it.
+  const topic = isTopicBox(box) || (isLandmark(box) && edges.some((edge) => isChosen(edge) && edge.target === id));
   const parts = kind === "message" ? contains.map((entry) => nameOf(entry.id)) : topic ? edges.filter((edge) => isChosen(edge) && edge.target === id).map((edge) => nameOf(choiceOf(edge))) : [];
   return {
     id,
