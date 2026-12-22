@@ -782,6 +782,34 @@ if (lanesSlider !== null) {
   check("a size of the second lane has the unit of that lane", lanesSlider.getAttribute("aria-valuetext") === "Processors. Build docs: 4. Build. 10:10 to 10:45. Planned.", lanesSlider.getAttribute("aria-valuetext"));
   lanesSlider.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
 }
+// The third sample has each part of a pool: nine kinds, the used part of a job, a marker and a capacity that changes.
+click(lanesSample("pool"));
+check("the third sample has nine kinds with three colors and three patterns", await until(() => new Set($$(`${LANES} .visuals-chart-entry`).slice(0, 9).map((entry) => `${entry.querySelector("[data-series]")?.getAttribute("data-series") ?? ""} ${entry.querySelector("[data-pattern]")?.getAttribute("data-pattern") ?? ""}`)).size === 9), lanesParts());
+check("a bar shows the part that its job uses", lanesCount("used") === 7 && lanesParts().includes("Used"), [lanesCount("used"), lanesParts()]);
+{
+  const line = $(`${LANES_PICTURE} .visuals-lanes-capacity`)?.getAttribute("d") ?? "";
+  check("the line of the capacity has a step at each change", line.split("L").length === 6, line);
+  const names = $$(`${LANES_PICTURE} .visuals-lanes-at`).map((name) => name.textContent).join(", ");
+  check("the marker has a line and its name", names === "Now, Release" && ($(`${LANES_PICTURE} .visuals-lanes-marker`)?.getAttribute("d") ?? "") !== "", names);
+  const held = $(`${LANES_PICTURE} .visuals-lanes-bar[data-held]`);
+  const used = $(`${LANES_PICTURE} .visuals-lanes-used`);
+  check("the used part and the held part have different colors", held !== null && used !== null && getComputedStyle(held).fill !== getComputedStyle(used).fill, [held === null ? "" : getComputedStyle(held).fill, used === null ? "" : getComputedStyle(used).fill]);
+}
+{
+  // A step of the present keeps the elements of the bars, and the chosen bar stays chosen.
+  const before = $$(`${LANES_PICTURE} .visuals-lanes-mark`);
+  if (lanesSlider !== null) {
+    lanesSlider.value = "6";
+    lanesSlider.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  lanesAt(65);
+  await until(() => text("#lanes-now-text") === "10:05");
+  const after = $$(`${LANES_PICTURE} .visuals-lanes-mark`);
+  check("new data keeps the element of each bar with an id", before.length === 10 && before.every((mark, at) => mark === after[at]), [before.length, after.length]);
+  check("new data keeps the chosen bar", text(`${LANES_READOUT} .visuals-lanes-name`) === "Fuzz 9:45: 2" && lanesFacts().startsWith("1 used") && lanesOn() === 1, text(LANES_READOUT));
+  lanesSlider?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+  lanesAt(60);
+}
 click(lanesSample("memory"));
 check("the first sample of the lanes comes back", await until(() => lanesRows().length === 8 && $(LANES)?.getAttribute("data-lanes") === "1" && text(LANES_READOUT) === ""), [lanesRows().length, text(LANES_READOUT)]);
 

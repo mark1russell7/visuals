@@ -82,8 +82,44 @@ const HOST: LanesSample = {
   format: { x: clockText, y: (size, lane) => (lane === 0 ? `${String(size)} GB` : String(size)) },
 };
 
+/** The kinds of the jobs of the pool: three colors, each with three patterns. */
+const KINDS = ["Lint", "Unit", "Build", "Browser", "Docs", "Bench", "Fuzz", "Image", "Deploy"] as const;
+
+/** One job of the pool: its kind, its time in minutes after 9:00, the workers that it holds and the workers that it uses. */
+type PoolJob = readonly [kind: (typeof KINDS)[number], start: number, end: number, held: number, used: number];
+
+/** The jobs of a pool of workers. From 9:40 the pool has four more workers, and at 10:40 one of them goes. */
+const POOL_JOBS: readonly PoolJob[] = [
+  ["Lint", 0, 15, 1, 1],
+  ["Unit", 0, 35, 2, 1.5],
+  ["Build", 5, 40, 3, 3],
+  ["Docs", 20, 55, 1, 0.5],
+  ["Browser", 40, 85, 4, 2.5],
+  ["Bench", 40, 70, 2, 2],
+  ["Fuzz", 45, 110, 2, 1],
+  ["Image", 70, 95, 2, 1.5],
+  ["Unit", 85, 115, 3, 2],
+  ["Deploy", 95, 110, 2, 1],
+];
+
+/** A pool of workers with a capacity that changes, nine kinds of jobs, the used part of each job and one marker. */
+const POOL: LanesSample = {
+  id: "pool",
+  title: "Workers of a build pool, from 9:00 to 11:00",
+  name: "A pool that grows",
+  read: "Each bar is one job, and its height is the count of workers that it holds. The full color is the part that the job uses. A kind of job has a color and a pattern. The dashed line is the capacity: the pool gets four workers at 9:40, and one goes at 10:40. The line with dots is the release.",
+  lanes: {
+    lanes: [{ name: "Workers", capacity: 6, capacitySteps: [{ time: 40, capacity: 10 }, { time: 100, capacity: 9 }], bars: POOL_JOBS.map(([kind, start, end, size, used]) => ({ id: `${kind} ${clockText(start)}`, name: `${kind} ${clockText(start)}`, start, end, size, used, group: KINDS.indexOf(kind) })) }],
+    groups: KINDS,
+    markers: [{ name: "Release", time: 95 }],
+    from: LANES_CLOCK.from,
+    to: LANES_CLOCK.to,
+  },
+  format: { x: clockText, y: (size) => String(size) },
+};
+
 /** The samples of the lanes of the page. The first sample is in the chart at the start. */
-export const LANES_SAMPLES: readonly LanesSample[] = [HOST_MEMORY, HOST];
+export const LANES_SAMPLES: readonly LanesSample[] = [HOST_MEMORY, HOST, POOL];
 
 /**
  * This function gives the lanes of a sample at a present. A job that starts after the present is planned.

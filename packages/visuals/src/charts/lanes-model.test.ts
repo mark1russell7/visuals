@@ -10,11 +10,13 @@ import {
   checkLanes,
   laneBarState,
   laneBarText,
+  laneCapacity,
   laneLoad,
   laneOver,
   laneStack,
   lanesBarAt,
   lanesBars,
+  lanesBases,
   lanesFormat,
   lanesHeads,
   lanesPicture,
@@ -23,6 +25,7 @@ import {
   type Lane,
   type LaneBar,
   type Lanes,
+  type LanesBases,
   type LanesFaultCode,
   type LanesWords,
 } from "./lanes-model.ts";
@@ -81,7 +84,7 @@ const anyLanes: fc.Arbitrary<Lanes> = fc
     range: fc.option(fc.tuple(fc.integer({ min: -10, max: 40 }), fc.integer({ min: 1, max: 60 })), { nil: undefined }),
   })
   .map(({ lanes, now, range }) => ({
-    groups: ["A", "B", "C"],
+    groups: Array.from({ length: LANES_GROUP_LIMIT }, (_, at) => `Group ${String(at)}`),
     now,
     from: range?.[0],
     to: range === undefined ? undefined : range[0] + range[1],
@@ -172,7 +175,7 @@ describe("checkLanes", () => {
 
   it("tells a chart with too many groups", () => {
     const groups = Array.from({ length: LANES_GROUP_LIMIT + 1 }, (_, at) => `Group ${String(at)}`);
-    expect(checkLanes({ groups, lanes: [] })).toEqual([{ code: "group", part: "groups", message: "the chart has 4 groups, and a chart has 3 groups or fewer" }]);
+    expect(checkLanes({ groups, lanes: [] })).toEqual([{ code: "group", part: "groups", message: "the chart has 10 groups, and a chart has 9 groups or fewer" }]);
     expect(checkLanes({ groups: groups.slice(0, LANES_GROUP_LIMIT), lanes: [] })).toEqual([]);
   });
 
@@ -395,12 +398,12 @@ describe("laneBarText", () => {
   });
 
   it("has no group and no state for a bar that does not have them", () => {
-    expect(laneBarText(lanesBars(one([bar(1, 2)]))[0] ?? { lane: "", name: "", group: undefined, start: "", end: "", size: "", state: undefined })).toBe("Lane. Bar: 1. 1 to 2.");
+    expect(laneBarText(lanesBars(one([bar(1, 2)]))[0] ?? { lane: "", name: "", group: undefined, start: "", end: "", size: "", used: undefined, state: undefined })).toBe("Lane. Bar: 1. 1 to 2.");
   });
 
   it("uses the words of the page", () => {
     const words: LanesWords = { ...LANES_WORDS, item: (name, value) => `${name} = ${value}`, span: (from, to) => `${from}-${to}` };
-    expect(laneBarText({ lane: "L", name: "N", group: "G", start: "1", end: "2", size: "3", state: "S" }, words)).toBe("L. N = 3. G. 1-2. S.");
+    expect(laneBarText({ lane: "L", name: "N", group: "G", start: "1", end: "2", size: "3", used: undefined, state: "S" }, words)).toBe("L. N = 3. G. 1-2. S.");
   });
 });
 
@@ -689,5 +692,172 @@ describe("lanesBarAt", () => {
         }
       }),
     );
+  });
+});
+
+/** Bars of a lane, each with an id. */
+const anyJobs: fc.Arbitrary<readonly LaneBar[]> = anyBars.map((bars) => bars.map((item) => ({ ...item, id: item.name })));
+
+/** This function gives the bases of one lane with the name "Lane". */
+const basesOf = (bars: readonly LaneBar[], before?: LanesBases, more: Partial<Lane> = {}): { readonly all: LanesBases; readonly of: ReadonlyMap<string, number> } => {
+  const all = lanesBases({ lanes: [{ name: "Lane", bars, ...more }] }, before);
+  return { all, of: all.get("Lane") ?? new Map<string, number>() };
+};
+
+describe("lanesBases", () => {
+  it("keeps a bar at its place when the bar below it is not in the data any more", () => {
+    const first = basesOf([bar(0, 5, { id: "a", size: 4 }), bar(2, 9, { id: "b", size: 2 })]);
+    expect([...first.of]).toEqual([["a", 0], ["b", 4]]);
+    const next = [bar(2, 9, { id: "b", size: 2 }), bar(6, 12, { id: "c", size: 4 })];
+    expect([...basesOf(next, first.all).of]).toEqual([["b", 4], ["c", 0]]);
+    // With no bases of the data before, the bar falls.
+    expect([...basesOf(next).of]).toEqual([["b", 0], ["c", 2]]);
+  });
+
+  it("keeps the base of each bar that stays, for each part of the data that goes and each new data", () => {
+    fc.assert(
+      fc.property(anyJobs, anyJobs, fc.func(fc.boolean()), (bars, more, stays) => {
+        const first = basesOf(bars);
+        const kept = bars.filter((item) => stays(item.name));
+        const next = basesOf([...more.map((item) => ({ ...item, id: `new ${item.name}` })), ...kept], first.all);
+        for (const item of kept) expect(next.of.get(item.name)).toBe(first.of.get(item.name));
+      }),
+    );
+  });
+
+  it("puts no two bars of one time at one place, also when a bar changes its time and its size", () => {
+    fc.assert(
+      fc.property(anyJobs, anyJobs, fc.option(fc.integer({ min: 1, max: 64 }), { nil: undefined }), (bars, next, capacity) => {
+        const { of } = basesOf(next, basesOf(bars).all, { capacity });
+        const placed = next.map((item) => ({ item, from: of.get(item.name) ?? 0, to: (of.get(item.name) ?? 0) + (item.size ?? 1) }));
+        placed.forEach((a, at) => {
+          for (const b of placed.slice(at + 1)) {
+            if (a.item.start < b.item.end && b.item.start < a.item.end) expect(a.to <= b.from + 1e-9 || b.to <= a.from + 1e-9).toBe(true);
+          }
+        });
+      }),
+    );
+  });
+
+  it("gives the same bases again for the same data", () => {
+    fc.assert(
+      fc.property(anyJobs, anyJobs, fc.option(fc.integer({ min: 1, max: 64 }), { nil: undefined }), (bars, next, capacity) => {
+        const first = basesOf(next, basesOf(bars).all, { capacity });
+        expect(basesOf(next, first.all, { capacity }).all).toEqual(first.all);
+      }),
+    );
+  });
+
+  it("puts a bar above the capacity down when there is space again", () => {
+    const first = basesOf([bar(0, 5, { id: "a", size: 4 }), bar(2, 9, { id: "b", size: 2 })], undefined, { capacity: 4 });
+    expect(first.of.get("b")).toBe(4);
+    expect(basesOf([bar(2, 9, { id: "b", size: 2 })], first.all, { capacity: 4 }).of.get("b")).toBe(0);
+  });
+
+  it("gives the bases to the picture", () => {
+    const first = lanesBases(one([bar(0, 5, { id: "a", size: 4 }), bar(2, 9, { id: "b", size: 2 })]));
+    const next = one([bar(2, 9, { id: "b", size: 2 })], { from: 0, to: 10 });
+    const low = (bases?: LanesBases): number => {
+      const made = lanesPicture(next, SIZE, { bases });
+      return made.lanes[0]!.plot.y + made.lanes[0]!.plot.h - (made.bars[0]!.box.y + made.bars[0]!.box.h);
+    };
+    expect(low()).toBeCloseTo(0, 9);
+    expect(low(first)).toBeGreaterThan(50);
+  });
+
+  it("tells an empty id and an id of two bars, also in two lanes", () => {
+    expect(faultsOf({ lanes: [{ name: "A", bars: [bar(0, 1, { id: "a" }), bar(0, 1, { id: " " })] }, { name: "B", bars: [bar(0, 1, { id: "a" }), bar(0, 1), bar(0, 1)] }] })).toEqual([
+      ["name", "lanes[0].bars[1].id"],
+      ["name", "lanes[1].bars[0].id"],
+    ]);
+  });
+});
+
+describe("the used part of a bar", () => {
+  const USED = one([bar(0, 10, { size: 8, used: 2 }), bar(0, 10, { size: 4, used: 9 }), bar(0, 10, { size: 2, used: 1, planned: true }), bar(0, 10)], { from: 0, to: 10 });
+
+  it("is a box from the base of the bar, and it is not larger than the bar", () => {
+    const [low, full, planned, plain] = lanesPicture(USED, SIZE).bars;
+    expect(low!.used!.h).toBeCloseTo(low!.box.h / 4, 9);
+    expect(low!.used!.y + low!.used!.h).toBeCloseTo(low!.box.y + low!.box.h, 9);
+    expect(near(full!.used!)).toEqual(near(full!.box));
+    expect([planned!.used, plain!.used]).toEqual([undefined, undefined]);
+  });
+
+  it("has a text in the readout and a column in the table only when a bar has one", () => {
+    const format = { y: (size: number) => `${String(size)} GB` };
+    expect(laneBarText(lanesBars(USED, format)[1]!)).toBe("Lane. Bar: 4 GB. 9 GB used. 0 to 10.");
+    expect(lanesTable(USED, format)).toEqual({ head: ["Lane", "Bar", "Start", "End", "Size", "Used", "State"], rows: [["Lane", "Bar", "0", "10", "8 GB", "2 GB", ""], ["Lane", "Bar", "0", "10", "4 GB", "9 GB", ""], ["Lane", "Bar", "0", "10", "2 GB", "1 GB", "Planned"], ["Lane", "Bar", "0", "10", "1 GB", "", ""]] });
+    expect(lanesTable(one([bar(0, 10)])).head).not.toContain("Used");
+  });
+
+  it("is a finite number that is not less than 0", () => {
+    expect(faultsOf(one([bar(0, 1, { used: 0 }), bar(0, 1, { used: -1 }), bar(0, 1, { used: Number.NaN })]))).toEqual([["size", "lanes[0].bars[1].used"], ["number", "lanes[0].bars[2].used"]]);
+  });
+});
+
+describe("a capacity that changes", () => {
+  const POOL: Lane = { name: "Pool", capacity: 4, capacitySteps: [{ time: 10, capacity: 8 }, { time: 20, capacity: 2 }], bars: [bar(5, 25, { size: 6 })] };
+
+  it("has the value of the last change before a time", () => {
+    expect([0, 9.9, 10, 19, 20, 99].map((time) => laneCapacity(POOL, time))).toEqual([4, 4, 8, 8, 2, 2]);
+    expect(laneCapacity({ name: "Late", capacitySteps: [{ time: 3, capacity: 1 }], bars: [] }, 2)).toBeUndefined();
+  });
+
+  it("gives the spans with more load than the capacity of their time", () => {
+    expect(laneOver(POOL)).toEqual([{ from: 5, to: 10 }, { from: 20, to: 25 }]);
+    // Two spans with different capacities and no time between them are one span.
+    expect(laneOver({ ...POOL, capacitySteps: [{ time: 10, capacity: 5 }] })).toEqual([{ from: 5, to: 25 }]);
+  });
+
+  it("gives a line with a step at each change, and a hatch from the line of its time", () => {
+    const made = lanesPicture({ from: 0, to: 40, lanes: [POOL] }, SIZE);
+    const { plot, limit, over, y } = made.lanes[0]!;
+    const up = (value: number): number => plot.y + plot.h * (1 - value / y.max);
+    const at = (time: number): number => plot.x + (plot.w * time) / 40;
+    const flat = (points: readonly { readonly x: number; readonly y: number }[]): readonly number[] => points.flatMap((point) => [point.x, point.y]).map((value) => Math.round(value * 1e6) / 1e6);
+    expect(flat(limit)).toEqual(flat([[0, 4], [10, 4], [10, 8], [20, 8], [20, 2], [40, 2]].map(([time, value]) => ({ x: at(time!), y: up(value!) }))));
+    expect(over.map((box) => Math.round((box.y + box.h) * 1e6) / 1e6)).toEqual([up(4), up(2)].map((value) => Math.round(value * 1e6) / 1e6));
+  });
+
+  it("gives a flat line for one number, and the value of the first time when the changes are before the picture", () => {
+    const flat = lanesPicture(LANES, SIZE).lanes[0]!;
+    expect(flat.limit).toEqual([{ x: flat.plot.x, y: flat.capacity }, { x: flat.plot.x + flat.plot.w, y: flat.capacity }]);
+    const late = lanesPicture({ from: 30, to: 40, lanes: [POOL] }, SIZE).lanes[0]!;
+    expect(late.limit).toHaveLength(2);
+    expect(late.limit[0]!.y).toBeCloseTo(late.plot.y + late.plot.h * (1 - 2 / late.y.max), 9);
+  });
+
+  it("gives the head of the lane the capacity of the present", () => {
+    expect([5, 15, 22].map((now) => lanesHeads({ now, lanes: [POOL] })[0])).toEqual(["Pool: 6 of 4 now", "Pool: 6 of 8 now", "Pool: 6 of 2 now"]);
+  });
+
+  it("tells a change that is not after the change before it, and a capacity below 0", () => {
+    const steps = (capacitySteps: Lane["capacitySteps"]): Lanes => ({ lanes: [{ name: "Lane", capacitySteps, bars: [] }] });
+    expect(checkLanes(steps([{ time: 1, capacity: 0 }, { time: 2, capacity: 3 }]))).toEqual([]);
+    expect(faultsOf(steps([{ time: 1, capacity: -1 }, { time: 1, capacity: 3 }, { time: Number.NaN, capacity: 1 }]))).toEqual([
+      ["size", "lanes[0].capacitySteps[0].capacity"],
+      ["order", "lanes[0].capacitySteps[1].time"],
+      ["number", "lanes[0].capacitySteps[2].time"],
+    ]);
+  });
+});
+
+describe("the markers of lanes", () => {
+  const MARKED: Lanes = { ...LANES, markers: [{ name: "Release", time: 5 }, { name: "Night", time: 30 }] };
+
+  it("are lines at their times, and a marker out of the picture has no line", () => {
+    const made = lanesPicture(MARKED, SIZE);
+    const { plot } = made.lanes[0]!;
+    expect(made.markers.map((marker) => [marker.text, marker.at])).toEqual([["Release", plot.x + plot.w / 4]]);
+    expect(lanesPicture({ ...MARKED, from: undefined, to: undefined }, SIZE).x).toEqual(lanesPicture({ ...LANES, from: undefined, to: undefined }, SIZE).x);
+  });
+
+  it("are in the text of the chart, with their times", () => {
+    expect(lanesText(MARKED)).toBe(`${lanesText(LANES)} Release: 5. Night: 30.`);
+  });
+
+  it("have a name and a time", () => {
+    expect(faultsOf({ lanes: [], markers: [{ name: "", time: 1 }, { name: "A", time: Infinity }] })).toEqual([["name", "markers[0].name"], ["number", "markers[1].time"]]);
   });
 });

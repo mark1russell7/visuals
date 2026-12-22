@@ -70,16 +70,32 @@ export const textBox = (text: SVGTextElement): DOMRect | undefined => (typeof te
  * A picture that is not in view has no measure. Then the function gives `left`, the space that the plot has.
  */
 export function leftFor(texts: readonly SVGTextElement[], left: number): number {
-  const widest = Math.max(0, ...texts.map((text) => textBox(text)?.width ?? 0));
+  return leftForWidths(
+    texts.map((text) => textBox(text)?.width ?? 0),
+    left,
+  );
+}
+
+/** This function gives the same space as `leftFor`, from the widths of the texts. The width 0 is a text with no measure. */
+export function leftForWidths(widths: readonly number[], left: number): number {
+  const widest = Math.max(0, ...widths);
   return widest > 0 ? Math.ceil(widest) + TICK_GAP + 2 : left;
 }
 
+/** The part of a horizontal line that a text has. */
+export interface TextSpan {
+  readonly x: number;
+  readonly width: number;
+}
+
+/** This function tells if two texts of one line touch: the space between them is less than `TEXT_GAP`. */
+export const textsTouch = (a: TextSpan, b: TextSpan): boolean => a.x < b.x + b.width + TEXT_GAP && a.x + a.width > b.x - TEXT_GAP;
+
 /**
- * This function removes the texts of a horizontal axis that touch the text before them.
- * It keeps the first text and each text at an equal count after it, so the texts that stay have equal distances.
+ * This function gives the distance of the texts that stay on a horizontal axis: 1 for each text, 2 for each second text.
+ * With that distance, no text touches the text before it. A text with no measure touches no text.
  */
-export function thinTexts(texts: readonly SVGTextElement[]): void {
-  const boxes = texts.map(textBox);
+export function thinEvery(boxes: readonly (TextSpan | undefined)[]): number {
   const clear = (every: number): boolean => {
     let end = -Infinity;
     for (let at = 0; at < boxes.length; at += every) {
@@ -92,7 +108,16 @@ export function thinTexts(texts: readonly SVGTextElement[]): void {
     return true;
   };
   let every = 1;
-  while (every < texts.length && !clear(every)) every += 1;
+  while (every < boxes.length && !clear(every)) every += 1;
+  return every;
+}
+
+/**
+ * This function removes the texts of a horizontal axis that touch the text before them.
+ * It keeps the first text and each text at an equal count after it, so the texts that stay have equal distances.
+ */
+export function thinTexts(texts: readonly SVGTextElement[]): void {
+  const every = thinEvery(texts.map(textBox));
   texts.forEach((item, at) => {
     if (at % every !== 0) item.remove();
   });
