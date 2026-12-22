@@ -144,6 +144,12 @@ regionView: build/space.chunk.d.ts#regionView
 
 ## ./marks (build/marks.d.ts): names
 
+ARC_SHAPES: build/arcs.chunk.d.ts#ARC_SHAPES
+ARC_STYLES: build/arcs.chunk.d.ts#ARC_STYLES
+type ArcBeam: build/arcs.chunk.d.ts#ArcBeam
+type ArcOptions: build/arcs.chunk.d.ts#ArcOptions
+type ArcShape: build/arcs.chunk.d.ts#ArcShape
+type ArcStyle: build/arcs.chunk.d.ts#ArcStyle
 DIRECTION_TOLERANCE: build/marks.d.ts#DIRECTION_TOLERANCE
 type FieldMark: build/mark.chunk.d.ts#FieldMark
 type FieldScale: build/mark.chunk.d.ts#FieldScale
@@ -166,6 +172,8 @@ type PointMark: build/mark.chunk.d.ts#PointMark
 type RunMark: build/mark.chunk.d.ts#RunMark
 SHAPE_OUTLINES: build/mark.chunk.d.ts#SHAPE_OUTLINES
 type ShapeOutline: build/mark.chunk.d.ts#ShapeOutline
+arcBeams: build/arcs.chunk.d.ts#arcBeams
+arcPoints: build/arcs.chunk.d.ts#arcPoints
 checkMarks: build/marks.d.ts#checkMarks
 fieldCellCenter: build/mark.chunk.d.ts#fieldCellCenter
 fieldRowStep: build/mark.chunk.d.ts#fieldRowStep
@@ -177,10 +185,14 @@ transformMarks: build/mark.chunk.d.ts#transformMarks
 
 ## ./markers (build/markers.d.ts): names
 
+type ArcsContent: build/markers.d.ts#ArcsContent
+type ArcsContentOptions: build/markers.d.ts#ArcsContentOptions
+type ArcsTheme: build/markers.d.ts#ArcsTheme
 type MarkersContent: build/content.chunk.d.ts#MarkersContent
 type MarkersOptions: build/content.chunk.d.ts#MarkersOptions
 type MarkersTheme: build/content.chunk.d.ts#MarkersTheme
 SIGN_RADIUS: build/content.chunk.d.ts#SIGN_RADIUS
+createArcs: build/markers.d.ts#createArcs
 createMarkers: build/content.chunk.d.ts#createMarkers
 signReach: build/content.chunk.d.ts#signReach
 
@@ -214,32 +226,53 @@ type CapacityWords: build/picture.chunk.d.ts#CapacityWords
 DIAL_START: build/picture.chunk.d.ts#DIAL_START
 DIAL_SWEEP: build/picture.chunk.d.ts#DIAL_SWEEP
 type DialMark: build/picture.chunk.d.ts#DialMark
+type FloorRect: build/nest.chunk.d.ts#FloorRect
+type GateParts: build/capacity.d.ts#GateParts
+type LaneInput: build/capacity.d.ts#LaneInput
+type LanePath: build/capacity.d.ts#LanePath
+type LanesOptions: build/capacity.d.ts#LanesOptions
+type NestBox: build/nest.chunk.d.ts#NestBox
+type NestMarkParts: build/nest.chunk.d.ts#NestMarkParts
+type NestNode: build/nest.chunk.d.ts#NestNode
+type NestOptions: build/nest.chunk.d.ts#NestOptions
+type NestParents: build/nest.chunk.d.ts#NestParents
+type NestPlace: build/nest.chunk.d.ts#NestPlace
 PULSE_RATE_MOST: build/picture.chunk.d.ts#PULSE_RATE_MOST
 PULSE_TIME: build/picture.chunk.d.ts#PULSE_TIME
 type SlotsMark: build/picture.chunk.d.ts#SlotsMark
-type Solid: build/solids.chunk.d.ts#Solid
-type SolidOptions: build/solids.chunk.d.ts#SolidOptions
-type SolidRole: build/solids.chunk.d.ts#SolidRole
+type Solid: build/nest.chunk.d.ts#Solid
+type SolidOptions: build/nest.chunk.d.ts#SolidOptions
+type SolidRole: build/nest.chunk.d.ts#SolidRole
 beamPulses: build/picture.chunk.d.ts#beamPulses
 beltCounts: build/picture.chunk.d.ts#beltCounts
+beltGate: build/capacity.d.ts#beltGate
 beltLeave: build/picture.chunk.d.ts#beltLeave
 beltPlaces: build/picture.chunk.d.ts#beltPlaces
 beltTrack: build/picture.chunk.d.ts#beltTrack
 blockFill: build/picture.chunk.d.ts#blockFill
 blockParts: build/picture.chunk.d.ts#blockParts
-capacityAnchor: build/solids.chunk.d.ts#capacityAnchor
-capacityExtent: build/solids.chunk.d.ts#capacityExtent
-capacitySigns: build/solids.chunk.d.ts#capacitySigns
-capacitySolids: build/solids.chunk.d.ts#capacitySolids
+capacityAnchor: build/nest.chunk.d.ts#capacityAnchor
+capacityExtent: build/nest.chunk.d.ts#capacityExtent
+capacitySigns: build/nest.chunk.d.ts#capacitySigns
+capacitySolids: build/nest.chunk.d.ts#capacitySolids
 capacityText: build/picture.chunk.d.ts#capacityText
-capacityView: build/solids.chunk.d.ts#capacityView
+capacityView: build/nest.chunk.d.ts#capacityView
 checkCapacity: build/capacity.d.ts#checkCapacity
+deepestNested: build/nest.chunk.d.ts#deepestNested
 dialAngle: build/picture.chunk.d.ts#dialAngle
 drawCapacity: build/picture.chunk.d.ts#drawCapacity
+flatNest: build/nest.chunk.d.ts#flatNest
+lanePaths: build/capacity.d.ts#lanePaths
+nestBox: build/nest.chunk.d.ts#nestBox
+nestLevels: build/nest.chunk.d.ts#nestLevels
+nestMark: build/nest.chunk.d.ts#nestMark
+nestParents: build/nest.chunk.d.ts#nestParents
+sliceRect: build/nest.chunk.d.ts#sliceRect
 slotCenter: build/picture.chunk.d.ts#slotCenter
 slotCounts: build/picture.chunk.d.ts#slotCounts
 slotRows: build/picture.chunk.d.ts#slotRows
 slotStates: build/picture.chunk.d.ts#slotStates
+spreadValues: build/capacity.d.ts#spreadValues
 transformCapacity: build/picture.chunk.d.ts#transformCapacity
 
 ## ./capacity-stage (build/capacity-stage.d.ts): names
@@ -248,6 +281,7 @@ type CapacityContent: build/capacity-stage.d.ts#CapacityContent
 type CapacityOptions: build/capacity-stage.d.ts#CapacityOptions
 type CapacityTheme: build/capacity-stage.d.ts#CapacityTheme
 createCapacity: build/capacity-stage.d.ts#createCapacity
+createNest: build/capacity-stage.d.ts#createNest
 
 ## ./scrubber (build/scrubber.d.ts): names
 
@@ -2110,6 +2144,42 @@ mountStageScene: build/scenes/stage.d.ts#mountStageScene
 
 ## Declarations
 
+### build/arcs.chunk.d.ts#ARC_SHAPES
+declare const ARC_SHAPES: Readonly<Record<ArcStyle, ArcShape>>;
+
+### build/arcs.chunk.d.ts#ARC_STYLES
+declare const ARC_STYLES: readonly ["solid", "dashed", "dotted"];
+
+### build/arcs.chunk.d.ts#ArcBeam
+interface ArcBeam {
+  readonly from: Point3;
+  readonly to: Point3;
+  readonly part: number;
+}
+
+### build/arcs.chunk.d.ts#ArcOptions
+interface ArcOptions {
+  readonly steps?: number | undefined;
+  readonly rise?: number | undefined;
+  readonly mostRise?: number | undefined;
+}
+
+### build/arcs.chunk.d.ts#ArcShape
+interface ArcShape {
+  readonly beams: number;
+  readonly fill: number;
+  readonly lift: number;
+}
+
+### build/arcs.chunk.d.ts#ArcStyle
+type ArcStyle = (typeof ARC_STYLES)[number];
+
+### build/arcs.chunk.d.ts#arcBeams
+declare function arcBeams(link: Pick<LinkMark, "from" | "to">, style?: ArcStyle, options?: ArcOptions): readonly ArcBeam[];
+
+### build/arcs.chunk.d.ts#arcPoints
+declare function arcPoints(from: Point3, to: Point3, options?: ArcOptions, lift?: number): readonly Point3[];
+
 ### build/axis.chunk.d.ts#AxisRule
 interface AxisRule {
   readonly floor?: number | undefined;
@@ -2264,6 +2334,9 @@ interface CapacityTheme extends StageTheme, CapacityColors {}
 ### build/capacity-stage.d.ts#createCapacity
 export declare function createCapacity(marks: readonly CapacityMark[], options?: CapacityOptions): CapacityContent;
 
+### build/capacity-stage.d.ts#createNest
+export declare function createNest(marks: readonly CapacityMark[], parents: NestParents, options?: CapacityOptions): StageContent<CapacityMark, CapacityTheme>;
+
 ### build/capacity.d.ts#CAPACITY_FAULT_CODES
 export declare const CAPACITY_FAULT_CODES: readonly ["type", "level", "name", "label", "number", "direction", "angle", "size", "grid", "value", "order", "path"];
 
@@ -2279,8 +2352,50 @@ interface CapacityFault {
 ### build/capacity.d.ts#CapacityFaultCode
 type CapacityFaultCode = (typeof CAPACITY_FAULT_CODES)[number];
 
+### build/capacity.d.ts#GateParts
+type GateParts = MarkBase & {
+  readonly height: number;
+  readonly thickness: number;
+  readonly width?: number | undefined;
+  readonly closed?: number | undefined;
+};
+
+### build/capacity.d.ts#LaneInput
+interface LaneInput {
+  readonly record: string;
+  readonly to?: number | undefined;
+}
+
+### build/capacity.d.ts#LanePath
+interface LanePath {
+  readonly record: string;
+  readonly path: readonly [Frame, Frame, Frame, Frame];
+}
+
+### build/capacity.d.ts#LanesOptions
+interface LanesOptions {
+  readonly tail: number;
+  readonly bend: number;
+  readonly turned: number;
+  readonly end: number;
+  readonly y?: number | undefined;
+  readonly center?: number | undefined;
+  readonly step?: number | undefined;
+  readonly width?: number | undefined;
+  readonly leastStep?: number | undefined;
+}
+
+### build/capacity.d.ts#beltGate
+export declare function beltGate(belt: Pick<BeltMark, "path" | "width">, parts: GateParts): BlockMark | undefined;
+
 ### build/capacity.d.ts#checkCapacity
 export declare function checkCapacity(marks: readonly CapacityMark[]): readonly CapacityFault[];
+
+### build/capacity.d.ts#lanePaths
+export declare function lanePaths(lanes: readonly LaneInput[], options: LanesOptions): readonly LanePath[];
+
+### build/capacity.d.ts#spreadValues
+export declare function spreadValues(wanted: readonly number[], step: number): readonly number[];
 
 ### build/catalog.d.ts#CAPACITY_SCENE_RECORD
 export declare const CAPACITY_SCENE_RECORD: {
@@ -8151,6 +8266,7 @@ interface Fan {
   readonly levels: readonly number[];
   readonly steps: readonly FanStep[];
   readonly lines?: readonly FanLine[] | undefined;
+  readonly utc?: boolean | undefined;
 }
 
 ### build/charts/fan.d.ts#FanBandLevels
@@ -11051,6 +11167,7 @@ interface PaintState {
   readonly focus?: PictureFocus | undefined;
   readonly visible?: Rect | undefined;
   readonly free?: Rect | undefined;
+  readonly covered?: readonly Rect[] | undefined;
   readonly measure?: ((font: string, text: string) => number) | undefined;
   readonly fade?: ((key: string, goal: number) => number) | undefined;
 }
@@ -11112,6 +11229,7 @@ interface PictureFrame {
   readonly width: number;
   readonly height: number;
   readonly area: Rect;
+  readonly covered?: readonly Rect[] | undefined;
   readonly pixelRatio: number;
   readonly seconds: number;
   readonly settle: boolean;
@@ -11160,6 +11278,7 @@ interface PictureStage<P, T> {
   setTheme(theme: T): void;
   setView(view: string | PictureAim, animate?: boolean): void;
   setInsets(insets: Partial<Insets>): void;
+  setCovered(covered: readonly Rect[] | undefined): void;
   view(): PictureView;
   area(): Rect;
   zoomBy(factor: number, animate?: boolean): void;
@@ -11179,6 +11298,7 @@ interface PictureStageOptions<P, T> {
   readonly keys?: Readonly<Record<string, string>> | undefined;
   readonly limits?: ZoomLimits | undefined;
   readonly insets?: Partial<Insets> | undefined;
+  readonly covered?: readonly Rect[] | undefined;
   readonly wheel?: "always" | "in-use" | undefined;
   readonly onHover?: ((pick: P | undefined) => void) | undefined;
   readonly onSelect?: ((pick: P | undefined) => void) | undefined;
@@ -12449,6 +12569,27 @@ declare function shapeRing(shape: LevelShape, radius?: number): Ring;
 ### build/mark.chunk.d.ts#transformMarks
 declare function transformMarks(marks: readonly Mark[], transform: Transform3): readonly Mark[];
 
+### build/markers.d.ts#ArcsContent
+interface ArcsContent extends StageContent<LinkMark, ArcsTheme> {
+  show(test: (link: LinkMark) => boolean): void;
+}
+
+### build/markers.d.ts#ArcsContentOptions
+interface ArcsContentOptions extends ArcOptions {
+  readonly width?: number | undefined;
+  readonly style?: ((link: LinkMark) => ArcStyle) | undefined;
+}
+
+### build/markers.d.ts#ArcsTheme
+interface ArcsTheme extends StageTheme {
+  readonly levels: Readonly<Record<Level, string>>;
+  readonly accent: string;
+  readonly kinds?: Readonly<Record<string, string>> | undefined;
+}
+
+### build/markers.d.ts#createArcs
+export declare function createArcs(links: readonly LinkMark[], options?: ArcsContentOptions): ArcsContent;
+
 ### build/marks.d.ts#DIRECTION_TOLERANCE
 export declare const DIRECTION_TOLERANCE = 1e-6;
 
@@ -12488,6 +12629,108 @@ interface ChartMountInput<Props, Rows, Emit = (event: never, payload: never) => 
 
 ### build/mount-parts.chunk.d.ts#ChartTheme
 type ChartTheme = "light" | "dark";
+
+### build/nest.chunk.d.ts#FloorRect
+interface FloorRect {
+  readonly x: number;
+  readonly z: number;
+  readonly w: number;
+  readonly d: number;
+}
+
+### build/nest.chunk.d.ts#NestBox
+interface NestBox extends FloorRect {
+  readonly record: string;
+  readonly parent: string | undefined;
+  readonly depth: number;
+  readonly y: number;
+  readonly h: number;
+  readonly children: readonly NestBox[];
+}
+
+### build/nest.chunk.d.ts#NestMarkParts
+type NestMarkParts = Pick<MarkBase, "kind" | "level" | "label"> & Partial<Pick<BlockMark, "capacity" | "used" | "held" | "unit">>;
+
+### build/nest.chunk.d.ts#NestNode
+interface NestNode {
+  readonly record: string;
+  readonly size: number | null;
+  readonly part?: number | undefined;
+  readonly children?: readonly NestNode[] | undefined;
+}
+
+### build/nest.chunk.d.ts#NestOptions
+interface NestOptions {
+  readonly margin?: number | undefined;
+  readonly gap?: number | undefined;
+  readonly leastSize?: number | undefined;
+  readonly leastPart?: number | undefined;
+  readonly fine?: number | undefined;
+}
+
+### build/nest.chunk.d.ts#NestParents
+type NestParents = ReadonlyMap<string, string | undefined>;
+
+### build/nest.chunk.d.ts#NestPlace
+interface NestPlace extends FloorRect {
+  readonly y?: number | undefined;
+  readonly h: number;
+}
+
+### build/nest.chunk.d.ts#Solid
+interface Solid {
+  readonly role: SolidRole;
+  readonly center: Point3;
+  readonly axes: readonly [Point3, Point3, Point3];
+  readonly size: readonly [number, number, number];
+}
+
+### build/nest.chunk.d.ts#SolidOptions
+interface SolidOptions {
+  readonly time?: number | undefined;
+  readonly gap?: number | undefined;
+}
+
+### build/nest.chunk.d.ts#SolidRole
+type SolidRole = CapacityState | "track" | "fill" | "needle" | "limit" | "item" | "beam" | "arrow" | "pulse" | "hull";
+
+### build/nest.chunk.d.ts#capacityAnchor
+declare function capacityAnchor(mark: CapacityMark): Point3;
+
+### build/nest.chunk.d.ts#capacityExtent
+declare function capacityExtent(marks: readonly CapacityMark[]): StageExtent;
+
+### build/nest.chunk.d.ts#capacitySigns
+declare function capacitySigns(marks: readonly CapacityMark[]): readonly PointMark[];
+
+### build/nest.chunk.d.ts#capacitySolids
+declare function capacitySolids(mark: CapacityMark, options?: SolidOptions): readonly Solid[];
+
+### build/nest.chunk.d.ts#capacityView
+declare function capacityView(marks: readonly CapacityMark[], angles: ViewAngles, margin?: number): StageView;
+
+### build/nest.chunk.d.ts#deepestNested
+declare function deepestNested<P extends {
+  readonly record: string;
+}>(hits: readonly (P | undefined)[], parents: NestParents): P | undefined;
+
+### build/nest.chunk.d.ts#flatNest
+declare function flatNest(boxes: readonly NestBox[]): readonly NestBox[];
+
+### build/nest.chunk.d.ts#nestBox
+declare function nestBox(node: NestNode, place: NestPlace, options?: NestOptions): NestBox;
+
+### build/nest.chunk.d.ts#nestLevels
+declare function nestLevels(records: readonly string[], parents: NestParents): readonly (readonly string[])[];
+
+### build/nest.chunk.d.ts#nestMark
+declare function nestMark(box: NestBox, { capacity, used, held, unit, ...base }: NestMarkParts): BlockMark;
+
+### build/nest.chunk.d.ts#nestParents
+declare function nestParents(boxes: readonly NestBox[]): NestParents;
+
+### build/nest.chunk.d.ts#sliceRect
+declare function sliceRect(rect: FloorRect, weights: readonly number[], total?: number, gap?: number): readonly FloorRect[];
 
 ### build/orbits.d.ts#CometContent
 interface CometContent extends StageContent<never, OrbitTheme> {
@@ -13124,38 +13367,6 @@ interface SceneProps {
 type SceneTheme = SceneScheme | {
   readonly scheme?: SceneScheme | undefined;
 };
-
-### build/solids.chunk.d.ts#Solid
-interface Solid {
-  readonly role: SolidRole;
-  readonly center: Point3;
-  readonly axes: readonly [Point3, Point3, Point3];
-  readonly size: readonly [number, number, number];
-}
-
-### build/solids.chunk.d.ts#SolidOptions
-interface SolidOptions {
-  readonly time?: number | undefined;
-  readonly gap?: number | undefined;
-}
-
-### build/solids.chunk.d.ts#SolidRole
-type SolidRole = CapacityState | "track" | "fill" | "needle" | "limit" | "item" | "beam" | "arrow" | "pulse" | "hull";
-
-### build/solids.chunk.d.ts#capacityAnchor
-declare function capacityAnchor(mark: CapacityMark): Point3;
-
-### build/solids.chunk.d.ts#capacityExtent
-declare function capacityExtent(marks: readonly CapacityMark[]): StageExtent;
-
-### build/solids.chunk.d.ts#capacitySigns
-declare function capacitySigns(marks: readonly CapacityMark[]): readonly PointMark[];
-
-### build/solids.chunk.d.ts#capacitySolids
-declare function capacitySolids(mark: CapacityMark, options?: SolidOptions): readonly Solid[];
-
-### build/solids.chunk.d.ts#capacityView
-declare function capacityView(marks: readonly CapacityMark[], angles: ViewAngles, margin?: number): StageView;
 
 ### build/space.chunk.d.ts#GLOBE_POLAR
 declare const GLOBE_POLAR: {

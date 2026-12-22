@@ -748,6 +748,7 @@ stage?.refresh();
 - A record with a highlight gets a larger sign, and a line of the color `accent` around it.
 - `signReach` gives the radius of a sign with its line. Give it to the field `clear` of a label.
 - The pick of a field gives the mark. `fieldValue` reads the value of a cell.
+- `createArcs` draws each link as an arc at all times. An arc is pale at its start and strong at its end. The option `style` gives a `solid`, `dashed` or `dotted` line.
 - The content draws the marks in the space of the stage. `transformMarks` moves the marks of a different space into it.
 
 ## The marks of a capacity
@@ -867,6 +868,22 @@ stage?.refresh();
 - A pick gives the mark and its distance. A record with a highlight gets a line around it in the color `accent`.
 - `show` hides the marks of a kind, and `capacityView` makes a view of some marks only.
 - The gap of a block is 2 pixels at each distance. The content calculates the blocks again only when the camera moves.
+
+### Lanes and gates
+
+`lanePaths` gives a path for each lane of a queue. The lanes start side by side, and each lane goes to its target with no crossing. `beltGate` puts a closed gate at the end of a belt.
+
+```ts
+import { beltGate, lanePaths } from "@mark1russell7/visuals/capacity";
+
+const lanes = lanePaths([{ record: "team-a", to: 12 }, { record: "team-b", to: 3 }, { record: "team-c" }], { tail: 0, bend: 10, turned: 20, end: 24 });
+const belts = lanes.map(({ record, path }) => ({ ...queue, record, path }));
+const gate = beltGate(belts[0] ?? queue, { record: "gate", kind: "gate", level: "over", label: "Closed", height: 1, thickness: 0.1 });
+```
+
+- The lanes with no target are at the left. The other lanes have the sequence of their targets.
+- Lanes with one target end side by side, with a smallest distance.
+- Use `slots` for the places at the end of a lane, and `slabContent` for a board of boxes.
 
 ### Boxes in boxes
 

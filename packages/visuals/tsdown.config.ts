@@ -111,6 +111,14 @@ const SCENE_BUDGETS: ReadonlyMap<string, number> = new Map([
   // Measured: 112,121 bytes on 2026-12-21, with no doc comments. 112,121 × 1.1 = 123,334. Each record is plain data with its preview.
   // The records of the charts are 54,376 bytes of it, in the same file as the entry `./charts/catalog`.
   ["catalog", 123_400],
+  // Measured: 50,787 bytes on 2026-12-22, with no doc comments. 50,787 × 1.1 = 55,866.
+  ["capacity", 55_900],
+  // Measured: 40,936 bytes on 2026-12-22, with no doc comments. 40,936 × 1.1 = 45,030.
+  ["capacity-stage", 45_100],
+  // Measured: 35,872 bytes on 2026-12-22, with no doc comments. 35,872 × 1.1 = 39,459.
+  ["markers", 39_500],
+  // Measured: 10,227 bytes on 2026-12-22, with no doc comments. 10,227 × 1.1 = 11,250.
+  ["marks", 11_300],
   // Measured: 191,580 bytes on 2026-12-21, with no doc comments. 191,580 × 1.1 = 210,738.
   ["scenes/capacity", 210_800],
   // Measured: 186,069 bytes on 2026-12-21, with no doc comments. 186,069 × 1.1 = 204,676.

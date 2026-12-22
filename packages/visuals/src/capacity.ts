@@ -1,5 +1,6 @@
 // The entry `@mark1russell7/visuals/capacity`: the marks of a capacity and of its work, as plain data and as flat pictures. It imports no three.js.
 export { CAPACITY_FAULT_CODES, checkCapacity, type CapacityFault, type CapacityFaultCode } from "./capacity/check.ts";
+export { beltGate, lanePaths, spreadValues, type GateParts, type LaneInput, type LanePath, type LanesOptions } from "./capacity/lanes.ts";
 export {
   CAPACITY_STATES,
   CAPACITY_TYPES,
