@@ -7,7 +7,7 @@ const DAY = 86_400_000;
 
 /** One case for each procedure: a good input, the counts that its span has, and an input that the procedure refuses. */
 export interface ChartsCase {
-  readonly name: "table" | "line" | "lanes" | "heat" | "rollout" | "dag" | "dagSpread" | "flow" | "held" | "fit" | "window";
+  readonly name: "table" | "line" | "lanes" | "fan" | "queue" | "heat" | "rollout" | "dag" | "dagSpread" | "flow" | "held" | "fit" | "window";
   readonly input: object;
   readonly counts: Readonly<Record<string, number>>;
   readonly refused: object;
@@ -54,6 +54,21 @@ export const CASES: readonly ChartsCase[] = [
     input: { data: { spans: [{ lane: PRIVATE_TEXT, start: 0, end: DAY, label: PRIVATE_TEXT }, { lane: "Small room", start: DAY / 2, end: 2 * DAY }, { lane: PRIVATE_TEXT, start: DAY, end: 3 * DAY }] } },
     counts: { "visuals.charts.spans": 3, "visuals.charts.lanes": 2, "visuals.charts.rows": 3, "visuals.charts.faults": 0 },
     refused: { data: { spans: [{ lane: "Hall", start: "today", end: 1 }] } },
+  },
+  {
+    name: "fan",
+    input: {
+      fan: { levels: [0.1, 0.5, 0.9], steps: [{ x: 0, values: [1, 2, 3] }, { x: 1, values: [2, 4, 7] }], lines: [{ name: PRIVATE_TEXT, points: [{ x: 0, y: 2 }] }] },
+      size: { width: 640, height: 300 },
+    },
+    counts: { "visuals.charts.points": 2, "visuals.charts.rows": 2, "visuals.charts.faults": 0 },
+    refused: { fan: { levels: [0.5], steps: [{ x: 0, values: ["two"] }] } },
+  },
+  {
+    name: "queue",
+    input: { queue: { items: [{ name: PRIVATE_TEXT, wait: 40 }, { name: "Second", wait: 5, size: 3 }], aging: 30 }, size: { width: 640, height: 200 } },
+    counts: { "visuals.charts.items": 2, "visuals.charts.rows": 2, "visuals.charts.faults": 0 },
+    refused: { queue: { items: [{ name: "First", wait: "long" }] } },
   },
   {
     name: "heat",
