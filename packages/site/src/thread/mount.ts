@@ -5,6 +5,7 @@ import { countOf } from "@mark1russell7/text";
 import { aimAll, aimLive, aimRects, aimReveal, createImageStore, createPictureContent, createPictureStage, freeArea, rectToScreen, revealRects, toPicture, type Insets, type PictureAim, type PictureContent, type PictureRecord, type PictureStage, type PictureView } from "@mark1russell7/visuals/graph";
 import { anchorRect } from "./anchor.ts";
 import { fillCard } from "./card-fill.ts";
+import { coveredRects, type ThreadCovered } from "./covered.ts";
 import { controlsTop, legendOpenAt, placeControls, shapeIn, type ShapeLimits } from "./controls.ts";
 import { cardOf, relationNames, type CardChoice, type CardModel, type CardName, type TopicChoiceEvent } from "./card.ts";
 import { choiceOf, edgeKind, edgeState, isChosen, isLinked, isProposal, labelOf, waitsOf, type ThreadBox, type ThreadDocument, type ThreadLegend } from "./document.ts";
@@ -38,7 +39,7 @@ export interface ThreadViewOptions extends Pick<ThreadPictureOptions, "router" |
   /** The name of the picture for a screen reader. */
   readonly label?: string | undefined;
   /** The parts of the view that the page covers, from each edge, in CSS pixels. */
-  readonly covered?: Partial<Insets> | undefined;
+  readonly covered?: ThreadCovered | undefined;
   /**
    * The start state of the legend. With no value, the legend is open on a wide view and closed on a narrow view.
    * A build has this option when `THREAD_FEATURES` has `legend-open`.
@@ -136,9 +137,10 @@ export interface ThreadView {
    * Use it after each change of the size of a bar that covers the picture.
    * The camera goes to its view again if no person moved it. If a person moved it, the camera stays.
    *
-   * A name of a far view stays in the new free area. A build has this function when `THREAD_FEATURES` has `covered`.
+   * A name of a far view stays out from below the covered parts. A build has this function when `THREAD_FEATURES` has `covered`.
+   * Give the exact rectangles in `rects`, and a name shows between two controls. A build has `rects` when `THREAD_FEATURES` has `covered-rects`.
    */
-  setCovered(covered: Partial<Insets> | undefined): void;
+  setCovered(covered: ThreadCovered | undefined): void;
   /**
    * This function gives the element of a panel. The page puts the content of the panel in it, and the element moves with the camera.
    * The view sets the width of the element, and it gives the panel the height of the content.
@@ -317,7 +319,7 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
   element.append(root);
 
   /** The parts of the view that the page covers. The page changes them with `setCovered`. */
-  let pageCovers: Partial<Insets> = options.covered ?? {};
+  let pageCovers: ThreadCovered = options.covered ?? {};
 
   /** This function gives the parts of the view that the page and the card cover. `more` has parts that the page covers for one move of the camera. */
   const insetsNow =(more: Partial<Insets> = {}): Insets => {
@@ -328,6 +330,16 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
     const own = narrow ? { top, right: 0, bottom: card.hidden ? 0 : card.offsetHeight, left: 0 } : { top, right: card.hidden ? 0 : card.offsetWidth + 20, bottom: 0, left: 0 };
     const most = (edge: keyof Insets): number => Math.max(own[edge], pageCovers[edge] ?? 0, more[edge] ?? 0);
     return { top: most("top"), right: most("right"), bottom: most("bottom"), left: most("left") };
+  };
+
+  /** This function gives the rectangles that the page, the controls, the card and the legend cover. A name of a far view shows between them. */
+  const coveredNow = (): readonly Rect[] => {
+    const frame = root.getBoundingClientRect();
+    const own = [...controls.children, card, legendBox].map((part): Rect => {
+      const at = part.getBoundingClientRect();
+      return { x: at.left - frame.left, y: at.top - frame.top, w: at.width, h: at.height };
+    });
+    return coveredRects({ width: root.clientWidth, height: root.clientHeight }, pageCovers, own);
   };
 
   /**
@@ -415,6 +427,8 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
   const firstInsets = insetsNow();
   /** The insets that the stage has, as a text. */
   let insetsText = JSON.stringify(firstInsets);
+  /** The covered rectangles that the stage has, as a text. */
+  let coveredText = "";
   /** The last document that the page gave, as a text. The same document again changes nothing. */
   let documentText = JSON.stringify(options.document);
   /** This value is true until the view had a size. */
@@ -602,6 +616,12 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
 
   /** This function tells the stage which parts of the view the page and the card cover, after a change. */
   const setInsets = (): void => {
+    const covered = coveredNow();
+    const coveredNext = JSON.stringify(covered);
+    if (stage !== undefined && coveredNext !== coveredText) {
+      coveredText = coveredNext;
+      stage.setCovered(covered);
+    }
     const next = insetsNow();
     const text = JSON.stringify(next);
     if (text === insetsText) return;
@@ -1107,6 +1127,8 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
   observer.observe(root);
   // The card of a narrow view covers the bottom of the picture. Its height changes when a person opens a list in it.
   observer.observe(card);
+  // The legend covers a corner. Its size changes when a person opens it.
+  observer.observe(legendBox);
   drawFrame();
   setInsets();
   syncSlots();

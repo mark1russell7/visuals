@@ -974,6 +974,7 @@ The stage fills its container, so give the container a size. `createPictureStage
 - A part of the picture stays in view: `keepRect` keeps 64 pixels of it in the free area.
 - A very large picture gets a smaller least zoom from `zoomLimitsFor`, so a person can show all of it.
 - `setInsets` tells the stage which parts of the picture the page covers. Each view uses the free area.
+- `setCovered` gives the covered parts as a list of rectangles. A name of a far view then shows between two controls.
 - `stackPictureContents` makes one content from layers, for example boxes below routes below labels.
 - The stage makes a picture only after a change. A content that continues to change gives true from `draw`.
 - A person who asks for less motion gets each view immediately.
@@ -983,7 +984,8 @@ The stage fills its container, so give the container a size. `createPictureStage
 | `setContent` | It shows a different content, and disposes the old content. |
 | `setTheme` | It changes the colors. |
 | `setView` | It moves the camera to a view: a name of the options, or an aim. |
-| `setInsets` | It sets the parts of the picture that the page covers. |
+| `setInsets` | It sets the parts of the picture that the page covers, from each edge. |
+| `setCovered` | It sets the covered parts as a list of rectangles, for the names of a far view. |
 | `zoomBy` | It changes the zoom by a factor at the middle of the free area, for the buttons of a page. |
 | `view`, `area` | They give the view of the camera, and the free area. |
 | `highlight`, `select` | They highlight records by their names, and select one record. |

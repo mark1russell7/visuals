@@ -7,6 +7,7 @@ import { edgeKind, edgeState, isMessageBox, isTopicBox, panelOf, relationOf, typ
  *
  * - `nests`: the view draws a box in its container (`parent` of a box), to each depth.
  * - `covered`: the view has the function `setCovered`, so a page tells it each change of the parts that the page covers.
+ * - `covered-rects`: `rects` of the covered parts gives the exact rectangles of the controls, so a name of a far view shows between two controls.
  * - `images`: the view shows the image of an entry (`data.image`) in the card of the entry.
  * - `legend-open`: the option `legendOpen` sets the start state of the legend.
  * - `hosts`: the options `tools` and `jumps` put the tools and the buttons of the walks into host elements of the page.
@@ -16,7 +17,7 @@ import { edgeKind, edgeState, isMessageBox, isTopicBox, panelOf, relationOf, typ
  * - `author`: the card of an entry, a message and a group shows its author. The legend names the kinds of authors with `authors`.
  * - `card-more`: the option `cardMore` puts a node of the page at the end of the card, so one card holds the two.
  */
-export const THREAD_FEATURES: readonly string[] = ["nests", "covered", "images", "legend-open", "hosts", "no-topic", "wheel", "frame", "frame-still", "card-more", "shape", "force-start", "linked", "author"];
+export const THREAD_FEATURES: readonly string[] = ["nests", "covered", "images", "legend-open", "hosts", "no-topic", "wheel", "frame", "frame-still", "card-more", "shape", "force-start", "linked", "author", "covered-rects"];
 
 /** How a view shows the containers of a document. */
 export interface NestState {

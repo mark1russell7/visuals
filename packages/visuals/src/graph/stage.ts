@@ -54,6 +54,8 @@ export interface PictureFrame {
   readonly height: number;
   /** The part of the picture that the page does not cover, in CSS pixels. */
   readonly area: Rect;
+  /** The parts of the picture that the page covers, in CSS pixels. Without this list, the page covers all out of `area`. */
+  readonly covered?: readonly Rect[] | undefined;
   /** The number of pixels of the canvas for one CSS pixel. */
   readonly pixelRatio: number;
   /** The time since the last picture, in seconds. */
@@ -104,6 +106,11 @@ export interface PictureStageOptions<P, T> {
   /** The parts of the picture that the page covers, from each edge, in CSS pixels. */
   readonly insets?: Partial<Insets> | undefined;
   /**
+   * The parts of the picture that the page covers, as a list of rectangles in CSS pixels from the top left corner of the picture.
+   * With this list, a name of a far view shows at each place that no rectangle covers, also between two controls. The camera uses `insets`.
+   */
+  readonly covered?: readonly Rect[] | undefined;
+  /**
    * When the wheel changes the zoom. With `in-use`, the wheel moves the page until a person uses the picture.
    * With `always`, the wheel changes the zoom at each time. The default is `in-use`. A pinch on a touch pad changes the zoom always.
    */
@@ -128,6 +135,8 @@ export interface PictureStage<P, T> {
   setView(view: string | PictureAim, animate?: boolean): void;
   /** This function tells the stage which parts of the picture the page covers. The camera goes to its view again if no person moved it. */
   setInsets(insets: Partial<Insets>): void;
+  /** This function changes the list of the covered rectangles (`covered` of the options). The camera stays. With `undefined`, the insets apply to the names again. */
+  setCovered(covered: readonly Rect[] | undefined): void;
   /** This function gives the view of the camera. */
   view(): PictureView;
   /** This function gives the part of the picture that the page does not cover, in CSS pixels. */
@@ -194,6 +203,7 @@ export function createPictureStage<P, T>(container: HTMLElement, options: Pictur
   let content = options.content;
   let theme = options.theme;
   let insets: Partial<Insets> = options.insets ?? {};
+  let covered: readonly Rect[] | undefined = options.covered;
   let highlights: Highlights = NO_HIGHLIGHTS;
   /** The size of the picture, in CSS pixels. */
   let width = 0;
@@ -332,7 +342,7 @@ export function createPictureStage<P, T>(container: HTMLElement, options: Pictur
     context.clearRect(0, 0, canvas.width, canvas.height);
     context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     const shown = highlights;
-    const drawing = content.draw(context, { view, width, height, area, pixelRatio, seconds, settle: settle || lessMotion() }, theme, (record) => highlightOf(shown, record));
+    const drawing = content.draw(context, { view, width, height, area, covered, pixelRatio, seconds, settle: settle || lessMotion() }, theme, (record) => highlightOf(shown, record));
     settle = false;
     active = drawing || active;
     lastTime = active ? now : 0;
@@ -524,6 +534,10 @@ export function createPictureStage<P, T>(container: HTMLElement, options: Pictur
       if (!sized) return;
       if (moved) hold(move?.to ?? view);
       else goTo(aim, true);
+    },
+    setCovered(next: readonly Rect[] | undefined): void {
+      covered = next;
+      invalidate();
     },
     view: () => view,
     area: () => area,

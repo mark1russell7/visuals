@@ -188,6 +188,7 @@ export function createPictureContent<T>(picture: LayoutPicture, options: Picture
         visible: { x: (0 - view.x) / view.k, y: (0 - view.y) / view.k, w: frame.width / view.k, h: frame.height / view.k },
         // The free area of the stage: a name that keeps a height stays out from below the controls of the page.
         free: { x: (area.x - view.x) / view.k, y: (area.y - view.y) / view.k, w: area.w / view.k, h: area.h / view.k },
+        covered: frame.covered?.map((part) => ({ x: (part.x - view.x) / view.k, y: (part.y - view.y) / view.k, w: part.w / view.k, h: part.h / view.k })),
         measure: (font, text) => widthOf(context, font, text),
         fade: fades.size === 0 ? undefined : (key, goal) => fades.get(key)?.value ?? goal,
       };
