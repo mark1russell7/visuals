@@ -868,6 +868,29 @@ stage?.refresh();
 - `show` hides the marks of a kind, and `capacityView` makes a view of some marks only.
 - The gap of a block is 2 pixels at each distance. The content calculates the blocks again only when the camera moves.
 
+### Boxes in boxes
+
+A computer holds virtual machines, and a virtual machine holds jobs. `nestBox` gives the box of each of them in the box of its parent, and `createNest` draws them as clear glass.
+
+```ts
+import { flatNest, nestBox, nestMark, nestParents } from "@mark1russell7/visuals/capacity";
+import { createNest } from "@mark1russell7/visuals/capacity-stage";
+
+const host = nestBox(
+  { record: "computer-1", size: 64, children: [{ record: "vm-1", size: 32, children: [{ record: "job-1", size: 8 }] }, { record: "vm-2", size: 16 }] },
+  { x: 0, z: 0, w: 4, d: 2, h: 2 },
+);
+const boxes = flatNest([host]); // each box before the boxes in it
+const nest = createNest(
+  boxes.map((box) => nestMark(box, { kind: "box", level: "ok", label: box.record })),
+  nestParents([host]),
+);
+```
+
+- The length of a box is its part of the size of its parent, and `part` is its part of the height.
+- A box is always in its parent, with a margin, and two boxes in one parent do not touch. A small box keeps a smallest size.
+- The pick gives the deepest box below the pointer, and not the glass around it. `deepestNested` has the rule with no stage.
+
 ## A board of slabs
 
 A board shows the boxes of a nested layout as slabs. Each box is one level above its parent. A stack of cubes on a box shows a count of items: one cube for each item.
