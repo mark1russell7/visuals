@@ -16,8 +16,9 @@ import { canonicalHash } from "@mark1russell7/rigor-generators";
 import { createPrinter } from "@mark1russell7/text/print";
 import { fakeAdvance } from "../src/thread/advance.test-util.ts";
 import { denseSample } from "../src/thread/dense.test-util.ts";
+import { withPanels } from "../src/thread/panel.test-util.ts";
 import { demoValue, regroup } from "../src/thread/regroup.ts";
-import { caseOf, TOPICS } from "./thread-picture-gate.ts";
+import { caseOf, PUSH_OF, TOPICS } from "./thread-picture-gate.ts";
 
 type PictureModule = typeof import("../src/thread/picture.ts");
 
@@ -33,11 +34,11 @@ const root = values.package === undefined ? fileURLToPath(new URL("..", import.m
 const { threadPicture } = (await import(pathToFileURL(join(root, "src/thread/picture.ts")).href)) as PictureModule;
 
 const document = denseSample(groups, TOPICS);
-const byDay = regroup(document, "day", (box) => demoValue(box, "day"));
 const flat = work === "flat";
-// A new grouping starts from the picture on the screen, as the view does after a choice of a field.
-const shown = work === "regroup" ? threadPicture(document, fakeAdvance) : undefined;
-const draw = (): ReturnType<typeof threadPicture> => (shown === undefined ? threadPicture(document, fakeAdvance, { flat }) : threadPicture(byDay, fakeAdvance, { keep: shown }));
+// A new grouping and a panel start from the picture on the screen, as the view does after a choice of a field and after a tap.
+const next = work === "regroup" ? regroup(document, "day", (box) => demoValue(box, "day")) : work === "push" ? withPanels(document, PUSH_OF) : undefined;
+const shown = next === undefined ? undefined : threadPicture(document, fakeAdvance);
+const draw = (): ReturnType<typeof threadPicture> => threadPicture(next ?? document, fakeAdvance, shown === undefined ? { flat } : { keep: shown });
 
 const { picture } = draw();
 const answer = canonicalHash([picture.boxes.length, picture.routes.length]);

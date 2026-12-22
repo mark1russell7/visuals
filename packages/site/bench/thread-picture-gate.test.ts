@@ -1,8 +1,11 @@
 import { firstArm, type PairedTime } from "@mark1russell7/rigor-bench";
 import { mulberry32, seedOf } from "@mark1russell7/rigor-generators";
 import { describe, expect, it } from "vitest";
+import { fakeAdvance } from "../src/thread/advance.test-util.ts";
 import { denseSample } from "../src/thread/dense.test-util.ts";
-import { AA_PAIR, CASES, caseOf, FLIP_ARM, flipCase, HEAD_ARM, nestedLines, nestedReads, pictureRead, TOPICS, type PictureCase } from "./thread-picture-gate.ts";
+import { withPanels } from "../src/thread/panel.test-util.ts";
+import { threadPicture } from "../src/thread/picture.ts";
+import { AA_PAIR, CASES, caseOf, FLIP_ARM, flipCase, HEAD_ARM, nestedLines, nestedReads, pictureRead, PUSH_BOXES, PUSH_OF, TOPICS, type PictureCase } from "./thread-picture-gate.ts";
 
 const ROUNDS = 8;
 
@@ -20,6 +23,17 @@ describe("the cases of the speed gate of the thread picture", () => {
   it("has a document with the count of the boxes of its name", () => {
     for (const one of CASES) expect(denseSample(one.groups, TOPICS).boxes, one.id).toHaveLength(one.boxes);
     expect(CASES.map((one) => one.id)).toContain("regroup-800");
+  });
+
+  it("has a push that moves some boxes and gives a new route to a small part of the lines", () => {
+    const document = denseSample(caseOf(`push-${String(PUSH_BOXES)}`).groups, TOPICS);
+    const shown = threadPicture(document, fakeAdvance);
+    const next = threadPicture(withPanels(document, PUSH_OF), fakeAdvance, { keep: shown });
+    const pushed = document.boxes.filter((box) => next.places.get(box.id)?.x !== shown.places.get(box.id)?.x || next.places.get(box.id)?.y !== shown.places.get(box.id)?.y);
+    expect(pushed.length).toBeGreaterThan(10);
+    const again = shown.picture.routes.filter((route, at) => route !== next.picture.routes[at]);
+    expect(again.length).toBeGreaterThan(0);
+    expect(again.length).toBeLessThan(shown.picture.routes.length / 4);
   });
 
   it("refuses a case that it does not have", () => {

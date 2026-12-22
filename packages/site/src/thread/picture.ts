@@ -4,10 +4,11 @@ import { createMeasurer, layoutText, type AdvanceFn } from "@mark1russell7/layou
 import { authorOf, type ThreadAuthor } from "./author.ts";
 import { choiceOf, edgeKind, holdsOf, isDrawn, isLandmark, isProposal, partStates, soundDocument, tagOf, takesTopic, threadKinds, timeOf, waitsOf, type PartState, type ThreadBox, type ThreadDocument, type ThreadKind, type ThreadLegend } from "./document.ts";
 import { DEFAULT_LINES } from "./lines.ts";
+import { nearLines } from "./near.ts";
 import { routeGround, shownDocument, type NestState, type RouteGround } from "./nest.ts";
 import { placePanels, splitPanels, type PanelSide } from "./panels.ts";
 import { entryRow, layoutThread, sizedBoxes, type PlaceIssue, type PlaceOptions } from "./place.ts";
-import { routeKept, routeThread, threadRouter, type CurveKeep, type ThreadRouter } from "./route.ts";
+import { routeKept, routeThread, threadRouter, type CurveKeep, type RouteOptions, type ThreadRouter } from "./route.ts";
 import { GROUP_COUNT_FONT, GROUP_LOOK, isTopicLook, MESSAGE_LOOK, PART_LOOK, widestLine, threadSizes, type LeafSize } from "./sizes.ts";
 
 /** The proposals of a thread picture that have a route: `each` proposal, or the proposals of a list of parts and entries. */
@@ -83,6 +84,11 @@ export interface ThreadPicture {
   readonly states: ReadonlyMap<string, PartState>;
   /** The proposals that have a route in the picture. */
   readonly proposals: Proposals;
+  /**
+   * The routes of the picture before a panel comes: each line between the places of `base`, with no line of a panel.
+   * `picture` has these routes too, but each line near a panel or near a pushed box has a new route there. Thus the lines go back when the panel goes.
+   */
+  readonly free: readonly PictureRoute[];
   /** The options of the routes and the labels of the picture. */
   readonly made: ThreadLineOptions;
   /** The paths of the replies, the relations and the topics, for the next picture with the same places. */
@@ -297,20 +303,25 @@ function sameRecords(a: readonly unknown[], b: readonly unknown[]): boolean {
 }
 
 /**
- * This function tells if a picture has the routes of a document with no panel.
- * The boxes, the edges and the options must be the same, and each box must have its place of that picture.
- * Thus a panel that pushes no box changes no line of the other boxes.
+ * This function tells if the routes `free` of a picture are those of a document with no panel, between the places `base`.
+ * The boxes, the edges and the options must be the same. Each box must have the same place in `base` too.
+ * Thus a panel that comes or goes changes none of these routes.
  *
  * A router reads the frame of a group only when an edge has the group as its end. Thus each other group can have a different frame.
  */
-function keepsLines(keep: ThreadPicture, plain: ThreadDocument, places: ReadonlyMap<string, Rect>, made: ThreadLineOptions, proposals: Proposals): boolean {
+function keepsLines(keep: ThreadPicture, plain: ThreadDocument, base: ReadonlyMap<string, Rect>, made: ThreadLineOptions, proposals: Proposals): boolean {
   const was = keep.made;
   if (!hasProposals(keep.proposals, proposals)) return false;
   if (was.router !== made.router || was.proposalRouter !== made.proposalRouter || was.curve !== made.curve || was.locale !== made.locale || was.timeZone !== made.timeZone) return false;
   if (was.legend !== made.legend && JSON.stringify(was.legend) !== JSON.stringify(made.legend)) return false;
   if (!sameRecords(keep.plain.boxes, plain.boxes) || !sameRecords(keep.plain.edges ?? [], plain.edges ?? [])) return false;
   const ends = new Set((plain.edges ?? []).flatMap((edge) => [edge.source, edge.target]));
-  return plain.boxes.every((box) => (keep.kinds.get(box.id) === "group" && !ends.has(box.id)) || sameRect(places.get(box.id), keep.places.get(box.id)));
+  return plain.boxes.every((box) => (keep.kinds.get(box.id) === "group" && !ends.has(box.id)) || sameRect(base.get(box.id), keep.base.get(box.id)));
+}
+
+/** This function tells if each box of a list has its place of a picture. */
+function samePlaces(boxes: readonly ThreadBox[], places: ReadonlyMap<string, Rect>, keep: ThreadPicture): boolean {
+  return boxes.every((box) => sameRect(places.get(box.id), keep.places.get(box.id)));
 }
 
 /** This function gives the boxes of a document with the place and the size of each box that has a place. */
@@ -362,9 +373,35 @@ function proposalRoutes(document: ThreadDocument, boxes: readonly LayoutBox[], k
   return routeThread(document.id, ground.boxes, edges, { router: options.proposalRouter ?? "corners", curve: options.curve });
 }
 
+/** The options of the router of the main lines. The lines to one target share their ways. */
+const mainOptions = (options: ThreadRouteOptions): RouteOptions => ({ router: options.router ?? DEFAULT_LINES.router, curve: options.curve, bundle: true });
+
+/**
+ * This function gives the routes `free` of a picture, with a new route for each line near a panel or near a pushed box.
+ * A panel is an obstacle of these lines, so a line goes around it. Each other line is the same record.
+ */
+function routesAround(thread: Pick<ThreadPicture, "document" | "plain" | "kinds" | "sizes" | "base" | "places">, free: readonly PictureRoute[], options: ThreadRouteOptions): readonly PictureRoute[] {
+  const { document, plain, kinds, sizes, base, places } = thread;
+  if (plain === document || free.length === 0) return free;
+  const before = placedBoxes(plain, sizes, base);
+  const after = placedBoxes(plain, sizes, places).concat(placedBoxes({ id: document.id, boxes: document.boxes.filter((box) => kinds.get(box.id) === "panel") }, sizes, places));
+  const again = [
+    { edges: proposalsOf(plain), lines: free.filter(isProposal), options: { router: options.proposalRouter ?? "corners", curve: options.curve } },
+    { edges: mainLines(plain), lines: free.filter((route) => !isProposal(route)), options: mainOptions(options) },
+  ].flatMap(({ edges, lines, options: own }): PictureRouteSource[] => {
+    if (lines.length === 0) return [];
+    const ground = routeGround(after, edges, kinds, GROUP_LOOK.header);
+    const near = nearLines(lines, routeGround(before, edges, kinds, GROUP_LOOK.header).boxes, ground.boxes, own.bundle === true);
+    return near.size === 0 ? [] : routeThread(document.id, ground.boxes, ground.edges.filter((edge) => near.has(edge.id)), own);
+  });
+  if (again.length === 0) return free;
+  const made = new Map(pictureOf({ id: document.id, boxes: after, edges: plain.edges ?? [] }, { routes: again }).routes.map((route) => [route.id, route]));
+  return free.map((route) => made.get(route.id) ?? route);
+}
+
 /** The routes of the proposals of one thread picture, for a view that routes the proposals of a few parts at a time. */
 export interface ProposalRouter {
-  /** This function tells if the router is of a picture: the same boxes at the same places, and the same proposals. */
+  /** This function tells if the router is of a picture. The boxes, their places in `base` and the proposals must be the same. */
   fits(thread: ThreadPicture): boolean;
   /** This function makes the work that the router keeps. The first `routes` makes it too. */
   prepare(): void;
@@ -384,20 +421,20 @@ function sameRect(a: Rect | undefined, b: Rect | undefined): boolean {
   return a === b || (a !== undefined && b !== undefined && a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h);
 }
 
-/** This function tells if two pictures have the same boxes at the same places and the same proposals. The routes of the proposals read only these. */
+/** This function tells if two pictures have the same boxes at the same places before a panel pushes them, and the same proposals. A `ProposalRouter` reads only these. */
 function sameGround(a: ThreadPicture, b: ThreadPicture): boolean {
   if (!sameRecords(a.plain.boxes, b.plain.boxes) || !sameRecords(proposalsOf(a.plain), proposalsOf(b.plain))) return false;
-  return a.plain.boxes.every((box) => sameRect(a.places.get(box.id), b.places.get(box.id)));
+  return a.plain.boxes.every((box) => sameRect(a.base.get(box.id), b.base.get(box.id)));
 }
 
 /**
  * This function makes the router of the proposals of a thread picture. Give it the options that `withProposals` gets.
  *
- * - `routes` gives the routes that `withProposals` makes with no router.
+ * - `routes` gives the routes `free` that `withProposals` makes with no router. They read no panel, so a panel that comes or goes needs no new router.
  * - The router keeps the work that reads only the boxes (`threadRouter`). Thus the routes of one part take a short time in a large picture.
  * - The work starts at `prepare` or at the first `routes`. A view can prepare it when the browser has no other work.
  *
- * A picture with a different place of a box or a different proposal needs a new router: `fits` tells it.
+ * A picture with a different place of a box in `base` or a different proposal needs a new router: `fits` tells it.
  */
 export function proposalRouter(thread: ThreadPicture, options: ThreadRouteOptions = {}): ProposalRouter {
   const all = proposalsOf(thread.plain);
@@ -406,11 +443,11 @@ export function proposalRouter(thread: ThreadPicture, options: ThreadRouteOption
   let router: ThreadRouter | undefined;
   let ground: RouteGround<LayoutEdge> | undefined;
   /** This function gives the boxes and the proposals that the router reads. `proposalRoutes` reads the same ones. */
-  const read = (): RouteGround<LayoutEdge> => (ground ??= routeGround(placedBoxes(thread.plain, thread.sizes, thread.places), all, thread.kinds, GROUP_LOOK.header));
+  const read = (): RouteGround<LayoutEdge> => (ground ??= routeGround(placedBoxes(thread.plain, thread.sizes, thread.base), all, thread.kinds, GROUP_LOOK.header));
   const made = (): ThreadRouter => (router ??= threadRouter(thread.plain.id, read().boxes, read().edges, { router: options.proposalRouter ?? "corners", curve: options.curve }));
   return {
     fits(next) {
-      if (next.places === seen.places && next.plain === seen.plain) return true;
+      if (next.base === seen.base && next.plain === seen.plain) return true;
       if (!sameGround(seen, next)) return false;
       seen = next;
       return true;
@@ -462,8 +499,9 @@ export function routedProposals(document: ThreadDocument, shown: readonly string
  * An edge `part` and a refused proposal have no route. The same document and the same options give the same picture.
  * With the option `proposals`, only the proposals of some parts and entries get a route. `withProposals` gives the routes of others later.
  *
- * A panel is no obstacle of a route, and its edge is one straight line. A picture with `keep` keeps the routes and the labels of that picture
- * when no box of them has a different place. Thus a panel that pushes no box costs the time of its own line only.
+ * A line goes around a panel, and the edge of a panel is one straight line. The routes start from `free`, the picture with no panel.
+ * Only the lines near a panel and near a pushed box get a new route then (`nearLines`). Thus the lines go back when the panel goes.
+ * A picture with `keep` keeps `free` when the boxes, the edges and the options are the same. It keeps each label when no box has a different place.
  *
  * The frame of a group is no obstacle of a route: `routeGround` gives the boxes that the router reads.
  * An edge from a box to a group that contains it has no route, because the frame shows it.
@@ -480,39 +518,34 @@ export function threadPicture(input: ThreadDocument, advance: AdvanceFn, options
   const { places: base, issues } = laid;
   const { places, sides } = placePanels(document, panels, sizes, base, keep?.sides);
   const boxes = placedBoxes(document, sizes, places);
-  const edges = document.edges ?? [];
   const proposals = options.proposals ?? "each";
   const made: ThreadLineOptions = { router: options.router, proposalRouter: options.proposalRouter, curve: options.curve, legend: options.legend, locale: options.locale, timeZone: options.timeZone };
   const facts = { source, document, issues, plain, kinds, sizes, places, base, sides, states: topicStates(plain), made };
   const lines = panelRoutes(document.id, boxes, panelEdges, kinds);
   const names = panelLabels(panels, sizes, places);
-  if (keep !== undefined && keepsLines(keep, plain, places, made, proposals)) {
-    // A picture of the boxes and the lines of the panels is good, so its routes go into the picture with the routes of before.
-    const next = pictureOf({ id: document.id, boxes, edges: panelEdges }, { routes: lines, labels: names });
-    const routes = [...keep.picture.routes.filter((route) => !isPanelLine(route, keep.kinds)), ...next.routes];
-    // A frame with more room has its sign at a different place, so its labels are new.
-    const framed = plain.boxes.some((box) => !sameRect(places.get(box.id), keep.places.get(box.id)));
-    const own = framed ? threadLabels(plain, kinds, sizes, places, issues, options, advance) : keep.picture.labels.filter((label) => label.box === undefined || keep.kinds.get(label.box) !== "panel");
-    const labels = [...own, ...next.labels];
-    return { ...facts, picture: { ...next, routes, labels }, proposals: keep.proposals, curves: keep.curves };
-  }
-  // The routes of the other edges read no panel. Thus a panel is no obstacle of a line, and a picture with a panel has the lines of the picture with none.
-  const plainBoxes = plain === document ? boxes : placedBoxes(plain, sizes, places);
-  const behind = proposalRoutes(plain, plainBoxes, kinds, proposals, options);
-  const ground = mainGround(plain, plainBoxes, kinds);
-  const { routes: main, keep: curves } = routeKept(document.id, ground.boxes, ground.edges, { router: options.router ?? DEFAULT_LINES.router, curve: options.curve, bundle: true }, keep?.curves);
-  const picture = pictureOf({ id: document.id, boxes, edges }, { routes: [...behind, ...main, ...lines], labels: [...threadLabels(plain, kinds, sizes, places, issues, options, advance), ...names] });
-  return { ...facts, picture, proposals, curves };
+  const kept = keep !== undefined && keepsLines(keep, plain, base, made, proposals) ? keep : undefined;
+  const { free, curves, proposals: routed } = kept ?? freeLines(plain, placedBoxes(plain, sizes, base), kinds, proposals, options, keep?.curves);
+  // A picture with the same panels at the same places has the lines around them already.
+  const stays = kept !== undefined && kept.places.size === places.size && samePlaces(document.boxes, places, kept);
+  const around = stays ? kept.picture.routes.filter((route) => !isPanelLine(route, kept.kinds)) : routesAround({ document, plain, kinds, sizes, base, places }, free, options);
+  // A box or a frame at a different place has its labels at a different place, so the labels are new.
+  const own = kept !== undefined && samePlaces(plain.boxes, places, kept) ? kept.picture.labels.filter((label) => label.box === undefined || kept.kinds.get(label.box) !== "panel") : undefined;
+  // A picture of the boxes and the lines of the panels is good, and each line of `around` comes from a good picture. So the routes go into one picture.
+  const next = pictureOf({ id: document.id, boxes, edges: panelEdges }, { routes: lines, labels: own === undefined ? [...threadLabels(plain, kinds, sizes, places, issues, options, advance), ...names] : names });
+  return { ...facts, picture: { ...next, routes: [...around, ...next.routes], labels: own === undefined ? next.labels : [...own, ...next.labels] }, proposals: routed, free, curves };
 }
 
-/** This function gives the boxes and the edges that the router of the main lines reads: each drawn edge that is not a proposal. */
-function mainGround(plain: ThreadDocument, boxes: readonly LayoutBox[], kinds: ReadonlyMap<string, ThreadKind>): RouteGround<LayoutEdge> {
-  return routeGround(
-    boxes,
-    (plain.edges ?? []).filter((edge) => isDrawn(edge) && !isProposal(edge)),
-    kinds,
-    GROUP_LOOK.header,
-  );
+/** This function gives the lines of a document with no panel between its boxes. The routes of the proposals are behind the other routes. */
+function freeLines(plain: ThreadDocument, boxes: readonly LayoutBox[], kinds: ReadonlyMap<string, ThreadKind>, proposals: Proposals, options: ThreadRouteOptions, before?: CurveKeep): Pick<ThreadPicture, "free" | "curves" | "proposals"> {
+  const behind = proposalRoutes(plain, boxes, kinds, proposals, options);
+  const ground = routeGround(boxes, mainLines(plain), kinds, GROUP_LOOK.header);
+  const { routes, keep: curves } = routeKept(plain.id, ground.boxes, ground.edges, mainOptions(options), before);
+  return { free: pictureOf({ id: plain.id, boxes, edges: plain.edges ?? [] }, { routes: [...behind, ...routes] }).routes, curves, proposals };
+}
+
+/** This function gives the edges of the main lines of a document: each drawn edge that is not a proposal. */
+function mainLines(plain: ThreadDocument): LayoutEdge[] {
+  return (plain.edges ?? []).filter((edge) => isDrawn(edge) && !isProposal(edge));
 }
 
 /**
@@ -520,20 +553,23 @@ function mainGround(plain: ThreadDocument, boxes: readonly LayoutBox[], kinds: R
  * A race of the line strategies routes them again with each strategy, so each box keeps its place.
  */
 export function lineGround(thread: ThreadPicture): RouteGround<LayoutEdge> {
-  return mainGround(thread.plain, placedBoxes(thread.plain, thread.sizes, thread.places), thread.kinds);
+  return routeGround(placedBoxes(thread.plain, thread.sizes, thread.places), mainLines(thread.plain), thread.kinds, GROUP_LOOK.header);
 }
 
 /**
  * This function gives a thread picture with the routes of other proposals. Each box, each label and each other route stays.
  * It gives the same picture when that picture has the routes of `proposals`. A picture with each proposal has them always.
+ *
  * With a `router` that fits the picture, the routes come from that router. The result is the same, in less time.
+ * A proposal near a panel gets one more route, around the panel.
  */
 export function withProposals(thread: ThreadPicture, proposals: Proposals, options: ThreadRouteOptions = {}, router?: ProposalRouter): ThreadPicture {
   if (hasProposals(thread.proposals, proposals)) return thread;
   const { plain, picture } = thread;
-  const boxes = placedBoxes(plain, thread.sizes, thread.places);
+  const boxes = placedBoxes(plain, thread.sizes, thread.base);
   const routes = router?.fits(thread) === true ? router.routes(proposals) : proposalRoutes(plain, boxes, thread.kinds, proposals, options);
   // `pictureOf` gives each route the ends and the data of its edge. A picture of the boxes and these routes is good, so its routes go into the picture.
   const behind = pictureOf({ id: plain.id, boxes, edges: plain.edges ?? [] }, { routes }).routes;
-  return { ...thread, proposals, picture: { ...picture, routes: [...behind, ...picture.routes.filter((route) => !isProposal(route) || isPanelLine(route, thread.kinds))] } };
+  const free = [...behind, ...thread.free.filter((route) => !isProposal(route))];
+  return { ...thread, proposals, free, picture: { ...picture, routes: [...routesAround(thread, behind, options), ...picture.routes.filter((route) => !isProposal(route) || isPanelLine(route, thread.kinds))] } };
 }
