@@ -2,14 +2,21 @@ import { ROUTERS } from "@mark1russell7/highways";
 import { describe, expect, it } from "vitest";
 import { fakeAdvance } from "./advance.test-util.ts";
 import { denseSample } from "./dense.test-util.ts";
+import { isLinked, type ThreadDocument } from "./document.ts";
 import { DEFAULT_LINES, LINE_CURVES, LINE_ROUTERS, type LineStrategy } from "./lines.ts";
-import { threadPicture } from "./picture.ts";
+import { threadPicture, type ThreadPicture } from "./picture.ts";
 import { linesText, measureLines, raceLines } from "./race.ts";
 import { DEMO_FIELDS, demoValue, regroup } from "./regroup.ts";
 import { sampleThread } from "./sample.ts";
 
-/** The boards of the race: the sample in its topics and in the groups of each field, and a dense board. */
-const BOARDS = [sampleThread(), ...DEMO_FIELDS.map((field) => regroup(sampleThread(), field, (box) => demoValue(box, field))), denseSample(3, 6)].map((document) => threadPicture(document, fakeAdvance));
+/** This function gives the pictures of a race: a sample in its topics and in the groups of each field, and a dense board. */
+const boardsOf = (sample: ThreadDocument): ThreadPicture[] =>
+  [sample, ...DEMO_FIELDS.map((field) => regroup(sample, field, (box) => demoValue(box, field))), denseSample(3, 6)].map((document) => threadPicture(document, fakeAdvance));
+
+const SAMPLE = sampleThread();
+
+/** The boards of the race. They have no line of a linked topic: that one line puts two routers at nearly the same score. */
+const BOARDS = boardsOf({ ...SAMPLE, edges: (SAMPLE.edges ?? []).filter((edge) => !isLinked(edge)) });
 
 /** Each router of a list with each curve. The curve `straight` has no turn, so it is no curve of a race. */
 const each = (routers: readonly string[]): LineStrategy[] => routers.flatMap((router) => LINE_CURVES.filter((curve) => curve !== "straight").map((curve) => ({ router, curve })));
@@ -19,6 +26,12 @@ describe("raceLines", () => {
 
   it("has the default lines as the winner among the built-in routers", () => {
     expect(race.rows[0]?.strategy).toEqual(DEFAULT_LINES);
+  });
+
+  it("has the default lines near the winner with the line of a linked topic too", () => {
+    const { rows } = raceLines(boardsOf(SAMPLE), each(ROUTERS.map(({ name }) => name)));
+    const own = rows.find(({ strategy }) => strategy.router === DEFAULT_LINES.router && strategy.curve === DEFAULT_LINES.curve);
+    expect((own?.score ?? 1) - (rows[0]?.score ?? 0)).toBeLessThan(0.01);
   });
 
   it("gives no score to a router with lines through the boxes", () => {

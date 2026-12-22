@@ -37,6 +37,8 @@ export function mountCapacity(element: HTMLElement, input: SceneMountInput<Capac
       model: (parts) => capacityModel(parts),
       open: (box, look, pick) =>
         openStage<CapacityModel, CapacitySceneProps, CapacityMark | Mark, Theme>(box, look, pick, {
+          kind: "scene.capacity",
+          input,
           content({ model, props }, at) {
             const { marks, period } = model;
             const start = performance.now();

@@ -1,5 +1,6 @@
 import type { LayoutEdge } from "@mark1russell7/layout-contract";
-import { actionsOf, choiceOf, choicesOf, edgeKind, edgeState, holdsOf, isChosen, isDone, isLandmark, isTopicBox, labelOf, linkOf, tagOf, takesTopic, textOf, threadKinds, timeOf, waitsOf, type ThreadAction, type ThreadBox, type ThreadDocument, type ThreadKind, type ThreadLegend } from "./document.ts";
+import { authorOf, type ThreadAuthor } from "./author.ts";
+import { actionsOf, byRank, choiceOf, choicesOf, edgeKind, edgeState, holdsOf, isChosen, isDone, isLandmark, isTopicBox, labelOf, linkOf, tagOf, takesTopic, textOf, threadKinds, timeOf, waitsOf, type ThreadAction, type ThreadBox, type ThreadDocument, type ThreadKind, type ThreadLegend } from "./document.ts";
 import { timeText, titleOf, type ThreadPicture, type ThreadPictureOptions } from "./picture.ts";
 
 /** A box that a card names: its id and its short name. */
@@ -13,6 +14,8 @@ export interface CardChoice extends CardName {
   /** The id of the edge of the document for the topic, or `undefined` for a topic with no edge. */
   readonly edge: string | undefined;
   readonly chosen: boolean;
+  /** This value is true for a topic that the part or the entry has a link to. Its home is the chosen topic. */
+  readonly linked: boolean;
   /** The place of the topic in the list of the sorter, from 1. */
   readonly rank: number | undefined;
   /** The score of the sorter, from 0 to 1. */
@@ -42,6 +45,8 @@ export interface CardModel extends CardName {
   readonly done: boolean;
   /** The name of who an entry waits on: the title of the legend, or the id. A box that waits on no one has `undefined`. */
   readonly waits: string | undefined;
+  /** The author of an entry, a message or a group. A box with no kind of author has `undefined`. */
+  readonly author: ThreadAuthor | undefined;
   /** This value is true for a part or an entry that can take a topic. The card shows its topics only then. */
   readonly choosable: boolean;
   /** The topics of a part or of an entry, in the order of the sorter. A different box has an empty list. */
@@ -92,8 +97,10 @@ export function cardOf(thread: ThreadPicture, id: string, options: Pick<ThreadPi
   // A container is not a part of a choice, also when it is closed and the picture shows it as one box.
   const has = (kind === "part" || kind === "entry") && !container && takesTopic(box);
   const ranked = has ? choicesOf(edges, id) : [];
-  const listed = [...ranked.filter((choice) => choice.chosen), ...ranked.filter((choice) => !choice.chosen).slice(0, MOST_CHOICES)].sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0));
-  const choices = listed.map((choice): CardChoice => ({ ...nameOf(choice.target), edge: choice.edge?.id, chosen: choice.chosen, rank: choice.rank, score: choice.score }));
+  // The home and each link are always in the list. The limit is only for the proposals.
+  const own = (choice: { readonly chosen: boolean; readonly linked: boolean }): boolean => choice.chosen || choice.linked;
+  const listed = [...ranked.filter(own), ...ranked.filter((choice) => !own(choice)).slice(0, MOST_CHOICES)].sort(byRank);
+  const choices = listed.map((choice): CardChoice => ({ ...nameOf(choice.target), edge: choice.edge?.id, chosen: choice.chosen, linked: choice.linked, rank: choice.rank, score: choice.score }));
   const shown = new Set(choices.map((choice) => choice.id));
   const waits = kind === "entry" ? waitsOf(box) : undefined;
   // A topic with boxes in it is a group in the picture, and it stays a topic that a part can have.
@@ -117,6 +124,7 @@ export function cardOf(thread: ThreadPicture, id: string, options: Pick<ThreadPi
     link: linkOf(box),
     done: isDone(box),
     waits: waits === undefined ? undefined : titleOf(options.legend?.waits, waits),
+    author: kind === "part" || kind === "topic" ? undefined : authorOf(box, options.legend),
     choosable: has,
     choices,
     by: ranked.find((choice) => choice.chosen)?.by,
@@ -141,6 +149,7 @@ export interface TopicChoiceEvent {
  *
  * - The edge of the choice to the target becomes `chosen`, with the name `by`. A target with no edge gets a new edge.
  * - The edge that was chosen becomes `proposed` when the sorter gave it a rank. With no rank, it is not in the result.
+ * - Each link to a different topic stays a link.
  *
  * A page with no store uses it, for example a demo. A page with a store writes the choice and gives the new document of its store.
  */

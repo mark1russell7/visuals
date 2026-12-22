@@ -530,6 +530,33 @@ if ($(ANSWER) !== null) {
   check("the list counts the answer at the topic of its entry", partsOf("trench") === before + 1, [before, partsOf("trench")]);
 }
 
+// The marks of a capacity: one record gives the form in space and the flat form. Its picture needs WebGL 2, and the list does not.
+$("#capacity")?.scrollIntoView();
+const capacityCard = (record: string): string => `#capacity-cards .capacity-card[data-record="${record}"]`;
+const capacityScene = $("#capacity canvas");
+check("the page shows the capacity, or it tells why it does not", capacityScene !== null || text("#capacity-hint").includes("WebGL 2"), text("#capacity-hint"));
+if (capacityScene !== null) {
+  const height = capacityScene.getBoundingClientRect().height;
+  check("the picture of the capacity has a height of 150 pixels or more", height >= 150, height);
+  const capacityNames = (): number => $$("#capacity .visuals-label").filter((name) => !name.classList.contains("visuals-label-off")).length;
+  check("the picture names its marks", await until(() => capacityNames() >= 3, 8000), capacityNames());
+}
+const flatMarks = $$("#capacity-cards svg");
+check("the list has a flat picture of each type and of the switch", flatMarks.length === 6, flatMarks.length);
+check("each flat picture has a size, and fits in its card", flatMarks.every((picture) => picture.getBoundingClientRect().height > 30 && picture.getBoundingClientRect().right <= (picture.parentElement?.getBoundingClientRect().right ?? 0)), flatMarks.map((picture) => picture.getBoundingClientRect().height));
+check("each card has a name with its values", $$("#capacity-cards .capacity-card").every((card) => /^[^:]+: .+\.$/.test(card.getAttribute("aria-label") ?? "")), $$("#capacity-cards .capacity-card").map((card) => card.getAttribute("aria-label")));
+check("the flat pictures have the colors of the page", $(`${capacityCard("load")} [data-part="fill"]`)?.getAttribute("stroke") === getComputedStyle(document.documentElement).getPropertyValue("--level-over").trim(), $(`${capacityCard("load")} [data-part="fill"]`)?.getAttribute("stroke"));
+check("the switch has its five ports", $$(`${capacityCard("switch")} [data-port]`).length === 5, $$(`${capacityCard("switch")} [data-port]`).length);
+click(capacityCard("memory"));
+check("a card selects its mark", await until(() => pressed(capacityCard("memory")) === "true" && text("#capacity-readout") === "Memory: 28 GB used, 12 GB held, 24 GB free of 64 GB. OK."), text("#capacity-readout"));
+click(capacityCard("memory"));
+check("a second click on the card removes the selection", await until(() => pressed(capacityCard("memory")) === "false" && text("#capacity-readout") === ""), text("#capacity-readout"));
+const capacityTime = $("#capacity-time [role=slider], #capacity-time input[type=range]");
+const queueBefore = $(`${capacityCard("queue")} svg`)?.outerHTML;
+capacityTime?.focus();
+capacityTime?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }));
+check("the control of the time moves the jobs of the flat queue", await until(() => $(`${capacityCard("queue")} svg`)?.outerHTML !== queueBefore, 4000), capacityTime?.getAttribute("aria-valuetext"));
+
 // The chart of a forecast: a fan of the entry `charts`. Its slider gives the steps to a keyboard, and the pointer finds the nearest step.
 $("#fan")?.scrollIntoView();
 const FAN = "#fan .visuals-fan";
@@ -1211,5 +1238,28 @@ check("a card with no data of a measure has no bar for it, and says so", rangesC
 check("the table has the cards of the second sample", rangesRows().length === 5 && rangesRows()[4]?.textContent === "POST /upload90 ms180 ms520 ms12/min", rangesRows()[4]?.textContent);
 click(rangesSample("levels"));
 check("the first sample of the range cards comes back", await until(() => rangesRows().length === 4 && text(RANGES_SUMMARY) === RANGES_LINE), [rangesRows().length, text(RANGES_SUMMARY)]);
+
+/**
+ * This function gives the controls of the page that have no name for a person who does not see them.
+ * A name is an aria-label, the text of aria-labelledby, the text of a label, a title, or the text in the control.
+ */
+const nameless = (): string[] =>
+  $$("a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=slider], [role=checkbox], [role=switch], [role=tab]")
+    .filter((control) => {
+      const byId = (control.getAttribute("aria-labelledby") ?? "").split(/\s+/).map((id) => (id === "" ? "" : (document.getElementById(id)?.textContent ?? "")));
+      const labels = [...((control as HTMLInputElement).labels ?? [])].map((each) => each.textContent);
+      const images = [...control.querySelectorAll("img[alt], svg[aria-label]")].map((each) => each.getAttribute("alt") ?? each.getAttribute("aria-label") ?? "");
+      const texts = control instanceof HTMLSelectElement ? [] : [control.textContent];
+      return [control.getAttribute("aria-label") ?? "", control.title, ...byId, ...labels, ...images, ...texts].every((name) => name.trim() === "");
+    })
+    .map((control) => control.outerHTML.slice(0, 120));
+check("each control of the page has a name", nameless().length === 0, nameless());
+
+// The check above must find a control with no name: the probe takes the name from the button of the scrubber and gives it back.
+const named = $(PLAY);
+const itsName = named?.getAttribute("aria-label") ?? "";
+named?.removeAttribute("aria-label");
+check("the check of the names finds a button that lost its name", itsName !== "" && nameless().length === 1, nameless());
+named?.setAttribute("aria-label", itsName);
 
 export {};

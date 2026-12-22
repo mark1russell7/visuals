@@ -104,7 +104,7 @@ const STATUS_ERROR = 2;
 const RENDER_BUCKETS = [0.0001, 0.0005, 0.001, 0.0025, 0.005, 0.01, 0.0167, 0.025, 0.05, 0.1, 0.25, 0.5, 1];
 
 /** This function starts `step`, and an error of the telemetry does not stop the chart. */
-function safe<T>(step: () => T): T | undefined {
+export function safe<T>(step: () => T): T | undefined {
   try {
     return step();
   } catch {
@@ -132,7 +132,7 @@ function instrumentsOf(meter: ChartMeter): { readonly renders: ChartCounter; rea
 }
 
 /** This function gives the low-cardinality type of an error: the name of an `Error`, or `_OTHER`. */
-const errorType = (error: unknown): string => (error instanceof Error ? error.name : "_OTHER");
+export const errorType = (error: unknown): string => (error instanceof Error ? error.name : "_OTHER");
 
 /**
  * This function gives the function that records each render of one chart. `kind` is the kind of the chart, for example `line`.

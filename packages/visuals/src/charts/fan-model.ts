@@ -1,6 +1,7 @@
 import type { Point, Rect } from "@mark1russell7/layout-contract";
 import { axisText, niceAxis, tightAxis, valueText, type AxisRule, type ChartAxis } from "./axis.ts";
 import { X_TICK_SPACE, Y_TICK_SPACE, nearestAt, pathOf, placeIn, plotOf, stepCount, ticksAcross, ticksUp, type ChartInset, type ChartSize, type ChartTick } from "./frame.ts";
+import { TIME_LIMIT, timeAxis, timeTexts, timeTicks, type TimeAxis } from "./time-axis.ts";
 import { CHART_WORDS } from "./words.ts";
 
 /** One step of a fan: a place on the axis of the steps, and the value of each level at that place. */
@@ -32,6 +33,11 @@ export interface Fan {
   readonly steps: readonly FanStep[];
   /** The lines on top of the fan. A fan has `FAN_LINE_LIMIT` lines or fewer. */
   readonly lines?: readonly FanLine[] | undefined;
+  /**
+   * With `true`, each `x` is a time in milliseconds after 1970-01-01, 00:00 UTC. The ticks of the steps are then at full units in UTC.
+   * The default texts of the steps are dates. The default is `false`: an `x` is a number in the unit of the producer.
+   */
+  readonly utc?: boolean | undefined;
 }
 
 /**
@@ -44,7 +50,7 @@ export const FAN_LINE_LIMIT = 2;
  * These are the codes of the faults of a fan:
  * - `levels`: the count of the levels is not odd, a level is not from 0 to 1, or the levels are not in increasing order.
  * - `values`: a step does not have one value for each level, or a value is less than the value before it.
- * - `number`: a number is not finite.
+ * - `number`: a number is not finite, or an `x` of a fan with `utc` is not a time of a date.
  * - `order`: the steps or the points of a line are not in increasing order of `x`.
  * - `name`: the name of a line is empty, or two lines have one name.
  * - `lines`: the fan has more lines than `FAN_LINE_LIMIT`.
@@ -79,6 +85,14 @@ export function checkFan(fan: Fan): readonly FanFault[] {
     return false;
   };
 
+  /** An `x` is a finite number. With `utc`, it is also a time that a date can have. */
+  const place = (part: string, value: number): boolean => {
+    if (!finite(part, value)) return false;
+    if (fan.utc !== true || Math.abs(value) <= TIME_LIMIT) return true;
+    fault("number", part, `${part} is not a time of a date: ${String(value)}`);
+    return false;
+  };
+
   const count = fan.levels.length;
   if (count % 2 !== 1) fault("levels", "levels", `the fan has ${String(count)} levels, and the count of the levels of a fan is odd`);
   fan.levels.forEach((level, at) => {
@@ -92,7 +106,7 @@ export function checkFan(fan: Fan): readonly FanFault[] {
   fan.steps.forEach((step, at) => {
     const part = `steps[${String(at)}]`;
     const before = fan.steps[at - 1];
-    if (finite(`${part}.x`, step.x) && before !== undefined && Number.isFinite(before.x) && step.x <= before.x) {
+    if (place(`${part}.x`, step.x) && before !== undefined && Number.isFinite(before.x) && step.x <= before.x) {
       fault("order", `${part}.x`, `${part}.x is not more than the step before it: ${String(step.x)} after ${String(before.x)}`);
     }
     if (step.values.length !== count) fault("values", `${part}.values`, `${part} has ${String(step.values.length)} values, and the fan has ${String(count)} levels`);
@@ -112,7 +126,7 @@ export function checkFan(fan: Fan): readonly FanFault[] {
     line.points.forEach((point, index) => {
       const name = `${part}.points[${String(index)}]`;
       const before = line.points[index - 1];
-      const x = finite(`${name}.x`, point.x);
+      const x = place(`${name}.x`, point.x);
       finite(`${name}.y`, point.y);
       if (x && before !== undefined && Number.isFinite(before.x) && point.x <= before.x) fault("order", `${name}.x`, `${name}.x is not more than the point before it: ${String(point.x)} after ${String(before.x)}`);
     });
@@ -273,13 +287,14 @@ function extentOf(fan: Fan): { readonly x0: number; readonly x1: number; readonl
  * This function gives the two functions of the texts of a fan. A function that `format` does not have gets a default.
  * A default text has the decimals that its number needs, and at most two more than a tick of an axis of five steps.
  * The texts of a readout and of a table thus do not change with the size of the picture.
+ * With `utc`, the default text of a step is its date in UTC, with the smallest unit that one of the steps needs.
  */
 export function fanFormat(fan: Fan, format: FanFormat = {}): FanTexts {
   if (format.x !== undefined && format.y !== undefined) return { x: format.x, y: format.y };
   const { x0, x1, y0, y1 } = extentOf(fan);
   const x = tightAxis(x0, x1);
   const y = niceAxis(y0, y1);
-  return { x: format.x ?? ((value) => valueText(x, value)), y: format.y ?? ((value) => valueText(y, value)) };
+  return { x: format.x ?? (fan.utc === true ? timeTexts([...fan.steps, ...(fan.lines ?? []).flatMap((line) => line.points)].map((point) => point.x)) : (value) => valueText(x, value)), y: format.y ?? ((value) => valueText(y, value)) };
 }
 
 /** The default space around the plot of a fan. */
@@ -319,11 +334,12 @@ export interface FanPicture {
 }
 
 /** This function gives the two axes of a fan in a plot. A fan with no number is `empty`: it has no tick. */
-function axesOf(fan: Fan, plot: Rect, options: FanPictureOptions): { readonly x: ChartAxis; readonly y: ChartAxis; readonly empty: boolean } {
+function axesOf(fan: Fan, plot: Rect, options: FanPictureOptions): { readonly x: ChartAxis | TimeAxis; readonly y: ChartAxis; readonly empty: boolean } {
   const extent = extentOf(fan);
   const zero = options.zero === true;
+  const steps = stepCount(plot.w, X_TICK_SPACE, 10);
   return {
-    x: tightAxis(extent.x0, extent.x1, stepCount(plot.w, X_TICK_SPACE, 10)),
+    x: fan.utc === true ? timeAxis(extent.x0, extent.x1, steps) : tightAxis(extent.x0, extent.x1, steps),
     y: niceAxis(zero ? Math.min(0, extent.y0) : extent.y0, zero ? Math.max(0, extent.y1) : extent.y1, stepCount(plot.h, Y_TICK_SPACE, 8), options),
     empty: !Number.isFinite(extent.x0),
   };
@@ -341,7 +357,7 @@ export function fanPicture(fan: Fan, size: ChartSize, options: FanPictureOptions
   const { x, y, empty } = axesOf(fan, plot, options);
   const place = (point: Point): Point => placeIn(plot, x, y, point);
   const at = (level: number): Point[] => fan.steps.map((step) => place({ x: step.x, y: step.values[level] ?? Number.NaN }));
-  const xText = options.format?.x ?? ((value: number): string => axisText(x, value));
+  const xText = options.format?.x ?? ("unit" in x ? timeTicks(x.unit) : (value: number): string => axisText(x, value));
   const yText = options.format?.y ?? ((value: number): string => axisText(y, value));
 
   return {
