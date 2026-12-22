@@ -71,6 +71,13 @@
         <button type="button" data-view="plan">Plan</button>
         <button type="button" data-view="front">Front</button>
       </div>
+      <div id="room-layouts" class="views" role="group" aria-label="Layouts of the room">
+        <button type="button" data-side="before" aria-pressed="true">Now</button>
+        <button type="button" data-side="after" aria-pressed="false">New layout</button>
+        <button type="button" data-side="both" aria-pressed="false">Compare</button>
+        <button type="button" id="room-save">Save as glTF</button>
+      </div>
+      <p id="room-changes" class="readout" aria-live="polite"></p>
       <p id="room-hint" class="hint">Drag to turn the room. The outlet behind the desk stays in view. Select a mark or a box, and its panel opens on the floor.</p>
     </div>
 

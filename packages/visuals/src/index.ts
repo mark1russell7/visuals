@@ -1,3 +1,4 @@
+export { SAME_POINT, compareScenes, type SceneChange, type SceneDifference, type SceneReader } from "./compare.ts";
 export {
   FIT_MARGIN,
   ballView,

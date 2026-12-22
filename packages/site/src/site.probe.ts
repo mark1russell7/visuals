@@ -341,6 +341,16 @@ if (room !== null) {
   check("the pointer finds a box of the room", found.has("Computer") && found.has("Desk"), marks);
   check("the pointer finds no link", !found.has("Feed of the computer: from outlet 2"), marks);
   check("the line of the mark is empty after the pointer goes out of the picture", text("#room-readout") === "", text("#room-readout"));
+
+  // The comparison of two layouts, and the export of the picture as a glTF file.
+  check("the room tells no difference for its first layout", text("#room-changes") === "", text("#room-changes"));
+  click('#room-layouts button[data-side="both"]');
+  check("the comparison tells each difference of the two layouts", text("#room-changes") === "Desk: moved 0.6 m. Computer: no change. Shelf: added", text("#room-changes"));
+  check("the button of the comparison is on", pressed('#room-layouts button[data-side="both"]') === "true" && pressed('#room-layouts button[data-side="before"]') === "false");
+  click("#room-save");
+  check("the room saves its picture as a glTF file", await until(() => Number($("#room-save")?.dataset["saved"] ?? "0") > 0, 8000), text("#room-changes"));
+  click('#room-layouts button[data-side="before"]');
+  check("the first layout is back, with no text of the differences", text("#room-changes") === "" && pressed('#room-layouts button[data-side="before"]') === "true", text("#room-changes"));
 }
 
 // The conversation. Its picture is a canvas, and the card of a box is HTML. So the probe uses the list of the topics and the card.

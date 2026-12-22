@@ -767,6 +767,7 @@ button {
 }
 
 /* One sample is in the chart. Its button has the color of a selection. */
+.plate-room .views button[aria-pressed="true"],
 .plate-bars .views button[aria-pressed="true"],
 .plate-fan .views button[aria-pressed="true"],
 .plate-flow .views button[aria-pressed="true"],

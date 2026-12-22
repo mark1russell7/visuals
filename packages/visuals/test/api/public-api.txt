@@ -27,6 +27,10 @@ REPLAY_PAGE: build/replay.chunk.d.ts#REPLAY_PAGE
 REPLAY_SPEEDS: build/replay.chunk.d.ts#REPLAY_SPEEDS
 REPLAY_STEP: build/replay.chunk.d.ts#REPLAY_STEP
 type Replay: build/replay.chunk.d.ts#Replay
+SAME_POINT: build/index.d.ts#SAME_POINT
+type SceneChange: build/index.d.ts#SceneChange
+type SceneDifference: build/index.d.ts#SceneDifference
+type SceneReader: build/index.d.ts#SceneReader
 type StageExtent: build/extent.chunk.d.ts#StageExtent
 type StageLimits: build/extent.chunk.d.ts#StageLimits
 type StageTheme: build/theme.chunk.d.ts#StageTheme
@@ -45,6 +49,7 @@ changeBefore: build/replay.chunk.d.ts#changeBefore
 changeIndex: build/replay.chunk.d.ts#changeIndex
 changeTimes: build/replay.chunk.d.ts#changeTimes
 clampPlace: build/extent.chunk.d.ts#clampPlace
+compareScenes: build/index.d.ts#compareScenes
 easeInOut: build/index.d.ts#easeInOut
 fitDistance: build/extent.chunk.d.ts#fitDistance
 fitView: build/extent.chunk.d.ts#fitView
@@ -80,7 +85,10 @@ viewOf: build/extent.chunk.d.ts#viewOf
 
 ## ./three (build/three.d.ts): names
 
+type ComparedContent: build/three.d.ts#ComparedContent
+type ComparedSide: build/three.d.ts#ComparedSide
 FIELD_OF_VIEW: build/extent.chunk.d.ts#FIELD_OF_VIEW
+GHOST: build/three.d.ts#GHOST
 STACK_PICK_RADIUS: build/three.d.ts#STACK_PICK_RADIUS
 STAGE_LIGHTS: build/stage.chunk.d.ts#STAGE_LIGHTS
 type SlabContentOptions: build/three.d.ts#SlabContentOptions
@@ -94,6 +102,7 @@ type StageLights: build/stage.chunk.d.ts#StageLights
 type StageOptions: build/stage.chunk.d.ts#StageOptions
 type StagePick: build/stage.chunk.d.ts#StagePick
 type StagePolar: build/stage.chunk.d.ts#StagePolar
+compareContents: build/three.d.ts#compareContents
 createStage: build/stage.chunk.d.ts#createStage
 slabContent: build/three.d.ts#slabContent
 stackContents: build/three.d.ts#stackContents
@@ -339,6 +348,15 @@ placeFloorPanel: build/floor.d.ts#placeFloorPanel
 ## ./floor.css: no declaration file for ./styles/floor.css
 
 file ./floor.css: styles/floor.css
+
+## ./gltf (build/gltf.d.ts): names
+
+GLTF_TELEMETRY: build/gltf.d.ts#GLTF_TELEMETRY
+type GltfFile: build/gltf.d.ts#GltfFile
+type GltfOptions: build/gltf.d.ts#GltfOptions
+type GltfParts: build/gltf.d.ts#GltfParts
+gltfObjects: build/gltf.d.ts#gltfObjects
+sceneGltf: build/gltf.d.ts#sceneGltf
 
 ## ./graph (build/graph.d.ts): names
 
@@ -10900,6 +10918,41 @@ export declare function regionSurface(region: Region, step: number, maxCorners?:
 ### build/globe.d.ts#surfaceSag
 export declare function surfaceSag(step: number): number;
 
+### build/gltf.d.ts#GLTF_TELEMETRY
+export declare const GLTF_TELEMETRY: {
+  readonly scope: "@mark1russell7/visuals/gltf";
+  readonly span: "visuals.gltf.export";
+  readonly duration: "visuals.gltf.export.duration";
+  readonly objects: "visuals.gltf.objects";
+  readonly left: "visuals.gltf.left";
+  readonly size: "visuals.gltf.size";
+};
+
+### build/gltf.d.ts#GltfFile
+interface GltfFile {
+  readonly bytes: Uint8Array<ArrayBuffer>;
+  readonly count: number;
+  readonly left: number;
+}
+
+### build/gltf.d.ts#GltfOptions
+interface GltfOptions {
+  readonly name?: string | undefined;
+}
+
+### build/gltf.d.ts#GltfParts
+interface GltfParts {
+  readonly root: Group;
+  readonly count: number;
+  readonly left: number;
+}
+
+### build/gltf.d.ts#gltfObjects
+export declare function gltfObjects(objects: readonly Object3D[], name?: string): GltfParts;
+
+### build/gltf.d.ts#sceneGltf
+export declare function sceneGltf(objects: readonly Object3D[], options?: GltfOptions): Promise<GltfFile>;
+
 ### build/graph.d.ts#ARROW_SPREAD
 export declare const ARROW_SPREAD = .45;
 
@@ -11459,8 +11512,34 @@ interface MoveStep {
   readonly done: boolean;
 }
 
+### build/index.d.ts#SAME_POINT
+export declare const SAME_POINT = .001;
+
+### build/index.d.ts#SceneChange
+type SceneChange = "added" | "removed" | "moved" | "changed" | "same";
+
+### build/index.d.ts#SceneDifference
+interface SceneDifference<T> {
+  readonly record: string;
+  readonly change: SceneChange;
+  readonly before: readonly T[];
+  readonly after: readonly T[];
+  readonly distance: number;
+}
+
+### build/index.d.ts#SceneReader
+interface SceneReader<T> {
+  readonly record: (part: T) => string;
+  readonly points: (part: T) => readonly Point3[];
+  readonly look?: ((part: T) => string) | undefined;
+  readonly tolerance?: number | undefined;
+}
+
 ### build/index.d.ts#approach
 export declare function approach(value: number, goal: number, seconds: number, time: number, snap?: number): number;
+
+### build/index.d.ts#compareScenes
+export declare function compareScenes<T>(before: readonly T[], after: readonly T[], reader: SceneReader<T>): readonly SceneDifference<T>[];
 
 ### build/index.d.ts#easeInOut
 export declare function easeInOut(part: number): number;
@@ -13412,6 +13491,18 @@ interface StageTheme {
   readonly ground: string;
 }
 
+### build/three.d.ts#ComparedContent
+interface ComparedContent<P, T extends StageTheme = StageTheme> extends StageContent<P, T> {
+  readonly side: ComparedSide;
+  show(side: ComparedSide): void;
+}
+
+### build/three.d.ts#ComparedSide
+type ComparedSide = "before" | "after" | "both";
+
+### build/three.d.ts#GHOST
+export declare const GHOST = .25;
+
 ### build/three.d.ts#STACK_PICK_RADIUS
 export declare const STACK_PICK_RADIUS = 22;
 
@@ -13437,6 +13528,9 @@ interface SlabTheme extends StageTheme {
   readonly hover: string;
   readonly pick: string;
 }
+
+### build/three.d.ts#compareContents
+export declare function compareContents<P, T extends StageTheme = StageTheme>(before: StageContent<P, T>, after: StageContent<P, T>, first?: ComparedSide): ComparedContent<P, T>;
 
 ### build/three.d.ts#slabContent
 export declare function slabContent<B extends SlabBox, I>(board: SlabBoard<B, I>, options: SlabContentOptions<B>): StageContent<SlabPick<B, I>, SlabTheme>;

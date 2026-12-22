@@ -89,6 +89,7 @@ export function createSolids(room: RoomSize, solids: readonly RoomSolid[]): Stag
     const box = new Mesh(geometry, part.fill);
     const lines = new LineSegments(keep(new EdgesGeometry(geometry)), part.line);
     for (const object of [box, lines]) {
+      object.name = solid.label;
       object.position.set((solid.low.x + solid.high.x) / 2, (solid.low.y + solid.high.y) / 2, (solid.low.z + solid.high.z) / 2);
       objects.push(object);
     }
