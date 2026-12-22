@@ -34,6 +34,8 @@ export function mountOrbits(element: HTMLElement, input: SceneMountInput<GlobeSc
       model: orbitsModel,
       open: (box, look, pick) =>
         openStage<OrbitsModel, GlobeSceneProps, string, Theme>(box, look, pick, {
+          kind: "scene.orbits",
+          input,
           content({ model, props }, at) {
             const { anchors, points, tails } = model;
             const globe = createGlobe<string>({ points: points.map(({ record, place, kind, size }) => ({ record, place, kind, size, value: record })) });

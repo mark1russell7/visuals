@@ -81,8 +81,12 @@ viewOf: build/extent.chunk.d.ts#viewOf
 ## ./three (build/three.d.ts): names
 
 FIELD_OF_VIEW: build/extent.chunk.d.ts#FIELD_OF_VIEW
+LONG_FRAME: build/telemetry.chunk2.d.ts#LONG_FRAME
 STACK_PICK_RADIUS: build/three.d.ts#STACK_PICK_RADIUS
+STAGE_ATTRIBUTES: build/telemetry.chunk2.d.ts#STAGE_ATTRIBUTES
 STAGE_LIGHTS: build/stage.chunk.d.ts#STAGE_LIGHTS
+STAGE_METRICS: build/telemetry.chunk2.d.ts#STAGE_METRICS
+STAGE_START_SPAN: build/telemetry.chunk2.d.ts#STAGE_START_SPAN
 type SlabContentOptions: build/three.d.ts#SlabContentOptions
 type SlabPick: build/three.d.ts#SlabPick
 type SlabTheme: build/three.d.ts#SlabTheme
@@ -91,9 +95,11 @@ type StageCamera: build/stage.chunk.d.ts#StageCamera
 type StageContent: build/stage.chunk.d.ts#StageContent
 type StageFrame: build/stage.chunk.d.ts#StageFrame
 type StageLights: build/stage.chunk.d.ts#StageLights
+type StageLogger: build/telemetry.chunk2.d.ts#StageLogger
 type StageOptions: build/stage.chunk.d.ts#StageOptions
 type StagePick: build/stage.chunk.d.ts#StagePick
 type StagePolar: build/stage.chunk.d.ts#StagePolar
+type StageTelemetry: build/telemetry.chunk2.d.ts#StageTelemetry
 createStage: build/stage.chunk.d.ts#createStage
 slabContent: build/three.d.ts#slabContent
 stackContents: build/three.d.ts#stackContents
@@ -1783,7 +1789,15 @@ CHART_RENDER_ATTRIBUTES: build/telemetry.chunk.d.ts#CHART_RENDER_ATTRIBUTES
 CHART_RENDER_SPAN: build/telemetry.chunk.d.ts#CHART_RENDER_SPAN
 CHART_SCOPE: build/telemetry.chunk.d.ts#CHART_SCOPE
 type ChartTelemetry: build/telemetry.chunk.d.ts#ChartTelemetry
+LONG_FRAME: build/telemetry.chunk2.d.ts#LONG_FRAME
+STAGE_ATTRIBUTES: build/telemetry.chunk2.d.ts#STAGE_ATTRIBUTES
+STAGE_METRICS: build/telemetry.chunk2.d.ts#STAGE_METRICS
+STAGE_SCOPE: build/telemetry.chunk2.d.ts#STAGE_SCOPE
+STAGE_START_SPAN: build/telemetry.chunk2.d.ts#STAGE_START_SPAN
+type StageLogger: build/telemetry.chunk2.d.ts#StageLogger
+type StageTelemetry: build/telemetry.chunk2.d.ts#StageTelemetry
 chartTelemetry: build/charts/otel.d.ts#chartTelemetry
+stageTelemetry: build/charts/otel.d.ts#stageTelemetry
 
 ## ./charts/queue (build/charts/queue.d.ts): names
 
@@ -9501,6 +9515,9 @@ export declare function mountLine(element: HTMLElement, input: LineMountInput): 
 ### build/charts/otel.d.ts#chartTelemetry
 export declare function chartTelemetry(): ChartTelemetry;
 
+### build/charts/otel.d.ts#stageTelemetry
+export declare function stageTelemetry(kind: string): StageTelemetry;
+
 ### build/charts/queue.d.ts#QUEUE_FAULT_CODES
 export declare const QUEUE_FAULT_CODES: readonly ["number", "size", "wait", "name", "group", "level"];
 
@@ -13580,6 +13597,7 @@ interface StageOptions<P, T extends StageTheme = StageTheme> {
   readonly polar?: StagePolar | undefined;
   readonly pan?: boolean | undefined;
   readonly lights?: StageLights | undefined;
+  readonly telemetry?: StageTelemetry | undefined;
   readonly onHover?: ((pick: P | undefined) => void) | undefined;
   readonly onSelect?: ((pick: P | undefined) => void) | undefined;
 }
@@ -13730,6 +13748,39 @@ interface ChartTracer {
 
 ### build/telemetry.chunk.d.ts#renderTelemetry
 declare function renderTelemetry(kind: string, telemetry: ChartTelemetry | undefined): ChartRender;
+
+### build/telemetry.chunk2.d.ts#LONG_FRAME
+declare const LONG_FRAME = .05;
+
+### build/telemetry.chunk2.d.ts#STAGE_ATTRIBUTES
+declare const STAGE_ATTRIBUTES: {
+  readonly kind: "visuals.stage.kind";
+  readonly error: "error.type";
+};
+
+### build/telemetry.chunk2.d.ts#STAGE_METRICS
+declare const STAGE_METRICS: {
+  readonly frame: "visuals.stage.frame.duration";
+  readonly long: "visuals.stage.long_frames";
+  readonly faults: "visuals.stage.faults";
+};
+
+### build/telemetry.chunk2.d.ts#STAGE_SCOPE
+declare const STAGE_SCOPE = "@mark1russell7/visuals/stage";
+
+### build/telemetry.chunk2.d.ts#STAGE_START_SPAN
+declare const STAGE_START_SPAN = "visuals.stage.start";
+
+### build/telemetry.chunk2.d.ts#StageLogger
+interface StageLogger {
+  error(message: string, error: unknown, attributes: Readonly<Record<string, string>>): unknown;
+}
+
+### build/telemetry.chunk2.d.ts#StageTelemetry
+interface StageTelemetry extends ChartTelemetry {
+  readonly kind?: string | undefined;
+  readonly logger?: StageLogger | undefined;
+}
 
 ### build/theme.chunk.d.ts#StageTheme
 interface StageTheme {

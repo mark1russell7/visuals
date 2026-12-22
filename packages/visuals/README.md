@@ -2269,6 +2269,28 @@ createLine(document.body, { label: "Open items", data: { points: [{ time: 0, val
 - A scene has two more causes: `theme` and `context`. The cause `context` is the loss or the return of the WebGL context.
 - A scene has one more state: `fallback`. Its span has the status `ERROR`.
 
+### The telemetry of a stage
+
+A stage records the time of each picture on the main thread. `createStage` takes the option `telemetry`, and `stageTelemetry` gives it.
+
+```ts
+import { stageTelemetry } from "@mark1russell7/visuals/charts/otel";
+import { createStage } from "@mark1russell7/visuals/three";
+
+const stage = createStage(box, { content: capacity, theme, label: "A computer and its queue", telemetry: stageTelemetry("capacity") });
+```
+
+- The word of `stageTelemetry` is the attribute `visuals.stage.kind` of each signal. Use one of a small set of words.
+- Each picture gets a point of `visuals.stage.frame.duration`, in seconds.
+- A picture of 50 ms or longer is a long task of the page. It also gets a point of `visuals.stage.long_frames`.
+- The span `visuals.stage.start` goes from the start of the stage to the end of its first picture.
+- A content that throws gets a point of `visuals.stage.faults` and an error record. The error then goes to the browser as before.
+- A lost WebGL context gets the same two signals, with the type `WebGLContextLost`.
+- One stage writes at most 20 error records, so a content that throws in each picture does not fill the log.
+- No signal has a record name or a label of the page.
+- The mounts of the scenes give their `telemetry` and their `logger` to the stage. The kind is the id of the record.
+- `STAGE_METRICS`, `STAGE_START_SPAN` and `STAGE_ATTRIBUTES` give the names.
+
 ## The entries and the colors of the charts
 
 Each chart has an entry of its own. A page with no bundler loads only the chart that it shows.
@@ -2289,7 +2311,7 @@ Each chart has an entry of its own. A page with no bundler loads only the chart 
 | `/charts/timeline` | The timeline: the window of time of a page, its picture, its view, its mount function and the rows of a shape in a window. |
 | `/charts/core` | The parts that the charts share: the axes, the frame of a plot, the shared words and the selection of many viewers. |
 | `/charts` | Each name of the thirteen entries above. A page with a bundler imports from it. |
-| `/charts/otel` | `chartTelemetry`: the tracer and the meter of the charts from the providers of the page. It imports `@opentelemetry/api`. |
+| `/charts/otel` | `chartTelemetry` and `stageTelemetry`: the telemetry of the charts and of a stage from the providers of the page. It imports `@opentelemetry/api`. |
 | `/charts/catalog` | The records of the charts for a catalog of components. The line chart, the bar chart, the flow chart, the heat map, the lanes, the timeline, the lens bar and the rollout have a record. |
 
 - The build measures the JavaScript of each chart: its entry and the shared files that the entry loads.

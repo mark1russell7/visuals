@@ -84,7 +84,7 @@ export function startCapacity(elements: CapacityElements): void {
   }
 
   /** The text of each record of the picture at the time of the picture. */
-  const textOf = (record: string): string => {
+  const lineOfMark = (record: string): string => {
     const mark = CAPACITY_MARKS.find((each) => each.record === record);
     if (mark !== undefined) return capacityText(mark, { time }).line;
     if (record === SWITCH.record) return drawPart(SWITCH, theme).line;
@@ -133,7 +133,7 @@ export function startCapacity(elements: CapacityElements): void {
       button.setAttribute("aria-pressed", String(card.record === selected));
     }
     const record = hovered ?? selected;
-    elements.readout.textContent = record === undefined ? "" : textOf(record);
+    elements.readout.textContent = record === undefined ? "" : lineOfMark(record);
   }
 
   function hover(record: string | undefined): void {

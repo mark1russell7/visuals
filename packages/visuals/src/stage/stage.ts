@@ -7,6 +7,7 @@ import { lessMotion, moveAt, MOVE_TIME, type Move } from "../motion.ts";
 import type { StageTheme } from "../theme.ts";
 import { cameraPosition, clampPlace, FIELD_OF_VIEW, speedAt, turnAcross, viewOf, type Place } from "../view.ts";
 import { frameLoop, watchOnScreen } from "./loop.ts";
+import { watchStage, type StageTelemetry } from "./telemetry.ts";
 
 export { FIELD_OF_VIEW };
 
@@ -119,6 +120,11 @@ export interface StageOptions<P, T extends StageTheme = StageTheme> {
    */
   readonly pan?: boolean | undefined;
   readonly lights?: StageLights | undefined;
+  /**
+   * The tracer, the meter and the logger of the page, for the time of each picture and for the faults. With no value, the stage records nothing.
+   * `stageTelemetry` of the entry `/charts/otel` gives them.
+   */
+  readonly telemetry?: StageTelemetry | undefined;
   /** The stage starts this function when the pointer goes to a different record, or to no record. */
   readonly onHover?: ((pick: P | undefined) => void) | undefined;
   /** The stage starts this function when a person selects a record with the pointer, or selects no record. */
@@ -212,6 +218,7 @@ export function createStage<P, T extends StageTheme = StageTheme>(container: HTM
     return undefined;
   }
   renderer.setClearColor(0x000000, 0);
+  const watch = watchStage(options.telemetry);
 
   canvas.style.display = "block";
   canvas.style.width = "100%";
@@ -249,7 +256,7 @@ export function createStage<P, T extends StageTheme = StageTheme>(container: HTM
   let height = 1;
   let disposed = false;
 
-  const loop = frameLoop(draw);
+  const loop = frameLoop((now, seconds) => watch.frame(() => draw(now, seconds)));
   const invalidate = loop.invalidate;
 
   const controls = new OrbitControls(camera, canvas);
@@ -477,7 +484,14 @@ export function createStage<P, T extends StageTheme = StageTheme>(container: HTM
     },
     { signal },
   );
-  canvas.addEventListener("webglcontextlost", (event) => event.preventDefault(), { signal });
+  canvas.addEventListener(
+    "webglcontextlost",
+    (event) => {
+      event.preventDefault();
+      watch.contextLost();
+    },
+    { signal },
+  );
   canvas.addEventListener("webglcontextrestored", invalidate, { signal });
 
   controls.addEventListener("start", () => {
@@ -552,6 +566,7 @@ export function createStage<P, T extends StageTheme = StageTheme>(container: HTM
       if (disposed) return;
       disposed = true;
       loop.dispose();
+      watch.end();
       stopWatch();
       observer.disconnect();
       listeners.abort();

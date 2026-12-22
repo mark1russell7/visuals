@@ -84,16 +84,21 @@ function loads(code: string, text: string, module: string): boolean {
   return new RegExp(`(?<![\\w$.])${escapeRegExp(argument)}\\s*=\\s*(["'\`])${escapeRegExp(module)}\\1`).test(code);
 }
 
+/** The file of the entry `./charts/otel`. It gives the telemetry of a page from otel-ts, and no view loads it. */
+export const TELEMETRY_FILE = "charts/otel.js";
+
 /**
  * This function gives the faults of the dynamic import of the logger of otel-ts.
  * Each comment must be inside the parentheses of each `import()` that loads the module, because a bundler reads it only there.
  * A `.js` file with the name of the module and no dynamic import of it is a fault too, because the gate cannot read it.
+ * Only `TELEMETRY_FILE` can have a static import of the module: a page with a bundler loads that entry.
  */
 export function ignoreFaults(code: ReadonlyMap<string, BuiltCode>): string[] {
   const faults: string[] = [];
   for (const [file, chunk] of code) {
     if (!file.endsWith(".js") || !chunk.code.includes(OTEL_LOG)) continue;
     const texts = dynamicImportTexts(chunk.code).filter((text) => loads(chunk.code, text, OTEL_LOG));
+    if (texts.length === 0 && file === TELEMETRY_FILE && chunk.imports.includes(OTEL_LOG)) continue;
     if (texts.length === 0) faults.push(`The file ${file} has the name ${OTEL_LOG}, but the gate finds no dynamic import of it.`);
     for (const text of texts) {
       for (const comment of IGNORE_COMMENTS) {
