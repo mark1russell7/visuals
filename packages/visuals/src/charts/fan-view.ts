@@ -3,6 +3,7 @@ import type { AxisRule } from "./axis.ts";
 import { KEY_LINE, TICK_GAP, chartElements, followChoice, followSize, leftFor, setAttribute as set, thinTexts } from "./dom.ts";
 import { FAN_INSET, FAN_WORDS, checkFan, fanFormat, fanLinePicture, fanNames, fanPicture, fanPlace, fanReadout, fanStepAt, fanText, type Fan, type FanFault, type FanFormat, type FanPicture, type FanWords } from "./fan-model.ts";
 import { pixel as fmt } from "./frame.ts";
+import { CHART_FAULT_MESSAGE, omissionLog, type ChartLogger } from "./log.ts";
 import { renderTelemetry, type ChartRenderFacts, type ChartTelemetry } from "./telemetry.ts";
 
 /**
@@ -36,6 +37,8 @@ export interface FanOptions extends FanLook {
    * With no telemetry, a render records nothing.
    */
   readonly telemetry?: ChartTelemetry | undefined;
+  /** The logger of the warnings about data that the chart cannot draw. With no logger, the warnings go to otel-ts in Node, and nowhere in a browser. */
+  readonly logger?: ChartLogger | undefined;
 }
 
 /** The view of a fan in a page. It has a legend, the picture with a line at the chosen step, and a readout of that step. */
@@ -77,6 +80,7 @@ export function createFan(container: HTMLElement, options: FanOptions): FanView 
   const page = container.ownerDocument;
   const { make, shape, text, sign } = chartElements(page);
   const words: FanWords = { ...FAN_WORDS, ...options.words };
+  const log = omissionLog("fan", options.logger, CHART_FAULT_MESSAGE);
   let fan = options.fan;
   // The options have each part of the first look.
   let look: FanLook = options;
@@ -129,6 +133,8 @@ export function createFan(container: HTMLElement, options: FanOptions): FanView 
     if (!(Number(range.value) < fan.steps.length)) range.value = "0";
     message.hidden = now === "ready";
     message.textContent = now === "empty" ? words.empty : now === "fault" ? words.fault(faults[0]?.message ?? "") : "";
+    // A draw with the same faults as the draw before it gives no record.
+    void log(look.label ?? "", faults);
   }
 
   /** The line and the dots of the chosen step. The style sheet shows them only with the attribute `data-on`. */

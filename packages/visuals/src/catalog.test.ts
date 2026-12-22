@@ -38,6 +38,7 @@ const PARTS: Readonly<Record<string, string>> = {
   "./gltf": "the export of a scene as a file, which draws nothing",
   "./catalog": "the records",
   "./charts": "each chart in one entry, for a page with a bundler",
+  "./charts/bundle": "the bar chart, the line chart and the table view in one file: each has its record under its own entry",
   "./charts/catalog": "the records of the charts",
   "./charts/core": "the shared parts of the charts",
   "./charts/graph-routes": "the router of the graph chart, which is an option of it",

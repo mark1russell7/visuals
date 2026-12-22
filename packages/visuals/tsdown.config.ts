@@ -1,6 +1,10 @@
-import { defineConfig } from "tsdown";
+import { createPrinter } from "@mark1russell7/text/print";
+import { defineConfig, type UserConfig } from "tsdown";
 import { exportFaults, ignoreFaults, sceneFaults, type BuiltCode, type BuiltModule } from "./tools/build-gates.ts";
 import { rawText } from "./tools/raw-text.ts";
+
+/** The printer of the sizes that the build tells to a person. */
+const PRINTER = createPrinter({ out: process.stdout, err: process.stderr });
 
 /**
  * The size budgets of the flat charts: one budget for each view, in bytes of JavaScript before compression.
@@ -101,6 +105,22 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
 
 /** The entry that gives each view together. */
 const CHARTS_ENTRY = "charts";
+
+/**
+ * The entry of one file: the bar chart, the line chart, their shared parts and the table view.
+ * A page with no bundler that shows these charts loads one file, not one file for each entry and chunk.
+ * The build makes it in a pass of its own, so the file imports no chunk. It is not a view, so it has its own budget.
+ */
+const BUNDLE_ENTRY = "charts/bundle";
+
+/**
+ * The size budget of the entry of one file, in bytes of JavaScript before compression. The rule of `VIEW_BUDGETS` applies.
+ * Measured: 88,040 bytes on 2026-12-19, with no doc comments. 88,040 × 1.1 = 96,844.
+ * The measure is 95,120 bytes on 2026-12-21. The views have since got the render telemetry and the link cell. 95,120 × 1.1 = 104,632.
+ *
+ * The measure is 101,849 bytes on 2026-12-22, with the sort and the filter of the table. The budget stays, because the entry fits.
+ */
+const BUNDLE_BUDGET = 104_700;
 
 /**
  * The size budgets of the records and of the scenes, in the same measure as the views. The rule is the same: the measured size times 1.1, rounded up to the next 100 bytes.
@@ -225,57 +245,27 @@ function commentFaults(code: ReadonlyMap<string, BuiltCode>, entries: readonly s
   return faults;
 }
 
-// The build for npm: ES modules in build/, with their declarations. The workspace uses the source (main is src/index.ts).
-export default defineConfig({
-  entry: [
-    "src/index.ts",
-    "src/three.ts",
-    "src/globe.ts",
-    "src/globe-still.ts",
-    "src/marks.ts",
-    "src/markers.ts",
-    "src/capacity.ts",
-    "src/capacity-stage.ts",
-    "src/scrubber.ts",
-    "src/labels.ts",
-    "src/floor.ts",
-    "src/gltf.ts",
-    "src/graph.ts",
-    "src/slabs.ts",
-    "src/orbits.ts",
-    "src/charts.ts",
-    "src/charts/bars.ts",
-    "src/charts/catalog.ts",
-    "src/charts/chips.ts",
-    "src/charts/core.ts",
-    "src/charts/dag.ts",
-    "src/charts/fan.ts",
-    "src/charts/flow.ts",
-    "src/charts/graph.ts",
-    "src/charts/graph-routes.ts",
-    "src/charts/heat.ts",
-    "src/charts/held.ts",
-    "src/charts/lanes.ts",
-    "src/charts/lenses.ts",
-    "src/charts/line.ts",
-    "src/charts/otel.ts",
-    "src/charts/queue.ts",
-    "src/charts/ranges.ts",
-    "src/charts/rollout.ts",
-    "src/charts/stepper.ts",
-    "src/charts/table.ts",
-    "src/charts/timeline.ts",
-    "src/catalog.ts",
-    "src/scenes/capacity.ts",
-    "src/scenes/floor.ts",
-    "src/scenes/globe.ts",
-    "src/scenes/globe-still.ts",
-    "src/scenes/graph.ts",
-    "src/scenes/orbits.ts",
-    "src/scenes/scrubber.ts",
-    "src/scenes/slabs.ts",
-    "src/scenes/stage.ts",
-  ],
+/**
+ * This function gives the faults of the entry of one file: a second file, a package, a doc comment or a size above its budget.
+ * A package is a fault also when it is `three`, so the file cannot load three.js.
+ */
+function bundleFaults(code: ReadonlyMap<string, BuiltCode>): string[] {
+  const file = `${BUNDLE_ENTRY}.js`;
+  const { bytes, files } = loadOf(code, file);
+  const faults: string[] = [];
+  if (files.length !== 1) faults.push(`The entry ./${BUNDLE_ENTRY} loads ${files.join(", ")}. It has only one file.`);
+  if (bytes > BUNDLE_BUDGET) faults.push(`The entry ./${BUNDLE_ENTRY} has ${String(bytes)} bytes of JavaScript. Its budget is ${String(BUNDLE_BUDGET)} bytes.`);
+  for (const name of packagesOf(code, file)) faults.push(`The entry ./${BUNDLE_ENTRY} imports the package ${name}. A page with no bundler cannot load it.`);
+  return [...faults, ...commentFaults(code, [BUNDLE_ENTRY]), ...ignoreFaults(code)];
+}
+
+/** This function gives the chunks of a build by their file names. */
+function codeOf(chunks: readonly ((BuiltCode & BuiltModule & { readonly type: "chunk"; readonly fileName: string }) | { readonly type: "asset" })[]): Map<string, BuiltCode & BuiltModule> {
+  return new Map<string, BuiltCode & BuiltModule>(chunks.flatMap((chunk) => (chunk.type === "chunk" ? [[chunk.fileName, chunk] as const] : [])));
+}
+
+/** The options of each pass of the build. */
+const SHARED = {
   outDir: "build",
   format: "esm",
   platform: "neutral",
@@ -293,24 +283,102 @@ export default defineConfig({
   // An entry can also be the shared chunk of its own code. So a scene that reads the code of a chart does not split the files of that chart.
   // `exportFaults` below stops a build that gives an entry a name with no declaration.
   inputOptions: { preserveEntrySignatures: "allow-extension" },
-  hooks: {
-    "build:done": ({ chunks }) => {
-      const code = new Map<string, BuiltCode & BuiltModule>(chunks.flatMap((chunk) => (chunk.type === "chunk" ? [[chunk.fileName, chunk] as const] : [])));
-      const over: string[] = [];
-      const sizes: string[] = [];
-      for (const [entry, budget] of [...VIEW_BUDGETS, ...SCENE_BUDGETS]) {
-        const { bytes, files } = loadOf(code, `${entry}.js`);
-        const text = `The entry ./${entry} has ${String(bytes)} bytes of JavaScript in ${files.join(", ")}. Its budget is ${String(budget)} bytes.`;
-        (bytes > budget ? over : sizes).push(text);
-      }
-      sizes.push(`The entry ./${CHARTS_ENTRY} has ${String(loadOf(code, `${CHARTS_ENTRY}.js`).bytes)} bytes of JavaScript. It has no budget: each view has its own.`);
-      console.log(sizes.join("\n"));
-      const packages = [...VIEW_BUDGETS.keys(), ...NO_PACKAGE].flatMap((entry) =>
-        packagesOf(code, `${entry}.js`).map((name) => `The entry ./${entry} imports the package ${name}. A page with no bundler cannot load it.`),
-      );
-      const entries = [...VIEW_BUDGETS.keys(), CHARTS_ENTRY, ...SCENE_BUDGETS.keys()];
-      const faults = [...over, ...packages, ...commentFaults(code, entries), ...ignoreFaults(code), ...exportFaults(code, entries), ...sceneFaults(code, [...VIEW_BUDGETS.keys(), CHARTS_ENTRY], (entry) => loadOf(code, `${entry}.js`).files)];
-      if (faults.length > 0) throw new Error(faults.join("\n"));
+} satisfies UserConfig;
+
+// The build for npm: ES modules in build/, with their declarations. The workspace uses the source (main is src/index.ts).
+// The first pass makes each entry with shared chunks. The second pass makes the entry of one file, with no chunk.
+export default defineConfig([
+  {
+    ...SHARED,
+    entry: [
+      "src/index.ts",
+      "src/three.ts",
+      "src/globe.ts",
+      "src/globe-still.ts",
+      "src/marks.ts",
+      "src/markers.ts",
+      "src/capacity.ts",
+      "src/capacity-stage.ts",
+      "src/scrubber.ts",
+      "src/labels.ts",
+      "src/floor.ts",
+      "src/gltf.ts",
+      "src/graph.ts",
+      "src/slabs.ts",
+      "src/orbits.ts",
+      "src/charts.ts",
+      "src/charts/bars.ts",
+      "src/charts/catalog.ts",
+      "src/charts/chips.ts",
+      "src/charts/core.ts",
+      "src/charts/dag.ts",
+      "src/charts/fan.ts",
+      "src/charts/flow.ts",
+      "src/charts/graph.ts",
+      "src/charts/graph-routes.ts",
+      "src/charts/heat.ts",
+      "src/charts/held.ts",
+      "src/charts/lanes.ts",
+      "src/charts/lenses.ts",
+      "src/charts/line.ts",
+      "src/charts/otel.ts",
+      "src/charts/queue.ts",
+      "src/charts/ranges.ts",
+      "src/charts/rollout.ts",
+      "src/charts/stepper.ts",
+      "src/charts/table.ts",
+      "src/charts/timeline.ts",
+      "src/catalog.ts",
+      "src/scenes/capacity.ts",
+      "src/scenes/floor.ts",
+      "src/scenes/globe.ts",
+      "src/scenes/globe-still.ts",
+      "src/scenes/graph.ts",
+      "src/scenes/orbits.ts",
+      "src/scenes/scrubber.ts",
+      "src/scenes/slabs.ts",
+      "src/scenes/stage.ts",
+    ],
+    hooks: {
+      "build:done": ({ chunks }) => {
+        const code = codeOf(chunks);
+        const over: string[] = [];
+        const sizes: string[] = [];
+        for (const [entry, budget] of [...VIEW_BUDGETS, ...SCENE_BUDGETS]) {
+          const { bytes, files } = loadOf(code, `${entry}.js`);
+          const text = `The entry ./${entry} has ${String(bytes)} bytes of JavaScript in ${files.join(", ")}. Its budget is ${String(budget)} bytes.`;
+          (bytes > budget ? over : sizes).push(text);
+        }
+        sizes.push(`The entry ./${CHARTS_ENTRY} has ${String(loadOf(code, `${CHARTS_ENTRY}.js`).bytes)} bytes of JavaScript. It has no budget: each view has its own.`);
+        for (const text of sizes) PRINTER.line(text);
+        const packages = [...VIEW_BUDGETS.keys(), ...NO_PACKAGE].flatMap((entry) =>
+          packagesOf(code, `${entry}.js`).map((name) => `The entry ./${entry} imports the package ${name}. A page with no bundler cannot load it.`),
+        );
+        const entries = [...VIEW_BUDGETS.keys(), CHARTS_ENTRY, ...SCENE_BUDGETS.keys()];
+        const faults = [
+          ...over,
+          ...packages,
+          ...commentFaults(code, entries),
+          ...ignoreFaults(code),
+          ...exportFaults(code, entries),
+          ...sceneFaults(code, [...VIEW_BUDGETS.keys(), CHARTS_ENTRY], (entry) => loadOf(code, `${entry}.js`).files),
+        ];
+        if (faults.length > 0) throw new Error(faults.join("\n"));
+      },
     },
   },
-});
+  {
+    ...SHARED,
+    // The first pass cleans build/. This pass adds its file, so it does not clean.
+    clean: false,
+    entry: { [BUNDLE_ENTRY]: `src/${BUNDLE_ENTRY}.ts` },
+    hooks: {
+      "build:done": ({ chunks }) => {
+        const code = codeOf(chunks);
+        PRINTER.line(`The entry ./${BUNDLE_ENTRY} has ${String(loadOf(code, `${BUNDLE_ENTRY}.js`).bytes)} bytes of JavaScript in one file. Its budget is ${String(BUNDLE_BUDGET)} bytes.`);
+        const faults = bundleFaults(code);
+        if (faults.length > 0) throw new Error(faults.join("\n"));
+      },
+    },
+  },
+]);

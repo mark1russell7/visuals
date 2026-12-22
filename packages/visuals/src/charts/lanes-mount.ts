@@ -1,7 +1,7 @@
 import type { Lanes } from "./lanes-model.ts";
 import { lanesOfSpans, type SpanLanes, type SpanLanesOptions, type SpanRows } from "./lanes-shape.ts";
 import { createLanes } from "./lanes-view.ts";
-import { CHART_FALLBACK_MESSAGE, omissionLog, type ChartLogger } from "./log.ts";
+import { CHART_FALLBACK_MESSAGE, NO_CHART_LOGGER, omissionLog, type ChartLogger } from "./log.ts";
 import type { ChartOmission } from "./parts.ts";
 import type { ShapeTableView } from "./shape-table-view.ts";
 import type { ChartTelemetry } from "./telemetry.ts";
@@ -73,6 +73,8 @@ export function mountLanes(element: HTMLElement, input: LanesMountInput): LanesM
     label: "Spans of time",
     lanes: NO_LANES,
     telemetry,
+    // The mount logs the faults of the rows and of the chart together.
+    logger: NO_CHART_LOGGER,
     // Each bar has the size 1, so the readout and the text of the slider tell only its name.
     words: { item: (name) => name },
     onBar: (index) => {

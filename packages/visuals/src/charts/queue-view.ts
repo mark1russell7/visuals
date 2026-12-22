@@ -1,6 +1,7 @@
 import { chartElements, followChoice, followSize, hasFocus, setAttribute as set, textBox } from "./dom.ts";
 import { pixel as fmt } from "./frame.ts";
 import { QUEUE_MEASURES, QUEUE_WORDS, checkQueue, queueAges, queueFormat, queueItemAt, queueItemText, queueItems, queuePicture, queueText, type Queue, type QueueFault, type QueueFormat, type QueueItemTexts, type QueuePicture, type QueueWords } from "./queue-model.ts";
+import { CHART_FAULT_MESSAGE, omissionLog, type ChartLogger } from "./log.ts";
 import { renderTelemetry, type ChartRenderFacts, type ChartTelemetry } from "./telemetry.ts";
 
 /** The parts of the look of a queue that change with the data. */
@@ -29,6 +30,8 @@ export interface QueueOptions extends QueueLook {
    * With no telemetry, a render records nothing.
    */
   readonly telemetry?: ChartTelemetry | undefined;
+  /** The logger of the warnings about data that the chart cannot draw. With no logger, the warnings go to otel-ts in Node, and nowhere in a browser. */
+  readonly logger?: ChartLogger | undefined;
 }
 
 /** The view of a queue in a page. It has a legend, the picture of the chips, and a readout of the chosen item. */
@@ -66,6 +69,7 @@ export function createQueue(container: HTMLElement, options: QueueOptions): Queu
   const page = container.ownerDocument;
   const { make, shape, sign } = chartElements(page);
   const words: QueueWords = { ...QUEUE_WORDS, ...options.words };
+  const log = omissionLog("queue", options.logger, CHART_FAULT_MESSAGE);
   let queue = options.queue;
   let look: QueueLook = { label: options.label, format: options.format };
   let faults = checkQueue(queue);
@@ -135,6 +139,8 @@ export function createQueue(container: HTMLElement, options: QueueOptions): Queu
     message.hidden = ready;
     message.textContent = now === "empty" ? words.empty : now === "fault" ? words.fault(faults[0]?.message ?? "") : "";
     summary.textContent = ready ? queueText(queue, look.format, words) : "";
+    // A draw with the same faults as the draw before it gives no record.
+    void log(look.label ?? "", faults);
   }
 
   /** This function puts the parts of a picture in the page, and gives the labels of the chips. */

@@ -1,84 +1,188 @@
 /**
- * The propagation gate of rigor-testkit on calls of the procedures over a port, for example from a page to its worker.
- * One context id goes from the caller to the call on the server side, and from there to the spans, the log records and the metrics.
+ * The propagation gate of rigor-testkit on each transport of the procedures `charts.fan`, `charts.lanes`, `charts.queue`, `charts.held` and `capacity.text`.
+ * One context id goes from the caller to the spans, the log records and the metrics. The context is the one of otel-ts, as in a service.
  * The gate also sends a call on a broken copy of each transport, and that call must fail.
+ *
+ * The procedures are pure and call no host function, so an interceptor reaches the gate in the context of their call.
+ * For each procedure, the gate also reads the span that the procedure makes: it must be in the trace of the caller, with the context id.
+ *
+ * The transports are HTTP, WebSocket, a port and a local call. MCP and the CLI are not here: their hosts are in packages that this package does not use.
+ * In CI, the report goes to the summary of the job.
  */
+import { appendFileSync } from "node:fs";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { MessageChannel } from "node:worker_threads";
-import { contextValue, defineContextKeys, withContext } from "@mark1russell7/otel-ts/context";
+import { contextValue, defineContextKeys, withContext, withInternalCall } from "@mark1russell7/otel-ts/context";
 import { startNodeContext, type NodeContext } from "@mark1russell7/otel-ts/node/context";
+import { exportMeterProvider } from "@mark1russell7/otel-ts/node/export";
 import { captureTelemetry } from "@mark1russell7/rigor-testkit/otel";
-import { propagationGate, type PropagationTransport } from "@mark1russell7/rigor-testkit/propagation";
+import { formatPropagationReport, localTransport, propagationGate, type PropagationTransport } from "@mark1russell7/rigor-testkit/propagation";
+import { metrics, trace, type MeterProvider } from "@opentelemetry/api";
 import { LoggerProvider, SimpleLogRecordProcessor } from "@opentelemetry/sdk-logs";
-import { createDenyListAttributesProcessor, MeterProvider } from "@opentelemetry/sdk-metrics";
+import { AggregationTemporality, InMemoryMetricExporter } from "@opentelemetry/sdk-metrics";
 import { SimpleSpanProcessor } from "@opentelemetry/sdk-trace";
-import { Client, createRegistry, pathToMethod, PortTransport, ProcedureServer, tracingInterceptor } from "@procedures/client";
-import { afterAll, beforeAll, expect, it } from "vitest";
-import { chartsModule } from "./index.ts";
+import { Client, createRegistry, invokePath, outputValue, pathToMethod, PortTransport, ProcedureServer, tracingInterceptor, type Transport } from "@procedures/client";
+import { HttpTransport, WebSocketTransport } from "@procedures/client/client";
+import { procedureHandler, upgradeHandler } from "@procedures/client/node";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { CASES } from "../test/support.ts";
+import { CHARTS_SCOPE, chartsModule } from "./index.ts";
 
 const KEY = "request.id";
-const capture = captureTelemetry({ sdk: "external" });
+const TOKEN = "gate-token";
+const inputOf = (name: string): object => CASES.find((each) => each.name === name)!.input;
 
-/** The handler of the gate for the call in progress. The interceptor of the server starts it one time. */
+/** One procedure of the gate: its path, an input with no fault, and the field `faults` of the answer. `charts.held` gives a count there. */
+interface GateCall {
+  readonly path: readonly [string, string];
+  readonly input: object;
+  readonly faults: readonly [] | 0;
+}
+const CALLS: readonly GateCall[] = [
+  ...["fan", "lanes", "queue"].map((name): GateCall => ({ path: ["charts", name], input: inputOf(name), faults: [] })),
+  { path: ["charts", "held"], input: { bars: [] }, faults: 0 },
+  { path: ["capacity", "text"], input: { marks: [] }, faults: [] },
+];
+const nameOf = ({ path }: GateCall): string => path.join(".");
+
+/** The exporter of the metrics of the service. A delta export has only the points after the export before it. */
+const metricExporter = new InMemoryMetricExporter(AggregationTemporality.DELTA);
+/** The meter provider of otel-ts exports each point with `forceFlush`. Its views remove each key of high cardinality, as in a service. */
+const flushMetrics = async (): Promise<void> => {
+  await (metrics.getMeterProvider() as MeterProvider & { forceFlush?: () => Promise<void> }).forceFlush?.();
+};
+
+/** The capture of rigor-testkit, with the metric points of the meter provider of otel-ts. The providers of the service export to it. */
+const records = captureTelemetry({ sdk: "external" });
+const capture = {
+  spanExporter: records.spanExporter,
+  logExporter: records.logExporter,
+  spans: () => records.spans(),
+  logRecords: () => records.logRecords(),
+  metricPoints: async () => {
+    await flushMetrics();
+    const points = metricExporter.getMetrics().flatMap((each) => each.scopeMetrics.flatMap((scope) => scope.metrics.flatMap((metric) => metric.dataPoints.map((point) => ({ name: metric.descriptor.name, attributes: point.attributes })))));
+    metricExporter.reset();
+    return points;
+  },
+  reset: async () => {
+    await records.reset();
+    await flushMetrics();
+    metricExporter.reset();
+  },
+};
+
+/** The handler of the gate for the call in progress. The interceptor starts it one time. */
 let handler: (() => Promise<void>) | undefined;
-const server = new ProcedureServer({
-  registry: createRegistry(chartsModule),
-  interceptors: [
-    tracingInterceptor({ onSpan: () => undefined }),
-    async (_invocation, next) => {
-      const run = handler;
-      handler = undefined;
-      await run?.();
-      return next();
-    },
-  ],
-});
+
+/** The interceptors of each host. The second one starts the gate in the context of the call. */
+const interceptors = [
+  tracingInterceptor({ onSpan: () => {} }),
+  async (_invocation: unknown, next: () => Promise<unknown>) => {
+    const run = handler;
+    handler = undefined;
+    await run?.();
+    return next();
+  },
+] as NonNullable<NonNullable<ConstructorParameters<typeof ProcedureServer>[0]>["interceptors"]>;
+const registry = createRegistry(chartsModule);
 const channel = new MessageChannel();
-const worker = new PortTransport(channel.port1, { serve: server });
-const client = new Client({ transport: new PortTransport(channel.port2) });
-let telemetry: NodeContext | undefined;
+const cleanups: (() => Promise<unknown> | void)[] = [];
+let service: NodeContext | undefined;
+let port = 0;
 
 beforeAll(async () => {
   defineContextKeys({ [KEY]: { cardinality: "high", propagate: "internal" } });
-  // The context of otel-ts, as in a service. Its spans, metrics and log records go to the capture.
-  // The view removes the key from the metrics, as the meter provider of the entry `/node/export` of otel-ts does for each key of high cardinality.
-  telemetry = startNodeContext({
+  service = startNodeContext({
     env: {},
     spanProcessors: [new SimpleSpanProcessor({ exporter: capture.spanExporter })],
-    meterProvider: (resource) => new MeterProvider({ resource, readers: [capture.metricReader], views: [{ instrumentName: "*", attributesProcessors: [createDenyListAttributesProcessor([KEY])] }] }),
     loggerProvider: (resource) => new LoggerProvider({ resource, processors: [new SimpleLogRecordProcessor({ exporter: capture.logExporter })] }),
+    meterProvider: exportMeterProvider({ env: {}, exporter: metricExporter })!,
   });
+  // A caller with the token of the server is trusted, so its baggage comes in.
+  const server = new ProcedureServer({ registry, token: TOKEN, interceptors });
   server.registerFromRegistry();
+  const answer = procedureHandler(server);
+  const upgrade = upgradeHandler(server, { path: "/ws" });
+  const http = createServer((request, response) => {
+    if (!answer(request, response)) response.writeHead(404).end();
+  });
+  http.on("upgrade", (request, socket, head) => {
+    if (!upgrade(request, socket, head)) socket.destroy();
+  });
   await server.start();
+  await new Promise<void>((resolve) => http.listen(0, "127.0.0.1", resolve));
+  port = (http.address() as AddressInfo).port;
+  const worker = new PortTransport(channel.port1, { serve: server });
+  cleanups.push(async () => {
+    await worker.close();
+    await server.stop();
+    http.closeAllConnections();
+    await new Promise<void>((resolve) => http.close(() => resolve()));
+  });
 });
 
 afterAll(async () => {
-  await worker.close();
-  await server.stop();
+  for (const cleanup of cleanups.reverse()) await cleanup();
   channel.port1.close();
   channel.port2.close();
-  await telemetry?.shutdown();
+  await service?.shutdown();
 });
 
-/** This function makes a transport of the gate: one call of a procedure over the port. The call must reach the gate. */
-const overPort = (path: readonly [string, string], input: object): PropagationTransport => ({
-  name: `port ${path.join(".")}`,
+/** This function examines the span that the procedure makes: it is in the trace of the caller, and it has the context id. */
+async function expectOwnSpan(call: GateCall): Promise<void> {
+  const caller = trace.getActiveSpan()?.spanContext().traceId;
+  const own = (await capture.spans()).filter((span) => span.instrumentationScope.name === CHARTS_SCOPE);
+  expect(caller).toBeDefined();
+  expect(own.map((span) => [span.name, span.spanContext().traceId, span.attributes[KEY]])).toEqual([[`${nameOf(call)} model`, caller, contextValue(KEY)]]);
+}
+
+/** This function makes a transport of the gate: one call of a procedure through `send`. The call must reach the gate. */
+const gate = (name: string, call: GateCall, send: () => Promise<unknown>): PropagationTransport => ({
+  name: `${name} ${nameOf(call)}`,
   call: async (run) => {
     handler = run;
-    await client.call(pathToMethod([...path]), input);
-    if (handler !== undefined) throw new Error(`the call of ${path.join(".")} did not reach the gate`);
+    try {
+      expect(await send()).toMatchObject({ faults: call.faults });
+      if (handler !== undefined) throw new Error(`the call of ${nameOf(call)} did not reach the gate`);
+      await expectOwnSpan(call);
+    } finally {
+      handler = undefined;
+    }
   },
 });
 
-it("takes the context id over a port to the procedures, and into each span, log record and metric", async () => {
-  const report = await propagationGate({
-    key: KEY,
-    transports: [overPort(["capacity", "text"], { marks: [] }), overPort(["charts", "held"], { bars: [] })],
-    capture,
-    withValue: (key, value, fn) => withContext({ [key]: value }, fn),
-    readValue: (key) => contextValue(key),
+/** This function makes the transports of the calls of a `Client` on `transport`. */
+const viaClient = (name: string, transport: Transport): ((call: GateCall) => PropagationTransport) => {
+  const client = new Client(transport);
+  cleanups.push(async () => (transport as { close?: () => unknown }).close?.());
+  return (call) => gate(name, call, () => client.call(pathToMethod([...call.path]), call.input));
+};
+
+/** The transport `engine`: a call in this process. */
+const viaEngine = (call: GateCall): PropagationTransport => gate("engine", call, async () => outputValue(await invokePath([...call.path], call.input, { registry, interceptors })));
+
+describe("the propagation gate on each transport of the procedures", () => {
+  it("takes the context id from the caller to each procedure, and into each span, log record and metric", async () => {
+    const faces = [
+      viaClient("http", new HttpTransport({ baseUrl: `http://127.0.0.1:${String(port)}/api`, defaultHeaders: { Authorization: `Bearer ${TOKEN}` } })),
+      viaClient("websocket", new WebSocketTransport({ url: `ws://127.0.0.1:${String(port)}/ws?token=${TOKEN}`, heartbeat: { enabled: false } })),
+      viaClient("port", new PortTransport(channel.port2)),
+      viaEngine,
+    ];
+    const transports = [localTransport(withInternalCall), ...faces.flatMap((face) => CALLS.map(face))];
+    const report = await propagationGate({
+      key: KEY,
+      transports,
+      capture,
+      withValue: (key, value, fn) => withContext({ [key]: value }, fn),
+      readValue: (key) => contextValue(key),
+    });
+    const text = formatPropagationReport(report);
+    if (process.env["GITHUB_STEP_SUMMARY"]) appendFileSync(process.env["GITHUB_STEP_SUMMARY"], `${text}\n\n`);
+    expect(report.lines.map((line) => [line.transport, line.verdict, line.faults])).toEqual(transports.map((transport) => [transport.name, "pass", []]));
+    expect(report.lines).toHaveLength(1 + faces.length * CALLS.length);
+    expect(report.ok).toBe(true);
   });
-  expect(report.lines).toEqual([
-    { transport: "port capacity.text", verdict: "pass", faults: [] },
-    { transport: "port charts.held", verdict: "pass", faults: [] },
-  ]);
 });

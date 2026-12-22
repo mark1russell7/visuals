@@ -1,19 +1,21 @@
 /**
- * The procedures of the charts: `charts.table`, `charts.line`, `charts.lanes`, `charts.heat`, `charts.rollout`, `charts.dag`, `charts.dagSpread`, `charts.flow`, `charts.held`, `charts.fit` and `charts.window`. Each procedure gives the value of the plain function of `@mark1russell7/visuals`.
+ * The procedures of the charts: `charts.table`, `charts.line`, `charts.lanes`, `charts.fan`, `charts.queue`, `charts.heat`, `charts.rollout`, `charts.dag`, `charts.dagSpread`, `charts.flow`, `charts.held`, `charts.fit` and `charts.window`. Each procedure gives the value of the plain function of `@mark1russell7/visuals`.
  * A procedure has no effect, and the telemetry is in the wrapper only.
  */
 import { checkDag, criticalPath, dagFinishOf, dagKnee, dagSpread } from "@mark1russell7/visuals/charts/dag";
 import { checkHeat, heatOmissions, heatPicture, heatSet } from "@mark1russell7/visuals/charts/heat";
 import { flowModel } from "@mark1russell7/visuals/charts/flow";
 import { checkRollout, rolloutRows } from "@mark1russell7/visuals/charts/rollout";
-import { checkLanes, lanesOfSpans, lanesTable } from "@mark1russell7/visuals/charts/lanes";
+import { checkFan, fanFormat, fanPicture, fanReadout, fanTable, fanText } from "@mark1russell7/visuals/charts/fan";
+import { checkLanes, lanesOfSpans, lanesPicture, lanesTable, lanesText } from "@mark1russell7/visuals/charts/lanes";
+import { checkQueue, queuePicture, queueTable, queueText } from "@mark1russell7/visuals/charts/queue";
 import { checkLine, lineSet, lineTable } from "@mark1russell7/visuals/charts/line";
 import { shapeTableRows, tableOf, type ShapeTable } from "@mark1russell7/visuals/charts/table";
 import { rowsInWindow, shapeTimes } from "@mark1russell7/visuals/charts/timeline";
 import { heldPicture, heldScale } from "@mark1russell7/visuals/charts/held";
 import { fitChipOf, type FitChip, type FitTone } from "@mark1russell7/visuals/charts/chips";
 import { createProcedure, PURE_EFFECTS, type AnyProcedure } from "@procedures/client/browser";
-import { fitInputSchema, fitOutputSchema, heldInputSchema, heldOutputSchema, type FitFault, type FitInput, type FitOutput, type HeldInput, type HeldOutput, flowInputSchema, flowOutputSchema, type FlowInput, type FlowOutput, dagInputSchema, dagOutputSchema, dagSpreadInputSchema, dagSpreadOutputSchema, type DagSpreadInput, type DagSpreadOutput, heatInputSchema, heatOutputSchema, type HeatInput, type HeatOutput, lanesInputSchema, lanesOutputSchema, type LanesInput, type LanesOutput, lineInputSchema, lineOutputSchema, rolloutInputSchema, rolloutOutputSchema, tableInputSchema, tableOutputSchema, type DagInput, type DagOutput, type LineInput, type LineOutput, type RolloutInput, type RolloutOutput, type TableInput, windowInputSchema, windowOutputSchema, type WindowInput, type WindowOutput } from "./schemas.ts";
+import { fanInputSchema, fanOutputSchema, queueInputSchema, queueOutputSchema, type FanInput, type FanOutput, type QueueInput, type QueueOutput, fitInputSchema, fitOutputSchema, heldInputSchema, heldOutputSchema, type FitFault, type FitInput, type FitOutput, type HeldInput, type HeldOutput, flowInputSchema, flowOutputSchema, type FlowInput, type FlowOutput, dagInputSchema, dagOutputSchema, dagSpreadInputSchema, dagSpreadOutputSchema, type DagSpreadInput, type DagSpreadOutput, heatInputSchema, heatOutputSchema, type HeatInput, type HeatOutput, lanesInputSchema, lanesOutputSchema, type LanesInput, type LanesOutput, lineInputSchema, lineOutputSchema, rolloutInputSchema, rolloutOutputSchema, tableInputSchema, tableOutputSchema, type DagInput, type DagOutput, type LineInput, type LineOutput, type RolloutInput, type RolloutOutput, type TableInput, windowInputSchema, windowOutputSchema, type WindowInput, type WindowOutput } from "./schemas.ts";
 import { observed } from "./telemetry.ts";
 
 /** This function gives the count of the rows of each part of a table. */
@@ -69,13 +71,14 @@ export const chartsLine: AnyProcedure = createProcedure()
 
 /**
  * The procedure `charts.lanes`: the lanes of the data of the shape `lanes`, with the map of `lanesOfSpans`.
- * Each row of the data has one bar, in the lane that the row names. The output also has the rows of `lanesTable` and the faults of `checkLanes`.
+ * Each row of the data has one bar, in the lane that the row names. The output also has the text of `lanesText`, the rows of `lanesTable` and the faults of `checkLanes`.
+ * With a size in the input, it has the picture of `lanesPicture`.
  */
 export const chartsLanes: AnyProcedure = createProcedure()
   .path(["charts", "lanes"])
   .input(lanesInputSchema)
   .output(lanesOutputSchema)
-  .meta({ description: "Give the lanes of spans of time: one bar for each row in the lane of the row, the table of the bars in UTC, and the faults", output: "json", effects: PURE_EFFECTS })
+  .meta({ description: "Give the lanes of spans of time: one bar for each row in the lane of the row, the text and the table of the bars in UTC, the picture for a size, and the faults", output: "json", effects: PURE_EFFECTS })
   .handler(
     async (input: LanesInput): Promise<LanesOutput> =>
       observed(
@@ -88,11 +91,69 @@ export const chartsLanes: AnyProcedure = createProcedure()
           const { lanes, rows } = lanesOfSpans(input.data, input);
           const faults = checkLanes(lanes);
           const table = lanesTable(lanes);
-          if (faults.length > 0) return { lanes: [], series: [], head: table.head, rows: [], faults };
+          if (faults.length > 0) return { lanes: [], series: [], text: "", head: table.head, rows: [], picture: null, faults };
           let at = 0;
           const bars = lanes.lanes.map((lane) => ({ name: lane.name, bars: lane.bars.map((bar) => ({ row: rows[at++] ?? -1, name: bar.name, start: bar.start, end: bar.end, series: bar.group ?? null })) }));
-          return { lanes: bars, series: lanes.groups ?? [], ...table, faults };
+          return { lanes: bars, series: lanes.groups ?? [], text: lanesText(lanes), ...table, picture: input.size === undefined ? null : lanesPicture(lanes, input.size), faults };
         },
+      ),
+  )
+  .build();
+
+/** This function gives the output of `charts.fan`. Data with a fault gives only the faults of `checkFan`. */
+function fanOutput({ fan, size, zero, floor, whole }: FanInput): FanOutput {
+  const faults = checkFan(fan);
+  if (faults.length > 0) return { texts: [], head: [], rows: [], picture: null, faults };
+  // The two functions of the texts read the full fan, so each step uses the same two.
+  const format = fanFormat(fan);
+  const texts = fan.steps.flatMap((_, index) => {
+    const readout = fanReadout(fan, index);
+    return readout === undefined ? [] : [fanText(fan, readout, format)];
+  });
+  return { texts, ...fanTable(fan, format), picture: size === undefined ? null : fanPicture(fan, size, { zero, floor, whole }), faults };
+}
+
+/** The procedure `charts.fan`: the texts and the table of a fan of quantiles, its picture for a size, and its faults. */
+export const chartsFan: AnyProcedure = createProcedure()
+  .path(["charts", "fan"])
+  .input(fanInputSchema)
+  .output(fanOutputSchema)
+  .meta({ description: "Give a fan of quantiles: one text and one row of a table for each step, the picture for a size, and the faults", output: "json", effects: PURE_EFFECTS })
+  .handler(
+    async (input: FanInput): Promise<FanOutput> =>
+      observed(
+        {
+          path: ["charts", "fan"],
+          input: { "visuals.charts.points": input.fan.steps.length },
+          output: (result: FanOutput) => ({ "visuals.charts.rows": result.rows.length, "visuals.charts.faults": result.faults.length }),
+        },
+        () => fanOutput(input),
+      ),
+  )
+  .build();
+
+/** This function gives the output of `charts.queue`. Data with a fault gives only the faults of `checkQueue`. */
+function queueOutput({ queue, size }: QueueInput): QueueOutput {
+  const faults = checkQueue(queue);
+  if (faults.length > 0) return { text: "", head: [], rows: [], picture: null, faults };
+  return { text: queueText(queue), ...queueTable(queue), picture: size === undefined ? null : queuePicture(queue, size), faults };
+}
+
+/** The procedure `charts.queue`: the text and the table of a queue in the order of service, its picture for a size, and its faults. */
+export const chartsQueue: AnyProcedure = createProcedure()
+  .path(["charts", "queue"])
+  .input(queueInputSchema)
+  .output(queueOutputSchema)
+  .meta({ description: "Give a queue in the order of service: its text, one row of a table for each item, the picture for a size, and the faults", output: "json", effects: PURE_EFFECTS })
+  .handler(
+    async (input: QueueInput): Promise<QueueOutput> =>
+      observed(
+        {
+          path: ["charts", "queue"],
+          input: { "visuals.charts.items": input.queue.items.length },
+          output: (result: QueueOutput) => ({ "visuals.charts.rows": result.rows.length, "visuals.charts.faults": result.faults.length }),
+        },
+        () => queueOutput(input),
       ),
   )
   .build();
@@ -305,4 +366,4 @@ export const chartsWindow: AnyProcedure = createProcedure()
   .build();
 
 /** The procedures of the package, in the order of their paths. */
-export const chartsProcedures: readonly AnyProcedure[] = [chartsDag, chartsDagSpread, chartsFit, chartsFlow, chartsHeat, chartsHeld, chartsLanes, chartsLine, chartsRollout, chartsTable, chartsWindow];
+export const chartsProcedures: readonly AnyProcedure[] = [chartsDag, chartsDagSpread, chartsFan, chartsFit, chartsFlow, chartsHeat, chartsHeld, chartsLanes, chartsLine, chartsQueue, chartsRollout, chartsTable, chartsWindow];

@@ -1,5 +1,5 @@
 import { numberOf, textOf } from "@mark1russell7/optional/read";
-import { CHART_FAULT_MESSAGE, omissionLog } from "./log.ts";
+import { CHART_FAULT_MESSAGE, NO_CHART_LOGGER, omissionLog } from "./log.ts";
 import { partRows, themed, type ChartMount, type ChartMountInput } from "./mount-parts.ts";
 import type { ChartOmission } from "./parts.ts";
 import type { Queue, QueueItem } from "./queue-model.ts";
@@ -78,6 +78,8 @@ export function mountQueue(element: HTMLElement, input: QueueMountInput): QueueM
     label: labelOf(input.props),
     queue: first.queue,
     telemetry,
+    // The mount logs the faults of the rows and of the chart together.
+    logger: NO_CHART_LOGGER,
     onItem: (index) => {
       const item = index === undefined ? undefined : view.queue().items[index];
       emit?.("pick", item === undefined ? { index: null, name: null } : { index: index ?? null, name: item.name });
