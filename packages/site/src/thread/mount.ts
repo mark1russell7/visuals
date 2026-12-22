@@ -1,13 +1,14 @@
-import { pictureBounds, type Rect } from "@mark1russell7/layout-contract";
+import type { Rect } from "@mark1russell7/layout-contract";
 import { canvasAdvance } from "@mark1russell7/layout-contract/text";
 import { h, svg } from "@mark1russell7/site-pages/chrome";
 import { countOf } from "@mark1russell7/text";
-import { aimAll, aimLive, aimRects, aimReveal, createImageStore, createPictureContent, createPictureStage, freeArea, rectToScreen, revealRects, toPicture, type Insets, type PictureAim, type PictureContent, type PictureRecord, type PictureStage, type PictureView } from "@mark1russell7/visuals/graph";
+import { aimAll, aimLive, aimRects, aimReveal, createImageStore, createPictureContent, createPictureStage, freeArea, rectToScreen, revealRects, showsRect, toPicture, type Insets, type PictureAim, type PictureContent, type PictureRecord, type PictureStage, type PictureView } from "@mark1russell7/visuals/graph";
 import { anchorRect } from "./anchor.ts";
 import { fillCard } from "./card-fill.ts";
 import { aroundLegend, controlsTop, legendOpenAt, placeControls, shapeIn, type ShapeLimits } from "./controls.ts";
 import { cardOf, relationNames, type CardChoice, type CardModel, type CardName, type TopicChoiceEvent } from "./card.ts";
-import { choiceOf, edgeKind, edgeState, isChosen, isProposal, labelOf, waitsOf, type ThreadBox, type ThreadDocument, type ThreadLegend } from "./document.ts";
+import { edgeKind, isChosen, isProposal, labelOf, waitsOf, type ThreadBox, type ThreadDocument, type ThreadLegend } from "./document.ts";
+import { boundsOf, focusRects, focusStep } from "./focus.ts";
 import { TEXT_ZOOM, threadLooks, type ThreadLookState, type ThreadTheme } from "./looks.ts";
 import { ancestorsOf, closedOf, containersOf, flatHides, hasGroups, openFor } from "./nest.ts";
 import { phaseTeller, type ThreadPhaseEvent } from "./phases.ts";
@@ -357,6 +358,8 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
   let aspect = shapeNow();
   let proposals = options.proposals ?? false;
   let selected: string | undefined;
+  /** The box that the page showed last with `reveal`. A selection and `frame` end it. */
+  let revealed: string | undefined;
   /** This value is true for the flat view: the picture shows no group. */
   let flat = false;
   /** The containers that the view closed (`true`) or opened (`false`), by the id of the container. They come before `data.closed` of the document. */
@@ -655,12 +658,6 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
     stage?.setInsets(next);
   };
 
-  /** This function gives the bounds of a group of boxes. */
-  const boundsOf = (ids: readonly string[]): Rect | undefined => {
-    const wanted = new Set(ids);
-    return pictureBounds({ ...thread.picture, boxes: thread.picture.boxes.filter((box) => wanted.has(box.id)), routes: [], labels: [] });
-  };
-
   /** This function gives the smallest zoom of the camera for a box. A far view is correct for a topic and for a group. */
   const leastZoom = (id: string): number => {
     const kind = thread.kinds.get(id);
@@ -671,29 +668,7 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
    * This function gives the aim of the camera for a selected box. The camera tries the largest group of boxes first.
    * A part needs text that a person reads. A topic shows where its parts are, and a group shows its frame.
    */
-  const revealOf = (id: string): PictureAim => {
-    const edges = thread.document.edges ?? [];
-    const kind = thread.kinds.get(id);
-    // The card of a part is its message. A box in a group is its own card.
-    const topOf = (box: string): string => {
-      const parent = boxes.get(box)?.parent;
-      return parent !== undefined && thread.kinds.get(parent) === "message" ? parent : box;
-    };
-    let groups: string[][];
-    if (kind === "topic" || kind === "group") {
-      groups = [[id, ...edges.filter((edge) => isChosen(edge) && edge.target === id).map((edge) => topOf(choiceOf(edge)))], [id]];
-    } else if (kind === "message") {
-      groups = [[id, ...edges.filter((edge) => isChosen(edge) && topOf(choiceOf(edge)) === id).map((edge) => edge.target)], [id]];
-    } else {
-      const own = edges.filter((edge) => edgeKind(edge) === "touches" && edgeState(edge) !== "refused" && choiceOf(edge) === id);
-      const base = [topOf(id), id];
-      const chosen = own.filter(isChosen).map((edge) => edge.target);
-      // The last group is the part alone. Thus a card that is larger than the free area does not hide its selected part.
-      groups = [[...base, ...chosen, ...own.filter(isProposal).map((edge) => edge.target)], [...base, ...chosen], base, [id]];
-    }
-    const rects = groups.map(boundsOf).filter((rect): rect is Rect => rect !== undefined);
-    return aimReveal(rects, { least: leastZoom(id), most: MOST_ZOOM, margin: 24 });
-  };
+  const revealOf = (id: string): PictureAim => aimReveal(focusRects(thread, id), { least: leastZoom(id), most: MOST_ZOOM, margin: 24 });
   /** This aim reads the places of the boxes at each use, so a new picture keeps the selected box in view. */
   const aimOf = (id: string): PictureAim => aimLive(() => revealOf(id));
 
@@ -714,6 +689,13 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
     const at = stage?.view();
     if (to !== undefined && at !== undefined && (to.x !== at.x || to.y !== at.y || to.k !== at.k)) stage?.setView(() => to);
     return to;
+  };
+
+  /** This function tells if a person sees all of a box in the free area. */
+  const inView = (id: string): boolean => {
+    const place = thread.places.get(id);
+    if (stage === undefined || place === undefined) return false;
+    return showsRect(stage.view(), place, freeArea({ width: stage.canvas.clientWidth, height: stage.canvas.clientHeight }, insetsNow()), 0);
   };
 
   /** This function gives the rectangle of a box in the viewport of the page for a view of the camera. */
@@ -998,6 +980,7 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
       return;
     }
     selected = id !== undefined && thread.kinds.has(id) ? id : undefined;
+    if (selected !== undefined) revealed = undefined;
     hint = undefined;
     hovered = undefined;
     routeProposals();
@@ -1014,7 +997,9 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
 
   /** This function makes the picture again from a document. Each box keeps its place when the boxes are the same and `fresh` is not true. */
   const remake = (document: ThreadDocument, fresh = false): void => {
-    const before = selected === undefined ? undefined : JSON.stringify(boundsOf([selected]));
+    const before = thread;
+    // The page can show a box with no selection, for example a box with an open panel. The camera follows such a box while a person sees it.
+    const seen = selected === undefined && revealed !== undefined && inView(revealed) ? revealed : undefined;
     thread = pictureFor(document, shownParts(), fresh ? undefined : thread);
     // A router of other places or other proposals gives wrong routes, so it goes. A panel that pushes no box keeps it.
     if (router?.fits(thread) === false) {
@@ -1025,8 +1010,10 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
     containers = containersOf(thread.source);
     content.setPicture(thread.picture);
     syncSlots();
-    const gone = selected !== undefined && !thread.kinds.has(selected);
+    const step = selected === undefined ? undefined : focusStep(before, thread, selected);
+    const gone = step === "gone";
     if (gone) selected = undefined;
+    if (revealed !== undefined && !thread.places.has(revealed)) revealed = undefined;
     hint = undefined;
     stage?.select(selected);
     drawFrame();
@@ -1034,7 +1021,8 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
     if (gone) stage?.setView(aimStay, false);
     setInsets();
     // The aim of the stage has the places of the old picture. A selected box with a different place gets the camera again.
-    if (selected !== undefined && JSON.stringify(boundsOf([selected])) !== before) stage?.setView(aimOf(selected));
+    if (selected !== undefined && step === "show") stage?.setView(aimOf(selected));
+    if (seen !== undefined && focusStep(before, thread, seen) === "show") bring(seen);
     stage?.refresh();
     // The page did not select: the view tells it that the selected box is not in the new document.
     if (gone) options.onPick?.(undefined);
@@ -1156,7 +1144,7 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
     frame(groups, animate = true) {
       // The aim reads the places of the groups at each use. A new picture with other places then keeps the groups in view.
       const aimNow = (): PictureAim | undefined => {
-        const rects = groups.map(boundsOf).filter((rect): rect is Rect => rect !== undefined);
+        const rects = groups.map((group) => boundsOf(thread, group)).filter((rect): rect is Rect => rect !== undefined);
         if (rects.length === 0) return undefined;
         // The cards are the boxes with no box in it. A group at the end of a column then shows the cards next to it, not empty screen.
         const cover = [...thread.sizes.keys()].filter((id) => thread.kinds.get(id) !== "panel").flatMap((id): Rect[] => {
@@ -1166,6 +1154,7 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
         return aimRects(rects, { least: TEXT_ZOOM, most: MOST_ZOOM, cover });
       };
       if (stage === undefined || aimNow() === undefined) return false;
+      revealed = undefined;
       stage.setView(aimLive(aimNow), animate);
       return true;
     },
@@ -1175,6 +1164,7 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
       // A box in a closed container has no place. The containers above it open first.
       uncover(id);
       bring(id, covered);
+      revealed = thread.places.has(id) ? id : undefined;
     },
     setCovered(next) {
       pageCovers = next ?? {};

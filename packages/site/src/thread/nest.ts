@@ -1,5 +1,5 @@
 import type { LayoutBox, LayoutEdge } from "@mark1russell7/layout-contract";
-import { edgeKind, edgeState, isMessageBox, isTopicBox, panelOf, relationOf, type ThreadBox, type ThreadDocument, type ThreadKind } from "./document.ts";
+import { edgeKind, edgeState, isLandmark, isMessageBox, panelOf, relationOf, type ThreadBox, type ThreadDocument, type ThreadKind } from "./document.ts";
 
 /**
  * The features of the view that a page can ask about, by name. A new feature adds a name, and no name leaves the list.
@@ -12,9 +12,10 @@ import { edgeKind, edgeState, isMessageBox, isTopicBox, panelOf, relationOf, typ
  * - `hosts`: the options `tools` and `jumps` put the tools and the buttons of the walks into host elements of the page.
  * - `no-topic`: the card of an entry with `data.topics: false` shows no topics.
  * - `frame-still`: the function `frame` takes `animate`. With `false`, the camera goes to the group at once.
+ * - `roles`: a box with `data.role: "landmark"` has the look of a topic, also when its kind is not `topic`.
  * - `card-more`: the option `cardMore` puts a node of the page at the end of the card, so one card holds the two.
  */
-export const THREAD_FEATURES: readonly string[] = ["nests", "covered", "images", "legend-open", "hosts", "no-topic", "wheel", "frame", "frame-still", "card-more", "shape", "force-start"];
+export const THREAD_FEATURES: readonly string[] = ["nests", "covered", "images", "legend-open", "hosts", "no-topic", "wheel", "frame", "frame-still", "card-more", "shape", "force-start", "roles"];
 
 /** How a view shows the containers of a document. */
 export interface NestState {
@@ -53,10 +54,10 @@ export function hasGroups(document: ThreadDocument): boolean {
   return document.boxes.some((box) => containers.has(box.id) && !isMessageBox(box));
 }
 
-/** This function tells if the flat view does not show a box of a document. Such a box is a container that is not a message and not a topic. */
+/** This function tells if the flat view does not show a box of a document. Such a box is a container that is not a message and not a landmark. */
 export function flatHides(document: ThreadDocument, id: string): boolean {
   const box = document.boxes.find((entry) => entry.id === id);
-  return box !== undefined && !isMessageBox(box) && !isTopicBox(box) && document.boxes.some((entry) => entry.parent === id);
+  return box !== undefined && !isMessageBox(box) && !isLandmark(box) && document.boxes.some((entry) => entry.parent === id);
 }
 
 /** This function gives the ids of the edges that an edge of a shown document is made from: its `data.lifted`. An edge of the document gives an empty list. */
@@ -74,7 +75,7 @@ export function isLifted(edge: Pick<LayoutEdge, "data">): boolean {
  * This function gives the flat form of a document. The document must be sound.
  *
  * - A message keeps its parts.
- * - A topic stays, and no box is in it.
+ * - A topic and each other landmark stay, and no box is in them.
  * - Each other container is not in the result. The boxes in it stay.
  * - A panel of a container that is not in the result becomes a panel of the first box in that container.
  * - An edge with an end that is not in the result is not in the result.
@@ -86,7 +87,7 @@ function flatDocument(document: ThreadDocument): ThreadDocument {
     const box = byId.get(id);
     return box !== undefined && containers.has(id) && isMessageBox(box);
   };
-  const isGroup = (box: ThreadBox): boolean => containers.has(box.id) && !isMessageBox(box) && !isTopicBox(box);
+  const isGroup = (box: ThreadBox): boolean => containers.has(box.id) && !isMessageBox(box) && !isLandmark(box);
   if (document.boxes.every((box) => box.parent === undefined || isCard(box.parent))) return document;
   /** The first box in each group that the result has, by the id of the group. */
   const firsts = new Map<string, string>();

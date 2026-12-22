@@ -5,6 +5,7 @@ import { isTopicBox, labelOf, topicCounts, type ThreadDocument } from "./thread/
 import { mountThreadView, type ThreadActionEvent, type ThreadView } from "./thread/mount.ts";
 import { panelId, withPanel } from "./thread/panels.ts";
 import { phaseText, type ThreadPhaseEvent } from "./thread/phases.ts";
+import { DEMO_FIELDS, demoValue, regroup } from "./thread/regroup.ts";
 import { answerEntry, SAMPLE_ANSWER, SAMPLE_LEGEND, sampleThread, withSampleImage } from "./thread/sample.ts";
 
 /** The elements of the page that the conversation demo uses. */
@@ -13,6 +14,8 @@ export interface ThreadElements {
   readonly picture: HTMLElement;
   /** The box of the topics. The demo puts one button for each topic in it. */
   readonly topics: HTMLElement;
+  /** The choice of the field that groups the boxes: a field of `DEMO_FIELDS`, or the topics of the sample. */
+  readonly group: HTMLSelectElement;
   /** The line of the times of the picture. It is hidden until the view draws its first picture. */
   readonly time: HTMLElement;
   /** The empty form of an answer, in the frame of the picture. It is hidden until a person uses the button of an answer. */
@@ -72,8 +75,14 @@ export function startThread(elements: ThreadElements): ThreadView {
   /** The id of the entry of the open form. */
   let answering: string | undefined;
 
-  /** This function gives the document of the picture: the copy of the page, and the panel of the open form on a wide page. */
-  const shown = (): ThreadDocument => (answering === undefined || narrow.matches ? current : withPanel(current, answering, SAMPLE_ANSWER));
+  /** This function gives the copy of the page in the groups of the field that a person chose. */
+  const grouped = (): ThreadDocument => {
+    const field = DEMO_FIELDS.find((name) => name === elements.group.value);
+    return field === undefined ? current : regroup(current, field, (box) => demoValue(box, field));
+  };
+
+  /** This function gives the document of the picture: the groups of the page, and the panel of the open form on a wide page. */
+  const shown = (): ThreadDocument => (answering === undefined || narrow.matches ? grouped() : withPanel(grouped(), answering, SAMPLE_ANSWER));
 
   /**
    * This function shows the document, and puts the form in its place: the panel of its entry.
@@ -149,6 +158,11 @@ export function startThread(elements: ThreadElements): ThreadView {
       paint();
     });
   }
+
+  // A different field changes only the containers. The view keeps the selected box, and its camera goes to the new place of the box.
+  elements.group.addEventListener("change", () => {
+    view.setDocument(shown());
+  });
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();

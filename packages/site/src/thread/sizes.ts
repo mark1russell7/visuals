@@ -1,5 +1,5 @@
 import { createMeasurer, layoutText, type AdvanceFn, type TextLayout } from "@mark1russell7/layout-contract/text";
-import { imageOf, isTopicBox, labelOf, threadKinds, topicCounts, type ThreadDocument, type ThreadKind } from "./document.ts";
+import { imageOf, isLandmark, labelOf, threadKinds, topicCounts, type ThreadDocument, type ThreadKind } from "./document.ts";
 
 /** The font family of the text of a thread picture: the font of the system. */
 export const THREAD_FAMILY = "system-ui, -apple-system, 'Segoe UI', sans-serif";
@@ -186,7 +186,7 @@ export function threadSizes(document: ThreadDocument, advance: AdvanceFn, keep?:
   for (const box of document.boxes) {
     const kind = kinds.get(box.id) ?? "topic";
     if (kind === "message") continue;
-    const count = kind === "topic" || (kind === "group" && isTopicBox(box)) ? (counts.get(box.id) ?? 0) : 0;
+    const count = kind === "topic" || (kind === "group" && isLandmark(box)) ? (counts.get(box.id) ?? 0) : 0;
     const label = labelOf(box);
     const kept = keep?.get(box.id);
     if (kind === "panel") {

@@ -1,6 +1,6 @@
 import { pathBounds, type PictureBox, type PictureRoute } from "@mark1russell7/layout-contract";
 import { KEPT_GAP, type BoxImage, type BoxLook, type BoxMark, type LabelLook, type PictureLooks, type RouteLook } from "@mark1russell7/visuals/graph";
-import { choiceOf, edgeKind, edgeState, imageOf, isDone, isProposal, relationOf, waitsOf } from "./document.ts";
+import { choiceOf, edgeKind, edgeState, hasLandmarkRole, imageOf, isDone, isProposal, relationOf, waitsOf } from "./document.ts";
 import { isPanelLine, type ThreadPicture } from "./picture.ts";
 import { entryImage, entryRow } from "./place.ts";
 import { GROUP_LOOK, IMAGE_LOOK, isTopicLook, MESSAGE_LOOK, type LeafSize } from "./sizes.ts";
@@ -302,7 +302,9 @@ export function threadLooks(read: () => ThreadLookState): PictureLooks<ThreadThe
         if (role === "count") return far ? undefined : { color: theme.muted };
         const color = state.highlight > 0 ? theme.accent : theme.text;
         // In a far view, the name of a group keeps a height that a person reads. A group at the top keeps a larger name.
-        return far ? { color, halo: theme.background, least: groupNameLine(state.zoom, of.box.parent === undefined), rank: FAR_RANK.group, clear: true } : { color };
+        // The name of a group with the role `landmark` has the first choice of a place, as the name of a topic with no box in it.
+        const rank = hasLandmarkRole(of.box) ? FAR_RANK.topic : FAR_RANK.group;
+        return far ? { color, halo: theme.background, least: groupNameLine(state.zoom, of.box.parent === undefined), rank, clear: true } : { color };
       }
       // In a near view, the slot of the view has the content of a panel. In a far view the slot is hidden, so the name tells the panel.
       if (kind === "panel") return far ? { color: theme.text, halo: theme.surface, least: PANEL_NAME_LINE, rank: FAR_RANK.group, clear: true } : undefined;

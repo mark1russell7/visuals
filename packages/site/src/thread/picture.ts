@@ -1,7 +1,7 @@
 import type { CurveOptions } from "@mark1russell7/highways";
 import { pictureOf, topBoxes, type LayoutBox, type LayoutEdge, type LayoutPicture, type PictureLabel, type PictureRoute, type PictureRouteSource, type Rect } from "@mark1russell7/layout-contract";
 import type { AdvanceFn } from "@mark1russell7/layout-contract/text";
-import { choiceOf, edgeKind, holdsOf, isDrawn, isProposal, partStates, soundDocument, tagOf, takesTopic, threadKinds, timeOf, waitsOf, type PartState, type ThreadBox, type ThreadDocument, type ThreadKind, type ThreadLegend } from "./document.ts";
+import { choiceOf, edgeKind, holdsOf, isDrawn, isLandmark, isProposal, partStates, soundDocument, tagOf, takesTopic, threadKinds, timeOf, waitsOf, type PartState, type ThreadBox, type ThreadDocument, type ThreadKind, type ThreadLegend } from "./document.ts";
 import { routeGround, shownDocument, type NestState, type RouteGround } from "./nest.ts";
 import { placePanels, splitPanels, type PanelSide } from "./panels.ts";
 import { entryRow, layoutThread, sizedBoxes, type PlaceIssue, type PlaceOptions } from "./place.ts";
@@ -297,11 +297,11 @@ function placedBoxes(document: ThreadDocument, sizes: ReadonlyMap<string, LeafSi
 
 /**
  * This function gives the state of the topic of each part that takes a topic.
- * An edge can join a topic to a box with `data.topics: false`. A person cannot choose a topic there, so the view does not ask for one.
+ * An edge can join a topic to a box with `data.topics: false`, or to a landmark. A person cannot choose a topic there, so the view does not ask for one.
  */
 function topicStates(plain: ThreadDocument): Map<string, PartState> {
   const states = partStates(plain.edges ?? []);
-  for (const box of plain.boxes) if (!takesTopic(box)) states.delete(box.id);
+  for (const box of plain.boxes) if (!takesTopic(box) || isLandmark(box)) states.delete(box.id);
   return states;
 }
 

@@ -429,6 +429,20 @@ if (part !== undefined) {
   check("a choice gives the topic to the part", await until(() => $(`${CARD} [data-key="${key}"]`)?.getAttribute("aria-checked") === "true"), key);
   check("the part has one topic after the choice", $$(`${CARD} [role="radio"][aria-checked="true"]`).length === 1, $$(`${CARD} [role="radio"][aria-checked="true"]`).length);
   check("the list counts the part at its new topic", partsOf(topic) === (before[0] ?? 0) + 1 && partsOf("water") === (before[1] ?? 0) - 1, [topic, before, partsOf(topic), partsOf("water")]);
+  // A different field gives the boxes other containers. The selected part stays selected, and its card stays open.
+  const focused = cardBox();
+  const group = $("#thread-group") as HTMLSelectElement | null;
+  const shows = (field: string): void => {
+    if (group === null) return;
+    group.value = field;
+    group.dispatchEvent(new Event("change"));
+  };
+  const times = text("#thread-time");
+  shows("day");
+  check("a regroup makes a new picture", await until(() => text("#thread-time") !== times), text("#thread-time"));
+  check("the selected part stays selected after a regroup", focused !== undefined && cardBox() === focused && $(CARD)?.hidden === false, [focused, cardBox()]);
+  shows("topic");
+  check("the old group gives the same selected part", await until(() => cardBox() === focused), [focused, cardBox()]);
   click(`${CARD} .thread-close`);
   check("the button of the card closes it", await until(() => $(CARD)?.hidden === true), cardBox());
 }
