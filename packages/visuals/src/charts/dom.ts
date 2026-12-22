@@ -88,9 +88,6 @@ export interface TextSpan {
   readonly width: number;
 }
 
-/** This function tells if two texts of one line touch: the space between them is less than `TEXT_GAP`. */
-export const textsTouch = (a: TextSpan, b: TextSpan): boolean => a.x < b.x + b.width + TEXT_GAP && a.x + a.width > b.x - TEXT_GAP;
-
 /**
  * This function gives the distance of the texts that stay on a horizontal axis: 1 for each text, 2 for each second text.
  * With that distance, no text touches the text before it. A text with no measure touches no text.

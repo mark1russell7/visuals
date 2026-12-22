@@ -965,7 +965,7 @@ type LineTable: build/line-model.chunk.d.ts#LineTable
 type LineTexts: build/line-model.chunk.d.ts#LineTexts
 type LineView: build/charts/line.d.ts#LineView
 type LineWords: build/line-model.chunk.d.ts#LineWords
-type LogAxisRule: build/charts/core.d.ts#LogAxisRule
+type LogAxisRule: build/charts/ranges.d.ts#LogAxisRule
 QUEUE_FAULT_CODES: build/charts/queue.d.ts#QUEUE_FAULT_CODES
 QUEUE_GROUP_LIMIT: build/charts/queue.d.ts#QUEUE_GROUP_LIMIT
 QUEUE_INSET: build/charts/queue.d.ts#QUEUE_INSET
@@ -1249,7 +1249,7 @@ lineTable: build/line-model.chunk.d.ts#lineTable
 lineText: build/line-model.chunk.d.ts#lineText
 lineTimeAt: build/line-model.chunk.d.ts#lineTimeAt
 lineValue: build/charts/fan.d.ts#lineValue
-logAxis: build/charts/core.d.ts#logAxis
+logAxis: build/charts/ranges.d.ts#logAxis
 logOmissions: build/log.chunk.d.ts#logOmissions
 mountBars: build/charts/bars.d.ts#mountBars
 mountChips: build/charts/chips.d.ts#mountChips
@@ -1393,6 +1393,7 @@ mountBars: build/charts/bars.d.ts#mountBars
 
 type AxisLimits: build/charts/bundle.d.ts#AxisLimits
 type AxisRule: build/charts/bundle.d.ts#AxisRule
+type AxisScale: build/charts/bundle.d.ts#AxisScale
 BARS_FAULT_CODES: build/charts/bundle.d.ts#BARS_FAULT_CODES
 BARS_LIMIT: build/charts/bundle.d.ts#BARS_LIMIT
 BARS_NARROW: build/charts/bundle.d.ts#BARS_NARROW
@@ -1657,7 +1658,6 @@ type ChartTheme: build/mount-parts.chunk.d.ts#ChartTheme
 type ChartTick: build/frame.chunk.d.ts#ChartTick
 type ChartTracer: build/telemetry.chunk.d.ts#ChartTracer
 type ChartWords: build/words.chunk.d.ts#ChartWords
-type LogAxisRule: build/charts/core.d.ts#LogAxisRule
 SELECTION_WORDS: build/selection.chunk.d.ts#SELECTION_WORDS
 type Selection: build/selection.chunk.d.ts#Selection
 type SelectionWords: build/selection.chunk.d.ts#SelectionWords
@@ -1667,7 +1667,6 @@ axisText: build/axis.chunk.d.ts#axisText
 createSelection: build/selection.chunk.d.ts#createSelection
 drawnReferences: build/log.chunk.d.ts#drawnReferences
 fixedAxis: build/axis.chunk.d.ts#fixedAxis
-logAxis: build/charts/core.d.ts#logAxis
 logOmissions: build/log.chunk.d.ts#logOmissions
 niceAxis: build/axis.chunk.d.ts#niceAxis
 plotOf: build/frame.chunk.d.ts#plotOf
@@ -2193,6 +2192,7 @@ queueWidths: build/charts/queue.d.ts#queueWidths
 
 ## ./charts/ranges (build/charts/ranges.d.ts): names
 
+type LogAxisRule: build/charts/ranges.d.ts#LogAxisRule
 RANGE_FAULT_CODES: build/charts/ranges.d.ts#RANGE_FAULT_CODES
 RANGE_INSET: build/charts/ranges.d.ts#RANGE_INSET
 RANGE_MEASURES: build/charts/ranges.d.ts#RANGE_MEASURES
@@ -2223,6 +2223,7 @@ type RangesProps: build/charts/ranges.d.ts#RangesProps
 type RangesRows: build/charts/ranges.d.ts#RangesRows
 checkRanges: build/charts/ranges.d.ts#checkRanges
 createRangeCards: build/charts/ranges.d.ts#createRangeCards
+logAxis: build/charts/ranges.d.ts#logAxis
 mountRanges: build/charts/ranges.d.ts#mountRanges
 rangeAxes: build/charts/ranges.d.ts#rangeAxes
 rangeBar: build/charts/ranges.d.ts#rangeBar
@@ -5558,6 +5559,9 @@ interface AxisRule {
   readonly whole?: boolean | undefined;
 }
 
+### build/charts/bundle.d.ts#AxisScale
+type AxisScale = "linear" | "log";
+
 ### build/charts/bundle.d.ts#BARS_FAULT_CODES
 export declare const BARS_FAULT_CODES: readonly ["number", "name", "series"];
 
@@ -5845,6 +5849,7 @@ interface ChartAxis {
   readonly max: number;
   readonly step: number;
   readonly ticks: readonly number[];
+  readonly log?: number | undefined;
 }
 
 ### build/charts/bundle.d.ts#ChartCounter
@@ -10329,14 +10334,6 @@ interface ChipsRows {
 ### build/charts/chips.d.ts#mountChips
 export declare function mountChips(element: HTMLElement, input: ChipsMountInput): ChipsMount;
 
-### build/charts/core.d.ts#LogAxisRule
-interface LogAxisRule extends AxisRule {
-  readonly near?: number | undefined;
-}
-
-### build/charts/core.d.ts#logAxis
-export declare function logAxis(low: number, high: number, count?: number, rule?: LogAxisRule): ChartAxis;
-
 ### build/charts/dag.d.ts#DAG_BANDS
 export declare const DAG_BANDS: readonly DagBand[];
 
@@ -12219,6 +12216,11 @@ export declare function queueText(queue: Queue, format?: QueueFormat, words?: Qu
 ### build/charts/queue.d.ts#queueWidths
 export declare function queueWidths(queue: Queue): readonly number[];
 
+### build/charts/ranges.d.ts#LogAxisRule
+interface LogAxisRule extends AxisRule {
+  readonly near?: number | undefined;
+}
+
 ### build/charts/ranges.d.ts#RANGE_FAULT_CODES
 export declare const RANGE_FAULT_CODES: readonly ["number", "order", "name", "count"];
 
@@ -12431,6 +12433,9 @@ export declare function checkRanges(data: RangeCards): readonly RangeFault[];
 
 ### build/charts/ranges.d.ts#createRangeCards
 export declare function createRangeCards(container: HTMLElement, options: RangeCardsOptions): RangeCardsView;
+
+### build/charts/ranges.d.ts#logAxis
+export declare function logAxis(low: number, high: number, count?: number, rule?: LogAxisRule): ChartAxis;
 
 ### build/charts/ranges.d.ts#mountRanges
 export declare function mountRanges(element: HTMLElement, input: RangesMountInput): RangesMount;

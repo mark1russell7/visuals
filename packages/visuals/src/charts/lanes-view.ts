@@ -1,9 +1,12 @@
 import type { Rect } from "@mark1russell7/layout-contract";
-import { KEY_LINE, TICK_GAP, chartElements, followChoice, followSize, hasFocus, leftForWidths, setAttribute as set, textBox, textsTouch, thinEvery, type ChartAttributes, type TextSpan } from "./dom.ts";
+import { KEY_LINE, TEXT_GAP, TICK_GAP, chartElements, followChoice, followSize, hasFocus, leftForWidths, setAttribute as set, textBox, thinEvery, type ChartAttributes, type TextSpan } from "./dom.ts";
 import { pixel as fmt, type ChartTick } from "./frame.ts";
 import { LANES_INSET, LANES_WORDS, checkLanes, laneBarState, laneBarText, laneBarTexts, laneOver, lanesBarAt, lanesBases, lanesFormat, lanesHeads, lanesPicture, lanesText, type LaneBar, type LaneBarPicture, type LaneBarTexts, type Lanes, type LanesBases, type LanesFault, type LanesFormat, type LanesPicture, type LanesTexts, type LanesWords } from "./lanes-model.ts";
 import { CHART_FAULT_MESSAGE, omissionLog, type ChartLogger } from "./log.ts";
 import { renderTelemetry, type ChartRenderFacts, type ChartTelemetry } from "./telemetry.ts";
+
+/** This function tells if two texts of one line touch: the space between them is less than `TEXT_GAP`. It is here, so that a view with no such texts does not load it. */
+const textsTouch = (a: TextSpan, b: TextSpan): boolean => a.x < b.x + b.width + TEXT_GAP && a.x + a.width > b.x - TEXT_GAP;
 
 /** The parts of the look of lanes that change with the data. */
 export interface LanesLook {
