@@ -1,5 +1,5 @@
 /**
- * The procedures of the charts: `charts.table`, `charts.line`, `charts.lanes`, `charts.fan`, `charts.queue`, `charts.heat`, `charts.rollout`, `charts.dag`, `charts.dagSpread`, `charts.flow`, `charts.held`, `charts.fit` and `charts.window`. Each procedure gives the value of the plain function of `@mark1russell7/visuals`.
+ * The procedures of the charts: `charts.table`, `charts.line`, `charts.lanes`, `charts.workLanes`, `charts.fan`, `charts.queue`, `charts.heat`, `charts.rollout`, `charts.dag`, `charts.dagSpread`, `charts.flow`, `charts.held`, `charts.fit` and `charts.window`. Each procedure gives the value of the plain function of `@mark1russell7/visuals`.
  * A procedure has no effect, and the telemetry is in the wrapper only.
  */
 import { checkDag, criticalPath, dagFinishOf, dagKnee, dagSpread } from "@mark1russell7/visuals/charts/dag";
@@ -7,7 +7,7 @@ import { checkHeat, heatOmissions, heatPicture, heatSet } from "@mark1russell7/v
 import { flowModel } from "@mark1russell7/visuals/charts/flow";
 import { checkRollout, rolloutRows } from "@mark1russell7/visuals/charts/rollout";
 import { checkFan, fanFormat, fanPicture, fanReadout, fanTable, fanText } from "@mark1russell7/visuals/charts/fan";
-import { checkLanes, lanesOfSpans, lanesPicture, lanesTable, lanesText } from "@mark1russell7/visuals/charts/lanes";
+import { checkLanes, laneBarState, laneLoad, laneOver, laneStack, lanesHeads, lanesOfSpans, lanesPicture, lanesTable, lanesText } from "@mark1russell7/visuals/charts/lanes";
 import { checkQueue, queuePicture, queueTable, queueText } from "@mark1russell7/visuals/charts/queue";
 import { checkLine, lineSet, lineTable } from "@mark1russell7/visuals/charts/line";
 import { shapeTableRows, tableOf, type ShapeTable } from "@mark1russell7/visuals/charts/table";
@@ -15,7 +15,7 @@ import { rowsInWindow, shapeTimes } from "@mark1russell7/visuals/charts/timeline
 import { heldPicture, heldScale } from "@mark1russell7/visuals/charts/held";
 import { fitChipOf, type FitChip, type FitTone } from "@mark1russell7/visuals/charts/chips";
 import { createProcedure, PURE_EFFECTS, type AnyProcedure } from "@procedures/client/browser";
-import { fanInputSchema, fanOutputSchema, queueInputSchema, queueOutputSchema, type FanInput, type FanOutput, type QueueInput, type QueueOutput, fitInputSchema, fitOutputSchema, heldInputSchema, heldOutputSchema, type FitFault, type FitInput, type FitOutput, type HeldInput, type HeldOutput, flowInputSchema, flowOutputSchema, type FlowInput, type FlowOutput, dagInputSchema, dagOutputSchema, dagSpreadInputSchema, dagSpreadOutputSchema, type DagSpreadInput, type DagSpreadOutput, heatInputSchema, heatOutputSchema, type HeatInput, type HeatOutput, lanesInputSchema, lanesOutputSchema, type LanesInput, type LanesOutput, lineInputSchema, lineOutputSchema, rolloutInputSchema, rolloutOutputSchema, tableInputSchema, tableOutputSchema, type DagInput, type DagOutput, type LineInput, type LineOutput, type RolloutInput, type RolloutOutput, type TableInput, windowInputSchema, windowOutputSchema, type WindowInput, type WindowOutput } from "./schemas.ts";
+import { fanInputSchema, fanOutputSchema, queueInputSchema, queueOutputSchema, type FanInput, type FanOutput, type QueueInput, type QueueOutput, fitInputSchema, fitOutputSchema, heldInputSchema, heldOutputSchema, type FitFault, type FitInput, type FitOutput, type HeldInput, type HeldOutput, flowInputSchema, flowOutputSchema, type FlowInput, type FlowOutput, dagInputSchema, dagOutputSchema, dagSpreadInputSchema, dagSpreadOutputSchema, type DagSpreadInput, type DagSpreadOutput, heatInputSchema, heatOutputSchema, type HeatInput, type HeatOutput, lanesInputSchema, lanesOutputSchema, type LanesInput, type LanesOutput, lineInputSchema, lineOutputSchema, rolloutInputSchema, rolloutOutputSchema, tableInputSchema, tableOutputSchema, type DagInput, type DagOutput, type LineInput, type LineOutput, type RolloutInput, type RolloutOutput, type TableInput, windowInputSchema, windowOutputSchema, type WindowInput, type WindowOutput, workLanesInputSchema, workLanesOutputSchema, type WorkLanesInput, type WorkLanesOutput } from "./schemas.ts";
 import { observed } from "./telemetry.ts";
 
 /** This function gives the count of the rows of each part of a table. */
@@ -96,6 +96,54 @@ export const chartsLanes: AnyProcedure = createProcedure()
           const bars = lanes.lanes.map((lane) => ({ name: lane.name, bars: lane.bars.map((bar) => ({ row: rows[at++] ?? -1, name: bar.name, start: bar.start, end: bar.end, series: bar.group ?? null })) }));
           return { lanes: bars, series: lanes.groups ?? [], text: lanesText(lanes), ...table, picture: input.size === undefined ? null : lanesPicture(lanes, input.size), faults };
         },
+      ),
+  )
+  .build();
+
+/** This function gives the output of `charts.workLanes`. Data with a fault gives only the faults of `checkLanes`. */
+function workLanesOutput({ lanes, size }: WorkLanesInput): WorkLanesOutput {
+  const faults = checkLanes(lanes);
+  if (faults.length > 0) return { lanes: [], text: "", head: [], rows: [], picture: null, faults };
+  const heads = lanesHeads(lanes);
+  const { now } = lanes;
+  return {
+    lanes: lanes.lanes.map((lane, at) => {
+      const bases = laneStack(lane.bars);
+      const running = lane.bars.filter((bar) => bar.planned !== true);
+      return {
+        name: lane.name,
+        head: heads[at] ?? lane.name,
+        capacity: lane.capacity ?? null,
+        load: now === undefined ? null : laneLoad(running, now),
+        over: laneOver(lane),
+        bars: lane.bars.map((bar, index) => ({ state: laneBarState(bar, now) ?? null, base: bases[index] ?? 0 })),
+      };
+    }),
+    text: lanesText(lanes),
+    ...lanesTable(lanes),
+    picture: size === undefined ? null : lanesPicture(lanes, size),
+    faults,
+  };
+}
+
+/**
+ * The procedure `charts.workLanes`: lanes of work with a capacity, sizes and planned bars, with the values of the functions of the lanes.
+ * `charts.lanes` takes the rows of the shape `lanes`, and a row of that shape has no size and no plan.
+ */
+export const chartsWorkLanes: AnyProcedure = createProcedure()
+  .path(["charts", "workLanes"])
+  .input(workLanesInputSchema)
+  .output(workLanesOutputSchema)
+  .meta({ description: "Give the lanes of work on resources with a capacity: the load now, the spans above the capacity, the place of each bar, the text, the table, the picture for a size, and the faults", output: "json", effects: PURE_EFFECTS })
+  .handler(
+    async (input: WorkLanesInput): Promise<WorkLanesOutput> =>
+      observed(
+        {
+          path: ["charts", "workLanes"],
+          input: { "visuals.charts.lanes": input.lanes.lanes.length },
+          output: (result: WorkLanesOutput) => ({ "visuals.charts.rows": result.rows.length, "visuals.charts.over": result.lanes.reduce((count, lane) => count + lane.over.length, 0), "visuals.charts.faults": result.faults.length }),
+        },
+        () => workLanesOutput(input),
       ),
   )
   .build();
@@ -366,4 +414,4 @@ export const chartsWindow: AnyProcedure = createProcedure()
   .build();
 
 /** The procedures of the package, in the order of their paths. */
-export const chartsProcedures: readonly AnyProcedure[] = [chartsDag, chartsDagSpread, chartsFan, chartsFit, chartsFlow, chartsHeat, chartsHeld, chartsLanes, chartsLine, chartsQueue, chartsRollout, chartsTable, chartsWindow];
+export const chartsProcedures: readonly AnyProcedure[] = [chartsDag, chartsDagSpread, chartsFan, chartsFit, chartsFlow, chartsHeat, chartsHeld, chartsLanes, chartsLine, chartsQueue, chartsRollout, chartsTable, chartsWindow, chartsWorkLanes];
