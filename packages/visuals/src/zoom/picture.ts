@@ -1,4 +1,4 @@
-import type { Rect } from "@mark1russell7/layout-contract";
+import { rectCenter, type Rect } from "@mark1russell7/layout-contract";
 import { flatNest, type NestBox } from "../capacity/nest.ts";
 import type { CapacityColors } from "../capacity/picture.ts";
 import { FIT_PADDING, rectToScreen, UNIT_VIEW, type PictureView } from "../graph/camera.ts";
@@ -134,7 +134,7 @@ export function zoomShapes(parts: readonly ZoomPart<NestBox>[], paint: ZoomPaint
     const around = box.parent === undefined ? undefined : places.get(box.parent);
     const scale = around === undefined ? 1 : between(START, 1, opened.get(box.parent ?? "") ?? 1);
     // The parts of a box grow from the middle of the box, so they start near the name of the closed box.
-    const middle = around === undefined ? { x: 0, y: 0 } : { x: around.x + around.w / 2, y: around.y + around.h / 2 };
+    const middle = around === undefined ? { x: 0, y: 0 } : rectCenter(around);
     const at: Rect = { x: middle.x + (full.x - middle.x) * scale, y: middle.y + (full.y - middle.y) * scale, w: full.w * scale, h: full.h * scale };
     places.set(box.record, at);
     opened.set(box.record, open);
@@ -150,7 +150,7 @@ export function zoomShapes(parts: readonly ZoomPart<NestBox>[], paint: ZoomPaint
     // The room for the name of an open box ends at its first box.
     const head = box.children.length === 0 ? 0 : Math.min(...box.children.map((child) => child.z - box.z)) * paint.view.k;
     const wide = at.w - 2 * SPACE;
-    const middleOf = { x: at.x + at.w / 2, y: at.y + at.h / 2 };
+    const middleOf = rectCenter(at);
     const write = (text: string, x: number, y: number, font: string, opacity: number): void => {
       if (text !== "" && opacity > 0) shapes.push({ type: "text", text, x, y, font, align: "center", fill: paint.colors.ink, opacity: show * opacity });
     };
