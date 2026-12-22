@@ -875,6 +875,28 @@ describe("a label that keeps a height on the screen", () => {
         expect(far(only, { visible: { x: 140, y: 0, w: 200, h: 200 }, free: { x: 140, y: 100, w: 200, h: 100 }, measure })).toEqual([NAME_TEXT]);
       });
 
+      describe("as a list of rectangles", () => {
+        const visible = { x: 0, y: 0, w: 400, h: 400 };
+        /** A band of controls from 0 to 90 on the y axis, with a pocket from `start` to 200 on the x axis. */
+        const pocket = (start: number) => [
+          { x: 0, y: 0, w: start, h: 90 },
+          { x: 200, y: 0, w: 200, h: 90 },
+        ];
+
+        it("shows a text in the pocket between two controls, where an inset hides it", () => {
+          expect(below(90)).toEqual([]);
+          expect(far(only, { visible, free: { x: 0, y: 90, w: 400, h: 310 }, covered: pocket(100 - pad), measure })).toEqual([NAME_TEXT]);
+        });
+
+        it("moves a text that a control cuts into the pocket", () => {
+          expect(far(only, { visible, covered: pocket(110), measure })).toEqual([{ ...NAME_TEXT, x: 110 + pad }]);
+        });
+
+        it("gives no paint to a text below a control", () => {
+          expect(far(only, { visible, covered: pocket(160), measure })).toEqual([]);
+        });
+      });
+
       describe("and the name of a box", () => {
         /** This function gives a picture of a box that starts at 90 and 30, with a height, and its name. */
         const group = (h: number): PictureIndex => pictureWith([{ id: "g", x: 90, y: 30, w: 200, h }], [], [{ ...NAME, box: "g" }]);

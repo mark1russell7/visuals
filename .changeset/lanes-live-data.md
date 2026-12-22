@@ -11,4 +11,4 @@ The lanes show live data.
 - `capacitySteps` changes the capacity of a lane at a time.
 - `setLanes` changes only the parts of the picture that are different.
 
-New functions: `laneCapacity` and `lanesBases`. This is a patch release, because the version is below 1.0.0 and each change is a new feature with the old behavior as its default.
+New functions: `laneCapacity` and `lanesBases`. `LanesWords` has the new words `used` and `usedPart`. A page that writes each word itself adds them, or starts from `LANES_WORDS`. PATCH: new features before 1.0.0, and data with no new field keeps its picture.

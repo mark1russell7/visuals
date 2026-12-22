@@ -38,6 +38,9 @@
   --level-ok: #1f5fa8;
   --level-near: #c9740a;
   --level-over: #b81d3a;
+  --state-held: #7a5aa8;
+  --state-free: #6b7280;
+  --state-track: #c3c7cd;
   --field-1: #eef4f1;
   --field-2: #c5e3d8;
   --field-3: #8fcab7;
@@ -78,6 +81,9 @@
     --level-ok: #6fb3f2;
     --level-near: #f5a962;
     --level-over: #f0625f;
+    --state-held: #b79ae0;
+    --state-free: #a3adba;
+    --state-track: #55616e;
     --field-1: #1e2b29;
     --field-2: #1f4a41;
     --field-3: #24705f;
@@ -116,6 +122,9 @@
   --level-ok: #6fb3f2;
   --level-near: #f5a962;
   --level-over: #f0625f;
+  --state-held: #b79ae0;
+  --state-free: #a3adba;
+  --state-track: #55616e;
   --field-1: #1e2b29;
   --field-2: #1f4a41;
   --field-3: #24705f;
@@ -291,7 +300,8 @@ button {
 }
 
 /* The time of the picture: the scrubber of the package, with the colors of the page. It is as wide as the globe. */
-.time {
+.time,
+.capacity-time {
   --scrubber-ink: var(--ink);
   --scrubber-quiet: var(--quiet);
   --scrubber-line: color-mix(in srgb, var(--ink) 45%, var(--page));
@@ -299,6 +309,11 @@ button {
   --scrubber-focus: var(--link);
   width: min(100%, max(62vh, 17rem));
   margin: 0 auto 1rem;
+}
+
+/* The time of the marks of a capacity is as wide as their picture. */
+.capacity-time {
+  width: 100%;
 }
 
 .globe.is-flat ~ .time {
@@ -509,6 +524,62 @@ button {
   box-sizing: border-box;
   width: 100%;
   font: inherit;
+}
+
+/* The marks of a capacity: the picture in space at the left, and the same marks as flat pictures at the right. */
+.plate-capacity {
+  margin-top: 4rem;
+}
+
+.plate-capacity h2 {
+  margin-top: 0;
+}
+
+.capacity {
+  --labels-ink: var(--ink);
+  --labels-halo: var(--page);
+  --labels-size: 0.875rem;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+}
+
+.capacity-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.capacity-card {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 0.625rem;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.capacity-card svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 20rem;
+}
+
+.capacity-card.is-hovered {
+  background: var(--panel);
+}
+
+.capacity-card[aria-pressed="true"] {
+  background: var(--panel);
+  box-shadow: inset 3px 0 0 var(--ink);
 }
 
 /* The conversation: the third plate. Its picture is as wide as the page, so the card of a box has a column in the picture. */

@@ -95,6 +95,8 @@ export function mountFloor(element: HTMLElement, input: SceneMountInput<FloorSce
         /** The mark that the camera shows with its panel. New data opens the panel again, and then the camera stays where the person left it. */
         let near: string | undefined;
         return openStage<FloorModel, FloorSceneProps, Mark, MarkersTheme & { readonly line: string }>(box, look, pick, {
+          kind: "scene.floor",
+          input,
           content({ model, props }, at) {
             const marks = marksContent(model.marks, at, props.names !== false);
             const panels = createFloorPanels(at, {

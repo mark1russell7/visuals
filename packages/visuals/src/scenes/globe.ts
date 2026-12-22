@@ -30,6 +30,8 @@ export function mountGlobe(element: HTMLElement, input: SceneMountInput<GlobeSce
       model: globeModel,
       open: (box, look, pick) =>
         openStage<GlobeModel, GlobeSceneProps, string, GlobeTheme>(box, look, pick, {
+          kind: "scene.globe",
+          input,
           content({ model, props }, at) {
             const { points } = model;
             const globe = createGlobe<string>({ areas: model.areas.map((area) => ({ ...area, value: area.record })), points: points.map(({ record, place, kind, size }) => ({ record, place, kind, size, value: record })) });

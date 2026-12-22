@@ -24,7 +24,8 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // The records go to the logger of the page. Only in Node, the view loads the logger of otel-ts.
   // The measure was 46,742 bytes on 2026-12-19, with the shared selection.
   // The measure is 47,271 bytes at the end of 2026-12-19. The budget stays at 43,328 × 1.1, because the entry fits.
-  ["charts/bars", 47_700],
+  // Measured: 48,035 bytes on 2026-12-22, with no doc comments. 48,035 × 1.1 = 52,839. A press now gives the focus with no focus ring until the first key.
+  ["charts/bars", 52_900],
   // Measured: 7,543 bytes on 2026-12-19, with no doc comments. 7,543 × 1.1 = 8,297. The fit chip: a sign of the shape of its tone and its word.
   // Measured: 18,286 bytes on 2026-12-21, with no doc comments. 18,286 × 1.1 = 20,115. The view now has `mountChips` for the catalog of splay, with the read of the rows and a span and the metrics of each render.
   ["charts/chips", 20_200],
@@ -59,7 +60,9 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // the map to the lanes, `mountLanes`, the axis of the time in UTC and the logger. A page loads the code of the table only for data that the chart cannot draw.
   // The earlier measure was 28,326 bytes on 2026-12-12.
   // Measured: 44,233 bytes on 2026-12-21, with no doc comments. 44,233 × 1.1 = 48,656. The rows now give the series, and thus the color, of each bar.
-  ["charts/lanes", 48_700],
+  // Measured: 57,892 bytes on 2026-12-22, with no doc comments. 57,892 × 1.1 = 63,682. The view now shows live data: nine groups with patterns, used parts,
+  // markers, a capacity that changes, bars with an id, and elements that stay when the data changes.
+  ["charts/lanes", 63_700],
   // Measured: 15,422 bytes on 2026-12-20, with no doc comments. 15,422 × 1.1 = 16,964. The lens bar, with its shared choice and the render telemetry.
   // The measure is 16,490 bytes on 2026-12-20, with `mountLensBar` for the catalog of splay. The budget stays, because the entry fits.
   ["charts/lenses", 17_000],
@@ -111,6 +114,14 @@ const SCENE_BUDGETS: ReadonlyMap<string, number> = new Map([
   // Measured: 112,121 bytes on 2026-12-21, with no doc comments. 112,121 × 1.1 = 123,334. Each record is plain data with its preview.
   // The records of the charts are 54,376 bytes of it, in the same file as the entry `./charts/catalog`.
   ["catalog", 123_400],
+  // Measured: 57,359 bytes on 2026-12-22, with no doc comments. 57,359 × 1.1 = 63,095.
+  ["capacity", 63_100],
+  // Measured: 40,936 bytes on 2026-12-22, with no doc comments. 40,936 × 1.1 = 45,030.
+  ["capacity-stage", 45_100],
+  // Measured: 35,872 bytes on 2026-12-22, with no doc comments. 35,872 × 1.1 = 39,459.
+  ["markers", 39_500],
+  // Measured: 13,184 bytes on 2026-12-22, with no doc comments. 13,184 × 1.1 = 14,502.
+  ["marks", 14_600],
   // Measured: 191,580 bytes on 2026-12-21, with no doc comments. 191,580 × 1.1 = 210,738.
   ["scenes/capacity", 210_800],
   // Measured: 186,069 bytes on 2026-12-21, with no doc comments. 186,069 × 1.1 = 204,676.

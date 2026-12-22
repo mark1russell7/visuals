@@ -1,4 +1,6 @@
+import type { CapacityTheme } from "@mark1russell7/visuals/capacity-stage";
 import type { GlobeTheme } from "@mark1russell7/visuals/globe";
+import type { ArcsTheme, MarkersTheme } from "@mark1russell7/visuals/markers";
 import type { RoomTheme } from "./room-solids.ts";
 import type { ThreadTheme } from "./thread/looks.ts";
 
@@ -57,6 +59,24 @@ export function roomTheme(): RoomTheme {
     accent: color("--highlight-strong"),
     field: Array.from({ length: FIELD_COLORS }, (_, index) => color(`--field-${String(index + 1)}`)),
     fieldOpacity: 0.85,
+  };
+}
+
+/** The theme of the capacity demo: the colors of the marks of a capacity, of the signs and of the arcs. */
+export interface CapacityDemoTheme extends CapacityTheme, MarkersTheme, ArcsTheme {}
+
+/** This function makes the theme of the capacity demo from the colors of the page. The flat pictures use the same record. */
+export function capacityTheme(): CapacityDemoTheme {
+  return {
+    sky: "#ffffff",
+    ground: "#808080",
+    levels: { unknown: color("--level-unknown"), ok: color("--level-ok"), near: color("--level-near"), over: color("--level-over") },
+    held: color("--state-held"),
+    free: color("--state-free"),
+    track: color("--state-track"),
+    halo: color("--page"),
+    accent: color("--highlight-strong"),
+    field: [],
   };
 }
 

@@ -690,3 +690,48 @@ describe("fanTable", () => {
     );
   });
 });
+
+describe("a fan with utc", () => {
+  const MINUTE = 60_000;
+  const at = (text: string): number => Date.parse(text);
+  /** A fan with a step at each 5 minutes from a time that is not at a full unit. */
+  const clock = (from: number, count: number, length = 5 * MINUTE): Fan => ({ levels: [0.5], steps: Array.from({ length: count }, (_, index) => ({ x: from + index * length, values: [index] })), utc: true });
+
+  it("has its ticks at the quarters of the clock, and not at steps from the first time", () => {
+    const picture = fanPicture(clock(at("2026-12-22T09:52:00Z"), 13), SIZE);
+    expect(picture.xTicks.map((tick) => tick.text)).toEqual(["10:00", "10:15", "10:30", "10:45"]);
+  });
+
+  it("has each tick on a step of the clock, in the range, and no more ticks than the space permits", () => {
+    const steps = [1, 5, 15, 30, 60, 180, 360, 720, 1440, 2880, 10_080, 20_160].map((minutes) => minutes * MINUTE);
+    fc.assert(
+      fc.property(fc.integer({ min: 0, max: at("2060-01-01T00:00:00Z") }), fc.integer({ min: 10 * MINUTE, max: 14 * 24 * 60 * MINUTE }), fc.integer({ min: 160, max: 1600 }), (from, span, width) => {
+        const picture = fanPicture(clock(from, 2, span), { width, height: 240 });
+        expect(steps).toContain(picture.x.step);
+        const monday = picture.x.step % (7 * 1440 * MINUTE) === 0 ? 4 * 1440 * MINUTE : 0;
+        for (const tick of picture.x.ticks) {
+          expect((tick - monday) % picture.x.step).toBe(0);
+          expect(tick).toBeGreaterThanOrEqual(from);
+          expect(tick).toBeLessThanOrEqual(from + span);
+        }
+        expect(picture.xTicks.length).toBeGreaterThan(0);
+        expect(picture.xTicks.length).toBeLessThanOrEqual(11);
+      }),
+    );
+  });
+
+  it("has dates in the readout and the table, and the format of a page comes first", () => {
+    const fan = clock(at("2026-12-22T09:52:00Z"), 2);
+    expect(fanTable(fan).rows.map((row) => row[0])).toEqual(["Dec 22, 2026, 09:52 UTC", "Dec 22, 2026, 09:57 UTC"]);
+    expect(fanText(fan, fanReadout(fan, 0)!)).toBe("Dec 22, 2026, 09:52 UTC. Median: 0.");
+    expect(fanPicture(fan, SIZE, { format: { x: () => "time" } }).xTicks.every((tick) => tick.text === "time")).toBe(true);
+    const line: Fan = { ...fan, lines: [{ name: "Real", points: [{ x: at("2026-12-22T09:52:30Z"), y: 1 }] }] };
+    expect(fanFormat(line).x(at("2026-12-22T09:52:30Z"))).toBe("Dec 22, 2026, 09:52:30 UTC");
+  });
+
+  it("has a fault for an x that is not a time of a date", () => {
+    expect(faultsOf({ ...clock(9e15, 1), lines: [{ name: "Real", points: [{ x: -9e15, y: 1 }] }] })).toEqual([["number", "steps[0].x"], ["number", "lines[0].points[0].x"]]);
+    expect(faultsOf({ ...clock(9e15, 1), utc: false })).toEqual([]);
+    expect(fanPicture({ ...EMPTY, utc: true }, SIZE).xTicks).toEqual([]);
+  });
+});

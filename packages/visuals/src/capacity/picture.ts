@@ -68,10 +68,12 @@ interface Figure {
   readonly beside?: number;
 }
 
-type Paint = Readonly<Record<"level" | "held" | "free" | "track" | "accent", string>>;
+/** The checked colors of one picture. */
+export type Paint = Readonly<Record<"level" | "held" | "free" | "track" | "accent", string>>;
 
 /** This function gives the text of a coordinate with two decimals at most. */
-const n = (value: number): string => String(Number(value.toFixed(2)));
+export const coordinate = (value: number): string => String(Number(value.toFixed(2)));
+const n = coordinate;
 
 /** This function gives the lines of a hatch in a box, as the path of an SVG. The lines go up to the right. */
 export function hatchPath(x: number, y: number, w: number, h: number, step: number = 5): string {
@@ -86,7 +88,7 @@ export function hatchPath(x: number, y: number, w: number, h: number, step: numb
 }
 
 /** This function draws a part in its state. A used part is solid, a held part has a hatch, and a free part has only its line. */
-function stateBox(state: CapacityState, x: number, y: number, w: number, h: number, paint: Paint): string {
+export function stateBox(state: CapacityState, x: number, y: number, w: number, h: number, paint: Paint): string {
   if (state === "used") return `<rect data-state="used" x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="${paint.level}"/>`;
   // The line is in the box, so it does not go into the gap. A very thin part has a line of its width.
   const line = Math.min(1, w, h);
@@ -161,7 +163,7 @@ function beamFigure(mark: BeamMark, width: number, time: number, widest: number,
 }
 
 /** This function draws the sign of a level. Its shape comes from `levelShape`, as the sign of a marker on a stage. */
-function signOf(level: Level, x: number, y: number, radius: number, color: string): string {
+export function signOf(level: Level, x: number, y: number, radius: number, color: string): string {
   const shape = levelShape(level);
   if (shape === "disc") return `<circle data-sign="disc" cx="${n(x)}" cy="${n(y)}" r="${n(radius)}" fill="${color}"/>`;
   if (shape === "ring") return `<circle data-sign="ring" cx="${n(x)}" cy="${n(y)}" r="${n(radius * 0.76)}" fill="none" stroke="${color}" stroke-width="${n(radius * 0.48)}"/>`;

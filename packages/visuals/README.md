@@ -749,6 +749,7 @@ stage?.refresh();
 - A record with a highlight gets a larger sign, and a line of the color `accent` around it.
 - `signReach` gives the radius of a sign with its line. Give it to the field `clear` of a label.
 - The pick of a field gives the mark. `fieldValue` reads the value of a cell.
+- `createArcs` draws each link as an arc at all times. An arc is pale at its start and strong at its end. The option `style` gives a `solid`, `dashed` or `dotted` line.
 - The content draws the marks in the space of the stage. `transformMarks` moves the marks of a different space into it.
 
 ## The marks of a capacity
@@ -831,6 +832,39 @@ No state is in the color alone:
 - In the flat picture, a used part is solid, a held part has a hatch, and a free part has only its line.
 - On a stage, a held part is thinner than a used part, and a free part is clear. A used cell of a grid is tall, and a free cell is flat.
 
+## One record for a part in 2D and in 3D
+
+A part mark is a part of a system with a state and ports, for example a switch of a network. The flat form and the form in space use the same record.
+
+```ts
+import { drawPart, partBlock } from "@mark1russell7/visuals/capacity";
+import { createCapacity } from "@mark1russell7/visuals/capacity-stage";
+import { createMarkers } from "@mark1russell7/visuals/markers";
+import { checkParts, partPorts, portFrame, type PartMark } from "@mark1russell7/visuals/marks";
+
+const part: PartMark = {
+  type: "part",
+  record: "switch-1",
+  kind: "switch",
+  level: "ok",
+  label: "Switch 1",
+  frame: { at: { x: 0, y: 0, z: 0 }, out: up },
+  across: { x: 1, y: 0, z: 0 },
+  width: 2,
+  depth: 1,
+  height: 0.5,
+  state: "on", // "on", "waits" or "off"
+  ports: [{ id: "uplink", side: "back", at: 0.5, level: "ok", label: "Uplink" }],
+};
+checkParts([part]); // => []: the part has no fault
+const flat = drawPart(part, colors); // the plan as SVG, and the point of each port
+const solid = [createCapacity([partBlock(part)]), createMarkers(partPorts(part))]; // for `stackContents`
+```
+
+- The plan looks from above, and the front is at the bottom. Each port has the same place in the two forms.
+- A part that is on is solid. A part that waits has a hatch in the plan and is thin in space. A part that is off has only its line, or a clear box.
+- `portFrame` gives the end of a beam or of a link. A beam between two ports shows the traffic with moving pulses.
+
 ## The marks of a capacity on a stage
 
 ```ts
@@ -868,6 +902,45 @@ stage?.refresh();
 - A pick gives the mark and its distance. A record with a highlight gets a line around it in the color `accent`.
 - `show` hides the marks of a kind, and `capacityView` makes a view of some marks only.
 - The gap of a block is 2 pixels at each distance. The content calculates the blocks again only when the camera moves.
+
+### Lanes and gates
+
+`lanePaths` gives a path for each lane of a queue. The lanes start side by side, and each lane goes to its target with no crossing. `beltGate` puts a closed gate at the end of a belt.
+
+```ts
+import { beltGate, lanePaths } from "@mark1russell7/visuals/capacity";
+
+const lanes = lanePaths([{ record: "team-a", to: 12 }, { record: "team-b", to: 3 }, { record: "team-c" }], { tail: 0, bend: 10, turned: 20, end: 24 });
+const belts = lanes.map(({ record, path }) => ({ ...queue, record, path }));
+const gate = beltGate(belts[0] ?? queue, { record: "gate", kind: "gate", level: "over", label: "Closed", height: 1, thickness: 0.1 });
+```
+
+- The lanes with no target are at the left. The other lanes have the sequence of their targets.
+- Lanes with one target end side by side, with a smallest distance.
+- Use `slots` for the places at the end of a lane, and `slabContent` for a board of boxes.
+
+### Boxes in boxes
+
+A computer holds virtual machines, and a virtual machine holds jobs. `nestBox` gives the box of each of them in the box of its parent, and `createNest` draws them as clear glass.
+
+```ts
+import { flatNest, nestBox, nestMark, nestParents } from "@mark1russell7/visuals/capacity";
+import { createNest } from "@mark1russell7/visuals/capacity-stage";
+
+const host = nestBox(
+  { record: "computer-1", size: 64, children: [{ record: "vm-1", size: 32, children: [{ record: "job-1", size: 8 }] }, { record: "vm-2", size: 16 }] },
+  { x: 0, z: 0, w: 4, d: 2, h: 2 },
+);
+const boxes = flatNest([host]); // each box before the boxes in it
+const nest = createNest(
+  boxes.map((box) => nestMark(box, { kind: "box", level: "ok", label: box.record })),
+  nestParents([host]),
+);
+```
+
+- The length of a box is its part of the size of its parent, and `part` is its part of the height.
+- A box is always in its parent, with a margin, and two boxes in one parent do not touch. A small box keeps a smallest size.
+- The pick gives the deepest box below the pointer, and not the glass around it. `deepestNested` has the rule with no stage.
 
 ## A board of slabs
 
@@ -1021,6 +1094,7 @@ The stage fills its container, so give the container a size. `createPictureStage
 - A part of the picture stays in view: `keepRect` keeps 64 pixels of it in the free area.
 - A very large picture gets a smaller least zoom from `zoomLimitsFor`, so a person can show all of it.
 - `setInsets` tells the stage which parts of the picture the page covers. Each view uses the free area.
+- `setCovered` gives the covered parts as a list of rectangles. A name of a far view then shows between two controls.
 - `stackPictureContents` makes one content from layers, for example boxes below routes below labels.
 - The stage makes a picture only after a change. A content that continues to change gives true from `draw`.
 - A person who asks for less motion gets each view immediately.
@@ -1030,7 +1104,8 @@ The stage fills its container, so give the container a size. `createPictureStage
 | `setContent` | It shows a different content, and disposes the old content. |
 | `setTheme` | It changes the colors. |
 | `setView` | It moves the camera to a view: a name of the options, or an aim. |
-| `setInsets` | It sets the parts of the picture that the page covers. |
+| `setInsets` | It sets the parts of the picture that the page covers, from each edge. |
+| `setCovered` | It sets the covered parts as a list of rectangles, for the names of a far view. |
 | `zoomBy` | It changes the zoom by a factor at the middle of the free area, for the buttons of a page. |
 | `view`, `area` | They give the view of the camera, and the free area. |
 | `highlight`, `select` | They highlight records by their names, and select one record. |
@@ -2107,7 +2182,9 @@ createStepper(document.querySelector("#player")!, {
 });
 ```
 
-- The player has the buttons Play or Pause, Step and Reset. A tick function that gives `undefined` ends the process.
+- The player has the buttons Play or Pause, Back, Step and Reset. A tick function that gives `undefined` ends the process.
+- With the focus on a button, the left arrow goes one tick back and the right arrow goes one tick forward. `Home` goes to the start.
+- A step back plays the ticks from the start again, so give the player a pure tick function.
 - With `autoplay`, the player starts by itself. It waits for a person who asks for less motion.
 - A player out of view or on a hidden page does not tick.
 
@@ -2273,6 +2350,28 @@ createLine(document.body, { label: "Open items", data: { points: [{ time: 0, val
 - A scene has two more causes: `theme` and `context`. The cause `context` is the loss or the return of the WebGL context.
 - A scene has one more state: `fallback`. Its span has the status `ERROR`.
 
+### The telemetry of a stage
+
+A stage records the time of each picture on the main thread. `createStage` takes the option `telemetry`, and `stageTelemetry` gives it.
+
+```ts
+import { stageTelemetry } from "@mark1russell7/visuals/charts/otel";
+import { createStage } from "@mark1russell7/visuals/three";
+
+const stage = createStage(box, { content: capacity, theme, label: "A computer and its queue", telemetry: stageTelemetry("capacity") });
+```
+
+- The word of `stageTelemetry` is the attribute `visuals.stage.kind` of each signal. Use one of a small set of words.
+- Each picture gets a point of `visuals.stage.frame.duration`, in seconds.
+- A picture of 50 ms or longer is a long task of the page. It also gets a point of `visuals.stage.long_frames`.
+- The span `visuals.stage.start` goes from the start of the stage to the end of its first picture.
+- A content that throws gets a point of `visuals.stage.faults` and an error record. The error then goes to the browser as before.
+- A lost WebGL context gets the same two signals, with the type `WebGLContextLost`.
+- One stage writes at most 20 error records, so a content that throws in each picture does not fill the log.
+- No signal has a record name or a label of the page.
+- The mounts of the scenes give their `telemetry` and their `logger` to the stage. The kind is the id of the record.
+- `STAGE_METRICS`, `STAGE_START_SPAN` and `STAGE_ATTRIBUTES` give the names.
+
 ## The entries and the colors of the charts
 
 Each chart has an entry of its own. A page with no bundler loads only the chart that it shows.
@@ -2293,7 +2392,7 @@ Each chart has an entry of its own. A page with no bundler loads only the chart 
 | `/charts/timeline` | The timeline: the window of time of a page, its picture, its view, its mount function and the rows of a shape in a window. |
 | `/charts/core` | The parts that the charts share: the axes, the frame of a plot, the shared words and the selection of many viewers. |
 | `/charts` | Each name of the thirteen entries above. A page with a bundler imports from it. |
-| `/charts/otel` | `chartTelemetry`: the tracer and the meter of the charts from the providers of the page. It imports `@opentelemetry/api`. |
+| `/charts/otel` | `chartTelemetry` and `stageTelemetry`: the telemetry of the charts and of a stage from the providers of the page. It imports `@opentelemetry/api`. |
 | `/charts/catalog` | The records of the charts for a catalog of components. The line chart, the bar chart, the flow chart, the heat map, the lanes, the timeline, the lens bar and the rollout have a record. |
 
 - The build measures the JavaScript of each chart: its entry and the shared files that the entry loads.

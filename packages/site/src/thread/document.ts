@@ -25,11 +25,13 @@ export type ThreadBox = Omit<LayoutBox, "w" | "h"> & { readonly w?: number | und
  * - A box with `data.role: "landmark"` has the look of a topic: a large name that a far view names first. A group can have it too.
  * - An entry is a box with no box in it that is not a part, a topic or a panel. Its tag is its second kind.
  * - An entry can have `data.waits`: the id of who the entry waits on, for example a person. The entry stands out in the picture.
+ * - An entry, a message and a group can have `data.authorKind` and `data.author`: the author. `authorOf` in `author.ts` gives the badge of the card.
  * - An entry can have `data.image`: the address of an image, for example a small picture of the page of its `data.ref`.
  * - An entry with `data.topics: false` takes no topic. It only collects other boxes of the page, so its card shows no topics.
  * - A panel has `panel` as its first kind, and no parent. It is the place of a form of the page, next to the box of its `data.of`.
  * - An edge has `data.kind`: `reply`, `part`, `touches`, `relates` or `panel`. An edge `relates` can have `data.relation`.
  * - An edge of a sorter has also `data.state`, `data.rank`, `data.score`, `data.choice` and `data.by`.
+ * - An edge `touches` with the state `linked` joins an entry to one more topic. The topic with the state `chosen` is the home of the entry.
  * - An edge `panel` joins a box to its panel. It is a line of dashes, and it pulls no box.
  *
  * A box can contain other boxes, to each depth: each of them has it as `parent`.
@@ -51,6 +53,8 @@ export interface ThreadLegend {
   readonly relations?: readonly LegendName[] | undefined;
   /** The names of who an entry waits on: the ids of `data.waits`. With no name, the view shows the id. */
   readonly waits?: readonly LegendName[] | undefined;
+  /** The names of the kinds of authors that have one name for each box: the ids of `data.authorKind`, for example the owner of a page. */
+  readonly authors?: readonly LegendName[] | undefined;
 }
 
 /** The title of one id of a legend. */
@@ -74,8 +78,8 @@ export const EDGE_KINDS = ["reply", "part", "touches", "relates", "panel"] as co
 /** The kind of an edge of a thread document. */
 export type ThreadEdgeKind = (typeof EDGE_KINDS)[number];
 
-/** The states of an edge from a part to a topic. */
-export const CHOICE_STATES = ["proposed", "chosen", "refused"] as const;
+/** The states of an edge from a part to a topic. A part has one `chosen` topic, its home, and each other topic of it is `linked`. */
+export const CHOICE_STATES = ["proposed", "chosen", "linked", "refused"] as const;
 
 /** The state of an edge from a part to a topic. */
 export type ChoiceState = (typeof CHOICE_STATES)[number];
@@ -320,6 +324,11 @@ export function isProposal(edge: WithData): boolean {
   return edgeKind(edge) === "touches" && edgeState(edge) === "proposed";
 }
 
+/** This function tells if an edge links a part to a topic that is not its home. Such an edge pulls no box, and the topic does not count it. */
+export function isLinked(edge: WithData): boolean {
+  return edgeKind(edge) === "touches" && edgeState(edge) === "linked";
+}
+
 /** This function tells if an edge pulls its two ends together in the layout: a reply, a relation and a chosen topic. */
 export function isSpring(edge: WithData): boolean {
   const kind = edgeKind(edge);
@@ -360,7 +369,7 @@ export function topicCounts(edges: readonly LayoutEdge[]): Map<string, number> {
 
 /**
  * This function gives the state of the topic of each part, by the id of the part.
- * A part with no edge to a topic is not in the result.
+ * A part with no edge to a topic is not in the result. A link to a topic is not a choice, so it does not change the state.
  *
  * - `sorted`: the part has the first proposal of the sorter, the edge with the rank 1. A part with no rank also has this state.
  * - `changed`: the part has a topic, and the sorter proposed a different topic first.
@@ -375,7 +384,7 @@ export function partStates(edges: readonly LayoutEdge[]): Map<string, PartState>
    */
   const facts = new Map<string, { live: boolean; chosen: boolean; first: boolean; ranked: boolean }>();
   for (const edge of edges) {
-    if (edgeKind(edge) !== "touches") continue;
+    if (edgeKind(edge) !== "touches" || isLinked(edge)) continue;
     const part = choiceOf(edge);
     const rank = count(edge, "rank");
     const live = edgeState(edge) !== "refused";
@@ -398,6 +407,8 @@ export interface TopicChoice {
   readonly edge: LayoutEdge | undefined;
   /** This value is true for the topic that the part has. */
   readonly chosen: boolean;
+  /** This value is true for a topic that the part has a link to. */
+  readonly linked: boolean;
   /** The place of the topic in the list of the sorter, from 1. */
   readonly rank: number | undefined;
   /** The score of the sorter, from 0 to 1. */
@@ -408,13 +419,20 @@ export interface TopicChoice {
 
 /**
  * This function gives the topics that a sorter or a person gave to a part.
- * A chosen topic with no rank comes first, then the topics in the order of their ranks. A refused proposal is not in the result.
+ * A chosen topic with no rank comes first, then the topics in the order of their ranks, then the links with no rank.
+ * A refused proposal is not in the result.
  */
 export function choicesOf(edges: readonly LayoutEdge[], part: string): TopicChoice[] {
   const out: TopicChoice[] = [];
   for (const edge of edges) {
     if (edgeKind(edge) !== "touches" || edgeState(edge) === "refused" || choiceOf(edge) !== part) continue;
-    out.push({ target: edge.target, edge, chosen: isChosen(edge), rank: count(edge, "rank"), score: count(edge, "score"), by: field(edge, "by") });
+    out.push({ target: edge.target, edge, chosen: isChosen(edge), linked: isLinked(edge), rank: count(edge, "rank"), score: count(edge, "score"), by: field(edge, "by") });
   }
-  return out.sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0));
+  return out.sort(byRank);
+}
+
+/** This function compares two topics of a part for a sort: a home with no rank, then the ranks, then the links with no rank. */
+export function byRank(a: Pick<TopicChoice, "rank" | "linked">, b: Pick<TopicChoice, "rank" | "linked">): number {
+  const place = (choice: Pick<TopicChoice, "rank" | "linked">): number => choice.rank ?? (choice.linked ? Number.MAX_SAFE_INTEGER : 0);
+  return place(a) - place(b);
 }

@@ -15,12 +15,18 @@ import { caseIntervals, gateOf, limitVerdict, type Gate, type GateCaseOutcome, t
 /** The counts of the boxes of the documents. */
 export const SIZES = [100, 200, 400, 800] as const;
 
+/** The count of the boxes of the document of a push. */
+export const PUSH_BOXES = 500;
+
+/** The entry of the panel of a push. Its panel pushes a few boxes of one column, as most panels do. */
+export const PUSH_OF = "e5-5";
+
 /** The topics of one group of a document. A group has 25 boxes: its frame, 8 topics and 16 entries. */
 export const TOPICS = 8;
 const GROUP_BOXES = 25;
 
-/** The work that a case times: a new nested picture, a new flat picture, or the picture after a new grouping. */
-export const WORKS = ["nested", "flat", "regroup"] as const;
+/** The work that a case times: a new nested picture, a new flat picture, the picture after a new grouping, or the picture after a panel pushes boxes. */
+export const WORKS = ["nested", "flat", "regroup", "push"] as const;
 export type Work = (typeof WORKS)[number];
 
 /** One case of the gate. */
@@ -32,10 +38,11 @@ export interface PictureCase {
   readonly groups: number;
 }
 
-/** The cases of the gate. The new grouping has the smallest and the largest size only, because its time follows the nested picture. */
-export const CASES: readonly PictureCase[] = WORKS.flatMap((work) =>
-  SIZES.filter((boxes) => work !== "regroup" || boxes === SIZES[0] || boxes === SIZES[SIZES.length - 1]).map((boxes) => ({ id: `${work}-${String(boxes)}`, work, boxes, groups: boxes / GROUP_BOXES })),
-);
+/** The sizes of each work. The new grouping has the smallest and the largest size only, because its time follows the nested picture. */
+const SIZES_OF: Readonly<Record<Work, readonly number[]>> = { nested: SIZES, flat: SIZES, regroup: [100, 800], push: [PUSH_BOXES] };
+
+/** The cases of the gate. */
+export const CASES: readonly PictureCase[] = WORKS.flatMap((work) => SIZES_OF[work].map((boxes) => ({ id: `${work}-${String(boxes)}`, work, boxes, groups: boxes / GROUP_BOXES })));
 
 /** This function gives the case with the id `id`. An id that is not in `CASES` is an error. */
 export function caseOf(id: string | undefined): PictureCase {

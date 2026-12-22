@@ -1,6 +1,7 @@
+import fc from "fast-check";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fakeHost, type FakeElement } from "../../test/fake-page.ts";
-import { tickForward, tickStart } from "./stepper-model.ts";
+import { tickBack, tickForward, tickStart } from "./stepper-model.ts";
 import { createStepper } from "./stepper-view.ts";
 
 /** A count from 0 to 3: a pure process with an end. */
@@ -26,6 +27,59 @@ describe("the tick stepper", () => {
     let place = tickStart(COUNT);
     for (let at = 0; at < 5; at += 1) place = tickForward(COUNT, place);
     expect(place).toEqual({ state: 3, index: 3, next: undefined });
+  });
+
+  it("gives the place of before after a tick forward and a tick back, at each place of any process", () => {
+    fc.assert(
+      fc.property(fc.array(fc.integer({ min: 1, max: 9 }), { maxLength: 12 }), (steps) => {
+        // The state is a sum, and each tick adds a different number. Thus a wrong count of the ticks gives a different state.
+        const process = { start: 0, tick: (state: number, index: number) => (index < steps.length ? state + steps[index]! : undefined) };
+        let place = tickStart(process);
+        expect(tickBack(process, place)).toEqual(place);
+        for (const _ of steps) {
+          const next = tickForward(process, place);
+          expect(tickBack(process, next)).toEqual(place);
+          place = next;
+        }
+      }),
+    );
+  });
+
+  it("goes one tick back and forward with the buttons and with the keys, and gives the first tick again", () => {
+    vi.useFakeTimers();
+    const drawn: number[] = [];
+    const view = createStepper(timedHost() as unknown as HTMLElement, { label: "Count", ...COUNT, draw: (state) => drawn.push(state), interval: 100 });
+    const root = view.element as unknown as FakeElement;
+    const press = (key: string, held = {}): Event => {
+      const event = Object.assign(new Event("keydown", { cancelable: true }), { key, ...held });
+      root.dispatchEvent(event);
+      return event;
+    };
+    expect(["play", "back", "step", "reset"].map((name) => button(root, name).getAttribute("aria-keyshortcuts"))).toEqual([null, "ArrowLeft", "ArrowRight", "Home"]);
+    expect([button(root, "back").textContent, button(root, "back").disabled]).toEqual(["Back", true]);
+
+    button(root, "step").dispatchEvent(new Event("click"));
+    expect(button(root, "back").disabled).toBe(false);
+    button(root, "back").dispatchEvent(new Event("click"));
+    expect([drawn, view.index(), status(root), button(root, "back").disabled]).toEqual([[0, 1, 0], 0, "Tick 0", true]);
+
+    // A step back stops a player that plays. A step back at the start draws nothing.
+    view.play();
+    vi.advanceTimersByTime(200);
+    view.back();
+    expect([view.playing(), view.state()]).toEqual([false, 1]);
+    view.back();
+    view.back();
+    expect(drawn).toEqual([0, 1, 0, 1, 2, 1, 0]);
+
+    expect(press("ArrowRight").defaultPrevented).toBe(true);
+    press("ArrowRight");
+    press("ArrowLeft");
+    expect(view.index()).toBe(1);
+    press("Home");
+    expect(view.index()).toBe(0);
+    // A key of the browser or of no button stays with the page.
+    expect([press("ArrowRight", { altKey: true }).defaultPrevented, press("x").defaultPrevented, view.index()]).toEqual([false, false, 0]);
   });
 
   it("plays one tick at each interval, pauses, steps, resets and stops at the end", () => {

@@ -444,7 +444,7 @@ export interface LaneBarTexts {
   readonly end: string;
   readonly size: string;
   /** The text of the used part of the bar. A bar with no used part has no such text. */
-  readonly used: string | undefined;
+  readonly used?: string | undefined;
   /** The name of the state of the bar. With no `now`, a bar that is not planned has no state. */
   readonly state: string | undefined;
 }

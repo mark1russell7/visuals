@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dynamicImportTexts, exportFaults, ignoreFaults, OTEL_LOG, sceneFaults, type BuiltCode, type BuiltModule } from "./build-gates.ts";
+import { dynamicImportTexts, exportFaults, ignoreFaults, OTEL_LOG, sceneFaults, TELEMETRY_FILE, type BuiltCode, type BuiltModule } from "./build-gates.ts";
 
 /** This function gives a build of one chunk `log.js` with the code. */
 const build = (code: string): ReadonlyMap<string, BuiltCode> => new Map([["log.js", { code, imports: [], dynamicImports: [] }]]);
@@ -43,6 +43,13 @@ describe("ignoreFaults", () => {
   it("finds a fault when the chunk names the logger but has no import() of it that the gate reads", () => {
     const code = `const OTEL_LOG = "${OTEL_LOG}";\nconst load = (name) => import(/* @vite-ignore */ /* webpackIgnore: true */ name);`;
     expect(ignoreFaults(build(code))).toEqual([`The file log.js has the name ${OTEL_LOG}, but the gate finds no dynamic import of it.`]);
+  });
+
+  it("accepts a static import of the logger only in the entry of the telemetry", () => {
+    const chunk: BuiltCode = { code: `import { diagnostics } from "${OTEL_LOG}";`, imports: [OTEL_LOG], dynamicImports: [] };
+    expect(ignoreFaults(new Map([[TELEMETRY_FILE, chunk]]))).toEqual([]);
+    expect(ignoreFaults(new Map([["charts/line.js", chunk]]))).toHaveLength(1);
+    expect(ignoreFaults(new Map([[TELEMETRY_FILE, { ...chunk, imports: [] }]]))).toHaveLength(1);
   });
 
   it("reads only the .js files that name the logger", () => {

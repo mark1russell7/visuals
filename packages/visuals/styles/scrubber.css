@@ -10,13 +10,15 @@
  *   --scrubber-surface  the color behind the scrubber: the inner part of the handle
  *   --scrubber-focus    the outline of the part that has the keyboard
  *   --scrubber-time-width  the width of the text of the time, when the scrubber is one row
+ *
+ * With no color of its own, a scrubber takes the colors of the charts around it: --chart-ink, --chart-quiet, --chart-surface and --chart-focus.
  */
 .visuals-scrubber {
-  --_ink: var(--scrubber-ink, currentColor);
-  --_quiet: var(--scrubber-quiet, color-mix(in srgb, currentColor 68%, transparent));
+  --_ink: var(--scrubber-ink, var(--chart-ink, currentColor));
+  --_quiet: var(--scrubber-quiet, var(--chart-quiet, color-mix(in srgb, currentColor 68%, transparent)));
   --_line: var(--scrubber-line, color-mix(in srgb, currentColor 45%, transparent));
-  --_surface: var(--scrubber-surface, Canvas);
-  --_focus: var(--scrubber-focus, Highlight);
+  --_surface: var(--scrubber-surface, var(--chart-surface, Canvas));
+  --_focus: var(--scrubber-focus, var(--chart-focus, Highlight));
   --_thumb: 1.25rem;
   --scrubber-part: 0;
   container-type: inline-size;

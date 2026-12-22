@@ -398,12 +398,12 @@ describe("laneBarText", () => {
   });
 
   it("has no group and no state for a bar that does not have them", () => {
-    expect(laneBarText(lanesBars(one([bar(1, 2)]))[0] ?? { lane: "", name: "", group: undefined, start: "", end: "", size: "", used: undefined, state: undefined })).toBe("Lane. Bar: 1. 1 to 2.");
+    expect(laneBarText(lanesBars(one([bar(1, 2)]))[0] ?? { lane: "", name: "", group: undefined, start: "", end: "", size: "", state: undefined })).toBe("Lane. Bar: 1. 1 to 2.");
   });
 
   it("uses the words of the page", () => {
     const words: LanesWords = { ...LANES_WORDS, item: (name, value) => `${name} = ${value}`, span: (from, to) => `${from}-${to}` };
-    expect(laneBarText({ lane: "L", name: "N", group: "G", start: "1", end: "2", size: "3", used: undefined, state: "S" }, words)).toBe("L. N = 3. G. 1-2. S.");
+    expect(laneBarText({ lane: "L", name: "N", group: "G", start: "1", end: "2", size: "3", state: "S" }, words)).toBe("L. N = 3. G. 1-2. S.");
   });
 });
 
