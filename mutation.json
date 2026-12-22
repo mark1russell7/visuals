@@ -7,6 +7,7 @@
         "src/charts/**/*.ts",
         "!src/charts/**/*.test.ts",
         "!src/charts/bars.ts",
+        "!src/charts/bundle.ts",
         "!src/charts/catalog.ts",
         "!src/charts/chips.ts",
         "!src/charts/core.ts",

@@ -1254,6 +1254,200 @@ createBars: build/charts/bars.d.ts#createBars
 createSelection: build/selection.chunk.d.ts#createSelection
 mountBars: build/charts/bars.d.ts#mountBars
 
+## ./charts/bundle (build/charts/bundle.d.ts): names
+
+type AxisLimits: build/charts/bundle.d.ts#AxisLimits
+type AxisRule: build/charts/bundle.d.ts#AxisRule
+BARS_FAULT_CODES: build/charts/bundle.d.ts#BARS_FAULT_CODES
+BARS_LIMIT: build/charts/bundle.d.ts#BARS_LIMIT
+BARS_NARROW: build/charts/bundle.d.ts#BARS_NARROW
+BARS_SERIES_LIMIT: build/charts/bundle.d.ts#BARS_SERIES_LIMIT
+BARS_WORDS: build/charts/bundle.d.ts#BARS_WORDS
+type Bar: build/charts/bundle.d.ts#Bar
+type BarItem: build/charts/bundle.d.ts#BarItem
+type BarsCategory: build/charts/bundle.d.ts#BarsCategory
+type BarsCell: build/charts/bundle.d.ts#BarsCell
+type BarsChoice: build/charts/bundle.d.ts#BarsChoice
+type BarsData: build/charts/bundle.d.ts#BarsData
+type BarsDirection: build/charts/bundle.d.ts#BarsDirection
+type BarsEvent: build/charts/bundle.d.ts#BarsEvent
+type BarsFault: build/charts/bundle.d.ts#BarsFault
+type BarsFaultCode: build/charts/bundle.d.ts#BarsFaultCode
+type BarsForm: build/charts/bundle.d.ts#BarsForm
+type BarsFormat: build/charts/bundle.d.ts#BarsFormat
+type BarsLabel: build/charts/bundle.d.ts#BarsLabel
+type BarsLook: build/charts/bundle.d.ts#BarsLook
+type BarsModel: build/charts/bundle.d.ts#BarsModel
+type BarsModelOptions: build/charts/bundle.d.ts#BarsModelOptions
+type BarsMount: build/charts/bundle.d.ts#BarsMount
+type BarsMountInput: build/charts/bundle.d.ts#BarsMountInput
+type BarsOptions: build/charts/bundle.d.ts#BarsOptions
+type BarsPick: build/charts/bundle.d.ts#BarsPick
+type BarsPicked: build/charts/bundle.d.ts#BarsPicked
+type BarsPictureOptions: build/charts/bundle.d.ts#BarsPictureOptions
+type BarsProps: build/charts/bundle.d.ts#BarsProps
+type BarsReferenceMark: build/charts/bundle.d.ts#BarsReferenceMark
+type BarsSelected: build/charts/bundle.d.ts#BarsSelected
+type BarsSet: build/charts/bundle.d.ts#BarsSet
+type BarsTable: build/charts/bundle.d.ts#BarsTable
+type BarsView: build/charts/bundle.d.ts#BarsView
+type BarsWords: build/charts/bundle.d.ts#BarsWords
+CHART_LOGGER: build/charts/bundle.d.ts#CHART_LOGGER
+CHART_LOG_ATTRIBUTES: build/charts/bundle.d.ts#CHART_LOG_ATTRIBUTES
+CHART_METRICS: build/charts/bundle.d.ts#CHART_METRICS
+CHART_OMISSION_MESSAGE: build/charts/bundle.d.ts#CHART_OMISSION_MESSAGE
+CHART_RENDER_ATTRIBUTES: build/charts/bundle.d.ts#CHART_RENDER_ATTRIBUTES
+CHART_RENDER_SPAN: build/charts/bundle.d.ts#CHART_RENDER_SPAN
+CHART_SCOPE: build/charts/bundle.d.ts#CHART_SCOPE
+CHART_WORDS: build/charts/bundle.d.ts#CHART_WORDS
+type ChartAttributes: build/charts/bundle.d.ts#ChartAttributes
+type ChartAxis: build/charts/bundle.d.ts#ChartAxis
+type ChartCounter: build/charts/bundle.d.ts#ChartCounter
+type ChartHistogram: build/charts/bundle.d.ts#ChartHistogram
+type ChartInset: build/charts/bundle.d.ts#ChartInset
+type ChartLogger: build/charts/bundle.d.ts#ChartLogger
+type ChartMeter: build/charts/bundle.d.ts#ChartMeter
+type ChartMetricOptions: build/charts/bundle.d.ts#ChartMetricOptions
+type ChartMount: build/charts/bundle.d.ts#ChartMount
+type ChartMountInput: build/charts/bundle.d.ts#ChartMountInput
+type ChartOmission: build/charts/bundle.d.ts#ChartOmission
+type ChartReference: build/charts/bundle.d.ts#ChartReference
+type ChartRender: build/charts/bundle.d.ts#ChartRender
+type ChartRenderCause: build/charts/bundle.d.ts#ChartRenderCause
+type ChartRenderFacts: build/charts/bundle.d.ts#ChartRenderFacts
+type ChartSelection: build/charts/bundle.d.ts#ChartSelection
+type ChartSize: build/charts/bundle.d.ts#ChartSize
+type ChartSpan: build/charts/bundle.d.ts#ChartSpan
+type ChartTelemetry: build/charts/bundle.d.ts#ChartTelemetry
+type ChartTheme: build/charts/bundle.d.ts#ChartTheme
+type ChartTick: build/charts/bundle.d.ts#ChartTick
+type ChartTracer: build/charts/bundle.d.ts#ChartTracer
+type ChartWords: build/charts/bundle.d.ts#ChartWords
+LINE_FAULT_CODES: build/charts/bundle.d.ts#LINE_FAULT_CODES
+LINE_INSET: build/charts/bundle.d.ts#LINE_INSET
+LINE_SERIES_LIMIT: build/charts/bundle.d.ts#LINE_SERIES_LIMIT
+LINE_WORDS: build/charts/bundle.d.ts#LINE_WORDS
+type LineBand: build/charts/bundle.d.ts#LineBand
+type LineChoice: build/charts/bundle.d.ts#LineChoice
+type LineData: build/charts/bundle.d.ts#LineData
+type LineDifference: build/charts/bundle.d.ts#LineDifference
+type LineDifferenceChoice: build/charts/bundle.d.ts#LineDifferenceChoice
+type LineDifferencePlot: build/charts/bundle.d.ts#LineDifferencePlot
+type LineEdge: build/charts/bundle.d.ts#LineEdge
+type LineFault: build/charts/bundle.d.ts#LineFault
+type LineFaultCode: build/charts/bundle.d.ts#LineFaultCode
+type LineFormat: build/charts/bundle.d.ts#LineFormat
+type LineKnot: build/charts/bundle.d.ts#LineKnot
+type LineLook: build/charts/bundle.d.ts#LineLook
+type LineMark: build/charts/bundle.d.ts#LineMark
+type LineModel: build/charts/bundle.d.ts#LineModel
+type LineModelOptions: build/charts/bundle.d.ts#LineModelOptions
+type LineMount: build/charts/bundle.d.ts#LineMount
+type LineMountInput: build/charts/bundle.d.ts#LineMountInput
+type LineNames: build/charts/bundle.d.ts#LineNames
+type LineOptions: build/charts/bundle.d.ts#LineOptions
+type LinePair: build/charts/bundle.d.ts#LinePair
+type LinePictureOptions: build/charts/bundle.d.ts#LinePictureOptions
+type LinePoint: build/charts/bundle.d.ts#LinePoint
+type LineProps: build/charts/bundle.d.ts#LineProps
+type LineReadout: build/charts/bundle.d.ts#LineReadout
+type LineReferenceMark: build/charts/bundle.d.ts#LineReferenceMark
+type LineSeries: build/charts/bundle.d.ts#LineSeries
+type LineSet: build/charts/bundle.d.ts#LineSet
+type LineTable: build/charts/bundle.d.ts#LineTable
+type LineTexts: build/charts/bundle.d.ts#LineTexts
+type LineView: build/charts/bundle.d.ts#LineView
+type LineWords: build/charts/bundle.d.ts#LineWords
+SELECTION_WORDS: build/charts/bundle.d.ts#SELECTION_WORDS
+SHAPE_TABLES: build/charts/bundle.d.ts#SHAPE_TABLES
+SHAPE_TABLE_FAULT_CODES: build/charts/bundle.d.ts#SHAPE_TABLE_FAULT_CODES
+SHAPE_TABLE_WORDS: build/charts/bundle.d.ts#SHAPE_TABLE_WORDS
+type Selection: build/charts/bundle.d.ts#Selection
+type SelectionWords: build/charts/bundle.d.ts#SelectionWords
+type ShapeCell: build/charts/bundle.d.ts#ShapeCell
+type ShapeLink: build/charts/bundle.d.ts#ShapeLink
+type ShapePoint: build/charts/bundle.d.ts#ShapePoint
+type ShapeRecord: build/charts/bundle.d.ts#ShapeRecord
+type ShapeTable: build/charts/bundle.d.ts#ShapeTable
+type ShapeTableColumn: build/charts/bundle.d.ts#ShapeTableColumn
+type ShapeTableFault: build/charts/bundle.d.ts#ShapeTableFault
+type ShapeTableFaultCode: build/charts/bundle.d.ts#ShapeTableFaultCode
+type ShapeTableField: build/charts/bundle.d.ts#ShapeTableField
+type ShapeTableKind: build/charts/bundle.d.ts#ShapeTableKind
+type ShapeTableLook: build/charts/bundle.d.ts#ShapeTableLook
+type ShapeTableOptions: build/charts/bundle.d.ts#ShapeTableOptions
+type ShapeTableOrder: build/charts/bundle.d.ts#ShapeTableOrder
+type ShapeTablePart: build/charts/bundle.d.ts#ShapeTablePart
+type ShapeTablePartSpec: build/charts/bundle.d.ts#ShapeTablePartSpec
+type ShapeTableRow: build/charts/bundle.d.ts#ShapeTableRow
+type ShapeTableSort: build/charts/bundle.d.ts#ShapeTableSort
+type ShapeTableSpec: build/charts/bundle.d.ts#ShapeTableSpec
+type ShapeTableView: build/charts/bundle.d.ts#ShapeTableView
+type ShapeTableWords: build/charts/bundle.d.ts#ShapeTableWords
+TIME_LIMIT: build/charts/bundle.d.ts#TIME_LIMIT
+type TableMount: build/charts/bundle.d.ts#TableMount
+type TableMountInput: build/charts/bundle.d.ts#TableMountInput
+type TableProps: build/charts/bundle.d.ts#TableProps
+type TableRows: build/charts/bundle.d.ts#TableRows
+type TimeAxis: build/charts/bundle.d.ts#TimeAxis
+type TimeUnit: build/charts/bundle.d.ts#TimeUnit
+type UsedLimits: build/charts/bundle.d.ts#UsedLimits
+axisPart: build/charts/bundle.d.ts#axisPart
+axisText: build/charts/bundle.d.ts#axisText
+barAt: build/charts/bundle.d.ts#barAt
+barText: build/charts/bundle.d.ts#barText
+barsDirection: build/charts/bundle.d.ts#barsDirection
+barsFormat: build/charts/bundle.d.ts#barsFormat
+barsModel: build/charts/bundle.d.ts#barsModel
+barsName: build/charts/bundle.d.ts#barsName
+barsOmissions: build/charts/bundle.d.ts#barsOmissions
+barsPicture: build/charts/bundle.d.ts#barsPicture
+barsSet: build/charts/bundle.d.ts#barsSet
+barsTable: build/charts/bundle.d.ts#barsTable
+barsText: build/charts/bundle.d.ts#barsText
+checkBars: build/charts/bundle.d.ts#checkBars
+checkLine: build/charts/bundle.d.ts#checkLine
+createBars: build/charts/bundle.d.ts#createBars
+createLine: build/charts/bundle.d.ts#createLine
+createSelection: build/charts/bundle.d.ts#createSelection
+createShapeTable: build/charts/bundle.d.ts#createShapeTable
+drawnReferences: build/charts/bundle.d.ts#drawnReferences
+fixedAxis: build/charts/bundle.d.ts#fixedAxis
+isShapeLink: build/charts/bundle.d.ts#isShapeLink
+lineAt: build/charts/bundle.d.ts#lineAt
+lineFormat: build/charts/bundle.d.ts#lineFormat
+lineModel: build/charts/bundle.d.ts#lineModel
+lineNames: build/charts/bundle.d.ts#lineNames
+lineOmissions: build/charts/bundle.d.ts#lineOmissions
+linePicture: build/charts/bundle.d.ts#linePicture
+lineReadout: build/charts/bundle.d.ts#lineReadout
+lineSet: build/charts/bundle.d.ts#lineSet
+lineTable: build/charts/bundle.d.ts#lineTable
+lineText: build/charts/bundle.d.ts#lineText
+lineTimeAt: build/charts/bundle.d.ts#lineTimeAt
+logOmissions: build/charts/bundle.d.ts#logOmissions
+mountBars: build/charts/bundle.d.ts#mountBars
+mountLine: build/charts/bundle.d.ts#mountLine
+mountTable: build/charts/bundle.d.ts#mountTable
+nextShapeTableSort: build/charts/bundle.d.ts#nextShapeTableSort
+niceAxis: build/charts/bundle.d.ts#niceAxis
+plotOf: build/charts/bundle.d.ts#plotOf
+referenceOmissions: build/charts/bundle.d.ts#referenceOmissions
+renderTelemetry: build/charts/bundle.d.ts#renderTelemetry
+shapeCellText: build/charts/bundle.d.ts#shapeCellText
+shapeLinkHref: build/charts/bundle.d.ts#shapeLinkHref
+shapeLinkOf: build/charts/bundle.d.ts#shapeLinkOf
+shapeTableGaps: build/charts/bundle.d.ts#shapeTableGaps
+shapeTableRows: build/charts/bundle.d.ts#shapeTableRows
+tableOf: build/charts/bundle.d.ts#tableOf
+tickStep: build/charts/bundle.d.ts#tickStep
+tightAxis: build/charts/bundle.d.ts#tightAxis
+timeAxis: build/charts/bundle.d.ts#timeAxis
+timeTexts: build/charts/bundle.d.ts#timeTexts
+timeTicks: build/charts/bundle.d.ts#timeTicks
+usedLimits: build/charts/bundle.d.ts#usedLimits
+valueText: build/charts/bundle.d.ts#valueText
+
 ## ./charts/catalog (build/charts/catalog.d.ts): names
 
 BARS_RECORD: build/charts/catalog.d.ts#BARS_RECORD
@@ -4547,6 +4741,1072 @@ export declare function createBars(container: HTMLElement, options: BarsOptions)
 
 ### build/charts/bars.d.ts#mountBars
 export declare function mountBars(element: HTMLElement, input: BarsMountInput): BarsMount;
+
+### build/charts/bundle.d.ts#AxisLimits
+interface AxisLimits {
+  readonly min?: number | undefined;
+  readonly max?: number | undefined;
+}
+
+### build/charts/bundle.d.ts#AxisRule
+interface AxisRule {
+  readonly floor?: number | undefined;
+  readonly whole?: boolean | undefined;
+}
+
+### build/charts/bundle.d.ts#BARS_FAULT_CODES
+export declare const BARS_FAULT_CODES: readonly ["number", "name", "series"];
+
+### build/charts/bundle.d.ts#BARS_LIMIT
+export declare const BARS_LIMIT = 12;
+
+### build/charts/bundle.d.ts#BARS_NARROW
+export declare const BARS_NARROW = 480;
+
+### build/charts/bundle.d.ts#BARS_SERIES_LIMIT
+export declare const BARS_SERIES_LIMIT = 3;
+
+### build/charts/bundle.d.ts#BARS_WORDS
+export declare const BARS_WORDS: BarsWords;
+
+### build/charts/bundle.d.ts#Bar
+interface Bar {
+  readonly category: number;
+  readonly series: number;
+  readonly value: number;
+  readonly items: readonly number[];
+  readonly box: Rect;
+  readonly from: number;
+  readonly to: number;
+  readonly last: boolean;
+  readonly marked: boolean;
+}
+
+### build/charts/bundle.d.ts#BarItem
+interface BarItem {
+  readonly name: string;
+  readonly value: number;
+  readonly series?: string | null | undefined;
+}
+
+### build/charts/bundle.d.ts#BarsCategory
+interface BarsCategory {
+  readonly names: readonly string[];
+  readonly other: boolean;
+  readonly cells: readonly (BarsCell | undefined)[];
+  readonly total: number;
+  readonly note: string | undefined;
+}
+
+### build/charts/bundle.d.ts#BarsCell
+interface BarsCell {
+  readonly value: number;
+  readonly items: readonly number[];
+}
+
+### build/charts/bundle.d.ts#BarsChoice
+interface BarsChoice {
+  readonly limit?: number | undefined;
+  readonly sort?: "data" | "value" | undefined;
+  readonly references?: readonly ChartReference[] | undefined;
+  readonly marked?: string | undefined;
+  readonly notes?: Readonly<Record<string, string>> | undefined;
+}
+
+### build/charts/bundle.d.ts#BarsData
+interface BarsData {
+  readonly items: readonly BarItem[];
+}
+
+### build/charts/bundle.d.ts#BarsDirection
+type BarsDirection = "up" | "flat";
+
+### build/charts/bundle.d.ts#BarsEvent
+type BarsEvent = [event: "pick", payload: BarsPicked] | [event: "select", payload: BarsSelected];
+
+### build/charts/bundle.d.ts#BarsFault
+interface BarsFault {
+  readonly code: BarsFaultCode;
+  readonly part: string;
+  readonly message: string;
+}
+
+### build/charts/bundle.d.ts#BarsFaultCode
+type BarsFaultCode = (typeof BARS_FAULT_CODES)[number];
+
+### build/charts/bundle.d.ts#BarsForm
+interface BarsForm {
+  readonly stacked?: boolean | undefined;
+  readonly whole?: boolean | undefined;
+  readonly values?: AxisLimits | undefined;
+}
+
+### build/charts/bundle.d.ts#BarsFormat
+interface BarsFormat {
+  readonly value?: ((value: number) => string) | undefined;
+}
+
+### build/charts/bundle.d.ts#BarsLabel
+interface BarsLabel {
+  readonly text: string;
+  readonly x: number;
+  readonly y: number;
+  readonly align: ChartTick["align"];
+  readonly box: Rect;
+}
+
+### build/charts/bundle.d.ts#BarsLook
+interface BarsLook extends BarsForm, BarsChoice {
+  readonly label?: string | undefined;
+  readonly direction?: BarsDirection | "auto" | undefined;
+  readonly format?: BarsFormat | undefined;
+}
+
+### build/charts/bundle.d.ts#BarsModel
+interface BarsModel {
+  readonly size: ChartSize;
+  readonly direction: BarsDirection;
+  readonly plot: Rect;
+  readonly axis: ChartAxis;
+  readonly grid: readonly number[];
+  readonly zero: number;
+  readonly bars: readonly Bar[];
+  readonly names: readonly BarsLabel[];
+  readonly values: readonly BarsLabel[];
+  readonly ticks: readonly BarsLabel[];
+  readonly references: readonly BarsReferenceMark[];
+}
+
+### build/charts/bundle.d.ts#BarsModelOptions
+interface BarsModelOptions extends BarsPictureOptions, BarsChoice {
+  readonly size: ChartSize;
+}
+
+### build/charts/bundle.d.ts#BarsMount
+interface BarsMount {
+  update(rows: BarsData | null | undefined, props?: BarsProps | null): void;
+  destroy(): void;
+}
+
+### build/charts/bundle.d.ts#BarsMountInput
+interface BarsMountInput {
+  readonly props?: BarsProps | null | undefined;
+  readonly rows?: BarsData | null | undefined;
+  readonly emit?: ((...event: BarsEvent) => void) | undefined;
+  readonly logger?: ChartLogger | undefined;
+  readonly selection?: ChartSelection<BarItem> | undefined;
+}
+
+### build/charts/bundle.d.ts#BarsOptions
+interface BarsOptions extends BarsLook {
+  readonly label: string;
+  readonly data: BarsData;
+  readonly words?: Partial<BarsWords> | undefined;
+  readonly onBar?: ((bar: BarsPick | undefined) => void) | undefined;
+  readonly onSelect?: ((bar: BarsPick) => void) | undefined;
+  readonly selection?: ChartSelection<BarItem> | undefined;
+  readonly logger?: ChartLogger | undefined;
+}
+
+### build/charts/bundle.d.ts#BarsPick
+interface BarsPick {
+  readonly names: readonly string[];
+  readonly series: string | null;
+}
+
+### build/charts/bundle.d.ts#BarsPicked
+interface BarsPicked {
+  readonly names: readonly string[] | null;
+  readonly series: string | null;
+}
+
+### build/charts/bundle.d.ts#BarsPictureOptions
+interface BarsPictureOptions extends BarsForm {
+  readonly direction?: BarsDirection | "auto" | undefined;
+  readonly format?: BarsFormat | undefined;
+  readonly words?: BarsWords | undefined;
+  readonly measure?: ((text: string) => number) | undefined;
+}
+
+### build/charts/bundle.d.ts#BarsProps
+interface BarsProps {
+  readonly label?: string | undefined;
+  readonly stacked?: boolean | undefined;
+  readonly limit?: number | undefined;
+  readonly sort?: "data" | "value" | undefined;
+  readonly direction?: BarsDirection | "auto" | undefined;
+  readonly whole?: boolean | undefined;
+  readonly references?: readonly ChartReference[] | undefined;
+  readonly marked?: string | undefined;
+  readonly notes?: Readonly<Record<string, string>> | undefined;
+  readonly values?: AxisLimits | undefined;
+}
+
+### build/charts/bundle.d.ts#BarsReferenceMark
+interface BarsReferenceMark {
+  readonly index: number;
+  readonly name: string;
+  readonly value: number;
+  readonly alert: boolean;
+  readonly at: number;
+  readonly path: string;
+  readonly label: BarsLabel;
+}
+
+### build/charts/bundle.d.ts#BarsSelected
+interface BarsSelected {
+  readonly names: readonly string[];
+  readonly series: string | null;
+}
+
+### build/charts/bundle.d.ts#BarsSet
+interface BarsSet {
+  readonly series: readonly string[];
+  readonly categories: readonly BarsCategory[];
+  readonly marked: number | undefined;
+  readonly references: readonly ChartReference[];
+}
+
+### build/charts/bundle.d.ts#BarsTable
+interface BarsTable {
+  readonly head: readonly string[];
+  readonly rows: readonly (readonly string[])[];
+}
+
+### build/charts/bundle.d.ts#BarsView
+interface BarsView {
+  readonly element: HTMLElement;
+  data(): BarsData;
+  faults(): readonly BarsFault[];
+  setData(data: BarsData, look?: BarsLook): void;
+  bar(): BarsPick | undefined;
+  setBar(bar: BarsPick | undefined): void;
+  dispose(): void;
+}
+
+### build/charts/bundle.d.ts#BarsWords
+interface BarsWords extends ChartWords {
+  readonly value: string;
+  readonly name: string;
+  readonly other: (count: number) => string;
+  readonly total: string;
+  readonly marked: string;
+  readonly note: string;
+}
+
+### build/charts/bundle.d.ts#CHART_LOGGER
+export declare const CHART_LOGGER = "@mark1russell7/visuals/charts";
+
+### build/charts/bundle.d.ts#CHART_LOG_ATTRIBUTES
+export declare const CHART_LOG_ATTRIBUTES: {
+  readonly kind: "visuals.chart.kind";
+  readonly label: "visuals.chart.label";
+  readonly part: "visuals.chart.part";
+  readonly reason: "visuals.chart.reason";
+};
+
+### build/charts/bundle.d.ts#CHART_METRICS
+export declare const CHART_METRICS: {
+  readonly renders: "visuals.chart.renders";
+  readonly duration: "visuals.chart.render.duration";
+};
+
+### build/charts/bundle.d.ts#CHART_OMISSION_MESSAGE
+export declare const CHART_OMISSION_MESSAGE = "The chart does not draw a part of its options.";
+
+### build/charts/bundle.d.ts#CHART_RENDER_ATTRIBUTES
+export declare const CHART_RENDER_ATTRIBUTES: {
+  readonly kind: "visuals.chart.kind";
+  readonly cause: "visuals.chart.cause";
+  readonly state: "visuals.chart.state";
+  readonly marks: "visuals.chart.marks";
+  readonly error: "error.type";
+};
+
+### build/charts/bundle.d.ts#CHART_RENDER_SPAN
+export declare const CHART_RENDER_SPAN = "visuals.chart.render";
+
+### build/charts/bundle.d.ts#CHART_SCOPE
+export declare const CHART_SCOPE = "@mark1russell7/visuals/charts";
+
+### build/charts/bundle.d.ts#CHART_WORDS
+export declare const CHART_WORDS: ChartWords;
+
+### build/charts/bundle.d.ts#ChartAttributes
+type ChartAttributes = Readonly<Record<string, string | number>>;
+
+### build/charts/bundle.d.ts#ChartAxis
+interface ChartAxis {
+  readonly min: number;
+  readonly max: number;
+  readonly step: number;
+  readonly ticks: readonly number[];
+}
+
+### build/charts/bundle.d.ts#ChartCounter
+interface ChartCounter {
+  add(value: number, attributes?: ChartAttributes): void;
+}
+
+### build/charts/bundle.d.ts#ChartHistogram
+interface ChartHistogram {
+  record(value: number, attributes?: ChartAttributes): void;
+}
+
+### build/charts/bundle.d.ts#ChartInset
+interface ChartInset {
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+  readonly left: number;
+}
+
+### build/charts/bundle.d.ts#ChartLogger
+interface ChartLogger {
+  warn(message: string, attributes: Readonly<Record<string, string>>): void;
+}
+
+### build/charts/bundle.d.ts#ChartMeter
+interface ChartMeter {
+  createCounter(name: string, options?: ChartMetricOptions): ChartCounter;
+  createHistogram(name: string, options?: ChartMetricOptions): ChartHistogram;
+}
+
+### build/charts/bundle.d.ts#ChartMetricOptions
+interface ChartMetricOptions {
+  readonly unit?: string;
+  readonly description?: string;
+  readonly advice?: {
+    readonly explicitBucketBoundaries?: number[];
+  };
+}
+
+### build/charts/bundle.d.ts#ChartMount
+interface ChartMount<Rows, Props> {
+  update(rows: Rows | null | undefined, props?: Props | null): void;
+  destroy(): void;
+}
+
+### build/charts/bundle.d.ts#ChartMountInput
+interface ChartMountInput<Props, Rows, Emit = (event: never, payload: never) => void> {
+  readonly props?: Props | null | undefined;
+  readonly rows?: Rows | null | undefined;
+  readonly emit?: Emit | undefined;
+  readonly theme?: ChartTheme | undefined;
+  readonly logger?: ChartLogger | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
+}
+
+### build/charts/bundle.d.ts#ChartOmission
+interface ChartOmission {
+  readonly part: string;
+  readonly message: string;
+}
+
+### build/charts/bundle.d.ts#ChartReference
+interface ChartReference {
+  readonly name: string;
+  readonly value: number;
+  readonly alert?: boolean | undefined;
+}
+
+### build/charts/bundle.d.ts#ChartRender
+type ChartRender = (cause: ChartRenderCause, run: () => ChartRenderFacts) => void;
+
+### build/charts/bundle.d.ts#ChartRenderCause
+type ChartRenderCause = "create" | "data" | "size" | "order" | "theme" | "context";
+
+### build/charts/bundle.d.ts#ChartRenderFacts
+interface ChartRenderFacts {
+  readonly state: string;
+  readonly marks: number;
+}
+
+### build/charts/bundle.d.ts#ChartSelection
+interface ChartSelection<Row> {
+  readonly model: Selection;
+  readonly keys: (row: Row, index: number) => readonly string[];
+  readonly words?: Partial<SelectionWords> | undefined;
+}
+
+### build/charts/bundle.d.ts#ChartSize
+interface ChartSize {
+  readonly width: number;
+  readonly height: number;
+}
+
+### build/charts/bundle.d.ts#ChartSpan
+interface ChartSpan {
+  setAttributes(attributes: ChartAttributes): unknown;
+  setStatus(status: {
+    readonly code: number;
+    readonly message?: string;
+  }): unknown;
+  recordException(exception: Error | string): unknown;
+  end(): void;
+}
+
+### build/charts/bundle.d.ts#ChartTelemetry
+interface ChartTelemetry {
+  readonly tracer?: ChartTracer | undefined;
+  readonly meter?: ChartMeter | undefined;
+}
+
+### build/charts/bundle.d.ts#ChartTheme
+type ChartTheme = "light" | "dark";
+
+### build/charts/bundle.d.ts#ChartTick
+interface ChartTick {
+  readonly value: number;
+  readonly at: number;
+  readonly text: string;
+  readonly align: "start" | "middle" | "end";
+}
+
+### build/charts/bundle.d.ts#ChartTracer
+interface ChartTracer {
+  startSpan(name: string, options?: {
+    readonly attributes?: ChartAttributes;
+  }): ChartSpan;
+}
+
+### build/charts/bundle.d.ts#ChartWords
+interface ChartWords {
+  readonly span: (from: string, to: string) => string;
+  readonly item: (name: string, value: string) => string;
+  readonly empty: string;
+  readonly fault: (message: string) => string;
+}
+
+### build/charts/bundle.d.ts#LINE_FAULT_CODES
+export declare const LINE_FAULT_CODES: readonly ["number", "time", "band", "series", "difference"];
+
+### build/charts/bundle.d.ts#LINE_INSET
+export declare const LINE_INSET: ChartInset;
+
+### build/charts/bundle.d.ts#LINE_SERIES_LIMIT
+export declare const LINE_SERIES_LIMIT = 3;
+
+### build/charts/bundle.d.ts#LINE_WORDS
+export declare const LINE_WORDS: LineWords;
+
+### build/charts/bundle.d.ts#LineBand
+interface LineBand {
+  readonly from: number;
+  readonly to: number;
+}
+
+### build/charts/bundle.d.ts#LineChoice
+interface LineChoice extends LineDifferenceChoice {
+  readonly series?: readonly string[] | undefined;
+  readonly references?: readonly ChartReference[] | undefined;
+}
+
+### build/charts/bundle.d.ts#LineData
+interface LineData {
+  readonly points: readonly LinePoint[];
+}
+
+### build/charts/bundle.d.ts#LineDifference
+interface LineDifference {
+  readonly names: LinePair;
+  readonly points: readonly {
+    readonly time: number;
+    readonly value: number;
+  }[];
+}
+
+### build/charts/bundle.d.ts#LineDifferenceChoice
+interface LineDifferenceChoice {
+  readonly difference?: LinePair | undefined;
+}
+
+### build/charts/bundle.d.ts#LineDifferencePlot
+interface LineDifferencePlot {
+  readonly plot: Rect;
+  readonly y: ChartAxis;
+  readonly yTicks: readonly ChartTick[];
+  readonly places: readonly Point[];
+  readonly path: string;
+  readonly zero: number;
+}
+
+### build/charts/bundle.d.ts#LineEdge
+interface LineEdge {
+  readonly x: number;
+  readonly top: number;
+  readonly bottom: number;
+}
+
+### build/charts/bundle.d.ts#LineFault
+interface LineFault {
+  readonly code: LineFaultCode;
+  readonly part: string;
+  readonly message: string;
+}
+
+### build/charts/bundle.d.ts#LineFaultCode
+type LineFaultCode = (typeof LINE_FAULT_CODES)[number];
+
+### build/charts/bundle.d.ts#LineFormat
+interface LineFormat {
+  readonly x?: ((time: number) => string) | undefined;
+  readonly y?: ((value: number) => string) | undefined;
+}
+
+### build/charts/bundle.d.ts#LineKnot
+interface LineKnot {
+  readonly time: number;
+  readonly value: number;
+  readonly band: LineBand | undefined;
+}
+
+### build/charts/bundle.d.ts#LineLook
+interface LineLook extends AxisRule, LineChoice, Pick<LinePictureOptions, "dashed" | "times" | "values"> {
+  readonly label?: string | undefined;
+  readonly format?: LineFormat | undefined;
+  readonly zero?: boolean | undefined;
+}
+
+### build/charts/bundle.d.ts#LineMark
+interface LineMark {
+  readonly places: readonly Point[];
+  readonly path: string;
+  readonly edges: readonly LineEdge[];
+  readonly band: string;
+  readonly dashed: boolean;
+}
+
+### build/charts/bundle.d.ts#LineModel
+interface LineModel {
+  readonly size: ChartSize;
+  readonly plot: Rect;
+  readonly x: TimeAxis;
+  readonly y: ChartAxis;
+  readonly xTicks: readonly ChartTick[];
+  readonly yTicks: readonly ChartTick[];
+  readonly lines: readonly LineMark[];
+  readonly difference: LineDifferencePlot | undefined;
+  readonly times: readonly number[];
+  readonly zero: number | undefined;
+  readonly references: readonly LineReferenceMark[];
+}
+
+### build/charts/bundle.d.ts#LineModelOptions
+interface LineModelOptions extends LinePictureOptions, LineChoice {
+  readonly size: ChartSize;
+}
+
+### build/charts/bundle.d.ts#LineMount
+interface LineMount {
+  update(rows: LineData | null | undefined, props?: LineProps | null): void;
+  destroy(): void;
+}
+
+### build/charts/bundle.d.ts#LineMountInput
+interface LineMountInput {
+  readonly props?: LineProps | null | undefined;
+  readonly rows?: LineData | null | undefined;
+  readonly emit?: ((event: "pick", payload: {
+    readonly time: number | null;
+  }) => void) | undefined;
+  readonly logger?: ChartLogger | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
+  readonly selection?: ChartSelection<LinePoint> | undefined;
+}
+
+### build/charts/bundle.d.ts#LineNames
+interface LineNames {
+  readonly series: readonly string[];
+  readonly bands: readonly (string | undefined)[];
+  readonly difference: string | undefined;
+  readonly references: readonly string[];
+}
+
+### build/charts/bundle.d.ts#LineOptions
+interface LineOptions extends LineLook {
+  readonly label: string;
+  readonly data: LineData;
+  readonly words?: Partial<LineWords> | undefined;
+  readonly onTime?: ((time: number | undefined) => void) | undefined;
+  readonly selection?: ChartSelection<LinePoint> | undefined;
+  readonly logger?: ChartLogger | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
+}
+
+### build/charts/bundle.d.ts#LinePair
+type LinePair = readonly [string, string];
+
+### build/charts/bundle.d.ts#LinePictureOptions
+interface LinePictureOptions extends AxisRule {
+  readonly inset?: Partial<ChartInset> | undefined;
+  readonly format?: LineFormat | undefined;
+  readonly zero?: boolean | undefined;
+  readonly dashed?: readonly string[] | undefined;
+  readonly times?: AxisLimits | undefined;
+  readonly values?: AxisLimits | undefined;
+}
+
+### build/charts/bundle.d.ts#LinePoint
+interface LinePoint {
+  readonly time: number;
+  readonly value: number;
+  readonly series?: string | null | undefined;
+  readonly lo?: number | null | undefined;
+  readonly hi?: number | null | undefined;
+}
+
+### build/charts/bundle.d.ts#LineProps
+interface LineProps {
+  readonly label?: string | undefined;
+  readonly zero?: boolean | undefined;
+  readonly floor?: number | undefined;
+  readonly whole?: boolean | undefined;
+  readonly difference?: LinePair | undefined;
+  readonly references?: readonly ChartReference[] | undefined;
+  readonly series?: readonly string[] | undefined;
+  readonly dashed?: readonly string[] | undefined;
+  readonly times?: AxisLimits | undefined;
+  readonly values?: AxisLimits | undefined;
+}
+
+### build/charts/bundle.d.ts#LineReadout
+interface LineReadout {
+  readonly index: number;
+  readonly time: number;
+  readonly values: readonly (LineKnot | undefined)[];
+  readonly difference: number | undefined;
+}
+
+### build/charts/bundle.d.ts#LineReferenceMark
+interface LineReferenceMark {
+  readonly index: number;
+  readonly name: string;
+  readonly value: number;
+  readonly alert: boolean;
+  readonly y: number;
+  readonly path: string;
+  readonly label: Point;
+}
+
+### build/charts/bundle.d.ts#LineSeries
+interface LineSeries {
+  readonly name: string;
+  readonly knots: readonly LineKnot[];
+}
+
+### build/charts/bundle.d.ts#LineSet
+interface LineSet {
+  readonly series: readonly LineSeries[];
+  readonly times: readonly number[];
+  readonly difference: LineDifference | undefined;
+  readonly references: readonly ChartReference[];
+}
+
+### build/charts/bundle.d.ts#LineTable
+interface LineTable {
+  readonly head: readonly string[];
+  readonly rows: readonly (readonly string[])[];
+}
+
+### build/charts/bundle.d.ts#LineTexts
+interface LineTexts {
+  readonly x: (time: number) => string;
+  readonly y: (value: number) => string;
+  readonly difference: (value: number) => string;
+}
+
+### build/charts/bundle.d.ts#LineView
+interface LineView {
+  readonly element: HTMLElement;
+  data(): LineData;
+  faults(): readonly LineFault[];
+  setData(data: LineData, look?: LineLook): void;
+  time(): number | undefined;
+  setTime(time: number | undefined): void;
+  dispose(): void;
+}
+
+### build/charts/bundle.d.ts#LineWords
+interface LineWords extends ChartWords {
+  readonly value: string;
+  readonly time: string;
+  readonly band: (name: string) => string;
+  readonly difference: (first: string, second: string) => string;
+}
+
+### build/charts/bundle.d.ts#SELECTION_WORDS
+export declare const SELECTION_WORDS: SelectionWords;
+
+### build/charts/bundle.d.ts#SHAPE_TABLES
+export declare const SHAPE_TABLES: Readonly<Record<string, ShapeTableSpec>>;
+
+### build/charts/bundle.d.ts#SHAPE_TABLE_FAULT_CODES
+export declare const SHAPE_TABLE_FAULT_CODES: readonly ["shape", "data", "part", "row"];
+
+### build/charts/bundle.d.ts#SHAPE_TABLE_WORDS
+export declare const SHAPE_TABLE_WORDS: ShapeTableWords;
+
+### build/charts/bundle.d.ts#Selection
+interface Selection {
+  keys(): ReadonlySet<string>;
+  has(key: string): boolean;
+  set(keys: Iterable<string>): void;
+  add(keys: Iterable<string>): void;
+  clear(): void;
+  listen(listener: (keys: ReadonlySet<string>) => void): () => void;
+}
+
+### build/charts/bundle.d.ts#SelectionWords
+interface SelectionWords {
+  readonly all: string;
+  readonly some: string;
+}
+
+### build/charts/bundle.d.ts#ShapeCell
+type ShapeCell = string | number | boolean | ShapePoint | ShapeLink | null;
+
+### build/charts/bundle.d.ts#ShapeLink
+interface ShapeLink {
+  readonly href: string;
+  readonly text: string;
+}
+
+### build/charts/bundle.d.ts#ShapePoint
+interface ShapePoint {
+  readonly lat: number;
+  readonly lon: number;
+}
+
+### build/charts/bundle.d.ts#ShapeRecord
+interface ShapeRecord {
+  readonly id: string;
+  readonly parts: readonly {
+    readonly name: string;
+    readonly optional?: boolean;
+    readonly fields: readonly {
+      readonly name: string;
+      readonly kind: string;
+      readonly optional?: boolean;
+    }[];
+  }[];
+}
+
+### build/charts/bundle.d.ts#ShapeTable
+interface ShapeTable {
+  readonly shape: string;
+  readonly title: string;
+  readonly parts: readonly ShapeTablePart[];
+  readonly faults: readonly ShapeTableFault[];
+}
+
+### build/charts/bundle.d.ts#ShapeTableColumn
+interface ShapeTableColumn {
+  readonly field: string;
+  readonly name: string;
+  readonly kind: ShapeTableKind;
+}
+
+### build/charts/bundle.d.ts#ShapeTableFault
+interface ShapeTableFault {
+  readonly code: ShapeTableFaultCode;
+  readonly part: string;
+  readonly message: string;
+}
+
+### build/charts/bundle.d.ts#ShapeTableFaultCode
+type ShapeTableFaultCode = (typeof SHAPE_TABLE_FAULT_CODES)[number];
+
+### build/charts/bundle.d.ts#ShapeTableField
+interface ShapeTableField {
+  readonly field: string;
+  readonly name: string;
+  readonly kind: ShapeTableKind;
+  readonly optional?: boolean;
+}
+
+### build/charts/bundle.d.ts#ShapeTableKind
+type ShapeTableKind = "number" | "text" | "key" | "time" | "point" | "link" | "value";
+
+### build/charts/bundle.d.ts#ShapeTableLook
+interface ShapeTableLook {
+  readonly shape?: string | undefined;
+  readonly label?: string | undefined;
+}
+
+### build/charts/bundle.d.ts#ShapeTableOptions
+interface ShapeTableOptions {
+  readonly shape: string;
+  readonly data: unknown;
+  readonly label: string;
+  readonly cell?: ((value: ShapeCell, column: ShapeTableColumn) => string | undefined) | undefined;
+  readonly read?: ((shape: string, data: unknown) => ShapeTable) | undefined;
+  readonly words?: Partial<ShapeTableWords> | undefined;
+  readonly selection?: ChartSelection<ShapeTableRow> | undefined;
+  readonly sortable?: boolean | undefined;
+  readonly filterable?: boolean | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
+}
+
+### build/charts/bundle.d.ts#ShapeTableOrder
+interface ShapeTableOrder {
+  readonly sort?: ShapeTableSort | undefined;
+  readonly filter?: string | undefined;
+}
+
+### build/charts/bundle.d.ts#ShapeTablePart
+interface ShapeTablePart {
+  readonly name: string;
+  readonly title: string;
+  readonly columns: readonly ShapeTableColumn[];
+  readonly rows: readonly (readonly ShapeCell[])[];
+}
+
+### build/charts/bundle.d.ts#ShapeTablePartSpec
+interface ShapeTablePartSpec {
+  readonly name: string;
+  readonly title: string;
+  readonly optional?: boolean;
+  readonly columns: readonly ShapeTableField[];
+}
+
+### build/charts/bundle.d.ts#ShapeTableRow
+interface ShapeTableRow {
+  readonly part: string;
+  readonly cells: readonly ShapeCell[];
+}
+
+### build/charts/bundle.d.ts#ShapeTableSort
+interface ShapeTableSort {
+  readonly field: string;
+  readonly descending?: boolean | undefined;
+}
+
+### build/charts/bundle.d.ts#ShapeTableSpec
+interface ShapeTableSpec {
+  readonly title: string;
+  readonly parts: readonly ShapeTablePartSpec[];
+}
+
+### build/charts/bundle.d.ts#ShapeTableView
+interface ShapeTableView {
+  readonly element: HTMLElement;
+  table(): ShapeTable;
+  setData(data: unknown, look?: ShapeTableLook): void;
+  dispose(): void;
+}
+
+### build/charts/bundle.d.ts#ShapeTableWords
+interface ShapeTableWords {
+  readonly item: (name: string, title: string) => string;
+  readonly empty: string;
+  readonly fault: (message: string) => string;
+  readonly filter: string;
+  readonly found: (kept: number, total: number) => string;
+}
+
+### build/charts/bundle.d.ts#TIME_LIMIT
+export declare const TIME_LIMIT = 864e13;
+
+### build/charts/bundle.d.ts#TableMount
+type TableMount = ChartMount<TableRows, TableProps>;
+
+### build/charts/bundle.d.ts#TableMountInput
+type TableMountInput = ChartMountInput<TableProps, TableRows>;
+
+### build/charts/bundle.d.ts#TableProps
+interface TableProps {
+  readonly label?: string | undefined;
+  readonly sortable?: boolean | undefined;
+  readonly filterable?: boolean | undefined;
+}
+
+### build/charts/bundle.d.ts#TableRows
+interface TableRows {
+  readonly rows: readonly Readonly<Record<string, unknown>>[];
+}
+
+### build/charts/bundle.d.ts#TimeAxis
+interface TimeAxis extends ChartAxis {
+  readonly unit: TimeUnit;
+}
+
+### build/charts/bundle.d.ts#TimeUnit
+type TimeUnit = "ms" | "second" | "minute" | "hour" | "day" | "month" | "year";
+
+### build/charts/bundle.d.ts#UsedLimits
+interface UsedLimits {
+  readonly min: number | undefined;
+  readonly max: number | undefined;
+  readonly omissions: readonly ChartOmission[];
+}
+
+### build/charts/bundle.d.ts#axisPart
+export declare function axisPart(axis: ChartAxis, value: number): number;
+
+### build/charts/bundle.d.ts#axisText
+export declare function axisText(axis: ChartAxis, value: number): string;
+
+### build/charts/bundle.d.ts#barAt
+export declare function barAt(model: BarsModel, place: Point): number | undefined;
+
+### build/charts/bundle.d.ts#barText
+export declare function barText(set: BarsSet, category: number, series: number, form?: BarsForm & {
+  readonly format?: BarsFormat | undefined;
+}, words?: BarsWords): string;
+
+### build/charts/bundle.d.ts#barsDirection
+export declare function barsDirection(set: BarsSet, width: number, options?: BarsPictureOptions): BarsDirection;
+
+### build/charts/bundle.d.ts#barsFormat
+export declare function barsFormat(set: BarsSet, format?: BarsFormat): (value: number) => string;
+
+### build/charts/bundle.d.ts#barsModel
+export declare function barsModel(data: BarsData, options: BarsModelOptions): BarsModel;
+
+### build/charts/bundle.d.ts#barsName
+export declare const barsName: (category: BarsCategory, words?: BarsWords) => string;
+
+### build/charts/bundle.d.ts#barsOmissions
+export declare function barsOmissions(set: BarsSet, options?: BarsForm & BarsChoice): readonly ChartOmission[];
+
+### build/charts/bundle.d.ts#barsPicture
+export declare function barsPicture(set: BarsSet, size: ChartSize, options?: BarsPictureOptions): BarsModel;
+
+### build/charts/bundle.d.ts#barsSet
+export declare function barsSet(data: BarsData, choice?: BarsChoice): BarsSet;
+
+### build/charts/bundle.d.ts#barsTable
+export declare function barsTable(data: BarsData, format?: BarsFormat, words?: BarsWords, choice?: BarsChoice): BarsTable;
+
+### build/charts/bundle.d.ts#barsText
+export declare function barsText(set: BarsSet, format?: BarsFormat, words?: BarsWords): string;
+
+### build/charts/bundle.d.ts#checkBars
+export declare function checkBars(data: BarsData): readonly BarsFault[];
+
+### build/charts/bundle.d.ts#checkLine
+export declare function checkLine(data: LineData, choice?: LineChoice): readonly LineFault[];
+
+### build/charts/bundle.d.ts#createBars
+export declare function createBars(container: HTMLElement, options: BarsOptions): BarsView;
+
+### build/charts/bundle.d.ts#createLine
+export declare function createLine(container: HTMLElement, options: LineOptions): LineView;
+
+### build/charts/bundle.d.ts#createSelection
+export declare function createSelection(keys?: Iterable<string>): Selection;
+
+### build/charts/bundle.d.ts#createShapeTable
+export declare function createShapeTable(container: HTMLElement, options: ShapeTableOptions): ShapeTableView;
+
+### build/charts/bundle.d.ts#drawnReferences
+export declare function drawnReferences(references: readonly ChartReference[] | undefined): readonly ChartReference[];
+
+### build/charts/bundle.d.ts#fixedAxis
+export declare function fixedAxis(axis: ChartAxis, min?: number, max?: number): ChartAxis;
+
+### build/charts/bundle.d.ts#isShapeLink
+export declare const isShapeLink: (cell: ShapeCell) => cell is ShapeLink;
+
+### build/charts/bundle.d.ts#lineAt
+export declare function lineAt(series: LineSeries, time: number): LineKnot | undefined;
+
+### build/charts/bundle.d.ts#lineFormat
+export declare function lineFormat(set: LineSet, format?: LineFormat): LineTexts;
+
+### build/charts/bundle.d.ts#lineModel
+export declare function lineModel(data: LineData, options: LineModelOptions): LineModel;
+
+### build/charts/bundle.d.ts#lineNames
+export declare function lineNames(set: LineSet, words?: LineWords): LineNames;
+
+### build/charts/bundle.d.ts#lineOmissions
+export declare function lineOmissions(set: LineSet, options?: LinePictureOptions & LineChoice): readonly ChartOmission[];
+
+### build/charts/bundle.d.ts#linePicture
+export declare function linePicture(set: LineSet, size: ChartSize, options?: LinePictureOptions): LineModel;
+
+### build/charts/bundle.d.ts#lineReadout
+export declare function lineReadout(set: LineSet, index: number): LineReadout | undefined;
+
+### build/charts/bundle.d.ts#lineSet
+export declare function lineSet(data: LineData, choice?: LineChoice): LineSet;
+
+### build/charts/bundle.d.ts#lineTable
+export declare function lineTable(set: LineSet, format?: LineFormat, words?: LineWords): LineTable;
+
+### build/charts/bundle.d.ts#lineText
+export declare function lineText(set: LineSet, readout: LineReadout, format?: LineFormat, words?: LineWords): string;
+
+### build/charts/bundle.d.ts#lineTimeAt
+export declare function lineTimeAt(model: LineModel, x: number): number | undefined;
+
+### build/charts/bundle.d.ts#logOmissions
+export declare function logOmissions(kind: string, label: string, omissions: readonly ChartOmission[], logger?: ChartLogger, message?: string): Promise<void>;
+
+### build/charts/bundle.d.ts#mountBars
+export declare function mountBars(element: HTMLElement, input: BarsMountInput): BarsMount;
+
+### build/charts/bundle.d.ts#mountLine
+export declare function mountLine(element: HTMLElement, input: LineMountInput): LineMount;
+
+### build/charts/bundle.d.ts#mountTable
+export declare function mountTable(element: HTMLElement, input: TableMountInput): TableMount;
+
+### build/charts/bundle.d.ts#nextShapeTableSort
+export declare function nextShapeTableSort(sort: ShapeTableSort | undefined, field: string): ShapeTableSort | undefined;
+
+### build/charts/bundle.d.ts#niceAxis
+export declare function niceAxis(low: number, high: number, count?: number, rule?: AxisRule): ChartAxis;
+
+### build/charts/bundle.d.ts#plotOf
+export declare function plotOf(size: ChartSize, inset: ChartInset): Rect;
+
+### build/charts/bundle.d.ts#referenceOmissions
+export declare function referenceOmissions(references: readonly ChartReference[] | undefined): readonly ChartOmission[];
+
+### build/charts/bundle.d.ts#renderTelemetry
+export declare function renderTelemetry(kind: string, telemetry: ChartTelemetry | undefined): ChartRender;
+
+### build/charts/bundle.d.ts#shapeCellText
+export declare function shapeCellText(cell: ShapeCell, column: ShapeTableColumn): string;
+
+### build/charts/bundle.d.ts#shapeLinkHref
+export declare function shapeLinkHref(value: unknown): string | undefined;
+
+### build/charts/bundle.d.ts#shapeLinkOf
+export declare function shapeLinkOf(value: unknown): ShapeLink | undefined;
+
+### build/charts/bundle.d.ts#shapeTableGaps
+export declare function shapeTableGaps(shapes: readonly ShapeRecord[]): readonly string[];
+
+### build/charts/bundle.d.ts#shapeTableRows
+export declare function shapeTableRows(part: ShapeTablePart, order?: ShapeTableOrder, text?: (cell: ShapeCell, column: ShapeTableColumn) => string): readonly number[];
+
+### build/charts/bundle.d.ts#tableOf
+export declare function tableOf(shape: string, data: unknown, known?: ShapeTableSpec | undefined): ShapeTable;
+
+### build/charts/bundle.d.ts#tickStep
+export declare function tickStep(span: number, count: number): number;
+
+### build/charts/bundle.d.ts#tightAxis
+export declare function tightAxis(low: number, high: number, count?: number): ChartAxis;
+
+### build/charts/bundle.d.ts#timeAxis
+export declare function timeAxis(low: number, high: number, count?: number): TimeAxis;
+
+### build/charts/bundle.d.ts#timeTexts
+export declare function timeTexts(times: readonly number[]): (time: number) => string;
+
+### build/charts/bundle.d.ts#timeTicks
+export declare function timeTicks(unit: TimeUnit): (time: number) => string;
+
+### build/charts/bundle.d.ts#usedLimits
+export declare function usedLimits(limits: AxisLimits | undefined, low: number, high: number, part: string, floor?: number): UsedLimits;
+
+### build/charts/bundle.d.ts#valueText
+export declare function valueText(axis: ChartAxis, value: number): string;
 
 ### build/charts/catalog.d.ts#BARS_RECORD
 export declare const BARS_RECORD: {

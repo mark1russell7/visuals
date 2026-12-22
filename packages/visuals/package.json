@@ -54,6 +54,7 @@
     "./orbits": "./src/orbits.ts",
     "./charts": "./src/charts.ts",
     "./charts/bars": "./src/charts/bars.ts",
+    "./charts/bundle": "./src/charts/bundle.ts",
     "./charts/catalog": "./src/charts/catalog.ts",
     "./charts/chips": "./src/charts/chips.ts",
     "./charts/core": "./src/charts/core.ts",
@@ -236,6 +237,11 @@
         "types": "./build/charts/bars.d.ts",
         "import": "./build/charts/bars.js",
         "default": "./build/charts/bars.js"
+      },
+      "./charts/bundle": {
+        "types": "./build/charts/bundle.d.ts",
+        "import": "./build/charts/bundle.js",
+        "default": "./build/charts/bundle.js"
       },
       "./charts/catalog": {
         "types": "./build/charts/catalog.d.ts",
