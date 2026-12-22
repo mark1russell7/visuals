@@ -1,3 +1,4 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { fakeHost, type FakeElement } from "../../test/fake-page.ts";
 import { ROLLOUT_BINS, checkRollout, rolloutRidges, rolloutRows, type Rollout } from "./rollout-model.ts";
@@ -21,6 +22,24 @@ describe("the rollout explorer", () => {
     const heavy = rolloutRows(ROLLOUT, 10);
     expect(heavy.map((row) => row.best)).toEqual([true, false]);
     expect([heavy[0]!.regret, heavy[1]!.regret, heavy[0]!.p50]).toEqual([0, 42, 30]);
+  });
+
+  it("gives two policies the difference of their mean costs as the difference of their opportunity costs", () => {
+    const measure = fc.integer({ min: 0, max: 50 });
+    // One future: the delay and the wait with the item, and the delay and the wait without it.
+    const futures = fc.array(fc.tuple(measure, measure, measure, measure), { minLength: 1, maxLength: 20 });
+    fc.assert(
+      fc.property(futures, fc.integer({ min: 0, max: 9 }), (list, weight) => {
+        const at = (column: 0 | 1 | 2 | 3): number[] => list.map((future) => future[column]);
+        const [held, free] = rolloutRows({ policies: [{ id: "with", name: "With", delay: at(0), wait: at(1) }, { id: "without", name: "Without", delay: at(2), wait: at(3) }] }, weight);
+        const mean = (values: readonly number[]): number => values.reduce((sum, value) => sum + value, 0) / values.length;
+        const more = list.map(([delay, wait, delayFree, waitFree]) => weight * delay + wait - (weight * delayFree + waitFree));
+        expect(held!.regret - free!.regret).toBeCloseTo(mean(more), 6);
+        // In each future, one of the two choices is the best one. Thus each choice loses only its own futures.
+        expect(held!.regret).toBeCloseTo(mean(more.map((value) => Math.max(value, 0))), 6);
+        expect(free!.regret).toBeCloseTo(mean(more.map((value) => Math.max(-value, 0))), 6);
+      }),
+    );
   });
 
   it("gives a tie an equal part of the wins, and each policy a ridge on one axis", () => {

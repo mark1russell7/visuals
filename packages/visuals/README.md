@@ -2150,7 +2150,9 @@ createStepper(document.querySelector("#player")!, {
 });
 ```
 
-- The player has the buttons Play or Pause, Step and Reset. A tick function that gives `undefined` ends the process.
+- The player has the buttons Play or Pause, Back, Step and Reset. A tick function that gives `undefined` ends the process.
+- With the focus on a button, the left arrow goes one tick back and the right arrow goes one tick forward. `Home` goes to the start.
+- A step back plays the ticks from the start again, so give the player a pure tick function.
 - With `autoplay`, the player starts by itself. It waits for a person who asks for less motion.
 - A player out of view or on a hidden page does not tick.
 

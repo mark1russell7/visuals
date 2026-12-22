@@ -1234,6 +1234,7 @@ shapeTableRows: build/charts/table.d.ts#shapeTableRows
 shapeTimes: build/charts/timeline.d.ts#shapeTimes
 spanCounts: build/charts/timeline.d.ts#spanCounts
 tableOf: build/charts/table.d.ts#tableOf
+tickBack: build/charts/stepper.d.ts#tickBack
 tickForward: build/charts/stepper.d.ts#tickForward
 tickStart: build/charts/stepper.d.ts#tickStart
 tickStep: build/axis.chunk.d.ts#tickStep
@@ -1952,6 +1953,7 @@ type TickPlace: build/charts/stepper.d.ts#TickPlace
 type TickProcess: build/charts/stepper.d.ts#TickProcess
 createStepper: build/charts/stepper.d.ts#createStepper
 mountStepper: build/charts/stepper.d.ts#mountStepper
+tickBack: build/charts/stepper.d.ts#tickBack
 tickForward: build/charts/stepper.d.ts#tickForward
 tickStart: build/charts/stepper.d.ts#tickStart
 
@@ -10255,6 +10257,7 @@ interface StepperView<S> {
   play(): void;
   pause(): void;
   step(): void;
+  back(): void;
   reset(): void;
   dispose(): void;
 }
@@ -10264,6 +10267,7 @@ interface StepperWords {
   readonly play: string;
   readonly pause: string;
   readonly step: string;
+  readonly back: string;
   readonly reset: string;
   readonly at: (index: number, end: boolean) => string;
   readonly fault: (message: string) => string;
@@ -10287,6 +10291,9 @@ export declare function createStepper<S>(container: HTMLElement, options: Steppe
 
 ### build/charts/stepper.d.ts#mountStepper
 export declare function mountStepper(element: HTMLElement, input: StepperMountInput): StepperMount;
+
+### build/charts/stepper.d.ts#tickBack
+export declare function tickBack<S>(process: TickProcess<S>, place: TickPlace<S>): TickPlace<S>;
 
 ### build/charts/stepper.d.ts#tickForward
 export declare function tickForward<S>(process: TickProcess<S>, place: TickPlace<S>): TickPlace<S>;
