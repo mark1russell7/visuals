@@ -1,5 +1,5 @@
 /**
- * The propagation gate of rigor-testkit on each transport of the procedures `charts.fan`, `charts.lanes`, `charts.queue`, `charts.held` and `capacity.text`.
+ * The propagation gate of rigor-testkit on each transport of the procedures `charts.fan`, `charts.lanes`, `charts.queue`, `charts.held`, `capacity.text` and `tokens.place`.
  * One context id goes from the caller to the spans, the log records and the metrics. The context is the one of otel-ts, as in a service.
  * The gate also sends a call on a broken copy of each transport, and that call must fail.
  *
@@ -43,6 +43,7 @@ const CALLS: readonly GateCall[] = [
   ...["fan", "lanes", "queue"].map((name): GateCall => ({ path: ["charts", name], input: inputOf(name), faults: [] })),
   { path: ["charts", "held"], input: { bars: [] }, faults: 0 },
   { path: ["capacity", "text"], input: { marks: [] }, faults: [] },
+  { path: ["tokens", "place"], input: { tokens: [], time: 0 }, faults: [] },
 ];
 const nameOf = ({ path }: GateCall): string => path.join(".");
 

@@ -159,13 +159,13 @@ regionView: build/space.chunk.d.ts#regionView
 
 ## ./marks (build/marks.d.ts): names
 
-ARC_SHAPES: build/arcs.chunk.d.ts#ARC_SHAPES
-ARC_STYLES: build/arcs.chunk.d.ts#ARC_STYLES
-type ArcBeam: build/arcs.chunk.d.ts#ArcBeam
-type ArcOptions: build/arcs.chunk.d.ts#ArcOptions
-type ArcShape: build/arcs.chunk.d.ts#ArcShape
-type ArcStyle: build/arcs.chunk.d.ts#ArcStyle
-DIRECTION_TOLERANCE: build/part.chunk.d.ts#DIRECTION_TOLERANCE
+ARC_SHAPES: build/tokens.chunk.d.ts#ARC_SHAPES
+ARC_STYLES: build/tokens.chunk.d.ts#ARC_STYLES
+type ArcBeam: build/tokens.chunk.d.ts#ArcBeam
+type ArcOptions: build/tokens.chunk.d.ts#ArcOptions
+type ArcShape: build/tokens.chunk.d.ts#ArcShape
+type ArcStyle: build/tokens.chunk.d.ts#ArcStyle
+DIRECTION_TOLERANCE: build/tokens.chunk.d.ts#DIRECTION_TOLERANCE
 type FieldMark: build/mark.chunk.d.ts#FieldMark
 type FieldScale: build/mark.chunk.d.ts#FieldScale
 type Frame: build/mark.chunk.d.ts#Frame
@@ -195,10 +195,19 @@ type PointMark: build/mark.chunk.d.ts#PointMark
 type RunMark: build/mark.chunk.d.ts#RunMark
 SHAPE_OUTLINES: build/mark.chunk.d.ts#SHAPE_OUTLINES
 type ShapeOutline: build/mark.chunk.d.ts#ShapeOutline
-arcBeams: build/arcs.chunk.d.ts#arcBeams
-arcPoints: build/arcs.chunk.d.ts#arcPoints
+type TokenFault: build/tokens.chunk.d.ts#TokenFault
+type TokenFaultCode: build/tokens.chunk.d.ts#TokenFaultCode
+type TokenHop: build/tokens.chunk.d.ts#TokenHop
+type TokenLink: build/tokens.chunk.d.ts#TokenLink
+type TokenLinkOptions: build/tokens.chunk.d.ts#TokenLinkOptions
+type TokenMark: build/tokens.chunk.d.ts#TokenMark
+type TokenPlace: build/tokens.chunk.d.ts#TokenPlace
+type TokenTiming: build/tokens.chunk.d.ts#TokenTiming
+arcBeams: build/tokens.chunk.d.ts#arcBeams
+arcPoints: build/tokens.chunk.d.ts#arcPoints
 checkMarks: build/marks.d.ts#checkMarks
 checkParts: build/part.chunk.d.ts#checkParts
+checkTokens: build/tokens.chunk.d.ts#checkTokens
 fieldCellCenter: build/mark.chunk.d.ts#fieldCellCenter
 fieldRowStep: build/mark.chunk.d.ts#fieldRowStep
 fieldValue: build/mark.chunk.d.ts#fieldValue
@@ -209,6 +218,11 @@ portFrame: build/part.chunk.d.ts#portFrame
 portPlan: build/part.chunk.d.ts#portPlan
 portRecord: build/part.chunk.d.ts#portRecord
 shapeRing: build/mark.chunk.d.ts#shapeRing
+tokenHops: build/tokens.chunk.d.ts#tokenHops
+tokenLink: build/tokens.chunk.d.ts#tokenLink
+tokenPlace: build/tokens.chunk.d.ts#tokenPlace
+tokenSpan: build/tokens.chunk.d.ts#tokenSpan
+tokenTimes: build/tokens.chunk.d.ts#tokenTimes
 transformMarks: build/mark.chunk.d.ts#transformMarks
 
 ## ./markers (build/markers.d.ts): names
@@ -220,8 +234,12 @@ type MarkersContent: build/content.chunk.d.ts#MarkersContent
 type MarkersOptions: build/content.chunk.d.ts#MarkersOptions
 type MarkersTheme: build/content.chunk.d.ts#MarkersTheme
 SIGN_RADIUS: build/content.chunk.d.ts#SIGN_RADIUS
+type TokensContent: build/markers.d.ts#TokensContent
+type TokensOptions: build/markers.d.ts#TokensOptions
+type TokensTheme: build/markers.d.ts#TokensTheme
 createArcs: build/markers.d.ts#createArcs
 createMarkers: build/content.chunk.d.ts#createMarkers
+createTokens: build/markers.d.ts#createTokens
 signReach: build/content.chunk.d.ts#signReach
 
 ## ./capacity (build/capacity.d.ts): names
@@ -275,6 +293,9 @@ type SlotsMark: build/picture.chunk.d.ts#SlotsMark
 type Solid: build/nest.chunk.d.ts#Solid
 type SolidOptions: build/nest.chunk.d.ts#SolidOptions
 type SolidRole: build/nest.chunk.d.ts#SolidRole
+TOKEN_WORDS: build/capacity.d.ts#TOKEN_WORDS
+type TokenWords: build/capacity.d.ts#TokenWords
+type TokensPictureOptions: build/capacity.d.ts#TokensPictureOptions
 beamPulses: build/picture.chunk.d.ts#beamPulses
 beltCounts: build/picture.chunk.d.ts#beltCounts
 beltGate: build/capacity.d.ts#beltGate
@@ -294,6 +315,7 @@ deepestNested: build/nest.chunk.d.ts#deepestNested
 dialAngle: build/picture.chunk.d.ts#dialAngle
 drawCapacity: build/picture.chunk.d.ts#drawCapacity
 drawPart: build/capacity.d.ts#drawPart
+drawTokens: build/capacity.d.ts#drawTokens
 flatNest: build/nest.chunk.d.ts#flatNest
 lanePaths: build/capacity.d.ts#lanePaths
 nestBox: build/nest.chunk.d.ts#nestBox
@@ -307,6 +329,7 @@ slotCounts: build/picture.chunk.d.ts#slotCounts
 slotRows: build/picture.chunk.d.ts#slotRows
 slotStates: build/picture.chunk.d.ts#slotStates
 spreadValues: build/capacity.d.ts#spreadValues
+tokenLine: build/capacity.d.ts#tokenLine
 transformCapacity: build/picture.chunk.d.ts#transformCapacity
 
 ## ./capacity-stage (build/capacity-stage.d.ts): names
@@ -2391,42 +2414,6 @@ mountStageScene: build/scenes/stage.d.ts#mountStageScene
 
 ## Declarations
 
-### build/arcs.chunk.d.ts#ARC_SHAPES
-declare const ARC_SHAPES: Readonly<Record<ArcStyle, ArcShape>>;
-
-### build/arcs.chunk.d.ts#ARC_STYLES
-declare const ARC_STYLES: readonly ["solid", "dashed", "dotted"];
-
-### build/arcs.chunk.d.ts#ArcBeam
-interface ArcBeam {
-  readonly from: Point3;
-  readonly to: Point3;
-  readonly part: number;
-}
-
-### build/arcs.chunk.d.ts#ArcOptions
-interface ArcOptions {
-  readonly steps?: number | undefined;
-  readonly rise?: number | undefined;
-  readonly mostRise?: number | undefined;
-}
-
-### build/arcs.chunk.d.ts#ArcShape
-interface ArcShape {
-  readonly beams: number;
-  readonly fill: number;
-  readonly lift: number;
-}
-
-### build/arcs.chunk.d.ts#ArcStyle
-type ArcStyle = (typeof ARC_STYLES)[number];
-
-### build/arcs.chunk.d.ts#arcBeams
-declare function arcBeams(link: Pick<LinkMark, "from" | "to">, style?: ArcStyle, options?: ArcOptions): readonly ArcBeam[];
-
-### build/arcs.chunk.d.ts#arcPoints
-declare function arcPoints(from: Point3, to: Point3, options?: ArcOptions, lift?: number): readonly Point3[];
-
 ### build/axis.chunk.d.ts#AxisRule
 interface AxisRule {
   readonly floor?: number | undefined;
@@ -2660,6 +2647,25 @@ interface PartWords {
   readonly ports: (count: number) => string;
 }
 
+### build/capacity.d.ts#TOKEN_WORDS
+export declare const TOKEN_WORDS: TokenWords;
+
+### build/capacity.d.ts#TokenWords
+interface TokenWords extends Pick<typeof CAPACITY_WORDS, "levels"> {
+  readonly moves: (link: string, part: number) => string;
+  readonly waits: (link: string) => string;
+  readonly later: string;
+  readonly gone: string;
+}
+
+### build/capacity.d.ts#TokensPictureOptions
+interface TokensPictureOptions {
+  readonly colors: Pick<CapacityColors, "levels">;
+  readonly to: (at: Point3, place: TokenPlace) => Point;
+  readonly radius?: number | undefined;
+  readonly words?: Partial<TokenWords> | undefined;
+}
+
 ### build/capacity.d.ts#beltGate
 export declare function beltGate(belt: Pick<BeltMark, "path" | "width">, parts: GateParts): BlockMark | undefined;
 
@@ -2669,6 +2675,9 @@ export declare function checkCapacity(marks: readonly CapacityMark[]): readonly 
 ### build/capacity.d.ts#drawPart
 export declare function drawPart(part: PartMark, colors: CapacityColors, options?: PartPictureOptions): PartPicture;
 
+### build/capacity.d.ts#drawTokens
+export declare function drawTokens(tokens: readonly TokenMark[], time: number, { colors, to, radius, words }: TokensPictureOptions): string;
+
 ### build/capacity.d.ts#lanePaths
 export declare function lanePaths(lanes: readonly LaneInput[], options: LanesOptions): readonly LanePath[];
 
@@ -2677,6 +2686,9 @@ export declare function partBlock({ record, kind, level, label, frame, across, w
 
 ### build/capacity.d.ts#spreadValues
 export declare function spreadValues(wanted: readonly number[], step: number): readonly number[];
+
+### build/capacity.d.ts#tokenLine
+export declare function tokenLine(token: TokenMark, time: number, words?: Partial<TokenWords>): string;
 
 ### build/catalog.d.ts#CAPACITY_SCENE_RECORD
 export declare const CAPACITY_SCENE_RECORD: {
@@ -14008,8 +14020,27 @@ interface ArcsTheme extends StageTheme {
   readonly kinds?: Readonly<Record<string, string>> | undefined;
 }
 
+### build/markers.d.ts#TokensContent
+interface TokensContent extends StageContent<TokenMark, TokensTheme> {
+  setTokens(tokens: readonly TokenMark[]): void;
+  setTime(time: number): void;
+}
+
+### build/markers.d.ts#TokensOptions
+interface TokensOptions {
+  readonly radius?: number | undefined;
+  readonly leastPixels?: number | undefined;
+  readonly clock?: (() => number) | undefined;
+}
+
+### build/markers.d.ts#TokensTheme
+type TokensTheme = ArcsTheme;
+
 ### build/markers.d.ts#createArcs
 export declare function createArcs(links: readonly LinkMark[], options?: ArcsContentOptions): ArcsContent;
+
+### build/markers.d.ts#createTokens
+export declare function createTokens(tokens: readonly TokenMark[], options?: TokensOptions): TokensContent;
 
 ### build/marks.d.ts#MARK_FAULT_CODES
 export declare const MARK_FAULT_CODES: readonly ["type", "level", "name", "label", "number", "direction", "angle", "size", "grid", "values", "scale", "path"];
@@ -14267,9 +14298,6 @@ export declare function rollSteps(fromIndex: number, toIndex: number, count: num
 
 ### build/orbits.d.ts#startTitle
 export declare function startTitle(container: HTMLElement, options: TitleOptions): Title | undefined;
-
-### build/part.chunk.d.ts#DIRECTION_TOLERANCE
-declare const DIRECTION_TOLERANCE = 1e-6;
 
 ### build/part.chunk.d.ts#PART_SIDES
 declare const PART_SIDES: readonly ["left", "right", "front", "back"];
@@ -15185,6 +15213,118 @@ export declare function slabContent<B extends SlabBox, I>(board: SlabBoard<B, I>
 
 ### build/three.d.ts#stackContents
 export declare function stackContents<P, T extends StageTheme = StageTheme>(contents: readonly [StageContent<P, T>, ...StageContent<P, T>[]]): StageContent<P, T>;
+
+### build/tokens.chunk.d.ts#ARC_SHAPES
+declare const ARC_SHAPES: Readonly<Record<ArcStyle, ArcShape>>;
+
+### build/tokens.chunk.d.ts#ARC_STYLES
+declare const ARC_STYLES: readonly ["solid", "dashed", "dotted"];
+
+### build/tokens.chunk.d.ts#ArcBeam
+interface ArcBeam {
+  readonly from: Point3;
+  readonly to: Point3;
+  readonly part: number;
+}
+
+### build/tokens.chunk.d.ts#ArcOptions
+interface ArcOptions {
+  readonly steps?: number | undefined;
+  readonly rise?: number | undefined;
+  readonly mostRise?: number | undefined;
+}
+
+### build/tokens.chunk.d.ts#ArcShape
+interface ArcShape {
+  readonly beams: number;
+  readonly fill: number;
+  readonly lift: number;
+}
+
+### build/tokens.chunk.d.ts#ArcStyle
+type ArcStyle = (typeof ARC_STYLES)[number];
+
+### build/tokens.chunk.d.ts#DIRECTION_TOLERANCE
+declare const DIRECTION_TOLERANCE = 1e-6;
+
+### build/tokens.chunk.d.ts#TokenFault
+interface TokenFault {
+  readonly code: TokenFaultCode;
+  readonly index: number;
+  readonly record: string;
+  readonly part: string;
+  readonly message: string;
+}
+
+### build/tokens.chunk.d.ts#TokenFaultCode
+type TokenFaultCode = Exclude<ProbeCode, "grid" | "size" | "direction" | "angle"> | "path" | "order";
+
+### build/tokens.chunk.d.ts#TokenHop
+interface TokenHop {
+  readonly link: string;
+  readonly points: readonly Point3[];
+  readonly leave: number;
+  readonly arrive: number;
+}
+
+### build/tokens.chunk.d.ts#TokenLink
+type TokenLink = Pick<TokenHop, "link" | "points">;
+
+### build/tokens.chunk.d.ts#TokenLinkOptions
+interface TokenLinkOptions {
+  readonly back?: boolean | undefined;
+  readonly arc?: ArcStyle | undefined;
+  readonly arcs?: ArcOptions | undefined;
+}
+
+### build/tokens.chunk.d.ts#TokenMark
+interface TokenMark extends MarkBase {
+  readonly type: "token";
+  readonly hops: readonly TokenHop[];
+}
+
+### build/tokens.chunk.d.ts#TokenPlace
+interface TokenPlace {
+  readonly at: Point3;
+  readonly ahead: Point3;
+  readonly hop: number;
+  readonly link: string;
+  readonly part: number;
+  readonly waits: boolean;
+}
+
+### build/tokens.chunk.d.ts#TokenTiming
+type TokenTiming = {
+  readonly start: number;
+  readonly speed: number;
+  readonly wait?: number | undefined;
+} | {
+  readonly times: readonly Pick<TokenHop, "leave" | "arrive">[];
+};
+
+### build/tokens.chunk.d.ts#arcBeams
+declare function arcBeams(link: Pick<LinkMark, "from" | "to">, style?: ArcStyle, options?: ArcOptions): readonly ArcBeam[];
+
+### build/tokens.chunk.d.ts#arcPoints
+declare function arcPoints(from: Point3, to: Point3, options?: ArcOptions, lift?: number): readonly Point3[];
+
+### build/tokens.chunk.d.ts#checkTokens
+declare function checkTokens(tokens: readonly TokenMark[]): readonly TokenFault[];
+
+### build/tokens.chunk.d.ts#tokenHops
+declare function tokenHops(links: readonly TokenLink[], timing: TokenTiming): readonly TokenHop[];
+
+### build/tokens.chunk.d.ts#tokenLink
+declare function tokenLink(link: LinkMark, { back, arc, arcs }?: TokenLinkOptions): TokenLink;
+
+### build/tokens.chunk.d.ts#tokenPlace
+declare function tokenPlace(token: Pick<TokenMark, "hops">, time: number): TokenPlace | undefined;
+
+### build/tokens.chunk.d.ts#tokenSpan
+declare function tokenSpan(tokens: readonly Pick<TokenMark, "hops">[]): TimeSpan | undefined;
+
+### build/tokens.chunk.d.ts#tokenTimes
+declare function tokenTimes(tokens: readonly Pick<TokenMark, "hops">[]): readonly number[];
 
 ### build/types.chunk.d.ts#GlobeArea
 interface GlobeArea<P> {

@@ -2,10 +2,11 @@
 import { definePackage, type PackageDefinition, type ProcedureModule } from "@procedures/client/browser";
 import { capacityProcedures } from "./capacity.ts";
 import { chartsProcedures } from "./procedures.ts";
+import { tokensProcedures } from "./tokens.ts";
 
-const definition: PackageDefinition = definePackage("@procedures/visuals", [...capacityProcedures, ...chartsProcedures]);
+const definition: PackageDefinition = definePackage("@procedures/visuals", [...capacityProcedures, ...chartsProcedures, ...tokensProcedures]);
 
-/** The module with the procedures of the charts and of the capacity marks. */
+/** The module with the procedures of the charts, of the capacity marks and of the tokens. */
 export const chartsModule: ProcedureModule = definition.module;
 
 /** This function registers the procedures in a registry. The default is the global registry. */

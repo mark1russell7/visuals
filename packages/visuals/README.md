@@ -833,6 +833,34 @@ No state is in the color alone:
 - In the flat picture, a used part is solid, a held part has a hatch, and a free part has only its line.
 - On a stage, a held part is thinner than a used part, and a free part is clear. A used cell of a grid is tall, and a free cell is flat.
 
+## Things that move along links
+
+A token is a thing that moves along a path of links, for example a packet or a request. Its place is a function of the time only. Thus a flat picture, a picture in space and a line of text show the same instant.
+
+```ts
+import { drawTokens, tokenLine } from "@mark1russell7/visuals/capacity";
+import { createArcs, createTokens } from "@mark1russell7/visuals/markers";
+import { checkTokens, tokenHops, tokenLink, tokenPlace, tokenSpan, tokenTimes, type TokenMark } from "@mark1russell7/visuals/marks";
+
+const way = [tokenLink(toSwitch, { arc: "solid" }), tokenLink(toHost, { arc: "solid" })]; // two marks of the type `link`
+const packet: TokenMark = { type: "token", record: "packet-1", kind: "packet", level: "ok", label: "Packet 1", hops: tokenHops(way, { start: 0, speed: 2, wait: 0.5 }) };
+
+checkTokens([packet]); // => []: the token has no fault
+tokenPlace(packet, 1.2); // its point, its direction, its link and the complete part of the link
+tokenLine(packet, 1.2); // => "Packet 1: 40% of to-switch. OK."
+
+const flat = drawTokens([packet], 1.2, { colors, to: (at) => ({ x: at.x * 40, y: at.z * 40 }) }); // a group for your SVG
+const tokens = createTokens([packet]); // for `stackContents`, after `createArcs([toSwitch, toHost])`
+createScrubber(box, { replay: replayOf(tokenSpan([packet])), times: tokenTimes([packet]), onChange: ({ at }) => tokens.setTime(at) });
+```
+
+- Give a start and a speed, or the two times of each hop. The time and the speed are in the unit of the page.
+- Between two hops, a token waits at the end of the first hop. Before its first hop and after its last hop, it is not in the picture.
+- The form of a token tells its level. In space it is a ball, a pyramid, a cube or a ring. The flat picture uses the sign of the level.
+- A token has a smallest size in pixels, so a person sees it from far. The pointer finds it also near its edge.
+- The option `clock` moves the tokens with no scrubber. For a person who asks for less motion, the tokens move only with `setTime`.
+- `to` of `drawTokens` also gets the link and the part. A flat picture with its own routes puts the token on them.
+
 ## One record for a part in 2D and in 3D
 
 A part mark is a part of a system with a state and ports, for example a switch of a network. The flat form and the form in space use the same record.
