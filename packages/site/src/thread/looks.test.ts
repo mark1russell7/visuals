@@ -311,7 +311,7 @@ describe("the look of a group", () => {
     };
     return {
       box: (id: string, at: RecordState) => made.box(boxOf(id), at, theme),
-      label: (role: "text" | "sign" | "issue", id: string, at: RecordState) => {
+      label: (role: "text" | "count" | "sign" | "issue", id: string, at: RecordState) => {
         const found = picture.picture.labels.find((entry) => entry.id === labelId(role, id));
         if (found === undefined) throw new Error(`no label ${role} of ${id}`);
         return made.label(found, at, theme, { type: "box", id, box: boxOf(id) });
@@ -325,6 +325,11 @@ describe("the look of a group", () => {
     expect(group.box("t01", near)).toEqual(group.box("water", near));
     expect(group.box("water", lit)).toEqual({ fill: theme.quiet, stroke: theme.accent, width: 2, radius: GROUP_RADIUS, opacity: GROUP_LIT_OPACITY });
     expect(GROUP_LIT_OPACITY).toBeGreaterThan(GROUP_OPACITY);
+  });
+
+  it("shows the count of a topic with boxes in it in a near view only", () => {
+    expect(group.label("count", "trench", near)).toEqual({ color: theme.muted });
+    expect(group.label("count", "trench", far)).toBeUndefined();
   });
 
   it("keeps the look of a topic and of an entry in a group", () => {

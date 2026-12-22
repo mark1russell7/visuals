@@ -6,7 +6,7 @@ import { routeGround, shownDocument, type NestState, type RouteGround } from "./
 import { placePanels, splitPanels, type PanelSide } from "./panels.ts";
 import { entryRow, layoutThread, sizedBoxes, type PlaceIssue, type PlaceOptions } from "./place.ts";
 import { routeThread, threadRouter, type ThreadRouter } from "./route.ts";
-import { GROUP_LOOK, isTopicLook, MESSAGE_LOOK, PART_LOOK, widestLine, threadSizes, type LeafSize } from "./sizes.ts";
+import { GROUP_COUNT_FONT, GROUP_LOOK, isTopicLook, MESSAGE_LOOK, PART_LOOK, widestLine, threadSizes, type LeafSize } from "./sizes.ts";
 
 /** The proposals of a thread picture that have a route: `each` proposal, or the proposals of a list of parts and entries. */
 export type Proposals = "each" | readonly string[];
@@ -166,6 +166,7 @@ export function issueText(issue: Pick<PlaceIssue, "code">): string {
 
 /**
  * This function gives the labels of the header of a group: its name on one line at the left.
+ * A topic with boxes in it has the count of its parts after its name, as a topic with no box in it. A header with no room has no count.
  * A group with a finding about its layout has a sign at the right end of its header: the label `sign`.
  * The short text of the finding is before the sign, when the header has room for it: the label `issue`.
  */
@@ -174,21 +175,25 @@ function groupLabels(box: string, frame: Rect, size: LeafSize, issue: PlaceIssue
   const band = { box, y: frame.y + (GROUP_LOOK.header - look.lineHeight) / 2, h: look.lineHeight, lineHeight: look.lineHeight };
   const room = Math.max(1, frame.w - 2 * look.padX);
   const name = Math.min(widestLine(text), room);
+  /** The width of the texts at the left: the name, and the count with the space before it. */
+  const counted = size.count === 0 ? name : name + HEADER_GAP + size.countWidth;
   const out: PictureLabel[] = [{ id: labelId("text", box), ...band, x: frame.x + look.padX, w: Math.max(1, name), lines: text.lines, font: look.font, data: { role: "text" } }];
+  const hasCount = size.count > 0 && counted + (issue === undefined ? 0 : ISSUE_SIGN) <= room;
+  if (hasCount) out.push({ id: labelId("count", box), ...band, x: frame.x + look.padX + name + HEADER_GAP, w: Math.max(1, size.countWidth), lines: [String(size.count)], font: GROUP_COUNT_FONT, data: { role: "count" } });
   if (issue === undefined) return out;
   const end = frame.x + frame.w - look.padX;
   out.push({ id: labelId("sign", box), ...band, x: end - ISSUE_SIGN, w: ISSUE_SIGN, lines: [ISSUE_MARK], font: look.font, align: "right", data: { role: "sign" } });
   const words = issueText(issue);
   const width = Math.ceil(advance(words, TAG_FONT));
   // The sign alone tells the finding in a header with no room for the text.
-  if (name + HEADER_GAP + width + ISSUE_SIGN <= room) out.push({ id: labelId("issue", box), ...band, x: end - ISSUE_SIGN - width, w: width, lines: [words], font: TAG_FONT, data: { role: "issue" } });
+  if ((hasCount ? counted : name) + HEADER_GAP + width + ISSUE_SIGN <= room) out.push({ id: labelId("issue", box), ...band, x: end - ISSUE_SIGN - width, w: width, lines: [words], font: TAG_FONT, data: { role: "issue" } });
   return out;
 }
 
 /**
  * This function gives the labels of a thread picture.
  * They are the text of each part, entry and topic, the count of each topic and the header of each card.
- * The name of each group is a label too.
+ * The name of each group is a label too, and the count of a topic with boxes in it.
  */
 function threadLabels(document: ThreadDocument, kinds: ReadonlyMap<string, ThreadKind>, sizes: ReadonlyMap<string, LeafSize>, places: ReadonlyMap<string, Rect>, issues: readonly PlaceIssue[], options: ThreadPictureOptions, advance: AdvanceFn): PictureLabel[] {
   const out: PictureLabel[] = [];
@@ -264,9 +269,11 @@ function sameRecords(a: readonly unknown[], b: readonly unknown[]): boolean {
 }
 
 /**
- * This function tells if a picture has the routes and the labels of a document with no panel.
+ * This function tells if a picture has the routes of a document with no panel.
  * The boxes, the edges and the options must be the same, and each box must have its place of that picture.
- * Thus a panel that pushes no box changes no line and no label of the other boxes.
+ * Thus a panel that pushes no box changes no line of the other boxes.
+ *
+ * A router reads the frame of a group only when an edge has the group as its end. Thus each other group can have a different frame.
  */
 function keepsLines(keep: ThreadPicture, plain: ThreadDocument, places: ReadonlyMap<string, Rect>, made: ThreadLineOptions, proposals: Proposals): boolean {
   const was = keep.made;
@@ -274,7 +281,8 @@ function keepsLines(keep: ThreadPicture, plain: ThreadDocument, places: Readonly
   if (was.router !== made.router || was.proposalRouter !== made.proposalRouter || was.curve !== made.curve || was.locale !== made.locale || was.timeZone !== made.timeZone) return false;
   if (was.legend !== made.legend && JSON.stringify(was.legend) !== JSON.stringify(made.legend)) return false;
   if (!sameRecords(keep.plain.boxes, plain.boxes) || !sameRecords(keep.plain.edges ?? [], plain.edges ?? [])) return false;
-  return plain.boxes.every((box) => sameRect(places.get(box.id), keep.places.get(box.id)));
+  const ends = new Set((plain.edges ?? []).flatMap((edge) => [edge.source, edge.target]));
+  return plain.boxes.every((box) => (keep.kinds.get(box.id) === "group" && !ends.has(box.id)) || sameRect(places.get(box.id), keep.places.get(box.id)));
 }
 
 /** This function gives the boxes of a document with the place and the size of each box that has a place. */
@@ -444,7 +452,10 @@ export function threadPicture(input: ThreadDocument, advance: AdvanceFn, options
     // A picture of the boxes and the lines of the panels is good, so its routes go into the picture with the routes of before.
     const next = pictureOf({ id: document.id, boxes, edges: panelEdges }, { routes: lines, labels: names });
     const routes = [...keep.picture.routes.filter((route) => !isPanelLine(route, keep.kinds)), ...next.routes];
-    const labels = [...keep.picture.labels.filter((label) => label.box === undefined || keep.kinds.get(label.box) !== "panel"), ...next.labels];
+    // A frame with more room has its sign at a different place, so its labels are new.
+    const framed = plain.boxes.some((box) => !sameRect(places.get(box.id), keep.places.get(box.id)));
+    const own = framed ? threadLabels(plain, kinds, sizes, places, issues, options, advance) : keep.picture.labels.filter((label) => label.box === undefined || keep.kinds.get(label.box) !== "panel");
+    const labels = [...own, ...next.labels];
     return { ...facts, picture: { ...next, routes, labels }, proposals: keep.proposals };
   }
   // The routes of the other edges read no panel. Thus a panel is no obstacle of a line, and a picture with a panel has the lines of the picture with none.

@@ -76,6 +76,7 @@ export function isLifted(edge: Pick<LayoutEdge, "data">): boolean {
  * - A message keeps its parts.
  * - A topic stays, and no box is in it.
  * - Each other container is not in the result. The boxes in it stay.
+ * - A panel of a container that is not in the result becomes a panel of the first box in that container.
  * - An edge with an end that is not in the result is not in the result.
  */
 function flatDocument(document: ThreadDocument): ThreadDocument {
@@ -87,18 +88,38 @@ function flatDocument(document: ThreadDocument): ThreadDocument {
   };
   const isGroup = (box: ThreadBox): boolean => containers.has(box.id) && !isMessageBox(box) && !isTopicBox(box);
   if (document.boxes.every((box) => box.parent === undefined || isCard(box.parent))) return document;
+  /** The first box in each group that the result has, by the id of the group. */
+  const firsts = new Map<string, string>();
+  for (const box of document.boxes) {
+    if (isGroup(box)) continue;
+    for (let at = box.parent; at !== undefined && !firsts.has(at); at = byId.get(at)?.parent) firsts.set(at, box.id);
+  }
+  /** This function gives the box that takes the panels of a box. For a group, it is the first box in the group. */
+  const holderOf = (id: string): string => {
+    const box = byId.get(id);
+    return box !== undefined && isGroup(box) ? (firsts.get(id) ?? id) : id;
+  };
   const boxes: ThreadBox[] = [];
   for (const box of document.boxes) {
     if (isGroup(box)) continue;
+    const of = panelOf(box);
+    const holder = of === undefined ? undefined : holderOf(of);
+    const kept: ThreadBox = holder === of ? box : { ...box, data: { ...box.data, of: holder } };
     if (box.parent === undefined || isCard(box.parent)) {
-      boxes.push(box);
+      boxes.push(kept);
       continue;
     }
-    const { parent: _parent, ...rest } = box;
+    const { parent: _parent, ...rest } = kept;
     boxes.push(rest);
   }
   const ids = new Set(boxes.map((box) => box.id));
-  return { ...document, boxes, edges: (document.edges ?? []).filter((edge) => ids.has(edge.source) && ids.has(edge.target)) };
+  const edges = (document.edges ?? []).flatMap((edge): LayoutEdge[] => {
+    // The line of a panel goes with its panel to the box that has it now.
+    const source = edgeKind(edge) === "panel" ? holderOf(edge.source) : edge.source;
+    const kept = source === edge.source ? edge : { ...edge, source };
+    return ids.has(kept.source) && ids.has(kept.target) ? [kept] : [];
+  });
+  return { ...document, boxes, edges };
 }
 
 /**

@@ -143,6 +143,21 @@ describe("the flat form of a document", () => {
     expect(flat.edges).toEqual(sample.edges);
   });
 
+  it("gives the panel of a group that it does not show to the first box of the group", () => {
+    const [group] = [...containersOf(sample)].filter((id) => flatHides(sample, id));
+    const holder = sample.boxes.find((box) => !flatHides(sample, box.id) && ancestorsOf(sample, box.id).includes(group ?? ""));
+    const withPanel: ThreadDocument = { ...sample, boxes: [...sample.boxes, panelBox(group ?? "")], edges: [...(sample.edges ?? []), panelEdge(group ?? "")] };
+    const shown = shownDocument(withPanel, { flat: true });
+    const panel = shown.boxes.find((box) => box.id === panelBox(group ?? "").id);
+    expect(holder).toBeDefined();
+    expect(panelOf(panel ?? {})).toBe(holder?.id);
+    expect((shown.edges ?? []).find((edge) => edge.id === panelEdge(group ?? "").id)).toMatchObject({ source: holder?.id, data: { kind: "panel" } });
+    // The document of the argument keeps its panel, and the panel of a topic stays at the topic.
+    expect(panelOf(withPanel.boxes.at(-1) ?? {})).toBe(group);
+    const topic: ThreadDocument = { ...sample, boxes: [...sample.boxes, panelBox("water")], edges: [...(sample.edges ?? []), panelEdge("water")] };
+    expect(panelOf(shownDocument(topic, { flat: true }).boxes.find((box) => box.id === panelBox("water").id) ?? {})).toBe("water");
+  });
+
   it("gives the same document for a document with no group", () => {
     expect(shownDocument(flat, { flat: true })).toBe(flat);
     expect(shownDocument(flat)).toBe(flat);

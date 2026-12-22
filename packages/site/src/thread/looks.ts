@@ -299,6 +299,7 @@ export function threadLooks(read: () => ThreadLookState): PictureLooks<ThreadThe
       if (kind === "group" && of?.type === "box") {
         // The text of a finding and its sign have the color of a sign that asks for work. A far view has no room for them.
         if (role === "issue" || role === "sign") return far ? undefined : { color: theme.open };
+        if (role === "count") return far ? undefined : { color: theme.muted };
         const color = state.highlight > 0 ? theme.accent : theme.text;
         // In a far view, the name of a group keeps a height that a person reads. A group at the top keeps a larger name.
         return far ? { color, halo: theme.background, least: groupNameLine(state.zoom, of.box.parent === undefined), rank: FAR_RANK.group, clear: true } : { color };
