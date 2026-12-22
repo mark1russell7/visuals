@@ -392,3 +392,18 @@ describe("the focus in the charts", () => {
     expect(withFocus).toEqual(["dom.ts"]);
   });
 });
+
+describe("the focus ring of the style sheet", () => {
+  it("does not show after a press, in each chart that uses followChoice", () => {
+    const folder = new URL("./", import.meta.url);
+    const views = readdirSync(folder).filter((file) => file.endsWith("-view.ts") && readFileSync(new URL(file, folder), "utf8").includes("followChoice("));
+    const styles = readFileSync(new URL("../../styles/charts.css", import.meta.url), "utf8");
+    expect(views).toContain("dots-view.ts");
+    for (const view of views) {
+      const name = `.visuals-${view.replace("-view.ts", "")}-range:focus-visible`;
+      const rules = styles.split(name).slice(1);
+      expect([view, rules.length > 0]).toEqual([view, true]);
+      expect([view, rules.filter((rule) => !rule.startsWith(":not([data-pressed])"))]).toEqual([view, []]);
+    }
+  });
+});
