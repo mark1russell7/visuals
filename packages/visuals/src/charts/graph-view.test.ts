@@ -43,6 +43,31 @@ describe("createGraph", () => {
     expect(one(host, "visuals-graph-table").hidden).toBe(true);
   });
 
+  it("draws the sign of the state of a node, and tells the states in the legend, in the readout and in the summary", () => {
+    const host = fakeHost();
+    const logger = keptLogger();
+    const nodes: GraphData["nodes"] = [
+      { id: "a", state: "done", tone: "good" },
+      { id: "b", state: "done", tone: "good" },
+      { id: "c", state: "blocked", tone: "critical" },
+      { id: "d", tone: "loud" as never },
+      { id: "e" },
+    ];
+    const view = createGraph(host as unknown as HTMLElement, { label: "The jobs", input: { shape: "graph", data: { nodes, edges: [{ source: "a", target: "c" }] } }, logger });
+    const signs = one(host, "visuals-graph-picture").all("visuals-graph-sign");
+    expect(signs.map((sign) => sign.getAttribute("data-tone"))).toEqual(["good", "good", "critical", "unknown"]);
+    expect(new Set(signs.map((sign) => sign.getAttribute("d"))).size).toBe(3);
+    expect(host.all("visuals-graph-state").map((word) => word.textContent)).toEqual(["done", "blocked", "unknown"]);
+    expect(one(host, "visuals-graph-summary").textContent).toBe("A graph of 5 nodes and 1 edge. done: 2. blocked: 1. unknown: 1.");
+    view.setNode(2);
+    expect(one(host, "visuals-graph-readout").textContent).toBe("c: 1 edge in, 0 edges out. blocked");
+    expect(logger.kept.map(({ attributes }) => JSON.stringify(attributes)).join()).toContain("nodes[3].tone");
+    // Data with no state has no legend.
+    view.setInput({ shape: "graph", data: DATA });
+    expect(one(host, "visuals-graph-legend").hidden).toBe(true);
+    expect(host.all("visuals-graph-sign")).toHaveLength(0);
+  });
+
   it("draws a tree with no arrows, and tells the parent and the children of the chosen node", () => {
     const host = fakeHost();
     const view = createGraph(host as unknown as HTMLElement, { label: "The teams", input: { shape: "tree", data: { nodes: [{ id: "a" }, { id: "b", parent: "a" }, { id: "c", parent: "a" }] } } });

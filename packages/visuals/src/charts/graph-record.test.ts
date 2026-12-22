@@ -2,7 +2,7 @@ import { checkCatalog, checkRecord, checkRecordTests, rank, type ComponentRecord
 import { checkShape, shapeById } from "@mark1russell7/splay/shapes";
 import { describe, expect, it } from "vitest";
 import * as entry from "./graph.ts";
-import { checkGraph, type GraphData, type TreeData } from "./graph-model.ts";
+import { checkGraph, graphPicture, type GraphData, type TreeData } from "./graph-model.ts";
 import { GRAPH_RECORD, TREE_RECORD } from "./graph-record.ts";
 
 // The assignments are a check of the types: each record has each field of a component record.
@@ -34,6 +34,14 @@ describe("GRAPH_RECORD and TREE_RECORD", () => {
     if (graph.tag !== "ok" || tree.tag !== "ok") throw new Error("A shape does not accept its preview.");
     expect(checkGraph({ shape: "graph", data: graph.value as unknown as GraphData })).toEqual([]);
     expect(checkGraph({ shape: "tree", data: tree.value as unknown as TreeData })).toEqual([]);
+  });
+
+  it("keep the state of a node through the check of the shape", () => {
+    const { rows } = GRAPH_RECORD.preview;
+    const graph = checkShape(shapeById("graph")!, rows);
+    if (graph.tag !== "ok") throw new Error("The shape does not accept its preview.");
+    const { picture } = graphPicture({ shape: "graph", data: graph.value as unknown as GraphData });
+    expect(picture?.nodes.flatMap((node) => (node.state === undefined ? [] : [[node.key, node.state.word, node.state.tone]]))).toEqual([["queue", "near its limit", "warning"], ["worker", "down", "critical"]]);
   });
 
   it("come first for their shape and their words", () => {

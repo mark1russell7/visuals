@@ -1,6 +1,7 @@
 import { chartElements, setAttribute as set } from "./dom.ts";
+import { FIT_SIGNS, FIT_TONES, type FitChip } from "./fit-chip.ts";
 import { pixel as fmt } from "./frame.ts";
-import { graphPicture, graphPictureFaults, type GraphDirection, type GraphFault, type GraphInput, type GraphLayoutOptions, type GraphPicture, type GraphPoint } from "./graph-model.ts";
+import { GRAPH_SIGN_SPACE, graphPicture, graphPictureFaults, type GraphDirection, type GraphFault, type GraphInput, type GraphLayoutOptions, type GraphPicture, type GraphPoint } from "./graph-model.ts";
 import { omissionLog, type ChartLogger } from "./log.ts";
 import type { ChartOmission } from "./parts.ts";
 import { createShapeTable, type ShapeTableView } from "./shape-table-view.ts";
@@ -16,6 +17,8 @@ export interface GraphWords {
   readonly summary: (nodes: number, edges: number, shape: GraphInput["shape"]) => string;
   /** The readout of the chosen node: its label, and the count of its edges in and out. In a tree, the edge in is the edge from the parent. */
   readonly node: (label: string, into: number, out: number, shape: GraphInput["shape"]) => string;
+  /** The text of a state in the readout and in the summary, after the text of the node or of the chart. `nodes` is the count of the nodes with the state. */
+  readonly state: (word: string, nodes?: number) => string;
 }
 
 /** This function gives a count with the word in the singular or the plural. */
@@ -28,6 +31,7 @@ export const GRAPH_WORDS: GraphWords = {
   summary: (nodes, edges, shape) => (shape === "tree" ? `A tree of ${count(nodes, "node", "nodes")}.` : `A graph of ${count(nodes, "node", "nodes")} and ${count(edges, "edge", "edges")}.`),
   node: (label, into, out, shape) =>
     shape === "tree" ? `${label}: ${into === 0 ? "a root" : "1 parent"}, ${count(out, "child", "children")}` : `${label}: ${count(into, "edge", "edges")} in, ${count(out, "edge", "edges")} out`,
+  state: (word, nodes) => (nodes === undefined ? word : `${word}: ${String(nodes)}`),
 };
 
 /** The parts of the look of the graph view that change with the data. */
@@ -82,6 +86,9 @@ export interface GraphView {
 /** The length of an arrow head, in CSS pixels. */
 const ARROW = 8;
 
+/** The size of the sign of a state, in CSS pixels. The path of a sign is in a square of this size. */
+const SIGN = 12;
+
 /** The corner radius of a box, in CSS pixels. */
 const CORNER = 4;
 
@@ -108,6 +115,8 @@ function arrowPath(points: readonly GraphPoint[]): string {
  *
  * Each node is a box with its label. Each edge is a route from the side of its source box to the side of its target box.
  * The layout comes from `ireko` and the routes come from the router of the options, so the view has no layout of its own.
+ *
+ * A node with a state has the sign of its tone in its box. The legend gives the word of each sign, so the color is not the only source.
  *
  * A pointer or the slider chooses a node, and the readout shows it. The edges of the chosen node have more color.
  * Data that the view cannot draw shows its table, so a person sees each node and each edge.
@@ -145,7 +154,9 @@ export function createGraph(container: HTMLElement, options: GraphOptions): Grap
   // The slider has the same text as the readout. A screen reader says it one time.
   readout.setAttribute("aria-hidden", "true");
   const fallback = make("div", "visuals-graph-table");
-  element.append(plot, message, summary, readout, fallback);
+  /** The legend: the sign and the word of each state of the nodes. */
+  const legend = make("ul", "visuals-chart-legend visuals-graph-legend");
+  element.append(legend, plot, message, summary, readout, fallback);
 
   /** This function gives the text of the readout of a node. */
   function nodeText(index: number): string {
@@ -153,7 +164,39 @@ export function createGraph(container: HTMLElement, options: GraphOptions): Grap
     if (node === undefined) return "";
     const into = picture?.edges.filter((edge) => edge.target === index).length ?? 0;
     const out = picture?.edges.filter((edge) => edge.source === index).length ?? 0;
-    return words.node(node.label, into, out, input.shape);
+    const text = words.node(node.label, into, out, input.shape);
+    return node.state === undefined ? text : `${text}. ${words.state(node.state.word)}`;
+  }
+
+  /** This function gives the sign of a state: its path, with its tone. */
+  function signOf({ tone }: FitChip): SVGPathElement {
+    return shape("path", "visuals-graph-sign", { d: FIT_SIGNS[tone], "data-tone": tone });
+  }
+
+  /** This function draws the legend, and gives the text of the counts of the states. Each state is one time in it, from the best tone to `unknown`. */
+  function paintLegend(next: GraphPicture | undefined): string {
+    const states = new Map<string, { readonly chip: FitChip; nodes: number }>();
+    for (const { state } of next?.nodes ?? []) {
+      if (state === undefined) continue;
+      const key = `${state.tone} ${state.word}`;
+      const known = states.get(key);
+      if (known === undefined) states.set(key, { chip: state, nodes: 1 });
+      else known.nodes += 1;
+    }
+    const all = [...states.values()].sort((a, b) => FIT_TONES.indexOf(a.chip.tone) - FIT_TONES.indexOf(b.chip.tone));
+    legend.hidden = all.length === 0;
+    legend.replaceChildren(
+      ...all.map(({ chip }) => {
+        const entry = make("li", "visuals-chart-entry");
+        const key = shape("svg", "visuals-graph-key", { viewBox: `0 0 ${String(SIGN)} ${String(SIGN)}`, "aria-hidden": "true", focusable: "false" });
+        key.append(signOf(chip));
+        const word = make("span", "visuals-graph-state");
+        word.textContent = chip.word;
+        entry.append(key, word);
+        return entry;
+      }),
+    );
+    return all.map(({ chip, nodes }) => `${words.state(chip.word, nodes)}.`).join(" ");
   }
 
   /** This function shows the chosen node: its readout, the value of the slider, and the color of its marks. */
@@ -189,9 +232,14 @@ export function createGraph(container: HTMLElement, options: GraphOptions): Grap
     for (const node of next.nodes) {
       const { box } = node;
       const mark = shape("g", "visuals-graph-node", { "data-index": node.index });
-      const label = shape("text", "visuals-graph-label", { x: fmt(box.x + box.w / 2), y: fmt(box.y + box.h / 2), dy: "0.32em", "text-anchor": "middle" });
+      const label = shape("text", "visuals-graph-label", { x: fmt(box.x + (box.w + (node.state === undefined ? 0 : GRAPH_SIGN_SPACE)) / 2), y: fmt(box.y + box.h / 2), dy: "0.32em", "text-anchor": "middle" });
       label.textContent = node.text;
       mark.append(shape("rect", "visuals-graph-box", { x: fmt(box.x), y: fmt(box.y), width: fmt(box.w), height: fmt(box.h), rx: CORNER }), label);
+      if (node.state !== undefined) {
+        const sign = signOf(node.state);
+        set(sign, "transform", `translate(${fmt(box.x + (GRAPH_SIGN_SPACE - SIGN / 2) / 2)} ${fmt(box.y + (box.h - SIGN) / 2)})`);
+        mark.append(sign);
+      }
       mark.addEventListener("click", () => {
         choose(node.index);
       });
@@ -222,7 +270,9 @@ export function createGraph(container: HTMLElement, options: GraphOptions): Grap
     range.max = String(Math.max(0, nodes.length - 1));
     range.disabled = nodes.length === 0;
     if (chosen !== undefined && !nodes.some((node) => node.index === chosen)) chosen = undefined;
-    summary.textContent = picture === undefined ? "" : words.summary(nodes.length, picture.edges.length, input.shape);
+    const states = paintLegend(state === "ready" ? picture : undefined);
+    const text = picture === undefined ? "" : words.summary(nodes.length, picture.edges.length, input.shape);
+    summary.textContent = states === "" ? text : `${text} ${states}`;
     if (picture === undefined) {
       svg.replaceChildren();
       nodeMarks = new Map();

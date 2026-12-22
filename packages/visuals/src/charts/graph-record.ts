@@ -9,7 +9,7 @@ export const GRAPH_RECORD = {
   kind: "chart",
   places: ["page"],
   title: "Graph",
-  hint: "Nodes as boxes and edges as arrows that go around the boxes. Data that does not fit shows as a table.",
+  hint: "Nodes as boxes and edges as arrows that go around the boxes. A node with a state has a sign, for example a job that is done. Data that does not fit shows as a table.",
   icon: ["M4 4h6v4H4z", "M14 16h6v4h-6z", "M14 4h6v4h-6z", "M7 8v4h10v4", "M10 6h4"],
   layer: "chart",
   order: 60,
@@ -38,7 +38,7 @@ export const GRAPH_RECORD = {
   preview: {
     props: { label: "The services of the system" },
     rows: {
-      nodes: [{ id: "web", label: "Web app" }, { id: "api", label: "API" }, { id: "db", label: "Database" }, { id: "queue", label: "Queue" }, { id: "worker", label: "Worker" }],
+      nodes: [{ id: "web", label: "Web app" }, { id: "api", label: "API" }, { id: "db", label: "Database" }, { id: "queue", label: "Queue", state: "near its limit", tone: "warning" }, { id: "worker", label: "Worker", state: "down", tone: "critical" }],
       edges: [
         { source: "web", target: "api" },
         { source: "api", target: "db" },
@@ -51,7 +51,7 @@ export const GRAPH_RECORD = {
   tests: {
     fit: [
       { props: {}, rows: { nodes: [{ id: "a" }], edges: [] } },
-      { props: { label: "Jobs", direction: "right" }, rows: { nodes: [{ id: "a" }, { id: 2, label: "B" }], edges: [{ source: "a", target: 2, weight: 3 }] } },
+      { props: { label: "Jobs", direction: "right" }, rows: { nodes: [{ id: "a", state: "done", tone: "good" }, { id: 2, label: "B" }], edges: [{ source: "a", target: 2, weight: 3 }] } },
     ],
     misfit: [
       { props: {}, rows: { nodes: [{ id: "a" }], edges: [{ source: "a", target: "z" }] }, field: "/rows/edges/0/target" },

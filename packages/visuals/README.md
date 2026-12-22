@@ -1938,6 +1938,7 @@ chart.setInput({ shape: "tree", data: { nodes: [{ id: "lead" }, { id: "web", par
 - The entry `/charts/graph` holds the code of `ireko`, so a page with no bundler loads it. It has its own size budget. The router has approximately 1 MB of code, so it is not in this entry.
 - `graphPictureFaults` gives the faults of a picture: a node with no box, two boxes that overlap, or an edge off its two boxes. The tests and the view use it.
 - `checkGraph` gives the faults of the data: an id two times, an edge to a missing node, a cycle of parents, or over 400 nodes. The view then shows the fault and the table of the data.
+- A node can have a `state`, for example `done`, and a `tone` of the status palette. Its box then has the sign of the tone. The legend, the readout, the summary and the table give the word.
 - A label that is longer than 32 characters ends with `…` in its box. The readout and the table show the full label.
 - The view does not draw an edge from a node to itself. It logs each part that it does not draw, the findings of `ireko` and the faults of the data to the option `logger`.
 - A click on a box or the slider chooses a node. The readout shows its edges, and the edges of the chosen node have more color.

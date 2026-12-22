@@ -728,8 +728,8 @@ FAN_FAULT_CODES: build/charts/fan.d.ts#FAN_FAULT_CODES
 FAN_INSET: build/charts/fan.d.ts#FAN_INSET
 FAN_LINE_LIMIT: build/charts/fan.d.ts#FAN_LINE_LIMIT
 FAN_WORDS: build/charts/fan.d.ts#FAN_WORDS
-FIT_SIGNS: build/charts/chips.d.ts#FIT_SIGNS
-FIT_TONES: build/charts/chips.d.ts#FIT_TONES
+FIT_SIGNS: build/fit-chip.chunk.d.ts#FIT_SIGNS
+FIT_TONES: build/fit-chip.chunk.d.ts#FIT_TONES
 FLOW_FAULT_CODES: build/charts/flow.d.ts#FLOW_FAULT_CODES
 FLOW_GAP: build/charts/flow.d.ts#FLOW_GAP
 FLOW_INSET: build/charts/flow.d.ts#FLOW_INSET
@@ -757,10 +757,10 @@ type FanTable: build/charts/fan.d.ts#FanTable
 type FanTexts: build/charts/fan.d.ts#FanTexts
 type FanView: build/charts/fan.d.ts#FanView
 type FanWords: build/charts/fan.d.ts#FanWords
-type FitChip: build/charts/chips.d.ts#FitChip
-type FitChipOptions: build/charts/chips.d.ts#FitChipOptions
-type FitChipView: build/charts/chips.d.ts#FitChipView
-type FitTone: build/charts/chips.d.ts#FitTone
+type FitChip: build/fit-chip.chunk.d.ts#FitChip
+type FitChipOptions: build/fit-chip.chunk.d.ts#FitChipOptions
+type FitChipView: build/fit-chip.chunk.d.ts#FitChipView
+type FitTone: build/fit-chip.chunk.d.ts#FitTone
 type FlowBand: build/charts/flow.d.ts#FlowBand
 type FlowData: build/charts/flow.d.ts#FlowData
 type FlowFault: build/charts/flow.d.ts#FlowFault
@@ -783,6 +783,7 @@ GRAPH_FONT_SIZE: build/charts/graph.d.ts#GRAPH_FONT_SIZE
 GRAPH_INSET: build/charts/graph.d.ts#GRAPH_INSET
 GRAPH_NODE_LIMIT: build/charts/graph.d.ts#GRAPH_NODE_LIMIT
 GRAPH_PICTURE_FAULT_CODES: build/charts/graph.d.ts#GRAPH_PICTURE_FAULT_CODES
+GRAPH_SIGN_SPACE: build/charts/graph.d.ts#GRAPH_SIGN_SPACE
 GRAPH_TEXT_LIMIT: build/charts/graph.d.ts#GRAPH_TEXT_LIMIT
 GRAPH_WORDS: build/charts/graph.d.ts#GRAPH_WORDS
 type GraphData: build/charts/graph.d.ts#GraphData
@@ -799,6 +800,7 @@ type GraphMount: build/charts/graph.d.ts#GraphMount
 type GraphMountInput: build/charts/graph.d.ts#GraphMountInput
 type GraphNodePicture: build/charts/graph.d.ts#GraphNodePicture
 type GraphNodeRow: build/charts/graph.d.ts#GraphNodeRow
+type GraphNodeState: build/charts/graph.d.ts#GraphNodeState
 type GraphOptions: build/charts/graph.d.ts#GraphOptions
 type GraphPicked: build/charts/graph.d.ts#GraphPicked
 type GraphPicture: build/charts/graph.d.ts#GraphPicture
@@ -1114,7 +1116,7 @@ chosenLens: build/charts/lenses.d.ts#chosenLens
 createBars: build/charts/bars.d.ts#createBars
 createDag: build/charts/dag.d.ts#createDag
 createFan: build/charts/fan.d.ts#createFan
-createFitChip: build/charts/chips.d.ts#createFitChip
+createFitChip: build/fit-chip.chunk.d.ts#createFitChip
 createFlow: build/charts/flow.d.ts#createFlow
 createGraph: build/charts/graph.d.ts#createGraph
 createHeat: build/charts/heat.d.ts#createHeat
@@ -1147,7 +1149,7 @@ fanReadout: build/charts/fan.d.ts#fanReadout
 fanStepAt: build/charts/fan.d.ts#fanStepAt
 fanTable: build/charts/fan.d.ts#fanTable
 fanText: build/charts/fan.d.ts#fanText
-fitChipOf: build/charts/chips.d.ts#fitChipOf
+fitChipOf: build/fit-chip.chunk.d.ts#fitChipOf
 fixedAxis: build/axis.chunk.d.ts#fixedAxis
 flowBandAt: build/charts/flow.d.ts#flowBandAt
 flowBandPath: build/charts/flow.d.ts#flowBandPath
@@ -1558,14 +1560,14 @@ type ChipsMount: build/charts/chips.d.ts#ChipsMount
 type ChipsMountInput: build/charts/chips.d.ts#ChipsMountInput
 type ChipsProps: build/charts/chips.d.ts#ChipsProps
 type ChipsRows: build/charts/chips.d.ts#ChipsRows
-FIT_SIGNS: build/charts/chips.d.ts#FIT_SIGNS
-FIT_TONES: build/charts/chips.d.ts#FIT_TONES
-type FitChip: build/charts/chips.d.ts#FitChip
-type FitChipOptions: build/charts/chips.d.ts#FitChipOptions
-type FitChipView: build/charts/chips.d.ts#FitChipView
-type FitTone: build/charts/chips.d.ts#FitTone
-createFitChip: build/charts/chips.d.ts#createFitChip
-fitChipOf: build/charts/chips.d.ts#fitChipOf
+FIT_SIGNS: build/fit-chip.chunk.d.ts#FIT_SIGNS
+FIT_TONES: build/fit-chip.chunk.d.ts#FIT_TONES
+type FitChip: build/fit-chip.chunk.d.ts#FitChip
+type FitChipOptions: build/fit-chip.chunk.d.ts#FitChipOptions
+type FitChipView: build/fit-chip.chunk.d.ts#FitChipView
+type FitTone: build/fit-chip.chunk.d.ts#FitTone
+createFitChip: build/fit-chip.chunk.d.ts#createFitChip
+fitChipOf: build/fit-chip.chunk.d.ts#fitChipOf
 mountChips: build/charts/chips.d.ts#mountChips
 
 ## ./charts/core (build/charts/core.d.ts): names
@@ -1739,12 +1741,17 @@ mountFlow: build/charts/flow.d.ts#mountFlow
 
 ## ./charts/graph (build/charts/graph.d.ts): names
 
+FIT_SIGNS: build/fit-chip.chunk.d.ts#FIT_SIGNS
+FIT_TONES: build/fit-chip.chunk.d.ts#FIT_TONES
+type FitChip: build/fit-chip.chunk.d.ts#FitChip
+type FitTone: build/fit-chip.chunk.d.ts#FitTone
 GRAPH_END_TOLERANCE: build/charts/graph.d.ts#GRAPH_END_TOLERANCE
 GRAPH_FAULT_CODES: build/charts/graph.d.ts#GRAPH_FAULT_CODES
 GRAPH_FONT_SIZE: build/charts/graph.d.ts#GRAPH_FONT_SIZE
 GRAPH_INSET: build/charts/graph.d.ts#GRAPH_INSET
 GRAPH_NODE_LIMIT: build/charts/graph.d.ts#GRAPH_NODE_LIMIT
 GRAPH_PICTURE_FAULT_CODES: build/charts/graph.d.ts#GRAPH_PICTURE_FAULT_CODES
+GRAPH_SIGN_SPACE: build/charts/graph.d.ts#GRAPH_SIGN_SPACE
 GRAPH_TEXT_LIMIT: build/charts/graph.d.ts#GRAPH_TEXT_LIMIT
 GRAPH_WORDS: build/charts/graph.d.ts#GRAPH_WORDS
 type GraphData: build/charts/graph.d.ts#GraphData
@@ -1761,6 +1768,7 @@ type GraphMount: build/charts/graph.d.ts#GraphMount
 type GraphMountInput: build/charts/graph.d.ts#GraphMountInput
 type GraphNodePicture: build/charts/graph.d.ts#GraphNodePicture
 type GraphNodeRow: build/charts/graph.d.ts#GraphNodeRow
+type GraphNodeState: build/charts/graph.d.ts#GraphNodeState
 type GraphOptions: build/charts/graph.d.ts#GraphOptions
 type GraphPicked: build/charts/graph.d.ts#GraphPicked
 type GraphPicture: build/charts/graph.d.ts#GraphPicture
@@ -5719,6 +5727,7 @@ interface ShapeTableField {
   readonly name: string;
   readonly kind: ShapeTableKind;
   readonly optional?: boolean;
+  readonly extra?: boolean;
 }
 
 ### build/charts/bundle.d.ts#ShapeTableKind
@@ -7058,7 +7067,7 @@ export declare const GRAPH_RECORD: {
   readonly kind: "chart";
   readonly places: readonly ["page"];
   readonly title: "Graph";
-  readonly hint: "Nodes as boxes and edges as arrows that go around the boxes. Data that does not fit shows as a table.";
+  readonly hint: "Nodes as boxes and edges as arrows that go around the boxes. A node with a state has a sign, for example a job that is done. Data that does not fit shows as a table.";
   readonly icon: readonly ["M4 4h6v4H4z", "M14 16h6v4h-6z", "M14 4h6v4h-6z", "M7 8v4h10v4", "M10 6h4"];
   readonly layer: "chart";
   readonly order: 60;
@@ -7124,9 +7133,13 @@ export declare const GRAPH_RECORD: {
       }, {
         readonly id: "queue";
         readonly label: "Queue";
+        readonly state: "near its limit";
+        readonly tone: "warning";
       }, {
         readonly id: "worker";
         readonly label: "Worker";
+        readonly state: "down";
+        readonly tone: "critical";
       }];
       readonly edges: readonly [{
         readonly source: "web";
@@ -7163,6 +7176,8 @@ export declare const GRAPH_RECORD: {
       readonly rows: {
         readonly nodes: readonly [{
           readonly id: "a";
+          readonly state: "done";
+          readonly tone: "good";
         }, {
           readonly id: 2;
           readonly label: "B";
@@ -9391,44 +9406,6 @@ interface ChipsRows {
   }[];
 }
 
-### build/charts/chips.d.ts#FIT_SIGNS
-export declare const FIT_SIGNS: Readonly<Record<FitTone, string>>;
-
-### build/charts/chips.d.ts#FIT_TONES
-export declare const FIT_TONES: readonly ["good", "warning", "serious", "critical", "unknown"];
-
-### build/charts/chips.d.ts#FitChip
-interface FitChip {
-  readonly word: string;
-  readonly tone: FitTone;
-}
-
-### build/charts/chips.d.ts#FitChipOptions
-interface FitChipOptions {
-  readonly chip: FitChip;
-  readonly logger?: ChartLogger | undefined;
-}
-
-### build/charts/chips.d.ts#FitChipView
-interface FitChipView {
-  readonly element: HTMLElement;
-  chip(): FitChip;
-  setChip(chip: FitChip): void;
-  dispose(): void;
-}
-
-### build/charts/chips.d.ts#FitTone
-type FitTone = (typeof FIT_TONES)[number];
-
-### build/charts/chips.d.ts#createFitChip
-export declare function createFitChip(container: HTMLElement, options: FitChipOptions): FitChipView;
-
-### build/charts/chips.d.ts#fitChipOf
-export declare function fitChipOf(chip: FitChip): {
-  readonly chip: FitChip;
-  readonly faults: readonly ChartOmission[];
-};
-
 ### build/charts/chips.d.ts#mountChips
 export declare function mountChips(element: HTMLElement, input: ChipsMountInput): ChipsMount;
 
@@ -10026,6 +10003,9 @@ export declare const GRAPH_NODE_LIMIT = 400;
 ### build/charts/graph.d.ts#GRAPH_PICTURE_FAULT_CODES
 export declare const GRAPH_PICTURE_FAULT_CODES: readonly ["box", "overlap", "end"];
 
+### build/charts/graph.d.ts#GRAPH_SIGN_SPACE
+export declare const GRAPH_SIGN_SPACE = 18;
+
 ### build/charts/graph.d.ts#GRAPH_TEXT_LIMIT
 export declare const GRAPH_TEXT_LIMIT = 32;
 
@@ -10113,12 +10093,19 @@ interface GraphNodePicture {
   readonly label: string;
   readonly text: string;
   readonly box: Rect;
+  readonly state?: FitChip | undefined;
 }
 
 ### build/charts/graph.d.ts#GraphNodeRow
-interface GraphNodeRow {
+interface GraphNodeRow extends GraphNodeState {
   readonly id: GraphKey;
   readonly label?: string | null | undefined;
+}
+
+### build/charts/graph.d.ts#GraphNodeState
+interface GraphNodeState {
+  readonly state?: string | null | undefined;
+  readonly tone?: FitTone | null | undefined;
 }
 
 ### build/charts/graph.d.ts#GraphOptions
@@ -10189,6 +10176,7 @@ interface GraphWords {
   readonly fault: (message: string) => string;
   readonly summary: (nodes: number, edges: number, shape: GraphInput["shape"]) => string;
   readonly node: (label: string, into: number, out: number, shape: GraphInput["shape"]) => string;
+  readonly state: (word: string, nodes?: number) => string;
 }
 
 ### build/charts/graph.d.ts#TreeData
@@ -10197,7 +10185,7 @@ interface TreeData {
 }
 
 ### build/charts/graph.d.ts#TreeNodeRow
-interface TreeNodeRow {
+interface TreeNodeRow extends GraphNodeState {
   readonly id: GraphKey;
   readonly parent?: GraphKey | null | undefined;
   readonly label?: string | null | undefined;
@@ -11645,6 +11633,7 @@ interface ShapeTableField {
   readonly name: string;
   readonly kind: ShapeTableKind;
   readonly optional?: boolean;
+  readonly extra?: boolean;
 }
 
 ### build/charts/table.d.ts#ShapeTableKind
@@ -12093,6 +12082,44 @@ declare function viewAxes(view: ViewAngles): ViewAxes;
 ### build/extent.chunk.d.ts#viewOf
 declare function viewOf(camera: Point3, target: Point3): ViewAngles & {
   readonly distance: number;
+};
+
+### build/fit-chip.chunk.d.ts#FIT_SIGNS
+declare const FIT_SIGNS: Readonly<Record<FitTone, string>>;
+
+### build/fit-chip.chunk.d.ts#FIT_TONES
+declare const FIT_TONES: readonly ["good", "warning", "serious", "critical", "unknown"];
+
+### build/fit-chip.chunk.d.ts#FitChip
+interface FitChip {
+  readonly word: string;
+  readonly tone: FitTone;
+}
+
+### build/fit-chip.chunk.d.ts#FitChipOptions
+interface FitChipOptions {
+  readonly chip: FitChip;
+  readonly logger?: ChartLogger | undefined;
+}
+
+### build/fit-chip.chunk.d.ts#FitChipView
+interface FitChipView {
+  readonly element: HTMLElement;
+  chip(): FitChip;
+  setChip(chip: FitChip): void;
+  dispose(): void;
+}
+
+### build/fit-chip.chunk.d.ts#FitTone
+type FitTone = (typeof FIT_TONES)[number];
+
+### build/fit-chip.chunk.d.ts#createFitChip
+declare function createFitChip(container: HTMLElement, options: FitChipOptions): FitChipView;
+
+### build/fit-chip.chunk.d.ts#fitChipOf
+declare function fitChipOf(chip: FitChip): {
+  readonly chip: FitChip;
+  readonly faults: readonly ChartOmission[];
 };
 
 ### build/floor.d.ts#FLOOR_FAR
