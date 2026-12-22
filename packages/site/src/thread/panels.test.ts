@@ -6,7 +6,7 @@ import { panelBox, panelEdge, panelId, withPanels } from "./panel.test-util.ts";
 import { PANEL_GAP, PANEL_SIDES, panelId as idOf, placePanels, splitPanels, withPanel, type PanelPlaces, type PanelSide } from "./panels.ts";
 import { placeThread } from "./place.ts";
 import { SAMPLE_ANSWER, sampleThread } from "./sample.ts";
-import { PANEL_LOOK, threadSizes } from "./sizes.ts";
+import { GROUP_LOOK, PANEL_LOOK, threadSizes } from "./sizes.ts";
 
 /** A tolerance for the sums of floats of a push. */
 const CLOSE = 1e-3;
@@ -208,9 +208,10 @@ describe("placePanels", () => {
     expect(place(lost, base).places.get(panelId("gone"))).toEqual({ x: 100 + PANEL_GAP, y: 0, ...size });
   });
 
-  it("holds the gap and the cards for a panel at each side of each box of the sample", () => {
+  it("holds the gap, the cards and the frames for a panel at each side of each box of the sample", () => {
     const sample = sampleThread();
     const kinds = threadKinds(sample);
+    const parents = new Map(sample.boxes.map((box) => [box.id, box.parent]));
     const base = placeThread(sample, threadSizes(sample, fakeAdvance));
     expect(hits(sample, base)).toEqual([]);
     const sides: readonly (PanelSide | undefined)[] = [undefined, ...PANEL_SIDES];
@@ -220,28 +221,96 @@ describe("placePanels", () => {
       if (kinds.get(box.id) === "message") continue;
       const document = withPanels(sample, box.id);
       const id = panelId(box.id);
+      const card = kinds.get(box.id) === "part" ? (box.parent ?? box.id) : box.id;
+      const group = parents.get(card);
+      /** The container of each box, with the panel in the group of its card. */
+      const containerOf = (other: string): string | undefined => (other === id ? group : parents.get(other));
       for (const side of sides) {
         const made = place(document, base, side === undefined ? undefined : new Map([[id, side]]));
         const name = `${box.id} ${side ?? "free"}`;
         const at = made.places.get(id);
-        if (at === undefined || made.places.size !== base.size + 1) {
+        const near = made.places.get(card);
+        if (at === undefined || near === undefined || made.places.size !== base.size + 1) {
           problems.push(`${name}: no place`);
           continue;
         }
+        // On a side that is not free, a pushed box can push the card too.
+        if (side === undefined && Math.abs(space(at, near) - PANEL_GAP) > CLOSE) problems.push(`${name}: not next to ${card}`);
         if (sample.boxes.some((other) => made.places.get(other.id) !== base.get(other.id))) pushes += 1;
-        for (const [other, rect] of tops(document, made.places)) if (other !== id && space(at, rect) < PANEL_GAP - CLOSE) problems.push(`${name}: near ${other}`);
-        for (const hit of hits(document, made.places)) problems.push(`${name}: ${hit}`);
-        for (const other of sample.boxes) {
-          const rect = made.places.get(other.id);
-          const before = base.get(other.id);
-          const parent = other.parent === undefined ? undefined : made.places.get(other.parent);
-          if (rect === undefined || before === undefined || rect.w !== before.w || rect.h !== before.h) problems.push(`${name}: size of ${other.id}`);
-          else if (parent !== undefined && !inside(rect, parent)) problems.push(`${name}: ${other.id} out of its card`);
+        for (const { id: other } of document.boxes) {
+          const rect = made.places.get(other);
+          if (rect === undefined) continue;
+          const container = containerOf(other);
+          const outer = container === undefined ? undefined : made.places.get(container);
+          if (outer !== undefined && !inside(rect, outer)) problems.push(`${name}: ${other} out of ${String(container)}`);
+          if (other !== id && container === group && space(at, rect) < PANEL_GAP - CLOSE) problems.push(`${name}: near ${other}`);
+          for (const { id: next } of document.boxes) {
+            const beside = made.places.get(next);
+            if (next > other && containerOf(next) === container && beside !== undefined && space(rect, beside) < -CLOSE) problems.push(`${name}: ${other} on ${next}`);
+          }
+          const was = base.get(other);
+          if (was === undefined) continue;
+          const grown = kinds.get(other) === "group" && rect.w >= was.w - CLOSE && rect.h >= was.h - CLOSE;
+          if (!grown && (rect.w !== was.w || rect.h !== was.h)) problems.push(`${name}: size of ${other}`);
         }
       }
     }
     expect(problems).toEqual([]);
     // The sample is dense, so many of these panels push a box.
     expect(pushes).toBeGreaterThan(20);
+  });
+
+  describe("in a group", () => {
+    /** A group `g` with the entries `a` and `b` in one column, in the group `top`. The entry `far` is at the right of `top`. */
+    const nested: ThreadDocument = {
+      id: "nested",
+      boxes: [
+        { id: "top", data: { kinds: ["group"], label: "Top" } },
+        { id: "g", parent: "top", data: { kinds: ["group"], label: "Group" } },
+        { id: "a", parent: "g", data: { kinds: ["entry"], label: "a" } },
+        { id: "b", parent: "g", data: { kinds: ["entry"], label: "b" } },
+        { id: "far", data: { kinds: ["entry"], label: "far" } },
+        panelBox("a"),
+      ],
+      edges: [panelEdge("a")],
+    };
+    const base = new Map<string, Rect>([
+      ["top", { x: 0, y: 0, w: 156, h: 230 }],
+      ["g", { x: 14, y: 38, w: 128, h: 178 }],
+      ["a", { x: 28, y: 76, w: 100, h: 50 }],
+      ["b", { x: 28, y: 140, w: 100, h: 50 }],
+      ["far", { x: 180, y: 0, w: 100, h: 50 }],
+    ]);
+
+    it("puts the panel next to its box, and gives each frame around it more room", () => {
+      const made = place(nested, base);
+      const at = made.places.get(panel);
+      expect(made.sides.get(panel)).toBe("right");
+      expect(at).toEqual({ x: 128 + PANEL_GAP, y: 76, ...size });
+      const right = 128 + PANEL_GAP + size.w;
+      expect(made.places.get("g")).toEqual({ x: 14, y: 38, w: right + GROUP_LOOK.padding - 14, h: 76 + size.h + GROUP_LOOK.padding - 38 });
+      expect(made.places.get("top")).toEqual({ x: 0, y: 0, w: right + 2 * GROUP_LOOK.padding, h: 76 + size.h + 2 * GROUP_LOOK.padding });
+      // The boxes of the group stay, and the entry next to the frame gets out of its way.
+      for (const id of ["a", "b"]) expect(made.places.get(id)).toBe(base.get(id));
+      expect(space(made.places.get("far") ?? card(0, 0), made.places.get("top") ?? card(0, 0))).toBeGreaterThanOrEqual(PANEL_GAP - CLOSE);
+    });
+
+    it("moves the panel of a group with the group", () => {
+      const other: ThreadDocument = { ...nested, boxes: [...nested.boxes, panelBox("far")], edges: [...(nested.edges ?? []), panelEdge("far")] };
+      // The second panel is on the left of `far`, so it pushes the group with its boxes and its panel.
+      const alone = place(nested, base);
+      const both = place(other, base, new Map([[panelId("far"), "left"]]));
+      const by = (id: string): { x: number; y: number } => ({ x: (both.places.get(id)?.x ?? 0) - (alone.places.get(id)?.x ?? 0), y: (both.places.get(id)?.y ?? 0) - (alone.places.get(id)?.y ?? 0) });
+      expect(Math.abs(by("top").x) + Math.abs(by("top").y)).toBeGreaterThan(1);
+      for (const id of ["g", "a", "b", panel]) {
+        expect(by(id).x).toBeCloseTo(by("top").x, 6);
+        expect(by(id).y).toBeCloseTo(by("top").y, 6);
+      }
+    });
+
+    it("puts the panel of a group next to the frame of the group", () => {
+      const of: ThreadDocument = { ...nested, boxes: [...nested.boxes.slice(0, -1), panelBox("g")], edges: [panelEdge("g")] };
+      expect(place(of, base).places.get(panelId("g"))).toEqual({ x: 142 + PANEL_GAP, y: 38, ...size });
+    });
   });
 });

@@ -1,5 +1,5 @@
 import type { LayoutBox, LayoutEdge } from "@mark1russell7/layout-contract";
-import { edgeKind, edgeState, isMessageBox, isTopicBox, panelOf, relationOf, type ThreadBox, type ThreadDocument, type ThreadKind } from "./document.ts";
+import { edgeKind, edgeState, isLandmark, isMessageBox, panelOf, relationOf, type ThreadBox, type ThreadDocument, type ThreadKind } from "./document.ts";
 
 /**
  * The features of the view that a page can ask about, by name. A new feature adds a name, and no name leaves the list.
@@ -15,9 +15,11 @@ import { edgeKind, edgeState, isMessageBox, isTopicBox, panelOf, relationOf, typ
  * - `frame-still`: the function `frame` takes `animate`. With `false`, the camera goes to the group at once.
  * - `linked`: an edge with the state `linked` has its own line, and the card names it as a link.
  * - `author`: the card of an entry, a message and a group shows its author. The legend names the kinds of authors with `authors`.
+ * - `roles`: a box with `data.role: "landmark"` has the look of a topic, also when its kind is not `topic`.
  * - `card-more`: the option `cardMore` puts a node of the page at the end of the card, so one card holds the two.
+ * - `lines`: the function `setLines` changes the router and the curve of the lines, and `lines` measures them.
  */
-export const THREAD_FEATURES: readonly string[] = ["nests", "covered", "images", "legend-open", "hosts", "no-topic", "wheel", "frame", "frame-still", "card-more", "shape", "force-start", "linked", "author", "covered-rects"];
+export const THREAD_FEATURES: readonly string[] = ["nests", "covered", "images", "legend-open", "hosts", "no-topic", "wheel", "frame", "frame-still", "card-more", "shape", "force-start", "linked", "author", "covered-rects", "roles", "lines"];
 
 /** How a view shows the containers of a document. */
 export interface NestState {
@@ -56,10 +58,10 @@ export function hasGroups(document: ThreadDocument): boolean {
   return document.boxes.some((box) => containers.has(box.id) && !isMessageBox(box));
 }
 
-/** This function tells if the flat view does not show a box of a document. Such a box is a container that is not a message and not a topic. */
+/** This function tells if the flat view does not show a box of a document. Such a box is a container that is not a message and not a landmark. */
 export function flatHides(document: ThreadDocument, id: string): boolean {
   const box = document.boxes.find((entry) => entry.id === id);
-  return box !== undefined && !isMessageBox(box) && !isTopicBox(box) && document.boxes.some((entry) => entry.parent === id);
+  return box !== undefined && !isMessageBox(box) && !isLandmark(box) && document.boxes.some((entry) => entry.parent === id);
 }
 
 /** This function gives the ids of the edges that an edge of a shown document is made from: its `data.lifted`. An edge of the document gives an empty list. */
@@ -77,8 +79,9 @@ export function isLifted(edge: Pick<LayoutEdge, "data">): boolean {
  * This function gives the flat form of a document. The document must be sound.
  *
  * - A message keeps its parts.
- * - A topic stays, and no box is in it.
+ * - A topic and each other landmark stay, and no box is in them.
  * - Each other container is not in the result. The boxes in it stay.
+ * - A panel of a container that is not in the result becomes a panel of the first box in that container.
  * - An edge with an end that is not in the result is not in the result.
  */
 function flatDocument(document: ThreadDocument): ThreadDocument {
@@ -88,20 +91,40 @@ function flatDocument(document: ThreadDocument): ThreadDocument {
     const box = byId.get(id);
     return box !== undefined && containers.has(id) && isMessageBox(box);
   };
-  const isGroup = (box: ThreadBox): boolean => containers.has(box.id) && !isMessageBox(box) && !isTopicBox(box);
+  const isGroup = (box: ThreadBox): boolean => containers.has(box.id) && !isMessageBox(box) && !isLandmark(box);
   if (document.boxes.every((box) => box.parent === undefined || isCard(box.parent))) return document;
+  /** The first box in each group that the result has, by the id of the group. */
+  const firsts = new Map<string, string>();
+  for (const box of document.boxes) {
+    if (isGroup(box)) continue;
+    for (let at = box.parent; at !== undefined && !firsts.has(at); at = byId.get(at)?.parent) firsts.set(at, box.id);
+  }
+  /** This function gives the box that takes the panels of a box. For a group, it is the first box in the group. */
+  const holderOf = (id: string): string => {
+    const box = byId.get(id);
+    return box !== undefined && isGroup(box) ? (firsts.get(id) ?? id) : id;
+  };
   const boxes: ThreadBox[] = [];
   for (const box of document.boxes) {
     if (isGroup(box)) continue;
+    const of = panelOf(box);
+    const holder = of === undefined ? undefined : holderOf(of);
+    const kept: ThreadBox = holder === of ? box : { ...box, data: { ...box.data, of: holder } };
     if (box.parent === undefined || isCard(box.parent)) {
-      boxes.push(box);
+      boxes.push(kept);
       continue;
     }
-    const { parent: _parent, ...rest } = box;
+    const { parent: _parent, ...rest } = kept;
     boxes.push(rest);
   }
   const ids = new Set(boxes.map((box) => box.id));
-  return { ...document, boxes, edges: (document.edges ?? []).filter((edge) => ids.has(edge.source) && ids.has(edge.target)) };
+  const edges = (document.edges ?? []).flatMap((edge): LayoutEdge[] => {
+    // The line of a panel goes with its panel to the box that has it now.
+    const source = edgeKind(edge) === "panel" ? holderOf(edge.source) : edge.source;
+    const kept = source === edge.source ? edge : { ...edge, source };
+    return ids.has(kept.source) && ids.has(kept.target) ? [kept] : [];
+  });
+  return { ...document, boxes, edges };
 }
 
 /**
@@ -201,6 +224,9 @@ export function closedOf(document: ThreadDocument, changes: ReadonlyMap<string, 
   return out;
 }
 
+/** The height of the way between the header of a group and the header of a group in it, for a router. */
+const HEADER_WAY = 8;
+
 /** The boxes and the edges that a router reads: the result of `routeGround`. */
 export interface RouteGround<E> {
   readonly boxes: readonly LayoutBox[];
@@ -211,6 +237,7 @@ export interface RouteGround<E> {
  * This function gives the boxes and the edges that a router reads for a picture with groups. `kinds` tells which boxes are groups.
  *
  * - A group that is an end of an edge is one box: its header, with the height `header`. A different group is no box, so a line goes across it.
+ * - The header of a group with a group in it loses `HEADER_WAY` of its height. Two headers that touch leave no way to the side between them, so a line to that side goes through the cards.
  * - Each other box in a group has no parent, so each card is an obstacle of a line. A part keeps its message.
  * - An edge with one end in its other end is not in the result.
  *
@@ -225,11 +252,13 @@ export function routeGround<E extends LayoutEdge>(boxes: readonly LayoutBox[], e
   };
   const kept = edges.filter((edge) => !within(edge.source, edge.target) && !within(edge.target, edge.source));
   const ends = new Set(kept.flatMap((edge) => [edge.source, edge.target]));
+  // The groups with a group in them that is an end of an edge too.
+  const holders = new Set(boxes.filter((box) => ends.has(box.id) && kinds.get(box.id) === "group").flatMap((box) => (box.parent === undefined ? [] : [box.parent])));
   const out: LayoutBox[] = [];
   for (const box of boxes) {
     const { parent, ...rest } = box;
     if (kinds.get(box.id) === "group") {
-      if (ends.has(box.id)) out.push({ ...rest, h: Math.min(header, box.h ?? header) });
+      if (ends.has(box.id)) out.push({ ...rest, h: Math.max(1, Math.min(header, box.h ?? header) - (holders.has(box.id) ? HEADER_WAY : 0)) });
       continue;
     }
     out.push(parent !== undefined && kinds.get(parent) === "group" ? rest : box);

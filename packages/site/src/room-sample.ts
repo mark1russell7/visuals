@@ -1,3 +1,4 @@
+import type { SceneDifference } from "@mark1russell7/visuals";
 import type { FieldMark, Frame, LinkMark, Mark, PointMark, RunMark } from "@mark1russell7/visuals/marks";
 
 // The sample of the room demo. Each value is made up: the room, its furniture, the loads and the light.
@@ -30,6 +31,17 @@ export const ROOM_SOLIDS: readonly RoomSolid[] = [
   { record: "object:desk", label: "Desk", low: { x: 1.6, y: 0, z: 0.05 }, high: { x: 1.64, y: 0.72, z: 0.75 } },
   { record: "object:desk", label: "Desk", low: { x: 2.96, y: 0, z: 0.05 }, high: { x: 3, y: 0.72, z: 0.75 } },
   { record: COMPUTER, label: "Computer", low: { x: 3.2, y: 0, z: 0.2 }, high: { x: 3.42, y: 0.46, z: 0.66 } },
+];
+
+/** This function moves a box along the back wall. */
+function along(solid: RoomSolid, step: number): RoomSolid {
+  return { ...solid, low: { ...solid.low, x: solid.low.x + step }, high: { ...solid.high, x: solid.high.x + step } };
+}
+
+/** A second layout of the room: the desk is 0.6 m nearer to the left wall, and a shelf is new. The marks are the same. */
+export const ROOM_SOLIDS_NEW: readonly RoomSolid[] = [
+  ...ROOM_SOLIDS.map((solid) => (solid.record === COMPUTER ? solid : along(solid, -0.6))),
+  { record: "object:shelf", label: "Shelf", low: { x: 3.7, y: 0, z: 1.2 }, high: { x: 4.1, y: 1.1, z: 2 } },
 ];
 
 /** A mark of the sample, with the parts of its text. */
@@ -178,3 +190,10 @@ export const LEVEL_NAMES: Readonly<Record<Mark["level"], string>> = {
   near: "Near its limit",
   over: "Over its limit",
 };
+
+/** This function gives the difference of a record between the two layouts, as a text for a person. */
+export function differenceText({ record, change, before, after, distance }: SceneDifference<RoomSolid>): string {
+  const name = (after[0] ?? before[0])?.label ?? record;
+  if (change === "moved") return `${name}: moved ${distance.toFixed(1)} m`;
+  return `${name}: ${change === "same" ? "no change" : change}`;
+}

@@ -239,6 +239,7 @@ export default defineConfig({
     "src/scrubber.ts",
     "src/labels.ts",
     "src/floor.ts",
+    "src/gltf.ts",
     "src/graph.ts",
     "src/slabs.ts",
     "src/orbits.ts",

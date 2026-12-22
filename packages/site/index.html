@@ -71,6 +71,13 @@
         <button type="button" data-view="plan">Plan</button>
         <button type="button" data-view="front">Front</button>
       </div>
+      <div id="room-layouts" class="views" role="group" aria-label="Layouts of the room">
+        <button type="button" data-side="before" aria-pressed="true">Now</button>
+        <button type="button" data-side="after" aria-pressed="false">New layout</button>
+        <button type="button" data-side="both" aria-pressed="false">Compare</button>
+        <button type="button" id="room-save">Save as glTF</button>
+      </div>
+      <p id="room-changes" class="readout" aria-live="polite"></p>
       <p id="room-hint" class="hint">Drag to turn the room. The outlet behind the desk stays in view. Select a mark or a box, and its panel opens on the floor.</p>
     </div>
 
@@ -125,6 +132,21 @@
 
     <div class="panel">
       <div id="thread-topics" class="legend" role="group" aria-label="Topics of the conversation"></div>
+      <p class="note">
+        <label for="thread-group">Group by</label>
+        <select id="thread-group">
+          <option value="topic" selected>Topic</option>
+          <option value="day">Day</option>
+          <option value="kind">Kind</option>
+        </select>
+      </p>
+      <p class="note thread-lines">
+        <label for="thread-router">Lines</label>
+        <select id="thread-router"></select>
+        <label for="thread-curve">Curve</label>
+        <select id="thread-curve"></select>
+      </p>
+      <p id="thread-lines" class="note" role="status"></p>
       <p class="note">Sample data. Each message and each topic is made up.</p>
       <p id="thread-time" class="note" hidden></p>
     </div>

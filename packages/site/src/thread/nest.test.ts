@@ -143,6 +143,21 @@ describe("the flat form of a document", () => {
     expect(flat.edges).toEqual(sample.edges);
   });
 
+  it("gives the panel of a group that it does not show to the first box of the group", () => {
+    const [group] = [...containersOf(sample)].filter((id) => flatHides(sample, id));
+    const holder = sample.boxes.find((box) => !flatHides(sample, box.id) && ancestorsOf(sample, box.id).includes(group ?? ""));
+    const withPanel: ThreadDocument = { ...sample, boxes: [...sample.boxes, panelBox(group ?? "")], edges: [...(sample.edges ?? []), panelEdge(group ?? "")] };
+    const shown = shownDocument(withPanel, { flat: true });
+    const panel = shown.boxes.find((box) => box.id === panelBox(group ?? "").id);
+    expect(holder).toBeDefined();
+    expect(panelOf(panel ?? {})).toBe(holder?.id);
+    expect((shown.edges ?? []).find((edge) => edge.id === panelEdge(group ?? "").id)).toMatchObject({ source: holder?.id, data: { kind: "panel" } });
+    // The document of the argument keeps its panel, and the panel of a topic stays at the topic.
+    expect(panelOf(withPanel.boxes.at(-1) ?? {})).toBe(group);
+    const topic: ThreadDocument = { ...sample, boxes: [...sample.boxes, panelBox("water")], edges: [...(sample.edges ?? []), panelEdge("water")] };
+    expect(panelOf(shownDocument(topic, { flat: true }).boxes.find((box) => box.id === panelBox("water").id) ?? {})).toBe("water");
+  });
+
   it("gives the same document for a document with no group", () => {
     expect(shownDocument(flat, { flat: true })).toBe(flat);
     expect(shownDocument(flat)).toBe(flat);
@@ -381,6 +396,26 @@ describe("the boxes that a router reads", () => {
     expect(ground.boxes.find((box) => box.id === "g")).toEqual({ id: "g", x: 0, y: 0, w: 300, h: 34 });
     // A frame that is lower than a header keeps its height.
     expect(ground.boxes.find((box) => box.id === "h")).toEqual({ id: "h", x: 0, y: 300, w: 200, h: 20 });
+  });
+
+  it("has a way between the header of a group and the header of a group in it", () => {
+    const nested = [
+      { id: "g", x: 0, y: 0, w: 300, h: 200 },
+      { id: "h", parent: "g", x: 14, y: 34, w: 200, h: 100 },
+      { id: "c", x: 400, y: 0, w: 50, h: 50 },
+    ];
+    const heights = (edges: readonly ReturnType<typeof edge>[]): unknown[] => routeGround(nested, edges, kinds, 34).boxes.map((box) => [box.id, box.h]);
+    // The two headers touch. With no way between them, no line comes to the top of `h`.
+    expect(heights([edge("c", "g"), edge("c", "h")])).toEqual([
+      ["g", 26],
+      ["h", 34],
+      ["c", 50],
+    ]);
+    // The frame of a group that is no end is not in the way, so the other header keeps its height.
+    expect(heights([edge("c", "g")])).toEqual([
+      ["g", 34],
+      ["c", 50],
+    ]);
   });
 
   it("has no edge from a box to a group that contains it", () => {

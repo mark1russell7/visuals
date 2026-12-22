@@ -20,6 +20,7 @@ The package has the entries and the four style sheets of this list:
 - The entry `/graph` has the stage of a flat picture, for example a graph of boxes and edges. It does not need `three`.
 - The entry `/slabs` has a board of slabs as data, its probe, its views and its still picture as SVG. It does not need `three`.
 - The entry `/orbits` has the marks that move around a ball, and a title that rolls. It also needs `three`.
+- The entry `/gltf` gives a scene as a file of glTF 2.0, for a different 3D program. It also needs `three`.
 - The entry `/charts` has the flat charts of a page. It does not need `three`. The charts are a fan for a forecast, lanes of work, a queue, range cards, a line chart, a bar chart and a heat map. It also has a rollout of policies, the finish of a task graph and a view of a graph or a tree.
 - Each chart has an entry of its own: `/charts/bars`, `/charts/fan`, `/charts/graph`, `/charts/heat`, `/charts/lanes`, `/charts/line`, `/charts/queue` and `/charts/ranges`. The entry `/charts/core` has their shared parts.
 - The entry `/charts/timeline` has one window of time for the viewers of a page. A person moves the window, and each viewer shows only the rows in it.
@@ -985,6 +986,52 @@ const still = drawStill(board, tall ? SLAB_ANGLES.tall : SLAB_ANGLES.wide, color
 - A still has the colors of one theme, because a picture of a page cannot see the theme of the page. Draw one still for each theme.
 - In a still, each stack rises from its plinth one time when the picture loads. With reduced motion, the stacks do not move.
 - `stackOrder` gives the order of the stacks for the keys of a page: the tallest stack first, then by the label of its box.
+
+## Two scenes in one stage
+
+`compareScenes` compares two scenes as data, record by record. It needs no browser and no `three`. `compareContents` shows the two scenes in one stage.
+
+```ts
+import { compareScenes, fitView } from "@mark1russell7/visuals";
+import { compareContents, createStage } from "@mark1russell7/visuals/three";
+
+const differences = compareScenes(oldBoxes, newBoxes, {
+  record: (box) => box.id,
+  points: (box) => [box.low, box.high],
+  look: (box) => box.color,
+});
+for (const { record, change, distance } of differences) console.log(record, change, distance);
+
+const content = compareContents(roomContent(oldBoxes), roomContent(newBoxes));
+const stage = createStage(box, { content, theme, label: "The room before and after", views: { corner: fitView({ polar: 1, azimuth: 0.7 }) }, home: "corner" });
+
+content.show("after"); // Or "before", or "both".
+stage?.refresh();
+```
+
+- A change is `added`, `removed`, `moved`, `changed` or `same`. A record is `moved` when each of its points has the same step, and `distance` is the length of the step.
+- A turn, a new size, a new count of parts or a new look makes a record `changed`.
+- A step of `SAME_POINT` or less is no change. Give `tolerance` for a scene with a different unit.
+- In the side `both`, the first scene is a ghost: it has `GHOST` of its opacity. The camera does not move at a change of the side.
+- A pick finds only a record of a scene that the picture shows.
+
+## A scene as a glTF file
+
+`sceneGltf` gives the objects of a content as a binary file of glTF 2.0, with the end `.glb`. Many 3D programs read it.
+
+```ts
+const { sceneGltf } = await import("@mark1russell7/visuals/gltf");
+
+const { bytes, left } = await sceneGltf(content.objects, { name: "Room" });
+const file = new Blob([bytes], { type: "model/gltf-binary" });
+if (left > 0) console.log(`${left} objects are not in the file.`);
+```
+
+- The file has the visible objects with the colors of the last paint. It has no lights, no camera and no HTML layer.
+- One unit of the scene is 1 m in the file.
+- Each instance of an instanced mesh is a mesh of its own in the file, because many programs do not read the extension for instances.
+- An object with its own shader has no form in glTF, for example a sign of `/markers`. The count `left` tells how many objects the file does not have.
+- Each export gives the span `visuals.gltf.export` and the metric `visuals.gltf.export.duration`. `GLTF_TELEMETRY` has the names.
 
 ## A flat picture
 

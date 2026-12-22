@@ -12,5 +12,6 @@ export {
   type StagePolar,
 } from "./stage/stage.ts";
 export { LONG_FRAME, STAGE_ATTRIBUTES, STAGE_METRICS, STAGE_START_SPAN, type StageLogger, type StageTelemetry } from "./stage/telemetry.ts";
+export { GHOST, compareContents, type ComparedContent, type ComparedSide } from "./stage/compare.ts";
 export { stackContents } from "./stage/stack.ts";
 export { STACK_PICK_RADIUS, slabContent, type SlabContentOptions, type SlabPick, type SlabTheme } from "./slabs/content.ts";

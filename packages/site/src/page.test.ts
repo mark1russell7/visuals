@@ -169,7 +169,7 @@ describe("the home page", () => {
 
   it("has the room, and tells that the room is sample data", () => {
     const ids = [...entry.matchAll(/byId(?:<[^>]+>)?\("(room[^"]*)"\)/g)].map((match) => match[1]);
-    expect(ids).toHaveLength(8);
+    expect(ids).toHaveLength(11);
     expect(page).toContain("Sample data. The room and each value are made up.");
   });
 

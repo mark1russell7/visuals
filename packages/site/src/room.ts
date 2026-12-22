@@ -1,12 +1,12 @@
 import { h, svg } from "@mark1russell7/site-pages/chrome";
-import { fitView } from "@mark1russell7/visuals";
+import { compareScenes, fitView } from "@mark1russell7/visuals";
 import { createFloorPanels, type FloorPanels, type FloorTone } from "@mark1russell7/visuals/floor";
 import { createLabels, type StageLabel } from "@mark1russell7/visuals/labels";
 import { createMarkers, signReach } from "@mark1russell7/visuals/markers";
 import { LEVELS, levelShape, shapeRing, type FieldMark, type Level, type Mark } from "@mark1russell7/visuals/marks";
-import { createStage, stackContents, type Stage } from "@mark1russell7/visuals/three";
+import { compareContents, createStage, stackContents, type ComparedSide, type Stage } from "@mark1russell7/visuals/three";
 import { onThemeChange, roomTheme } from "./colors.ts";
-import { LEVEL_NAMES, ROOM, ROOM_KINDS, ROOM_MARKS, ROOM_RECORDS, ROOM_SOLIDS, type RoomPoint, type RoomRecord, type RoomSolid } from "./room-sample.ts";
+import { LEVEL_NAMES, ROOM, ROOM_KINDS, ROOM_MARKS, ROOM_RECORDS, ROOM_SOLIDS, ROOM_SOLIDS_NEW, differenceText, type RoomPoint, type RoomRecord, type RoomSolid } from "./room-sample.ts";
 import { createSolids, type RoomTheme } from "./room-solids.ts";
 
 /** The elements of the page that the room demo uses. */
@@ -21,6 +21,12 @@ export interface RoomElements {
   readonly scale: HTMLElement;
   /** The box of the buttons of the views. Each button has the name of its view in `data-view`. */
   readonly views: HTMLElement;
+  /** The box of the buttons of the layouts. Each button has its side of the comparison in `data-side`. */
+  readonly layouts: HTMLElement;
+  /** The line that tells the differences between the two layouts. */
+  readonly changes: HTMLElement;
+  /** The button that saves the picture as a glTF file. */
+  readonly save: HTMLButtonElement;
   /** The line that tells how to move the picture. */
   readonly hint: HTMLElement;
   /** The box of the legend. The demo puts one button for each kind in it. */
@@ -84,11 +90,11 @@ export function startRoom(elements: RoomElements): void {
   let selected: string | undefined;
 
   /** The text of each record: of each mark, and of each box of the room. */
-  const texts = new Map<string, string>([...ROOM_SOLIDS.map((solid): [string, string] => [solid.record, solid.label]), ...ROOM_MARKS.map((mark): [string, string] => [mark.record, mark.label])]);
+  const texts = new Map<string, string>([...[...ROOM_SOLIDS, ...ROOM_SOLIDS_NEW].map((solid): [string, string] => [solid.record, solid.label]), ...ROOM_MARKS.map((mark): [string, string] => [mark.record, mark.label])]);
   const kindOf = new Map(ROOM_MARKS.map((mark) => [mark.record, mark.kind]));
   const levels = new Map(ROOM_MARKS.map((mark) => [mark.record, mark.level]));
 
-  const solids = createSolids(ROOM, ROOM_SOLIDS);
+  const solids = compareContents(createSolids(ROOM, ROOM_SOLIDS), createSolids(ROOM, ROOM_SOLIDS_NEW), "before");
   const markers = createMarkers(ROOM_MARKS);
   // A point with no size has a sign with a size in pixels, so its name has a known distance from it.
   const labels: StageLabel[] = [];
@@ -98,8 +104,16 @@ export function startRoom(elements: RoomElements): void {
   const names = createLabels(elements.picture, { labels, edge: NAME_EDGE });
   /** The points of each record: the points of each mark, and the corners of each box. */
   const corners = new Map<string, RoomPoint[]>(ROOM_MARKS.map((mark) => [mark.record, [...cornersOf(mark)]]));
-  for (const { record, low, high } of ROOM_SOLIDS) corners.set(record, [...(corners.get(record) ?? []), low, high]);
-  const boxes = [...new Set(ROOM_SOLIDS.map((solid) => solid.record))];
+  /** The names of the boxes that the picture shows. */
+  let boxes: readonly string[] = [];
+  /** This function sets the corners of the boxes of the layout in the picture. In a picture of the two layouts, a panel is next to the new position. */
+  const placeBoxes = (): void => {
+    for (const record of boxes) corners.set(record, []);
+    const inPicture = solids.side === "before" ? ROOM_SOLIDS : ROOM_SOLIDS_NEW;
+    for (const { record, low, high } of inPicture) corners.set(record, [...(corners.get(record) ?? []), low, high]);
+    boxes = [...new Set(inPicture.map((solid) => solid.record))];
+  };
+  placeBoxes();
   const floor: FloorPanels = createFloorPanels(elements.picture, {
     unit: PANEL_UNIT,
     width: PANEL_WIDTH,
@@ -136,6 +150,7 @@ export function startRoom(elements: RoomElements): void {
     floor.dispose();
     elements.picture.hidden = true;
     elements.views.hidden = true;
+    elements.layouts.hidden = true;
     elements.hint.textContent = "This browser has no WebGL 2, so the page shows no picture of the room. The list has each mark.";
   }
 
@@ -186,6 +201,51 @@ export function startRoom(elements: RoomElements): void {
       stage?.setView(button.dataset["view"] ?? "corner");
     });
   }
+
+  /** The differences between the two layouts, as one line of text. */
+  const differences = compareScenes(ROOM_SOLIDS, ROOM_SOLIDS_NEW, { record: (solid) => solid.record, points: (solid) => [solid.low, solid.high], look: (solid) => solid.label })
+    .map(differenceText)
+    .join(". ");
+  const layoutButtons = [...elements.layouts.querySelectorAll<HTMLButtonElement>("button[data-side]")];
+  /** This function shows one layout of the room, or the two layouts together. The camera does not move. */
+  function showLayout(side: ComparedSide): void {
+    // The panel of a box is at its old position, so it closes.
+    if (selected !== undefined && kindOf.get(selected) === undefined) select(undefined);
+    solids.show(side);
+    placeBoxes();
+    for (const button of layoutButtons) button.setAttribute("aria-pressed", String(button.dataset["side"] === side));
+    elements.changes.textContent = side === "before" ? "" : differences;
+    stage?.refresh();
+  }
+  for (const button of layoutButtons) {
+    button.addEventListener("click", () => {
+      showLayout(button.dataset["side"] as ComparedSide);
+    });
+  }
+
+  /** This function saves the boxes and the surfaces of the picture as a glTF file. The page loads the exporter at the first export. */
+  async function saveRoom(): Promise<void> {
+    elements.save.disabled = true;
+    try {
+      const { sceneGltf } = await import("@mark1russell7/visuals/gltf");
+      const { bytes, count } = await sceneGltf(solids.objects, { name: "Room" });
+      const address = URL.createObjectURL(new Blob([bytes], { type: "model/gltf-binary" }));
+      h("a", { href: address, download: "room.glb" }).click();
+      // The browser reads the address after the click, so the page releases it later.
+      setTimeout(() => {
+        URL.revokeObjectURL(address);
+      }, 10_000);
+      elements.save.dataset["saved"] = String(count);
+    } catch {
+      // The span of the export has the error.
+      elements.changes.textContent = "The page did not save the model.";
+    } finally {
+      elements.save.disabled = false;
+    }
+  }
+  elements.save.addEventListener("click", () => {
+    void saveRoom();
+  });
 
   /** This function tells if a record is in the picture. A box is always in the picture, and a mark is there while the legend has its kind on. */
   function shown(record: string): boolean {

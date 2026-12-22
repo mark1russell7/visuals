@@ -22,6 +22,7 @@ export type ThreadBox = Omit<LayoutBox, "w" | "h"> & { readonly w?: number | und
  * - A box can have `data.actions`: a list of buttons, each with an `id` and a `title`. The card of the box shows them.
  * - A part has its message as `parent`.
  * - A topic has `topic` as its first kind. Its second kind is a tag, and its `data.state` can be `done`.
+ * - A box with `data.role: "landmark"` has the look of a topic: a large name that a far view names first. A group can have it too.
  * - An entry is a box with no box in it that is not a part, a topic or a panel. Its tag is its second kind.
  * - An entry can have `data.waits`: the id of who the entry waits on, for example a person. The entry stands out in the picture.
  * - An entry, a message and a group can have `data.authorKind` and `data.author`: the author. `authorOf` in `author.ts` gives the badge of the card.
@@ -118,6 +119,26 @@ export function isTopicBox(box: WithData): boolean {
   return kindsOf(box)[0] === "topic";
 }
 
+/**
+ * The roles of a box that a document can give: `data.role`. A role sets the look of a box, and the kinds of the box do not change.
+ *
+ * - `landmark`: a pill with a large name, which a far view names first. It has the count of the parts that a chosen edge joins to it.
+ */
+export const BOX_ROLES = ["landmark"] as const;
+
+/** This function tells if a document gives a box the role `landmark`. */
+export function hasLandmarkRole(box: WithData): boolean {
+  return box.data?.["role"] === BOX_ROLES[0];
+}
+
+/**
+ * This function tells if a box is a landmark of the picture: its `data.role` is `landmark`, or its first kind is `topic`.
+ * Thus a product or an item of a plan gets the large name of a topic, and the view needs no code for its kind.
+ */
+export function isLandmark(box: WithData): boolean {
+  return hasLandmarkRole(box) || isTopicBox(box);
+}
+
 /** This function tells if a box can take a topic. A box with `data.topics: false` takes no topic. */
 export function takesTopic(box: WithData): boolean {
   return box.data?.["topics"] !== false;
@@ -137,7 +158,7 @@ export function holdsOf(box: WithData): number | undefined {
  *
  * - A box with boxes in it is a message when `isMessageBox` tells so. Each other box with boxes in it is a group.
  * - A box in a message is a part.
- * - A different box with the first kind `topic` is a topic, and one with the first kind `panel` is a panel.
+ * - A different box with the first kind `panel` is a panel. A landmark (`isLandmark`) has the kind `topic`, with the look of a topic.
  * - Each other box is an entry. Thus a box in a group has the kind that it has with no group.
  */
 export function threadKinds(document: ThreadDocument): Map<string, ThreadKind> {
@@ -151,7 +172,7 @@ export function threadKinds(document: ThreadDocument): Map<string, ThreadKind> {
     if (messages.has(box.id)) out.set(box.id, "message");
     else if (parents.has(box.id)) out.set(box.id, "group");
     else if (box.parent !== undefined && messages.has(box.parent)) out.set(box.id, "part");
-    else out.set(box.id, first === "topic" ? "topic" : first === "panel" ? "panel" : "entry");
+    else out.set(box.id, first === "panel" ? "panel" : isLandmark(box) ? "topic" : "entry");
   }
   return out;
 }
