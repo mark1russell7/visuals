@@ -28,3 +28,8 @@ trustPolicyIgnoreAfter: 10080
 trustPolicyExclude:
   - "@mark1russell7/*"
   - "@procedures/*"
+
+# tsdown 0.23.11 exports internal names (for example `BARS_LIMIT$1`) from the declaration files of the chart entries.
+# The JavaScript has no such exports. `check:api` shows the names. Remove this line when a later version gives none.
+overrides:
+  tsdown: 0.23.10
