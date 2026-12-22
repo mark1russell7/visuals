@@ -324,6 +324,18 @@
   color: var(--thread-muted);
   font-size: 12.5px;
 }
+/* Who wrote the entry of the card. An unknown author is quiet, and only a name of the legend has the accent. */
+.thread-author {
+  display: block;
+  margin-top: 2px;
+  font-weight: 600;
+}
+.thread-author[data-author="known"] {
+  color: var(--thread-text);
+}
+.thread-author[data-author="named"] {
+  color: var(--thread-accent);
+}
 /* Who the entry of the card waits on. */
 .thread-waiting {
   display: block;

@@ -14,6 +14,7 @@
   },
   "include": [
     "src/**/*",
+    "test/**/*",
     "tools/**/*",
     "bench/**/*",
     "*.config.ts"

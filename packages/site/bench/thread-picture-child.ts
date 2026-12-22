@@ -16,13 +16,18 @@ import { canonicalHash } from "@mark1russell7/rigor-generators";
 import { createPrinter } from "@mark1russell7/text/print";
 import { fakeAdvance } from "../src/thread/advance.test-util.ts";
 import { denseSample } from "../src/thread/dense.test-util.ts";
+import { withPanels } from "../src/thread/panel.test-util.ts";
 import { demoValue, regroup } from "../src/thread/regroup.ts";
-import { caseOf, TOPICS } from "./thread-picture-gate.ts";
+import { caseOf, PUSH_OF, TOPICS, type Work } from "./thread-picture-gate.ts";
 
 type PictureModule = typeof import("../src/thread/picture.ts");
 
-/** The counted samples of each child. An odd count makes the median one of the samples. */
-const SAMPLES = 3;
+/**
+ * The counted samples of each child, by the work. An odd count makes the median one of the samples.
+ * A short stop of the runner makes one or two samples slow. The median of three samples then has that time, and the median of nine has not.
+ * A flat picture and a new grouping take a longer time, so they have three samples.
+ */
+const SAMPLES: Readonly<Record<Work, number>> = { nested: 9, push: 9, flat: 3, regroup: 3 };
 
 const { values } = parseArgs({ options: { case: { type: "string" }, package: { type: "string" }, slow: { type: "string" } }, strict: true });
 const { work, groups } = caseOf(values.case);
@@ -33,15 +38,15 @@ const root = values.package === undefined ? fileURLToPath(new URL("..", import.m
 const { threadPicture } = (await import(pathToFileURL(join(root, "src/thread/picture.ts")).href)) as PictureModule;
 
 const document = denseSample(groups, TOPICS);
-const byDay = regroup(document, "day", (box) => demoValue(box, "day"));
 const flat = work === "flat";
-// A new grouping starts from the picture on the screen, as the view does after a choice of a field.
-const shown = work === "regroup" ? threadPicture(document, fakeAdvance) : undefined;
-const draw = (): ReturnType<typeof threadPicture> => (shown === undefined ? threadPicture(document, fakeAdvance, { flat }) : threadPicture(byDay, fakeAdvance, { keep: shown }));
+// A new grouping and a panel start from the picture on the screen, as the view does after a choice of a field and after a tap.
+const next = work === "regroup" ? regroup(document, "day", (box) => demoValue(box, "day")) : work === "push" ? withPanels(document, PUSH_OF) : undefined;
+const shown = next === undefined ? undefined : threadPicture(document, fakeAdvance);
+const draw = (): ReturnType<typeof threadPicture> => threadPicture(next ?? document, fakeAdvance, shown === undefined ? { flat } : { keep: shown });
 
 const { picture } = draw();
 const answer = canonicalHash([picture.boxes.length, picture.routes.length]);
-const time = timeArm(() => draw().picture.boxes.length, { samples: SAMPLES, slow });
+const time = timeArm(() => draw().picture.boxes.length, { samples: SAMPLES[work], slow });
 createPrinter({ out: process.stdout, err: process.stderr }).line(
   JSON.stringify({ ms: time.ms, calls: time.calls, ...(time.warm === undefined ? {} : { warm: time.warm }), hash: answer }),
 );

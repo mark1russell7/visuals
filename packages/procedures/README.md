@@ -17,6 +17,9 @@ The data of the charts of `@mark1russell7/visuals` as procedures of `@procedures
 | `charts.held` | `{ bars, scale? }` | The track end of the bars, the picture and the text of each held bar, and the count of the bars with a fault. | `heldScale` and `heldPicture` of `/charts/held` |
 | `charts.fit` | `{ chips }` | The word and the tone of each fit chip, and the faults with the index of each chip. | `fitChipOf` of `/charts/chips` |
 | `charts.window` | `{ shape, data, window, times? }` | The data with only the rows in the window of time, the count of these rows, the count of all rows, and the faults. | `rowsInWindow` of `/charts/timeline` |
+| `capacity.check` | `{ marks }` | The faults of a list of capacity marks, each with its mark and its part. | `checkCapacity` of `/capacity` |
+| `capacity.text` | `{ marks, time? }` | The level, the values and one line of text of each mark, and the faults. | `capacityText` of `/capacity` |
+| `capacity.picture` | `{ marks, colors, time?, width?, widest? }` | The flat picture of each mark as SVG with its text, and the faults. | `drawCapacity` of `/capacity` |
 
 ```ts
 import { createRegistry, invokePath, outputValue } from "@procedures/client";
@@ -37,11 +40,13 @@ const table = outputValue(await invokePath(path, { shape: "graph", data }, { reg
 - A held bar with no scale in the input uses `heldScale` of all the bars, so the rows of a table share one track length.
 - A fit chip with an empty word gets the word of its tone, so a chip does not show only a color.
 - `charts.window` knows the fields of the time of the shapes `time-series` and `lanes`. For a different shape, give the fields in `times`.
+- `capacity.text` and `capacity.picture` leave out a mark with a fault. The index of each value is the index of its mark in the input.
+- `capacity.picture` refuses a color with a character that ends a rule of CSS, and more than `CAPACITY_MAX_PICTURES` marks (500).
 - The import of the package registers nothing. A host gives `chartsModule` to its registry. The import of `./register` registers the procedures in the global registry.
 
 ## Telemetry
 
-- Each call gets the span `charts.<name> model`, inside the span of the call. It has the counts of the input and of the output.
+- Each call gets the span `charts.<name> model` or `capacity.<name> model`, inside the span of the call. It has the counts of the input and of the output.
 - Each call gets a point of `visuals.charts.calls` and of `visuals.charts.call.duration`, in seconds. A failed call has the attribute `error.type`.
 - Each call gets a log record of otel-ts in the trace of the span.
 - No signal has a text of the data of a chart.

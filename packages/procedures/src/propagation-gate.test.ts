@@ -1,5 +1,5 @@
 /**
- * The propagation gate of rigor-testkit on each transport of the procedures `charts.fan`, `charts.lanes` and `charts.queue`.
+ * The propagation gate of rigor-testkit on each transport of the procedures `charts.fan`, `charts.lanes`, `charts.queue`, `charts.held` and `capacity.text`.
  * One context id goes from the caller to the spans, the log records and the metrics. The context is the one of otel-ts, as in a service.
  * The gate also sends a call on a broken copy of each transport, and that call must fail.
  *
@@ -31,9 +31,20 @@ import { CHARTS_SCOPE, chartsModule } from "./index.ts";
 
 const KEY = "request.id";
 const TOKEN = "gate-token";
-const METHODS = ["fan", "lanes", "queue"] as const;
-type Method = (typeof METHODS)[number];
-const inputOf = (method: Method): object => CASES.find((each) => each.name === method)!.input;
+const inputOf = (name: string): object => CASES.find((each) => each.name === name)!.input;
+
+/** One procedure of the gate: its path, an input with no fault, and the field `faults` of the answer. `charts.held` gives a count there. */
+interface GateCall {
+  readonly path: readonly [string, string];
+  readonly input: object;
+  readonly faults: readonly [] | 0;
+}
+const CALLS: readonly GateCall[] = [
+  ...["fan", "lanes", "queue"].map((name): GateCall => ({ path: ["charts", name], input: inputOf(name), faults: [] })),
+  { path: ["charts", "held"], input: { bars: [] }, faults: 0 },
+  { path: ["capacity", "text"], input: { marks: [] }, faults: [] },
+];
+const nameOf = ({ path }: GateCall): string => path.join(".");
 
 /** The exporter of the metrics of the service. A delta export has only the points after the export before it. */
 const metricExporter = new InMemoryMetricExporter(AggregationTemporality.DELTA);
@@ -120,22 +131,22 @@ afterAll(async () => {
 });
 
 /** This function examines the span that the procedure makes: it is in the trace of the caller, and it has the context id. */
-async function expectOwnSpan(method: Method): Promise<void> {
+async function expectOwnSpan(call: GateCall): Promise<void> {
   const caller = trace.getActiveSpan()?.spanContext().traceId;
   const own = (await capture.spans()).filter((span) => span.instrumentationScope.name === CHARTS_SCOPE);
   expect(caller).toBeDefined();
-  expect(own.map((span) => [span.name, span.spanContext().traceId, span.attributes[KEY]])).toEqual([[`charts.${method} model`, caller, contextValue(KEY)]]);
+  expect(own.map((span) => [span.name, span.spanContext().traceId, span.attributes[KEY]])).toEqual([[`${nameOf(call)} model`, caller, contextValue(KEY)]]);
 }
 
 /** This function makes a transport of the gate: one call of a procedure through `send`. The call must reach the gate. */
-const gate = (name: string, method: Method, send: () => Promise<unknown>): PropagationTransport => ({
-  name: `${name} charts.${method}`,
+const gate = (name: string, call: GateCall, send: () => Promise<unknown>): PropagationTransport => ({
+  name: `${name} ${nameOf(call)}`,
   call: async (run) => {
     handler = run;
     try {
-      expect(await send()).toMatchObject({ faults: [] });
-      if (handler !== undefined) throw new Error(`the call of charts.${method} did not reach the gate`);
-      await expectOwnSpan(method);
+      expect(await send()).toMatchObject({ faults: call.faults });
+      if (handler !== undefined) throw new Error(`the call of ${nameOf(call)} did not reach the gate`);
+      await expectOwnSpan(call);
     } finally {
       handler = undefined;
     }
@@ -143,16 +154,16 @@ const gate = (name: string, method: Method, send: () => Promise<unknown>): Propa
 });
 
 /** This function makes the transports of the calls of a `Client` on `transport`. */
-const viaClient = (name: string, transport: Transport): ((method: Method) => PropagationTransport) => {
+const viaClient = (name: string, transport: Transport): ((call: GateCall) => PropagationTransport) => {
   const client = new Client(transport);
   cleanups.push(async () => (transport as { close?: () => unknown }).close?.());
-  return (method) => gate(name, method, () => client.call(pathToMethod(["charts", method]), inputOf(method)));
+  return (call) => gate(name, call, () => client.call(pathToMethod([...call.path]), call.input));
 };
 
 /** The transport `engine`: a call in this process. */
-const viaEngine = (method: Method): PropagationTransport => gate("engine", method, async () => outputValue(await invokePath(["charts", method], inputOf(method), { registry, interceptors })));
+const viaEngine = (call: GateCall): PropagationTransport => gate("engine", call, async () => outputValue(await invokePath([...call.path], call.input, { registry, interceptors })));
 
-describe("the propagation gate on each transport of the procedures of the charts", () => {
+describe("the propagation gate on each transport of the procedures", () => {
   it("takes the context id from the caller to each procedure, and into each span, log record and metric", async () => {
     const faces = [
       viaClient("http", new HttpTransport({ baseUrl: `http://127.0.0.1:${String(port)}/api`, defaultHeaders: { Authorization: `Bearer ${TOKEN}` } })),
@@ -160,7 +171,7 @@ describe("the propagation gate on each transport of the procedures of the charts
       viaClient("port", new PortTransport(channel.port2)),
       viaEngine,
     ];
-    const transports = [localTransport(withInternalCall), ...faces.flatMap((face) => METHODS.map(face))];
+    const transports = [localTransport(withInternalCall), ...faces.flatMap((face) => CALLS.map(face))];
     const report = await propagationGate({
       key: KEY,
       transports,
@@ -171,7 +182,7 @@ describe("the propagation gate on each transport of the procedures of the charts
     const text = formatPropagationReport(report);
     if (process.env["GITHUB_STEP_SUMMARY"]) appendFileSync(process.env["GITHUB_STEP_SUMMARY"], `${text}\n\n`);
     expect(report.lines.map((line) => [line.transport, line.verdict, line.faults])).toEqual(transports.map((transport) => [transport.name, "pass", []]));
-    expect(report.lines).toHaveLength(13);
+    expect(report.lines).toHaveLength(1 + faces.length * CALLS.length);
     expect(report.ok).toBe(true);
   });
 });

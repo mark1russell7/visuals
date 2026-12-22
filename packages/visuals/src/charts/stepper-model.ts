@@ -34,3 +34,14 @@ export function tickForward<S>(process: TickProcess<S>, place: TickPlace<S>): Ti
   const index = place.index + 1;
   return { state: place.next, index, next: process.tick(place.next, index) };
 }
+
+/**
+ * This function gives the place before the last tick. At the start of the process, it gives the same place.
+ * A process goes forward only, so this function plays the ticks from the start again. Thus a player keeps no list of its old states.
+ */
+export function tickBack<S>(process: TickProcess<S>, place: TickPlace<S>): TickPlace<S> {
+  if (place.index === 0) return place;
+  let before = tickStart(process);
+  while (before.index < place.index - 1 && before.next !== undefined) before = tickForward(process, before);
+  return before;
+}

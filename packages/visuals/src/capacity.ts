@@ -1,5 +1,6 @@
 // The entry `@mark1russell7/visuals/capacity`: the marks of a capacity and of its work, as plain data and as flat pictures. It imports no three.js.
 export { CAPACITY_FAULT_CODES, checkCapacity, type CapacityFault, type CapacityFaultCode } from "./capacity/check.ts";
+export { beltGate, lanePaths, spreadValues, type GateParts, type LaneInput, type LanePath, type LanesOptions } from "./capacity/lanes.ts";
 export {
   CAPACITY_STATES,
   CAPACITY_TYPES,
@@ -38,6 +39,23 @@ export {
   type BlockFill,
   type BlockPart,
 } from "./capacity/model.ts";
+export {
+  deepestNested,
+  flatNest,
+  nestBox,
+  nestLevels,
+  nestMark,
+  nestParents,
+  sliceRect,
+  type FloorRect,
+  type NestBox,
+  type NestMarkParts,
+  type NestNode,
+  type NestOptions,
+  type NestParents,
+  type NestPlace,
+} from "./capacity/nest.ts";
+export { PART_WORDS, drawPart, partBlock, type PartPicture, type PartPictureOptions, type PartWords } from "./capacity/part.ts";
 export { drawCapacity, type CapacityColors, type CapacityPicture, type CapacityPictureOptions } from "./capacity/picture.ts";
 export { capacityAnchor, capacityExtent, capacitySigns, capacitySolids, capacityView, type Solid, type SolidOptions, type SolidRole } from "./capacity/solids.ts";
 export { CAPACITY_WORDS, capacityText, type CapacityText, type CapacityTextOptions, type CapacityWords } from "./capacity/words.ts";

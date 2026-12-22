@@ -1,11 +1,10 @@
 import { fieldOf, numberOf, readTime, textOf } from "@mark1russell7/optional/read";
 import { chartElements } from "./dom.ts";
-import { fanTable, type Fan, type FanFormat, type FanLine, type FanStep } from "./fan-model.ts";
+import { fanTable, type Fan, type FanLine, type FanStep } from "./fan-model.ts";
 import { createFan, type FanLook } from "./fan-view.ts";
 import { CHART_FAULT_MESSAGE, NO_CHART_LOGGER, omissionLog } from "./log.ts";
 import { partRows, themed, type ChartMount, type ChartMountInput } from "./mount-parts.ts";
 import type { ChartOmission } from "./parts.ts";
-import { timeTexts, timeTicks } from "./time-axis.ts";
 
 /**
  * The rows of the fan: data of the shape `time-series`.
@@ -42,28 +41,14 @@ export type FanMount = ChartMount<FanRows, FanProps>;
 /** The name of a series that is a quantile, from `p0` to `p100`. */
 const QUANTILE = /^p(\d{1,3}(?:\.\d+)?)$/;
 
-/** The units of the axis of the steps, from the largest unit, with the span from which the axis has the unit. */
-const UNITS = [
-  { unit: "day", length: 86_400_000, from: 2 * 86_400_000 },
-  { unit: "hour", length: 3_600_000, from: 2 * 3_600_000 },
-  { unit: "minute", length: 60_000, from: 2 * 60_000 },
-  { unit: "second", length: 1000, from: 0 },
-] as const;
-
-/** The fan of a set of rows, with the time of each step and the texts of the times. */
+/** The fan of a set of rows, with the time of each step. */
 interface FanOfRows {
   readonly fan: Fan;
   readonly times: readonly number[];
-  readonly format: FanFormat;
-  /** The function that gives the text of a step for the table. It has the date and the time. */
-  readonly full: FanFormat;
   readonly faults: readonly ChartOmission[];
 }
 
-/**
- * This function reads the fan from the rows. The place of a step is its time after the first time, in the unit of the axis.
- * Thus the ticks of the axis are whole minutes, hours or days.
- */
+/** This function reads the fan from the rows. The place of a step is its time, so the ticks are at full units of the time in UTC. */
 function fanOf(rows: unknown): FanOfRows {
   const { list, faults } = partRows(rows, "points");
   const wrong: ChartOmission[] = [...faults];
@@ -84,33 +69,22 @@ function fanOf(rows: unknown): FanOfRows {
   });
 
   const order = [...levels.keys()].sort((a, b) => a - b);
-  const all = [...levels.values(), ...lines.values()].flatMap((points) => [...points.keys()]);
   const times = [...new Set([...levels.values()].flatMap((points) => [...points.keys()]))].sort((a, b) => a - b);
-  const start = times[0] ?? 0;
-  const span = all.length === 0 ? 0 : Math.max(...all) - Math.min(...all);
-  const { unit, length } = UNITS.find((item) => span >= item.from) ?? UNITS[3];
-  const x = (time: number): number => (time - start) / length;
-  const steps: FanStep[] = times.map((time) => ({ x: x(time), values: order.flatMap((level) => levels.get(level)?.get(time) ?? []) }));
-  const paths: FanLine[] = [...lines].map(([name, points]) => ({ name, points: [...points].sort(([a], [b]) => a - b).map(([time, y]) => ({ x: x(time), y })) }));
-  const at = (place: number): number => Math.round(start + place * length);
-  const short = timeTicks(unit);
-  const long = timeTexts(times);
+  const steps: FanStep[] = times.map((time) => ({ x: time, values: order.flatMap((level) => levels.get(level)?.get(time) ?? []) }));
+  const paths: FanLine[] = [...lines].map(([name, points]) => ({ name, points: [...points].sort(([a], [b]) => a - b).map(([x, y]) => ({ x, y })) }));
   return {
-    fan: { levels: times.length === 0 ? [] : order, steps, ...(paths.length > 0 ? { lines: paths } : {}) },
+    fan: { levels: times.length === 0 ? [] : order, steps, ...(paths.length > 0 ? { lines: paths } : {}), utc: true },
     times,
-    format: { x: (place) => short(at(place)) },
-    full: { x: (place) => long(at(place)) },
     faults: wrong,
   };
 }
 
 /** This function gives the full look of a set of props, so an absent prop replaces the prop before it. */
-const lookOf = (props: FanProps | null | undefined, format: FanFormat): FanLook & { readonly label: string } => ({
+const lookOf = (props: FanProps | null | undefined): FanLook & { readonly label: string } => ({
   label: props?.label ?? "The range of the possible values",
   zero: props?.zero,
   floor: props?.floor,
   whole: props?.whole,
-  format,
 });
 
 /**
@@ -121,7 +95,7 @@ export function mountFan(element: HTMLElement, input: FanMountInput): FanMount {
   const { emit, theme, telemetry, logger } = input;
   const log = omissionLog("fan", logger, CHART_FAULT_MESSAGE);
   let data = fanOf(input.rows);
-  let look = lookOf(input.props, data.format);
+  let look = lookOf(input.props);
   const view = createFan(element, {
     ...look,
     fan: data.fan,
@@ -141,7 +115,7 @@ export function mountFan(element: HTMLElement, input: FanMountInput): FanMount {
   /** This function writes the table of the fan, and it logs the faults of the rows. */
   function tell(): void {
     const faults = view.faults();
-    const told = faults.length > 0 || data.fan.steps.length === 0 ? undefined : fanTable(data.fan, data.full);
+    const told = faults.length > 0 || data.fan.steps.length === 0 ? undefined : fanTable(data.fan);
     const row = (cell: "th" | "td", texts: readonly string[]): HTMLTableRowElement => {
       const line = make("tr", "visuals-fan-table-row");
       for (const text of texts) {
@@ -163,7 +137,7 @@ export function mountFan(element: HTMLElement, input: FanMountInput): FanMount {
     update(rows, props): void {
       if (!on) return;
       data = fanOf(rows);
-      look = lookOf(props, data.format);
+      look = lookOf(props);
       view.setFan(data.fan, look);
       tell();
     },

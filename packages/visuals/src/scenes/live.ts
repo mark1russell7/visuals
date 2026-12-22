@@ -7,7 +7,8 @@ import { reachOf } from "../extent.ts";
 import type { StageTheme } from "../theme.ts";
 import { adoptStyle, compactStyle } from "../adopt-style.ts";
 import LABELS_CSS from "../../styles/labels.css?raw";
-import type { SceneLive, SceneLook, SceneProps } from "./shell.ts";
+import { STAGE_CONTEXT_MESSAGE, type StageTelemetry } from "../stage/telemetry.ts";
+import type { SceneLive, SceneLook, SceneMountInput, SceneProps } from "./shell.ts";
 import { SCENE_PALETTES, type ScenePalette } from "./palette.ts";
 
 const LABELS_STYLE = compactStyle(LABELS_CSS);
@@ -15,8 +16,35 @@ const LABELS_STYLE = compactStyle(LABELS_CSS);
 /** The largest count of the names in a picture. The slider and the table give the other names. */
 export const MOST_LABELS = 120;
 
+/** The telemetry and the logger of the input of a mount. */
+export type SceneSignals = Pick<SceneMountInput, "telemetry" | "logger">;
+
+/**
+ * This function gives the telemetry of the stage of a scene. The error records of the stage go to the logger of the scene.
+ * The scene records the loss of its graphics context by itself, so the logger does not get that record of the stage.
+ */
+export function signalsOf(kind: string, { telemetry, logger }: SceneSignals): StageTelemetry | undefined {
+  if (telemetry === undefined && logger === undefined) return undefined;
+  return {
+    ...telemetry,
+    kind,
+    logger: logger && {
+      error(message, error, attributes): void {
+        if (message === STAGE_CONTEXT_MESSAGE) return;
+        const all = error === undefined ? attributes : { ...attributes, "exception.message": error instanceof Error ? error.message : String(error) };
+        if (logger.error === undefined) logger.warn(message, all);
+        else logger.error(message, all);
+      },
+    },
+  };
+}
+
 /** The parts of a scene on a stage. `V` is the type of the value of a pick, and `T` is the type of the theme. */
 export interface StageScene<M, P extends SceneProps, V, T extends StageTheme> {
+  /** The kind of the scene on each signal of the stage, for example `scene.globe`. */
+  readonly kind: string;
+  /** The input of the mount. The stage uses its telemetry and its logger. */
+  readonly input: SceneSignals;
   /** This function makes the content for a model. The stage disposes the content before it. */
   content(look: SceneLook<M, P>, box: HTMLElement): StageContent<V, T>;
   theme(palette: ScenePalette): T;
@@ -51,6 +79,7 @@ export function openStage<M, P extends SceneProps, V, T extends StageTheme>(box:
     views: { ...views, home },
     home: "home",
     keys: scene.keys,
+    telemetry: signalsOf(scene.kind, scene.input),
     onSelect: (value) => pick(value === undefined ? undefined : scene.record(value)),
   });
   if (stage === undefined) {

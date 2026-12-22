@@ -62,7 +62,7 @@ describe("the style sheet of the scrubber as text", () => {
   });
 
   it("has each rule of the file, with no comment and on one line", () => {
-    expect(SCRUBBER_STYLE.startsWith(".visuals-scrubber { --_ink: var(--scrubber-ink, currentColor);")).toBe(true);
+    expect(SCRUBBER_STYLE.startsWith(".visuals-scrubber { --_ink: var(--scrubber-ink, var(--chart-ink, currentColor));")).toBe(true);
     expect(SCRUBBER_STYLE).toContain("@media (forced-colors: active) {");
     expect(SCRUBBER_STYLE).not.toMatch(/\/\*|\*\/|\n|\s{2}/);
   });

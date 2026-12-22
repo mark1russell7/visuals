@@ -54,6 +54,8 @@ export function mountStageScene(element: HTMLElement, input: SceneMountInput<Sta
       model: (parts) => marksModel(parts),
       open: (box, look, pick) =>
         openStage(box, look, pick, {
+          kind: "scene.stage",
+          input,
           content: ({ model, props }: SceneLook<MarksModel, StageSceneProps>, at) => marksContent(model.marks, at, props.names !== false),
           theme: markersTheme,
           views: { tilt: () => fitView({ polar: 0.95, azimuth: 0.55 }), top: () => fitView({ polar: 0.01, azimuth: 0 }) },

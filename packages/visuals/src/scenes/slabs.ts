@@ -26,6 +26,8 @@ export function mountSlabs(element: HTMLElement, input: SceneMountInput<SlabsSce
       model: (parts) => slabsModel(parts),
       open: (box, look, pick) =>
         openStage<SlabsModel, SlabsSceneProps, SlabPick<SceneBox, string>, SlabTheme>(box, look, pick, {
+          kind: "scene.slabs",
+          input,
           content({ model, props }, at) {
             const { board, metrics } = model;
             const slabs = slabContent<SceneBox, string>(board, { height: () => at.clientHeight, metrics });

@@ -1,6 +1,7 @@
 import { byId, copyText, setupTheme } from "@mark1russell7/site-pages/chrome";
 import { startBars } from "./bars-demo.ts";
 import { startBookings } from "./bookings-demo.ts";
+import { startCapacity } from "./capacity-demo.ts";
 import { startDemo } from "./demo.ts";
 import { startFan } from "./fan-demo.ts";
 import { startFlow } from "./flow-demo.ts";
@@ -44,6 +45,15 @@ startRoom({
   hint: byId("room-hint"),
   legend: byId("room-legend"),
   records: byId("room-records"),
+});
+
+startCapacity({
+  picture: byId("capacity"),
+  readout: byId("capacity-readout"),
+  time: byId("capacity-time"),
+  views: byId("capacity-views"),
+  hint: byId("capacity-hint"),
+  cards: byId("capacity-cards"),
 });
 
 startFan({
