@@ -8,7 +8,7 @@ import { checkHeat, heatOmissions, heatPicture, heatSet } from "@mark1russell7/v
 import { flowModel } from "@mark1russell7/visuals/charts/flow";
 import { checkRollout, rolloutRows } from "@mark1russell7/visuals/charts/rollout";
 import { checkFan, fanFormat, fanPicture, fanReadout, fanTable, fanText } from "@mark1russell7/visuals/charts/fan";
-import { checkLanes, laneBarState, laneLoad, laneOver, laneStack, lanesHeads, lanesOfSpans, lanesPicture, lanesTable, lanesText } from "@mark1russell7/visuals/charts/lanes";
+import { checkLanes, laneBarState, laneCapacity, laneLoad, laneOver, laneStack, lanesHeads, lanesOfSpans, lanesPicture, lanesTable, lanesText } from "@mark1russell7/visuals/charts/lanes";
 import { checkQueue, queuePicture, queueTable, queueText } from "@mark1russell7/visuals/charts/queue";
 import { checkLine, lineSet, lineTable } from "@mark1russell7/visuals/charts/line";
 import { shapeTableRows, tableOf, type ShapeTable } from "@mark1russell7/visuals/charts/table";
@@ -114,7 +114,7 @@ function workLanesOutput({ lanes, size }: WorkLanesInput): WorkLanesOutput {
       return {
         name: lane.name,
         head: heads[at] ?? lane.name,
-        capacity: lane.capacity ?? null,
+        capacity: (now === undefined ? lane.capacity : laneCapacity(lane, now)) ?? null,
         load: now === undefined ? null : laneLoad(running, now),
         over: laneOver(lane),
         bars: lane.bars.map((bar, index) => ({ state: laneBarState(bar, now) ?? null, base: bases[index] ?? 0 })),

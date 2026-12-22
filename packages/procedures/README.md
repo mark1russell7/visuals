@@ -42,7 +42,7 @@ const table = outputValue(await invokePath(path, { shape: "graph", data }, { reg
 - Each procedure gives the same value as its plain function. A test compares them on random data.
 - A procedure has no effect. Data with a fault gives the faults in the output, not a refusal.
 - An input of a wrong form, for example a time that is a text, gets the code `VALIDATION_ERROR`.
-- `charts.lanes` takes the rows of the shape `lanes`. For lanes with a capacity, sizes or planned bars, use `charts.workLanes`.
+- `charts.lanes` takes the rows of the shape `lanes`. For lanes with a capacity, sizes or planned bars, use `charts.workLanes`. It also takes used parts, changes of a capacity and markers.
 - `charts.lanes`, `charts.workLanes`, `charts.fan` and `charts.queue` give a picture only for an input with a `size`, in CSS pixels. With no `size`, the picture is `null`.
 - `charts.dots` gives a picture only for an input with a `width`. The height of the picture comes from the rows.
 - For `charts.dots`, `charts.fan` and `charts.queue`, data with a fault gives only the faults: the texts and the table are empty.

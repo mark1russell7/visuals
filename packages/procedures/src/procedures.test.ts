@@ -2,7 +2,7 @@
 import { seedOf } from "@mark1russell7/rigor-generators";
 import { dagFinishOf, dagSpread } from "@mark1russell7/visuals/charts/dag";
 import { checkFan, fanPicture, fanReadout, fanTable, fanText, type Fan } from "@mark1russell7/visuals/charts/fan";
-import { checkLanes, laneOver, laneStack, lanesHeads, lanesOfSpans, lanesPicture, lanesTable, lanesText, type Lanes } from "@mark1russell7/visuals/charts/lanes";
+import { checkLanes, laneCapacity, laneOver, laneStack, lanesHeads, lanesOfSpans, lanesPicture, lanesTable, lanesText, type Lanes } from "@mark1russell7/visuals/charts/lanes";
 import { checkDots, dotsFormat, dotsPicture, dotsTable, dotsText, type Dots } from "@mark1russell7/visuals/charts/dots";
 import { checkQueue, queuePicture, queueTable, queueText, type Queue } from "@mark1russell7/visuals/charts/queue";
 import { flowModel, type FlowData } from "@mark1russell7/visuals/charts/flow";
@@ -328,10 +328,13 @@ describe("the procedures of the charts", () => {
 
   it("charts.workLanes gives the values of the functions of the lanes for lanes with capacities, sizes and planned bars, or only the faults of checkLanes", async () => {
     const barArb = fc
-      .record({ name: fc.constantFrom("Build", "Test", "Docs"), start: fc.integer({ min: 0, max: 20 }), length: fc.integer({ min: -1, max: 8 }), size: fc.integer({ min: 1, max: 5 }), planned: fc.boolean(), group: fc.integer({ min: 0, max: 2 }) }, { requiredKeys: ["name", "start", "length"] })
+      .record({ name: fc.constantFrom("Build", "Test", "Docs"), start: fc.integer({ min: 0, max: 20 }), length: fc.integer({ min: -1, max: 8 }), size: fc.integer({ min: 1, max: 5 }), used: fc.integer({ min: 0, max: 6 }), planned: fc.boolean(), group: fc.integer({ min: 0, max: 2 }), id: fc.uuid() }, { requiredKeys: ["name", "start", "length"] })
       .map(({ length, ...bar }) => ({ ...bar, end: bar.start + length }));
+    const stepsArb = fc
+      .uniqueArray(fc.record({ time: fc.integer({ min: 0, max: 20 }), capacity: fc.integer({ min: 0, max: 8 }) }), { maxLength: 3, selector: (step) => step.time })
+      .map((steps) => [...steps].sort((a, b) => a.time - b.time));
     const lanesArb: fc.Arbitrary<Lanes> = fc.record(
-      { lanes: fc.uniqueArray(fc.record({ name: fc.constantFrom("Memory", "Disk", "Workers"), capacity: fc.integer({ min: 1, max: 8 }), bars: fc.array(barArb, { maxLength: 6 }) }, { requiredKeys: ["name", "bars"] }), { maxLength: 3, selector: (lane) => lane.name }), groups: fc.constant(["A", "B", "C"]), now: fc.integer({ min: 0, max: 20 }), whole: fc.boolean() },
+      { lanes: fc.uniqueArray(fc.record({ name: fc.constantFrom("Memory", "Disk", "Workers"), capacity: fc.integer({ min: 1, max: 8 }), capacitySteps: stepsArb, bars: fc.array(barArb, { maxLength: 6 }) }, { requiredKeys: ["name", "bars"] }), { maxLength: 3, selector: (lane) => lane.name }), groups: fc.constant(["A", "B", "C"]), now: fc.integer({ min: 0, max: 20 }), markers: fc.array(fc.record({ name: fc.constantFrom("Release", "Night"), time: fc.integer({ min: 0, max: 20 }) }), { maxLength: 2 }), whole: fc.boolean() },
       { requiredKeys: ["lanes", "groups"] },
     );
     let good = 0;
@@ -350,7 +353,7 @@ describe("the procedures of the charts", () => {
         const { head, rows } = lanesTable(lanes);
         expect(asJson([result.text, result.head, result.rows])).toEqual(asJson([lanesText(lanes), head, rows]));
         expect(result.lanes.map((lane) => [lane.name, lane.head, lane.capacity, lane.over, lane.bars.map((bar) => bar.base)])).toEqual(
-          lanes.lanes.map((lane, at) => [lane.name, lanesHeads(lanes)[at], lane.capacity ?? null, laneOver(lane), laneStack(lane.bars)]),
+          lanes.lanes.map((lane, at) => [lane.name, lanesHeads(lanes)[at], (lanes.now === undefined ? lane.capacity : laneCapacity(lane, lanes.now)) ?? null, laneOver(lane), laneStack(lane.bars)]),
         );
         over += result.lanes.filter((lane) => lane.over.length > 0).length;
         if (size === undefined) expect(result.picture).toBeNull();
@@ -372,6 +375,30 @@ describe("the procedures of the charts", () => {
     const { now: _, ...later } = lanes;
     const { lanes: plain } = (await call("workLanes", { lanes: later })) as WorkLanesOutput;
     expect([plain[0]!.head, plain[0]!.load, plain[0]!.bars.map((bar) => bar.state)]).toEqual(["Memory", null, [null, "planned"]]);
+  });
+
+  it("charts.workLanes takes the live fields: the used part of a bar, a change of the capacity and a marker", async () => {
+    const lanes: Lanes = { lanes: [{ name: "Memory", capacity: 4, capacitySteps: [{ time: 5, capacity: 2 }], bars: [{ id: "a", name: "Build", start: 0, end: 10, size: 3, used: 1 }] }], now: 6, markers: [{ name: "Release", time: 8 }] };
+    const result = (await call("workLanes", { lanes, size: { width: 600, height: 200 } })) as WorkLanesOutput;
+    expect(result.lanes).toEqual([{ name: "Memory", head: "Memory: 3 of 2 now", capacity: 2, load: 3, over: [{ from: 5, to: 10 }], bars: [{ state: "running", base: 0 }] }]);
+    expect(result.rows).toEqual([["Memory", "Build", "0", "10", "3", "1", "Running"]]);
+    expect(result.text).toContain("Release: 8.");
+    const { markers, lanes: drawn, bars } = result.picture!;
+    expect(markers.map((marker) => marker.text)).toEqual(["Release"]);
+    // The line of the capacity has a step at its change.
+    expect(drawn[0]!.limit).toHaveLength(4);
+    expect(bars[0]!.used!.h).toBeCloseTo(bars[0]!.box.h / 3, 6);
+  });
+
+  it("charts.workLanes refuses a field that a lane, a bar, a change or a marker does not have", async () => {
+    const bar = { name: "Build", start: 0, end: 10 };
+    for (const lanes of [
+      { lanes: [{ name: "Memory", bars: [bar], limit: 4 }] },
+      { lanes: [{ name: "Memory", bars: [{ ...bar, color: "red" }] }] },
+      { lanes: [{ name: "Memory", bars: [bar], capacitySteps: [{ time: 1, capacity: 2, reason: "night" }] }] },
+      { lanes: [{ name: "Memory", bars: [bar] }], markers: [{ name: "Release", time: 1, tone: "good" }] },
+    ])
+      await expect(call("workLanes", { lanes })).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
   });
 
   it("charts.fan gives the texts, the table and the picture of the functions of the fan, or only the faults of checkFan", async () => {

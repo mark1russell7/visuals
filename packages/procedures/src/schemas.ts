@@ -274,8 +274,9 @@ const lanesPictureSchema: z.ZodType<LanesPicture> = z.object({
   x: axisSchema,
   xTicks: z.array(tickSchema),
   now: z.union([tickSchema, z.undefined()]),
-  lanes: z.array(z.object({ plot: rectSchema, y: axisSchema, yTicks: z.array(tickSchema), capacity: z.union([z.number(), z.undefined()]), over: z.array(rectSchema) })),
-  bars: z.array(z.object({ index: z.number(), lane: z.number(), state: z.union([z.enum(["done", "running", "planned"]), z.undefined()]), group: z.number(), box: rectSchema, ghost: z.number() })),
+  markers: z.array(tickSchema),
+  lanes: z.array(z.object({ plot: rectSchema, y: axisSchema, yTicks: z.array(tickSchema), capacity: z.union([z.number(), z.undefined()]), limit: z.array(pointAtSchema), over: z.array(rectSchema) })),
+  bars: z.array(z.object({ index: z.number(), lane: z.number(), state: z.union([z.enum(["done", "running", "planned"]), z.undefined()]), group: z.number(), box: rectSchema, used: z.union([rectSchema, z.undefined()]), ghost: z.number() })),
 });
 
 /** The schema of the output of `charts.lanes`. */
@@ -291,7 +292,7 @@ export const lanesOutputSchema: z.ZodType<LanesOutput> = z.object({
 
 /**
  * The input of `charts.workLanes`: the lanes of a chart as JSON, and optionally the size of the picture.
- * A lane can have a capacity. A bar can have a size and a group, and it can be planned.
+ * A lane can have a capacity and its changes. A bar can have an id, a size, a used part and a group, and it can be planned.
  */
 export interface WorkLanesInput {
   readonly lanes: Lanes;
@@ -306,12 +307,27 @@ const lanesDataSchema: z.ZodType<Lanes> = z
         .object({
           name: z.string(),
           capacity: z.number().optional(),
-          bars: z.array(z.object({ name: z.string(), start: z.number(), end: z.number(), size: z.number().optional(), planned: z.boolean().optional(), group: z.number().optional() }).strict()),
+          capacitySteps: z.array(z.object({ time: z.number(), capacity: z.number() }).strict()).optional(),
+          bars: z.array(
+            z
+              .object({
+                id: z.string().optional(),
+                name: z.string(),
+                start: z.number(),
+                end: z.number(),
+                size: z.number().optional(),
+                used: z.number().optional(),
+                planned: z.boolean().optional(),
+                group: z.number().optional(),
+              })
+              .strict(),
+          ),
         })
         .strict(),
     ),
     groups: z.array(z.string()).optional(),
     now: z.number().optional(),
+    markers: z.array(z.object({ name: z.string(), time: z.number() }).strict()).optional(),
     from: z.number().optional(),
     to: z.number().optional(),
     utc: z.boolean().optional(),
@@ -327,7 +343,7 @@ export interface WorkLanesOutputLane {
   readonly name: string;
   /** The value of `lanesHeads`: the name, and with `now` the load at the present and the capacity. */
   readonly head: string;
-  /** The capacity of the lane, or `null` for a lane with no capacity. */
+  /** The capacity at the present, or `null` for a lane with no capacity then. Data with no `now` gives the capacity before the first change. */
   readonly capacity: number | null;
   /** The sum of the sizes of the bars that run at the present, or `null` for data with no `now`. A planned bar does not count. */
   readonly load: number | null;
