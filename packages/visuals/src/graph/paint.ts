@@ -20,6 +20,7 @@ import {
 } from "@mark1russell7/layout-contract";
 import type { Highlight } from "../highlight.ts";
 import { LEADER_GAP, LEADER_REACH, placeLeader, type LeaderPlace } from "../labels/leader.ts";
+import { placeBetween, touchesCovered } from "./covered.ts";
 import { boxFocus, FOCUS_OPACITY, routeFocus, type FocusLevel, type PictureFocus } from "./focus.ts";
 import { lookUnit, MOST_KEPT_LINE, type BoxLook, type LabelLeader, type LabelLook, type PictureLooks, type RecordState, type RouteEnd, type RouteLook } from "./looks.ts";
 import { routeLine, type PictureIndex, type PictureRecord } from "./records.ts";
@@ -110,6 +111,11 @@ export interface PaintState {
    * The default is `visible`.
    */
   readonly free?: Rect | undefined;
+  /**
+   * The parts of `visible` that the controls of a page cover, as a list of rectangles. With this list, `free` has no effect.
+   * A text that keeps a height takes each place that no rectangle covers, also a place between two controls.
+   */
+  readonly covered?: readonly Rect[] | undefined;
   /** This function gives the width of a text in a font, in the unit of the picture. A bar of a label has this width, or the width of the label. */
   readonly measure?: ((font: string, text: string) => number) | undefined;
   /**
@@ -614,7 +620,13 @@ export function paintPicture<T>(index: PictureIndex, looks: PictureLooks<T>, the
   const replaced = new Set<PaintShape>();
   if (kept.length > 0) {
     const gap = KEPT_GAP * unit;
-    const area = state.free ?? visible;
+    const covered = visible === undefined ? undefined : state.covered;
+    const area = covered === undefined ? (state.free ?? visible) : visible;
+    /** This function gives the place of a plate in the clear part of the view. A plate with no place gives `undefined`. */
+    const placeFree = (plate: Rect, box: Rect | undefined): Rect | undefined => {
+      if (area === undefined) return plate;
+      return covered === undefined ? placeIn(plate, area, visible ?? area, box, gap) : placeBetween(plate, { covered, view: area, box, pad: gap });
+    };
     const plans: KeptPlan[] = [];
     for (const item of kept) {
       const { label, look } = item;
@@ -673,7 +685,7 @@ export function paintPicture<T>(index: PictureIndex, looks: PictureLooks<T>, the
       /** This function gives the place of the plate and the rectangle that it takes, or `undefined` when the place is not clear. */
       const tryPlate = (plate: Rect): { placed: Rect; rect: Rect } | undefined => {
         // A text that an edge of the free area cuts moves into the area, before it takes its place.
-        const placed = area === undefined ? plate : placeIn(plate, area, visible ?? area, item.of?.box, gap);
+        const placed = placeFree(plate, item.of?.box);
         if (placed === undefined) return undefined;
         // The larger box is the smallest rectangle around its box and the plate. Thus a text that moved stays in its box.
         const rect = of === undefined ? placed : largerRect(of.box, placed);
@@ -707,6 +719,7 @@ export function paintPicture<T>(index: PictureIndex, looks: PictureLooks<T>, the
       const free = (place: LeaderPlace): boolean => {
         const rect = place.box;
         if (area === undefined ? !inView(rect) : !insideOf(rect, area, gap)) return false;
+        if (covered !== undefined && touchesCovered(rect, covered, gap)) return false;
         if (isTaken(rect) || coversOther(grow(rect, gap), undefined)) return false;
         const [from, to] = place.line;
         return !lineThrough(leafGridOf(), from, to, box.id) && !lineThrough(taken, from, to, undefined);
@@ -741,7 +754,7 @@ export function paintPicture<T>(index: PictureIndex, looks: PictureLooks<T>, the
       if (item.look.onTop === true) {
         // The text has its first place, on top of each other shape. It takes no place from the other texts.
         const plate = of === undefined ? plan.plate : (platesAround(plan.plate, of.box)[0] ?? plan.plate);
-        const placed = area === undefined ? plate : (placeIn(plate, area, visible ?? area, item.of?.box, gap) ?? plate);
+        const placed = placeFree(plate, item.of?.box) ?? plate;
         const rect = of === undefined ? placed : largerRect(of.box, placed);
         if (inView(rect)) addLarger(over, plan, { placed, rect, plate });
         continue;

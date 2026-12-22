@@ -34,6 +34,13 @@ describe("the home page", () => {
     expect(page).toContain("stackContents([globe, labels])");
   });
 
+  it("has the marks of a capacity in space and flat, and tells that they are sample data", () => {
+    const ids = [...entry.matchAll(/byId(?:<[^>]+>)?\("(capacity[^"]*)"\)/g)].map((match) => match[1]);
+    expect(ids).toHaveLength(6);
+    expect(page).toContain("Sample data. The computer and each value are made up.");
+    expect(page).toContain('import { createCapacity } from "@mark1russell7/visuals/capacity-stage";');
+  });
+
   it("shows how to put marks on a scene", () => {
     expect(page).toContain('import { createMarkers } from "@mark1russell7/visuals/markers";');
     expect(page).toContain("stackContents([room, markers])");

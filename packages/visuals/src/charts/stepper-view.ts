@@ -1,7 +1,7 @@
 import { lessMotion } from "../motion.ts";
 import { chartElements, setAttribute as set } from "./dom.ts";
 import { omissionLog, type ChartLogger } from "./log.ts";
-import { tickForward, tickStart, type TickPlace, type TickProcess } from "./stepper-model.ts";
+import { tickBack, tickForward, tickStart, type TickPlace, type TickProcess } from "./stepper-model.ts";
 import { renderTelemetry, type ChartRenderCause, type ChartTelemetry } from "./telemetry.ts";
 
 /** The words of a tick stepper. */
@@ -9,6 +9,8 @@ export interface StepperWords {
   readonly play: string;
   readonly pause: string;
   readonly step: string;
+  /** The text of the button that goes one tick back. */
+  readonly back: string;
   readonly reset: string;
   /** This function gives the text of the place of the player, from the count of its ticks. `end` is true at the end. */
   readonly at: (index: number, end: boolean) => string;
@@ -21,6 +23,7 @@ export const STEPPER_WORDS: StepperWords = {
   play: "Play",
   pause: "Pause",
   step: "Step",
+  back: "Back",
   reset: "Reset",
   at: (index, end) => (end ? `Tick ${String(index)}, the end` : `Tick ${String(index)}`),
   fault: (message) => `The player stopped: ${message}`,
@@ -63,6 +66,8 @@ export interface StepperView<S> {
   pause(): void;
   /** This function stops the player and goes one tick forward. */
   step(): void;
+  /** This function stops the player and goes one tick back. At the start, the place stays. */
+  back(): void;
   /** This function goes to the start of the process. A player that plays continues from there. */
   reset(): void;
   /** This function stops the player and removes it from the page. */
@@ -72,7 +77,8 @@ export interface StepperView<S> {
 /**
  * This function makes a player of a pure tick function in a container of a page. The style sheet `@mark1russell7/visuals/charts.css` draws it.
  *
- * The player has the buttons Play or Pause, Step and Reset, and the text of its place. The page draws each state.
+ * The player has the buttons Play or Pause, Back, Step and Reset, and the text of its place. The page draws each state.
+ * With the focus on a button, the left arrow goes back, the right arrow goes forward, and `Home` goes to the start.
  * A player out of view or on a hidden page does not tick. An error of a tick or of a drawing stops the player, and the player logs it.
  */
 export function createStepper<S>(container: HTMLElement, options: StepperOptions<S>): StepperView<S> {
@@ -93,10 +99,11 @@ export function createStepper<S>(container: HTMLElement, options: StepperOptions
   const element = make("div", "visuals-chart visuals-stepper");
   element.setAttribute("role", "group");
   element.setAttribute("aria-label", options.label);
-  const button = (name: string, text: string, press: () => void): HTMLButtonElement => {
+  const button = (name: string, text: string, press: () => void, key?: string): HTMLButtonElement => {
     const made = make("button", `visuals-stepper-${name}`);
     made.setAttribute("type", "button");
     made.textContent = text;
+    if (key !== undefined) made.setAttribute("aria-keyshortcuts", key);
     made.addEventListener("click", press);
     return made;
   };
@@ -104,14 +111,17 @@ export function createStepper<S>(container: HTMLElement, options: StepperOptions
     if (playing) pause();
     else play();
   });
-  const forward = button("step", words.step, () => {
-    step();
-  });
-  const back = button("reset", words.reset, () => {
-    reset();
+  const backward = button("back", words.back, back, "ArrowLeft");
+  const forward = button("step", words.step, step, "ArrowRight");
+  const first = button("reset", words.reset, reset, "Home");
+  const keys: Readonly<Record<string, () => void>> = { ArrowLeft: back, ArrowRight: step, Home: reset };
+  element.addEventListener("keydown", (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || !Object.hasOwn(keys, event.key)) return;
+    event.preventDefault();
+    keys[event.key]?.();
   });
   const status = make("span", "visuals-stepper-status");
-  element.append(toggle, forward, back, status);
+  element.append(toggle, backward, forward, first, status);
 
   function show(): void {
     const end = place.next === undefined;
@@ -119,6 +129,7 @@ export function createStepper<S>(container: HTMLElement, options: StepperOptions
     set(element, "data-playing", String(playing));
     toggle.textContent = playing ? words.pause : words.play;
     forward.disabled = end || fault !== undefined;
+    backward.disabled = place.index === 0 || fault !== undefined;
     status.textContent = fault === undefined ? words.at(place.index, end) : words.fault(fault);
     // A screen reader then says each tick of a person, and it does not say each tick of a player that plays.
     set(status, "aria-live", playing ? "off" : "polite");
@@ -185,6 +196,15 @@ export function createStepper<S>(container: HTMLElement, options: StepperOptions
     go("data", () => tickForward(options, place));
   }
 
+  function back(): void {
+    stop();
+    if (fault !== undefined || place.index === 0) {
+      show();
+      return;
+    }
+    go("data", () => tickBack(options, place));
+  }
+
   function reset(): void {
     go("data", () => tickStart(options));
   }
@@ -208,6 +228,7 @@ export function createStepper<S>(container: HTMLElement, options: StepperOptions
     play,
     pause,
     step,
+    back,
     reset,
     dispose(): void {
       if (!on) return;

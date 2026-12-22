@@ -1,6 +1,6 @@
-import { pathBounds, type PictureBox, type PictureRoute } from "@mark1russell7/layout-contract";
+import { pathBounds, type PictureBox, type PictureLabel, type PictureRoute } from "@mark1russell7/layout-contract";
 import { KEPT_GAP, type BoxImage, type BoxLook, type BoxMark, type LabelLook, type PictureLooks, type RouteLook } from "@mark1russell7/visuals/graph";
-import { choiceOf, edgeKind, edgeState, hasLandmarkRole, imageOf, isDone, isProposal, relationOf, waitsOf } from "./document.ts";
+import { choiceOf, edgeKind, edgeState, hasLandmarkRole, imageOf, isDone, isLinked, isProposal, relationOf, waitsOf } from "./document.ts";
 import { isPanelLine, type ThreadPicture } from "./picture.ts";
 import { entryImage, entryRow } from "./place.ts";
 import { GROUP_LOOK, IMAGE_LOOK, isTopicLook, MESSAGE_LOOK, type LeafSize } from "./sizes.ts";
@@ -113,6 +113,9 @@ export const WAITS_WIDTH = 2;
 /** The radius of the corners of a panel. */
 export const PANEL_RADIUS = 10;
 
+/** The dashes of the line from an entry to a linked topic: longer than the dashes of a proposal, and a thinner line. */
+export const LINK_DASH: readonly number[] = [8, 4];
+
 /** The dashes of the line from a box to its panel. */
 export const PANEL_DASH: readonly number[] = [3, 4];
 
@@ -158,6 +161,12 @@ export function groupNameLine(zoom: number, top: boolean): number {
 /** This function gives the color of an entry that waits: the color `waits` of a theme, or its color `open`. */
 export function waitsColor(theme: ThreadTheme): string {
   return theme.waits ?? theme.open;
+}
+
+/** This function gives the color of the name of an author. Only a kind that the legend names has the accent, and an unknown author is quiet. */
+function authorColor(label: PictureLabel, theme: ThreadTheme): string {
+  if (label.data?.["named"] === true) return theme.accent;
+  return label.data?.["known"] === true ? theme.text : theme.muted;
 }
 
 /** What the looks of a thread picture read at the time of each paint. */
@@ -218,6 +227,7 @@ function entryPicture(box: PictureBox, size: LeafSize, zoom: number, theme: Thre
  * - An entry with an image shows the image above its text, at each zoom that has room for it.
  * - A reply has an arrow. A chosen topic is a thin line with a dot at its part.
  * - A proposal is a line of dashes, and a relation is a line of dots.
+ * - A linked topic is a thin line of long dashes with no dot, so it differs from the line to the home of the entry.
  * - A record of the focus, the record below the pointer and the selected record have the accent.
  * - In a far view, the text of a part is a row of bars. The name of a topic keeps a height that a person reads.
  * - In a far view, the pill of a topic becomes larger around its name. A topic in a group keeps a smaller name.
@@ -271,6 +281,7 @@ export function threadLooks(read: () => ThreadLookState): PictureLooks<ThreadThe
       const own = isProposal(route) && choiceOf(route) === part;
       if (isProposal(route) && !proposals && !own) return undefined;
       if (isProposal(route)) return { stroke: theme.edge, width: 1.25, ...line, dash: [5, 5], opacity: own || lit ? 1 : PROPOSAL_OPACITY };
+      if (isLinked(route)) return { stroke: theme.edge, width: 1, ...line, dash: LINK_DASH, opacity: lit ? 1 : state.zoom < TEXT_ZOOM ? FAR_LINE_OPACITY : screenLength(route, state.zoom) > LONG_LINE ? LONG_LINE_OPACITY : 1 };
       if (kind === "reply") return { stroke: theme.edgeStrong, width: 1.5, ...line, end: { shape: "arrow", size: 7 } };
       if (kind === "relates") return { stroke: theme.edge, width: 1.5, ...line, dash: [1, 5], end: relationOf(route) === "sub" ? { shape: "arrow", size: 6 } : undefined };
       if (state.zoom < TEXT_ZOOM && !lit) return { stroke: theme.edge, width: 1, opacity: FAR_LINE_OPACITY };
@@ -298,6 +309,7 @@ export function threadLooks(read: () => ThreadLookState): PictureLooks<ThreadThe
       }
       if (kind === "group" && of?.type === "box") {
         // The text of a finding and its sign have the color of a sign that asks for work. A far view has no room for them.
+        if (role === "author") return far ? undefined : { color: authorColor(label, theme) };
         if (role === "issue" || role === "sign") return far ? undefined : { color: theme.open };
         if (role === "count") return far ? undefined : { color: theme.muted };
         const color = state.highlight > 0 ? theme.accent : theme.text;
@@ -308,6 +320,7 @@ export function threadLooks(read: () => ThreadLookState): PictureLooks<ThreadThe
       }
       // In a near view, the slot of the view has the content of a panel. In a far view the slot is hidden, so the name tells the panel.
       if (kind === "panel") return far ? { color: theme.text, halo: theme.surface, least: PANEL_NAME_LINE, rank: FAR_RANK.group, clear: true } : undefined;
+      if (role === "author") return far ? undefined : { color: authorColor(label, theme) };
       if (role === "waits") return far ? undefined : { color: waitsColor(theme) };
       if (role === "date" || role === "tag") return far ? undefined : { color: theme.muted };
       if (!far) return { color: theme.text };

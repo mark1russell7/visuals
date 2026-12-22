@@ -1,3 +1,4 @@
+import { sampleCurve, segmentHitsBox } from "@mark1russell7/highways";
 import { checkPicture } from "@mark1russell7/layout-contract";
 import { describe, expect, it } from "vitest";
 import { fakeAdvance } from "./advance.test-util.ts";
@@ -242,8 +243,10 @@ describe("the proposals of a picture", () => {
     expect(router.fits(withProposals(none, ["m12#1"]))).toBe(true);
     expect(router.fits(threadPicture(sample, fakeAdvance, { ...options, proposals: [] }))).toBe(true);
     // A box at a different place does not fit.
-    const moved: ThreadPicture = { ...none, places: new Map([...none.places].map(([id, place]) => [id, { ...place, x: place.x + 40 }])) };
-    expect(router.fits(moved)).toBe(false);
+    const moved = new Map([...none.base].map(([id, place]) => [id, { ...place, x: place.x + 40 }]));
+    expect(router.fits({ ...none, base: moved })).toBe(false);
+    // A panel changes only the places after its push, and the router reads the places before it.
+    expect(router.fits({ ...none, places: moved })).toBe(true);
     // A document with a proposal less does not fit.
     const fewer = threadPicture({ ...sample, edges: (sample.edges ?? []).filter((edge) => edge.id !== "touches:m11#0:shed") }, fakeAdvance, { ...options, proposals: [] });
     expect(router.fits(fewer)).toBe(false);
@@ -307,10 +310,24 @@ describe("the panels of a picture", () => {
     expect(made.picture.routes.at(-1)).toBe(line);
   });
 
-  it("changes no box, no label and no line of a document when its panel pushes no box", () => {
+  /** This function gives the ids of the lines of a picture that go through a box of it. A line can go through the box of its end. */
+  const under = (picture: ThreadPicture, box: string): string[] => {
+    const rect = picture.places.get(box);
+    if (rect === undefined) throw new Error(`no box ${box}`);
+    return others(picture).flatMap((route) => {
+      const points = sampleCurve(route.path, 0.5);
+      return points.some((point, at) => at > 0 && segmentHitsBox(points[at - 1] ?? point, point, rect)) ? [route.id] : [];
+    });
+  };
+
+  it("changes no box, no label and no line far from the panel when the panel pushes no box", () => {
     expect(moved(made)).toEqual([]);
     expect(made.base).toEqual(thread.places);
-    expect(others(made)).toEqual(thread.picture.routes);
+    expect(made.free).toEqual(thread.picture.routes);
+    const near = others(made).filter((route, at) => route !== made.free[at]).map((route) => route.id);
+    expect(near.length).toBeGreaterThan(0);
+    expect(near.length).toBeLessThan(thread.picture.routes.length / 2);
+    expect(others(made).filter((route) => !near.includes(route.id))).toEqual(thread.picture.routes.filter((route) => !near.includes(route.id)));
     expect(made.picture.boxes.filter((box) => box.id !== id)).toEqual(thread.picture.boxes);
     expect(made.picture.labels.filter((entry) => entry.box !== id)).toEqual(thread.picture.labels);
   });
@@ -320,7 +337,12 @@ describe("the panels of a picture", () => {
     expect(next.picture).toEqual(made.picture);
     expect(checkPicture(next.picture)).toEqual([]);
     expect(next.base).toBe(thread.base);
-    for (const [at, route] of thread.picture.routes.entries()) expect(next.picture.routes[at]).toBe(route);
+    expect(next.free).toBe(thread.free);
+    const same = others(next).filter((route, at) => route === thread.picture.routes[at]);
+    expect(same.length).toBeGreaterThan(thread.picture.routes.length / 2);
+    // A second picture with the same panel has each line of the first one, also the lines around the panel.
+    const again = threadPicture(document, fakeAdvance, { ...options, keep: next });
+    for (const [at, route] of others(next).entries()) expect(again.picture.routes[at]).toBe(route);
     for (const [at, entry] of thread.picture.labels.entries()) expect(next.picture.labels[at]).toBe(entry);
     // A different option of the lines makes each route again.
     const curved = threadPicture(document, fakeAdvance, { ...options, curve: "smooth", keep: thread });
@@ -332,7 +354,7 @@ describe("the panels of a picture", () => {
     const back = threadPicture(sample, fakeAdvance, { ...options, keep: made });
     expect(back.picture).toEqual(thread.picture);
     expect(back.sides.size).toBe(0);
-    for (const [at, route] of others(made).entries()) expect(back.picture.routes[at]).toBe(route);
+    for (const [at, route] of made.free.entries()) expect(back.picture.routes[at]).toBe(route);
   });
 
   it("gives a panel the height of its content, and keeps the side of the panel", () => {
@@ -353,6 +375,64 @@ describe("the panels of a picture", () => {
     // The picture with the picture of before is the same picture, and the boxes go back when the panel goes.
     expect(threadPicture(withPanels(sample, tight), fakeAdvance, { ...options, keep: thread }).picture).toEqual(pushed.picture);
     expect(threadPicture(sample, fakeAdvance, { ...options, keep: pushed }).picture).toEqual(thread.picture);
+  });
+
+  it("leads each line around a panel, for a panel at each part, topic and entry of the sample", () => {
+    const before: string[] = [];
+    for (const box of sample.boxes) {
+      const next = threadPicture(withPanels(sample, box.id), fakeAdvance, { ...options, keep: thread });
+      const rect = panelId(box.id);
+      before.push(...under({ ...next, picture: { ...next.picture, routes: next.free } }, rect));
+      expect(under(next, rect), box.id).toEqual([]);
+      // The picture does not depend on the picture before it.
+      expect(threadPicture(withPanels(sample, box.id), fakeAdvance, options).picture, box.id).toEqual(next.picture);
+    }
+    // With no new route, these lines go under a panel.
+    expect(before.length).toBeGreaterThan(10);
+  });
+
+  it("routes only the lines near a panel and near the pushed boxes again, in a large document", () => {
+    const large = denseSample(8, 8);
+    const start = threadPicture(large, fakeAdvance);
+    let pushes = 0;
+    let again = 0;
+    let ends = 0;
+    for (const box of large.boxes.filter((entry) => entry.id.startsWith("e")).slice(0, 24)) {
+      const next = threadPicture(withPanels(large, box.id), fakeAdvance, { keep: start });
+      const pushed = new Set([...next.base].filter(([id, place]) => next.kinds.get(id) !== "group" && (place.x !== next.places.get(id)?.x || place.y !== next.places.get(id)?.y)).map(([id]) => id));
+      if (pushed.size === 0) continue;
+      pushes += 1;
+      ends += next.free.filter((route) => pushed.has(route.source) || pushed.has(route.target)).length;
+      expect(next.free).toBe(start.free);
+      for (const [at, route] of others(next).entries()) {
+        if (route !== next.free[at]) again += 1;
+        // A line that stays has no pushed box at an end.
+        else expect(pushed.has(route.source) || pushed.has(route.target), route.id).toBe(false);
+      }
+      expect(checkPicture(next.picture)).toEqual([]);
+    }
+    expect(pushes).toBeGreaterThan(3);
+    // Each line with an end in a pushed box has a new route. Only a few other lines have one.
+    expect(again).toBeGreaterThanOrEqual(ends);
+    expect(again).toBeLessThan(ends * 1.4);
+  }, 60_000);
+
+  it("leads a proposal around a panel, with a router of the proposals and with none", () => {
+    const parts = [...new Set((sample.edges ?? []).filter(isProposal).map(choiceOf))];
+    const none = threadPicture(sample, fakeAdvance, { ...options, proposals: [] });
+    const router = proposalRouter(none);
+    let turned = 0;
+    for (const box of sample.boxes) {
+      const open = threadPicture(withPanels(sample, box.id), fakeAdvance, { ...options, proposals: [], keep: none });
+      expect(router.fits(open)).toBe(true);
+      const next = withProposals(open, parts, {}, router);
+      expect(under(next, panelId(box.id)), box.id).toEqual([]);
+      expect(next.picture).toEqual(withProposals(open, parts).picture);
+      expect(next.picture).toEqual(threadPicture(withPanels(sample, box.id), fakeAdvance, { ...options, proposals: parts }).picture);
+      turned += under({ ...next, picture: { ...next.picture, routes: next.free.filter(isProposal) } }, panelId(box.id)).length;
+    }
+    expect(turned).toBeGreaterThan(0);
+    router.dispose();
   });
 
   it("keeps the side of a panel when a different panel comes", () => {

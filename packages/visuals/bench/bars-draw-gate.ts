@@ -31,8 +31,11 @@ export const FLIP_ARM = "head-slow";
 /** The id of the A/A pair of the base arm in a run of `freshRun`. */
 export const AA_PAIR = `${BASE_ARM}~aa`;
 
-/** The name of the case of the flip claim in the gate. */
-export const FLIP_CASE = `${DRAW_CASE} (flip ${String(FLIP_SLOW)}x)`;
+/** This function gives the name of the case of the flip claim of a case. */
+export const flipCase = (id: string): string => `${id} (flip ${String(FLIP_SLOW)}x)`;
+
+/** The name of the case of the flip claim in the gate of the bars. */
+export const FLIP_CASE: string = flipCase(DRAW_CASE);
 
 /** This function gives the data of a draw: `DRAW_BARS` bars with seeded values, and one data set for each seed. */
 export function drawData(seed: string): BarsData {
@@ -51,13 +54,13 @@ export interface DrawRead {
   readonly gate: Gate;
 }
 
-/** This function reads the pairs of a run. The A/A rounds of the base give the noise of each claim. */
-export function drawRead(pairs: Readonly<Record<string, readonly PairedTime[]>>): DrawRead {
+/** This function reads the pairs of a run with one case. The A/A rounds of the base give the noise of each claim. */
+export function drawRead(pairs: Readonly<Record<string, readonly PairedTime[]>>, id: string = DRAW_CASE): DrawRead {
   const aa = pairs[AA_PAIR] ?? [];
   const options = { limit: DRAW_LIMIT, aaFrom: "rounds" } as const;
   const head = limitVerdict(pairs[HEAD_ARM] ?? [], aa, options);
   const flip = limitVerdict(pairs[FLIP_ARM] ?? [], aa, options);
-  const headCases: GateCaseOutcome[] = head.cases.length > 0 ? head.cases.map(({ case: id, outcome }) => ({ case: id, outcome })) : [{ case: DRAW_CASE, outcome: "cannot decide" }];
-  const cases = flip.outcome === "beyond" ? headCases : [...headCases, { case: FLIP_CASE, outcome: "cannot decide" as const }];
+  const headCases: GateCaseOutcome[] = head.cases.length > 0 ? head.cases.map((each) => ({ case: each.case, outcome: each.outcome })) : [{ case: id, outcome: "cannot decide" }];
+  const cases = flip.outcome === "beyond" ? headCases : [...headCases, { case: flipCase(id), outcome: "cannot decide" as const }];
   return { head, flip, cases, gate: gateOf(cases) };
 }

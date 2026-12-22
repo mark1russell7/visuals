@@ -870,6 +870,20 @@ describe("createPictureStage", () => {
       expect(stage.view()).toEqual(fitRect(BOUNDS, free));
     });
 
+    it("gives the covered rectangles to the content, and the camera stays", () => {
+      const parts = [{ x: 10, y: 10, w: 100, h: 40 }];
+      const { stage, content } = start({ covered: parts });
+      paint(1000);
+      expect(content.frames.at(-1)?.covered).toEqual(parts);
+      const next = [{ x: 300, y: 10, w: 100, h: 40 }];
+      stage.setCovered(next);
+      paint(1016);
+      expect(content.frames.at(-1)).toMatchObject({ covered: next, view: HOME });
+      stage.setCovered(undefined);
+      paint(1032);
+      expect(content.frames.at(-1)?.covered).toBeUndefined();
+    });
+
     it("starts with the insets of the options", () => {
       const { stage } = start({ insets: { top: 100, right: 300 } });
       const free = { x: 0, y: 100, w: 500, h: 500 };
