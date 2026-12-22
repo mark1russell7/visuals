@@ -2,6 +2,7 @@ import type { Rect } from "@mark1russell7/layout-contract";
 import { KEY_LINE, TEXT_GAP, TICK_GAP, chartElements, followChoice, followSize, hasFocus, leftFor, setAttribute as set, textBox, thinTexts } from "./dom.ts";
 import { pixel as fmt } from "./frame.ts";
 import { LANES_INSET, LANES_WORDS, checkLanes, laneBarState, laneBarText, laneOver, lanesBarAt, lanesBars, lanesHeads, lanesPicture, lanesText, type LaneBar, type LaneBarTexts, type Lanes, type LanesFault, type LanesFormat, type LanesPicture, type LanesWords } from "./lanes-model.ts";
+import { CHART_FAULT_MESSAGE, omissionLog, type ChartLogger } from "./log.ts";
 import { renderTelemetry, type ChartRenderFacts, type ChartTelemetry } from "./telemetry.ts";
 
 /** The parts of the look of lanes that change with the data. */
@@ -30,6 +31,8 @@ export interface LanesOptions extends LanesLook {
    * With no telemetry, a render records nothing.
    */
   readonly telemetry?: ChartTelemetry | undefined;
+  /** The logger of the warnings about data that the chart cannot draw. With no logger, the warnings go to otel-ts in Node, and nowhere in a browser. */
+  readonly logger?: ChartLogger | undefined;
 }
 
 /** The view of lanes in a page. It has a legend, the picture with one plot for each lane, and a readout of the chosen bar. */
@@ -94,6 +97,7 @@ export function createLanes(container: HTMLElement, options: LanesOptions): Lane
   const page = container.ownerDocument;
   const { make, shape, text, sign } = chartElements(page);
   const words: LanesWords = { ...LANES_WORDS, ...options.words };
+  const log = omissionLog("lanes", options.logger, CHART_FAULT_MESSAGE);
   let lanes = options.lanes;
   let look: LanesLook = { label: options.label, format: options.format };
   let faults = checkLanes(lanes);
@@ -166,6 +170,8 @@ export function createLanes(container: HTMLElement, options: LanesOptions): Lane
     message.hidden = ready;
     message.textContent = now === "empty" ? words.empty : now === "fault" ? words.fault(faults[0]?.message ?? "") : "";
     summary.textContent = ready ? lanesText(lanes, look.format, words) : "";
+    // A draw with the same faults as the draw before it gives no record.
+    void log(look.label ?? "", faults);
   }
 
   /** This function puts the parts of a picture in the page, and gives the texts that the view measures. */

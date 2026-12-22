@@ -33,6 +33,9 @@ export interface ChartLogger {
   warn(message: string, attributes: Readonly<Record<string, string>>): void;
 }
 
+/** A logger with no record. A mount gives it to its view, because the mount logs the faults of the view with the faults of the rows. */
+export const NO_CHART_LOGGER: ChartLogger = { warn: () => undefined };
+
 /** The module of the logs of otel-ts. The type comes from the module, so the module loads only when a chart has a record. */
 type LogModule = typeof import("@mark1russell7/otel-ts/log");
 

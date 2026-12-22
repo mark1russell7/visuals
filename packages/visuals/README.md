@@ -1255,6 +1255,8 @@ chart.setFan({ ...fan, lines: [] });
 - The fan counts no quantile. A producer counts the quantiles of its paths, for example with `@mark1russell7/rigor-statistics`.
 - A fan has two lines or fewer on top. Thus the chart has three colors or fewer, and each person tells them apart.
 - `checkFan` gives the faults of a fan as data. The chart shows the first fault as a text, and it draws no picture.
+- The option `logger` gets one warning for each fault of new data, and `telemetry` gives a span and the metrics of each draw. With no `logger`, the warnings go to otel-ts in Node, and nowhere in a browser.
+- The procedure `charts.fan` of `@procedures/visuals` gives the texts, the table, the picture and the faults as one JSON call.
 - The chart has a legend, the picture, and a readout of the values at the chosen step.
 - A pointer chooses the step that is nearest to it. A thin line shows the step, with a dot on each line of the chart.
 - The chart has an `input` of the type `range`. A keyboard and a screen reader go through the steps with it.
@@ -1336,6 +1338,8 @@ chart.setLanes({ ...lanes, now: 75 });
 - `onBar` gets each bar that a person chooses, and `setBar` sets the bar from the page.
 - `lanesTable` gives the bars as rows of texts. A page shows them as the table view of the chart.
 - `lanesPicture` gives the geometry of the picture as plain data, with no browser. A test in Node.js examines it.
+- The option `logger` gets one warning for each fault of new data, and `telemetry` gives a span and the metrics of each draw. With no `logger`, the warnings go to otel-ts in Node, and nowhere in a browser.
+- The procedure `charts.lanes` of `@procedures/visuals` gives the text, the table, the picture and the faults of spans as one JSON call.
 - The other bars fade when a person chooses a bar. A system that asks for reduced motion gets no fade.
 - The words of the chart are English. The option `words` gives the words of a different language.
 - The chart writes no inline style and no inline script, so it works under a strict content security policy.
@@ -1397,6 +1401,8 @@ chart.setQueue({ ...queue, items: queue.items.map((item) => ({ ...item, wait: it
 - `onItem` gets each item that a person chooses, and `setItem` sets the item from the page.
 - `queueTable` gives the items as rows of texts. A page shows them as the table view of the chart.
 - `queuePicture` gives the geometry of the picture as plain data, with no browser. A test in Node.js examines it.
+- The option `logger` gets one warning for each fault of new data, and `telemetry` gives a span and the metrics of each draw. With no `logger`, the warnings go to otel-ts in Node, and nowhere in a browser.
+- The procedure `charts.queue` of `@procedures/visuals` gives the text, the table, the picture and the faults as one JSON call.
 - The words of the chart are English. The option `words` gives the words of a different language.
 - The chart writes no inline style and no inline script, so it works under a strict content security policy.
 

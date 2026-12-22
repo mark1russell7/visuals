@@ -2,7 +2,7 @@ import { fieldOf, numberOf, readTime, textOf } from "@mark1russell7/optional/rea
 import { chartElements } from "./dom.ts";
 import { fanTable, type Fan, type FanFormat, type FanLine, type FanStep } from "./fan-model.ts";
 import { createFan, type FanLook } from "./fan-view.ts";
-import { CHART_FAULT_MESSAGE, omissionLog } from "./log.ts";
+import { CHART_FAULT_MESSAGE, NO_CHART_LOGGER, omissionLog } from "./log.ts";
 import { partRows, themed, type ChartMount, type ChartMountInput } from "./mount-parts.ts";
 import type { ChartOmission } from "./parts.ts";
 import { timeTexts, timeTicks } from "./time-axis.ts";
@@ -126,6 +126,8 @@ export function mountFan(element: HTMLElement, input: FanMountInput): FanMount {
     ...look,
     fan: data.fan,
     telemetry,
+    // The mount logs the faults of the rows and of the chart together.
+    logger: NO_CHART_LOGGER,
     onStep: (index) => emit?.("pick", { time: index === undefined ? null : (data.times[index] ?? null) }),
   });
   themed(view.element, theme);

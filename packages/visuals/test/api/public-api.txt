@@ -8208,6 +8208,7 @@ interface FanOptions extends FanLook {
   readonly words?: Partial<FanWords> | undefined;
   readonly onStep?: ((index: number | undefined) => void) | undefined;
   readonly telemetry?: ChartTelemetry | undefined;
+  readonly logger?: ChartLogger | undefined;
 }
 
 ### build/charts/fan.d.ts#FanPicked
@@ -9143,6 +9144,7 @@ interface LanesOptions extends LanesLook {
   readonly words?: Partial<LanesWords> | undefined;
   readonly onBar?: ((index: number | undefined) => void) | undefined;
   readonly telemetry?: ChartTelemetry | undefined;
+  readonly logger?: ChartLogger | undefined;
 }
 
 ### build/charts/lanes.d.ts#LanesPicked
@@ -9446,6 +9448,7 @@ interface QueueOptions extends QueueLook {
   readonly words?: Partial<QueueWords> | undefined;
   readonly onItem?: ((index: number | undefined) => void) | undefined;
   readonly telemetry?: ChartTelemetry | undefined;
+  readonly logger?: ChartLogger | undefined;
 }
 
 ### build/charts/queue.d.ts#QueuePicked
