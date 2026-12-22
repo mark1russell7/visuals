@@ -329,13 +329,40 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: node packages/site/bench/thread-picture.ts --base "$BASE" --dir "$RUNNER_TEMP/thread-base"
 
+  # The summary of the speed gates. The marker gate: speed tells the tools that read the gates of a repository that this
+  # check is a speed gate. Two jobs read the changed files, and the action reads one of them. So each step examines the gates
+  # of one such job, and permits a skip of the other gates. The two steps together examine each gate.
+  speed-ok:
+    name: Speed OK
+    if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+    needs: [speed-changes, bars-speed, capacity-speed, thread-speed-changes, thread-speed]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      - name: The speed gates of the charts and the capacity marks
+        uses: mark1russell7/template/.github/actions/gate-summary@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+        with:
+          needs: ${{ toJSON(needs) }}
+          changes: speed-changes
+          allow-skip: thread-speed
+          gate: speed
+      - name: The speed gate of the thread picture
+        if: ${{ !cancelled() }}
+        uses: mark1russell7/template/.github/actions/gate-summary@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+        with:
+          needs: ${{ toJSON(needs) }}
+          changes: thread-speed-changes
+          allow-skip: bars-speed capacity-speed
+          gate: speed
+
   # The one check of the ruleset of main (CI.md, "The check of the ruleset"). It passes only when
   # each job of needs passed, or was skipped by its own if and ALLOW_SKIP names it. A new job of this
   # file goes in needs, so the ruleset never has to change, and gh pr merge --auto waits for the whole gate.
   ci-ok:
     name: CI OK
     if: ${{ !cancelled() }}
-    needs: [ci, presets, renovate-presets, stamp, site, mutation-changes, mutation, speed-changes, bars-speed, capacity-speed, thread-speed-changes, thread-speed]
+    needs: [ci, presets, renovate-presets, stamp, site, mutation-changes, mutation, speed-changes, bars-speed, capacity-speed, thread-speed-changes, thread-speed, speed-ok]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions: {}
@@ -344,7 +371,7 @@ jobs:
         env:
           NEEDS: ${{ toJSON(needs) }}
           # The jobs that their own if may skip, separated by spaces. Each other job must pass.
-          ALLOW_SKIP: "presets renovate-presets stamp mutation-changes speed-changes bars-speed capacity-speed thread-speed-changes thread-speed"
+          ALLOW_SKIP: "presets renovate-presets stamp mutation-changes speed-changes bars-speed capacity-speed thread-speed-changes thread-speed speed-ok"
         run: |
           echo "$NEEDS" | jq -r 'to_entries[] | "\(.key) \(.value.result)"' > results
           cat results
