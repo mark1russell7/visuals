@@ -1,0 +1,75 @@
+import { firstArm, type PairedTime } from "@mark1russell7/rigor-bench";
+import { mulberry32, seedOf } from "@mark1russell7/rigor-generators";
+import { describe, expect, it } from "vitest";
+import { denseSample } from "../src/thread/dense.test-util.ts";
+import { AA_PAIR, CASES, caseOf, FLIP_ARM, flipCase, HEAD_ARM, nestedLines, nestedReads, pictureRead, TOPICS, type PictureCase } from "./thread-picture-gate.ts";
+
+const ROUNDS = 8;
+
+/** This function gives the records of one pair: a base of 10 ms and a candidate of `ratioOf` times it for each case, with a seeded noise of 3 % or less. */
+function pair(name: string, ratioOf: (one: PictureCase) => number): PairedTime[] {
+  const next = mulberry32(seedOf(name));
+  const noise = (): number => 1 + (next() - 0.5) * 0.06;
+  return CASES.flatMap((one, at) => Array.from({ length: ROUNDS }, (_, round) => ({ case: one.id, round, first: firstArm(round, at), a: 10 * noise(), b: 10 * ratioOf(one) * noise() })));
+}
+
+/** This function gives the pairs of a run. */
+const run = (head: (one: PictureCase) => number, flip: (one: PictureCase) => number): Record<string, PairedTime[]> => ({ [AA_PAIR]: pair("aa", () => 1), [HEAD_ARM]: pair("head", head), [FLIP_ARM]: pair("flip", flip) });
+
+describe("the cases of the speed gate of the thread picture", () => {
+  it("has a document with the count of the boxes of its name", () => {
+    for (const one of CASES) expect(denseSample(one.groups, TOPICS).boxes, one.id).toHaveLength(one.boxes);
+    expect(CASES.map((one) => one.id)).toContain("regroup-800");
+  });
+
+  it("refuses a case that it does not have", () => {
+    expect(caseOf("flat-200")).toEqual({ id: "flat-200", work: "flat", boxes: 200, groups: 8 });
+    expect(() => caseOf("flat-300")).toThrow(/There is no case flat-300/);
+    expect(() => caseOf(undefined)).toThrow(RangeError);
+  });
+});
+
+describe("the speed gate of the thread picture", () => {
+  it("passes a head with the time of the base", () => {
+    expect(pictureRead(run(() => 1, () => 2)).gate.outcome).toBe("pass");
+  });
+
+  it("blocks a head with one case that is 2 times slower, and names the case", () => {
+    const { gate } = pictureRead(run((one) => (one.id === "nested-800" ? 2 : 1), (one) => (one.id === "nested-800" ? 4 : 2)));
+    expect(gate.outcome).toBe("block");
+    expect(gate.blocks).toEqual(["nested-800"]);
+  });
+
+  it("gives no read when the flip of one case does not read beyond the limit", () => {
+    const { gate } = pictureRead(run(() => 1, (one) => (one.id === "flat-100" ? 1 : 2)));
+    expect(gate.outcome).toBe("no read");
+    expect(gate.noRead).toEqual([flipCase("flat-100")]);
+  });
+
+  it("gives no read for a case that the run skipped, and for a run with no records", () => {
+    const pairs = run(() => 1, () => 2);
+    const short = Object.fromEntries(Object.entries(pairs).map(([id, records]) => [id, records.filter((record) => record.case !== "regroup-800")]));
+    expect(pictureRead(short).gate.noRead).toContain("regroup-800");
+    expect(pictureRead({}).gate.outcome).toBe("no read");
+  });
+});
+
+describe("the report of the nested view against the flat view", () => {
+  it("reads the ratio of each size from the times of one round, and tells about the prediction", () => {
+    const factor: Readonly<Record<number, number>> = { 100: 2, 200: 0.5, 400: 1, 800: 3 };
+    const reads = nestedReads(run((one) => (one.work === "nested" ? factor[one.boxes]! : 1), () => 2));
+    expect(reads.map((read) => read.boxes)).toEqual([100, 200, 400, 800]);
+    expect(reads.map((read) => read.holds)).toEqual([undefined, true, undefined, false]);
+    expect(reads[1]?.ratio).toBeCloseTo(0.5, 1);
+    const lines = nestedLines(reads);
+    expect(lines[0]).toContain("no prediction");
+    expect(lines[1]).toContain("as predicted");
+    expect(lines[2]).toContain("the run cannot decide");
+    expect(lines[3]).toContain("against the prediction");
+  });
+
+  it("tells that a run has no times", () => {
+    expect(nestedReads({})).toEqual([]);
+    expect(nestedLines([])).toEqual(["The run has no times of the two views."]);
+  });
+});
