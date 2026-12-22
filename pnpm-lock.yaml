@@ -417,7 +417,7 @@ importers:
         version: 0.2.17(@opentelemetry/api-logs@0.223.0)(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-metrics@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace@3.2.0(@opentelemetry/api@1.10.0))(fast-check@4.11.1)(vitest@5.1.2)
       '@mark1russell7/splay':
         specifier: ^0.2.8
-        version: 0.2.14
+        version: 0.2.10
       '@mark1russell7/text':
         specifier: ^0.0.43
         version: 0.0.43
@@ -1394,8 +1394,8 @@ packages:
       react:
         optional: true
 
-  '@mark1russell7/splay@0.2.14':
-    resolution: {integrity: sha512-6Svdqs4uLCX+fMSjkGXnt4AZezcPJCQAaS8bsxQ+CTonyaanNFHJKcCQVJgzNBQUqHfu/pt0AeiI1pA4C4+waw==}
+  '@mark1russell7/splay@0.2.10':
+    resolution: {integrity: sha512-2Arx6SW1HI3ezMX+9tmhNzhm8jy21TvMAR08kSfvyTzNz500UWd2tOVAqpM375k7mcjOhLqMxaEfs9CCFd83zw==}
     engines: {node: '>=22'}
 
   '@mark1russell7/ste-lint@0.12.1':
@@ -4124,7 +4124,7 @@ snapshots:
       '@mark1russell7/rigor-statistics': 0.2.45
       '@mark1russell7/text': 0.0.40
 
-  '@mark1russell7/splay@0.2.14':
+  '@mark1russell7/splay@0.2.10':
     dependencies:
       '@mark1russell7/optional': 1.9.0
 
