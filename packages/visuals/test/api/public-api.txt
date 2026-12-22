@@ -150,7 +150,7 @@ type ArcBeam: build/arcs.chunk.d.ts#ArcBeam
 type ArcOptions: build/arcs.chunk.d.ts#ArcOptions
 type ArcShape: build/arcs.chunk.d.ts#ArcShape
 type ArcStyle: build/arcs.chunk.d.ts#ArcStyle
-DIRECTION_TOLERANCE: build/marks.d.ts#DIRECTION_TOLERANCE
+DIRECTION_TOLERANCE: build/part.chunk.d.ts#DIRECTION_TOLERANCE
 type FieldMark: build/mark.chunk.d.ts#FieldMark
 type FieldScale: build/mark.chunk.d.ts#FieldScale
 type Frame: build/mark.chunk.d.ts#Frame
@@ -168,6 +168,14 @@ type MarkFault: build/marks.d.ts#MarkFault
 type MarkFaultCode: build/marks.d.ts#MarkFaultCode
 type MarkType: build/mark.chunk.d.ts#MarkType
 type MeterMark: build/mark.chunk.d.ts#MeterMark
+PART_SIDES: build/part.chunk.d.ts#PART_SIDES
+PART_STATES: build/part.chunk.d.ts#PART_STATES
+type PartFault: build/part.chunk.d.ts#PartFault
+type PartFaultCode: build/part.chunk.d.ts#PartFaultCode
+type PartMark: build/part.chunk.d.ts#PartMark
+type PartPort: build/part.chunk.d.ts#PartPort
+type PartSide: build/part.chunk.d.ts#PartSide
+type PartState: build/part.chunk.d.ts#PartState
 type PointMark: build/mark.chunk.d.ts#PointMark
 type RunMark: build/mark.chunk.d.ts#RunMark
 SHAPE_OUTLINES: build/mark.chunk.d.ts#SHAPE_OUTLINES
@@ -175,11 +183,16 @@ type ShapeOutline: build/mark.chunk.d.ts#ShapeOutline
 arcBeams: build/arcs.chunk.d.ts#arcBeams
 arcPoints: build/arcs.chunk.d.ts#arcPoints
 checkMarks: build/marks.d.ts#checkMarks
+checkParts: build/part.chunk.d.ts#checkParts
 fieldCellCenter: build/mark.chunk.d.ts#fieldCellCenter
 fieldRowStep: build/mark.chunk.d.ts#fieldRowStep
 fieldValue: build/mark.chunk.d.ts#fieldValue
 levelRank: build/mark.chunk.d.ts#levelRank
 levelShape: build/mark.chunk.d.ts#levelShape
+partPorts: build/part.chunk.d.ts#partPorts
+portFrame: build/part.chunk.d.ts#portFrame
+portPlan: build/part.chunk.d.ts#portPlan
+portRecord: build/part.chunk.d.ts#portRecord
 shapeRing: build/mark.chunk.d.ts#shapeRing
 transformMarks: build/mark.chunk.d.ts#transformMarks
 
@@ -237,8 +250,12 @@ type NestNode: build/nest.chunk.d.ts#NestNode
 type NestOptions: build/nest.chunk.d.ts#NestOptions
 type NestParents: build/nest.chunk.d.ts#NestParents
 type NestPlace: build/nest.chunk.d.ts#NestPlace
+PART_WORDS: build/capacity.d.ts#PART_WORDS
 PULSE_RATE_MOST: build/picture.chunk.d.ts#PULSE_RATE_MOST
 PULSE_TIME: build/picture.chunk.d.ts#PULSE_TIME
+type PartPicture: build/capacity.d.ts#PartPicture
+type PartPictureOptions: build/capacity.d.ts#PartPictureOptions
+type PartWords: build/capacity.d.ts#PartWords
 type SlotsMark: build/picture.chunk.d.ts#SlotsMark
 type Solid: build/nest.chunk.d.ts#Solid
 type SolidOptions: build/nest.chunk.d.ts#SolidOptions
@@ -261,12 +278,14 @@ checkCapacity: build/capacity.d.ts#checkCapacity
 deepestNested: build/nest.chunk.d.ts#deepestNested
 dialAngle: build/picture.chunk.d.ts#dialAngle
 drawCapacity: build/picture.chunk.d.ts#drawCapacity
+drawPart: build/capacity.d.ts#drawPart
 flatNest: build/nest.chunk.d.ts#flatNest
 lanePaths: build/capacity.d.ts#lanePaths
 nestBox: build/nest.chunk.d.ts#nestBox
 nestLevels: build/nest.chunk.d.ts#nestLevels
 nestMark: build/nest.chunk.d.ts#nestMark
 nestParents: build/nest.chunk.d.ts#nestParents
+partBlock: build/capacity.d.ts#partBlock
 sliceRect: build/nest.chunk.d.ts#sliceRect
 slotCenter: build/picture.chunk.d.ts#slotCenter
 slotCounts: build/picture.chunk.d.ts#slotCounts
@@ -2385,14 +2404,48 @@ interface LanesOptions {
   readonly leastStep?: number | undefined;
 }
 
+### build/capacity.d.ts#PART_WORDS
+export declare const PART_WORDS: PartWords;
+
+### build/capacity.d.ts#PartPicture
+interface PartPicture {
+  readonly svg: string;
+  readonly viewBox: readonly [number, number, number, number];
+  readonly ports: ReadonlyMap<string, {
+    readonly x: number;
+    readonly y: number;
+  }>;
+  readonly line: string;
+}
+
+### build/capacity.d.ts#PartPictureOptions
+interface PartPictureOptions {
+  readonly width?: number | undefined;
+  readonly mostHeight?: number | undefined;
+  readonly words?: Partial<PartWords> | undefined;
+}
+
+### build/capacity.d.ts#PartWords
+interface PartWords {
+  readonly levels: Readonly<Record<Level, string>>;
+  readonly states: Readonly<Record<PartState, string>>;
+  readonly ports: (count: number) => string;
+}
+
 ### build/capacity.d.ts#beltGate
 export declare function beltGate(belt: Pick<BeltMark, "path" | "width">, parts: GateParts): BlockMark | undefined;
 
 ### build/capacity.d.ts#checkCapacity
 export declare function checkCapacity(marks: readonly CapacityMark[]): readonly CapacityFault[];
 
+### build/capacity.d.ts#drawPart
+export declare function drawPart(part: PartMark, colors: CapacityColors, options?: PartPictureOptions): PartPicture;
+
 ### build/capacity.d.ts#lanePaths
 export declare function lanePaths(lanes: readonly LaneInput[], options: LanesOptions): readonly LanePath[];
+
+### build/capacity.d.ts#partBlock
+export declare function partBlock({ record, kind, level, label, frame, across, width, depth, height, state }: PartMark): BlockMark;
 
 ### build/capacity.d.ts#spreadValues
 export declare function spreadValues(wanted: readonly number[], step: number): readonly number[];
@@ -12590,9 +12643,6 @@ interface ArcsTheme extends StageTheme {
 ### build/markers.d.ts#createArcs
 export declare function createArcs(links: readonly LinkMark[], options?: ArcsContentOptions): ArcsContent;
 
-### build/marks.d.ts#DIRECTION_TOLERANCE
-export declare const DIRECTION_TOLERANCE = 1e-6;
-
 ### build/marks.d.ts#MARK_FAULT_CODES
 export declare const MARK_FAULT_CODES: readonly ["type", "level", "name", "label", "number", "direction", "angle", "size", "grid", "values", "scale", "path"];
 
@@ -12849,6 +12899,72 @@ export declare function rollSteps(fromIndex: number, toIndex: number, count: num
 
 ### build/orbits.d.ts#startTitle
 export declare function startTitle(container: HTMLElement, options: TitleOptions): Title | undefined;
+
+### build/part.chunk.d.ts#DIRECTION_TOLERANCE
+declare const DIRECTION_TOLERANCE = 1e-6;
+
+### build/part.chunk.d.ts#PART_SIDES
+declare const PART_SIDES: readonly ["left", "right", "front", "back"];
+
+### build/part.chunk.d.ts#PART_STATES
+declare const PART_STATES: readonly ["on", "waits", "off"];
+
+### build/part.chunk.d.ts#PartFault
+interface PartFault {
+  readonly code: PartFaultCode;
+  readonly index: number;
+  readonly record: string;
+  readonly part: string;
+  readonly message: string;
+}
+
+### build/part.chunk.d.ts#PartFaultCode
+type PartFaultCode = Exclude<ProbeCode, "grid"> | "state" | "side" | "place" | "port";
+
+### build/part.chunk.d.ts#PartMark
+interface PartMark extends MarkBase {
+  readonly type: "part";
+  readonly frame: Frame;
+  readonly across: Point3;
+  readonly width: number;
+  readonly depth: number;
+  readonly height: number;
+  readonly state: PartState;
+  readonly ports: readonly PartPort[];
+}
+
+### build/part.chunk.d.ts#PartPort
+interface PartPort {
+  readonly id: string;
+  readonly side: PartSide;
+  readonly at: number;
+  readonly level: Level;
+  readonly label: string;
+}
+
+### build/part.chunk.d.ts#PartSide
+type PartSide = (typeof PART_SIDES)[number];
+
+### build/part.chunk.d.ts#PartState
+type PartState = (typeof PART_STATES)[number];
+
+### build/part.chunk.d.ts#checkParts
+declare function checkParts(parts: readonly PartMark[]): readonly PartFault[];
+
+### build/part.chunk.d.ts#partPorts
+declare function partPorts(part: PartMark): readonly PointMark[];
+
+### build/part.chunk.d.ts#portFrame
+declare function portFrame(part: PartMark, port: Pick<PartPort, "side" | "at">): Frame;
+
+### build/part.chunk.d.ts#portPlan
+declare function portPlan(part: Pick<PartMark, "width" | "depth">, port: Pick<PartPort, "side" | "at">): {
+  readonly x: number;
+  readonly y: number;
+};
+
+### build/part.chunk.d.ts#portRecord
+declare function portRecord(part: Pick<PartMark, "record">, port: Pick<PartPort, "id">): string;
 
 ### build/picture.chunk.d.ts#BLOCK_GAP
 declare const BLOCK_GAP = 2;

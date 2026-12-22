@@ -1,4 +1,5 @@
 // The sample marks of capacity for the tests. Each value is made up. The entry does not export them.
+import type { PartMark } from "../marks/part.ts";
 import { slotStates, type BeamMark, type BeltMark, type BlockMark, type CapacityMark, type DialMark, type SlotsMark } from "./mark.ts";
 
 const UP = { x: 0, y: 1, z: 0 };
@@ -85,6 +86,27 @@ export const BEAM: BeamMark = {
   to: { record: "sample/1:load", at: { x: 5, y: 2.5, z: 0 } },
   width: 0.08,
   rate: 2,
+};
+
+/** A switch of a network with four ports, one on each side. */
+export const PART: PartMark = {
+  type: "part",
+  record: "sample/2",
+  kind: "switch",
+  level: "ok",
+  label: "Switch",
+  frame: { at: { x: 0, y: 0, z: 0 }, out: UP },
+  across: EAST,
+  width: 2,
+  depth: 1,
+  height: 0.5,
+  state: "on",
+  ports: [
+    { id: "uplink", side: "back", at: 0.5, level: "ok", label: "Uplink" },
+    { id: "one", side: "left", at: 0.25, level: "near", label: "Port 1" },
+    { id: "two", side: "right", at: 0.75, level: "over", label: "Port 2" },
+    { id: "three", side: "front", at: 0.2, level: "unknown", label: "Port 3" },
+  ],
 };
 
 /** One mark of each type. */

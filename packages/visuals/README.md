@@ -831,6 +831,39 @@ No state is in the color alone:
 - In the flat picture, a used part is solid, a held part has a hatch, and a free part has only its line.
 - On a stage, a held part is thinner than a used part, and a free part is clear. A used cell of a grid is tall, and a free cell is flat.
 
+## One record for a part in 2D and in 3D
+
+A part mark is a part of a system with a state and ports, for example a switch of a network. The flat form and the form in space use the same record.
+
+```ts
+import { drawPart, partBlock } from "@mark1russell7/visuals/capacity";
+import { createCapacity } from "@mark1russell7/visuals/capacity-stage";
+import { createMarkers } from "@mark1russell7/visuals/markers";
+import { checkParts, partPorts, portFrame, type PartMark } from "@mark1russell7/visuals/marks";
+
+const part: PartMark = {
+  type: "part",
+  record: "switch-1",
+  kind: "switch",
+  level: "ok",
+  label: "Switch 1",
+  frame: { at: { x: 0, y: 0, z: 0 }, out: up },
+  across: { x: 1, y: 0, z: 0 },
+  width: 2,
+  depth: 1,
+  height: 0.5,
+  state: "on", // "on", "waits" or "off"
+  ports: [{ id: "uplink", side: "back", at: 0.5, level: "ok", label: "Uplink" }],
+};
+checkParts([part]); // => []: the part has no fault
+const flat = drawPart(part, colors); // the plan as SVG, and the point of each port
+const solid = [createCapacity([partBlock(part)]), createMarkers(partPorts(part))]; // for `stackContents`
+```
+
+- The plan looks from above, and the front is at the bottom. Each port has the same place in the two forms.
+- A part that is on is solid. A part that waits has a hatch in the plan and is thin in space. A part that is off has only its line, or a clear box.
+- `portFrame` gives the end of a beam or of a link. A beam between two ports shows the traffic with moving pulses.
+
 ## The marks of a capacity on a stage
 
 ```ts

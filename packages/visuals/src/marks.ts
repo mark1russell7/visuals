@@ -20,3 +20,18 @@ export {
   type PointMark,
   type RunMark,
 } from "./marks/mark.ts";
+export {
+  PART_SIDES,
+  PART_STATES,
+  checkParts,
+  partPorts,
+  portFrame,
+  portPlan,
+  portRecord,
+  type PartFault,
+  type PartFaultCode,
+  type PartMark,
+  type PartPort,
+  type PartSide,
+  type PartState,
+} from "./marks/part.ts";
