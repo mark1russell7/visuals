@@ -10,13 +10,14 @@ import { edgeKind, edgeState, isLandmark, isMessageBox, panelOf, relationOf, typ
  * - `images`: the view shows the image of an entry (`data.image`) in the card of the entry.
  * - `legend-open`: the option `legendOpen` sets the start state of the legend.
  * - `hosts`: the options `tools` and `jumps` put the tools and the buttons of the walks into host elements of the page.
+ * - `legend-host`: the option `legendHost` puts the legend into a host element of the page, so it covers no part of the picture.
  * - `no-topic`: the card of an entry with `data.topics: false` shows no topics.
  * - `frame-still`: the function `frame` takes `animate`. With `false`, the camera goes to the group at once.
  * - `roles`: a box with `data.role: "landmark"` has the look of a topic, also when its kind is not `topic`.
  * - `card-more`: the option `cardMore` puts a node of the page at the end of the card, so one card holds the two.
  * - `lines`: the function `setLines` changes the router and the curve of the lines, and `lines` measures them.
  */
-export const THREAD_FEATURES: readonly string[] = ["nests", "covered", "images", "legend-open", "hosts", "no-topic", "wheel", "frame", "frame-still", "card-more", "shape", "force-start", "roles", "lines"];
+export const THREAD_FEATURES: readonly string[] = ["nests", "covered", "images", "legend-open", "hosts", "no-topic", "wheel", "frame", "frame-still", "card-more", "shape", "force-start", "roles", "lines", "legend-host"];
 
 /** How a view shows the containers of a document. */
 export interface NestState {

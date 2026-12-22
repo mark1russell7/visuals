@@ -5,7 +5,7 @@ import { countOf } from "@mark1russell7/text";
 import { aimAll, aimLive, aimRects, aimReveal, createImageStore, createPictureContent, createPictureStage, freeArea, rectToScreen, revealRects, showsRect, toPicture, type Insets, type PictureAim, type PictureContent, type PictureRecord, type PictureStage, type PictureView } from "@mark1russell7/visuals/graph";
 import { anchorRect } from "./anchor.ts";
 import { fillCard } from "./card-fill.ts";
-import { aroundLegend, controlsTop, legendOpenAt, placeControls, shapeIn, type ShapeLimits } from "./controls.ts";
+import { aroundLegend, controlsTop, legendOpenAt, placeControls, placeLegend, shapeIn, type ShapeLimits } from "./controls.ts";
 import { cardOf, relationNames, type CardChoice, type CardModel, type CardName, type TopicChoiceEvent } from "./card.ts";
 import { edgeKind, isChosen, isProposal, labelOf, waitsOf, type ThreadBox, type ThreadDocument, type ThreadLegend } from "./document.ts";
 import { readLines, type LineStrategy } from "./lines.ts";
@@ -54,6 +54,11 @@ export interface ThreadViewOptions extends Pick<ThreadPictureOptions, "router" |
   readonly tools?: HTMLElement | undefined;
   /** The host element of the buttons of the walks, for example "No topic yet". It works as `tools` does. */
   readonly jumps?: HTMLElement | undefined;
+  /**
+   * The host element of the legend. With a host, the legend is in it and not at the bottom left of the canvas, so it covers no box. It works as `tools` does.
+   * A build has this option when `THREAD_FEATURES` has `legend-host`.
+   */
+  readonly legendHost?: HTMLElement | undefined;
   /**
    * When the wheel changes the zoom. With `in-use`, the wheel scrolls the page until a person uses the picture. This is the default.
    * Use `always` when the picture fills the page, so a page scroll is not possible. A build has this option when `THREAD_FEATURES` has `wheel`.
@@ -306,18 +311,23 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
   // The row of the controls: the buttons of the walks take the room that the controls leave.
   // A part with a host element of the page goes into a wrapper in that host (V23).
   const controls = h("div", { class: "thread-controls" });
-  const placed = placeControls<HTMLElement>({ jumps, tools }, { jumps: options.jumps, tools: options.tools }, controls, (part) => h("div", { class: "thread thread-hosted" }, part));
+  const hosted = (part: HTMLElement): HTMLElement => h("div", { class: "thread thread-hosted" }, part);
+  const placed = placeControls<HTMLElement>({ jumps, tools }, { jumps: options.jumps, tools: options.tools }, controls, hosted);
   const card = h("aside", { class: "thread-card", hidden: true, "aria-label": "The selected box" });
   const legendList = h("ul");
   const legendBox = h("details", { class: "thread-legend", hidden: true, open: options.legendOpen ?? true }, h("summary", {}, "Legend"), legendList);
   const tip = h("div", { class: "thread-tip", role: "tooltip", hidden: true });
-  const root = h("div", { class: "thread" }, stageBox, slotLayer, note, controls, card, legendBox, tip);
+  const root = h("div", { class: "thread" }, stageBox, slotLayer, note, controls, card);
+  const legendWrapper = placeLegend<HTMLElement>(legendBox, options.legendHost, root, hosted);
+  root.append(tip);
+  /** The wrappers of the parts that are in host elements of the page. They get the colors of the view, and they go with the view. */
+  const wrappers = legendWrapper === undefined ? placed.wrappers : [...placed.wrappers, legendWrapper];
 
   // A theme with no value for a color has no property for it, so the style uses its default.
   const setColors = (theme: ThreadTheme): void => {
     for (const [key, property] of Object.entries(THEME_PROPERTIES)) {
       const color = theme[key as keyof ThreadTheme];
-      for (const at of [root, ...placed.wrappers]) {
+      for (const at of [root, ...wrappers]) {
         if (color === undefined) at.style.removeProperty(property);
         else at.style.setProperty(property, color);
       }
@@ -340,10 +350,10 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
     return { top: most("top"), right: most("right"), bottom: most("bottom"), left: most("left") };
   };
 
-  /** This function gives the parts of `coversNow` with the open legend. A closed legend is one small line, and a narrow view has no room beside a legend. */
+  /** This function gives the parts of `coversNow` with the open legend. A closed legend is one small line. A legend in a host is not on the canvas. A narrow view has no room beside a legend. */
   const insetsNow = (more: Partial<Insets> = {}): Insets => {
     const covers = coversNow(more);
-    if (!legendBox.open || legendBox.hidden || root.clientWidth <= NARROW) return covers;
+    if (legendWrapper !== undefined || !legendBox.open || legendBox.hidden || root.clientWidth <= NARROW) return covers;
     const legendSize = { w: legendBox.offsetLeft + legendBox.offsetWidth, h: root.clientHeight - legendBox.offsetTop };
     return aroundLegend(covers, legendBox.offsetWidth === 0 ? { w: 0, h: 0 } : legendSize, { w: root.clientWidth, h: root.clientHeight });
   };
@@ -1203,7 +1213,7 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
       router?.dispose();
       stage?.dispose();
       images.dispose();
-      for (const wrapper of placed.wrappers) wrapper.remove();
+      for (const wrapper of wrappers) wrapper.remove();
       root.remove();
     },
   };

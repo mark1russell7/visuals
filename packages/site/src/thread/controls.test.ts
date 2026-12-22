@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
-import { aroundLegend, controlsTop, LEGEND_LEAST, legendOpenAt, placeControls, shapeIn, type PartParent } from "./controls.ts";
+import { aroundLegend, controlsTop, LEGEND_LEAST, legendOpenAt, placeControls, placeLegend, shapeIn, type PartParent } from "./controls.ts";
 import { THREAD_FEATURES } from "./nest.ts";
 
 /** A parent that keeps its children in a list. */
@@ -35,6 +35,29 @@ describe("placeControls", () => {
     expect(row.kids).toEqual([]);
     expect([jumpsHost.kids, toolsHost.kids]).toEqual([["wrapper(jumps)"], ["wrapper(tools)"]]);
     expect(controlsTop(places.inRow, false, 40)).toBe(0);
+  });
+});
+
+describe("placeLegend", () => {
+  it("keeps the legend in the view when the page gives no host", () => {
+    const view = parent();
+    expect(placeLegend("legend", undefined, view, wrap)).toBeUndefined();
+    expect(view.kids).toEqual(["legend"]);
+  });
+
+  it("puts the legend into its host element and not on the canvas", () => {
+    const view = parent();
+    const host = parent();
+    expect(placeLegend("legend", host, view, wrap)).toBe("wrapper(legend)");
+    expect(view.kids).toEqual([]);
+    expect(host.kids).toEqual(["wrapper(legend)"]);
+  });
+
+  it("is a feature of the build, and the camera goes around a legend of the view only", () => {
+    expect(THREAD_FEATURES).toContain("legend-host");
+    const mount = fs.readFileSync(new URL("./mount.ts", import.meta.url), "utf8");
+    expect(mount).toContain("placeLegend<HTMLElement>(legendBox, options.legendHost, root, hosted)");
+    expect(mount).toContain("if (legendWrapper !== undefined || !legendBox.open");
   });
 });
 

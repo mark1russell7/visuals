@@ -1,7 +1,7 @@
 // The place of the controls of the thread view and the start state of its legend (V23).
 // A page can give a host element for the buttons of the walks (`jumps`) and for the tools (`tools`): the switches, the zoom and the button that shows all.
 // A part with a host goes into a wrapper in that host, not into the row on the canvas. The wrapper has the class `thread`, so the style and the colors of the view apply.
-// It also has the part of the view that the open legend covers.
+// The legend can have a host too (`legend`). With no host it is at the bottom left of the view, and this module also has the part of the view that it covers.
 // This module has no DOM code. The mount gives the elements, and the tests give plain objects.
 
 import type { Insets } from "@mark1russell7/visuals/graph";
@@ -48,6 +48,20 @@ export function placeControls<T>(parts: ControlParts<T>, hosts: ControlHosts<T>,
     }
   }
   return { wrappers, inRow };
+}
+
+/**
+ * This function puts the legend into the view, or into a wrapper in the host element of the page. A legend in a host covers no part of the view.
+ * The result is the wrapper, or `undefined` for a legend in the view.
+ */
+export function placeLegend<T>(legend: T, host: PartParent<T> | undefined, view: PartParent<T>, wrap: (part: T) => T): T | undefined {
+  if (host === undefined) {
+    view.append(legend);
+    return undefined;
+  }
+  const wrapper = wrap(legend);
+  host.append(wrapper);
+  return wrapper;
 }
 
 /** The limits of the shape of a picture: its width divided by its height. A limit with no value does not apply. */
