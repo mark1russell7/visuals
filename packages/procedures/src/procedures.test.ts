@@ -2,7 +2,7 @@
 import { seedOf } from "@mark1russell7/rigor-generators";
 import { dagFinishOf, dagSpread } from "@mark1russell7/visuals/charts/dag";
 import { checkFan, fanPicture, fanReadout, fanTable, fanText, type Fan } from "@mark1russell7/visuals/charts/fan";
-import { lanesOfSpans, lanesPicture, lanesTable, lanesText } from "@mark1russell7/visuals/charts/lanes";
+import { checkLanes, laneOver, laneStack, lanesHeads, lanesOfSpans, lanesPicture, lanesTable, lanesText, type Lanes } from "@mark1russell7/visuals/charts/lanes";
 import { checkQueue, queuePicture, queueTable, queueText, type Queue } from "@mark1russell7/visuals/charts/queue";
 import { flowModel, type FlowData } from "@mark1russell7/visuals/charts/flow";
 import { checkHeat, heatModel, type HeatData } from "@mark1russell7/visuals/charts/heat";
@@ -15,7 +15,7 @@ import { createRegistry, invokePath, outputValue } from "@procedures/client";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { CASES } from "../test/support.ts";
-import { chartsModule, chartsProcedures, FLOW_MAX_LINKS, type FanOutput, type HeatOutput, type LanesOutput, type QueueOutput, type WindowOutput } from "./index.ts";
+import { chartsModule, chartsProcedures, FLOW_MAX_LINKS, type FanOutput, type HeatOutput, type LanesOutput, type QueueOutput, type WindowOutput, type WorkLanesOutput } from "./index.ts";
 
 const registry = createRegistry(chartsModule);
 /** This function calls a procedure with the JSON form of an input, as a call over a wire does. */
@@ -125,8 +125,8 @@ const heatDataArb: fc.Arbitrary<HeatData> = fc
   .map((cells) => ({ cells }));
 
 describe("the procedures of the charts", () => {
-  it("are charts.dag, charts.dagSpread, charts.fan, charts.fit, charts.flow, charts.heat, charts.held, charts.lanes, charts.line, charts.queue, charts.rollout, charts.table and charts.window, each with no effect", () => {
-    expect(chartsProcedures.map((procedure) => procedure.path.join("."))).toEqual(["charts.dag", "charts.dagSpread", "charts.fan", "charts.fit", "charts.flow", "charts.heat", "charts.held", "charts.lanes", "charts.line", "charts.queue", "charts.rollout", "charts.table", "charts.window"]);
+  it("are charts.dag, charts.dagSpread, charts.fan, charts.fit, charts.flow, charts.heat, charts.held, charts.lanes, charts.line, charts.queue, charts.rollout, charts.table, charts.window and charts.workLanes, each with no effect", () => {
+    expect(chartsProcedures.map((procedure) => procedure.path.join("."))).toEqual(["charts.dag", "charts.dagSpread", "charts.fan", "charts.fit", "charts.flow", "charts.heat", "charts.held", "charts.lanes", "charts.line", "charts.queue", "charts.rollout", "charts.table", "charts.window", "charts.workLanes"]);
   });
 
   it("charts.flow gives the model of flowModel, or no model and its faults", async () => {
@@ -313,6 +313,54 @@ describe("the procedures of the charts", () => {
     );
   });
 
+  it("charts.workLanes gives the values of the functions of the lanes for lanes with capacities, sizes and planned bars, or only the faults of checkLanes", async () => {
+    const barArb = fc
+      .record({ name: fc.constantFrom("Build", "Test", "Docs"), start: fc.integer({ min: 0, max: 20 }), length: fc.integer({ min: -1, max: 8 }), size: fc.integer({ min: 1, max: 5 }), planned: fc.boolean(), group: fc.integer({ min: 0, max: 2 }) }, { requiredKeys: ["name", "start", "length"] })
+      .map(({ length, ...bar }) => ({ ...bar, end: bar.start + length }));
+    const lanesArb: fc.Arbitrary<Lanes> = fc.record(
+      { lanes: fc.uniqueArray(fc.record({ name: fc.constantFrom("Memory", "Disk", "Workers"), capacity: fc.integer({ min: 1, max: 8 }), bars: fc.array(barArb, { maxLength: 6 }) }, { requiredKeys: ["name", "bars"] }), { maxLength: 3, selector: (lane) => lane.name }), groups: fc.constant(["A", "B", "C"]), now: fc.integer({ min: 0, max: 20 }), whole: fc.boolean() },
+      { requiredKeys: ["lanes", "groups"] },
+    );
+    let good = 0;
+    let wrong = 0;
+    let over = 0;
+    await fc.assert(
+      fc.asyncProperty(lanesArb, fc.option(sizeArb, { nil: undefined }), async (lanes, size) => {
+        const result = (await call("workLanes", { lanes, size })) as WorkLanesOutput;
+        const faults = checkLanes(lanes);
+        if (faults.length > 0) {
+          wrong += 1;
+          expect(result).toEqual({ lanes: [], text: "", head: [], rows: [], picture: null, faults });
+          return;
+        }
+        good += 1;
+        const { head, rows } = lanesTable(lanes);
+        expect(asJson([result.text, result.head, result.rows])).toEqual(asJson([lanesText(lanes), head, rows]));
+        expect(result.lanes.map((lane) => [lane.name, lane.head, lane.capacity, lane.over, lane.bars.map((bar) => bar.base)])).toEqual(
+          lanes.lanes.map((lane, at) => [lane.name, lanesHeads(lanes)[at], lane.capacity ?? null, laneOver(lane), laneStack(lane.bars)]),
+        );
+        over += result.lanes.filter((lane) => lane.over.length > 0).length;
+        if (size === undefined) expect(result.picture).toBeNull();
+        else {
+          const { x, ...picture } = lanesPicture(lanes, size);
+          expect(asJson(result.picture)).toEqual(asJson({ ...picture, x: { min: x.min, max: x.max, step: x.step, ticks: x.ticks } }));
+        }
+      }),
+      { seed: seedOf("procedures/charts.workLanes"), numRuns: 200 },
+    );
+    // The arbitrary gives the two kinds of data and lanes above their capacity, so each branch has its cases.
+    expect(Math.min(good, wrong, over)).toBeGreaterThan(20);
+  });
+
+  it("charts.workLanes counts only the bars that run in the load, and tells that a plan does not fit", async () => {
+    const lanes: Lanes = { lanes: [{ name: "Memory", capacity: 4, bars: [{ name: "Build", start: 0, end: 10, size: 3 }, { name: "Test", start: 5, end: 12, size: 2, planned: true }] }], now: 6 };
+    const { lanes: made } = (await call("workLanes", { lanes })) as WorkLanesOutput;
+    expect(made).toEqual([{ name: "Memory", head: "Memory: 3 of 4 now", capacity: 4, load: 3, over: [{ from: 5, to: 10 }], bars: [{ state: "running", base: 0 }, { state: "planned", base: 3 }] }]);
+    const { now: _, ...later } = lanes;
+    const { lanes: plain } = (await call("workLanes", { lanes: later })) as WorkLanesOutput;
+    expect([plain[0]!.head, plain[0]!.load, plain[0]!.bars.map((bar) => bar.state)]).toEqual(["Memory", null, [null, "planned"]]);
+  });
+
   it("charts.fan gives the texts, the table and the picture of the functions of the fan, or only the faults of checkFan", async () => {
     let good = 0;
     let wrong = 0;
@@ -358,7 +406,7 @@ describe("the procedures of the charts", () => {
     expect(Math.min(good, wrong)).toBeGreaterThan(20);
   });
 
-  it.each(["fan", "queue", "lanes"])("charts.%s refuses a picture with no width", async (name) => {
+  it.each(["fan", "queue", "lanes", "workLanes"])("charts.%s refuses a picture with no width", async (name) => {
     const { input } = CASES.find((each) => each.name === name)!;
     await expect(call(name, { ...input, size: { width: 0, height: 100 } })).rejects.toThrow();
   });
