@@ -17,6 +17,33 @@ export interface RouteOptions {
 /** The radius of the corners of a curve that is not a spline. */
 const CORNER = 18;
 
+/** The path of one route, with the facts that the curve reads. */
+interface KeptCurve {
+  readonly points: PictureRouteSource["points"];
+  /** The sides of the boxes that a spline leaves and enters. */
+  readonly sides: string;
+  readonly path: NonNullable<PictureRouteSource["path"]>;
+}
+
+/**
+ * The paths of the routes of one picture, for the next picture of the same boxes.
+ * A choice of a topic changes one edge. Each other route has the same points then, so its path is not made again.
+ */
+export interface CurveKeep {
+  /** The curve and the rectangles of the boxes, as a text. A picture with a different text uses no path of this one. */
+  readonly ground: string;
+  /** The path of each route, by the id of its edge. */
+  readonly curves: ReadonlyMap<string, KeptCurve>;
+}
+
+/** The routes of `routeKept`, and the paths for the next picture. */
+export interface KeptRoutes {
+  readonly routes: PictureRouteSource[];
+  readonly keep: CurveKeep | undefined;
+  /** The number of the routes that have the path of the picture before. */
+  readonly reused: number;
+}
+
 /** The input of a router for some placed boxes and some edges, with the facts that the curves read. */
 interface Ground {
   readonly router: Router;
@@ -55,8 +82,16 @@ function groundOf(id: string, boxes: readonly LayoutBox[], edges: readonly Layou
   };
 }
 
-/** This function gives the points and the path of each route of a result of the router. A route with fewer than 2 points has no path. */
-function curved(result: Result, ground: Ground): PictureRouteSource[] {
+/** This function tells if two lists of points are the same. */
+function samePoints(a: PictureRouteSource["points"], b: PictureRouteSource["points"]): boolean {
+  return a.length === b.length && a.every((point, at) => point.x === b[at]?.x && point.y === b[at]?.y);
+}
+
+/**
+ * This function gives the points and the path of each route of a result of the router. A route with fewer than 2 points has no path.
+ * A route takes its path from `before` when its points and its sides are the same. `kept` gets the facts of each path.
+ */
+function curved(result: Result, ground: Ground, before?: CurveKeep["curves"], kept?: Map<string, KeptCurve>): PictureRouteSource[] {
   const { type, space } = ground;
   const out: PictureRouteSource[] = [];
   for (const route of result.routes) {
@@ -67,11 +102,15 @@ function curved(result: Result, ground: Ground): PictureRouteSource[] {
     if (first === undefined || last === undefined || points.length < 2 || edge === undefined) continue;
     const source = ground.boxOf.get(edge.source);
     const target = ground.boxOf.get(edge.target);
-    const curve: CurveOptions =
-      type === "spline" && source !== undefined && target !== undefined
-        ? { type, startNormal: SIDE_NORMAL[nearestSide(source, first)], endNormal: SIDE_NORMAL[nearestSide(target, last)], space }
-        : { type, radius: CORNER, space };
-    out.push({ edge: route.edge, points, path: curveOf(points, curve) });
+    const sides = type === "spline" && source !== undefined && target !== undefined ? { start: nearestSide(source, first), end: nearestSide(target, last) } : undefined;
+    const sidesText = sides === undefined ? "" : `${sides.start} ${sides.end}`;
+    const was = before?.get(route.edge);
+    const made: KeptCurve =
+      was !== undefined && was.sides === sidesText && samePoints(was.points, points)
+        ? was
+        : { points, sides: sidesText, path: curveOf(points, sides === undefined ? { type, radius: CORNER, space } : { type, startNormal: SIDE_NORMAL[sides.start], endNormal: SIDE_NORMAL[sides.end], space }) };
+    kept?.set(route.edge, made);
+    out.push({ edge: route.edge, points, path: made.path });
   }
   return out;
 }
@@ -87,6 +126,24 @@ function curved(result: Result, ground: Ground): PictureRouteSource[] {
 export function routeThread(id: string, boxes: readonly LayoutBox[], edges: readonly LayoutEdge[], options: RouteOptions = {}): PictureRouteSource[] {
   const ground = groundOf(id, boxes, edges, options);
   return ground === undefined ? [] : curved(ground.router.route(ground.graph), ground);
+}
+
+/**
+ * This function gives the routes of `routeThread`, with less work after a small change of the edges.
+ * `before` has the paths of the picture before. A route with the same points between the same boxes keeps its path.
+ * The router finds the points of each route again, because one edge can change the shared ways of others.
+ */
+export function routeKept(id: string, boxes: readonly LayoutBox[], edges: readonly LayoutEdge[], options: RouteOptions = {}, before?: CurveKeep): KeptRoutes {
+  const input = groundOf(id, boxes, edges, options);
+  if (input === undefined) return { routes: [], keep: undefined, reused: 0 };
+  // A spline goes around each box, so its path is good only for the same rectangles.
+  const ground = JSON.stringify([input.type, input.graph.nodes.map(({ box }) => [box.x, box.y, box.w, box.h])]);
+  const known = before?.ground === ground ? before.curves : undefined;
+  const curves = new Map<string, KeptCurve>();
+  const routes = curved(input.router.route(input.graph), input, known, curves);
+  let reused = 0;
+  if (known !== undefined) for (const [edge, curve] of curves) if (known.get(edge) === curve) reused += 1;
+  return { routes, keep: { ground, curves }, reused };
 }
 
 /** A router of the edges between the placed boxes of one picture. It routes some of its edges at a time. */

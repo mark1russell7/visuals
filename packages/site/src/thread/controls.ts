@@ -1,7 +1,10 @@
 // The place of the controls of the thread view and the start state of its legend (V23).
 // A page can give a host element for the buttons of the walks (`jumps`) and for the tools (`tools`): the switches, the zoom and the button that shows all.
 // A part with a host goes into a wrapper in that host, not into the row on the canvas. The wrapper has the class `thread`, so the style and the colors of the view apply.
+// It also has the part of the view that the open legend covers.
 // This module has no DOM code. The mount gives the elements, and the tests give plain objects.
+
+import type { Insets } from "@mark1russell7/visuals/graph";
 
 /** A parent of the parts: an element of the page, or a plain object in a test. */
 export interface PartParent<T> {
@@ -79,4 +82,23 @@ export function legendOpenAt(option: boolean | undefined, width: number, narrow:
  */
 export function controlsTop(inRow: number, narrow: boolean, rowEnd: number): number {
   return inRow === 0 ? 0 : Math.max(narrow ? 56 : 52, rowEnd);
+}
+
+/** The least part of the free area that stays when the camera goes around the legend. With less, the legend covers the picture. */
+export const LEGEND_LEAST = 0.5;
+
+/**
+ * This function gives the insets of a view with a legend in its bottom left corner. The camera then shows no box behind the legend.
+ *
+ * - `legend` is the size of the legend with its distance to the edges of the view. A legend with no size changes nothing.
+ * - The legend takes a band at the left or a band at the bottom: the band that leaves the larger free area.
+ * - The insets stay when each band takes more than `LEGEND_LEAST` permits. A small view has no room to go around the legend.
+ */
+export function aroundLegend(insets: Insets, legend: { readonly w: number; readonly h: number }, view: { readonly w: number; readonly h: number }): Insets {
+  if (legend.w <= 0 || legend.h <= 0) return insets;
+  const areaOf = (at: Insets): number => Math.max(0, view.w - at.left - at.right) * Math.max(0, view.h - at.top - at.bottom);
+  const left: Insets = { ...insets, left: Math.max(insets.left, legend.w) };
+  const bottom: Insets = { ...insets, bottom: Math.max(insets.bottom, legend.h) };
+  const best = areaOf(left) >= areaOf(bottom) ? left : bottom;
+  return areaOf(best) >= LEGEND_LEAST * areaOf(insets) ? best : insets;
 }

@@ -1,6 +1,6 @@
 import type { LayoutBox, LayoutEdge } from "@mark1russell7/layout-contract";
 import { describe, expect, it } from "vitest";
-import { routeThread, threadRouter } from "./route.ts";
+import { routeKept, routeThread, threadRouter } from "./route.ts";
 
 const boxes: LayoutBox[] = [
   { id: "card", x: 0, y: 0, w: 200, h: 110 },
@@ -85,5 +85,32 @@ describe("threadRouter", () => {
     const empty = threadRouter("d", boxes, []);
     empty.dispose();
     expect(empty.route(edges)).toEqual([]);
+  });
+});
+
+describe("routeKept", () => {
+  it("gives the routes of `routeThread`, and keeps the path of each route that did not change", () => {
+    for (const options of [{}, { router: "shared", bundle: true }, { curve: "rounded" as const }]) {
+      const before = routeKept("d", boxes, edges, options);
+      expect(before.routes).toEqual(routeThread("d", boxes, edges, options));
+      expect(before.reused).toBe(0);
+      const changed = edges.map((edge) => (edge.id === "c" ? { ...edge, target: "topic" } : edge));
+      const next = routeKept("d", boxes, changed, options, before.keep);
+      expect(next.routes).toEqual(routeThread("d", boxes, changed, options));
+      expect(routeKept("d", boxes, edges, options, before.keep).reused).toBe(3);
+    }
+  });
+
+  it("keeps no path when a box has a different place, or when the curve is different", () => {
+    const before = routeKept("d", boxes, edges);
+    const moved = boxes.map((box) => (box.id === "far" ? { ...box, y: 340 } : box));
+    const next = routeKept("d", moved, edges, {}, before.keep);
+    expect(next.reused).toBe(0);
+    expect(next.routes).toEqual(routeThread("d", moved, edges));
+    expect(routeKept("d", boxes, edges, { curve: "rounded" }, before.keep).routes).toEqual(routeThread("d", boxes, edges, { curve: "rounded" }));
+  });
+
+  it("gives no route and no path for no edge", () => {
+    expect(routeKept("d", boxes, [])).toEqual({ routes: [], keep: undefined, reused: 0 });
   });
 });

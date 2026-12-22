@@ -2,6 +2,7 @@ import { checkPicture } from "@mark1russell7/layout-contract";
 import { describe, expect, it } from "vitest";
 import { fakeAdvance } from "./advance.test-util.ts";
 import { chooseTopic } from "./card.ts";
+import { denseSample } from "./dense.test-util.ts";
 import { panelBox, panelEdge, panelId, withPanels } from "./panel.test-util.ts";
 import { PANEL_GAP } from "./panels.ts";
 import { choiceOf, holdsOf, isProposal, type ThreadBox, type ThreadDocument } from "./document.ts";
@@ -55,6 +56,26 @@ describe("threadPicture", () => {
     expect(label(labelId("tag", "e01"))?.lines).toEqual(["Question"]);
     expect(label(labelId("date", "e01"))?.align).toBe("right");
     expect(threadPicture(sample, fakeAdvance).picture.labels.find((entry) => entry.id === labelId("tag", "e01"))?.lines).toEqual(["ask"]);
+  });
+
+  it("gives no state to a box that takes no topic, so the view does not ask for a topic", () => {
+    const open = [...thread.states].find(([, state]) => state === "open")?.[0];
+    expect(open).toBeDefined();
+    const boxes = sample.boxes.map((box) => (box.id === open ? { ...box, data: { ...box.data, topics: false } } : box));
+    const next = threadPicture({ ...sample, boxes }, fakeAdvance, options);
+    expect(next.states.has(open!)).toBe(false);
+    expect(next.states.size).toBe(thread.states.size - 1);
+  });
+
+  it("keeps the path of almost each line after a choice of a topic, and gives the picture that a new route gives", () => {
+    const dense = denseSample();
+    const before = threadPicture(dense, fakeAdvance, options);
+    const chosen = { ...dense, edges: (dense.edges ?? []).map((edge, at) => (at === 5 ? { ...edge, target: "t0-1" } : edge)) };
+    const next = threadPicture(chosen, fakeAdvance, { ...options, keep: before });
+    // The routes of a picture with no path to keep are the reference.
+    expect(next.picture).toEqual(threadPicture(chosen, fakeAdvance, { ...options, keep: { ...before, curves: undefined } }).picture);
+    const same = [...(next.curves?.curves ?? [])].filter(([id, curve]) => before.curves?.curves.get(id) === curve);
+    expect(same.length).toBeGreaterThan(0.8 * next.picture.routes.length);
   });
 
   it("tells who an entry waits on after its tag, with the name of the legend", () => {

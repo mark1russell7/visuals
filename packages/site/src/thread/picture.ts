@@ -1,11 +1,11 @@
 import type { CurveOptions } from "@mark1russell7/highways";
 import { pictureOf, topBoxes, type LayoutBox, type LayoutEdge, type LayoutPicture, type PictureLabel, type PictureRoute, type PictureRouteSource, type Rect } from "@mark1russell7/layout-contract";
 import type { AdvanceFn } from "@mark1russell7/layout-contract/text";
-import { choiceOf, edgeKind, holdsOf, isDrawn, isProposal, partStates, soundDocument, tagOf, threadKinds, timeOf, waitsOf, type PartState, type ThreadBox, type ThreadDocument, type ThreadKind, type ThreadLegend } from "./document.ts";
+import { choiceOf, edgeKind, holdsOf, isDrawn, isProposal, partStates, soundDocument, tagOf, takesTopic, threadKinds, timeOf, waitsOf, type PartState, type ThreadBox, type ThreadDocument, type ThreadKind, type ThreadLegend } from "./document.ts";
 import { routeGround, shownDocument, type NestState, type RouteGround } from "./nest.ts";
 import { placePanels, splitPanels, type PanelSide } from "./panels.ts";
 import { entryRow, layoutThread, sizedBoxes, type PlaceIssue, type PlaceOptions } from "./place.ts";
-import { routeThread, threadRouter, type ThreadRouter } from "./route.ts";
+import { routeKept, routeThread, threadRouter, type CurveKeep, type ThreadRouter } from "./route.ts";
 import { GROUP_COUNT_FONT, GROUP_LOOK, isTopicLook, MESSAGE_LOOK, PART_LOOK, widestLine, threadSizes, type LeafSize } from "./sizes.ts";
 
 /** The proposals of a thread picture that have a route: `each` proposal, or the proposals of a list of parts and entries. */
@@ -77,12 +77,14 @@ export interface ThreadPicture {
   readonly base: ReadonlyMap<string, Rect>;
   /** The side of each panel at its box, by the id of the panel. */
   readonly sides: ReadonlyMap<string, PanelSide>;
-  /** The state of the topic of each part, by the id of the part. */
+  /** The state of the topic of each part, by the id of the part. A box that takes no topic (`takesTopic`) has no state. */
   readonly states: ReadonlyMap<string, PartState>;
   /** The proposals that have a route in the picture. */
   readonly proposals: Proposals;
   /** The options of the routes and the labels of the picture. */
   readonly made: ThreadLineOptions;
+  /** The paths of the replies, the relations and the topics, for the next picture with the same places. */
+  readonly curves: CurveKeep | undefined;
 }
 
 /** The names of the labels of a box. A look reads `data.role` of a label. The labels `issue` and `sign` tell a finding about the layout of a group. */
@@ -293,6 +295,16 @@ function placedBoxes(document: ThreadDocument, sizes: ReadonlyMap<string, LeafSi
   });
 }
 
+/**
+ * This function gives the state of the topic of each part that takes a topic.
+ * An edge can join a topic to a box with `data.topics: false`. A person cannot choose a topic there, so the view does not ask for one.
+ */
+function topicStates(plain: ThreadDocument): Map<string, PartState> {
+  const states = partStates(plain.edges ?? []);
+  for (const box of plain.boxes) if (!takesTopic(box)) states.delete(box.id);
+  return states;
+}
+
 /** This function tells if a route is a line of a panel. Such a route has the kind `panel`, or it has a panel at an end. */
 export function isPanelLine(route: PictureRoute, kinds: ReadonlyMap<string, ThreadKind>): boolean {
   return edgeKind(route) === "panel" || kinds.get(route.source) === "panel" || kinds.get(route.target) === "panel";
@@ -445,7 +457,7 @@ export function threadPicture(input: ThreadDocument, advance: AdvanceFn, options
   const edges = document.edges ?? [];
   const proposals = options.proposals ?? "each";
   const made: ThreadLineOptions = { router: options.router, proposalRouter: options.proposalRouter, curve: options.curve, legend: options.legend, locale: options.locale, timeZone: options.timeZone };
-  const facts = { source, document, issues, plain, kinds, sizes, places, base, sides, states: partStates(plain.edges ?? []), made };
+  const facts = { source, document, issues, plain, kinds, sizes, places, base, sides, states: topicStates(plain), made };
   const lines = panelRoutes(document.id, boxes, panelEdges, kinds);
   const names = panelLabels(panels, sizes, places);
   if (keep !== undefined && keepsLines(keep, plain, places, made, proposals)) {
@@ -456,7 +468,7 @@ export function threadPicture(input: ThreadDocument, advance: AdvanceFn, options
     const framed = plain.boxes.some((box) => !sameRect(places.get(box.id), keep.places.get(box.id)));
     const own = framed ? threadLabels(plain, kinds, sizes, places, issues, options, advance) : keep.picture.labels.filter((label) => label.box === undefined || keep.kinds.get(label.box) !== "panel");
     const labels = [...own, ...next.labels];
-    return { ...facts, picture: { ...next, routes, labels }, proposals: keep.proposals };
+    return { ...facts, picture: { ...next, routes, labels }, proposals: keep.proposals, curves: keep.curves };
   }
   // The routes of the other edges read no panel. Thus a panel is no obstacle of a line, and a picture with a panel has the lines of the picture with none.
   const plainBoxes = plain === document ? boxes : placedBoxes(plain, sizes, places);
@@ -467,9 +479,9 @@ export function threadPicture(input: ThreadDocument, advance: AdvanceFn, options
     kinds,
     GROUP_LOOK.header,
   );
-  const main = routeThread(document.id, ground.boxes, ground.edges, { router: options.router ?? "shared", curve: options.curve, bundle: true });
+  const { routes: main, keep: curves } = routeKept(document.id, ground.boxes, ground.edges, { router: options.router ?? "shared", curve: options.curve, bundle: true }, keep?.curves);
   const picture = pictureOf({ id: document.id, boxes, edges }, { routes: [...behind, ...main, ...lines], labels: [...threadLabels(plain, kinds, sizes, places, issues, options, advance), ...names] });
-  return { ...facts, picture, proposals };
+  return { ...facts, picture, proposals, curves };
 }
 
 /**

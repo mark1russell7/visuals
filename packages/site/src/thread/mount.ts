@@ -5,7 +5,7 @@ import { countOf } from "@mark1russell7/text";
 import { aimAll, aimLive, aimRects, aimReveal, createImageStore, createPictureContent, createPictureStage, freeArea, rectToScreen, revealRects, toPicture, type Insets, type PictureAim, type PictureContent, type PictureRecord, type PictureStage, type PictureView } from "@mark1russell7/visuals/graph";
 import { anchorRect } from "./anchor.ts";
 import { fillCard } from "./card-fill.ts";
-import { controlsTop, legendOpenAt, placeControls, shapeIn, type ShapeLimits } from "./controls.ts";
+import { aroundLegend, controlsTop, legendOpenAt, placeControls, shapeIn, type ShapeLimits } from "./controls.ts";
 import { cardOf, relationNames, type CardChoice, type CardModel, type CardName, type TopicChoiceEvent } from "./card.ts";
 import { choiceOf, edgeKind, edgeState, isChosen, isProposal, labelOf, waitsOf, type ThreadBox, type ThreadDocument, type ThreadLegend } from "./document.ts";
 import { TEXT_ZOOM, threadLooks, type ThreadLookState, type ThreadTheme } from "./looks.ts";
@@ -299,7 +299,7 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
   const placed = placeControls<HTMLElement>({ jumps, tools }, { jumps: options.jumps, tools: options.tools }, controls, (part) => h("div", { class: "thread thread-hosted" }, part));
   const card = h("aside", { class: "thread-card", hidden: true, "aria-label": "The selected box" });
   const legendList = h("ul");
-  const legendBox = h("details", { class: "thread-legend", open: options.legendOpen ?? true }, h("summary", {}, "Legend"), legendList);
+  const legendBox = h("details", { class: "thread-legend", hidden: true, open: options.legendOpen ?? true }, h("summary", {}, "Legend"), legendList);
   const tip = h("div", { class: "thread-tip", role: "tooltip", hidden: true });
   const root = h("div", { class: "thread" }, stageBox, slotLayer, note, controls, card, legendBox, tip);
 
@@ -320,7 +320,7 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
   let pageCovers: Partial<Insets> = options.covered ?? {};
 
   /** This function gives the parts of the view that the page and the card cover. `more` has parts that the page covers for one move of the camera. */
-  const insetsNow =(more: Partial<Insets> = {}): Insets => {
+  const coversNow = (more: Partial<Insets> = {}): Insets => {
     const narrow = root.clientWidth <= NARROW;
     // The buttons of the walks are in two rows in a view that has no room for them in one row, so the row of the controls gives the height.
     const rowEnd = controls.offsetHeight === 0 ? 0 : controls.offsetTop + controls.offsetHeight + 4;
@@ -330,13 +330,22 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
     return { top: most("top"), right: most("right"), bottom: most("bottom"), left: most("left") };
   };
 
+  /** This function gives the parts of `coversNow` with the open legend. A closed legend is one small line, and a narrow view has no room beside a legend. */
+  const insetsNow = (more: Partial<Insets> = {}): Insets => {
+    const covers = coversNow(more);
+    if (!legendBox.open || legendBox.hidden || root.clientWidth <= NARROW) return covers;
+    const legendSize = { w: legendBox.offsetLeft + legendBox.offsetWidth, h: root.clientHeight - legendBox.offsetTop };
+    return aroundLegend(covers, legendBox.offsetWidth === 0 ? { w: 0, h: 0 } : legendSize, { w: root.clientWidth, h: root.clientHeight });
+  };
+
   /**
    * This function gives the shape of the picture in the limits of the option `shape`.
    * The shape is the shape of the area that shows the picture, to one decimal place.
    * It gives `undefined` for a view with no size.
    */
   const shapeNow = (): number | undefined => {
-    const insets = insetsNow();
+    // The rows of the legend come from the picture, so the shape of the picture does not read them.
+    const insets = coversNow();
     const width = root.clientWidth - insets.left - insets.right;
     const height = root.clientHeight - insets.top - insets.bottom;
     return shapeIn(width > 0 && height > 0 ? Math.round((width / height) * 10) / 10 : undefined, options.shape);
@@ -411,6 +420,43 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
   /** The position of the pointer in the view, in CSS pixels from its top left corner. */
   let pointer = { x: 0, y: 0 };
   let hovered: ThreadBox | undefined;
+  /** This function gives the entries that wait, in the order of the document. */
+  const waitingEntries = (): string[] => thread.document.boxes.filter((box) => thread.kinds.get(box.id) === "entry" && waitsOf(box) !== undefined).map((box) => box.id);
+
+  /** This function gives who the entries of the document wait on, when it is one id for each of them. Entries that wait on two ids or more give `undefined`. */
+  const waitedOn = (): string | undefined => {
+    const ids = new Set(thread.document.boxes.filter((box) => thread.kinds.get(box.id) === "entry").map((box) => waitsOf(box)));
+    ids.delete(undefined);
+    const [only] = ids;
+    return ids.size === 1 ? only : undefined;
+  };
+
+  /** This function shows the rows of the legend: the lines and the signs that the picture has. */
+  const drawLegend = (): void => {
+    const edges = thread.document.edges ?? [];
+    const item = (sample: SVGSVGElement, text: string): HTMLLIElement => h("li", {}, sample, text);
+    const states = new Set(thread.states.values());
+    const waiting = waitingEntries();
+    const on = waitedOn();
+    legendList.replaceChildren(
+      ...(edges.some(isChosen) ? [item(lineSample({ dot: true }), "Topic of a part")] : []),
+      ...(edges.some(isProposal) ? [item(lineSample({ dash: "5 4" }), "Proposal")] : []),
+      ...(edges.some((edge) => edgeKind(edge) === "reply") ? [item(lineSample({ arrow: true, strong: true }), "Reply")] : []),
+      ...relationNames(thread.document, legend).map((relation) => item(lineSample({ dash: "1 5", arrow: relation.id === "sub" }), relation.label)),
+      ...(states.has("changed") ? [item(signSample("is-changed"), "Not the first proposal")] : []),
+      ...(states.has("open") ? [item(signSample("is-open"), "No topic yet")] : []),
+      ...(waiting.length > 0 ? [item(waitsSample(), on === undefined ? "Waits on a person" : waitsText(on, legend))] : []),
+      // The header of each group with a finding has the sign. The row tells the number of those groups and the cause of the first finding.
+      ...[...new Set(thread.issues.map(issueText))].map((words) => {
+        const found = thread.issues.filter((issue) => issueText(issue) === words);
+        return item(issueSample(), `${words} in ${countOf(new Set(found.map((issue) => issue.box)).size, "group", "groups")}. ${found[0]?.message ?? ""}`);
+      }),
+    );
+    legendBox.hidden = legendList.childElementCount === 0;
+  };
+  // The legend has its size before the first insets, so the first view of the camera goes around it.
+  drawLegend();
+
   /** The insets of the stage at its start. The stage has them from its first picture, so the camera does not move after the start. */
   const firstInsets = insetsNow();
   /** The insets that the stage has, as a text. */
@@ -690,17 +736,6 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
   /** This function gives the parts and the entries that have proposals and no topic, in the order of the document. */
   const openParts =(): string[] => thread.document.boxes.filter((box) => thread.states.get(box.id) === "open").map((box) => box.id);
 
-  /** This function gives the entries that wait, in the order of the document. */
-  const waitingEntries = (): string[] => thread.document.boxes.filter((box) => thread.kinds.get(box.id) === "entry" && waitsOf(box) !== undefined).map((box) => box.id);
-
-  /** This function gives who the entries of the document wait on, when it is one id for each of them. Entries that wait on two ids or more give `undefined`. */
-  const waitedOn = (): string | undefined => {
-    const ids = new Set(thread.document.boxes.filter((box) => thread.kinds.get(box.id) === "entry").map((box) => waitsOf(box)));
-    ids.delete(undefined);
-    const [only] = ids;
-    return ids.size === 1 ? only : undefined;
-  };
-
   /** This function shows the text of the box below the pointer, when the picture is too small to read. */
   function showTip(): void {
     const text = hovered === undefined || stage === undefined || stage.view().k >= TEXT_ZOOM ? undefined : labelOf(hovered);
@@ -885,25 +920,9 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
   /** This function shows what depends on the document and not on the selection: the legend, the switch, the button and the note. */
   const drawFrame = (): void => {
     const edges = thread.document.edges ?? [];
-    const item = (sample: SVGSVGElement, text: string): HTMLLIElement => h("li", {}, sample, text);
-    const states = new Set(thread.states.values());
     const waiting = waitingEntries();
     const on = waitedOn();
-    legendList.replaceChildren(
-      ...(edges.some(isChosen) ? [item(lineSample({ dot: true }), "Topic of a part")] : []),
-      ...(edges.some(isProposal) ? [item(lineSample({ dash: "5 4" }), "Proposal")] : []),
-      ...(edges.some((edge) => edgeKind(edge) === "reply") ? [item(lineSample({ arrow: true, strong: true }), "Reply")] : []),
-      ...relationNames(thread.document, legend).map((relation) => item(lineSample({ dash: "1 5", arrow: relation.id === "sub" }), relation.label)),
-      ...(states.has("changed") ? [item(signSample("is-changed"), "Not the first proposal")] : []),
-      ...(states.has("open") ? [item(signSample("is-open"), "No topic yet")] : []),
-      ...(waiting.length > 0 ? [item(waitsSample(), on === undefined ? "Waits on a person" : waitsText(on, legend))] : []),
-      // The header of each group with a finding has the sign. The row tells the number of those groups and the cause of the first finding.
-      ...[...new Set(thread.issues.map(issueText))].map((words) => {
-        const found = thread.issues.filter((issue) => issueText(issue) === words);
-        return item(issueSample(), `${words} in ${countOf(new Set(found.map((issue) => issue.box)).size, "group", "groups")}. ${found[0]?.message ?? ""}`);
-      }),
-    );
-    legendBox.hidden = legendList.childElementCount === 0;
+    drawLegend();
     proposalsSwitch.hidden = !edges.some(isProposal);
     // A document with no group has one picture, so it has no switch.
     nestedSwitch.hidden = !hasGroups(thread.source);
@@ -1105,6 +1124,8 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
   observer.observe(root);
   // The card of a narrow view covers the bottom of the picture. Its height changes when a person opens a list in it.
   observer.observe(card);
+  // The free area changes when a person opens or closes the legend, and when a new document gives it other rows.
+  observer.observe(legendBox);
   drawFrame();
   setInsets();
   syncSlots();

@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
-import { controlsTop, legendOpenAt, placeControls, shapeIn, type PartParent } from "./controls.ts";
+import { aroundLegend, controlsTop, LEGEND_LEAST, legendOpenAt, placeControls, shapeIn, type PartParent } from "./controls.ts";
 import { THREAD_FEATURES } from "./nest.ts";
 
 /** A parent that keeps its children in a list. */
@@ -111,5 +111,35 @@ describe("THREAD_FEATURES", () => {
     expect(body).toContain("MOST_ZOOM, cover });");
     // The aim reads the places of the groups at each use, so a new picture keeps them in view.
     expect(body).toContain("stage.setView(aimLive(aimNow), animate);");
+  });
+});
+
+describe("aroundLegend", () => {
+  const none = { top: 0, right: 0, bottom: 0, left: 0 };
+
+  it("takes the band that leaves the larger free area", () => {
+    // A tall view has more room above the legend, and a wide view has more room beside it.
+    expect(aroundLegend(none, { w: 200, h: 180 }, { w: 1200, h: 700 })).toEqual({ ...none, left: 200 });
+    expect(aroundLegend(none, { w: 260, h: 90 }, { w: 800, h: 900 })).toEqual({ ...none, bottom: 90 });
+  });
+
+  it("keeps the parts that the page and the card cover", () => {
+    const covers = { top: 52, right: 340, bottom: 0, left: 220 };
+    expect(aroundLegend(covers, { w: 200, h: 180 }, { w: 1400, h: 800 })).toEqual(covers);
+    expect(aroundLegend({ ...covers, left: 0 }, { w: 200, h: 300 }, { w: 1400, h: 800 })).toEqual({ ...covers, left: 200 });
+  });
+
+  it("changes nothing for a legend with no size, and for a view with no room around the legend", () => {
+    expect(aroundLegend(none, { w: 0, h: 0 }, { w: 1200, h: 700 })).toEqual(none);
+    expect(aroundLegend(none, { w: 260, h: 220 }, { w: 400, h: 400 })).toEqual(none);
+    expect(LEGEND_LEAST).toBeGreaterThan(0);
+  });
+
+  it("reaches the first view of the camera, and each change of the legend", () => {
+    const mount = fs.readFileSync(new URL("./mount.ts", import.meta.url), "utf8");
+    // The legend has its rows before the first insets. Else the camera moves after the start.
+    expect(mount.indexOf("  drawLegend();\n")).toBeGreaterThan(0);
+    expect(mount.indexOf("  drawLegend();\n")).toBeLessThan(mount.indexOf("const firstInsets = insetsNow();"));
+    expect(mount).toContain("observer.observe(legendBox);");
   });
 });
