@@ -46,6 +46,19 @@ describe("the speed gate of the thread picture", () => {
     expect(gate.noRead).toEqual([flipCase("flat-100")]);
   });
 
+  it("passes a head with a case that is faster than the base, because the flip is 2 times slower than the head", () => {
+    // The flip of this case has 1.5 times the time of the base. That is at the limit, so a read against the base does not decide.
+    const { gate } = pictureRead(run((one) => (one.id === "regroup-800" ? 0.75 : 1), (one) => (one.id === "regroup-800" ? 1.5 : 2)));
+    expect(gate.noRead).toEqual([]);
+    expect(gate.outcome).toBe("pass");
+  });
+
+  it("gives no read when the flip has the time of a head that is slower than the base", () => {
+    const { gate } = pictureRead(run((one) => (one.id === "flat-200" ? 2 : 1), () => 2));
+    expect(gate.blocks).toEqual(["flat-200"]);
+    expect(gate.noRead).toEqual([flipCase("flat-200")]);
+  });
+
   it("gives no read for a case that the run skipped, and for a run with no records", () => {
     const pairs = run(() => 1, () => 2);
     const short = Object.fromEntries(Object.entries(pairs).map(([id, records]) => [id, records.filter((record) => record.case !== "regroup-800")]));

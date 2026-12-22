@@ -4,8 +4,9 @@
  *
  * The gate has two claims for each case:
  * - The head arm takes at most `PICTURE_LIMIT` times the time of the base arm. A head that is slower beyond it blocks.
- * - The flip arm, the head with each sample `FLIP_SLOW` times slower, reads beyond the limit. Else the run cannot see
- *   a picture that gets 2 times slower, and the case is a no read. A no read is not a pass.
+ * - The flip arm, the head with each sample `FLIP_SLOW` times slower, reads beyond the limit against the head. Else the
+ *   run cannot see a picture that gets 2 times slower, and the case is a no read. A no read is not a pass. The flip is not
+ *   read against the base, because the flip of a head that is faster than the base can be at the limit.
  *
  * The run also compares the nested view with the flat view at each size (`nestedReads`). That part is a report, not a gate.
  */
@@ -70,7 +71,7 @@ export type Pairs = Readonly<Record<string, readonly PairedTime[]>>;
 export interface PictureRead {
   /** The limit verdict of the head arm over the base arm. */
   readonly head: LimitVerdict;
-  /** The limit verdict of the flip arm over the base arm. */
+  /** The limit verdict of the flip arm over the head arm. */
   readonly flip: LimitVerdict;
   /** The outcomes of the gate: one for each case, and one more for each case where the flip does not read beyond. */
   readonly cases: readonly GateCaseOutcome[];
@@ -80,12 +81,25 @@ export interface PictureRead {
 /** This function gives the name of the case of the flip claim in the gate. */
 export const flipCase = (id: string): string => `${id} (flip ${String(FLIP_SLOW)}x)`;
 
+/**
+ * This function gives the times of the flip arm over the times of the head arm. The run pairs each arm with the base, so
+ * the two times of a record come from the same round of two pairs. A round that one of the pairs does not have is left out.
+ */
+function flipOverHead(pairs: Pairs): PairedTime[] {
+  const keyOf = (record: PairedTime): string => JSON.stringify([record.case, record.round]);
+  const head = new Map((pairs[HEAD_ARM] ?? []).map((record) => [keyOf(record), record.b]));
+  return (pairs[FLIP_ARM] ?? []).flatMap((record): PairedTime[] => {
+    const a = head.get(keyOf(record));
+    return a === undefined ? [] : [{ case: record.case, round: record.round, first: record.first, a, b: record.b }];
+  });
+}
+
 /** This function reads the pairs of a run. The A/A rounds of the base give the noise of each claim. A case with no record cannot decide. */
 export function pictureRead(pairs: Pairs): PictureRead {
   const aa = pairs[AA_PAIR] ?? [];
   const options = { limit: PICTURE_LIMIT, aaFrom: "rounds" } as const;
   const head = limitVerdict(pairs[HEAD_ARM] ?? [], aa, options);
-  const flip = limitVerdict(pairs[FLIP_ARM] ?? [], aa, options);
+  const flip = limitVerdict(flipOverHead(pairs), aa, options);
   const outcomeOf = (verdict: LimitVerdict, id: string): GateCaseOutcome["outcome"] => verdict.cases.find((one) => one.case === id)?.outcome ?? "cannot decide";
   const cases = CASES.flatMap(({ id }): GateCaseOutcome[] => [
     { case: id, outcome: outcomeOf(head, id) },
