@@ -1,5 +1,6 @@
 // The entry `./charts/core`: the parts that each chart uses. The entry of each chart loads this code one time.
-export { axisPart, axisText, fixedAxis, logAxis, niceAxis, tickStep, tightAxis, valueText, type AxisRule, type AxisScale, type ChartAxis, type LogAxisRule } from "./axis.ts";
+export { axisPart, axisText, fixedAxis, niceAxis, tickStep, tightAxis, valueText, type AxisRule, type AxisScale, type ChartAxis } from "./axis.ts";
+export { logAxis, type LogAxisRule } from "./log-axis.ts";
 export { plotOf, type ChartInset, type ChartSize, type ChartTick } from "./frame.ts";
 export { CHART_WORDS, type ChartWords } from "./words.ts";
 export { type ChartMount, type ChartMountInput, type ChartTheme } from "./mount-parts.ts";

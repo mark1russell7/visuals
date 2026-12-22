@@ -1,5 +1,6 @@
 import type { Rect } from "@mark1russell7/layout-contract";
-import { axisPart, axisText, logAxis, niceAxis, valueText, type AxisScale, type ChartAxis } from "./axis.ts";
+import { axisPart, axisText, niceAxis, valueText, type AxisScale, type ChartAxis } from "./axis.ts";
+import { logAxis } from "./log-axis.ts";
 import { plotOf, ticksAcross, type ChartInset, type ChartSize, type ChartTick } from "./frame.ts";
 import { CHART_WORDS } from "./words.ts";
 

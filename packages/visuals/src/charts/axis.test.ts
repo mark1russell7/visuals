@@ -1,6 +1,7 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { axisPart, axisText, fixedAxis, logAxis, niceAxis, tickStep, tightAxis, valueText, type ChartAxis } from "./axis.ts";
+import { axisPart, axisText, fixedAxis, niceAxis, tickStep, tightAxis, valueText, type ChartAxis } from "./axis.ts";
+import { logAxis } from "./log-axis.ts";
 
 /** The axis of a chart with no value. */
 const EMPTY: ChartAxis = { min: 0, max: 1, step: 1, ticks: [0, 1] };
