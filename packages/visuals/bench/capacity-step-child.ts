@@ -10,6 +10,7 @@
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import { setFlagsFromString } from "node:v8";
 import { timeArm } from "@mark1russell7/rigor-bench";
 import { sha256Hex } from "@mark1russell7/rigor-generators";
 import { createPrinter } from "@mark1russell7/text/print";
@@ -17,6 +18,11 @@ import { PerspectiveCamera, type InstancedMesh, type Object3D } from "three";
 import { BELT_CASE, stepMarks } from "./capacity-step-gate.ts";
 
 type ContentModule = typeof import("../src/capacity/content.ts");
+
+// The blocks keep the solids of a picture until the next picture. V8 then puts some of these objects into the old space from their
+// start, and it makes that choice in a part of the processes only. Such a process has 2 times the time of the others, for the same
+// code. With this flag, no process makes the choice. Each arm has the flag, and the code of the arm loads after it.
+setFlagsFromString("--no-allocation-site-pretenuring");
 
 /** The counted samples of each child. An odd count makes the median one of the samples. */
 const SAMPLES = 9;
