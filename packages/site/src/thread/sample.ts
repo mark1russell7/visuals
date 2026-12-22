@@ -34,6 +34,8 @@ interface SampleEntry {
   readonly text: string;
   readonly topic: string;
   readonly after?: string;
+  /** One more topic of the entry. The topic of `topic` is its home. */
+  readonly link?: string;
   /** The id of who the entry waits on. The card of the entry has a button for an answer. */
   readonly waits?: string;
   /** The id of the thread of the entry. The first entry of a thread gives the thread its text, its tag, its time and its topic. */
@@ -240,7 +242,7 @@ const ENTRIES: readonly SampleEntry[] = [
   { id: "e01", tag: "ask", at: "2026-09-03T09:00:00Z", text: "Who pays for the gravel of the trench?", topic: "trench", thread: "t01" },
   { id: "e02", tag: "comment", at: "2026-09-03T09:25:00Z", text: "The repair fund pays. It has 140 left.", topic: "trench", after: "e01", thread: "t01" },
   { id: "e03", tag: "decision", at: "2026-09-03T10:10:00Z", text: "The tomatoes move to bed 6 this week.", topic: "tomatoes" },
-  { id: "e04", tag: "request", at: "2026-09-03T11:40:00Z", text: "Order two cubic meters of gravel before Saturday.", topic: "trench", waits: "reader" },
+  { id: "e04", tag: "request", at: "2026-09-03T11:40:00Z", text: "Order two cubic meters of gravel before Saturday.", topic: "trench", link: "market", waits: "reader" },
 ];
 
 /** The action of an entry of the sample that waits: an answer. A page with a function for the actions gets a button for it. */
@@ -307,6 +309,7 @@ export function sampleThread(): ThreadDocument {
     }
     boxes.push({ id: entry.id, ...(entry.thread === undefined ? {} : { parent: entry.thread }), data: { kinds: ["entry", entry.tag], label: entry.text, text: entry.text, at: entry.at, ...waits } });
     edges.push({ id: `touches:${entry.id}:${entry.topic}`, source: entry.id, target: entry.topic, data: { kind: "touches", choice: entry.id, state: "chosen", by: SORTER } });
+    if (entry.link !== undefined) edges.push({ id: `touches:${entry.id}:${entry.link}`, source: entry.id, target: entry.link, data: { kind: "touches", choice: entry.id, state: "linked" } });
     if (entry.after !== undefined) edges.push({ id: `reply:${entry.after}:${entry.id}`, source: entry.after, target: entry.id, data: { kind: "reply" } });
   }
   return { id: "garden-chat", boxes, edges };

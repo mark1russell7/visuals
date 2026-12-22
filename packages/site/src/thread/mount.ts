@@ -7,7 +7,7 @@ import { anchorRect } from "./anchor.ts";
 import { fillCard } from "./card-fill.ts";
 import { controlsTop, legendOpenAt, placeControls, shapeIn, type ShapeLimits } from "./controls.ts";
 import { cardOf, relationNames, type CardChoice, type CardModel, type CardName, type TopicChoiceEvent } from "./card.ts";
-import { choiceOf, edgeKind, edgeState, isChosen, isProposal, labelOf, waitsOf, type ThreadBox, type ThreadDocument, type ThreadLegend } from "./document.ts";
+import { choiceOf, edgeKind, edgeState, isChosen, isLinked, isProposal, labelOf, waitsOf, type ThreadBox, type ThreadDocument, type ThreadLegend } from "./document.ts";
 import { TEXT_ZOOM, threadLooks, type ThreadLookState, type ThreadTheme } from "./looks.ts";
 import { ancestorsOf, closedOf, containersOf, flatHides, hasGroups, openFor } from "./nest.ts";
 import { phaseTeller, type ThreadPhaseEvent } from "./phases.ts";
@@ -731,7 +731,7 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
       { role: "radio", "aria-checked": String(on), disabled: options.onChoose === undefined, "data-key": `choice:${choice.id}` },
       [
         h("span", { class: "thread-mark" }),
-        h("span", { class: "thread-name" }, choice.label, on && h("small", {}, `Chosen by ${by}`)),
+        h("span", { class: "thread-name" }, choice.label, on && h("small", {}, `Chosen by ${by}`), choice.linked && h("small", {}, "Linked")),
         score !== undefined && h("span", { class: "thread-score" }, bar, h("span", { class: "thread-score-value" }, score.toFixed(2))),
       ],
       () => {
@@ -891,6 +891,7 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
     const on = waitedOn();
     legendList.replaceChildren(
       ...(edges.some(isChosen) ? [item(lineSample({ dot: true }), "Topic of a part")] : []),
+      ...(edges.some(isLinked) ? [item(lineSample({ dash: "8 4" }), "Linked topic")] : []),
       ...(edges.some(isProposal) ? [item(lineSample({ dash: "5 4" }), "Proposal")] : []),
       ...(edges.some((edge) => edgeKind(edge) === "reply") ? [item(lineSample({ arrow: true, strong: true }), "Reply")] : []),
       ...relationNames(thread.document, legend).map((relation) => item(lineSample({ dash: "1 5", arrow: relation.id === "sub" }), relation.label)),
