@@ -7,6 +7,8 @@ export { chooseTopic, type TopicChoiceEvent } from "./thread/card.ts";
 export type { ThreadAction, ThreadBox, ThreadDocument, ThreadLegend } from "./thread/document.ts";
 export { DARK_THREAD_THEME, LIGHT_THREAD_THEME, type ThreadTheme } from "./thread/looks.ts";
 export { mountThreadView, type ThreadActionEvent, type ThreadView, type ThreadViewOptions } from "./thread/mount.ts";
+export { DEFAULT_LINES, LINE_CURVES, LINE_ROUTERS, readLines, type LineChoice, type LineStrategy } from "./thread/lines.ts";
+export type { LineMeasures, LineRead } from "./thread/race.ts";
 export { shapeIn, type ShapeLimits } from "./thread/controls.ts";
 export { THREAD_FEATURES } from "./thread/nest.ts";
 export type { ThreadPhase, ThreadPhaseEvent } from "./thread/phases.ts";

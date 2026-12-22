@@ -2,9 +2,10 @@ import { checkPicture } from "@mark1russell7/layout-contract";
 import { describe, expect, it } from "vitest";
 import { fakeAdvance } from "./advance.test-util.ts";
 import { chooseTopic } from "./card.ts";
+import { denseSample } from "./dense.test-util.ts";
 import { panelBox, panelEdge, panelId, withPanels } from "./panel.test-util.ts";
 import { PANEL_GAP } from "./panels.ts";
-import { choiceOf, holdsOf, isProposal } from "./document.ts";
+import { choiceOf, holdsOf, isProposal, type ThreadBox, type ThreadDocument } from "./document.ts";
 import { HEADER_GAP, isPanelLine, ISSUE_MARK, ISSUE_SIGN, issueText, labelId, proposalRouter, ROUTED_MOST, routedProposals, TAG_FONT, threadPicture, timeText, titleOf, waitsText, withProposals, type ThreadPicture } from "./picture.ts";
 import { SAMPLE_LEGEND, sampleThread } from "./sample.ts";
 import { flatSample } from "./sample.test-util.ts";
@@ -55,6 +56,26 @@ describe("threadPicture", () => {
     expect(label(labelId("tag", "e01"))?.lines).toEqual(["Question"]);
     expect(label(labelId("date", "e01"))?.align).toBe("right");
     expect(threadPicture(sample, fakeAdvance).picture.labels.find((entry) => entry.id === labelId("tag", "e01"))?.lines).toEqual(["ask"]);
+  });
+
+  it("gives no state to a box that takes no topic, so the view does not ask for a topic", () => {
+    const open = [...thread.states].find(([, state]) => state === "open")?.[0];
+    expect(open).toBeDefined();
+    const boxes = sample.boxes.map((box) => (box.id === open ? { ...box, data: { ...box.data, topics: false } } : box));
+    const next = threadPicture({ ...sample, boxes }, fakeAdvance, options);
+    expect(next.states.has(open!)).toBe(false);
+    expect(next.states.size).toBe(thread.states.size - 1);
+  });
+
+  it("keeps the path of almost each line after a choice of a topic, and gives the picture that a new route gives", () => {
+    const dense = denseSample();
+    const before = threadPicture(dense, fakeAdvance, options);
+    const chosen = { ...dense, edges: (dense.edges ?? []).map((edge, at) => (at === 5 ? { ...edge, target: "t0-1" } : edge)) };
+    const next = threadPicture(chosen, fakeAdvance, { ...options, keep: before });
+    // The routes of a picture with no path to keep are the reference.
+    expect(next.picture).toEqual(threadPicture(chosen, fakeAdvance, { ...options, keep: { ...before, curves: undefined } }).picture);
+    const same = [...(next.curves?.curves ?? [])].filter(([id, curve]) => before.curves?.curves.get(id) === curve);
+    expect(same.length).toBeGreaterThan(0.8 * next.picture.routes.length);
   });
 
   it("tells who an entry waits on after its tag, with the name of the legend", () => {
@@ -399,6 +420,37 @@ describe("the picture of a document with groups", () => {
     expect((name?.y ?? 0) + (name?.h ?? 0)).toBeLessThanOrEqual((frame?.y ?? 0) + GROUP_LOOK.header);
     expect(labelOf(nested, labelId("text", "t01"))?.lines).toHaveLength(1);
     expect(nested.picture.labels.filter((entry) => entry.data?.["role"] === "sign" || entry.data?.["role"] === "issue")).toEqual([]);
+  });
+
+  it("puts the count of a topic with boxes in it after its name, as the pill of the topic has it", () => {
+    const pill = thread.picture.labels.find((entry) => entry.id === labelId("count", "trench"));
+    const count = labelOf(nested, labelId("count", "trench"));
+    const name = labelOf(nested, labelId("text", "trench"));
+    const frame = boxOf(nested, "trench");
+    expect(count).toMatchObject({ box: "trench", lines: pill?.lines, data: { role: "count" } });
+    expect(count?.x ?? 0).toBeGreaterThan((name?.x ?? 0) + (name?.w ?? 0));
+    expect((count?.x ?? 0) + (count?.w ?? 0)).toBeLessThanOrEqual((frame?.x ?? 0) + (frame?.w ?? 0));
+    // A thread is not a topic, so its header has no count.
+    expect(labelOf(nested, labelId("count", "t01"))).toBeUndefined();
+    // A new count changes no size, so no box moves.
+    const fewer = { ...source, edges: (source.edges ?? []).filter((edge) => edge.id !== "touches:e01:trench") };
+    const next = threadPicture(fewer, fakeAdvance, { ...options, keep: nested });
+    expect(labelOf(next, labelId("count", "trench"))?.lines).toEqual([String(Number(pill?.lines[0]) - 1)]);
+    expect(next.base).toBe(nested.base);
+  });
+
+  it("keeps each line that is the same after the frame of a group grows around a panel", () => {
+    // The thread is no end of an edge, so its frame can grow. The routes of the picture of before are good when no card moves.
+    const top = ({ parent: _parent, ...rest }: ThreadBox): ThreadBox => rest;
+    const alone: ThreadDocument = { id: "alone", boxes: source.boxes.filter((box) => ["t01", "e01", "e02"].includes(box.id)).map((box) => (box.id === "t01" ? top(box) : box)), edges: (source.edges ?? []).filter((edge) => ["e01", "e02"].includes(edge.source) && ["e01", "e02"].includes(edge.target)) };
+    const before = threadPicture(alone, fakeAdvance, options);
+    expect(before.picture.routes.length).toBeGreaterThan(0);
+    const next = threadPicture(withPanels(alone, "e01"), fakeAdvance, { ...options, keep: before });
+    expect(boxOf(next, "t01")?.w).toBeGreaterThan(boxOf(before, "t01")?.w ?? 0);
+    expect(next.places.get("e02")).toBe(before.places.get("e02"));
+    for (const [at, route] of before.picture.routes.entries()) expect(next.picture.routes[at]).toBe(route);
+    expect(next.picture).toEqual(threadPicture(withPanels(alone, "e01"), fakeAdvance, options).picture);
+    expect(checkPicture(next.picture)).toEqual([]);
   });
 
   it("has no line from a box to a group that contains it, and a line to the header of a different group", () => {

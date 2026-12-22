@@ -341,6 +341,16 @@ if (room !== null) {
   check("the pointer finds a box of the room", found.has("Computer") && found.has("Desk"), marks);
   check("the pointer finds no link", !found.has("Feed of the computer: from outlet 2"), marks);
   check("the line of the mark is empty after the pointer goes out of the picture", text("#room-readout") === "", text("#room-readout"));
+
+  // The comparison of two layouts, and the export of the picture as a glTF file.
+  check("the room tells no difference for its first layout", text("#room-changes") === "", text("#room-changes"));
+  click('#room-layouts button[data-side="both"]');
+  check("the comparison tells each difference of the two layouts", text("#room-changes") === "Desk: moved 0.6 m. Computer: no change. Shelf: added", text("#room-changes"));
+  check("the button of the comparison is on", pressed('#room-layouts button[data-side="both"]') === "true" && pressed('#room-layouts button[data-side="before"]') === "false");
+  click("#room-save");
+  check("the room saves its picture as a glTF file", await until(() => Number($("#room-save")?.dataset["saved"] ?? "0") > 0, 8000), text("#room-changes"));
+  click('#room-layouts button[data-side="before"]');
+  check("the first layout is back, with no text of the differences", text("#room-changes") === "" && pressed('#room-layouts button[data-side="before"]') === "true", text("#room-changes"));
 }
 
 // The conversation. Its picture is a canvas, and the card of a box is HTML. So the probe uses the list of the topics and the card.
@@ -429,6 +439,32 @@ if (part !== undefined) {
   check("a choice gives the topic to the part", await until(() => $(`${CARD} [data-key="${key}"]`)?.getAttribute("aria-checked") === "true"), key);
   check("the part has one topic after the choice", $$(`${CARD} [role="radio"][aria-checked="true"]`).length === 1, $$(`${CARD} [role="radio"][aria-checked="true"]`).length);
   check("the list counts the part at its new topic", partsOf(topic) === (before[0] ?? 0) + 1 && partsOf("water") === (before[1] ?? 0) - 1, [topic, before, partsOf(topic), partsOf("water")]);
+  // A different field gives the boxes other containers. The selected part stays selected, and its card stays open.
+  const focused = cardBox();
+  const group = $("#thread-group") as HTMLSelectElement | null;
+  const shows = (field: string): void => {
+    if (group === null) return;
+    group.value = field;
+    group.dispatchEvent(new Event("change"));
+  };
+  const times = text("#thread-time");
+  shows("day");
+  check("a regroup makes a new picture", await until(() => text("#thread-time") !== times), text("#thread-time"));
+  check("the selected part stays selected after a regroup", focused !== undefined && cardBox() === focused && $(CARD)?.hidden === false, [focused, cardBox()]);
+  shows("topic");
+  check("the old group gives the same selected part", await until(() => cardBox() === focused), [focused, cardBox()]);
+  // A different router changes only the lines. The selected part stays selected, and the line of the measures tells the change.
+  const router = $("#thread-router") as HTMLSelectElement | null;
+  const measured = text("#thread-lines");
+  check("the picture tells the measures of its lines", measured.startsWith("Mixed lines ") && !measured.includes("through a box"), measured);
+  if (router !== null) {
+    router.value = "corners-smooth";
+    router.dispatchEvent(new Event("change"));
+    check("a different router gives other lines and keeps the selected part", text("#thread-lines") !== measured && cardBox() === focused, [measured, text("#thread-lines"), cardBox()]);
+    router.value = "shared";
+    router.dispatchEvent(new Event("change"));
+    check("the default router gives the first lines again", text("#thread-lines") === measured, [measured, text("#thread-lines")]);
+  }
   click(`${CARD} .thread-close`);
   check("the button of the card closes it", await until(() => $(CARD)?.hidden === true), cardBox());
 }

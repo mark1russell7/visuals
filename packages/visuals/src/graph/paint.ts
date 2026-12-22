@@ -720,7 +720,9 @@ export function paintPicture<T>(index: PictureIndex, looks: PictureLooks<T>, the
         { kind: "move", to: from },
         { kind: "line", to },
       ];
-      top.push({ type: "shape", outline: { kind: "path", path }, stroke: leader.color, lineWidth: (leader.width ?? 1) * unit, opacity: item.opacity });
+      top.push({ type: "shape", outline: { kind: "path", path }, stroke: leader.color, lineWidth: (leader.width ?? 1) * unit, dash: dashOf(leader.dash, unit), opacity: item.opacity });
+      const dot = (leader.dot ?? 0) * unit;
+      if (dot > 0) top.push({ type: "shape", outline: { kind: "ellipse", cx: from.x, cy: from.y, rx: dot, ry: dot }, fill: leader.color, opacity: item.opacity });
       const { of } = plan;
       if (of !== undefined) {
         // The name is in a rectangle with the look of its box. A person points at the box through it.
