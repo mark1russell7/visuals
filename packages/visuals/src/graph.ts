@@ -25,6 +25,7 @@ export {
   toScreen,
   viewAt,
   viewBetween,
+  viewTransform,
   wheelFactor,
   zoomLimitsFor,
   zoomView,
@@ -40,7 +41,9 @@ export {
 } from "./graph/camera.ts";
 export { CURRENT_STEP, FOCUS_FADE, createPictureContent, type LayoutPictureContent, type PictureContentOptions, type SetPictureOptions } from "./graph/content.ts";
 export { drawShapes, imageRect } from "./graph/draw.ts";
+export { createDrags, dragElement, type DragElementOptions, type DragFrame, type PictureDrag, type PictureDrags } from "./graph/drags.ts";
 export { FOCUS_OPACITY, boxFocus, focusOf, routeFocus, type FocusLevel, type FocusOptions, type PictureFocus } from "./graph/focus.ts";
+export { CAMERA_ATTRIBUTES, CAMERA_METRICS, CAMERA_SCOPE, type CameraGesture, type CameraTelemetry, type DragEnd } from "./graph/gesture-telemetry.ts";
 export { boxDistance, pickRecord, type PickOptions } from "./graph/hit.ts";
 export { MOST_IMAGES, createImageStore, loadImage, type ImageSource, type ImageState, type ImageStore, type ImageStoreOptions, type ReadyImage } from "./graph/images.ts";
 export { pictureKeyAction, type PictureKeyAction, type PictureKeyOptions } from "./graph/keys.ts";
@@ -88,6 +91,7 @@ export {
   type PaintState,
   type PaintText,
 } from "./graph/paint.ts";
+export { navigateCanvas, type CanvasNavigationOptions } from "./graph/navigate.ts";
 export {
   NO_POINTERS,
   TOUCH_CLICK_DISTANCE,

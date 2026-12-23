@@ -1305,6 +1305,7 @@ A view has the zoom `k` and the screen position of the origin of the picture. A 
 | --- | --- |
 | `toPicture`, `toScreen`, `rectToScreen` | The point of the picture at a screen point, and the screen position of a point or a rectangle. |
 | `viewAt`, `panView`, `zoomView` | The view that shows a point at a screen point, the view after a move, and the view after a zoom at a screen point. |
+| `viewTransform` | The view as the value of the CSS property `transform`, for a picture of HTML elements. |
 | `wheelFactor` | The factor of the zoom for one event of a wheel, also for a pinch on a touch pad. |
 | `pinchView` | The view after the two pointers of a pinch move. Each pointer keeps its point of the picture. |
 | `freeArea` | The part of a picture that the page does not cover. A camera shows a selection there. |
@@ -1319,6 +1320,8 @@ A view has the zoom `k` and the screen position of the origin of the picture. A 
 | `viewBetween`, `pictureMoveAt` | A view on the way between two views, and the view at a time of a move. |
 | `pointerDown`, `pointerMove`, `pointerUp`, `pointerCancel` | The pointers that are down on a picture, the view after a pointer moved, and the answer if a pointer made a click. |
 | `pictureKeyAction` | The action of a key: a move of the camera, or a view by its name. |
+| `createDrags`, `dragElement` | The drag of a page, and the gesture that drags one HTML element with it. |
+| `navigateCanvas` | The gestures of a canvas that fills a page. |
 
 The pointers of a picture are a value. Each event of a pointer gives the next value:
 
@@ -1351,6 +1354,48 @@ canvas.addEventListener("pointerup", (event) => {
 - The zoom of a move changes by an equal factor for each equal step, so it has one speed in the picture.
 - `frameRects` gets the bounds of groups of boxes, the largest group first. It takes the first group that a person can read.
 - The zoom stays in `ZOOM_LIMITS`. Each function with a zoom takes different limits as a parameter.
+
+## A canvas of HTML elements
+
+`navigateCanvas` moves and zooms a canvas that fills a page. `dragElement` lets a person drag an element of the canvas.
+The page keeps the view, for example in a signal. Thus the functions fit each framework.
+
+```ts
+import { UNIT_VIEW, createDrags, dragElement, navigateCanvas, viewTransform } from "@mark1russell7/visuals/graph";
+
+let view = UNIT_VIEW;
+let start = { x: 0, y: 0 };
+const drags = createDrags(() => view);
+canvas.style.transformOrigin = "0 0";
+
+const stopCamera = navigateCanvas({
+  view: () => view,
+  setView: (next) => {
+    view = next;
+    canvas.style.transform = viewTransform(next);
+  },
+  limits: { min: 0.2, max: 4 },
+  most: 64_000,
+  dragging: () => drags.running(),
+});
+const stopCard = dragElement(card, {
+  drags,
+  onStart: () => { start = { x: place.x, y: place.y }; },
+  onMove: (dx, dy) => { moveCard(start.x + dx, start.y + dy); },
+  onEnd: () => { saveCard(); },
+});
+```
+
+- A wheel moves the picture. With the key Control it zooms at the pointer, and with the key Shift it moves the picture from side to side.
+- Two fingers move and zoom the picture. One finger does not move it, because one finger drags an element.
+- A drag with the second button of the mouse moves the picture. Control and 0 give the first view.
+- `limits` has the limits of the zoom, and `most` has the largest pan. A distance that is not a finite number does not move the picture.
+- The move of a drag is in the units of the picture. The element stays below the pointer after a zoom or a pan during the drag.
+- A page has one drag. A second finger does not start a drag, and its release does not end the drag.
+- `skip` keeps the gestures of a menu. `takeWheel` and `takePinch` give the zoom to a picture with a zoom of its own.
+- Set `touch-action: none` on the canvas. Without it, the browser takes the gestures of two fingers.
+- Give a meter as `telemetry` to count the gestures. `visuals.camera.steps` has the steps by gesture, and `visuals.camera.drags` has the drags by end.
+- The procedure `camera.move` of `@procedures/visuals` gives the view after a list of steps as one JSON call.
 
 ## The picture of a layout
 
