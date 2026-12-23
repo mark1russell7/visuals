@@ -321,6 +321,7 @@ blockFill: build/picture.chunk2.d.ts#blockFill
 blockParts: build/picture.chunk2.d.ts#blockParts
 capacityAnchor: build/solids.chunk.d.ts#capacityAnchor
 capacityExtent: build/solids.chunk.d.ts#capacityExtent
+capacityHull: build/solids.chunk.d.ts#capacityHull
 capacitySigns: build/solids.chunk.d.ts#capacitySigns
 capacitySolids: build/solids.chunk.d.ts#capacitySolids
 capacityText: build/picture.chunk2.d.ts#capacityText
@@ -16777,6 +16778,9 @@ declare function capacityAnchor(mark: CapacityMark): Point3;
 
 ### build/solids.chunk.d.ts#capacityExtent
 declare function capacityExtent(marks: readonly CapacityMark[]): StageExtent;
+
+### build/solids.chunk.d.ts#capacityHull
+declare function capacityHull(mark: CapacityMark): readonly Solid[];
 
 ### build/solids.chunk.d.ts#capacitySigns
 declare function capacitySigns(marks: readonly CapacityMark[]): readonly PointMark[];
