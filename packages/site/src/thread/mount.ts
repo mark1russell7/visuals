@@ -170,7 +170,7 @@ export interface ThreadView {
 }
 
 /** The custom property of each color of a theme. The style of the view reads them. */
-const THEME_PROPERTIES: Readonly<Record<keyof ThreadTheme, string>> = {
+const THEME_PROPERTIES: Readonly<Record<Exclude<keyof ThreadTheme, "tube">, string>> = {
   background: "--thread-background",
   surface: "--thread-surface",
   tray: "--thread-tray",
@@ -328,7 +328,7 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
   // A theme with no value for a color has no property for it, so the style uses its default.
   const setColors = (theme: ThreadTheme): void => {
     for (const [key, property] of Object.entries(THEME_PROPERTIES)) {
-      const color = theme[key as keyof ThreadTheme];
+      const color = theme[key as keyof typeof THEME_PROPERTIES];
       for (const at of [root, ...wrappers]) {
         if (color === undefined) at.style.removeProperty(property);
         else at.style.setProperty(property, color);

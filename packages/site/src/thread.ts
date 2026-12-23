@@ -6,7 +6,8 @@
 export { chooseTopic, type TopicChoiceEvent } from "./thread/card.ts";
 export type { ThreadCovered } from "./thread/covered.ts";
 export type { ThreadAction, ThreadBox, ThreadDocument, ThreadLegend } from "./thread/document.ts";
-export { DARK_THREAD_THEME, LIGHT_THREAD_THEME, type ThreadTheme } from "./thread/looks.ts";
+export { DARK_TUBE_COLORS, LIGHT_TUBE_COLORS, TUBE_STRENGTH, titleStrokes, tubeStrokes, type TubeColor, type TubeHue, type TubeStroke } from "@mark1russell7/visuals";
+export { DARK_THREAD_THEME, LIGHT_THREAD_THEME, type ThreadTheme, type ThreadTube } from "./thread/looks.ts";
 export { mountThreadView, type ThreadActionEvent, type ThreadView, type ThreadViewOptions } from "./thread/mount.ts";
 export { DEFAULT_LINES, LINE_CURVES, LINE_ROUTERS, readLines, type LineChoice, type LineStrategy } from "./thread/lines.ts";
 export type { LineMeasures, LineRead } from "./thread/race.ts";

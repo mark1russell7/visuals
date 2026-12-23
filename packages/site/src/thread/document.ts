@@ -330,6 +330,11 @@ export function isLinked(edge: WithData): boolean {
   return edgeKind(edge) === "touches" && edgeState(edge) === "linked";
 }
 
+/** This function tells if an edge has live work: a page gives such an edge `data.live: true`. A proposal and a refused topic have no live work. */
+export function isLive(edge: WithData): boolean {
+  return edge.data?.["live"] === true && edgeState(edge) !== "proposed" && edgeState(edge) !== "refused";
+}
+
 /** This function tells if an edge pulls its two ends together in the layout: a reply, a relation and a chosen topic. */
 export function isSpring(edge: WithData): boolean {
   const kind = edgeKind(edge);

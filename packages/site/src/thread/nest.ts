@@ -20,8 +20,9 @@ import { edgeKind, edgeState, isLandmark, isMessageBox, panelOf, relationOf, typ
  * - `card-more`: the option `cardMore` puts a node of the page at the end of the card, so one card holds the two.
  * - `packers`: a group can name a packer as its layout (`data.layout`): `skyline`, `maxrects`, `guillotine` or `shelf`.
  * - `lines`: the function `setLines` changes the router and the curve of the lines, and `lines` measures them.
+ * - `glow`: the part `tube` of a theme gives the lines and the titles the tube look, and an edge with `data.live: true` has a current.
  */
-export const THREAD_FEATURES: readonly string[] = ["nests", "covered", "images", "legend-open", "hosts", "no-topic", "wheel", "frame", "frame-still", "card-more", "shape", "force-start", "linked", "author", "covered-rects", "roles", "lines", "legend-host", "packers"];
+export const THREAD_FEATURES: readonly string[] = ["nests", "covered", "images", "legend-open", "hosts", "no-topic", "wheel", "frame", "frame-still", "card-more", "shape", "force-start", "linked", "author", "covered-rects", "roles", "lines", "legend-host", "packers", "glow"];
 
 /** How a view shows the containers of a document. */
 export interface NestState {
@@ -136,6 +137,7 @@ function flatDocument(document: ThreadDocument): ThreadDocument {
  * - A panel of a box in a closed container becomes a panel of that container: its `data.of` is the container.
  * - An edge with an end in a closed container goes to that container. Such an edge is a lifted edge.
  * - The lifted edges with the same ends, kind, state, relation and choice become one edge. Its `data.lifted` has the ids of its edges.
+ *   It has live work (`data.live`) when one of its edges has it.
  * - The lifted edge has the id of its first edge. An edge between two boxes of one closed container is not in the result.
  *
  * Thus each edge that crosses the border of a closed container is in one lifted edge, one time.
@@ -188,7 +190,7 @@ function closedDocument(document: ThreadDocument, closed: ReadonlySet<string>): 
     const at = lifted.get(key);
     const before = at === undefined ? undefined : edges[at];
     if (at !== undefined && before !== undefined) {
-      edges[at] = { ...before, data: { ...before.data, lifted: [...liftedOf(before), edge.id] } };
+      edges[at] = { ...before, data: { ...before.data, ...(edge.data?.["live"] === true ? { live: true } : {}), lifted: [...liftedOf(before), edge.id] } };
       continue;
     }
     lifted.set(key, edges.length);
@@ -196,7 +198,7 @@ function closedDocument(document: ThreadDocument, closed: ReadonlySet<string>): 
       id: edge.id,
       source,
       target,
-      data: { ...(kind === undefined ? {} : { kind }), ...(state === undefined ? {} : { state }), ...(relation === undefined ? {} : { relation }), ...(choice === undefined ? {} : { choice }), lifted: [edge.id] },
+      data: { ...(kind === undefined ? {} : { kind }), ...(state === undefined ? {} : { state }), ...(relation === undefined ? {} : { relation }), ...(choice === undefined ? {} : { choice }), ...(edge.data?.["live"] === true ? { live: true } : {}), lifted: [edge.id] },
     });
   }
   return { ...document, boxes, edges };
