@@ -5,12 +5,6 @@ name: Focus ring
 
 on:
   pull_request:
-    paths:
-      - packages/visuals/src/charts/dom.ts
-      - packages/visuals/src/charts/timeline-view.ts
-      - packages/visuals/styles/charts.css
-      - packages/site/bench/focus-ring*.ts
-      - .github/workflows/focus-ring.yml
   # A person starts a run on a branch: gh workflow run focus-ring.yml --ref <branch>
   workflow_dispatch:
 
@@ -26,8 +20,31 @@ defaults:
     shell: bash
 
 jobs:
+  changes:
+    name: Focus ring files
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      match: ${{ steps.changes.outputs.match }}
+    steps:
+      - id: changes
+        uses: mark1russell7/template/.github/actions/changes@88d867839b2a903ee8c988bdb51044a843fb070b # main
+        with:
+          paths: |
+            packages/visuals/src/charts/dom.ts
+            packages/visuals/src/charts/timeline-view.ts
+            packages/visuals/styles/charts.css
+            packages/site/bench/focus-ring*.ts
+            .github/workflows/focus-ring.yml
+
+  # A run that a person starts has no job changes, so it measures always
   measure:
     name: Focus ring in three browsers
+    needs: changes
+    if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || needs.changes.outputs.match == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -66,3 +83,16 @@ jobs:
           path: ${{ runner.temp }}/focus-ring
           if-no-files-found: error
           retention-days: 90
+
+  focus-ring-ok:
+    name: Focus ring OK
+    if: ${{ always() && github.event_name == 'pull_request' }}
+    needs: [changes, measure]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      - uses: mark1russell7/template/.github/actions/gate-summary@88d867839b2a903ee8c988bdb51044a843fb070b # main
+        with:
+          needs: ${{ toJSON(needs) }}
+          changes: changes
