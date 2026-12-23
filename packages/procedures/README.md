@@ -19,6 +19,7 @@ The data of the charts of `@mark1russell7/visuals` as procedures of `@procedures
 | `charts.held` | `{ bars, scale? }` | The track end of the bars, the picture and the text of each held bar, and the count of the bars with a fault. | `heldScale` and `heldPicture` of `/charts/held` |
 | `charts.fit` | `{ chips }` | The word and the tone of each fit chip, and the faults with the index of each chip. | `fitChipOf` of `/charts/chips` |
 | `charts.window` | `{ shape, data, window, times? }` | The data with only the rows in the window of time, the count of these rows, the count of all rows, and the faults. | `rowsInWindow` of `/charts/timeline` |
+| `camera.move` | `{ view?, steps, limits?, most? }` | The view of a camera after a list of moves, zooms and pinches, its CSS transform, and the count of the steps that changed it. | `panView`, `zoomView`, `pinchView` and `viewTransform` of `/graph` |
 | `capacity.check` | `{ marks }` | The faults of a list of capacity marks, each with its mark and its part. | `checkCapacity` of `/capacity` |
 | `capacity.text` | `{ marks, time? }` | The level, the values and one line of text of each mark, and the faults. | `capacityText` of `/capacity` |
 | `capacity.picture` | `{ marks, colors, time?, width?, widest? }` | The flat picture of each mark as SVG with its text, and the faults. | `drawCapacity` of `/capacity` |
@@ -56,7 +57,7 @@ const table = outputValue(await invokePath(path, { shape: "graph", data }, { reg
 
 ## Telemetry
 
-- Each call gets the span `charts.<name> model`, `capacity.<name> model`, `lens.<name> model`, `tokens.<name> model`, `tour.<name> model` or `zoom.<name> model`, inside the span of the call. It has the counts of the input and of the output.
+- Each call gets the span `charts.<name> model`, `camera.<name> model`, `capacity.<name> model`, `lens.<name> model`, `tokens.<name> model`, `tour.<name> model` or `zoom.<name> model`, inside the span of the call. It has the counts of the input and of the output.
 - Each call gets a point of `visuals.charts.calls` and of `visuals.charts.call.duration`, in seconds. A failed call has the attribute `error.type`.
 - Each call gets a log record of otel-ts in the trace of the span.
 - No signal has a text of the data of a chart.

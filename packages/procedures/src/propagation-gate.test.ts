@@ -1,5 +1,5 @@
 /**
- * The propagation gate of rigor-testkit on each transport of the procedures `charts.dots`, `charts.fan`, `charts.lanes`, `charts.workLanes`, `charts.queue`, `charts.held`, `capacity.text`, `lens.coverage`, `tokens.place`, `tour.check` and `zoom.boxes`.
+ * The propagation gate of rigor-testkit on each transport of the procedures `charts.dots`, `charts.fan`, `charts.lanes`, `charts.workLanes`, `charts.queue`, `charts.held`, `camera.move`, `capacity.text`, `lens.coverage`, `tokens.place`, `tour.check` and `zoom.boxes`.
  * One context id goes from the caller to the spans, the log records and the metrics. The context is the one of otel-ts, as in a service.
  * The gate also sends a call on a broken copy of each transport, and that call must fail.
  *
@@ -45,6 +45,7 @@ interface GateCall {
 const CALLS: readonly GateCall[] = [
   ...["dots", "fan", "lanes", "workLanes", "queue"].map((name): GateCall => ({ path: ["charts", name], input: inputOf(name), answer: { faults: [] } })),
   { path: ["charts", "held"], input: { bars: [] }, answer: { faults: 0 } },
+  { path: ["camera", "move"], input: { steps: [{ kind: "pan", dx: 1, dy: 2 }] }, answer: { transform: "translate(1px, 2px) scale(1)" } },
   { path: ["capacity", "text"], input: { marks: [] }, answer: { faults: [] } },
   { path: ["zoom", "boxes"], input: { root: { record: "a", size: 1 }, place: { x: 0, z: 0, w: 1, d: 1, h: 1 }, zoom: 1 }, answer: { boxes: [{ record: "a", open: false }] } },
   { path: ["lens", "coverage"], input: { catalog: { levels: [], parts: [] }, lenses: [] }, answer: { faults: [] } },
