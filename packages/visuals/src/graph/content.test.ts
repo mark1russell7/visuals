@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { Highlight } from "../highlight.ts";
 import { approach } from "../motion.ts";
 import type { PictureView } from "./camera.ts";
-import { createPictureContent, FOCUS_FADE, type LayoutPictureContent } from "./content.ts";
+import { createPictureContent, CURRENT_STEP, FOCUS_FADE, type LayoutPictureContent } from "./content.ts";
 import { drawShapes } from "./draw.ts";
 import { FOCUS_OPACITY, focusOf } from "./focus.ts";
 import type { ImageSource } from "./images.ts";
@@ -495,5 +495,41 @@ describe("setPicture", () => {
       draw(content);
       expect(asked).toEqual(["/pictures/far.png"]);
     });
+  });
+});
+
+describe("createPictureContent with a current", () => {
+  const live: PictureLooks<PictureTheme> = {
+    ...plain,
+    route(item, state, colors) {
+      const look = plain.route(item, state, colors);
+      return look && item.id === "link" ? { ...look, current: { color: "#fff", width: 3 } } : look;
+    },
+  };
+
+  /** This function draws one time, and gives each time that the content asked for. */
+  function waits(looks: PictureLooks<PictureTheme>, more: Partial<PictureFrame> = {}): number[] {
+    const list: number[] = [];
+    draw(createPictureContent(PICTURE, { looks }), { wait: (ms) => void list.push(ms), ...more });
+    return list;
+  }
+
+  it("asks for the next picture one time, and does not ask for each frame of the screen", () => {
+    const content = createPictureContent(PICTURE, { looks: live });
+    expect(draw(content, { wait: () => undefined }).again).toBe(false);
+    const [first, ...others] = waits(live);
+    expect(first).toBeGreaterThanOrEqual(CURRENT_STEP);
+    expect(others).toEqual([]);
+  });
+
+  it("asks for no picture when no route in view has a current", () => {
+    expect(waits(plain)).toEqual([]);
+    expect(waits(live, { view: { x: -5000, y: 0, k: 2 } })).toEqual([]);
+  });
+
+  it("keeps the dashes at their first places in a picture with no motion", () => {
+    const { calls } = draw(createPictureContent(PICTURE, { looks: live }), { settle: true });
+    expect(linesOf(calls, "lineDashOffset")).toEqual([]);
+    expect(linesOf(calls, "setLineDash")).toContain("setLineDash [2,26]");
   });
 });

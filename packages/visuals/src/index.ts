@@ -43,6 +43,23 @@ export {
   type TimeSpan,
 } from "./replay.ts";
 export { screenPoint } from "./screen.ts";
+export {
+  DARK_TUBE_COLORS,
+  LIGHT_TUBE_COLORS,
+  TUBE_CURRENT,
+  TUBE_STRENGTH,
+  currentOffset,
+  titleStrokes,
+  tubeCore,
+  tubeHalo,
+  tubeStrength,
+  tubeStrokes,
+  type TubeColor,
+  type TubeHue,
+  type TubeLayer,
+  type TubeStroke,
+  type TubeStrokeOptions,
+} from "./tube.ts";
 export { stageSupported } from "./support.ts";
 export type { StageTheme } from "./theme.ts";
 export {

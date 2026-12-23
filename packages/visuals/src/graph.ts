@@ -38,7 +38,7 @@ export {
   type RevealOptions,
   type ZoomLimits,
 } from "./graph/camera.ts";
-export { FOCUS_FADE, createPictureContent, type LayoutPictureContent, type PictureContentOptions, type SetPictureOptions } from "./graph/content.ts";
+export { CURRENT_STEP, FOCUS_FADE, createPictureContent, type LayoutPictureContent, type PictureContentOptions, type SetPictureOptions } from "./graph/content.ts";
 export { drawShapes, imageRect } from "./graph/draw.ts";
 export { FOCUS_OPACITY, boxFocus, focusOf, routeFocus, type FocusLevel, type FocusOptions, type PictureFocus } from "./graph/focus.ts";
 export { boxDistance, pickRecord, type PickOptions } from "./graph/hit.ts";
@@ -49,6 +49,7 @@ export {
   LIGHT_PICTURE_THEME,
   MOST_KEPT_LINE,
   SMALLEST_BAR_LINE,
+  SMALLEST_GLOW_LINE,
   SMALLEST_NAMED_BOX,
   SMALLEST_TEXT_LINE,
   lookUnit,
@@ -57,14 +58,17 @@ export {
   type BoxLook,
   type BoxMark,
   type BoxRing,
+  type LabelGlow,
   type LabelLeader,
   type LabelLook,
   type PictureLooks,
   type PictureTheme,
   type PlainLookOptions,
   type RecordState,
+  type RouteCurrent,
   type RouteEnd,
   type RouteLook,
+  type RouteTube,
 } from "./graph/looks.ts";
 export {
   ARROW_SPREAD,

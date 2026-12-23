@@ -354,3 +354,30 @@ describe("imageRect", () => {
     expect(imageRect({ x: 1, y: 2, w: 50, h: 0 }, 200, 100, MIDDLE)).toEqual({ x: 1, y: 2, w: 50, h: 0 });
   });
 });
+
+describe("drawShapes with a glow and a current", () => {
+  it("draws the strokes of the glow above the halo and below the text, each with its own share", () => {
+    const text: PaintText = {
+      ...HALO_TEXT,
+      glow: [
+        { color: "#f0f", width: 8, opacity: 0.1 },
+        { color: "#f0f", width: 4, opacity: 0.2 },
+      ],
+    };
+    const calls = drawn([text]);
+    expect(linesOf(calls, "globalAlpha")).toEqual(["globalAlpha = 0.5", "globalAlpha = 0.05", "globalAlpha = 0.1", "globalAlpha = 0.5"]);
+    expect(linesOf(calls, "strokeStyle")).toEqual(["strokeStyle = #fff", "strokeStyle = #f0f", "strokeStyle = #f0f"]);
+    expect(linesOf(calls, "strokeText")).toHaveLength(3);
+    expect(calls.at(-1)).toBe("fillText uses 245 50");
+  });
+
+  it("keeps the width of the glow of a larger text", () => {
+    expect(linesOf(drawn([{ ...PLAIN_TEXT, scale: 2, glow: [{ color: "#f0f", width: 8, opacity: 0.1 }] }]), "lineWidth")).toEqual(["lineWidth = 4"]);
+  });
+
+  it("moves the dashes of a current, and puts the offset back for the next line", () => {
+    const calls = drawn([square({ dash: [2, 26], dashOffset: -7 }), square({ dash: [2, 26], dashOffset: 0 }), square()]);
+    expect(linesOf(calls, "lineDashOffset")).toEqual(["lineDashOffset = -7", "lineDashOffset = 0"]);
+    expect(calls.indexOf("lineDashOffset = -7")).toBeLessThan(calls.indexOf("stroke"));
+  });
+});

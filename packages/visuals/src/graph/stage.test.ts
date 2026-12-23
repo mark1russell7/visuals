@@ -377,7 +377,7 @@ describe("createPictureStage", () => {
     it("shows all of the picture in the first picture, with no time for a change", () => {
       const { content, context, events } = start();
       expect(paint(1000)).toBe(1);
-      expect(content.frames).toEqual([{ view: HOME, width: 800, height: 600, area: AREA, pixelRatio: 1, seconds: 1 / 60, settle: true }]);
+      expect(content.frames).toEqual([{ view: HOME, width: 800, height: 600, area: AREA, pixelRatio: 1, seconds: 1 / 60, settle: true, wait: expect.any(Function) }]);
       expect(content.themes).toEqual(["light"]);
       // The canvas is clear before the content draws.
       expect(context.calls).toEqual(["setTransform 1 0 0 1 0 0", "clearRect 0 0 800 600", "setTransform 1 0 0 1 0 0", "draw"]);
@@ -845,7 +845,7 @@ describe("createPictureStage", () => {
       expect([canvas.width, canvas.height]).toEqual([800, 600]);
       expect(stage.view()).toEqual(boxView);
       paint(1016);
-      expect(content.frames).toEqual([{ view: boxView, width: 800, height: 600, area: AREA, pixelRatio: 1, seconds: 1 / 60, settle: true }]);
+      expect(content.frames).toEqual([{ view: boxView, width: 800, height: 600, area: AREA, pixelRatio: 1, seconds: 1 / 60, settle: true, wait: expect.any(Function) }]);
       expect(events.view).toEqual([boxView]);
     });
 
@@ -920,7 +920,7 @@ describe("createPictureStage", () => {
       // No person moved the view: the camera shows all of the new content.
       expect(stage.view()).toEqual(fitRect(bounds, AREA));
       paint(1100);
-      expect(next.frames).toEqual([{ view: fitRect(bounds, AREA), width: 800, height: 600, area: AREA, pixelRatio: 1, seconds: 1 / 60, settle: true }]);
+      expect(next.frames).toEqual([{ view: fitRect(bounds, AREA), width: 800, height: 600, area: AREA, pixelRatio: 1, seconds: 1 / 60, settle: true, wait: expect.any(Function) }]);
       expect(content.frames).toHaveLength(1);
     });
 
@@ -1097,5 +1097,51 @@ describe("createPictureStage", () => {
       expect(frames.size).toBe(0);
       expect(next.disposed).toBe(0);
     });
+  });
+});
+
+describe("createPictureStage with a content that waits", () => {
+  beforeEach(() => void vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] }));
+  afterEach(() => void vi.useRealTimers());
+
+  it("makes the next picture after the time that the content gave, and not before it", () => {
+    const { content } = start();
+    paint(0);
+    content.frames.at(-1)?.wait?.(50);
+    expect(paint(16)).toBe(0);
+    vi.advanceTimersByTime(49);
+    expect(paint(49)).toBe(0);
+    vi.advanceTimersByTime(1);
+    expect(paint(50)).toBe(1);
+    expect(content.frames).toHaveLength(2);
+  });
+
+  it("uses only the last time of a picture", () => {
+    const { content } = start();
+    paint(0);
+    content.frames.at(-1)?.wait?.(10);
+    content.frames.at(-1)?.wait?.(50);
+    vi.advanceTimersByTime(20);
+    expect(paint(20)).toBe(0);
+    vi.advanceTimersByTime(30);
+    expect(paint(50)).toBe(1);
+  });
+
+  it("gives no such function to a person who asks for less motion", () => {
+    less = true;
+    const { content } = start();
+    paint(0);
+    expect(content.frames.at(-1)?.wait).toBeUndefined();
+  });
+
+  it("stops the time with the stage", () => {
+    const { content, stage } = start();
+    paint(0);
+    const wait = content.frames.at(-1)?.wait;
+    wait?.(50);
+    stage.dispose();
+    expect(vi.getTimerCount()).toBe(0);
+    wait?.(50);
+    expect(vi.getTimerCount()).toBe(0);
   });
 });
