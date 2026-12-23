@@ -1,5 +1,12 @@
 # @mark1russell7/visuals
 
+## 0.7.3
+
+### Patch Changes
+
+- 96faed5: The stills take their check of a color from `@mark1russell7/text/css`. It also refuses a color that opens a comment, leaves a bracket open or loads an address.
+- 96faed5: Each scene loads only the shape of its own data, and no longer the shapes of all scenes. The entry of a scene is 10 to 16 KB smaller.
+
 ## 0.7.2
 
 ### Patch Changes

@@ -402,7 +402,9 @@ describe("logAxis", () => {
         const axis = logAxis(low, high, count, { near });
         expect(axis.min).toBeLessThanOrEqual(low);
         expect(axis.max).toBeGreaterThanOrEqual(high);
-        const [first, second] = [low + Math.min(a, b) * (high - low), low + Math.max(a, b) * (high - low)];
+        // The sum can round to a value above the high end, and that value is not in the range.
+        const between = (part: number): number => Math.min(high, low + part * (high - low));
+        const [first, second] = [between(Math.min(a, b)), between(Math.max(a, b))];
         const places = [axis.min, low, first, second, high, axis.max].map((value) => axisPart(axis, value));
         expect(places[0]).toBe(0);
         expect(places[5]).toBeCloseTo(1, 12);
@@ -410,6 +412,7 @@ describe("logAxis", () => {
         // Two values with a factor of 2 between them have two places.
         if (low > 0 && high >= 2 * low) expect(axisPart(axis, high)).toBeGreaterThan(axisPart(axis, low));
       }),
+      { examples: [[{ low: -10000000, high: -0.0102, near: 0.0102 }, 1, 1, 0]] },
     );
   });
 
