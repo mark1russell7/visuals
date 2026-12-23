@@ -1,6 +1,6 @@
 import type { Point, Point3 } from "@mark1russell7/layout-contract";
 import { escapeAttribute, escapeHtml } from "@mark1russell7/text";
-import { cssColor } from "../css-color.ts";
+import { cssColor } from "@mark1russell7/text/css";
 import { levelRank } from "../marks/levels.ts";
 import { tokenPlace, type TokenMark, type TokenPlace } from "../marks/tokens.ts";
 import { signOf, type CapacityColors } from "./picture.ts";

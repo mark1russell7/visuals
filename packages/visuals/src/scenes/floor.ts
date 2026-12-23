@@ -12,7 +12,7 @@ import { openStage } from "./live.ts";
 import { pointMarks } from "./marks-model.ts";
 import { amountIn, itemOf, keyIn, LEVEL_WORDS, levelIn, pointIn, rowsBy, textIn } from "./row-values.ts";
 import type { SceneRead } from "./rows.ts";
-import { FLOOR_SHAPE } from "./shapes.ts";
+import { FLOOR_SHAPE } from "./shapes/floor.ts";
 import { mountScene, recordName, type SceneModel, type SceneMount, type SceneMountInput, type SceneProps } from "./shell.ts";
 import { marksContent, markersTheme } from "./stage.ts";
 

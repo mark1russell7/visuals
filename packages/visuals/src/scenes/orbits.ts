@@ -12,7 +12,7 @@ import { stackContents } from "../stage/stack.ts";
 import { globeStill, orbitsModel, type GlobeSceneProps, type OrbitsModel } from "./globe-model.ts";
 import { MOST_LABELS, openStage } from "./live.ts";
 import { mostWanted } from "./row-values.ts";
-import { ORBITS_SHAPE } from "./shapes.ts";
+import { ORBITS_SHAPE } from "./shapes/orbits.ts";
 import { mountScene, type SceneMount, type SceneMountInput } from "./shell.ts";
 
 export type { GlobeSceneProps } from "./globe-model.ts";

@@ -1,4 +1,4 @@
-import { cssColor as color } from "../css-color.ts";
+import { cssColor as color } from "@mark1russell7/text/css";
 import { viewAxes, type ViewAngles } from "../view.ts";
 import { placedStacks, SLAB_METRICS, type SlabBoard, type SlabBox, type SlabMetrics } from "./board.ts";
 

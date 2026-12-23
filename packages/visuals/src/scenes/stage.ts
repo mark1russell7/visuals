@@ -10,7 +10,7 @@ import { groundContent, MOST_LABELS, openStage } from "./live.ts";
 import { marksModel, type MarksModel } from "./marks-model.ts";
 import type { ScenePalette } from "./palette.ts";
 import { mostWanted } from "./row-values.ts";
-import { MARKS_SHAPE } from "./shapes.ts";
+import { MARKS_SHAPE } from "./shapes/marks.ts";
 import { mountScene, type SceneLook, type SceneMount, type SceneMountInput, type SceneProps } from "./shell.ts";
 
 export type { SceneLogger, SceneMount, SceneMountInput, ScenePicked, SceneProps, SceneTheme } from "./shell.ts";

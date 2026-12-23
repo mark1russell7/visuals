@@ -5,7 +5,7 @@ import { slabContent, type SlabPick, type SlabTheme } from "../slabs/content.ts"
 import { stackContents } from "../stage/stack.ts";
 import { MOST_LABELS, openStage } from "./live.ts";
 import { mostWanted } from "./row-values.ts";
-import { SLABS_SHAPE } from "./shapes.ts";
+import { SLABS_SHAPE } from "./shapes/slabs.ts";
 import { mountScene, type SceneMount, type SceneMountInput } from "./shell.ts";
 import { slabsModel, slabsStill, type SceneBox, type SlabsModel, type SlabsSceneProps } from "./slabs-model.ts";
 
