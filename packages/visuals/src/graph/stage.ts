@@ -65,6 +65,12 @@ export interface PictureFrame {
    * Each change then has no time: the content sets each value to its goal immediately.
    */
   readonly settle: boolean;
+  /**
+   * This function asks for the next picture after a time in milliseconds. It is for a slow change, for example a current in a line.
+   * A `draw` that gives true gets a picture for each frame of the screen, and that costs more. The last call of a picture has the effect.
+   * A frame has no such function for a person who asks for less motion.
+   */
+  readonly wait?: ((ms: number) => void) | undefined;
 }
 
 /**
@@ -234,6 +240,18 @@ export function createPictureStage<P, T>(container: HTMLElement, options: Pictur
   /** This value is false while the container is off the screen. The stage then makes no picture. */
   let onScreen = true;
 
+  /** The timer of the next picture that the content asked for with `wait`. */
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const wait = (ms: number): void => {
+    clearTimeout(timer);
+    timer = undefined;
+    if (disposed) return;
+    timer = setTimeout(() => {
+      timer = undefined;
+      invalidate();
+    }, Math.max(0, ms));
+  };
+
   const invalidate = (): void => {
     if (frame === 0 && !disposed && onScreen) frame = requestAnimationFrame(tick);
   };
@@ -342,7 +360,8 @@ export function createPictureStage<P, T>(container: HTMLElement, options: Pictur
     context.clearRect(0, 0, canvas.width, canvas.height);
     context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     const shown = highlights;
-    const drawing = content.draw(context, { view, width, height, area, covered, pixelRatio, seconds, settle: settle || lessMotion() }, theme, (record) => highlightOf(shown, record));
+    const still = lessMotion();
+    const drawing = content.draw(context, { view, width, height, area, covered, pixelRatio, seconds, settle: settle || still, ...(still ? {} : { wait }) }, theme, (record) => highlightOf(shown, record));
     settle = false;
     active = drawing || active;
     lastTime = active ? now : 0;
@@ -572,6 +591,7 @@ export function createPictureStage<P, T>(container: HTMLElement, options: Pictur
       if (disposed) return;
       disposed = true;
       cancelAnimationFrame(frame);
+      clearTimeout(timer);
       stopWatch();
       observer.disconnect();
       listeners.abort();

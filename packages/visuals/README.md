@@ -458,6 +458,16 @@ The style sheet is plain CSS. A label takes its font from the page.
 | `--labels-halo` | The color around each letter. Give it the color behind the picture. | `Canvas` |
 | `--labels-size` | The size of the text. | `0.8125rem` |
 
+`glowTitles` gives the titles of a layer a glow with no blur. `kinds` has the kinds of the titles, and each other label stays plain:
+
+```ts
+import { DARK_TUBE_COLORS, TUBE_STRENGTH } from "@mark1russell7/visuals";
+import { glowTitles } from "@mark1russell7/visuals/labels";
+
+// A light page gives `undefined`: its titles have no glow.
+glowTitles(names, dark ? { color: DARK_TUBE_COLORS.cyan.line, strength: TUBE_STRENGTH, kinds: ["rack"] } : undefined);
+```
+
 Each text has the kind of its label in `data-kind` and its side in `data-side`. A style sheet of the page gives each kind a look.
 
 ## Panels on the floor
@@ -996,6 +1006,8 @@ stage?.refresh();
 - A pick gives the mark and its distance. A record with a highlight gets a line around it in the color `accent`.
 - `show` hides the marks of a kind, and `capacityView` makes a view of some marks only.
 - The gap of a block is 2 pixels at each distance. The content calculates the blocks again only when the camera moves.
+- With `glow` of the theme, each beam is a lit tube in the color of its level, and its pulses are pale.
+- `tubeHalo(strength)` of the root entry gives the value of `glow`. Give a light page no `glow`.
 
 ### Lanes and gates
 
@@ -1452,6 +1464,40 @@ images.dispose();
 - The content asks only for the images of the boxes in view.
 - A box that is larger around its name shows no image (`boxed` of a label look).
 - `imageRect` gives the rectangle of an image in its area, for a fit and a place.
+
+### Lines that glow
+
+A route can look like a lit glass tube, and a title can glow. The look has no blur, so a picture of many lines stays fast.
+
+```ts
+import { DARK_TUBE_COLORS, TUBE_STRENGTH } from "@mark1russell7/visuals";
+import { plainLooks, type PictureLooks, type PictureTheme } from "@mark1russell7/visuals/graph";
+
+const plain = plainLooks();
+const { line, title } = DARK_TUBE_COLORS.cyan;
+const glowing: PictureLooks<PictureTheme> = {
+  ...plain,
+  route: (route, state, theme) => {
+    const look = plain.route(route, state, theme);
+    // The dashes of a current move only on a route with live work.
+    const current = route.data?.["live"] === true ? { color: "#ffffff", width: 2 } : undefined;
+    return look && { ...look, stroke: line, tube: { strength: TUBE_STRENGTH }, current };
+  },
+  label: (label, state, theme, of) => {
+    const look = plain.label(label, state, theme, of);
+    return look && { ...look, color: title, glow: { color: line, strength: TUBE_STRENGTH } };
+  },
+};
+```
+
+- A tube is a stack of strokes: a halo of three layers or fewer, the color, then a pale core. `tubeStrokes` gives the stack as data.
+- The strength goes from 0 to 1. A strength of 0 gives a plain line, so a light page has the colors and no halo.
+- A far view with many lines uses `halos: 1`. It then draws three strokes for each line, not five.
+- A text with a line lower than `SMALLEST_GLOW_LINE` pixels on the screen stays plain.
+- A current asks for a new picture after `CURRENT_STEP` milliseconds, or later for a picture that takes long. A picture with no current asks for none.
+- For a person who asks for less motion, the dashes of a current stay at their first places.
+- `DARK_TUBE_COLORS` and `LIGHT_TUBE_COLORS` have a contrast of 4.5 to 1 or more for a text. A color is not the only sign, so keep the dashes and the arrows of your lines.
+- A content of your own can use `wait` of the frame for a slow change.
 
 The parts of the content are pure functions. A test in Node.js examines a picture with no canvas:
 

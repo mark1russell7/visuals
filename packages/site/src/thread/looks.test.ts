@@ -1,8 +1,9 @@
 import type { PictureBox, PictureLabel, PictureRoute } from "@mark1russell7/layout-contract";
+import { DARK_TUBE_COLORS, LIGHT_TUBE_COLORS, TUBE_STRENGTH } from "@mark1russell7/visuals";
 import { KEPT_GAP, type RecordState } from "@mark1russell7/visuals/graph";
 import { describe, expect, it } from "vitest";
 import { fakeAdvance } from "./advance.test-util.ts";
-import { DONE_OPACITY, FAR_LINE_OPACITY, LONG_LINE, LONG_LINE_OPACITY, screenLength, FAR_RANK, farNameLine, GROUP_LIT_OPACITY, GROUP_NAME_LEAST, GROUP_NAME_LINE, GROUP_OPACITY, GROUP_RADIUS, groupNameLine, INNER_TOPIC_LINE, LIGHT_THREAD_THEME, PANEL_DASH, PANEL_NAME_LINE, PANEL_RADIUS, PROPOSAL_OPACITY, TEXT_ZOOM, threadLooks, TOPIC_LEADER_DASH, TOPIC_LEADER_DOT, TOPIC_LEADER_REACH, TOPIC_NAME_PAD, WAITS_WIDTH, waitsColor, type ThreadLookState } from "./looks.ts";
+import { DONE_OPACITY, FAR_LINE_OPACITY, LONG_LINE, LONG_LINE_OPACITY, screenLength, FAR_RANK, farNameLine, GROUP_LIT_OPACITY, GROUP_NAME_LEAST, GROUP_NAME_LINE, GROUP_OPACITY, GROUP_RADIUS, groupNameLine, INNER_TOPIC_LINE, LIGHT_THREAD_THEME, PANEL_DASH, PANEL_NAME_LINE, PANEL_RADIUS, PROPOSAL_OPACITY, TEXT_ZOOM, threadLooks, TOPIC_LEADER_DASH, TOPIC_LEADER_DOT, TOPIC_LEADER_REACH, TOPIC_NAME_PAD, WAITS_WIDTH, waitsColor, type ThreadLookState, type ThreadTheme } from "./looks.ts";
 import { panelId, withPanels } from "./panel.test-util.ts";
 import { labelId, threadPicture } from "./picture.ts";
 import { sampleThread } from "./sample.ts";
@@ -302,7 +303,7 @@ describe("the look of a group", () => {
   const source = sampleThread();
   const nested = threadPicture(source, fakeAdvance, { timeZone: "UTC" });
   const lit: RecordState = { ...near, highlight: 1 };
-  const looksOf = (picture: typeof nested) => {
+  const looksOf = (picture: typeof nested, colors: ThreadTheme = theme) => {
     const made = threadLooks(() => ({ thread: picture, proposals: false }));
     const boxOf = (id: string): PictureBox => {
       const found = picture.picture.boxes.find((entry) => entry.id === id);
@@ -310,11 +311,11 @@ describe("the look of a group", () => {
       return found;
     };
     return {
-      box: (id: string, at: RecordState) => made.box(boxOf(id), at, theme),
+      box: (id: string, at: RecordState) => made.box(boxOf(id), at, colors),
       label: (role: "text" | "count" | "sign" | "issue", id: string, at: RecordState) => {
         const found = picture.picture.labels.find((entry) => entry.id === labelId(role, id));
         if (found === undefined) throw new Error(`no label ${role} of ${id}`);
-        return made.label(found, at, theme, { type: "box", id, box: boxOf(id) });
+        return made.label(found, at, colors, { type: "box", id, box: boxOf(id) });
       },
     };
   };
@@ -351,6 +352,15 @@ describe("the look of a group", () => {
     expect(GROUP_NAME_LINE.top).toBeGreaterThan(GROUP_NAME_LINE.inner);
   });
 
+  it("gives the name of a group the color and the glow of a title, and leaves each other text plain", () => {
+    const glowing = looksOf(nested, { ...theme, tube: { strength: TUBE_STRENGTH, colors: DARK_TUBE_COLORS } });
+    const glow = { color: DARK_TUBE_COLORS.cyan.line, strength: TUBE_STRENGTH };
+    expect(glowing.label("text", "water", near)).toEqual({ color: DARK_TUBE_COLORS.cyan.title, glow });
+    expect(glowing.label("text", "water", far)).toMatchObject({ color: DARK_TUBE_COLORS.cyan.title, halo: theme.background, glow });
+    expect(glowing.label("text", "water", lit)).toEqual({ color: theme.accent, glow: { ...glow, color: theme.accent } });
+    for (const [role, id] of [["count", "trench"], ["text", "rota"], ["text", "e01"]] as const) expect(glowing.label(role, id, near)?.glow).toBeUndefined();
+  });
+
   it("gives the name of a group the height of its header on the screen, between the two limits", () => {
     // At the zoom where a far view starts, the header has room for the largest name.
     expect(groupNameLine(TEXT_ZOOM, true)).toBe(GROUP_NAME_LINE.top);
@@ -380,5 +390,58 @@ describe("the look of a group", () => {
       expect(bad.label(role, "water", far)).toBeUndefined();
     }
     expect(bad.label("text", "water", near)).toEqual({ color: theme.text });
+  });
+});
+
+describe("the tube look", () => {
+  const dark = { ...theme, tube: { strength: TUBE_STRENGTH, colors: DARK_TUBE_COLORS } };
+  const light = { ...theme, tube: { strength: 0, colors: LIGHT_TUBE_COLORS } };
+  const kinds = [...new Map(thread.picture.routes.map((item) => [String(item.data?.["kind"]), item])).values()];
+  /** This function gives a route of the sample with live work. */
+  const alive = (item: PictureRoute): PictureRoute => ({ ...item, data: { ...item.data, live: true } });
+
+  it("keeps the dashes, the arrow and the width of each kind of line", () => {
+    expect(kinds.length).toBeGreaterThan(1);
+    for (const item of kinds) {
+      const plain = looks.route(item, near, theme);
+      const glowing = looks.route(item, near, dark);
+      if (plain === undefined || glowing === undefined) {
+        expect(glowing).toEqual(plain);
+        continue;
+      }
+      const { tube, stroke, ...others } = glowing;
+      const { stroke: before, ...same } = plain;
+      expect(others).toEqual(same);
+      expect(tube?.strength).toBe(TUBE_STRENGTH);
+      expect(stroke).not.toBe(before);
+      expect(Object.values(DARK_TUBE_COLORS).map((color) => color.line)).toContain(stroke);
+    }
+  });
+
+  it("gives a light page the colors with no halo", () => {
+    for (const item of kinds) {
+      const look = looks.route(item, near, light);
+      expect(look?.tube).toBeUndefined();
+      if (look !== undefined) expect(Object.values(LIGHT_TUBE_COLORS).map((color) => color.line)).toContain(look.stroke);
+    }
+  });
+
+  it("uses one layer of the halo for a line of a far view, and each layer for a lit line", () => {
+    const [item] = thread.picture.routes.filter((entry) => looks.route(entry, far, dark) !== undefined);
+    if (item === undefined) throw new Error("The sample has no line.");
+    expect(looks.route(item, far, dark)?.tube?.halos).toBe(1);
+    expect(looks.route(item, { ...far, highlight: 1 }, dark)).toMatchObject({ stroke: theme.accent, tube: { halos: 3 } });
+  });
+
+  it("moves a current only on a line with live work, and not on a proposal", () => {
+    const [item] = thread.picture.routes.filter((entry) => looks.route(entry, near, dark) !== undefined && entry.data?.["state"] !== "proposed");
+    if (item === undefined) throw new Error("The sample has no line.");
+    expect(looks.route(item, near, dark)?.current).toBeUndefined();
+    expect(looks.route(alive(item), near, dark)?.current).toMatchObject({ color: "#ffffff" });
+    expect(looks.route(alive(item), far, dark)?.opacity).toBe(1);
+    // A page that does not ask for the look has no current, so its pictures do not move.
+    expect(looks.route(alive(item), near, theme)).toEqual(looks.route(item, near, theme));
+    const proposal = { ...item, data: { kind: "touches", state: "proposed", live: true } };
+    expect(withState({ proposals: true }, () => looks.route(proposal, near, dark)?.current)).toBeUndefined();
   });
 });

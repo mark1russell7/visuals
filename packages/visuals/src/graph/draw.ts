@@ -95,7 +95,7 @@ export function drawShapes(context: CanvasRenderingContext2D, shapes: readonly P
     if (shape.type === "text") {
       context.font = shape.font;
       context.textAlign = shape.align;
-      if (shape.halo !== undefined && dashed) {
+      if ((shape.halo !== undefined || shape.glow !== undefined) && dashed) {
         context.setLineDash([]);
         dashed = false;
       }
@@ -113,6 +113,15 @@ export function drawShapes(context: CanvasRenderingContext2D, shapes: readonly P
         context.strokeStyle = shape.halo.color;
         context.lineWidth = shape.halo.width / scale;
         context.strokeText(shape.text, x, y);
+      }
+      if (shape.glow !== undefined) {
+        for (const stroke of shape.glow) {
+          context.globalAlpha = shape.opacity * stroke.opacity;
+          context.strokeStyle = stroke.color;
+          context.lineWidth = stroke.width / scale;
+          context.strokeText(shape.text, x, y);
+        }
+        context.globalAlpha = shape.opacity;
       }
       context.fillStyle = shape.fill;
       context.fillText(shape.text, x, y);
@@ -150,7 +159,10 @@ export function drawShapes(context: CanvasRenderingContext2D, shapes: readonly P
       }
       context.strokeStyle = shape.stroke;
       context.lineWidth = shape.lineWidth;
+      const offset = shape.dashOffset ?? 0;
+      if (offset !== 0) context.lineDashOffset = offset;
       context.stroke();
+      if (offset !== 0) context.lineDashOffset = 0;
     }
   }
   context.restore();

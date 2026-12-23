@@ -237,6 +237,23 @@ describe("a closed container", () => {
     ]);
   });
 
+  it("has live work in an edge when one of its edges has it", () => {
+    const live = { kind: "relates", live: true };
+    const document = (first: Record<string, unknown>, second: Record<string, unknown>): ThreadDocument => ({
+      id: "one",
+      boxes: [{ id: "a" }, { id: "g", data: { kinds: ["group"] } }, { id: "x", parent: "g" }, { id: "y", parent: "g" }],
+      edges: [
+        { id: "ax", source: "a", target: "x", data: first },
+        { id: "ay", source: "a", target: "y", data: second },
+      ],
+    });
+    const liveOf = (first: Record<string, unknown>, second: Record<string, unknown>): unknown[] => (shownDocument(document(first, second), { closed: new Set(["g"]) }).edges ?? []).map((edge) => edge.data?.["live"]);
+    expect(liveOf(live, { kind: "relates" })).toEqual([true]);
+    expect(liveOf({ kind: "relates" }, live)).toEqual([true]);
+    expect(liveOf({ kind: "relates" }, { kind: "relates" })).toEqual([undefined]);
+    expect(THREAD_FEATURES).toContain("glow");
+  });
+
   it("names the container in the choice of an edge from a box in it", () => {
     const shown = shownDocument(sample, { closed: new Set(["t01"]) });
     const lifted = (shown.edges ?? []).filter((edge) => edge.source === "t01");

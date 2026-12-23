@@ -1,9 +1,18 @@
 import { pathBounds, type PictureBox, type PictureLabel, type PictureRoute } from "@mark1russell7/layout-contract";
 import { KEPT_GAP, type BoxImage, type BoxLook, type BoxMark, type LabelLook, type PictureLooks, type RouteLook } from "@mark1russell7/visuals/graph";
-import { choiceOf, edgeKind, edgeState, hasLandmarkRole, imageOf, isDone, isLinked, isProposal, relationOf, waitsOf } from "./document.ts";
+import type { TubeColor, TubeHue } from "@mark1russell7/visuals";
+import { choiceOf, edgeKind, edgeState, hasLandmarkRole, imageOf, isDone, isLinked, isLive, isProposal, relationOf, waitsOf } from "./document.ts";
 import { isPanelLine, type ThreadPicture } from "./picture.ts";
 import { entryImage, entryRow } from "./place.ts";
 import { GROUP_LOOK, IMAGE_LOOK, isTopicLook, MESSAGE_LOOK, type LeafSize } from "./sizes.ts";
+
+/** The tube look of the lines and the titles of a thread picture. */
+export interface ThreadTube {
+  /** The strength of the glow, from 0 to 1. A light page gives 0: the lines and the titles then have their colors and no halo. */
+  readonly strength: number;
+  /** The colors, for example `DARK_TUBE_COLORS`. */
+  readonly colors: Readonly<Record<TubeHue, TubeColor>>;
+}
 
 /** The colors of a thread picture. */
 export interface ThreadTheme {
@@ -36,6 +45,8 @@ export interface ThreadTheme {
   readonly waits?: string | undefined;
   /** The inside of an entry that waits, in a near view. The default is the color `surface`. */
   readonly waitsFill?: string | undefined;
+  /** The tube look of the lines and the titles. With no value, each line is a plain line. */
+  readonly tube?: ThreadTube | undefined;
 }
 
 /** The colors of a thread picture on a light page. */
@@ -163,6 +174,43 @@ export function waitsColor(theme: ThreadTheme): string {
   return theme.waits ?? theme.open;
 }
 
+/** The width of the dashes of a current divided by the width of its line. With a halo, the dash is narrow, because a wide pale dash hides the color. */
+const CURRENT_WIDTH = { tube: 1.6, plain: 3.2 } as const;
+
+/** This function gives the color of the tube of a line by its kind. The dashes and the arrows of the kinds stay, so the color is not the only sign. */
+export function tubeHue(kind: string | undefined): TubeHue {
+  return kind === "touches" ? "cyan" : kind === "reply" ? "pink" : "amber";
+}
+
+/**
+ * This function gives the look of a line with the tube look of a theme. A lit line keeps the accent.
+ *
+ * - A far view and a light line have only one layer of the halo, because such a view has many lines.
+ * - A line with live work has a current, and it keeps all of its color at each zoom.
+ */
+function tubeLook(look: RouteLook, route: PictureRoute, lit: boolean, zoom: number, theme: ThreadTheme): RouteLook {
+  const { tube } = theme;
+  if (tube === undefined) return look;
+  const live = isLive(route);
+  const stroke = lit ? look.stroke : tube.colors[tubeHue(edgeKind(route))].line;
+  const quiet = !lit && !live && (zoom < TEXT_ZOOM || (look.opacity ?? 1) < 1);
+  const glows = tube.strength > 0;
+  const width = look.width ?? 1.25;
+  return {
+    ...look,
+    stroke,
+    ...(live ? { opacity: 1, current: { color: glows ? "#ffffff" : stroke, width: width * (glows ? CURRENT_WIDTH.tube : CURRENT_WIDTH.plain) } } : {}),
+    ...(glows ? { tube: { strength: tube.strength, halos: quiet ? 1 : 3 } } : {}),
+  };
+}
+
+/** This function gives the color and the glow of a title with the tube look. A theme with no tube look gives no part. */
+function titleLook(theme: ThreadTheme, lit: boolean): Partial<LabelLook> {
+  if (theme.tube === undefined) return {};
+  const { line, title } = theme.tube.colors.cyan;
+  return { ...(lit ? {} : { color: title }), glow: { color: lit ? theme.accent : line, strength: theme.tube.strength } };
+}
+
 /** This function gives the color of the name of an author. Only a kind that the legend names has the accent, and an unknown author is quiet. */
 function authorColor(label: PictureLabel, theme: ThreadTheme): string {
   if (label.data?.["named"] === true) return theme.accent;
@@ -235,9 +283,23 @@ function entryPicture(box: PictureBox, size: LeafSize, zoom: number, theme: Thre
  * - In a far view, an entry that waits has all its inside in the color `waits`, so a person finds it between many cards.
  * - A panel is an empty card, and a line of short dashes joins it to its box. In a far view, the panel shows its name.
  * - A group is a frame with its name in a header. A frame in a frame is darker. In a far view, the name keeps a height that a person reads.
+ * - With the tube look (`tube` of the theme), each line and the name of each group and panel has a color of the look. A line with live work has a current.
  * - A group with a finding about its layout has a sign at the right end of its header. The short text of the finding is before the sign.
  */
 export function threadLooks(read: () => ThreadLookState): PictureLooks<ThreadTheme> {
+  const plain = plainThreadLooks(read);
+  return {
+    ...plain,
+    route(route, state, theme): RouteLook | undefined {
+      const look = plain.route(route, state, theme);
+      const lit = state.highlight > 0 || state.focus === "in" || read().hint?.edge === route.id;
+      return look && tubeLook(look, route, lit, state.zoom, theme);
+    },
+  };
+}
+
+/** This function gives the looks of a thread picture with a plain line for each route. */
+function plainThreadLooks(read: () => ThreadLookState): PictureLooks<ThreadTheme> {
   return {
     box(box, state, theme): BoxLook | undefined {
       const { thread, hint } = read();
@@ -316,10 +378,10 @@ export function threadLooks(read: () => ThreadLookState): PictureLooks<ThreadThe
         // In a far view, the name of a group keeps a height that a person reads. A group at the top keeps a larger name.
         // The name of a group with the role `landmark` has the first choice of a place, as the name of a topic with no box in it.
         const rank = hasLandmarkRole(of.box) ? FAR_RANK.topic : FAR_RANK.group;
-        return far ? { color, halo: theme.background, least: groupNameLine(state.zoom, of.box.parent === undefined), rank, clear: true } : { color };
+        return far ? { color, halo: theme.background, least: groupNameLine(state.zoom, of.box.parent === undefined), rank, clear: true, ...titleLook(theme, state.highlight > 0) } : { color, ...titleLook(theme, state.highlight > 0) };
       }
       // In a near view, the slot of the view has the content of a panel. In a far view the slot is hidden, so the name tells the panel.
-      if (kind === "panel") return far ? { color: theme.text, halo: theme.surface, least: PANEL_NAME_LINE, rank: FAR_RANK.group, clear: true } : undefined;
+      if (kind === "panel") return far ? { color: theme.text, halo: theme.surface, least: PANEL_NAME_LINE, rank: FAR_RANK.group, clear: true, ...titleLook(theme, state.highlight > 0) } : undefined;
       if (role === "author") return far ? undefined : { color: authorColor(label, theme) };
       if (role === "waits") return far ? undefined : { color: waitsColor(theme) };
       if (role === "date" || role === "tag") return far ? undefined : { color: theme.muted };

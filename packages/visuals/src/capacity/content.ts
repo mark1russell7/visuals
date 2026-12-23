@@ -6,6 +6,7 @@ import type { Level } from "../marks/levels.ts";
 import { lessMotion } from "../motion.ts";
 import type { StageContent, StageFrame, StagePick } from "../stage/stage.ts";
 import type { StageTheme } from "../theme.ts";
+import type { TubeLayer } from "../tube.ts";
 import { FIELD_OF_VIEW } from "../view.ts";
 import type { CapacityMark } from "./mark.ts";
 import { BLOCK_GAP, beltLeave, beltTrack, type BeltTrack } from "./model.ts";
@@ -13,7 +14,14 @@ import type { CapacityColors } from "./picture.ts";
 import { blockSolids, capacityExtent, capacityHull, movingSolids, steadySolids, type Solid, type SolidRole } from "./solids.ts";
 
 /** The colors of the marks of capacity on a stage: the colors of the flat picture and the two lights of the stage. */
-export interface CapacityTheme extends StageTheme, CapacityColors {}
+export interface CapacityTheme extends StageTheme, CapacityColors {
+  /**
+   * The halo of the tube look of the beams: `tubeHalo(strength)` of the root entry, with three layers or fewer.
+   * With a halo, a beam is a lit tube in the color of its level, and its pulses are pale. Give a light page no halo.
+   * With no halo, a beam has the color `track`, and its pulses have the color of its level.
+   */
+  readonly glow?: readonly TubeLayer[] | undefined;
+}
 
 /** The options of the marks of capacity on a stage. */
 export interface CapacityOptions {
@@ -38,6 +46,14 @@ export interface CapacityContent extends StageContent<CapacityMark, CapacityThem
 const GLASS_ORDER = 6;
 /** The opacity of a free part. */
 const GLASS_OPACITY = 0.36;
+/** The sequence of the pictures of the shells of a tube: after the free parts. */
+const SHELL_ORDER = 7;
+/** The opacity of the shell in the color of a tube. The pale core shows through it. */
+const TUBE_OPACITY = 0.62;
+/** The width of the core of a tube in space, divided by the width of its beam. */
+const CORE_WIDTH = 0.6;
+/** The color of the core and of the pulses of a tube. */
+const CORE_COLOR = new Color("#ffffff");
 /** The space around a mark that also gets its pick, in CSS pixels. */
 const PICK_MARGIN = 4;
 /** The thickness of the line around a mark with the highlight 1 and 2, in CSS pixels. */
@@ -140,6 +156,9 @@ function layerOf(group: Group, geometry: BoxGeometry, material: Material, order:
   };
 }
 
+/** This function gives a beam with a different width. Its length stays. */
+const widthOf = (solid: Solid, scale: number): Solid => ({ ...solid, size: [solid.size[0], solid.size[1] * scale, solid.size[2] * scale] });
+
 /** This function gives the distance from a point to a solid with more space around it, along a direction. A ray that does not hit it gives `undefined`. */
 export function solidDistance(solid: Solid, origin: Point3, direction: Point3, margin: number = 0): number | undefined {
   const offset = subtractPoints3(solid.center, origin);
@@ -181,6 +200,7 @@ function edgesOf(solid: Solid, thick: number): readonly Solid[] {
  * - With a clock, the step gives true while a mark moves. For a person who asks for less motion, each picture is still.
  * - A pick gives the mark with its distance. A mark gets its pick also from a small number of pixels around it.
  * - A record with a highlight gets a line around it in the color `accent`.
+ * - With `glow` of the theme, a beam is a lit tube with no blur. A pale core is in a shell of the color of its level, and clear shells make the halo.
  * - The sign of each level is not in this content. Put `createMarkers(capacitySigns(marks))` after it in `stackContents`.
  */
 export function createCapacity(marks: readonly CapacityMark[], options: CapacityOptions = {}): CapacityContent {
@@ -195,7 +215,15 @@ export function createCapacity(marks: readonly CapacityMark[], options: Capacity
   const blocksFree = layerOf(group, geometry, glass, GLASS_ORDER, "blocks-free");
   const moving = layerOf(group, geometry, solid, 0, "moving");
   const outline = layerOf(group, geometry, flat, 0, "outline");
+  /** The shells of the tubes: the color, then the halo. The first tube makes them. */
+  const shells: { readonly material: MeshBasicMaterial; readonly layer: Layer }[] = [];
+  const cores = layerOf(group, geometry, flat, 0, "tube-core");
+  const pulses = layerOf(group, geometry, flat, 0, "tube-pulses");
   const layers = [steady, steadyFree, blocks, blocksFree, moving, outline];
+  /** The halo of the tube look. The theme gives it. With no layer, the beams are plain solids. */
+  let glow: readonly TubeLayer[] = [];
+  /** This function gives the color of each core and of each pulse of a tube. */
+  const pale: Palette = () => CORE_COLOR;
 
   let all: readonly Part[] = [];
   let shown: readonly Part[] = [];
@@ -219,8 +247,27 @@ export function createCapacity(marks: readonly CapacityMark[], options: Capacity
 
   const writeSteady = (): void => {
     const [full, free] = split(shown.flatMap(({ mark }) => steadySolids(mark).map((each): Placed => ({ solid: each, level: mark.level }))));
-    steady.write(full, palette);
+    steady.write(glow.length > 0 ? full.filter(({ solid: each }) => each.role !== "beam") : full, palette);
     steadyFree.write(free, palette);
+    writeTubes(glow.length > 0 ? full.filter(({ solid: each }) => each.role === "beam") : []);
+  };
+  const writeTubes = (beams: readonly Placed[]): void => {
+    if (beams.length === 0 && shells.length === 0) return;
+    const wide = (scale: number): readonly Placed[] => beams.map((beam) => ({ ...beam, solid: widthOf(beam.solid, scale) }));
+    cores.write(wide(CORE_WIDTH), pale);
+    // A smaller halo leaves no beam in a shell that it does not use.
+    for (const { layer } of shells) layer.write([], palette);
+    [{ scale: 1, opacity: TUBE_OPACITY }, ...glow].forEach(({ scale, opacity }, index) => {
+      let shell = shells[index];
+      if (shell === undefined) {
+        const material = new MeshBasicMaterial({ transparent: true, depthWrite: false });
+        shell = { material, layer: layerOf(group, geometry, material, SHELL_ORDER, `tube-${String(index)}`) };
+        shells.push(shell);
+      }
+      shell.material.opacity = opacity;
+      // The shell takes the color of the level of its beam, so a beam tells its level with no pulse on it.
+      shell.layer.write(wide(scale), palette && ((_role, level) => palette?.("used", level) ?? CORE_COLOR));
+    });
   };
   const writeBlocks = (): void => {
     const list = shown.flatMap((part): readonly Placed[] => {
@@ -239,7 +286,10 @@ export function createCapacity(marks: readonly CapacityMark[], options: Capacity
     outline.write(list, palette);
   };
   const writeMoving = (): void => {
-    moving.write(shown.flatMap(({ mark, track }) => movingSolids(mark, time, track).map((each): Placed => ({ solid: each, level: mark.level }))), palette);
+    const list = shown.flatMap(({ mark, track }) => movingSolids(mark, time, track).map((each): Placed => ({ solid: each, level: mark.level })));
+    const pulse = ({ solid: each }: Placed): boolean => glow.length > 0 && each.role === "pulse";
+    moving.write(list.filter((each) => !pulse(each)), palette);
+    if (shells.length > 0) pulses.write(list.filter(pulse), pale);
   };
 
   /** This function tells if a mark changes after the time of the content. */
@@ -285,6 +335,12 @@ export function createCapacity(marks: readonly CapacityMark[], options: Capacity
       palette = paletteOf(theme);
       lit = highlight;
       for (const layer of layers) layer.paint(palette);
+      const next = theme.glow ?? [];
+      if (next.length > 0 || glow.length > 0) {
+        glow = next;
+        writeSteady();
+        writeMoving();
+      }
       writeOutline();
     },
     step(frame: StageFrame): boolean {
@@ -313,7 +369,11 @@ export function createCapacity(marks: readonly CapacityMark[], options: Capacity
       filter();
     },
     dispose(): void {
-      for (const layer of layers) layer.dispose();
+      for (const layer of [...layers, cores, pulses]) layer.dispose();
+      for (const { material, layer } of shells) {
+        layer.dispose();
+        material.dispose();
+      }
       geometry.dispose();
       solid.dispose();
       glass.dispose();

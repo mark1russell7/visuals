@@ -10,6 +10,7 @@ import { checkMarks } from "../marks/check.ts";
 import type { Mark } from "../marks/mark.ts";
 import type { StageFrame } from "../stage/stage.ts";
 import { stackContents } from "../stage/stack.ts";
+import { TUBE_STRENGTH, tubeHalo } from "../tube.ts";
 import { createCapacity, solidDistance, type CapacityContent, type CapacityTheme } from "./content.ts";
 import type { BeltMark, BlockMark, CapacityMark } from "./mark.ts";
 import { beltPlaces } from "./model.ts";
@@ -269,5 +270,59 @@ describe("solidDistance", () => {
       }),
       { seed: seedOf("capacity/pick") },
     );
+  });
+});
+
+describe("the tube look of the beams", () => {
+  const glowing: CapacityTheme = { ...theme, glow: tubeHalo(TUBE_STRENGTH) };
+  const TUBES = ["tube-core", "tube-0", "tube-1", "tube-2", "tube-3"];
+  /** This function gives the length and the width of the first box of a mesh. */
+  const sizeOf = (content: CapacityContent, name: string): readonly [number, number] => {
+    const [box] = boxesOf(meshOf(content, name));
+    if (box === undefined) throw new Error(`the mesh ${name} has no box`);
+    return [box.size.x, box.size.y];
+  };
+
+  it("makes no mesh for a theme with no halo", () => {
+    const content = createCapacity(SAMPLE_CAPACITY);
+    content.paint(theme, none);
+    for (const name of [...TUBES, "tube-pulses"]) expect(() => meshOf(content, name)).toThrow("no mesh");
+  });
+
+  it("makes a beam a pale core in a shell of its level and a halo with the widths of the tokens", () => {
+    const content = createCapacity([BEAM]);
+    const before = meshOf(content, "steady").count;
+    content.paint(glowing, none);
+    // The arrow of the beam stays with the solids.
+    expect(meshOf(content, "steady").count).toBe(before - 1);
+    const [length, width] = sizeOf(content, "tube-0");
+    expect(width).toBeCloseTo(BEAM.width, 6);
+    expect(colorsOf(meshOf(content, "tube-0"))).toEqual([theme.levels[BEAM.level]]);
+    expect(colorsOf(meshOf(content, "tube-core"))).toEqual(["#ffffff"]);
+    expect(sizeOf(content, "tube-core")[1]).toBeLessThan(width);
+    tubeHalo(TUBE_STRENGTH).forEach(({ scale, opacity }, index) => {
+      const mesh = meshOf(content, `tube-${String(index + 1)}`);
+      const [long, wide] = sizeOf(content, mesh.name);
+      expect(long).toBeCloseTo(length, 6);
+      expect(wide).toBeCloseTo(BEAM.width * scale, 6);
+      expect(mesh.material).toMatchObject({ transparent: true, depthWrite: false, opacity });
+    });
+  });
+
+  it("makes the pulses pale, and leaves each other mark as it was", () => {
+    const content = createCapacity(SAMPLE_CAPACITY);
+    content.setTime(1.3);
+    content.paint(theme, none);
+    const [steady, moving] = [meshOf(content, "steady").count, meshOf(content, "moving").count];
+    content.paint(glowing, none);
+    const beams = meshOf(content, "tube-0").count;
+    const pulses = meshOf(content, "tube-pulses").count;
+    expect(beams).toBeGreaterThan(0);
+    expect(pulses).toBeGreaterThan(0);
+    expect(new Set(colorsOf(meshOf(content, "tube-pulses")))).toEqual(new Set(["#ffffff"]));
+    expect([meshOf(content, "steady").count + beams, meshOf(content, "moving").count + pulses]).toEqual([steady, moving]);
+    // A theme with no halo gives the plain beams again, for example after a change to a light page.
+    content.paint(theme, none);
+    expect([meshOf(content, "steady").count, meshOf(content, "moving").count, ...[...TUBES, "tube-pulses"].map((name) => meshOf(content, name).count)]).toEqual([steady, moving, 0, 0, 0, 0, 0, 0]);
   });
 });

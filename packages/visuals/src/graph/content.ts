@@ -13,6 +13,12 @@ import type { PictureContent } from "./stage.ts";
 /** The time in which the color of a record goes most of the way to its goal after a change of the focus, in seconds. */
 export const FOCUS_FADE = 0.08;
 
+/** The shortest time between two pictures of a current, in milliseconds. A dash moves approximately one pixel in it. */
+export const CURRENT_STEP = 50;
+
+/** The time between two pictures of a current, as a multiple of the time of one drawing. Thus a large picture keeps the page free. */
+const CURRENT_REST = 8;
+
 /** The bounds of a picture with no record. */
 const NO_BOUNDS: Rect = { x: 0, y: 0, w: 0, h: 0 };
 
@@ -68,6 +74,7 @@ const boxesOnly = (record: PictureRecord): boolean => record.type === "box";
  * - The looks give the colors, the lines and the signs of each record from its state.
  * - A person points at the top box below the pointer, or at a route that the option `picks` permits.
  * - A change of the focus changes the colors in a short time.
+ * - While a route in view has a current, the content asks for the next picture after `CURRENT_STEP`, or later for a picture that takes long.
  * - The content makes shapes only for the records in view. Thus it asks only for the images of the boxes in view.
  *
  * The picture must be good (`checkPicture` of `@mark1russell7/layout-contract`). The content does not change it.
@@ -162,6 +169,7 @@ export function createPictureContent<T>(picture: LayoutPicture, options: Picture
     },
     draw(context, frame, theme, highlight) {
       const { view } = frame;
+      const start = performance.now();
       const from = seedsOf(highlight);
       if (fresh || before !== undefined || from.length !== seeds.length || from.some((id, i) => id !== seeds[i])) {
         // A route that the looks do not show brings no box into the focus. The looks get the state of a picture with no focus.
@@ -190,6 +198,7 @@ export function createPictureContent<T>(picture: LayoutPicture, options: Picture
         free: { x: (area.x - view.x) / view.k, y: (area.y - view.y) / view.k, w: area.w / view.k, h: area.h / view.k },
         covered: frame.covered?.map((part) => ({ x: (part.x - view.x) / view.k, y: (part.y - view.y) / view.k, w: part.w / view.k, h: part.h / view.k })),
         measure: (font, text) => widthOf(context, font, text),
+        time: frame.settle ? undefined : start / 1000,
         fade: fades.size === 0 ? undefined : (key, goal) => fades.get(key)?.value ?? goal,
       };
       const shapes = paintPicture(index, looks, theme, state);
@@ -197,6 +206,9 @@ export function createPictureContent<T>(picture: LayoutPicture, options: Picture
       for (const shape of shapes) if (shape.type === "shape" && shape.box !== undefined && shape.outline.kind === "rect") larger.push({ id: shape.box, rect: shape.outline });
       last = { theme, state, larger };
       drawShapes(context, shapes, view, options.images);
+      if (frame.wait !== undefined && shapes.some((shape) => shape.type === "shape" && shape.dashOffset !== undefined)) {
+        frame.wait(Math.max(CURRENT_STEP, (performance.now() - start) * CURRENT_REST));
+      }
       return fades.size > 0;
     },
     setPicture(next, more) {

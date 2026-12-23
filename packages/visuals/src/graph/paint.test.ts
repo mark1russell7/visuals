@@ -1,8 +1,9 @@
 import { PICTURE_SCHEMA, pathOf, type PictureBox, type PictureLabel, type PictureRoute } from "@mark1russell7/layout-contract";
 import { describe, expect, it } from "vitest";
 import type { Highlight } from "../highlight.ts";
+import { currentOffset, titleStrokes, TUBE_CURRENT, tubeStrokes } from "../tube.ts";
 import { FOCUS_OPACITY, focusOf } from "./focus.ts";
-import { LIGHT_PICTURE_THEME, MOST_KEPT_LINE, plainLooks, SMALLEST_TEXT_LINE, type BoxLook, type LabelLook, type PictureLooks, type PictureTheme, type RecordState } from "./looks.ts";
+import { LIGHT_PICTURE_THEME, MOST_KEPT_LINE, plainLooks, SMALLEST_GLOW_LINE, SMALLEST_TEXT_LINE, type BoxLook, type LabelGlow, type LabelLook, type PictureLooks, type PictureTheme, type RecordState, type RouteLook } from "./looks.ts";
 import { ARROW_SPREAD, BAR_HEIGHT, boxState, FREE_LABELS, HALO_WIDTH, KEPT_GAP, paintPicture, recordKey, routeState, VIEW_MARGIN, type PaintOutline, type PaintOutlined, type PaintShape, type PaintState, type PaintText } from "./paint.ts";
 import { indexPicture, type PictureIndex, type PictureRecord } from "./records.ts";
 import { ASIDE, CARD, CURVE, FAR, LINK, PICTURE, ROW_1, ROW_2, TOPIC } from "./sample.ts";
@@ -1189,5 +1190,67 @@ describe("the state of a record", () => {
     expect(boxState(index, FAR, state)).toEqual({ highlight: 0, focus: "out", zoom: 3, container: false });
     expect(routeState(LINK, state)).toEqual({ highlight: 2, focus: "in", zoom: 3, container: false });
     expect(routeState(CURVE, { zoom: 1, highlight: highlights() })).toEqual({ highlight: 0, focus: "all", zoom: 1, container: false });
+  });
+});
+
+describe("paintPicture with the tube look", () => {
+  /** This function gives the plain looks with more parts in the look of some routes. */
+  const routesWith = (more: (route: PictureRoute) => Partial<RouteLook>): PictureLooks<PictureTheme> =>
+    looksWith({
+      route(item, state, colors) {
+        const look = plain.route(item, state, colors);
+        return look && { ...look, ...more(item) };
+      },
+    });
+  /** This function gives the plain looks with a glow of each label. */
+  const glowWith = (glow: LabelGlow): PictureLooks<PictureTheme> =>
+    looksWith({
+      label(item, state, colors, of) {
+        const look = plain.label(item, state, colors, of);
+        return look && { ...look, glow };
+      },
+    });
+  const tube = routesWith((route) => (route.id === "link" ? { tube: { strength: 0.6 } } : {}));
+  const pathsOf = (shapes: readonly PaintShape[], id: string): PaintOutlined[] =>
+    shapes.filter((shape): shape is PaintOutlined => shape.type === "shape" && shape.outline.kind === "path" && shape.outline.path === [LINK, CURVE, ASIDE].find((route) => route.id === id)?.path);
+
+  it("gives the strokes of the tube for the line, and leaves each other route as it was", () => {
+    const shapes = paint({}, tube);
+    expect(pathsOf(shapes, "link").map(({ stroke, lineWidth, opacity }) => ({ color: stroke, width: lineWidth, opacity }))).toEqual(tubeStrokes(theme.route, 1.25, 0.6));
+    expect(pathsOf(shapes, "curve")).toEqual([CURVE_LINE]);
+    expect(shapes.filter((shape) => shape.type === "text")).toEqual(paint().filter((shape) => shape.type === "text"));
+  });
+
+  it("gives the same shapes as a plain route for a strength of 0", () => {
+    expect(paint({}, routesWith(() => ({ tube: { strength: 0 } })))).toEqual(paint());
+  });
+
+  it("gives each stroke the dashes and the share of its route", () => {
+    const looks = routesWith(() => ({ dash: [5, 5], opacity: 0.5, tube: { strength: 0.6 } }));
+    const strokes = pathsOf(paint({}, looks), "link");
+    expect(strokes.map((shape) => shape.dash)).toEqual(strokes.map(() => [5, 5]));
+    expect(strokes.map((shape) => shape.opacity)).toEqual(tubeStrokes(theme.route, 1.25, 0.6).map((stroke) => stroke.opacity * 0.5));
+  });
+
+  it("puts the current above the line, and moves its dashes with the time", () => {
+    const looks = routesWith((route) => (route.id === "link" ? { current: { color: "#fff", width: 3 } } : {}));
+    const currentAt = (state: Partial<PaintState>): PaintOutlined | undefined => pathsOf(paint(state, looks), "link").at(-1);
+    const still = { type: "shape", outline: { kind: "path", path: LINK.path }, stroke: "#fff", lineWidth: 3, dash: [TUBE_CURRENT.dash, TUBE_CURRENT.gap], dashOffset: 0, opacity: 1 };
+    expect(currentAt({})).toEqual(still);
+    expect(currentAt({ time: 0.3 })).toEqual({ ...still, dashOffset: currentOffset(0.3) });
+    // Below the zoom 1, the dashes keep their size on the screen.
+    expect(currentAt({ time: 0.3, zoom: 0.5 })).toMatchObject({ lineWidth: 6, dash: [TUBE_CURRENT.dash * 2, TUBE_CURRENT.gap * 2], dashOffset: currentOffset(0.3) * 2 });
+  });
+
+  it("gives a glow only to a text that is large enough on the screen", () => {
+    const looks = glowWith({ color: "#f0f", strength: 0.6 });
+    const textsAt = (zoom: number): PaintText[] => paint({ zoom }, looks).filter((shape): shape is PaintText => shape.type === "text");
+    const glowOf = (zoom: number, text: string): PaintText["glow"] => textsAt(zoom).find((shape) => shape.text === text)?.glow;
+    // The line of the card is 18 high, and the lines of the row are 10 high.
+    expect(glowOf(1, "Card")).toEqual(titleStrokes("#f0f", 18, 0.6));
+    expect(glowOf(1, "First line")).toBeUndefined();
+    expect(glowOf(SMALLEST_GLOW_LINE / 10, "First line")).toEqual(titleStrokes("#f0f", 10, 0.6));
+    expect(glowOf(0.8, "Card")).toBeUndefined();
+    expect(paint({}, glowWith({ color: "#f0f", strength: 0 }))).toEqual(paint());
   });
 });

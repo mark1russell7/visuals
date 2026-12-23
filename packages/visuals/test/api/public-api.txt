@@ -7,6 +7,7 @@
 ## . (build/index.d.ts): names
 
 CLICK_DISTANCE: build/highlight.chunk.d.ts#CLICK_DISTANCE
+DARK_TUBE_COLORS: build/tube.chunk.d.ts#DARK_TUBE_COLORS
 FIELD_OF_VIEW: build/extent.chunk.d.ts#FIELD_OF_VIEW
 FIT_MARGIN: build/extent.chunk.d.ts#FIT_MARGIN
 type Highlight: build/highlight.chunk.d.ts#Highlight
@@ -16,6 +17,7 @@ KEY_TURN: build/index.d.ts#KEY_TURN
 KEY_ZOOM: build/index.d.ts#KEY_ZOOM
 type KeyAction: build/index.d.ts#KeyAction
 type KeyOptions: build/index.d.ts#KeyOptions
+LIGHT_TUBE_COLORS: build/tube.chunk.d.ts#LIGHT_TUBE_COLORS
 type Lifetime: build/replay.chunk.d.ts#Lifetime
 type Move: build/index.d.ts#Move
 type MoveStep: build/index.d.ts#MoveStep
@@ -35,7 +37,14 @@ type StageExtent: build/extent.chunk.d.ts#StageExtent
 type StageLimits: build/extent.chunk.d.ts#StageLimits
 type StageTheme: build/theme.chunk.d.ts#StageTheme
 type StageView: build/extent.chunk.d.ts#StageView
+TUBE_CURRENT: build/tube.chunk.d.ts#TUBE_CURRENT
+TUBE_STRENGTH: build/tube.chunk.d.ts#TUBE_STRENGTH
 type TimeSpan: build/replay.chunk.d.ts#TimeSpan
+type TubeColor: build/tube.chunk.d.ts#TubeColor
+type TubeHue: build/tube.chunk.d.ts#TubeHue
+type TubeLayer: build/tube.chunk.d.ts#TubeLayer
+type TubeStroke: build/tube.chunk.d.ts#TubeStroke
+type TubeStrokeOptions: build/tube.chunk.d.ts#TubeStrokeOptions
 type ViewAngles: build/extent.chunk.d.ts#ViewAngles
 type ViewAxes: build/extent.chunk.d.ts#ViewAxes
 type ViewFrame: build/extent.chunk.d.ts#ViewFrame
@@ -50,6 +59,7 @@ changeIndex: build/replay.chunk.d.ts#changeIndex
 changeTimes: build/replay.chunk.d.ts#changeTimes
 clampPlace: build/extent.chunk.d.ts#clampPlace
 compareScenes: build/index.d.ts#compareScenes
+currentOffset: build/tube.chunk.d.ts#currentOffset
 easeInOut: build/index.d.ts#easeInOut
 fitDistance: build/extent.chunk.d.ts#fitDistance
 fitView: build/extent.chunk.d.ts#fitView
@@ -78,6 +88,11 @@ speedAt: build/extent.chunk.d.ts#speedAt
 stageLimits: build/extent.chunk.d.ts#stageLimits
 stageSupported: build/index.d.ts#stageSupported
 surfaceOf: build/extent.chunk.d.ts#surfaceOf
+titleStrokes: build/tube.chunk.d.ts#titleStrokes
+tubeCore: build/tube.chunk.d.ts#tubeCore
+tubeHalo: build/tube.chunk.d.ts#tubeHalo
+tubeStrength: build/tube.chunk.d.ts#tubeStrength
+tubeStrokes: build/tube.chunk.d.ts#tubeStrokes
 turnAcross: build/extent.chunk.d.ts#turnAcross
 turnBetween: build/extent.chunk.d.ts#turnBetween
 viewAxes: build/extent.chunk.d.ts#viewAxes
@@ -381,7 +396,9 @@ type LeaderOptions: build/leader.chunk.d.ts#LeaderOptions
 type LeaderPlace: build/leader.chunk.d.ts#LeaderPlace
 type LeaderSide: build/leader.chunk.d.ts#LeaderSide
 type StageLabel: build/labels.d.ts#StageLabel
+type TitlesGlow: build/labels.d.ts#TitlesGlow
 createLabels: build/labels.d.ts#createLabels
+glowTitles: build/labels.d.ts#glowTitles
 labelBox: build/place.chunk.d.ts#labelBox
 leaderLine: build/leader.chunk.d.ts#leaderLine
 leaderPlaces: build/leader.chunk.d.ts#leaderPlaces
@@ -451,6 +468,7 @@ type BoxLook: build/looks.chunk.d.ts#BoxLook
 type BoxMark: build/looks.chunk.d.ts#BoxMark
 type BoxRing: build/looks.chunk.d.ts#BoxRing
 COVER_GAIN: build/paint.chunk.d.ts#COVER_GAIN
+CURRENT_STEP: build/graph.d.ts#CURRENT_STEP
 DARK_PICTURE_THEME: build/looks.chunk.d.ts#DARK_PICTURE_THEME
 DOUBLE_CLICK_ZOOM: build/paint.chunk.d.ts#DOUBLE_CLICK_ZOOM
 FIT_PADDING: build/paint.chunk.d.ts#FIT_PADDING
@@ -470,6 +488,7 @@ type Insets: build/paint.chunk.d.ts#Insets
 KEEP_IN_VIEW: build/paint.chunk.d.ts#KEEP_IN_VIEW
 KEPT_GAP: build/paint.chunk.d.ts#KEPT_GAP
 LIGHT_PICTURE_THEME: build/looks.chunk.d.ts#LIGHT_PICTURE_THEME
+type LabelGlow: build/looks.chunk.d.ts#LabelGlow
 type LabelLeader: build/looks.chunk.d.ts#LabelLeader
 type LabelLook: build/looks.chunk.d.ts#LabelLook
 type LayoutPictureContent: build/graph.d.ts#LayoutPictureContent
@@ -510,11 +529,14 @@ type Pointers: build/graph.d.ts#Pointers
 type ReadyImage: build/graph.d.ts#ReadyImage
 type RecordState: build/looks.chunk.d.ts#RecordState
 type RevealOptions: build/paint.chunk.d.ts#RevealOptions
+type RouteCurrent: build/looks.chunk.d.ts#RouteCurrent
 type RouteEnd: build/looks.chunk.d.ts#RouteEnd
 type RouteLine: build/looks.chunk.d.ts#RouteLine
 type RouteLook: build/looks.chunk.d.ts#RouteLook
+type RouteTube: build/looks.chunk.d.ts#RouteTube
 SMALLEST_AREA: build/paint.chunk.d.ts#SMALLEST_AREA
 SMALLEST_BAR_LINE: build/looks.chunk.d.ts#SMALLEST_BAR_LINE
+SMALLEST_GLOW_LINE: build/looks.chunk.d.ts#SMALLEST_GLOW_LINE
 SMALLEST_NAMED_BOX: build/looks.chunk.d.ts#SMALLEST_NAMED_BOX
 SMALLEST_TEXT_LINE: build/looks.chunk.d.ts#SMALLEST_TEXT_LINE
 type SetPictureOptions: build/graph.d.ts#SetPictureOptions
@@ -13131,7 +13153,9 @@ interface CapacityOptions {
 }
 
 ### build/content.chunk.d.ts#CapacityTheme
-interface CapacityTheme extends StageTheme, CapacityColors {}
+interface CapacityTheme extends StageTheme, CapacityColors {
+  readonly glow?: readonly TubeLayer[] | undefined;
+}
 
 ### build/content.chunk.d.ts#createCapacity
 declare function createCapacity(marks: readonly CapacityMark[], options?: CapacityOptions): CapacityContent;
@@ -13645,6 +13669,9 @@ export declare function gltfObjects(objects: readonly Object3D[], name?: string)
 ### build/gltf.d.ts#sceneGltf
 export declare function sceneGltf(objects: readonly Object3D[], options?: GltfOptions): Promise<GltfFile>;
 
+### build/graph.d.ts#CURRENT_STEP
+export declare const CURRENT_STEP = 50;
+
 ### build/graph.d.ts#FOCUS_FADE
 export declare const FOCUS_FADE = .08;
 
@@ -13921,8 +13948,18 @@ interface StageLabel {
   readonly sides?: readonly LabelSide[] | undefined;
 }
 
+### build/labels.d.ts#TitlesGlow
+interface TitlesGlow {
+  readonly color: string;
+  readonly strength: number;
+  readonly kinds: readonly string[];
+}
+
 ### build/labels.d.ts#createLabels
 export declare function createLabels(container: HTMLElement, options: LabelsOptions): LabelsContent;
+
+### build/labels.d.ts#glowTitles
+export declare function glowTitles(layer: Pick<LabelsContent, "element">, glow: TitlesGlow | undefined): void;
 
 ### build/lanes-shape.chunk.d.ts#LANES_FAULT_CODES
 declare const LANES_FAULT_CODES: readonly ["number", "order", "size", "name", "group"];
@@ -14696,6 +14733,12 @@ interface FocusOptions {
 ### build/looks.chunk.d.ts#LIGHT_PICTURE_THEME
 declare const LIGHT_PICTURE_THEME: PictureTheme;
 
+### build/looks.chunk.d.ts#LabelGlow
+interface LabelGlow {
+  readonly color: string;
+  readonly strength: number;
+}
+
 ### build/looks.chunk.d.ts#LabelLeader
 interface LabelLeader {
   readonly color: string;
@@ -14710,6 +14753,7 @@ interface LabelLook {
   readonly color: string;
   readonly opacity?: number | undefined;
   readonly halo?: string | undefined;
+  readonly glow?: LabelGlow | undefined;
   readonly as?: "text" | "bars" | undefined;
   readonly least?: number | undefined;
   readonly boxed?: {
@@ -14789,6 +14833,12 @@ interface RecordState {
   readonly container: boolean;
 }
 
+### build/looks.chunk.d.ts#RouteCurrent
+interface RouteCurrent {
+  readonly color: string;
+  readonly width: number;
+}
+
 ### build/looks.chunk.d.ts#RouteEnd
 interface RouteEnd {
   readonly shape: "arrow" | "dot";
@@ -14809,10 +14859,22 @@ interface RouteLook {
   readonly opacity?: number | undefined;
   readonly start?: RouteEnd | undefined;
   readonly end?: RouteEnd | undefined;
+  readonly tube?: RouteTube | undefined;
+  readonly current?: RouteCurrent | undefined;
+}
+
+### build/looks.chunk.d.ts#RouteTube
+interface RouteTube {
+  readonly strength: number;
+  readonly core?: string | undefined;
+  readonly halos?: number | undefined;
 }
 
 ### build/looks.chunk.d.ts#SMALLEST_BAR_LINE
 declare const SMALLEST_BAR_LINE = 2.5;
+
+### build/looks.chunk.d.ts#SMALLEST_GLOW_LINE
+declare const SMALLEST_GLOW_LINE = 16;
 
 ### build/looks.chunk.d.ts#SMALLEST_NAMED_BOX
 declare const SMALLEST_NAMED_BOX = 48;
@@ -15390,6 +15452,7 @@ interface PaintOutlined {
   readonly stroke?: string | undefined;
   readonly lineWidth?: number | undefined;
   readonly dash?: readonly number[] | undefined;
+  readonly dashOffset?: number | undefined;
   readonly opacity: number;
   readonly image?: PaintImage | undefined;
   readonly box?: string | undefined;
@@ -15408,6 +15471,7 @@ interface PaintState {
   readonly covered?: readonly Rect[] | undefined;
   readonly measure?: ((font: string, text: string) => number) | undefined;
   readonly fade?: ((key: string, goal: number) => number) | undefined;
+  readonly time?: number | undefined;
 }
 
 ### build/paint.chunk.d.ts#PaintText
@@ -15423,6 +15487,7 @@ interface PaintText {
     readonly color: string;
     readonly width: number;
   } | undefined;
+  readonly glow?: readonly TubeStroke[] | undefined;
   readonly opacity: number;
   readonly scale?: number | undefined;
 }
@@ -15457,6 +15522,7 @@ interface PictureFrame {
   readonly pixelRatio: number;
   readonly seconds: number;
   readonly settle: boolean;
+  readonly wait?: ((ms: number) => void) | undefined;
 }
 
 ### build/paint.chunk.d.ts#PictureMove
@@ -17052,6 +17118,68 @@ export declare function checkTour(stops: readonly TourStop[]): readonly TourFaul
 
 ### build/tour.d.ts#createTour
 export declare function createTour<T extends TourStop>(container: HTMLElement, options: TourOptions<T>): TourView<T>;
+
+### build/tube.chunk.d.ts#DARK_TUBE_COLORS
+declare const DARK_TUBE_COLORS: Readonly<Record<TubeHue, TubeColor>>;
+
+### build/tube.chunk.d.ts#LIGHT_TUBE_COLORS
+declare const LIGHT_TUBE_COLORS: Readonly<Record<TubeHue, TubeColor>>;
+
+### build/tube.chunk.d.ts#TUBE_CURRENT
+declare const TUBE_CURRENT: {
+  readonly dash: 2;
+  readonly gap: 26;
+  readonly seconds: 1.1;
+};
+
+### build/tube.chunk.d.ts#TUBE_STRENGTH
+declare const TUBE_STRENGTH = .6;
+
+### build/tube.chunk.d.ts#TubeColor
+interface TubeColor {
+  readonly line: string;
+  readonly title: string;
+}
+
+### build/tube.chunk.d.ts#TubeHue
+type TubeHue = "cyan" | "pink" | "amber";
+
+### build/tube.chunk.d.ts#TubeLayer
+interface TubeLayer {
+  readonly scale: number;
+  readonly opacity: number;
+}
+
+### build/tube.chunk.d.ts#TubeStroke
+interface TubeStroke {
+  readonly color: string;
+  readonly width: number;
+  readonly opacity: number;
+}
+
+### build/tube.chunk.d.ts#TubeStrokeOptions
+interface TubeStrokeOptions {
+  readonly core?: string | undefined;
+  readonly halos?: number | undefined;
+}
+
+### build/tube.chunk.d.ts#currentOffset
+declare function currentOffset(seconds: number): number;
+
+### build/tube.chunk.d.ts#titleStrokes
+declare function titleStrokes(color: string, height: number, strength: number): readonly TubeStroke[];
+
+### build/tube.chunk.d.ts#tubeCore
+declare function tubeCore(strength: number): TubeLayer | undefined;
+
+### build/tube.chunk.d.ts#tubeHalo
+declare function tubeHalo(strength: number, most?: number): readonly TubeLayer[];
+
+### build/tube.chunk.d.ts#tubeStrength
+declare function tubeStrength(strength: number): number;
+
+### build/tube.chunk.d.ts#tubeStrokes
+declare function tubeStrokes(color: string, width: number, strength: number, options?: TubeStrokeOptions): readonly TubeStroke[];
 
 ### build/types.chunk.d.ts#GlobeArea
 interface GlobeArea<P> {

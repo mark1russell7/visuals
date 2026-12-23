@@ -22,7 +22,8 @@ import type { Highlight } from "../highlight.ts";
 import { LEADER_GAP, LEADER_REACH, placeLeader, type LeaderPlace } from "../labels/leader.ts";
 import { placeBetween, touchesCovered } from "./covered.ts";
 import { boxFocus, FOCUS_OPACITY, routeFocus, type FocusLevel, type PictureFocus } from "./focus.ts";
-import { lookUnit, MOST_KEPT_LINE, type BoxLook, type LabelLeader, type LabelLook, type PictureLooks, type RecordState, type RouteEnd, type RouteLook } from "./looks.ts";
+import { currentOffset, titleStrokes, TUBE_CURRENT, tubeStrokes, type TubeStroke } from "../tube.ts";
+import { lookUnit, MOST_KEPT_LINE, SMALLEST_GLOW_LINE, type BoxLook, type LabelLeader, type LabelLook, type PictureLooks, type RecordState, type RouteEnd, type RouteLook } from "./looks.ts";
 import { routeLine, type PictureIndex, type PictureRecord } from "./records.ts";
 
 /** The outline of a shape of a paint list, in the unit of the picture. */
@@ -56,6 +57,8 @@ export interface PaintOutlined {
   readonly lineWidth?: number | undefined;
   /** The lengths of the dashes and the gaps of the line, in the unit of the picture. */
   readonly dash?: readonly number[] | undefined;
+  /** The offset of the dashes, in the unit of the picture. Only the current of a route has it: its dashes move with the time. */
+  readonly dashOffset?: number | undefined;
   /** The share of its color that the shape keeps, above 0 and to 1. */
   readonly opacity: number;
   /**
@@ -84,6 +87,8 @@ export interface PaintText {
   readonly fill: string;
   /** A line around each letter, below the letters. Its width is in the unit of the picture. */
   readonly halo?: { readonly color: string; readonly width: number } | undefined;
+  /** The strokes of the glow of a title, above the halo and below the letters. Each width is in the unit of the picture, after the factor `scale`. */
+  readonly glow?: readonly TubeStroke[] | undefined;
   /** The share of its color that the text keeps, above 0 and to 1. */
   readonly opacity: number;
   /**
@@ -123,6 +128,8 @@ export interface PaintState {
    * A content gives a function that goes to the goal with time. Without it, the share is the goal.
    */
   readonly fade?: ((key: string, goal: number) => number) | undefined;
+  /** The time of the current of the routes, in seconds. Without it, the dashes of a current are at their first places. */
+  readonly time?: number | undefined;
 }
 
 /** The key of the labels that name no record, for `fade`. */
@@ -439,8 +446,15 @@ function largerRect(box: Rect, plate: Rect): Rect {
   });
 }
 
+/** This function gives the glow of a text as a part of its shape. `tall` is the height of a line in the unit of the picture. A small text stays plain. */
+function glowOf(look: LabelLook, tall: number, zoom: number): Pick<PaintText, "glow"> {
+  if (look.glow === undefined || tall * zoom < SMALLEST_GLOW_LINE) return {};
+  const glow = titleStrokes(look.glow.color, tall, look.glow.strength);
+  return glow.length === 0 ? {} : { glow };
+}
+
 /** This function adds the texts of a label that keeps a height on the screen. `rect` is the rectangle of its lines. */
-function addKept(shapes: PaintShape[], kept: KeptLabel, rect: Rect): void {
+function addKept(shapes: PaintShape[], kept: KeptLabel, rect: Rect, zoom: number): void {
   const { label, look, scale, opacity } = kept;
   const tall = label.lineHeight * scale;
   const halo = look.halo === undefined ? undefined : { color: look.halo, width: tall * HALO_WIDTH };
@@ -449,12 +463,12 @@ function addKept(shapes: PaintShape[], kept: KeptLabel, rect: Rect): void {
   for (let i = 0; i < label.lines.length; i++) {
     const text = label.lines[i]!;
     if (text.trim() === "") continue;
-    shapes.push({ type: "text", text, x, y: rect.y + (i + 0.5) * tall, font: label.font, align: label.align ?? "left", fill: look.color, halo, opacity, scale });
+    shapes.push({ type: "text", text, x, y: rect.y + (i + 0.5) * tall, font: label.font, align: label.align ?? "left", fill: look.color, halo, ...glowOf(look, tall, zoom), opacity, scale });
   }
 }
 
 /** This function adds the shapes of a label: one text or one bar for each line that is not empty. */
-function addLabel(shapes: PaintShape[], label: PictureLabel, look: LabelLook, share: number, measure: PaintState["measure"]): void {
+function addLabel(shapes: PaintShape[], label: PictureLabel, look: LabelLook, share: number, measure: PaintState["measure"], zoom: number): void {
   const opacity = Math.min(1, (look.opacity ?? 1) * share);
   if (!(opacity > 0)) return;
   const align = label.align ?? "left";
@@ -465,7 +479,7 @@ function addLabel(shapes: PaintShape[], label: PictureLabel, look: LabelLook, sh
     const y = label.y + (i + 0.5) * label.lineHeight;
     if (look.as !== "bars") {
       const halo = look.halo === undefined ? undefined : { color: look.halo, width: label.lineHeight * HALO_WIDTH };
-      shapes.push({ type: "text", text, x: label.x + left * label.w, y, font: label.font, align, fill: look.color, halo, opacity });
+      shapes.push({ type: "text", text, x: label.x + left * label.w, y, font: label.font, align, fill: look.color, halo, ...glowOf(look, label.lineHeight, zoom), opacity });
       continue;
     }
     const measured = measure === undefined ? label.w : measure(label.font, text);
@@ -502,12 +516,18 @@ function addEnd(shapes: PaintShape[], at: PathTangent, out: 1 | -1, end: RouteEn
   shapes.push({ type: "shape", outline: { kind: "path", path }, stroke, lineWidth, opacity });
 }
 
-/** This function adds the shapes of a route: its line, and the signs at its ends. */
-function addRoute(shapes: PaintShape[], route: PictureRoute, look: RouteLook, unit: number, share: number): void {
+/** This function adds the shapes of a route: its line or the strokes of its tube, its current, and the signs at its ends. */
+function addRoute(shapes: PaintShape[], route: PictureRoute, look: RouteLook, unit: number, share: number, time: number): void {
   const opacity = Math.min(1, (look.opacity ?? 1) * share);
   if (!(opacity > 0)) return;
   const lineWidth = (look.width ?? 1.25) * unit;
-  shapes.push({ type: "shape", outline: { kind: "path", path: route.path }, stroke: look.stroke, lineWidth, dash: dashOf(look.dash, unit), opacity });
+  const outline: PaintOutline = { kind: "path", path: route.path };
+  const dash = dashOf(look.dash, unit);
+  if (look.tube === undefined) shapes.push({ type: "shape", outline, stroke: look.stroke, lineWidth, dash, opacity });
+  else for (const stroke of tubeStrokes(look.stroke, lineWidth, look.tube.strength, look.tube)) shapes.push({ type: "shape", outline, stroke: stroke.color, lineWidth: stroke.width, dash, opacity: opacity * stroke.opacity });
+  if (look.current !== undefined) {
+    shapes.push({ type: "shape", outline, stroke: look.current.color, lineWidth: look.current.width * unit, dash: [TUBE_CURRENT.dash * unit, TUBE_CURRENT.gap * unit], dashOffset: currentOffset(time) * unit, opacity });
+  }
   if (look.start !== undefined) addEnd(shapes, pathStart(route.path), -1, look.start, look.stroke, lineWidth, unit, opacity);
   if (look.end !== undefined) addEnd(shapes, pathEnd(route.path), 1, look.end, look.stroke, lineWidth, unit, opacity);
 }
@@ -558,7 +578,7 @@ export function paintPicture<T>(index: PictureIndex, looks: PictureLooks<T>, the
     if (scale > 1) {
       const opacity = Math.min(1, (look.opacity ?? 1) * share);
       if (opacity > 0) kept.push({ label, look, scale, opacity, highlight, area, of: of?.() });
-    } else if (inView(label)) addLabel(shapes, label, look, share, measure);
+    } else if (inView(label)) addLabel(shapes, label, look, share, measure, zoom);
   };
 
   const containers: PaintShape[] = [];
@@ -598,7 +618,7 @@ export function paintPicture<T>(index: PictureIndex, looks: PictureLooks<T>, the
     const look = looks.route(route, routeIs, theme);
     if (look === undefined) continue;
     const share = shareOf(recordKey("route", route.id), routeIs.focus);
-    if (shown) addRoute(routeIs.focus === "in" || routeIs.highlight > 0 ? front : back, route, look, unit, share);
+    if (shown) addRoute(routeIs.focus === "in" || routeIs.highlight > 0 ? front : back, route, look, unit, share, state.time ?? 0);
     const record: PictureRecord = { type: "route", id: route.id, route };
     for (const label of labels) if (near(label)) place(routeLabels, label, looks.label(label, routeIs, theme, record), share, routeIs.highlight, 0);
   }
@@ -678,7 +698,7 @@ export function paintPicture<T>(index: PictureIndex, looks: PictureLooks<T>, the
         // The larger box has the paint of the box, so the box at its place has none.
         for (const shape of of.shapes) replaced.add(shape);
       }
-      addKept(layer, item, { ...text, x: text.x + placed.x - plate.x, y: text.y + placed.y - plate.y });
+      addKept(layer, item, { ...text, x: text.x + placed.x - plate.x, y: text.y + placed.y - plate.y }, zoom);
     };
     for (const plan of plans) {
       const { item, of } = plan;
@@ -743,7 +763,7 @@ export function paintPicture<T>(index: PictureIndex, looks: PictureLooks<T>, the
         const radius = (of.look.radius ?? 0) * item.scale;
         if (opacity > 0) addFrame(top, (more) => roundRect(at.box, radius, more), of.look, unit, opacity, of.box.id);
       }
-      addKept(top, item, { ...plan.text, x: at.box.x + plan.text.x - plan.plate.x, y: at.box.y + plan.text.y - plan.plate.y });
+      addKept(top, item, { ...plan.text, x: at.box.x + plan.text.x - plan.plate.x, y: at.box.y + plan.text.y - plan.plate.y }, zoom);
       return true;
     };
 
@@ -761,7 +781,7 @@ export function paintPicture<T>(index: PictureIndex, looks: PictureLooks<T>, the
       }
       // A box with no room for its larger size stays as it is, with its name at its place.
       // With `clear`, the name at its place is too small to read, so it has no paint.
-      if (of !== undefined && item.look.clear !== true && inView(item.label)) addLabel(small, item.label, item.look, of.share, measure);
+      if (of !== undefined && item.look.clear !== true && inView(item.label)) addLabel(small, item.label, item.look, of.share, measure, zoom);
     }
   }
   const all = containers.concat(back, front, leaves, routeLabels, free, small, top, over);
