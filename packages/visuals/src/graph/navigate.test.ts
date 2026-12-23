@@ -237,6 +237,23 @@ describe("the page", () => {
     expect(writes).toBe(0);
   });
 
+  it("counts with the meter of a provider that starts after the gestures", () => {
+    const { meter, points } = fakeMeter();
+    let started = false;
+    start({
+      telemetry: {
+        get meter() {
+          return started ? meter : undefined;
+        },
+      },
+    });
+    wheel({ deltaY: 1 });
+    expect(points).toEqual([]);
+    started = true;
+    wheel({ deltaY: 1 });
+    expect(points.length).toBe(1);
+  });
+
   it("counts each step that changed the view by its gesture", () => {
     const { meter, points } = fakeMeter();
     start({ telemetry: { meter } });

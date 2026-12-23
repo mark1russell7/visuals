@@ -35,13 +35,23 @@ export type DragEnd = "release" | "cancel" | "removed" | "fault";
 
 /** The meter of the gestures. An OpenTelemetry meter with the scope `CAMERA_SCOPE` fits, and also the result of `chartTelemetry` of `./charts/otel`. */
 export interface CameraTelemetry {
+  /** Each count reads this property. Thus a getter can give the meter of a provider that starts after the gestures. */
   readonly meter?: ChartMeter | undefined;
 }
 
 /** This function gives a function that adds one to a counter. An error of the telemetry does not stop a gesture. */
 function counterOf(telemetry: CameraTelemetry | undefined, name: string, unit: string, description: string): (attributes: ChartAttributes) => void {
-  const counter: ChartCounter | undefined = safe(() => telemetry?.meter?.createCounter(name, { unit, description }));
-  return (attributes) => void safe(() => counter?.add(1, attributes));
+  let meter: ChartMeter | undefined;
+  let counter: ChartCounter | undefined;
+  return (attributes) =>
+    void safe(() => {
+      const now = telemetry?.meter;
+      if (now !== meter) {
+        counter = now?.createCounter(name, { unit, description });
+        meter = now;
+      }
+      counter?.add(1, attributes);
+    });
 }
 
 /** This function gives the function that counts the steps of a camera. */

@@ -25,6 +25,7 @@ The package has the entries and the five style sheets of this list:
 - The entry `/floor` has the panels on the floor of a stage: HTML that lies next to a mark, with a line to the mark. The layer needs a browser. Its pure functions run in Node.
 - The file `/floor.css` is the style sheet of the panels.
 - The entry `/graph` has the stage of a flat picture, for example a graph of boxes and edges. It does not need `three`.
+- The entry `/graph/canvas` has only the camera and the gestures of `/graph`, for a page that draws its own elements.
 - The entry `/slabs` has a board of slabs as data, its probe, its views and its still picture as SVG. It does not need `three`.
 - The entry `/orbits` has the marks that move around a ball, and a title that rolls. It also needs `three`.
 - The entry `/gltf` gives a scene as a file of glTF 2.0, for a different 3D program. It also needs `three`.
@@ -61,7 +62,7 @@ These records have one shape of rows each:
 npm install @mark1russell7/visuals three
 ```
 
-A package that uses only the entries `.`, `/marks`, `/capacity`, `/lens`, `/zoom`, `/tour`, `/scrubber`, `/graph`, `/slabs` and `/charts` does not install `three`.
+A package that uses only the entries `.`, `/marks`, `/capacity`, `/lens`, `/zoom`, `/tour`, `/scrubber`, `/graph`, `/graph/canvas`, `/slabs` and `/charts` does not install `three`.
 
 ## A stage
 
@@ -1361,7 +1362,7 @@ canvas.addEventListener("pointerup", (event) => {
 The page keeps the view, for example in a signal. Thus the functions fit each framework.
 
 ```ts
-import { UNIT_VIEW, createDrags, dragElement, navigateCanvas, viewTransform } from "@mark1russell7/visuals/graph";
+import { UNIT_VIEW, createDrags, dragElement, navigateCanvas, viewTransform } from "@mark1russell7/visuals/graph/canvas";
 
 let view = UNIT_VIEW;
 let start = { x: 0, y: 0 };

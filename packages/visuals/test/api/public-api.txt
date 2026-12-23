@@ -467,34 +467,34 @@ type BoxImage: build/looks.chunk.d.ts#BoxImage
 type BoxLook: build/looks.chunk.d.ts#BoxLook
 type BoxMark: build/looks.chunk.d.ts#BoxMark
 type BoxRing: build/looks.chunk.d.ts#BoxRing
-CAMERA_ATTRIBUTES: build/graph.d.ts#CAMERA_ATTRIBUTES
-CAMERA_METRICS: build/graph.d.ts#CAMERA_METRICS
-CAMERA_SCOPE: build/graph.d.ts#CAMERA_SCOPE
-COVER_GAIN: build/paint.chunk.d.ts#COVER_GAIN
+CAMERA_ATTRIBUTES: build/navigate.chunk.d.ts#CAMERA_ATTRIBUTES
+CAMERA_METRICS: build/navigate.chunk.d.ts#CAMERA_METRICS
+CAMERA_SCOPE: build/navigate.chunk.d.ts#CAMERA_SCOPE
+COVER_GAIN: build/camera.chunk.d.ts#COVER_GAIN
 CURRENT_STEP: build/graph.d.ts#CURRENT_STEP
-type CameraGesture: build/graph.d.ts#CameraGesture
-type CameraTelemetry: build/graph.d.ts#CameraTelemetry
-type CanvasNavigationOptions: build/graph.d.ts#CanvasNavigationOptions
+type CameraGesture: build/navigate.chunk.d.ts#CameraGesture
+type CameraTelemetry: build/navigate.chunk.d.ts#CameraTelemetry
+type CanvasNavigationOptions: build/navigate.chunk.d.ts#CanvasNavigationOptions
 DARK_PICTURE_THEME: build/looks.chunk.d.ts#DARK_PICTURE_THEME
 DOUBLE_CLICK_ZOOM: build/paint.chunk.d.ts#DOUBLE_CLICK_ZOOM
-type DragElementOptions: build/graph.d.ts#DragElementOptions
-type DragEnd: build/graph.d.ts#DragEnd
-type DragFrame: build/graph.d.ts#DragFrame
-FIT_PADDING: build/paint.chunk.d.ts#FIT_PADDING
+type DragElementOptions: build/navigate.chunk.d.ts#DragElementOptions
+type DragEnd: build/navigate.chunk.d.ts#DragEnd
+type DragFrame: build/navigate.chunk.d.ts#DragFrame
+FIT_PADDING: build/camera.chunk.d.ts#FIT_PADDING
 FOCUS_FADE: build/graph.d.ts#FOCUS_FADE
 FOCUS_OPACITY: build/looks.chunk.d.ts#FOCUS_OPACITY
 FREE_LABELS: build/paint.chunk.d.ts#FREE_LABELS
-type FitOptions: build/paint.chunk.d.ts#FitOptions
+type FitOptions: build/camera.chunk.d.ts#FitOptions
 type FocusLevel: build/looks.chunk.d.ts#FocusLevel
 type FocusOptions: build/looks.chunk.d.ts#FocusOptions
-type FrameOptions: build/paint.chunk.d.ts#FrameOptions
+type FrameOptions: build/camera.chunk.d.ts#FrameOptions
 HALO_WIDTH: build/paint.chunk.d.ts#HALO_WIDTH
 type ImageSource: build/graph.d.ts#ImageSource
 type ImageState: build/graph.d.ts#ImageState
 type ImageStore: build/graph.d.ts#ImageStore
 type ImageStoreOptions: build/graph.d.ts#ImageStoreOptions
-type Insets: build/paint.chunk.d.ts#Insets
-KEEP_IN_VIEW: build/paint.chunk.d.ts#KEEP_IN_VIEW
+type Insets: build/camera.chunk.d.ts#Insets
+KEEP_IN_VIEW: build/camera.chunk.d.ts#KEEP_IN_VIEW
 KEPT_GAP: build/paint.chunk.d.ts#KEPT_GAP
 LIGHT_PICTURE_THEME: build/looks.chunk.d.ts#LIGHT_PICTURE_THEME
 type LabelGlow: build/looks.chunk.d.ts#LabelGlow
@@ -516,36 +516,36 @@ type PickOptions: build/graph.d.ts#PickOptions
 type PictureAim: build/paint.chunk.d.ts#PictureAim
 type PictureContent: build/paint.chunk.d.ts#PictureContent
 type PictureContentOptions: build/graph.d.ts#PictureContentOptions
-type PictureDrag: build/graph.d.ts#PictureDrag
-type PictureDrags: build/graph.d.ts#PictureDrags
+type PictureDrag: build/navigate.chunk.d.ts#PictureDrag
+type PictureDrags: build/navigate.chunk.d.ts#PictureDrags
 type PictureFocus: build/looks.chunk.d.ts#PictureFocus
 type PictureFrame: build/paint.chunk.d.ts#PictureFrame
 type PictureIndex: build/looks.chunk.d.ts#PictureIndex
 type PictureKeyAction: build/graph.d.ts#PictureKeyAction
 type PictureKeyOptions: build/graph.d.ts#PictureKeyOptions
 type PictureLooks: build/looks.chunk.d.ts#PictureLooks
-type PictureMove: build/paint.chunk.d.ts#PictureMove
-type PictureMoveStep: build/paint.chunk.d.ts#PictureMoveStep
+type PictureMove: build/camera.chunk.d.ts#PictureMove
+type PictureMoveStep: build/camera.chunk.d.ts#PictureMoveStep
 type PicturePick: build/paint.chunk.d.ts#PicturePick
 type PictureRecord: build/looks.chunk.d.ts#PictureRecord
 type PictureStage: build/paint.chunk.d.ts#PictureStage
 type PictureStageOptions: build/paint.chunk.d.ts#PictureStageOptions
 type PictureTheme: build/looks.chunk.d.ts#PictureTheme
-type PictureView: build/paint.chunk.d.ts#PictureView
+type PictureView: build/camera.chunk.d.ts#PictureView
 type PlainLookOptions: build/looks.chunk.d.ts#PlainLookOptions
 type PointerMoveResult: build/graph.d.ts#PointerMoveResult
-type PointerPair: build/paint.chunk.d.ts#PointerPair
+type PointerPair: build/camera.chunk.d.ts#PointerPair
 type PointerUpResult: build/graph.d.ts#PointerUpResult
 type Pointers: build/graph.d.ts#Pointers
 type ReadyImage: build/graph.d.ts#ReadyImage
 type RecordState: build/looks.chunk.d.ts#RecordState
-type RevealOptions: build/paint.chunk.d.ts#RevealOptions
+type RevealOptions: build/camera.chunk.d.ts#RevealOptions
 type RouteCurrent: build/looks.chunk.d.ts#RouteCurrent
 type RouteEnd: build/looks.chunk.d.ts#RouteEnd
 type RouteLine: build/looks.chunk.d.ts#RouteLine
 type RouteLook: build/looks.chunk.d.ts#RouteLook
 type RouteTube: build/looks.chunk.d.ts#RouteTube
-SMALLEST_AREA: build/paint.chunk.d.ts#SMALLEST_AREA
+SMALLEST_AREA: build/camera.chunk.d.ts#SMALLEST_AREA
 SMALLEST_BAR_LINE: build/looks.chunk.d.ts#SMALLEST_BAR_LINE
 SMALLEST_GLOW_LINE: build/looks.chunk.d.ts#SMALLEST_GLOW_LINE
 SMALLEST_NAMED_BOX: build/looks.chunk.d.ts#SMALLEST_NAMED_BOX
@@ -553,13 +553,13 @@ SMALLEST_TEXT_LINE: build/looks.chunk.d.ts#SMALLEST_TEXT_LINE
 type SetPictureOptions: build/graph.d.ts#SetPictureOptions
 TOUCH_CLICK_DISTANCE: build/graph.d.ts#TOUCH_CLICK_DISTANCE
 TOUCH_PICK_SLACK: build/paint.chunk.d.ts#TOUCH_PICK_SLACK
-UNIT_VIEW: build/paint.chunk.d.ts#UNIT_VIEW
+UNIT_VIEW: build/camera.chunk.d.ts#UNIT_VIEW
 VIEW_MARGIN: build/paint.chunk.d.ts#VIEW_MARGIN
-WHEEL_LINE: build/paint.chunk.d.ts#WHEEL_LINE
-WHEEL_PINCH: build/paint.chunk.d.ts#WHEEL_PINCH
-WHEEL_SPEED: build/paint.chunk.d.ts#WHEEL_SPEED
-ZOOM_LIMITS: build/paint.chunk.d.ts#ZOOM_LIMITS
-type ZoomLimits: build/paint.chunk.d.ts#ZoomLimits
+WHEEL_LINE: build/camera.chunk.d.ts#WHEEL_LINE
+WHEEL_PINCH: build/camera.chunk.d.ts#WHEEL_PINCH
+WHEEL_SPEED: build/camera.chunk.d.ts#WHEEL_SPEED
+ZOOM_LIMITS: build/camera.chunk.d.ts#ZOOM_LIMITS
+type ZoomLimits: build/camera.chunk.d.ts#ZoomLimits
 aimAll: build/paint.chunk.d.ts#aimAll
 aimLive: build/paint.chunk.d.ts#aimLive
 aimRects: build/paint.chunk.d.ts#aimRects
@@ -567,51 +567,106 @@ aimReveal: build/paint.chunk.d.ts#aimReveal
 boxDistance: build/graph.d.ts#boxDistance
 boxFocus: build/looks.chunk.d.ts#boxFocus
 boxState: build/paint.chunk.d.ts#boxState
-clampZoom: build/paint.chunk.d.ts#clampZoom
-coverArea: build/paint.chunk.d.ts#coverArea
-createDrags: build/graph.d.ts#createDrags
+clampZoom: build/camera.chunk.d.ts#clampZoom
+coverArea: build/camera.chunk.d.ts#coverArea
+createDrags: build/navigate.chunk.d.ts#createDrags
 createImageStore: build/graph.d.ts#createImageStore
 createPictureContent: build/graph.d.ts#createPictureContent
 createPictureStage: build/paint.chunk.d.ts#createPictureStage
-dragElement: build/graph.d.ts#dragElement
+dragElement: build/navigate.chunk.d.ts#dragElement
 drawShapes: build/graph.d.ts#drawShapes
-fitRect: build/paint.chunk.d.ts#fitRect
+fitRect: build/camera.chunk.d.ts#fitRect
 focusOf: build/looks.chunk.d.ts#focusOf
-frameRects: build/paint.chunk.d.ts#frameRects
-freeArea: build/paint.chunk.d.ts#freeArea
+frameRects: build/camera.chunk.d.ts#frameRects
+freeArea: build/camera.chunk.d.ts#freeArea
 imageRect: build/graph.d.ts#imageRect
 indexPicture: build/looks.chunk.d.ts#indexPicture
-keepRect: build/paint.chunk.d.ts#keepRect
+keepRect: build/camera.chunk.d.ts#keepRect
 loadImage: build/graph.d.ts#loadImage
 lookUnit: build/looks.chunk.d.ts#lookUnit
-navigateCanvas: build/graph.d.ts#navigateCanvas
+navigateCanvas: build/navigate.chunk.d.ts#navigateCanvas
 paintPicture: build/paint.chunk.d.ts#paintPicture
-panView: build/paint.chunk.d.ts#panView
+panView: build/camera.chunk.d.ts#panView
 pickRecord: build/graph.d.ts#pickRecord
 pictureKeyAction: build/graph.d.ts#pictureKeyAction
-pictureMoveAt: build/paint.chunk.d.ts#pictureMoveAt
-pinchView: build/paint.chunk.d.ts#pinchView
+pictureMoveAt: build/camera.chunk.d.ts#pictureMoveAt
+pinchView: build/camera.chunk.d.ts#pinchView
 plainLooks: build/looks.chunk.d.ts#plainLooks
 pointerCancel: build/graph.d.ts#pointerCancel
 pointerDown: build/graph.d.ts#pointerDown
 pointerMove: build/graph.d.ts#pointerMove
 pointerUp: build/graph.d.ts#pointerUp
 recordKey: build/paint.chunk.d.ts#recordKey
-rectToScreen: build/paint.chunk.d.ts#rectToScreen
-revealRects: build/paint.chunk.d.ts#revealRects
+rectToScreen: build/camera.chunk.d.ts#rectToScreen
+revealRects: build/camera.chunk.d.ts#revealRects
 routeFocus: build/looks.chunk.d.ts#routeFocus
 routeLine: build/looks.chunk.d.ts#routeLine
 routeState: build/paint.chunk.d.ts#routeState
-showsRect: build/paint.chunk.d.ts#showsRect
+showsRect: build/camera.chunk.d.ts#showsRect
 stackPictureContents: build/graph.d.ts#stackPictureContents
-toPicture: build/paint.chunk.d.ts#toPicture
-toScreen: build/paint.chunk.d.ts#toScreen
-viewAt: build/paint.chunk.d.ts#viewAt
-viewBetween: build/paint.chunk.d.ts#viewBetween
-viewTransform: build/paint.chunk.d.ts#viewTransform
-wheelFactor: build/paint.chunk.d.ts#wheelFactor
-zoomLimitsFor: build/paint.chunk.d.ts#zoomLimitsFor
-zoomView: build/paint.chunk.d.ts#zoomView
+toPicture: build/camera.chunk.d.ts#toPicture
+toScreen: build/camera.chunk.d.ts#toScreen
+viewAt: build/camera.chunk.d.ts#viewAt
+viewBetween: build/camera.chunk.d.ts#viewBetween
+viewTransform: build/camera.chunk.d.ts#viewTransform
+wheelFactor: build/camera.chunk.d.ts#wheelFactor
+zoomLimitsFor: build/camera.chunk.d.ts#zoomLimitsFor
+zoomView: build/camera.chunk.d.ts#zoomView
+
+## ./graph/canvas (build/graph/canvas.d.ts): names
+
+CAMERA_ATTRIBUTES: build/navigate.chunk.d.ts#CAMERA_ATTRIBUTES
+CAMERA_METRICS: build/navigate.chunk.d.ts#CAMERA_METRICS
+CAMERA_SCOPE: build/navigate.chunk.d.ts#CAMERA_SCOPE
+COVER_GAIN: build/camera.chunk.d.ts#COVER_GAIN
+type CameraGesture: build/navigate.chunk.d.ts#CameraGesture
+type CameraTelemetry: build/navigate.chunk.d.ts#CameraTelemetry
+type CanvasNavigationOptions: build/navigate.chunk.d.ts#CanvasNavigationOptions
+type DragElementOptions: build/navigate.chunk.d.ts#DragElementOptions
+type DragEnd: build/navigate.chunk.d.ts#DragEnd
+type DragFrame: build/navigate.chunk.d.ts#DragFrame
+FIT_PADDING: build/camera.chunk.d.ts#FIT_PADDING
+type FitOptions: build/camera.chunk.d.ts#FitOptions
+type FrameOptions: build/camera.chunk.d.ts#FrameOptions
+type Insets: build/camera.chunk.d.ts#Insets
+KEEP_IN_VIEW: build/camera.chunk.d.ts#KEEP_IN_VIEW
+type PictureDrag: build/navigate.chunk.d.ts#PictureDrag
+type PictureDrags: build/navigate.chunk.d.ts#PictureDrags
+type PictureMove: build/camera.chunk.d.ts#PictureMove
+type PictureMoveStep: build/camera.chunk.d.ts#PictureMoveStep
+type PictureView: build/camera.chunk.d.ts#PictureView
+type PointerPair: build/camera.chunk.d.ts#PointerPair
+type RevealOptions: build/camera.chunk.d.ts#RevealOptions
+SMALLEST_AREA: build/camera.chunk.d.ts#SMALLEST_AREA
+UNIT_VIEW: build/camera.chunk.d.ts#UNIT_VIEW
+WHEEL_LINE: build/camera.chunk.d.ts#WHEEL_LINE
+WHEEL_PINCH: build/camera.chunk.d.ts#WHEEL_PINCH
+WHEEL_SPEED: build/camera.chunk.d.ts#WHEEL_SPEED
+ZOOM_LIMITS: build/camera.chunk.d.ts#ZOOM_LIMITS
+type ZoomLimits: build/camera.chunk.d.ts#ZoomLimits
+clampZoom: build/camera.chunk.d.ts#clampZoom
+coverArea: build/camera.chunk.d.ts#coverArea
+createDrags: build/navigate.chunk.d.ts#createDrags
+dragElement: build/navigate.chunk.d.ts#dragElement
+fitRect: build/camera.chunk.d.ts#fitRect
+frameRects: build/camera.chunk.d.ts#frameRects
+freeArea: build/camera.chunk.d.ts#freeArea
+keepRect: build/camera.chunk.d.ts#keepRect
+navigateCanvas: build/navigate.chunk.d.ts#navigateCanvas
+panView: build/camera.chunk.d.ts#panView
+pictureMoveAt: build/camera.chunk.d.ts#pictureMoveAt
+pinchView: build/camera.chunk.d.ts#pinchView
+rectToScreen: build/camera.chunk.d.ts#rectToScreen
+revealRects: build/camera.chunk.d.ts#revealRects
+showsRect: build/camera.chunk.d.ts#showsRect
+toPicture: build/camera.chunk.d.ts#toPicture
+toScreen: build/camera.chunk.d.ts#toScreen
+viewAt: build/camera.chunk.d.ts#viewAt
+viewBetween: build/camera.chunk.d.ts#viewBetween
+viewTransform: build/camera.chunk.d.ts#viewTransform
+wheelFactor: build/camera.chunk.d.ts#wheelFactor
+zoomLimitsFor: build/camera.chunk.d.ts#zoomLimitsFor
+zoomView: build/camera.chunk.d.ts#zoomView
 
 ## ./slabs (build/slabs.d.ts): names
 
@@ -3098,6 +3153,151 @@ declare function stackOrder<B extends SlabBox>(board: SlabBoard<B>, labelOf?: (b
 
 ### build/board.chunk.d.ts#stackOverlaps
 declare function stackOverlaps(board: SlabBoard, metrics?: SlabMetrics): StackOverlap[];
+
+### build/camera.chunk.d.ts#COVER_GAIN
+declare const COVER_GAIN = .01;
+
+### build/camera.chunk.d.ts#FIT_PADDING
+declare const FIT_PADDING = 24;
+
+### build/camera.chunk.d.ts#FitOptions
+interface FitOptions {
+  readonly padding?: number | undefined;
+  readonly most?: number | undefined;
+  readonly limits?: ZoomLimits | undefined;
+}
+
+### build/camera.chunk.d.ts#FrameOptions
+interface FrameOptions extends FitOptions {
+  readonly least: number;
+}
+
+### build/camera.chunk.d.ts#Insets
+interface Insets {
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+  readonly left: number;
+}
+
+### build/camera.chunk.d.ts#KEEP_IN_VIEW
+declare const KEEP_IN_VIEW = 64;
+
+### build/camera.chunk.d.ts#PictureMove
+interface PictureMove {
+  readonly from: PictureView;
+  readonly to: PictureView;
+  readonly start: number;
+  readonly duration: number;
+}
+
+### build/camera.chunk.d.ts#PictureMoveStep
+interface PictureMoveStep {
+  readonly view: PictureView;
+  readonly done: boolean;
+}
+
+### build/camera.chunk.d.ts#PictureView
+interface PictureView {
+  readonly x: number;
+  readonly y: number;
+  readonly k: number;
+}
+
+### build/camera.chunk.d.ts#PointerPair
+type PointerPair = readonly [Point, Point];
+
+### build/camera.chunk.d.ts#RevealOptions
+interface RevealOptions extends FrameOptions {
+  readonly margin?: number | undefined;
+}
+
+### build/camera.chunk.d.ts#SMALLEST_AREA
+declare const SMALLEST_AREA = 80;
+
+### build/camera.chunk.d.ts#UNIT_VIEW
+declare const UNIT_VIEW: PictureView;
+
+### build/camera.chunk.d.ts#WHEEL_LINE
+declare const WHEEL_LINE = 16;
+
+### build/camera.chunk.d.ts#WHEEL_PINCH
+declare const WHEEL_PINCH = 10;
+
+### build/camera.chunk.d.ts#WHEEL_SPEED
+declare const WHEEL_SPEED = .0015;
+
+### build/camera.chunk.d.ts#ZOOM_LIMITS
+declare const ZOOM_LIMITS: ZoomLimits;
+
+### build/camera.chunk.d.ts#ZoomLimits
+interface ZoomLimits {
+  readonly min: number;
+  readonly max: number;
+}
+
+### build/camera.chunk.d.ts#clampZoom
+declare function clampZoom(k: number, limits?: ZoomLimits): number;
+
+### build/camera.chunk.d.ts#coverArea
+declare function coverArea(view: PictureView, keep: Rect, rects: readonly Rect[], area: Rect, margin?: number): PictureView;
+
+### build/camera.chunk.d.ts#fitRect
+declare function fitRect(rect: Rect, area: Rect, options?: FitOptions): PictureView;
+
+### build/camera.chunk.d.ts#frameRects
+declare function frameRects(rects: readonly Rect[], area: Rect, options: FrameOptions): PictureView | undefined;
+
+### build/camera.chunk.d.ts#freeArea
+declare function freeArea(size: {
+  readonly width: number;
+  readonly height: number;
+}, insets?: Partial<Insets>): Rect;
+
+### build/camera.chunk.d.ts#keepRect
+declare function keepRect(view: PictureView, rect: Rect, area: Rect, least?: number): PictureView;
+
+### build/camera.chunk.d.ts#panView
+declare function panView(view: PictureView, dx: number, dy: number, most?: number): PictureView;
+
+### build/camera.chunk.d.ts#pictureMoveAt
+declare function pictureMoveAt(move: PictureMove, now: number): PictureMoveStep;
+
+### build/camera.chunk.d.ts#pinchView
+declare function pinchView(view: PictureView, before: PointerPair, after: PointerPair, limits?: ZoomLimits, most?: number): PictureView;
+
+### build/camera.chunk.d.ts#rectToScreen
+declare function rectToScreen(view: PictureView, rect: Rect): Rect;
+
+### build/camera.chunk.d.ts#revealRects
+declare function revealRects(view: PictureView, rects: readonly Rect[], area: Rect, options: RevealOptions): PictureView;
+
+### build/camera.chunk.d.ts#showsRect
+declare function showsRect(view: PictureView, rect: Rect, area: Rect, margin?: number): boolean;
+
+### build/camera.chunk.d.ts#toPicture
+declare function toPicture(view: PictureView, screen: Point): Point;
+
+### build/camera.chunk.d.ts#toScreen
+declare function toScreen(view: PictureView, point: Point): Point;
+
+### build/camera.chunk.d.ts#viewAt
+declare function viewAt(point: Point, at: Point, k: number): PictureView;
+
+### build/camera.chunk.d.ts#viewBetween
+declare function viewBetween(from: PictureView, to: PictureView, part: number): PictureView;
+
+### build/camera.chunk.d.ts#viewTransform
+declare function viewTransform(view: PictureView): string;
+
+### build/camera.chunk.d.ts#wheelFactor
+declare function wheelFactor(deltaY: number, deltaMode?: number, pinch?: boolean): number;
+
+### build/camera.chunk.d.ts#zoomLimitsFor
+declare function zoomLimitsFor(bounds: Rect, area: Rect, limits?: ZoomLimits, padding?: number): ZoomLimits;
+
+### build/camera.chunk.d.ts#zoomView
+declare function zoomView(view: PictureView, at: Point, factor: number, limits?: ZoomLimits): PictureView;
 
 ### build/capacity-stage.d.ts#createNest
 export declare function createNest(marks: readonly CapacityMark[], parents: NestParents, options?: CapacityOptions): StageContent<CapacityMark, CapacityTheme>;
@@ -13819,63 +14019,8 @@ export declare function gltfObjects(objects: readonly Object3D[], name?: string)
 ### build/gltf.d.ts#sceneGltf
 export declare function sceneGltf(objects: readonly Object3D[], options?: GltfOptions): Promise<GltfFile>;
 
-### build/graph.d.ts#CAMERA_ATTRIBUTES
-export declare const CAMERA_ATTRIBUTES: {
-  readonly gesture: "visuals.camera.gesture";
-  readonly end: "visuals.camera.drag.end";
-  readonly error: "error.type";
-};
-
-### build/graph.d.ts#CAMERA_METRICS
-export declare const CAMERA_METRICS: {
-  readonly steps: "visuals.camera.steps";
-  readonly drags: "visuals.camera.drags";
-};
-
-### build/graph.d.ts#CAMERA_SCOPE
-export declare const CAMERA_SCOPE = "@mark1russell7/visuals/graph";
-
 ### build/graph.d.ts#CURRENT_STEP
 export declare const CURRENT_STEP = 50;
-
-### build/graph.d.ts#CameraGesture
-type CameraGesture = "pan" | "zoom" | "pinch" | "drag" | "scroll" | "reset";
-
-### build/graph.d.ts#CameraTelemetry
-interface CameraTelemetry {
-  readonly meter?: ChartMeter | undefined;
-}
-
-### build/graph.d.ts#CanvasNavigationOptions
-interface CanvasNavigationOptions {
-  readonly view: () => PictureView;
-  readonly setView: (view: PictureView) => void;
-  readonly limits?: ZoomLimits | undefined;
-  readonly most?: number | undefined;
-  readonly skip?: ((event: Event) => boolean) | undefined;
-  readonly takeWheel?: ((event: WheelEvent) => boolean) | undefined;
-  readonly takePinch?: ((at: Point, ratio: number) => boolean) | undefined;
-  readonly dragging?: (() => boolean) | undefined;
-  readonly onClick?: ((event: PointerEvent) => void) | undefined;
-  readonly clickDistance?: number | undefined;
-  readonly telemetry?: CameraTelemetry | undefined;
-}
-
-### build/graph.d.ts#DragElementOptions
-interface DragElementOptions {
-  readonly drags: PictureDrags;
-  readonly frame?: (() => DragFrame) | undefined;
-  readonly onStart: () => void;
-  readonly onMove: (dx: number, dy: number) => void;
-  readonly onEnd: () => void;
-  readonly telemetry?: CameraTelemetry | undefined;
-}
-
-### build/graph.d.ts#DragEnd
-type DragEnd = "release" | "cancel" | "removed" | "fault";
-
-### build/graph.d.ts#DragFrame
-type DragFrame = "picture" | "screen";
 
 ### build/graph.d.ts#FOCUS_FADE
 export declare const FOCUS_FADE = .08;
@@ -13924,22 +14069,6 @@ interface PictureContentOptions<T> {
   readonly picks?: ((record: PictureRecord) => boolean) | undefined;
   readonly focus?: "selection" | "none" | undefined;
   readonly images?: ImageSource | undefined;
-}
-
-### build/graph.d.ts#PictureDrag
-interface PictureDrag {
-  readonly pointer: number;
-  readonly frame: DragFrame;
-  readonly start: Point;
-}
-
-### build/graph.d.ts#PictureDrags
-interface PictureDrags {
-  start(pointer: number, at: Point, frame?: DragFrame): PictureDrag | undefined;
-  delta(drag: PictureDrag, at: Point): Point;
-  end(drag: PictureDrag): void;
-  running(): boolean;
-  heldFrom(pointer: number): boolean;
 }
 
 ### build/graph.d.ts#PictureKeyAction
@@ -13996,17 +14125,11 @@ export declare const TOUCH_CLICK_DISTANCE = 10;
 ### build/graph.d.ts#boxDistance
 export declare function boxDistance(box: PictureBox, point: Point): number;
 
-### build/graph.d.ts#createDrags
-export declare function createDrags(view: () => PictureView): PictureDrags;
-
 ### build/graph.d.ts#createImageStore
 export declare function createImageStore(options?: ImageStoreOptions): ImageStore;
 
 ### build/graph.d.ts#createPictureContent
 export declare function createPictureContent<T>(picture: LayoutPicture, options: PictureContentOptions<T>): LayoutPictureContent<T>;
-
-### build/graph.d.ts#dragElement
-export declare function dragElement(element: HTMLElement, options: DragElementOptions): () => void;
 
 ### build/graph.d.ts#drawShapes
 export declare function drawShapes(context: CanvasRenderingContext2D, shapes: readonly PaintShape[], view: PictureView, images?: ImageSource): void;
@@ -14016,9 +14139,6 @@ export declare function imageRect(area: Rect, width: number, height: number, ima
 
 ### build/graph.d.ts#loadImage
 export declare function loadImage(src: string): Promise<ReadyImage>;
-
-### build/graph.d.ts#navigateCanvas
-export declare function navigateCanvas(options: CanvasNavigationOptions): () => void;
 
 ### build/graph.d.ts#pickRecord
 export declare function pickRecord(index: PictureIndex, point: Point, options?: PickOptions): PictureRecord | undefined;
@@ -15459,6 +15579,86 @@ interface ChartMountInput<Props, Rows, Emit = (event: never, payload: never) => 
 ### build/mount-parts.chunk.d.ts#ChartTheme
 type ChartTheme = "light" | "dark";
 
+### build/navigate.chunk.d.ts#CAMERA_ATTRIBUTES
+declare const CAMERA_ATTRIBUTES: {
+  readonly gesture: "visuals.camera.gesture";
+  readonly end: "visuals.camera.drag.end";
+  readonly error: "error.type";
+};
+
+### build/navigate.chunk.d.ts#CAMERA_METRICS
+declare const CAMERA_METRICS: {
+  readonly steps: "visuals.camera.steps";
+  readonly drags: "visuals.camera.drags";
+};
+
+### build/navigate.chunk.d.ts#CAMERA_SCOPE
+declare const CAMERA_SCOPE = "@mark1russell7/visuals/graph";
+
+### build/navigate.chunk.d.ts#CameraGesture
+type CameraGesture = "pan" | "zoom" | "pinch" | "drag" | "scroll" | "reset";
+
+### build/navigate.chunk.d.ts#CameraTelemetry
+interface CameraTelemetry {
+  readonly meter?: ChartMeter | undefined;
+}
+
+### build/navigate.chunk.d.ts#CanvasNavigationOptions
+interface CanvasNavigationOptions {
+  readonly view: () => PictureView;
+  readonly setView: (view: PictureView) => void;
+  readonly limits?: ZoomLimits | undefined;
+  readonly most?: number | undefined;
+  readonly skip?: ((event: Event) => boolean) | undefined;
+  readonly takeWheel?: ((event: WheelEvent) => boolean) | undefined;
+  readonly takePinch?: ((at: Point, ratio: number) => boolean) | undefined;
+  readonly dragging?: (() => boolean) | undefined;
+  readonly onClick?: ((event: PointerEvent) => void) | undefined;
+  readonly clickDistance?: number | undefined;
+  readonly telemetry?: CameraTelemetry | undefined;
+}
+
+### build/navigate.chunk.d.ts#DragElementOptions
+interface DragElementOptions {
+  readonly drags: PictureDrags;
+  readonly frame?: (() => DragFrame) | undefined;
+  readonly onStart: () => void;
+  readonly onMove: (dx: number, dy: number) => void;
+  readonly onEnd: () => void;
+  readonly telemetry?: CameraTelemetry | undefined;
+}
+
+### build/navigate.chunk.d.ts#DragEnd
+type DragEnd = "release" | "cancel" | "removed" | "fault";
+
+### build/navigate.chunk.d.ts#DragFrame
+type DragFrame = "picture" | "screen";
+
+### build/navigate.chunk.d.ts#PictureDrag
+interface PictureDrag {
+  readonly pointer: number;
+  readonly frame: DragFrame;
+  readonly start: Point;
+}
+
+### build/navigate.chunk.d.ts#PictureDrags
+interface PictureDrags {
+  start(pointer: number, at: Point, frame?: DragFrame): PictureDrag | undefined;
+  delta(drag: PictureDrag, at: Point): Point;
+  end(drag: PictureDrag): void;
+  running(): boolean;
+  heldFrom(pointer: number): boolean;
+}
+
+### build/navigate.chunk.d.ts#createDrags
+declare function createDrags(view: () => PictureView): PictureDrags;
+
+### build/navigate.chunk.d.ts#dragElement
+declare function dragElement(element: HTMLElement, options: DragElementOptions): () => void;
+
+### build/navigate.chunk.d.ts#navigateCanvas
+declare function navigateCanvas(options: CanvasNavigationOptions): () => void;
+
 ### build/nest.chunk.d.ts#FloorRect
 interface FloorRect {
   readonly x: number;
@@ -15666,43 +15866,14 @@ interface AimRectsOptions extends FrameOptions {
 ### build/paint.chunk.d.ts#BAR_HEIGHT
 declare const BAR_HEIGHT = .42;
 
-### build/paint.chunk.d.ts#COVER_GAIN
-declare const COVER_GAIN = .01;
-
 ### build/paint.chunk.d.ts#DOUBLE_CLICK_ZOOM
 declare const DOUBLE_CLICK_ZOOM = 2;
-
-### build/paint.chunk.d.ts#FIT_PADDING
-declare const FIT_PADDING = 24;
 
 ### build/paint.chunk.d.ts#FREE_LABELS
 declare const FREE_LABELS = "labels";
 
-### build/paint.chunk.d.ts#FitOptions
-interface FitOptions {
-  readonly padding?: number | undefined;
-  readonly most?: number | undefined;
-  readonly limits?: ZoomLimits | undefined;
-}
-
-### build/paint.chunk.d.ts#FrameOptions
-interface FrameOptions extends FitOptions {
-  readonly least: number;
-}
-
 ### build/paint.chunk.d.ts#HALO_WIDTH
 declare const HALO_WIDTH = .25;
-
-### build/paint.chunk.d.ts#Insets
-interface Insets {
-  readonly top: number;
-  readonly right: number;
-  readonly bottom: number;
-  readonly left: number;
-}
-
-### build/paint.chunk.d.ts#KEEP_IN_VIEW
-declare const KEEP_IN_VIEW = 64;
 
 ### build/paint.chunk.d.ts#KEPT_GAP
 declare const KEPT_GAP = 4;
@@ -15821,20 +15992,6 @@ interface PictureFrame {
   readonly wait?: ((ms: number) => void) | undefined;
 }
 
-### build/paint.chunk.d.ts#PictureMove
-interface PictureMove {
-  readonly from: PictureView;
-  readonly to: PictureView;
-  readonly start: number;
-  readonly duration: number;
-}
-
-### build/paint.chunk.d.ts#PictureMoveStep
-interface PictureMoveStep {
-  readonly view: PictureView;
-  readonly done: boolean;
-}
-
 ### build/paint.chunk.d.ts#PicturePick
 interface PicturePick<P> {
   readonly record: string;
@@ -15875,50 +16032,11 @@ interface PictureStageOptions<P, T> {
   readonly onView?: ((view: PictureView) => void) | undefined;
 }
 
-### build/paint.chunk.d.ts#PictureView
-interface PictureView {
-  readonly x: number;
-  readonly y: number;
-  readonly k: number;
-}
-
-### build/paint.chunk.d.ts#PointerPair
-type PointerPair = readonly [Point, Point];
-
-### build/paint.chunk.d.ts#RevealOptions
-interface RevealOptions extends FrameOptions {
-  readonly margin?: number | undefined;
-}
-
-### build/paint.chunk.d.ts#SMALLEST_AREA
-declare const SMALLEST_AREA = 80;
-
 ### build/paint.chunk.d.ts#TOUCH_PICK_SLACK
 declare const TOUCH_PICK_SLACK = 12;
 
-### build/paint.chunk.d.ts#UNIT_VIEW
-declare const UNIT_VIEW: PictureView;
-
 ### build/paint.chunk.d.ts#VIEW_MARGIN
 declare const VIEW_MARGIN = 24;
-
-### build/paint.chunk.d.ts#WHEEL_LINE
-declare const WHEEL_LINE = 16;
-
-### build/paint.chunk.d.ts#WHEEL_PINCH
-declare const WHEEL_PINCH = 10;
-
-### build/paint.chunk.d.ts#WHEEL_SPEED
-declare const WHEEL_SPEED = .0015;
-
-### build/paint.chunk.d.ts#ZOOM_LIMITS
-declare const ZOOM_LIMITS: ZoomLimits;
-
-### build/paint.chunk.d.ts#ZoomLimits
-interface ZoomLimits {
-  readonly min: number;
-  readonly max: number;
-}
 
 ### build/paint.chunk.d.ts#aimAll
 declare function aimAll(options?: FitOptions): PictureAim;
@@ -15935,80 +16053,17 @@ declare function aimReveal(rects: readonly Rect[], options: RevealOptions): Pict
 ### build/paint.chunk.d.ts#boxState
 declare function boxState(index: PictureIndex, box: PictureBox, state: PaintState): RecordState;
 
-### build/paint.chunk.d.ts#clampZoom
-declare function clampZoom(k: number, limits?: ZoomLimits): number;
-
-### build/paint.chunk.d.ts#coverArea
-declare function coverArea(view: PictureView, keep: Rect, rects: readonly Rect[], area: Rect, margin?: number): PictureView;
-
 ### build/paint.chunk.d.ts#createPictureStage
 declare function createPictureStage<P, T>(container: HTMLElement, options: PictureStageOptions<P, T>): PictureStage<P, T> | undefined;
-
-### build/paint.chunk.d.ts#fitRect
-declare function fitRect(rect: Rect, area: Rect, options?: FitOptions): PictureView;
-
-### build/paint.chunk.d.ts#frameRects
-declare function frameRects(rects: readonly Rect[], area: Rect, options: FrameOptions): PictureView | undefined;
-
-### build/paint.chunk.d.ts#freeArea
-declare function freeArea(size: {
-  readonly width: number;
-  readonly height: number;
-}, insets?: Partial<Insets>): Rect;
-
-### build/paint.chunk.d.ts#keepRect
-declare function keepRect(view: PictureView, rect: Rect, area: Rect, least?: number): PictureView;
 
 ### build/paint.chunk.d.ts#paintPicture
 declare function paintPicture<T>(index: PictureIndex, looks: PictureLooks<T>, theme: T, state: PaintState): PaintShape[];
 
-### build/paint.chunk.d.ts#panView
-declare function panView(view: PictureView, dx: number, dy: number, most?: number): PictureView;
-
-### build/paint.chunk.d.ts#pictureMoveAt
-declare function pictureMoveAt(move: PictureMove, now: number): PictureMoveStep;
-
-### build/paint.chunk.d.ts#pinchView
-declare function pinchView(view: PictureView, before: PointerPair, after: PointerPair, limits?: ZoomLimits, most?: number): PictureView;
-
 ### build/paint.chunk.d.ts#recordKey
 declare function recordKey(type: PictureRecord["type"], id: string): string;
 
-### build/paint.chunk.d.ts#rectToScreen
-declare function rectToScreen(view: PictureView, rect: Rect): Rect;
-
-### build/paint.chunk.d.ts#revealRects
-declare function revealRects(view: PictureView, rects: readonly Rect[], area: Rect, options: RevealOptions): PictureView;
-
 ### build/paint.chunk.d.ts#routeState
 declare function routeState(route: PictureRoute, state: PaintState): RecordState;
-
-### build/paint.chunk.d.ts#showsRect
-declare function showsRect(view: PictureView, rect: Rect, area: Rect, margin?: number): boolean;
-
-### build/paint.chunk.d.ts#toPicture
-declare function toPicture(view: PictureView, screen: Point): Point;
-
-### build/paint.chunk.d.ts#toScreen
-declare function toScreen(view: PictureView, point: Point): Point;
-
-### build/paint.chunk.d.ts#viewAt
-declare function viewAt(point: Point, at: Point, k: number): PictureView;
-
-### build/paint.chunk.d.ts#viewBetween
-declare function viewBetween(from: PictureView, to: PictureView, part: number): PictureView;
-
-### build/paint.chunk.d.ts#viewTransform
-declare function viewTransform(view: PictureView): string;
-
-### build/paint.chunk.d.ts#wheelFactor
-declare function wheelFactor(deltaY: number, deltaMode?: number, pinch?: boolean): number;
-
-### build/paint.chunk.d.ts#zoomLimitsFor
-declare function zoomLimitsFor(bounds: Rect, area: Rect, limits?: ZoomLimits, padding?: number): ZoomLimits;
-
-### build/paint.chunk.d.ts#zoomView
-declare function zoomView(view: PictureView, at: Point, factor: number, limits?: ZoomLimits): PictureView;
 
 ### build/part.chunk.d.ts#PART_SIDES
 declare const PART_SIDES: readonly ["left", "right", "front", "back"];

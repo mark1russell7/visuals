@@ -50,6 +50,7 @@
     "./floor.css": "./styles/floor.css",
     "./gltf": "./src/gltf.ts",
     "./graph": "./src/graph.ts",
+    "./graph/canvas": "./src/graph/canvas.ts",
     "./slabs": "./src/slabs.ts",
     "./orbits": "./src/orbits.ts",
     "./charts": "./src/charts.ts",
@@ -229,6 +230,11 @@
         "types": "./build/graph.d.ts",
         "import": "./build/graph.js",
         "default": "./build/graph.js"
+      },
+      "./graph/canvas": {
+        "types": "./build/graph/canvas.d.ts",
+        "import": "./build/graph/canvas.js",
+        "default": "./build/graph/canvas.js"
       },
       "./slabs": {
         "types": "./build/slabs.d.ts",
