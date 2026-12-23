@@ -86,7 +86,7 @@ jobs:
 
   focus-ring-ok:
     name: Focus ring OK
-    if: ${{ always() && github.event_name == 'pull_request' }}
+    if: ${{ !cancelled() }}
     needs: [changes, measure]
     runs-on: ubuntu-latest
     timeout-minutes: 10
