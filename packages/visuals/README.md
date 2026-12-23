@@ -30,6 +30,7 @@ The package has the entries and the five style sheets of this list:
 - The entry `/gltf` gives a scene as a file of glTF 2.0, for a different 3D program. It also needs `three`.
 - The entry `/charts` has the flat charts of a page. It does not need `three`. The charts are a fan for a forecast, lanes of work, a queue, range cards, a line chart, a bar chart and a heat map. It also has a dot plot of runs, a rollout of policies and the finish of a task graph. The last chart is a view of a graph or a tree.
 - Each chart has an entry of its own: `/charts/bars`, `/charts/dots`, `/charts/fan`, `/charts/graph`, `/charts/heat`, `/charts/lanes`, `/charts/line`, `/charts/queue` and `/charts/ranges`. The entry `/charts/core` has their shared parts.
+- The entry `/charts/line-layers` has more marks for the line chart: areas, named times and the names of the lines. It also has the choice of the lines of the readout.
 - The entry `/charts/timeline` has one window of time for the viewers of a page. A person moves the window, and each viewer shows only the rows in it.
 - The entries `/charts/lenses`, `/charts/stepper`, `/charts/rollout` and `/charts/dag` have the views of a scheduler.
 - The entry `/charts/catalog` has the records of the charts for a catalog of components, as plain data.
@@ -1951,9 +1952,13 @@ chart.setData({ points: data.points.slice(0, 2) }, { difference: undefined });
 - `onTime` gets each time that a person chooses, and `setTime` sets the time from the page. Two charts thus show one time.
 - `lineTable` gives the values as rows of texts. A page shows them as the table view of the chart.
 - The axis of the values has the range of the data. The option `zero` adds the value 0. With `floor`, the axis does not start below a value.
-- The option `references` gives reference lines, for example a target and a limit. Each line has a `name`, a `value` and an optional `alert`.
+- The option `references` gives reference lines, for example a target and a limit. Each line has a `name`, a `value`, an optional `alert` and an optional `tone`.
 - A reference line is dashed, and its name is at its right end. The legend, the table and the text for a screen reader have it.
 - A reference line is not a series, so it does not count toward `LINE_SERIES_LIMIT`. A line with `alert: true` has the color `--chart-alert`.
+- The `tone` of a level is `good`, `warning`, `serious` or `critical`. The line then has the color of that status.
+- The option `muted` gives the names of the series with no color of their own. A muted line is thin, gray and behind the other lines.
+- A muted series does not count toward `LINE_SERIES_LIMIT`. Thus a chart can show many hosts, and give a color to the hosts that are important.
+- The option `layers` adds marks, and the option `shown` gives the lines of the readout. The next section tells about them.
 - The option `dashed` gives the names of the series with a dashed line, for example a plan or a scope. Its dashes are longer than the dashes of a reference line.
 - The options `times` and `values` give the `min` and the `max` of each axis. A limit makes an axis longer. It does not cut a point or a reference line.
 - `lineOmissions` gives each part of the options that the chart does not draw, with the reason. Examples are a limit that cuts a value and an unknown dashed name.
@@ -1965,6 +1970,41 @@ chart.setData({ points: data.points.slice(0, 2) }, { difference: undefined });
 The entry `/charts/catalog` has `LINE_RECORD`, the record of this chart for the catalog of components of `@mark1russell7/splay`. The record is plain data.
 It names the shape `time-series`, the JSON Schema of the props, and `mountLine` as the live component.
 `mountLine` puts the chart in an element, and it gives `update` and `destroy`.
+
+### More marks for a line chart
+
+The entry `/charts/line-layers` has the marks that only some charts need. A page that does not use them does not load them.
+
+```ts
+import { createLine } from "@mark1russell7/visuals/charts/line";
+import { areaUnder, nearestLine, seriesNames, timeMarks } from "@mark1russell7/visuals/charts/line-layers";
+
+const minute = 60_000;
+const load = ["web-1", "web-2", "web-3", "web-4"].flatMap((series, host) => [0, 1, 2].map((at) => ({ series, time: at * minute, value: 20 + host * 9 + at })));
+
+createLine(document.body, {
+  label: "The load of each host",
+  data: { points: load },
+  zero: true,
+  // Three gray lines, and one line with a color.
+  muted: ["web-1", "web-2", "web-3"],
+  references: [
+    { name: "Busy", value: 40, tone: "warning" },
+    { name: "Full", value: 60, tone: "critical" },
+  ],
+  layers: [areaUnder(["web-4"]), timeMarks([{ name: "1.4.0", time: minute }], { label: "Release" }), seriesNames()],
+  shown: nearestLine,
+});
+```
+
+- `areaUnder` fills the space between a line and the value 0. Set `zero` too, so the height of an area is its value.
+- `timeMarks` draws a dotted vertical line at each time, with its name at the top. The readout and a screen reader have the mark at the nearest time of the data.
+- A name that touches the name before it is not in the picture. A mark outside the axis of the time has no line.
+- `seriesNames` writes the name of each line at its end. Muted lines have one color, so a person tells them by their names.
+- `nearestLine` shows only the line that is nearest to the pointer. `highestFirst` and `lowestFirst` give the sequence of the values, and `noLine` hides the readout.
+- The text for a screen reader always has each line.
+- A layer is an object with the functions `below`, `above`, `notes` and `omissions`. A page can thus add a layer of its own.
+- The view logs each part of a layer that it does not draw, as it does for its own options.
 
 ## Bar chart
 
@@ -2653,6 +2693,7 @@ Each chart has an entry of its own. A page with no bundler loads only the chart 
 | `/charts/held` | The held bar: its values, its check, its picture and its view. |
 | `/charts/lanes` | The lanes: their data, their check, their picture, their view and their mount function. |
 | `/charts/line` | The line chart: its data, its check, its picture, its view and its mount function. |
+| `/charts/line-layers` | More marks for the line chart: areas, named times and the names of the lines. It also has the choice of the lines of the readout. |
 | `/charts/queue` | The queue: its data, its check, its picture and its view. |
 | `/charts/ranges` | The range cards: their data, their check, their picture and their view. |
 | `/charts/table` | The table of each data shape: its columns, its rows and its view. |

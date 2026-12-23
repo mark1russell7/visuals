@@ -69,6 +69,7 @@
     "./charts/lanes": "./src/charts/lanes.ts",
     "./charts/lenses": "./src/charts/lenses.ts",
     "./charts/line": "./src/charts/line.ts",
+    "./charts/line-layers": "./src/charts/line-layers.ts",
     "./charts/otel": "./src/charts/otel.ts",
     "./charts/queue": "./src/charts/queue.ts",
     "./charts/ranges": "./src/charts/ranges.ts",
@@ -323,6 +324,11 @@
         "types": "./build/charts/line.d.ts",
         "import": "./build/charts/line.js",
         "default": "./build/charts/line.js"
+      },
+      "./charts/line-layers": {
+        "types": "./build/charts/line-layers.d.ts",
+        "import": "./build/charts/line-layers.js",
+        "default": "./build/charts/line-layers.js"
       },
       "./charts/otel": {
         "types": "./build/charts/otel.d.ts",

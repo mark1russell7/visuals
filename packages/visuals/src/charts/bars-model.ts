@@ -2,7 +2,7 @@ import type { Point, Rect } from "@mark1russell7/layout-contract";
 import { axisPart, axisText, fixedAxis, niceAxis, valueText, type ChartAxis } from "./axis.ts";
 import { TEXT_GAP, TICK_GAP } from "./dom.ts";
 import { X_TICK_SPACE, Y_TICK_SPACE, linesAcross, pixel, stepCount, ticksAcross, ticksUp, type ChartSize, type ChartTick } from "./frame.ts";
-import { drawnReferences, referenceOmissions, usedLimits, type AxisLimits, type ChartOmission, type ChartReference } from "./parts.ts";
+import { drawnReferences, referenceOmissions, usedLimits, type AxisLimits, type ChartOmission, type ChartReference, type ReferenceTone } from "./parts.ts";
 import { estimateWidth, shorterText } from "../text-fit.ts";
 import { CHART_WORDS, type ChartWords } from "./words.ts";
 
@@ -405,6 +405,8 @@ export interface BarsReferenceMark {
   readonly value: number;
   /** This value is true for a line with the color of an alert. */
   readonly alert: boolean;
+  /** The tone of a line that is a level. */
+  readonly tone: ReferenceTone | undefined;
   /** The place of the line: a `y` for bars that go up, and an `x` for flat bars. */
   readonly at: number;
   /** The path of the line, across the bars. */
@@ -619,6 +621,7 @@ export function barsPicture(set: BarsSet, size: ChartSize, options: BarsPictureO
       name: line.name,
       value: line.value,
       alert: line.alert === true,
+      tone: line.tone,
       at,
       path: flat ? `M${pixel(at)} ${pixel(plot.y)}V${pixel(plot.y + plot.h)}` : linesAcross(plot, [at]),
       label: name,

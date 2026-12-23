@@ -1,15 +1,55 @@
 import type { Rect } from "@mark1russell7/layout-contract";
 import { axisPart, type AxisRule, type ChartAxis } from "./axis.ts";
-import { KEY_LINE, TICK_GAP, chartElements, followChoice, followSize, leftFor, setAttribute as set, thinTexts } from "./dom.ts";
+import { KEY_LINE, TICK_GAP, chartElements, followChoice, followSize, leftFor, setAttribute as set, thinTexts, type ChartElements } from "./dom.ts";
 import { linesAcross, nearestAt, pixel as fmt, type ChartTick } from "./frame.ts";
-import { LINE_INSET, LINE_WORDS, checkLine, lineFormat, lineNames, lineOmissions, linePicture, lineReadout, lineSet, lineText, lineTimeAt, type LineChoice, type LineData, type LineFault, type LineFormat, type LineModel, type LinePictureOptions, type LinePoint, type LineWords } from "./line-model.ts";
+import { LINE_INSET, LINE_WORDS, checkLine, lineFormat, lineNames, lineOmissions, linePicture, lineReadout, lineSet, lineText, lineTimeAt, type LineChoice, type LineData, type LineFault, type LineFormat, type LineModel, type LineNames, type LinePictureOptions, type LinePoint, type LineReadout, type LineSet, type LineWords } from "./line-model.ts";
 import { omissionLog, type ChartLogger } from "./log.ts";
+import { referenceMark, type ChartOmission } from "./parts.ts";
 import { PICK_KEYS, followPicks, markSelected, pickKeys, selectedPart, selectedText, type ChartSelection } from "./selection.ts";
 import { renderTelemetry, type ChartRenderFacts, type ChartTelemetry } from "./telemetry.ts";
 
+/** The parts of a line chart that a layer reads to draw its marks. */
+export interface LineLayerInput {
+  /** The geometry of the picture, in CSS pixels. */
+  readonly model: LineModel;
+  readonly set: LineSet;
+  readonly names: LineNames;
+  /** This function gives the value of the attribute `data-series` of a series, from its index. A muted series has the value `muted`. */
+  readonly series: (index: number) => string;
+  /** This function makes an element of the picture, with a class and attributes. */
+  readonly shape: ChartElements["shape"];
+}
+
+/** One text of a layer at the chosen time: a name and a value, for example "Release" and "1.4.0". */
+export interface LineLayerNote {
+  readonly name: string;
+  readonly value: string;
+}
+
+/**
+ * One more layer of a line chart: marks below the lines, marks above the lines, and texts at the chosen time. Each part is optional.
+ * The entry `./charts/line-layers` has the layers of this package. A page loads only the layers that it uses.
+ */
+export interface LineLayer {
+  /** This function gives the marks below the lines and above the grid. */
+  readonly below?: ((input: LineLayerInput) => readonly SVGElement[]) | undefined;
+  /** This function gives the marks above the lines. */
+  readonly above?: ((input: LineLayerInput) => readonly SVGElement[]) | undefined;
+  /** This function gives the texts at the time `index` of the set. The readout and a screen reader have them. */
+  readonly notes?: ((set: LineSet, index: number) => readonly LineLayerNote[]) | undefined;
+  /** This function gives the parts of the layer that the chart does not draw. The chart logs them with its own. */
+  readonly omissions?: ((set: LineSet) => readonly ChartOmission[]) | undefined;
+}
+
+/**
+ * A function that gives the lines of the readout: the indexes of their series, in the sequence of the readout.
+ * `pointed` is the value at the pointer, or `undefined` for a time that a person chose with a key or that the page set.
+ */
+export type LineShown = (readout: LineReadout, pointed: number | undefined) => readonly number[];
+
 /**
  * The parts of the look of a line chart that change with its data.
- * They are the difference curve, the reference lines, the dashed series, the texts and the axes.
+ * They are the difference curve, the reference lines, the dashed series, the muted series, the layers, the texts and the axes.
  * The rules of the axis of the values are `floor` and `whole`: a count has the floor 0 and whole ticks.
  */
 export interface LineLook extends AxisRule, LineChoice, Pick<LinePictureOptions, "dashed" | "times" | "values"> {
@@ -19,6 +59,13 @@ export interface LineLook extends AxisRule, LineChoice, Pick<LinePictureOptions,
   readonly format?: LineFormat | undefined;
   /** With `true`, the axis of the values has the value 0. The default is `false`. */
   readonly zero?: boolean | undefined;
+  /** The layers of the chart, for example the areas and the time marks of `./charts/line-layers`. */
+  readonly layers?: readonly LineLayer[] | undefined;
+  /**
+   * The lines of the readout and their dots. The default is each line, in the sequence of the series. `nearestLine`, `highestFirst`, `lowestFirst` and `noLine` of `./charts/line-layers` are such functions.
+   * With no line, the readout is empty. The text for a screen reader always has each line.
+   */
+  readonly shown?: LineShown | undefined;
 }
 
 /** The options of the view of a line chart. */
@@ -100,8 +147,10 @@ export function createLine(container: HTMLElement, options: LineOptions): LineVi
   /** The space for the texts of the axes of the values. The view measures the texts after it draws them. */
   let left = LINE_INSET.left;
   let chosen: number | undefined;
+  /** The place of the pointer: its nearest time, and the value at its height. */
+  let pointed: { readonly index: number | undefined; readonly value: number } | undefined;
   const { selection } = options;
-  /** One point of the data: the index of its time, its series from 1, and the keys of its records. */
+  /** One point of the data: the index of its time, the index of its series, and the keys of its records. */
   interface Spot {
     readonly at: number;
     readonly series: number;
@@ -112,28 +161,26 @@ export function createLine(container: HTMLElement, options: LineOptions): LineVi
   const spotsOf = (): readonly Spot[] => {
     if (selection === undefined) return [];
     const times = new Map(lines.times.map((time, at) => [time, at]));
-    const series = new Map(lines.series.map(({ name }, at) => [name, at + 1]));
-    return data.points.map((point, index) => ({ at: times.get(point.time) ?? 0, series: series.get(point.series ?? "") ?? 1, value: point.value, keys: selection.keys(point, index) }));
+    const series = new Map(lines.series.map(({ name }, at) => [name, at]));
+    return data.points.map((point, index) => ({ at: times.get(point.time) ?? 0, series: series.get(point.series ?? "") ?? 0, value: point.value, keys: selection.keys(point, index) }));
   };
   let spots = spotsOf();
   /** This function gives the keys of the records at one time. */
   const recordsAt = (at: number | undefined): readonly string[] => spots.flatMap((spot) => (spot.at === at ? spot.keys : []));
 
-  /** This function gives the sign of a series. A dashed series has a dashed sign. */
-  const lineSign = (series: number): SVGSVGElement => {
-    const line = shape("path", "visuals-line-line", { d: KEY_LINE, "data-series": series });
-    if (look.dashed?.includes(lines.series[series - 1]?.name ?? "") === true) line.setAttribute("data-dash", "");
-    return sign(line);
-  };
-  /** This function gives the sign of a reference line. */
-  const referenceSign = (index: number): SVGSVGElement => {
-    const line = shape("path", "visuals-line-reference", { d: KEY_LINE });
-    if (lines.references[index]?.alert === true) line.setAttribute("data-alert", "");
-    return sign(line);
-  };
+  const has = (list: readonly string[] | undefined, index: number): boolean => list?.includes(lines.series[index]?.name ?? "") === true;
+  /** This function gives the color of a series for the style sheet: its number from 1, or `muted`. */
+  const colorOf = (index: number): string => (has(look.muted, index) ? "muted" : String(index + 1));
+  /** This function gives the line of a series. A dashed series has a dashed line. */
+  const lineShape = (index: number, d: string): SVGPathElement => shape("path", "visuals-line-line", { d, "data-series": colorOf(index), ...(has(look.dashed, index) && { "data-dash": "" }) });
+  const lineSign = (index: number): SVGSVGElement => sign(lineShape(index, KEY_LINE));
+  /** This function gives the items of each layer, in one list. */
+  const layersOf = <Item>(read: (layer: LineLayer) => readonly Item[] | undefined): readonly Item[] => (look.layers ?? []).flatMap((layer) => read(layer) ?? []);
+  const layered = (part: "below" | "above", drawn: LineModel): readonly SVGElement[] => layersOf((layer) => layer[part]?.({ model: drawn, set: lines, names, series: colorOf, shape }));
+  const notesAt = (index: number): readonly LineLayerNote[] => layersOf((layer) => layer.notes?.(lines, index));
   /** This function logs the parts of the options that the chart does not draw, when they change. */
   const logOmissions = omissionLog("line", options.logger);
-  const bandSign = (series: number): SVGSVGElement => sign(shape("rect", "visuals-line-band", { x: 0, y: 1, width: 16, height: 8, rx: 2, "data-series": series }));
+  const bandSign = (index: number): SVGSVGElement => sign(shape("rect", "visuals-line-band", { x: 0, y: 1, width: 16, height: 8, rx: 2, "data-series": colorOf(index) }));
 
   const element = make("div", "visuals-chart visuals-line");
   element.setAttribute("role", "group");
@@ -172,10 +219,10 @@ export function createLine(container: HTMLElement, options: LineOptions): LineVi
     element.toggleAttribute("data-difference", now === "ready" && lines.difference !== undefined && lines.difference.points.length > 0);
     // One line with no band and no reference line needs no legend: the name of the chart tells what it is.
     const single = names.series.length === 1 && names.bands[0] === undefined && names.references.length === 0;
-    const entries = now !== "ready" || single ? [] : names.series.flatMap((name, at) => [entry(lineSign(at + 1), name), ...[names.bands[at]].flatMap((band) => (band === undefined ? [] : [entry(bandSign(at + 1), band)]))]);
-    const references = now !== "ready" ? [] : names.references.map((name, at) => entry(referenceSign(at), name));
+    const entries = now !== "ready" || single ? [] : names.series.flatMap((name, at) => [entry(lineSign(at), name), ...[names.bands[at]].flatMap((band) => (band === undefined ? [] : [entry(bandSign(at), band)]))]);
+    const references = now !== "ready" ? [] : lines.references.map((line) => entry(sign(shape("path", "visuals-line-reference", referenceMark(KEY_LINE, line))), line.name));
     legend.replaceChildren(...entries, ...references);
-    void logOmissions(look.label ?? "", now === "ready" ? lineOmissions(lines, look) : []);
+    void logOmissions(look.label ?? "", now === "ready" ? [...lineOmissions(lines, look), ...layersOf((layer) => layer.omissions?.(lines))] : []);
     range.max = String(Math.max(0, lines.times.length - 1));
     range.disabled = now !== "ready";
     if (!(Number(range.value) < lines.times.length)) range.value = "0";
@@ -200,22 +247,26 @@ export function createLine(container: HTMLElement, options: LineOptions): LineVi
     const times = next.xTicks.map((tick) => text(tick.text, { x: fmt(tick.at), y: fmt(foot.y + foot.h + TICK_GAP), dy: "0.8em", "text-anchor": tick.align }));
     const head = shape("text", "visuals-line-head", { x: fmt(next.plot.x), y: fmt((below?.plot.y ?? 0) - HEAD_GAP) });
     head.textContent = names.difference ?? "";
+    // A muted line is behind each line with a color.
+    const ordered = next.lines.map((line, at) => ({ line, at })).sort((a, b) => Number(has(look.muted, b.at)) - Number(has(look.muted, a.at)));
     svg.replaceChildren(
       grid(next.plot, next.yTicks),
       ...(next.zero === undefined ? [] : [zero(next.plot, next.zero)]),
       ...values,
       ...times,
-      ...next.lines.flatMap((line, at) => (line.band === "" ? [] : [shape("path", "visuals-line-band", { d: line.band, "data-series": at + 1 })])),
+      ...layered("below", next),
+      ...ordered.flatMap(({ line, at }) => (line.band === "" ? [] : [shape("path", "visuals-line-band", { d: line.band, "data-series": colorOf(at) })])),
       // A reference line is below the lines of the data, and its name is above them.
-      ...next.references.map((line) => shape("path", "visuals-line-reference", line.alert ? { d: line.path, "data-alert": "" } : { d: line.path })),
+      ...next.references.map((line) => shape("path", "visuals-line-reference", referenceMark(line.path, line))),
       // A line has the color of the surface around it. Thus a person sees the line on the bands.
-      ...next.lines.flatMap((line, at) => [shape("path", "visuals-line-halo", { d: line.path }), shape("path", "visuals-line-line", line.dashed ? { d: line.path, "data-series": at + 1, "data-dash": "" } : { d: line.path, "data-series": at + 1 })]),
+      ...ordered.flatMap(({ line, at }) => [shape("path", "visuals-line-halo", { d: line.path }), lineShape(at, line.path)]),
       ...next.references.map((line) => {
         const name = shape("text", "visuals-line-reference-name", { x: fmt(line.label.x), y: fmt(line.label.y), "text-anchor": "end" });
         name.textContent = line.name;
         return name;
       }),
       ...(below === undefined ? [] : [head, grid(below.plot, below.yTicks), zero(below.plot, below.zero), shape("path", "visuals-line-line", { d: below.path, "data-series": "difference" })]),
+      ...layered("above", next),
       picked,
       cross,
     );
@@ -259,7 +310,7 @@ export function createLine(container: HTMLElement, options: LineOptions): LineVi
         const part = selectedPart(selection.model, keys);
         const x = model?.times[at];
         if (model === undefined || x === undefined || part === undefined) return [];
-        const dot = shape("circle", "visuals-line-dot", { cx: fmt(x), cy: fmt(placeOf(model.plot, model.y, value)), r: PICKED_DOT, "data-series": series });
+        const dot = shape("circle", "visuals-line-dot", { cx: fmt(x), cy: fmt(placeOf(model.plot, model.y, value)), r: PICKED_DOT, "data-series": colorOf(series) });
         markSelected(dot, part);
         return [dot];
       }),
@@ -270,7 +321,7 @@ export function createLine(container: HTMLElement, options: LineOptions): LineVi
   function show(): void {
     const ready = state() === "ready";
     const here = ready ? lineReadout(lines, Number(range.value)) : undefined;
-    const told = here === undefined ? (message.textContent ?? "") : lineText(lines, here, look.format, words);
+    const told = here === undefined ? (message.textContent ?? "") : [lineText(lines, here, look.format, words), ...notesAt(here.index).map((note) => `${words.item(note.name, note.value)}.`)].join(" ");
     set(range, "aria-valuetext", here === undefined || selection === undefined ? told : selectedText(told, selectedPart(selection.model, recordsAt(here.index)), selection.words));
     const values = ready && chosen !== undefined ? lineReadout(lines, chosen) : undefined;
     if (values === undefined) {
@@ -288,15 +339,22 @@ export function createLine(container: HTMLElement, options: LineOptions): LineVi
     };
     const at = make("span", "visuals-line-at");
     at.textContent = format.x(values.time);
-    readout.replaceChildren(
+    const order = look.shown?.(values, pointed?.index === values.index ? pointed.value : undefined) ?? lines.series.map((_, series) => series);
+    /** The lines of the readout that have a value at this time. */
+    const seen = order.flatMap((series) => {
+      const knot = values.values[series];
+      return knot ? [{ series, knot }] : [];
+    });
+    const parts = [
       at,
-      ...values.values.flatMap((knot, series) => {
-        if (knot === undefined) return [];
-        const line = item(names.series[series] ?? "", format.y(knot.value), lineSign(series + 1));
-        return knot.band === undefined ? [line] : [line, item(names.bands[series] ?? "", words.span(format.y(knot.band.from), format.y(knot.band.to)), bandSign(series + 1))];
+      ...seen.flatMap(({ series, knot }) => {
+        const line = item(names.series[series] ?? "", format.y(knot.value), lineSign(series));
+        return knot.band === undefined ? [line] : [line, item(names.bands[series] ?? "", words.span(format.y(knot.band.from), format.y(knot.band.to)), bandSign(series))];
       }),
       ...(values.difference === undefined ? [] : [item(names.difference ?? "", format.difference(values.difference))]),
-    );
+      ...notesAt(values.index).map((note) => item(note.name, note.value)),
+    ];
+    readout.replaceChildren(...(order.length === 0 ? [] : parts));
     if (model === undefined) return;
     const { plot: box, difference: below, y: axis } = model;
     const x = model.times[values.index] ?? box.x;
@@ -304,7 +362,7 @@ export function createLine(container: HTMLElement, options: LineOptions): LineVi
     const foot = below?.plot ?? box;
     cross.replaceChildren(
       shape("path", "visuals-line-rule", { d: `M${fmt(x)} ${fmt(box.y)}V${fmt(foot.y + foot.h)}` }),
-      ...values.values.flatMap((knot, series) => (knot === undefined ? [] : [dot(placeOf(box, axis, knot.value), series + 1)])),
+      ...seen.map(({ series, knot }) => dot(placeOf(box, axis, knot.value), colorOf(series))),
       ...(below === undefined || values.difference === undefined ? [] : [dot(placeOf(below.plot, below.y, values.difference), "difference")]),
     );
     cross.setAttribute("data-on", "");
@@ -313,15 +371,24 @@ export function createLine(container: HTMLElement, options: LineOptions): LineVi
   /** This function sets the chosen time by its index. `tell` is true for a change that the page did not make. */
   function choose(index: number | undefined, tell: boolean): void {
     const next = index !== undefined && lines.times[index] !== undefined && state() === "ready" ? index : undefined;
-    if (next === chosen) return;
+    const moved = next !== chosen;
+    // The pointer can go to a different line at the same time.
+    if (!moved && look.shown === undefined) return;
     chosen = next;
     if (next !== undefined) range.value = String(next);
     show();
-    if (tell) options.onTime?.(next === undefined ? undefined : lines.times[next]);
+    if (tell && moved) options.onTime?.(next === undefined ? undefined : lines.times[next]);
   }
 
-  /** This function gives the time that is nearest to a pointer. */
-  const under = (event: MouseEvent): number | undefined => model && lineTimeAt(model, event.clientX - svg.getBoundingClientRect().left);
+  /** This function gives the time that is nearest to a pointer, and it keeps the value at the pointer. */
+  const under = (event: MouseEvent): number | undefined => {
+    if (model === undefined) return undefined;
+    const corner = svg.getBoundingClientRect();
+    const index = lineTimeAt(model, event.clientX - corner.left);
+    const { plot: box, y: axis } = model;
+    pointed = { index, value: axis.max - ((event.clientY - corner.top - box.y) / box.h) * (axis.max - axis.min) };
+    return index;
+  };
   const unchoose = followChoice(
     plot,
     range,

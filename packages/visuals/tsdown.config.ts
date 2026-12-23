@@ -81,6 +81,8 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // The measure is 50,977 bytes at the end of 2026-12-19. The budget stays, because the entry fits.
   // Measured: 51,550 bytes on 2026-12-21, with no doc comments. 51,550 × 1.1 = 56,705. A page now gives the sequence of the series, so a filter keeps their colors.
   ["charts/line", 56_800],
+  // Measured: 14,397 bytes on 2026-12-22, with no doc comments. 14,397 × 1.1 = 15,837. The marks that only some line charts need: areas, named times and names of the lines.
+  ["charts/line-layers", 15_900],
   // Measured: 39,718 bytes on 2026-12-21, with no doc comments. 39,718 × 1.1 = 43,690. The view now has `mountQueue` for the catalog of splay, with the read of the rows, the log records and a span and the metrics of each render.
   ["charts/queue", 43_700],
   // Measured: 28,332 bytes on 2026-12-12, with no doc comments. 28,332 × 1.1 = 31,166.
@@ -345,6 +347,7 @@ export default defineConfig([
       "src/charts/lanes.ts",
       "src/charts/lenses.ts",
       "src/charts/line.ts",
+      "src/charts/line-layers.ts",
       "src/charts/otel.ts",
       "src/charts/queue.ts",
       "src/charts/ranges.ts",

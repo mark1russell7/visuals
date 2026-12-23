@@ -967,14 +967,17 @@ type LineFault: build/line-model.chunk.d.ts#LineFault
 type LineFaultCode: build/line-model.chunk.d.ts#LineFaultCode
 type LineFormat: build/line-model.chunk.d.ts#LineFormat
 type LineKnot: build/line-model.chunk.d.ts#LineKnot
-type LineLook: build/charts/line.d.ts#LineLook
+type LineLayer: build/line-view.chunk.d.ts#LineLayer
+type LineLayerInput: build/line-view.chunk.d.ts#LineLayerInput
+type LineLayerNote: build/line-view.chunk.d.ts#LineLayerNote
+type LineLook: build/line-view.chunk.d.ts#LineLook
 type LineMark: build/line-model.chunk.d.ts#LineMark
 type LineModel: build/line-model.chunk.d.ts#LineModel
 type LineModelOptions: build/line-model.chunk.d.ts#LineModelOptions
 type LineMount: build/charts/line.d.ts#LineMount
 type LineMountInput: build/charts/line.d.ts#LineMountInput
 type LineNames: build/line-model.chunk.d.ts#LineNames
-type LineOptions: build/charts/line.d.ts#LineOptions
+type LineOptions: build/line-view.chunk.d.ts#LineOptions
 type LinePair: build/line-model.chunk.d.ts#LinePair
 type LinePictureOptions: build/line-model.chunk.d.ts#LinePictureOptions
 type LinePoint: build/line-model.chunk.d.ts#LinePoint
@@ -983,9 +986,11 @@ type LineReadout: build/line-model.chunk.d.ts#LineReadout
 type LineReferenceMark: build/line-model.chunk.d.ts#LineReferenceMark
 type LineSeries: build/line-model.chunk.d.ts#LineSeries
 type LineSet: build/line-model.chunk.d.ts#LineSet
+type LineShown: build/line-view.chunk.d.ts#LineShown
 type LineTable: build/line-model.chunk.d.ts#LineTable
 type LineTexts: build/line-model.chunk.d.ts#LineTexts
-type LineView: build/charts/line.d.ts#LineView
+LineTimeMark: build/charts/line-layers.d.ts#LineTimeMark
+type LineView: build/line-view.chunk.d.ts#LineView
 type LineWords: build/line-model.chunk.d.ts#LineWords
 type LogAxisRule: build/charts/ranges.d.ts#LogAxisRule
 QUEUE_FAULT_CODES: build/charts/queue.d.ts#QUEUE_FAULT_CODES
@@ -1047,6 +1052,7 @@ type RangesMountInput: build/charts/ranges.d.ts#RangesMountInput
 type RangesPicked: build/charts/ranges.d.ts#RangesPicked
 type RangesProps: build/charts/ranges.d.ts#RangesProps
 type RangesRows: build/charts/ranges.d.ts#RangesRows
+type ReferenceTone: build/log.chunk.d.ts#ReferenceTone
 type Rollout: build/charts/rollout.d.ts#Rollout
 type RolloutFault: build/charts/rollout.d.ts#RolloutFault
 type RolloutMeasureRow: build/charts/rollout.d.ts#RolloutMeasureRow
@@ -1118,6 +1124,7 @@ type TableRows: build/charts/table.d.ts#TableRows
 type TickPlace: build/charts/stepper.d.ts#TickPlace
 type TickProcess: build/charts/stepper.d.ts#TickProcess
 type TimeAxis: build/line-model.chunk.d.ts#TimeAxis
+TimeMarksOptions: build/charts/line-layers.d.ts#TimeMarksOptions
 type TimeRange: build/charts/timeline.d.ts#TimeRange
 type TimeUnit: build/line-model.chunk.d.ts#TimeUnit
 type TimeWindow: build/charts/timeline.d.ts#TimeWindow
@@ -1138,6 +1145,7 @@ type TreeNodeRow: build/charts/graph.d.ts#TreeNodeRow
 type UsedLimits: build/log.chunk.d.ts#UsedLimits
 type WindowBinding: build/charts/timeline.d.ts#WindowBinding
 type WindowBound: build/charts/timeline.d.ts#WindowBound
+areaUnder: build/charts/line-layers.d.ts#areaUnder
 axisPart: build/axis.chunk.d.ts#axisPart
 axisText: build/axis.chunk.d.ts#axisText
 barAt: build/charts/bars.d.ts#barAt
@@ -1179,7 +1187,7 @@ createHeat: build/charts/heat.d.ts#createHeat
 createHeldBar: build/charts/held.d.ts#createHeldBar
 createLanes: build/charts/lanes.d.ts#createLanes
 createLensBar: build/charts/lenses.d.ts#createLensBar
-createLine: build/charts/line.d.ts#createLine
+createLine: build/line-view.chunk.d.ts#createLine
 createQueue: build/charts/queue.d.ts#createQueue
 createRangeCards: build/charts/ranges.d.ts#createRangeCards
 createRollout: build/charts/rollout.d.ts#createRollout
@@ -1242,6 +1250,7 @@ heatStep: build/charts/heat.d.ts#heatStep
 heldPicture: build/charts/held.d.ts#heldPicture
 heldScale: build/charts/held.d.ts#heldScale
 heldValueText: build/charts/held.d.ts#heldValueText
+highestFirst: build/charts/line-layers.d.ts#highestFirst
 isShapeLink: build/charts/table.d.ts#isShapeLink
 laneBarState: build/lanes-shape.chunk.d.ts#laneBarState
 laneBarText: build/lanes-shape.chunk.d.ts#laneBarText
@@ -1273,6 +1282,7 @@ lineTimeAt: build/line-model.chunk.d.ts#lineTimeAt
 lineValue: build/charts/fan.d.ts#lineValue
 logAxis: build/charts/ranges.d.ts#logAxis
 logOmissions: build/log.chunk.d.ts#logOmissions
+lowestFirst: build/charts/line-layers.d.ts#lowestFirst
 mountBars: build/charts/bars.d.ts#mountBars
 mountChips: build/charts/chips.d.ts#mountChips
 mountDag: build/charts/dag.d.ts#mountDag
@@ -1293,8 +1303,10 @@ mountTable: build/charts/table.d.ts#mountTable
 mountTimeline: build/charts/timeline.d.ts#mountTimeline
 mountTree: build/charts/graph.d.ts#mountTree
 moveWindow: build/charts/timeline.d.ts#moveWindow
+nearestLine: build/charts/line-layers.d.ts#nearestLine
 nextShapeTableSort: build/charts/table.d.ts#nextShapeTableSort
 niceAxis: build/axis.chunk.d.ts#niceAxis
+noLine: build/charts/line-layers.d.ts#noLine
 plotOf: build/frame.chunk.d.ts#plotOf
 queueAges: build/charts/queue.d.ts#queueAges
 queueFormat: build/charts/queue.d.ts#queueFormat
@@ -1323,6 +1335,7 @@ rolloutOfOptions: build/charts/rollout.d.ts#rolloutOfOptions
 rolloutRidges: build/charts/rollout.d.ts#rolloutRidges
 rolloutRows: build/charts/rollout.d.ts#rolloutRows
 rowsInWindow: build/charts/timeline.d.ts#rowsInWindow
+seriesNames: build/charts/line-layers.d.ts#seriesNames
 shapeCellText: build/charts/table.d.ts#shapeCellText
 shapeLinkHref: build/charts/table.d.ts#shapeLinkHref
 shapeLinkOf: build/charts/table.d.ts#shapeLinkOf
@@ -1337,6 +1350,7 @@ tickStart: build/charts/stepper.d.ts#tickStart
 tickStep: build/axis.chunk.d.ts#tickStep
 tightAxis: build/axis.chunk.d.ts#tightAxis
 timeAxis: build/line-model.chunk.d.ts#timeAxis
+timeMarks: build/charts/line-layers.d.ts#timeMarks
 timeTexts: build/line-model.chunk.d.ts#timeTexts
 timeTicks: build/line-model.chunk.d.ts#timeTicks
 timelineGrip: build/charts/timeline.d.ts#timelineGrip
@@ -1392,6 +1406,7 @@ type ChartLogger: build/log.chunk.d.ts#ChartLogger
 type ChartOmission: build/log.chunk.d.ts#ChartOmission
 type ChartReference: build/log.chunk.d.ts#ChartReference
 type ChartSelection: build/selection.chunk.d.ts#ChartSelection
+type ReferenceTone: build/log.chunk.d.ts#ReferenceTone
 SELECTION_WORDS: build/selection.chunk.d.ts#SELECTION_WORDS
 type Selection: build/selection.chunk.d.ts#Selection
 type SelectionWords: build/selection.chunk.d.ts#SelectionWords
@@ -1496,6 +1511,9 @@ type LineFault: build/charts/bundle.d.ts#LineFault
 type LineFaultCode: build/charts/bundle.d.ts#LineFaultCode
 type LineFormat: build/charts/bundle.d.ts#LineFormat
 type LineKnot: build/charts/bundle.d.ts#LineKnot
+type LineLayer: build/charts/bundle.d.ts#LineLayer
+type LineLayerInput: build/charts/bundle.d.ts#LineLayerInput
+type LineLayerNote: build/charts/bundle.d.ts#LineLayerNote
 type LineLook: build/charts/bundle.d.ts#LineLook
 type LineMark: build/charts/bundle.d.ts#LineMark
 type LineModel: build/charts/bundle.d.ts#LineModel
@@ -1512,10 +1530,12 @@ type LineReadout: build/charts/bundle.d.ts#LineReadout
 type LineReferenceMark: build/charts/bundle.d.ts#LineReferenceMark
 type LineSeries: build/charts/bundle.d.ts#LineSeries
 type LineSet: build/charts/bundle.d.ts#LineSet
+type LineShown: build/charts/bundle.d.ts#LineShown
 type LineTable: build/charts/bundle.d.ts#LineTable
 type LineTexts: build/charts/bundle.d.ts#LineTexts
 type LineView: build/charts/bundle.d.ts#LineView
 type LineWords: build/charts/bundle.d.ts#LineWords
+type ReferenceTone: build/charts/bundle.d.ts#ReferenceTone
 SELECTION_WORDS: build/charts/bundle.d.ts#SELECTION_WORDS
 SHAPE_TABLES: build/charts/bundle.d.ts#SHAPE_TABLES
 SHAPE_TABLE_FAULT_CODES: build/charts/bundle.d.ts#SHAPE_TABLE_FAULT_CODES
@@ -2106,14 +2126,17 @@ type LineFault: build/line-model.chunk.d.ts#LineFault
 type LineFaultCode: build/line-model.chunk.d.ts#LineFaultCode
 type LineFormat: build/line-model.chunk.d.ts#LineFormat
 type LineKnot: build/line-model.chunk.d.ts#LineKnot
-type LineLook: build/charts/line.d.ts#LineLook
+type LineLayer: build/line-view.chunk.d.ts#LineLayer
+type LineLayerInput: build/line-view.chunk.d.ts#LineLayerInput
+type LineLayerNote: build/line-view.chunk.d.ts#LineLayerNote
+type LineLook: build/line-view.chunk.d.ts#LineLook
 type LineMark: build/line-model.chunk.d.ts#LineMark
 type LineModel: build/line-model.chunk.d.ts#LineModel
 type LineModelOptions: build/line-model.chunk.d.ts#LineModelOptions
 type LineMount: build/charts/line.d.ts#LineMount
 type LineMountInput: build/charts/line.d.ts#LineMountInput
 type LineNames: build/line-model.chunk.d.ts#LineNames
-type LineOptions: build/charts/line.d.ts#LineOptions
+type LineOptions: build/line-view.chunk.d.ts#LineOptions
 type LinePair: build/line-model.chunk.d.ts#LinePair
 type LinePictureOptions: build/line-model.chunk.d.ts#LinePictureOptions
 type LinePoint: build/line-model.chunk.d.ts#LinePoint
@@ -2122,10 +2145,12 @@ type LineReadout: build/line-model.chunk.d.ts#LineReadout
 type LineReferenceMark: build/line-model.chunk.d.ts#LineReferenceMark
 type LineSeries: build/line-model.chunk.d.ts#LineSeries
 type LineSet: build/line-model.chunk.d.ts#LineSet
+type LineShown: build/line-view.chunk.d.ts#LineShown
 type LineTable: build/line-model.chunk.d.ts#LineTable
 type LineTexts: build/line-model.chunk.d.ts#LineTexts
-type LineView: build/charts/line.d.ts#LineView
+type LineView: build/line-view.chunk.d.ts#LineView
 type LineWords: build/line-model.chunk.d.ts#LineWords
+type ReferenceTone: build/log.chunk.d.ts#ReferenceTone
 SELECTION_WORDS: build/selection.chunk.d.ts#SELECTION_WORDS
 type Selection: build/selection.chunk.d.ts#Selection
 type SelectionWords: build/selection.chunk.d.ts#SelectionWords
@@ -2133,7 +2158,7 @@ TIME_LIMIT: build/line-model.chunk.d.ts#TIME_LIMIT
 type TimeAxis: build/line-model.chunk.d.ts#TimeAxis
 type TimeUnit: build/line-model.chunk.d.ts#TimeUnit
 checkLine: build/line-model.chunk.d.ts#checkLine
-createLine: build/charts/line.d.ts#createLine
+createLine: build/line-view.chunk.d.ts#createLine
 createSelection: build/selection.chunk.d.ts#createSelection
 lineAt: build/line-model.chunk.d.ts#lineAt
 lineFormat: build/line-model.chunk.d.ts#lineFormat
@@ -2150,6 +2175,25 @@ mountLine: build/charts/line.d.ts#mountLine
 timeAxis: build/line-model.chunk.d.ts#timeAxis
 timeTexts: build/line-model.chunk.d.ts#timeTexts
 timeTicks: build/line-model.chunk.d.ts#timeTicks
+
+## ./charts/line-layers (build/charts/line-layers.d.ts): names
+
+type ChartOmission: build/log.chunk.d.ts#ChartOmission
+type LineLayer: build/line-view.chunk.d.ts#LineLayer
+type LineLayerInput: build/line-view.chunk.d.ts#LineLayerInput
+type LineLayerNote: build/line-view.chunk.d.ts#LineLayerNote
+type LineReadout: build/line-model.chunk.d.ts#LineReadout
+type LineSet: build/line-model.chunk.d.ts#LineSet
+type LineShown: build/line-view.chunk.d.ts#LineShown
+LineTimeMark: build/charts/line-layers.d.ts#LineTimeMark
+TimeMarksOptions: build/charts/line-layers.d.ts#TimeMarksOptions
+areaUnder: build/charts/line-layers.d.ts#areaUnder
+highestFirst: build/charts/line-layers.d.ts#highestFirst
+lowestFirst: build/charts/line-layers.d.ts#lowestFirst
+nearestLine: build/charts/line-layers.d.ts#nearestLine
+noLine: build/charts/line-layers.d.ts#noLine
+seriesNames: build/charts/line-layers.d.ts#seriesNames
+timeMarks: build/charts/line-layers.d.ts#timeMarks
 
 ## ./charts/otel (build/charts/otel.d.ts): names
 
@@ -5479,6 +5523,7 @@ interface BarsReferenceMark {
   readonly name: string;
   readonly value: number;
   readonly alert: boolean;
+  readonly tone: ReferenceTone | undefined;
   readonly at: number;
   readonly path: string;
   readonly label: BarsLabel;
@@ -5778,6 +5823,7 @@ interface BarsReferenceMark {
   readonly name: string;
   readonly value: number;
   readonly alert: boolean;
+  readonly tone: ReferenceTone | undefined;
   readonly at: number;
   readonly path: string;
   readonly label: BarsLabel;
@@ -5939,6 +5985,7 @@ interface ChartReference {
   readonly name: string;
   readonly value: number;
   readonly alert?: boolean | undefined;
+  readonly tone?: ReferenceTone | undefined;
 }
 
 ### build/charts/bundle.d.ts#ChartRender
@@ -6030,6 +6077,7 @@ interface LineBand {
 ### build/charts/bundle.d.ts#LineChoice
 interface LineChoice extends LineDifferenceChoice {
   readonly series?: readonly string[] | undefined;
+  readonly muted?: readonly string[] | undefined;
   readonly references?: readonly ChartReference[] | undefined;
 }
 
@@ -6092,11 +6140,36 @@ interface LineKnot {
   readonly band: LineBand | undefined;
 }
 
+### build/charts/bundle.d.ts#LineLayer
+interface LineLayer {
+  readonly below?: ((input: LineLayerInput) => readonly SVGElement[]) | undefined;
+  readonly above?: ((input: LineLayerInput) => readonly SVGElement[]) | undefined;
+  readonly notes?: ((set: LineSet, index: number) => readonly LineLayerNote[]) | undefined;
+  readonly omissions?: ((set: LineSet) => readonly ChartOmission[]) | undefined;
+}
+
+### build/charts/bundle.d.ts#LineLayerInput
+interface LineLayerInput {
+  readonly model: LineModel;
+  readonly set: LineSet;
+  readonly names: LineNames;
+  readonly series: (index: number) => string;
+  readonly shape: ChartElements["shape"];
+}
+
+### build/charts/bundle.d.ts#LineLayerNote
+interface LineLayerNote {
+  readonly name: string;
+  readonly value: string;
+}
+
 ### build/charts/bundle.d.ts#LineLook
 interface LineLook extends AxisRule, LineChoice, Pick<LinePictureOptions, "dashed" | "times" | "values"> {
   readonly label?: string | undefined;
   readonly format?: LineFormat | undefined;
   readonly zero?: boolean | undefined;
+  readonly layers?: readonly LineLayer[] | undefined;
+  readonly shown?: LineShown | undefined;
 }
 
 ### build/charts/bundle.d.ts#LineMark
@@ -6197,6 +6270,7 @@ interface LineProps {
   readonly references?: readonly ChartReference[] | undefined;
   readonly series?: readonly string[] | undefined;
   readonly dashed?: readonly string[] | undefined;
+  readonly muted?: readonly string[] | undefined;
   readonly times?: AxisLimits | undefined;
   readonly values?: AxisLimits | undefined;
 }
@@ -6215,6 +6289,7 @@ interface LineReferenceMark {
   readonly name: string;
   readonly value: number;
   readonly alert: boolean;
+  readonly tone: ReferenceTone | undefined;
   readonly y: number;
   readonly path: string;
   readonly label: Point;
@@ -6233,6 +6308,9 @@ interface LineSet {
   readonly difference: LineDifference | undefined;
   readonly references: readonly ChartReference[];
 }
+
+### build/charts/bundle.d.ts#LineShown
+type LineShown = (readout: LineReadout, pointed: number | undefined) => readonly number[];
 
 ### build/charts/bundle.d.ts#LineTable
 interface LineTable {
@@ -6265,6 +6343,9 @@ interface LineWords extends ChartWords {
   readonly band: (name: string) => string;
   readonly difference: (first: string, second: string) => string;
 }
+
+### build/charts/bundle.d.ts#ReferenceTone
+type ReferenceTone = "good" | "warning" | "serious" | "critical";
 
 ### build/charts/bundle.d.ts#SELECTION_WORDS
 export declare const SELECTION_WORDS: SelectionWords;
@@ -6643,7 +6724,7 @@ export declare function valueText(axis: ChartAxis, value: number): string;
 ### build/charts/catalog.d.ts#BARS_RECORD
 export declare const BARS_RECORD: {
   readonly id: "chart.bars";
-  readonly version: "1.1.0";
+  readonly version: "1.2.0";
   readonly kind: "chart";
   readonly places: readonly ["page"];
   readonly title: "Bar chart";
@@ -6703,6 +6784,10 @@ export declare const BARS_RECORD: {
             readonly alert: {
               readonly type: "boolean";
               readonly description: "With true, the line has the color of an alert.";
+            };
+            readonly tone: {
+              readonly enum: readonly ["good", "warning", "serious", "critical"];
+              readonly description: "The tone of a line that is a level. It replaces the color of alert.";
             };
           };
         };
@@ -8832,11 +8917,11 @@ export declare const LENSES_RECORD: {
 ### build/charts/catalog.d.ts#LINE_RECORD
 export declare const LINE_RECORD: {
   readonly id: "chart.line";
-  readonly version: "1.2.0";
+  readonly version: "1.3.0";
   readonly kind: "chart";
   readonly places: readonly ["page"];
   readonly title: "Line chart";
-  readonly hint: "Values over time: one to three lines, the band around a line, the difference of two lines, and dashed reference lines.";
+  readonly hint: "Values over time: one to three lines with a color, more lines in gray, the band around a line, the difference of two lines, and dashed reference lines.";
   readonly icon: readonly ["M4 4v16h16", "M7 15l4-5 4 3 5-7"];
   readonly layer: "chart";
   readonly order: 10;
@@ -8894,6 +8979,10 @@ export declare const LINE_RECORD: {
               readonly type: "boolean";
               readonly description: "With true, the line has the color of an alert.";
             };
+            readonly tone: {
+              readonly enum: readonly ["good", "warning", "serious", "critical"];
+              readonly description: "The tone of a line that is a level. It replaces the color of alert.";
+            };
           };
         };
         readonly description: "The reference lines, for example a target and a limit. Each line is dashed, with its name at its end. A reference line is not a series.";
@@ -8916,6 +9005,15 @@ export declare const LINE_RECORD: {
         };
         readonly uniqueItems: true;
         readonly description: "The names of the series with a dashed line, for example a plan.";
+      };
+      readonly muted: {
+        readonly type: "array";
+        readonly items: {
+          readonly type: "string";
+          readonly minLength: 1;
+        };
+        readonly uniqueItems: true;
+        readonly description: "The names of the series with a thin gray line. A chart has three series with a color or fewer, and any count of muted series.";
       };
       readonly times: {
         readonly type: "object";
@@ -9066,6 +9164,26 @@ export declare const LINE_RECORD: {
           readonly series: "Actual";
         }];
       };
+    }, {
+      readonly props: {
+        readonly references: readonly [{
+          readonly name: "Slow";
+          readonly value: 3;
+          readonly tone: "warning";
+        }];
+        readonly muted: readonly ["Host 1"];
+      };
+      readonly rows: {
+        readonly points: readonly [{
+          readonly time: 0;
+          readonly value: 1;
+          readonly series: "Host 1";
+        }, {
+          readonly time: 0;
+          readonly value: 2;
+          readonly series: "Host 2";
+        }];
+      };
     }];
     readonly misfit: readonly [{
       readonly props: {};
@@ -9112,6 +9230,21 @@ export declare const LINE_RECORD: {
         }];
       };
       readonly field: "/props/references/0/value";
+    }, {
+      readonly props: {
+        readonly references: readonly [{
+          readonly name: "Slow";
+          readonly value: 3;
+          readonly tone: "red";
+        }];
+      };
+      readonly rows: {
+        readonly points: readonly [{
+          readonly time: "2026-12-01";
+          readonly value: 1;
+        }];
+      };
+      readonly field: "/props/references/0/tone";
     }];
   };
 };
@@ -11917,12 +12050,38 @@ export declare function lensesOfOptions(rows: LensRows | null | undefined): Lens
 ### build/charts/lenses.d.ts#mountLensBar
 export declare function mountLensBar(element: HTMLElement, input: LensBarMountInput): LensBarMount;
 
-### build/charts/line.d.ts#LineLook
-interface LineLook extends AxisRule, LineChoice, Pick<LinePictureOptions, "dashed" | "times" | "values"> {
-  readonly label?: string | undefined;
-  readonly format?: LineFormat | undefined;
-  readonly zero?: boolean | undefined;
+### build/charts/line-layers.d.ts#LineTimeMark
+export interface LineTimeMark {
+  readonly time: number;
+  readonly name: string;
 }
+
+### build/charts/line-layers.d.ts#TimeMarksOptions
+export interface TimeMarksOptions {
+  readonly label?: string | undefined;
+  readonly format?: ((time: number) => string) | undefined;
+}
+
+### build/charts/line-layers.d.ts#areaUnder
+export declare function areaUnder(names?: readonly string[]): LineLayer;
+
+### build/charts/line-layers.d.ts#highestFirst
+export declare const highestFirst: LineShown;
+
+### build/charts/line-layers.d.ts#lowestFirst
+export declare const lowestFirst: LineShown;
+
+### build/charts/line-layers.d.ts#nearestLine
+export declare const nearestLine: LineShown;
+
+### build/charts/line-layers.d.ts#noLine
+export declare const noLine: LineShown;
+
+### build/charts/line-layers.d.ts#seriesNames
+export declare function seriesNames(names?: readonly string[]): LineLayer;
+
+### build/charts/line-layers.d.ts#timeMarks
+export declare function timeMarks(marks: readonly LineTimeMark[], options?: TimeMarksOptions): LineLayer;
 
 ### build/charts/line.d.ts#LineMount
 interface LineMount {
@@ -11942,17 +12101,6 @@ interface LineMountInput {
   readonly selection?: ChartSelection<LinePoint> | undefined;
 }
 
-### build/charts/line.d.ts#LineOptions
-interface LineOptions extends LineLook {
-  readonly label: string;
-  readonly data: LineData;
-  readonly words?: Partial<LineWords> | undefined;
-  readonly onTime?: ((time: number | undefined) => void) | undefined;
-  readonly selection?: ChartSelection<LinePoint> | undefined;
-  readonly logger?: ChartLogger | undefined;
-  readonly telemetry?: ChartTelemetry | undefined;
-}
-
 ### build/charts/line.d.ts#LineProps
 interface LineProps {
   readonly label?: string | undefined;
@@ -11963,23 +12111,10 @@ interface LineProps {
   readonly references?: readonly ChartReference[] | undefined;
   readonly series?: readonly string[] | undefined;
   readonly dashed?: readonly string[] | undefined;
+  readonly muted?: readonly string[] | undefined;
   readonly times?: AxisLimits | undefined;
   readonly values?: AxisLimits | undefined;
 }
-
-### build/charts/line.d.ts#LineView
-interface LineView {
-  readonly element: HTMLElement;
-  data(): LineData;
-  faults(): readonly LineFault[];
-  setData(data: LineData, look?: LineLook): void;
-  time(): number | undefined;
-  setTime(time: number | undefined): void;
-  dispose(): void;
-}
-
-### build/charts/line.d.ts#createLine
-export declare function createLine(container: HTMLElement, options: LineOptions): LineView;
 
 ### build/charts/line.d.ts#mountLine
 export declare function mountLine(element: HTMLElement, input: LineMountInput): LineMount;
@@ -14381,6 +14516,7 @@ interface LineBand {
 ### build/line-model.chunk.d.ts#LineChoice
 interface LineChoice extends LineDifferenceChoice {
   readonly series?: readonly string[] | undefined;
+  readonly muted?: readonly string[] | undefined;
   readonly references?: readonly ChartReference[] | undefined;
 }
 
@@ -14516,6 +14652,7 @@ interface LineReferenceMark {
   readonly name: string;
   readonly value: number;
   readonly alert: boolean;
+  readonly tone: ReferenceTone | undefined;
   readonly y: number;
   readonly path: string;
   readonly label: Point;
@@ -14612,6 +14749,66 @@ declare function timeTexts(times: readonly number[]): (time: number) => string;
 ### build/line-model.chunk.d.ts#timeTicks
 declare function timeTicks(unit: TimeUnit): (time: number) => string;
 
+### build/line-view.chunk.d.ts#LineLayer
+interface LineLayer {
+  readonly below?: ((input: LineLayerInput) => readonly SVGElement[]) | undefined;
+  readonly above?: ((input: LineLayerInput) => readonly SVGElement[]) | undefined;
+  readonly notes?: ((set: LineSet, index: number) => readonly LineLayerNote[]) | undefined;
+  readonly omissions?: ((set: LineSet) => readonly ChartOmission[]) | undefined;
+}
+
+### build/line-view.chunk.d.ts#LineLayerInput
+interface LineLayerInput {
+  readonly model: LineModel;
+  readonly set: LineSet;
+  readonly names: LineNames;
+  readonly series: (index: number) => string;
+  readonly shape: ChartElements["shape"];
+}
+
+### build/line-view.chunk.d.ts#LineLayerNote
+interface LineLayerNote {
+  readonly name: string;
+  readonly value: string;
+}
+
+### build/line-view.chunk.d.ts#LineLook
+interface LineLook extends AxisRule, LineChoice, Pick<LinePictureOptions, "dashed" | "times" | "values"> {
+  readonly label?: string | undefined;
+  readonly format?: LineFormat | undefined;
+  readonly zero?: boolean | undefined;
+  readonly layers?: readonly LineLayer[] | undefined;
+  readonly shown?: LineShown | undefined;
+}
+
+### build/line-view.chunk.d.ts#LineOptions
+interface LineOptions extends LineLook {
+  readonly label: string;
+  readonly data: LineData;
+  readonly words?: Partial<LineWords> | undefined;
+  readonly onTime?: ((time: number | undefined) => void) | undefined;
+  readonly selection?: ChartSelection<LinePoint> | undefined;
+  readonly logger?: ChartLogger | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
+}
+
+### build/line-view.chunk.d.ts#LineShown
+type LineShown = (readout: LineReadout, pointed: number | undefined) => readonly number[];
+
+### build/line-view.chunk.d.ts#LineView
+interface LineView {
+  readonly element: HTMLElement;
+  data(): LineData;
+  faults(): readonly LineFault[];
+  setData(data: LineData, look?: LineLook): void;
+  time(): number | undefined;
+  setTime(time: number | undefined): void;
+  dispose(): void;
+}
+
+### build/line-view.chunk.d.ts#createLine
+declare function createLine(container: HTMLElement, options: LineOptions): LineView;
+
 ### build/log.chunk.d.ts#AxisLimits
 interface AxisLimits {
   readonly min?: number | undefined;
@@ -14651,7 +14848,11 @@ interface ChartReference {
   readonly name: string;
   readonly value: number;
   readonly alert?: boolean | undefined;
+  readonly tone?: ReferenceTone | undefined;
 }
+
+### build/log.chunk.d.ts#ReferenceTone
+type ReferenceTone = "good" | "warning" | "serious" | "critical";
 
 ### build/log.chunk.d.ts#UsedLimits
 interface UsedLimits {

@@ -1,6 +1,7 @@
 import type { Rect } from "@mark1russell7/layout-contract";
 import { KEY_LINE, chartElements, followChoice, followSize, setAttribute as set } from "./dom.ts";
 import { omissionLog, type ChartLogger } from "./log.ts";
+import { referenceMark } from "./parts.ts";
 import { linesAcross, pixel as fmt, type ChartSize } from "./frame.ts";
 import { PICK_KEYS, followPicks, markSelected, pickKeys, selectedPart, selectedText, type ChartSelection } from "./selection.ts";
 import {
@@ -179,8 +180,6 @@ export function createBars(container: HTMLElement, options: BarsOptions): BarsVi
   let marks: readonly SVGPathElement[] = [];
 
   const barSign = (series: number): SVGSVGElement => sign(shape("rect", "visuals-bars-mark", { x: 3, y: 0, width: 10, height: 10, rx: 2, "data-series": series + 1 }));
-  /** This function gives the sign of a reference line. */
-  const referenceSign = (index: number): SVGSVGElement => sign(shape("path", "visuals-bars-reference", bars.references[index]?.alert === true ? { d: KEY_LINE, "data-alert": "" } : { d: KEY_LINE }));
   /** This function logs the parts of the options that the chart does not draw, when they change. */
   const logOmissions = omissionLog("bars", options.logger);
   const seriesName = (series: number): string => bars.series[series] || words.value;
@@ -201,7 +200,7 @@ export function createBars(container: HTMLElement, options: BarsOptions): BarsVi
     };
     // One series needs no legend: the name of the chart tells what it is. A reference line has an entry.
     const entries = now !== "ready" || bars.series.length === 1 ? [] : bars.series.map((_, series) => entry(barSign(series), seriesName(series)));
-    const references = now !== "ready" ? [] : bars.references.map((line, index) => entry(referenceSign(index), line.name));
+    const references = now !== "ready" ? [] : bars.references.map((line) => entry(sign(shape("path", "visuals-bars-reference", referenceMark(KEY_LINE, line))), line.name));
     legend.replaceChildren(...entries, ...references);
     element.toggleAttribute("data-select", picks);
     // A screen reader tells the keys that select the chosen bar.
@@ -251,7 +250,7 @@ export function createBars(container: HTMLElement, options: BarsOptions): BarsVi
       // The line of the value 0 is on the bars, because each bar starts at it.
       shape("path", "visuals-chart-zero", { d: across(next.plot, [next.zero]) }),
       // A reference line is on the bars, so a person compares each bar with it.
-      ...next.references.map((line) => shape("path", "visuals-bars-reference", line.alert ? { d: line.path, "data-alert": "" } : { d: line.path })),
+      ...next.references.map((line) => shape("path", "visuals-bars-reference", referenceMark(line.path, line))),
       ...next.references.map((line) => label(" visuals-bars-reference-name")(line.label)),
       ...next.ticks.map(label("")),
       ...next.names.map((item, at) => {
