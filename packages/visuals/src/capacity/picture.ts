@@ -1,5 +1,5 @@
 import { escapeAttribute, escapeHtml } from "@mark1russell7/text";
-import { cssColor } from "../css-color.ts";
+import { cssColor } from "@mark1russell7/text/css";
 import { levelShape, shapeRing, type Level } from "../marks/levels.ts";
 import { estimateWidth, shorterText } from "../text-fit.ts";
 import type { BeamMark, BeltMark, BlockMark, CapacityMark, CapacityState, DialMark, SlotsMark } from "./mark.ts";

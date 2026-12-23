@@ -143,6 +143,7 @@ describe("drawCapacity", () => {
     expect(tags(svg)).toEqual(tags(drawCapacity(BLOCK, colors).svg));
     expect(svg).toContain("&lt;b&gt;&amp;");
     expect(() => drawCapacity(BLOCK, { ...colors, held: '"/><script>' })).toThrow(RangeError);
+    expect(() => drawCapacity(BLOCK, { ...colors, held: "url(//example.com/a)" })).toThrow(RangeError);
   });
 });
 

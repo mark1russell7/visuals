@@ -1,6 +1,6 @@
 import { densify, locatePoint, ringWinding, type LatLon, type Position, type Region } from "@mark1russell7/geo";
 import type { Point3 } from "@mark1russell7/layout-contract";
-import { cssColor } from "../css-color.ts";
+import { cssColor } from "@mark1russell7/text/css";
 import type { StageView } from "../extent.ts";
 import { cameraPosition, viewAxes } from "../view.ts";
 import { GLOBE_DEFAULTS, RING_WIDTH, shadeOpacity } from "./defaults.ts";
