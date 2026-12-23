@@ -1,6 +1,6 @@
 /**
  * The measure of the focus ring of the flat charts in Chrome, Edge and Firefox (refer to `focus-ring-record.ts`).
- * No workflow starts it yet. The home page is the Vite build in `packages/site/dist`, with `SITE_BASE=/visuals`.
+ * The workflow `focus-ring.yml` starts it, and `docs/focus-ring.md` has the values. The home page is the Vite build in `packages/site/dist`, with `SITE_BASE=/visuals`.
  *
  * Usage: `node packages/site/bench/focus-ring.ts --playwright <folder> --out <folder> [--browsers chrome,msedge,firefox]`
  * - `--playwright` is a folder whose `node_modules` has `playwright-core`. The lockfile of the repository does not have it.
