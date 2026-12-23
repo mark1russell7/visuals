@@ -5,6 +5,9 @@
  * A limit thus makes an axis longer, and it does not cut a value. A limit that cuts a value is a part that the chart does not draw.
  */
 
+/** The tone of a reference line that is a level: the state of a value at the line. The colors are the status palette of the charts. No series has these colors. */
+export type ReferenceTone = "good" | "warning" | "serious" | "critical";
+
 /** A reference line of a chart: a fixed value with a name, for example a target or a limit. It is not a series, so it has no color of a series. */
 export interface ChartReference {
   /** The name of the line, for example "Target". The legend, the table and the text for a screen reader show it. */
@@ -12,7 +15,12 @@ export interface ChartReference {
   readonly value: number;
   /** With `true`, the line has the color of an alert, for example for a limit. The default is `false`. */
   readonly alert?: boolean | undefined;
+  /** The tone of the line, for example `warning` for the first level and `critical` for the second level. The tone replaces the color of `alert`. */
+  readonly tone?: ReferenceTone | undefined;
 }
+
+/** This function gives the attributes of the mark of a reference line: its path `d`, and its look for the style sheet. */
+export const referenceMark = (d: string, line?: Pick<ChartReference, "alert" | "tone">): Readonly<Record<string, string>> => ({ d, ...(line?.alert && { "data-alert": "" }), ...(line?.tone && { "data-tone": line.tone }) });
 
 /** The limits of an axis. A limit makes the axis longer. It does not cut a value of the data from the plot. */
 export interface AxisLimits {

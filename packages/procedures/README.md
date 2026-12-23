@@ -5,7 +5,7 @@ The data of the charts of `@mark1russell7/visuals` as procedures of `@procedures
 | Procedure | Input | Output | Plain function |
 | --- | --- | --- | --- |
 | `charts.table` | `{ shape, data, sort?, filter? }` | The tables of the shape: the columns with their kinds, the rows and the faults. A cell of a `link` column is a record `{ href, text }`. | `tableOf` and `shapeTableRows` of `/charts/table` |
-| `charts.line` | `{ data, difference?, references?, series? }` | The head and the rows of the table of a line chart, and the faults of its data. | `lineTable` and `checkLine` of `/charts/line` |
+| `charts.line` | `{ data, difference?, references?, series?, muted? }` | The head and the rows of the table of a line chart, and the faults of its data. | `lineTable` and `checkLine` of `/charts/line` |
 | `charts.lanes` | `{ data, now?, from?, to?, series?, size? }` | One bar for each span in the lane of its row, the names of the series, the text and the table of the bars in UTC, the picture and the faults. | `lanesOfSpans`, `lanesText`, `lanesTable`, `lanesPicture` and `checkLanes` of `/charts/lanes` |
 | `charts.workLanes` | `{ lanes, size? }` | The load at the present, the capacity, the spans above the capacity and the place of each bar for each lane, the text, the table, the picture and the faults. | `lanesHeads`, `laneOver`, `laneStack`, `lanesText`, `lanesTable`, `lanesPicture` and `checkLanes` of `/charts/lanes` |
 | `charts.fan` | `{ fan, size?, zero?, floor?, whole? }` | One text and one row of the table for each step, the picture and the faults. | `fanText`, `fanTable`, `fanPicture` and `checkFan` of `/charts/fan` |

@@ -109,6 +109,36 @@ export interface RouteEnd {
   readonly size: number;
 }
 
+/** The tube of a route: a halo below its line and a pale core on it (`tubeStrokes`). */
+export interface RouteTube {
+  /** The strength of the glow, from 0 to 1. With 0, the route is a plain line. */
+  readonly strength: number;
+  /** The color of the core. The default is white. */
+  readonly core?: string | undefined;
+  /** The largest number of layers of the halo. The default is 3. A far view with many lines uses 1. */
+  readonly halos?: number | undefined;
+}
+
+/** The current of a route: short dashes that move from its source to its target. Give it only to a route with live work. */
+export interface RouteCurrent {
+  readonly color: string;
+  /** The width of the dashes, in units of a look. */
+  readonly width: number;
+}
+
+/** The glow of a title: strokes around its letters with no blur (`titleStrokes`). */
+export interface LabelGlow {
+  readonly color: string;
+  /** The strength of the glow, from 0 to 1. */
+  readonly strength: number;
+}
+
+/**
+ * The smallest height on the screen of a line of text with a glow, in CSS pixels. A smaller text stays plain, because strokes around
+ * small letters make them hard to read.
+ */
+export const SMALLEST_GLOW_LINE = 16;
+
 /** The look of a route. */
 export interface RouteLook {
   readonly stroke: string;
@@ -122,6 +152,10 @@ export interface RouteLook {
   readonly start?: RouteEnd | undefined;
   /** The sign at the target of the route. */
   readonly end?: RouteEnd | undefined;
+  /** The tube of the route. With no tube, the route is a plain line. */
+  readonly tube?: RouteTube | undefined;
+  /** The current of the route. It stops for a person who asks for less motion. */
+  readonly current?: RouteCurrent | undefined;
 }
 
 /** The look of a label. */
@@ -131,6 +165,8 @@ export interface LabelLook {
   readonly opacity?: number | undefined;
   /** The color of a line around each letter. A text on a route is clear with the color of the page. */
   readonly halo?: string | undefined;
+  /** The glow of a title, above the halo and below the letters. A text with a line lower than `SMALLEST_GLOW_LINE` on the screen stays plain, and bars have no glow. */
+  readonly glow?: LabelGlow | undefined;
   /** With `bars`, each line is a bar of its width: a person sees the form of a text that is too small to read. The default is `text`. */
   readonly as?: "text" | "bars" | undefined;
   /**

@@ -23,6 +23,8 @@ export interface LineProps {
   readonly series?: readonly string[] | undefined;
   /** The names of the series with a dashed line. */
   readonly dashed?: readonly string[] | undefined;
+  /** The names of the series with a thin gray line and no color. A chart has three series with a color or fewer, and any count of muted series. */
+  readonly muted?: readonly string[] | undefined;
   /** The start and the end of the axis of the time, in milliseconds. A limit does not cut a point. */
   readonly times?: AxisLimits | undefined;
   /** The start and the end of the axis of the values. A limit does not cut a value. */
@@ -64,6 +66,7 @@ const lookOf = (props: LineProps | null | undefined): LineLook & { readonly labe
   references: props?.references,
   series: props?.series,
   dashed: props?.dashed,
+  muted: props?.muted,
   times: props?.times,
   values: props?.values,
 });

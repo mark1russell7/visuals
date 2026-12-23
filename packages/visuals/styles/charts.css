@@ -16,10 +16,10 @@
  *   --chart-heat-high the strongest color of the scale of a heat map. Each step of the scale has a different lightness
  *   --chart-graph-height  the largest height of the picture of a graph or a tree. A larger picture becomes smaller to fit
  *   --chart-alert     the hatch of lanes, where the bars hold more than the capacity, the aging bar of an aged item of a queue, and a reference line of an alert
- *   --chart-good      the status palette: the sign of a fit chip and of a state of a graph, of the tone good. A tone is a state, never a series
- *   --chart-warning   the sign of a fit chip of the tone warning
- *   --chart-serious   the sign of a fit chip of the tone serious
- *   --chart-critical  the sign of a fit chip of the tone critical, and the gap of a held bar. The default is --chart-alert
+ *   --chart-good      the status palette: the sign of a fit chip and of a state of a graph, and a reference line that is a level, of the tone good. A tone is a state, never a series
+ *   --chart-warning   the sign of a fit chip and a level of the tone warning
+ *   --chart-serious   the sign of a fit chip and a level of the tone serious
+ *   --chart-critical  the sign of a fit chip and a level of the tone critical, and the gap of a held bar. The default is --chart-alert
  *   --chart-height    the height of the picture
  *   --chart-timeline-height  the height of the picture of a timeline
  *   --chart-lane-height  the height of one lane of lanes, when the page gives no --chart-height
@@ -351,25 +351,42 @@
  */
 .visuals-line-band,
 .visuals-line-line,
-.visuals-line-dot {
+.visuals-line-dot,
+.visuals-line-area {
   --_mark: var(--_series-1);
 }
 
 .visuals-line-band[data-series="2"],
 .visuals-line-line[data-series="2"],
-.visuals-line-dot[data-series="2"] {
+.visuals-line-dot[data-series="2"],
+.visuals-line-area[data-series="2"] {
   --_mark: var(--_series-2);
 }
 
 .visuals-line-band[data-series="3"],
 .visuals-line-line[data-series="3"],
-.visuals-line-dot[data-series="3"] {
+.visuals-line-dot[data-series="3"],
+.visuals-line-area[data-series="3"] {
   --_mark: var(--_series-3);
 }
 
 .visuals-line-line[data-series="difference"],
 .visuals-line-dot[data-series="difference"] {
   --_mark: var(--_ink);
+}
+
+/* A muted series has no color of its own. Its line is thin and behind the lines with a color. */
+.visuals-line-band[data-series="muted"],
+.visuals-line-line[data-series="muted"],
+.visuals-line-dot[data-series="muted"],
+.visuals-line-area[data-series="muted"] {
+  --_mark: color-mix(in srgb, var(--_quiet) 65%, var(--_surface));
+}
+
+/* The area between a line and the value 0. It is lighter than a band, so a person sees a band on it. */
+.visuals-line-area {
+  fill: color-mix(in srgb, var(--_mark) 14%, transparent);
+  stroke: none;
 }
 
 .visuals-line-band {
@@ -384,6 +401,10 @@
   stroke-width: 2px;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.visuals-line-line[data-series="muted"] {
+  stroke-width: 1.25px;
 }
 
 .visuals-line-halo {
@@ -424,6 +445,36 @@
   stroke: var(--_alert);
 }
 
+/* A reference line that is a level has the color of its tone. */
+.visuals-line-reference[data-tone="good"],
+.visuals-bars-reference[data-tone="good"] {
+  stroke: var(--_good);
+}
+
+.visuals-line-reference[data-tone="warning"],
+.visuals-bars-reference[data-tone="warning"] {
+  stroke: var(--_warning);
+}
+
+.visuals-line-reference[data-tone="serious"],
+.visuals-bars-reference[data-tone="serious"] {
+  stroke: var(--_serious);
+}
+
+.visuals-line-reference[data-tone="critical"],
+.visuals-bars-reference[data-tone="critical"] {
+  stroke: var(--_critical);
+}
+
+/* The line of a named time, for example a release. It is dotted, so a person does not read it as the line of the chosen time. */
+.visuals-line-mark {
+  fill: none;
+  stroke: var(--_quiet);
+  stroke-width: 1px;
+  stroke-dasharray: 1 3;
+}
+
+.visuals-line-name,
 .visuals-line-reference-name,
 .visuals-chart-tick.visuals-bars-reference-name {
   fill: var(--_ink);
@@ -1926,7 +1977,12 @@
     outline-style: dashed;
   }
 
+  .visuals-line-line[data-series="muted"] {
+    stroke: GrayText;
+  }
+
   /* The border of a band tells it from the surface. */
+  .visuals-line-area,
   .visuals-line-band {
     fill: none;
     stroke: GrayText;

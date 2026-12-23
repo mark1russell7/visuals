@@ -1,5 +1,5 @@
 // The entry `./charts`: each chart together, for a page with a bundler. Each chart has an entry of its own.
-// A page with no bundler loads `./charts/bars`, `./charts/chips`, `./charts/dag`, `./charts/dots`, `./charts/fan`, `./charts/flow`, `./charts/graph`, `./charts/heat`, `./charts/held`, `./charts/lanes`, `./charts/lenses`, `./charts/line`, `./charts/queue`, `./charts/ranges`, `./charts/rollout`, `./charts/stepper`, `./charts/table` and `./charts/timeline`, so it does not load the code of a chart that it does not show.
+// A page with no bundler loads `./charts/bars`, `./charts/chips`, `./charts/dag`, `./charts/dots`, `./charts/fan`, `./charts/flow`, `./charts/graph`, `./charts/heat`, `./charts/held`, `./charts/lanes`, `./charts/lenses`, `./charts/line`, `./charts/line-layers`, `./charts/queue`, `./charts/ranges`, `./charts/rollout`, `./charts/stepper`, `./charts/table` and `./charts/timeline`, so it does not load the code of a chart that it does not show.
 export * from "./charts/bars.ts";
 export * from "./charts/chips.ts";
 export * from "./charts/core.ts";
@@ -13,6 +13,7 @@ export * from "./charts/held.ts";
 export * from "./charts/lanes.ts";
 export * from "./charts/lenses.ts";
 export * from "./charts/line.ts";
+export * from "./charts/line-layers.ts";
 export * from "./charts/queue.ts";
 export * from "./charts/ranges.ts";
 export * from "./charts/rollout.ts";
