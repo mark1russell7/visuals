@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dynamicImportTexts, exportFaults, ignoreFaults, OTEL_LOG, sceneFaults, TELEMETRY_FILE, type BuiltCode, type BuiltModule } from "./build-gates.ts";
+import { dynamicImportTexts, exportFaults, ignoreFaults, OTEL_LOG, sceneFaults, shapeFaults, TELEMETRY_FILE, type BuiltCode, type BuiltModule } from "./build-gates.ts";
 
 /** This function gives a build of one chunk `log.js` with the code. */
 const build = (code: string): ReadonlyMap<string, BuiltCode> => new Map([["log.js", { code, imports: [], dynamicImports: [] }]]);
@@ -85,5 +85,22 @@ describe("sceneFaults", () => {
 
   it("finds the shared file that has code of a scene", () => {
     expect(sceneFaults(code, ["bars"], () => ["bars.js", "shared.js"])).toEqual(["The entry ./bars loads shared.js with code of the scenes: /p/src/scenes/rows.ts."]);
+  });
+});
+
+describe("shapeFaults", () => {
+  const code: ReadonlyMap<string, BuiltModule> = new Map([
+    ["scenes/capacity.js", { exports: [], moduleIds: ["/p/src/scenes/shapes/capacity.ts", "/p/src/scenes/capacity.ts"] }],
+    ["rows.js", { exports: [], moduleIds: ["/p/src/scenes/rows.ts", "/p/src/scenes/shapes.ts"] }],
+  ]);
+
+  it("finds no fault for a scene with its own shape", () => {
+    expect(shapeFaults(code, ["scenes/capacity"], () => ["scenes/capacity.js", "three"])).toEqual([]);
+  });
+
+  it("finds the shared file that has the shapes of all scenes", () => {
+    expect(shapeFaults(code, ["scenes/capacity"], () => ["scenes/capacity.js", "rows.js"])).toEqual([
+      "The entry ./scenes/capacity loads rows.js with the shapes of all scenes. Import the shape from its module in scenes/shapes/.",
+    ]);
   });
 });

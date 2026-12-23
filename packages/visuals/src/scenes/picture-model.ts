@@ -3,7 +3,7 @@ import { pathOf, PICTURE_SCHEMA, rectCenter, type LayoutPicture, type Point, typ
 import { graphPicture, GRAPH_FONT_SIZE, GRAPH_NODE_LIMIT, type GraphKey } from "../charts/graph-model.ts";
 import { itemOf, keyIn, numberIn, rowsBy, textIn } from "./row-values.ts";
 import type { SceneFault, SceneRead, SceneRow } from "./rows.ts";
-import type { SceneShape } from "./shapes.ts";
+import type { SceneShape } from "./shapes/fields.ts";
 import { recordName, type SceneItem, type SceneModel, type SceneProps } from "./shell.ts";
 
 /** The props of the picture of a graph. */

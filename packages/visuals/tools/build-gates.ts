@@ -133,3 +133,15 @@ export function sceneFaults(code: ReadonlyMap<string, BuiltModule>, charts: read
     }),
   );
 }
+
+/**
+ * This function gives a fault for each file of a scene that has the list of the shapes of all scenes. A scene imports only its own shape.
+ * `filesOf` gives the files that a page loads for an entry.
+ */
+export function shapeFaults(code: ReadonlyMap<string, BuiltModule>, scenes: readonly string[], filesOf: (entry: string) => readonly string[]): string[] {
+  return scenes.flatMap((entry) =>
+    filesOf(entry)
+      .filter((file) => code.get(file)?.moduleIds.some((id) => /[\\/]src[\\/]scenes[\\/]shapes\.ts$/.test(id)) === true)
+      .map((file) => `The entry ./${entry} loads ${file} with the shapes of all scenes. Import the shape from its module in scenes/shapes/.`),
+  );
+}

@@ -79,6 +79,12 @@ describe("the still of a board", () => {
     expect(() => stillStyle({ ...light, line: { color: "</style>", opacity: 1 } })).toThrow(RangeError);
   });
 
+  it("refuses a color that takes the rules after it, or that loads an address", () => {
+    for (const top of ["red/*", "rgb(1 2 3", "url(//example.com/a)"]) {
+      expect(() => stillStyle({ ...light, stack: { ...light.stack, top } }), top).toThrow(RangeError);
+    }
+  });
+
   it("draws an empty board as an empty picture of the size of its pad", () => {
     const still = drawStill({ bounds: { width: 0, height: 0 }, boxes: [], stacks: {} }, SLAB_ANGLES.wide, light);
     expect(still).toMatchObject({ viewBox: [-12, -12, 24, 24], stacks: 0, paths: 0 });

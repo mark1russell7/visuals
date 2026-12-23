@@ -1,5 +1,5 @@
 import { escapeAttribute, escapeHtml } from "@mark1russell7/text";
-import { cssColor } from "../css-color.ts";
+import { cssColor } from "@mark1russell7/text/css";
 import type { Level } from "../marks/levels.ts";
 import { portPlan, type PartMark, type PartState } from "../marks/part.ts";
 import { estimateWidth, shorterText } from "../text-fit.ts";

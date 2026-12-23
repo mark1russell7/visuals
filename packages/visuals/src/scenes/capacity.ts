@@ -12,7 +12,7 @@ import type { StageContent } from "../stage/stage.ts";
 import { capacityModel, capacityStills, type CapacityModel, type CapacitySceneProps } from "./capacity-model.ts";
 import { groundContent, MOST_LABELS, openStage } from "./live.ts";
 import { mostWanted } from "./row-values.ts";
-import { CAPACITY_SHAPE } from "./shapes.ts";
+import { CAPACITY_SHAPE } from "./shapes/capacity.ts";
 import { mountScene, type SceneMount, type SceneMountInput } from "./shell.ts";
 import { markersTheme } from "./stage.ts";
 

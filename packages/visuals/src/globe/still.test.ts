@@ -338,6 +338,7 @@ describe("drawGlobeStill", () => {
     expect(still.svg.replace(/<style>.*<\/style>/u, "")).not.toMatch(/#[\da-f]{3,8}(?![\w-])/iu);
     expect(() => drawGlobeStill([], globeView({ lat: 0, lon: 0 }), { ...colors, ball: "red}</style>" }, base)).toThrow(RangeError);
     expect(() => drawGlobeStill([], globeView({ lat: 0, lon: 0 }), { ...colors, shade: "a&b" }, base)).toThrow(RangeError);
+    expect(() => drawGlobeStill([], globeView({ lat: 0, lon: 0 }), { ...colors, ball: "red/*" }, base)).toThrow(RangeError);
   });
 
   it("gives a picture with a whole width and the height of the options", () => {

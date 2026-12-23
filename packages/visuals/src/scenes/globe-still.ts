@@ -1,6 +1,6 @@
 // The entry `./scenes/globe-still`: the mount of the still of a globe. It imports no three.js and needs no WebGL. Its record is in `./catalog`.
 import { globeModel, globeStill, type GlobeModel, type GlobeSceneProps } from "./globe-model.ts";
-import { GLOBE_SHAPE, PLACES_SHAPE } from "./shapes.ts";
+import { GLOBE_SHAPE, PLACES_SHAPE } from "./shapes/globe.ts";
 import { mountScene, type SceneMount, type SceneMountInput } from "./shell.ts";
 
 export type { GlobeSceneProps } from "./globe-model.ts";
