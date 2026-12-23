@@ -1,0 +1,98 @@
+# The focus ring of the flat charts in Chrome, Edge and Firefox (packages/site/bench/focus-ring.ts, docs/focus-ring.md).
+# A press in a chart shows no focus ring, and the first key and the key Tab show it. The probe of the site check reads only
+# the selectors, in one browser. This job reads the drawn outline in each browser, at 1280 and 390 pixels.
+name: Focus ring
+
+on:
+  pull_request:
+  # A person starts a run on a branch: gh workflow run focus-ring.yml --ref <branch>
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: focus-ring-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  changes:
+    name: Focus ring files
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      match: ${{ steps.changes.outputs.match }}
+    steps:
+      - id: changes
+        uses: mark1russell7/template/.github/actions/changes@88d867839b2a903ee8c988bdb51044a843fb070b # main
+        with:
+          paths: |
+            packages/visuals/src/charts/dom.ts
+            packages/visuals/src/charts/timeline-view.ts
+            packages/visuals/styles/charts.css
+            packages/site/bench/focus-ring*.ts
+            .github/workflows/focus-ring.yml
+
+  # A run that a person starts has no job changes, so it measures always
+  measure:
+    name: Focus ring in three browsers
+    needs: changes
+    if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || needs.changes.outputs.match == 'true') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@88d867839b2a903ee8c988bdb51044a843fb070b # main
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build the home page
+        env:
+          SITE_BASE: /visuals
+        run: pnpm --filter @visuals/site run build
+      # The image of the runner has Chrome and Edge. Playwright gives its own build of Firefox, in the same way as the site check of the template.
+      - name: Install the driver of the browsers
+        run: npm install --prefix "$RUNNER_TEMP/focus-ring-playwright" --no-save --no-package-lock --no-audit --no-fund playwright-core@1.64.1
+      - uses: mark1russell7/template/.github/actions/setup-playwright@88d867839b2a903ee8c988bdb51044a843fb070b # main
+        with:
+          command: ${{ runner.temp }}/focus-ring-playwright/node_modules/.bin/playwright-core
+          browsers: firefox
+      - name: Measure the ring in Chrome, Edge and Firefox
+        run: |
+          set -o pipefail
+          node packages/site/bench/focus-ring.ts --playwright "$RUNNER_TEMP/focus-ring-playwright" --out "$RUNNER_TEMP/focus-ring" | tee "$RUNNER_TEMP/focus-ring.log"
+      - name: Show the table in the summary of the run
+        if: ${{ !cancelled() }}
+        run: grep -E '^(\||pass|block|fault)' "$RUNNER_TEMP/focus-ring.log" >> "$GITHUB_STEP_SUMMARY" || true
+      # The reads, and a screenshot of each chart after a press and after the key Tab
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: focus-ring
+          path: ${{ runner.temp }}/focus-ring
+          if-no-files-found: error
+          retention-days: 90
+
+  focus-ring-ok:
+    name: Focus ring OK
+    if: ${{ !cancelled() }}
+    needs: [changes, measure]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      - uses: mark1russell7/template/.github/actions/gate-summary@88d867839b2a903ee8c988bdb51044a843fb070b # main
+        with:
+          needs: ${{ toJSON(needs) }}
+          changes: changes
