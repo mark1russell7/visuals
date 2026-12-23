@@ -1,5 +1,6 @@
 /**
  * The data of the charts of `@mark1russell7/visuals` as procedures: `charts.table`, `charts.line`, `charts.lanes`, `charts.workLanes`, `charts.fan`, `charts.queue`, `charts.heat`, `charts.rollout`, `charts.dag`, `charts.dagSpread`, `charts.dots`, `charts.flow`, `charts.held`, `charts.fit` and `charts.window`. Each call has a span, metrics and a log record.
+ * The procedure `camera.move` does the same for the camera of a flat picture.
  * The procedures `capacity.check`, `capacity.picture` and `capacity.text` do the same for the capacity marks.
  * The procedures `tokens.check` and `tokens.place` do the same for the tokens that move along links.
  * The procedures `lens.coverage` and `lens.states` do the same for the lenses of a system.
@@ -8,6 +9,8 @@
  * The import registers nothing: a host gives `chartsModule` to its registry.
  */
 export { chartsModule, registerChartsProcedures } from "./module.ts";
+export { cameraMove, cameraProcedures } from "./camera.ts";
+export { CAMERA_MAX_STEPS, type CameraMoveInput, type CameraMoveOutput, type CameraPoint, type CameraStep } from "./camera-schemas.ts";
 export { capacityCheck, capacityPicture, capacityProcedures, capacityTexts } from "./capacity.ts";
 export {
   CAPACITY_MAX_MARKS,

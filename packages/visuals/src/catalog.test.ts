@@ -39,6 +39,7 @@ const PARTS: Readonly<Record<string, string>> = {
   "./zoom": "the levels of a nest and their flat picture: a page gives it the boxes as functions and objects, which no row has",
   "./zoom-stage": "the same levels on a stage of the page",
   "./tour": "the stops of a tour: a page gives it a function that moves the picture of the page, which no row has",
+  "./graph/canvas": "the camera and the gestures of a canvas: a page gives it its own elements, which no row has",
   "./labels": "the names of a stage, which each scene has as a prop",
   "./gltf": "the export of a scene as a file, which draws nothing",
   "./catalog": "the records",

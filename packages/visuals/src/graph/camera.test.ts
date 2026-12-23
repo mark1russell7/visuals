@@ -25,6 +25,7 @@ import {
   toScreen,
   viewAt,
   viewBetween,
+  viewTransform,
   wheelFactor,
   zoomLimitsFor,
   zoomView,
@@ -635,5 +636,52 @@ describe("pictureMoveAt", () => {
   it("is at its end immediately when it has no duration", () => {
     expect(pictureMoveAt({ from, to, start: 1000, duration: 0 }, 0)).toEqual({ view: to, done: true });
     expect(pictureMoveAt({ from, to, start: 1000, duration: Number.NaN }, 1000)).toEqual({ view: to, done: true });
+  });
+});
+
+describe("a camera that a person moves with no end", () => {
+  /** The limits of a page canvas: a zoom from 0.2 to 4, and a world of 16000 units at the largest zoom. */
+  const LIMITS: ZoomLimits = { min: 0.2, max: 4 };
+  const MOST = 64_000;
+
+  it("adds the moves", () => {
+    expect(panView(panView(UNIT_VIEW, 100, -40), -30, 10)).toEqual({ x: 70, y: -30, k: 1 });
+  });
+
+  it("keeps the origin of the picture in the largest pan, and a pan back works", () => {
+    const far = panView(panView(UNIT_VIEW, 1e308, -1e308, MOST), 1e308, -1e308, MOST);
+    expect(far).toEqual({ x: MOST, y: -MOST, k: 1 });
+    expect(panView(far, -100, 100, MOST)).toEqual({ x: MOST - 100, y: 100 - MOST, k: 1 });
+  });
+
+  it("does not move for a distance that is not a finite number", () => {
+    expect(panView({ x: 5, y: 6, k: 2 }, Number.NaN, Number.POSITIVE_INFINITY)).toEqual({ x: 5, y: 6, k: 2 });
+    expect(panView({ x: 5, y: 6, k: 2 }, Number.NEGATIVE_INFINITY, 1, MOST)).toEqual({ x: 5, y: 7, k: 2 });
+  });
+
+  it("holds each pan of a chain in the largest pan", () => {
+    fc.assert(
+      fc.property(fc.array(fc.record({ dx: fc.double(), dy: fc.double() }), { maxLength: 20 }), (steps) => {
+        const end = steps.reduce((view, { dx, dy }) => panView(view, dx, dy, MOST), UNIT_VIEW);
+        expect(Math.abs(end.x)).toBeLessThanOrEqual(MOST);
+        expect(Math.abs(end.y)).toBeLessThanOrEqual(MOST);
+      }),
+    );
+  });
+
+  it("gives the same view for a zoom at a limit, so a caller sees that nothing changed", () => {
+    const most = zoomView(UNIT_VIEW, { x: 0, y: 0 }, 1e9, LIMITS);
+    expect(most.k).toBe(LIMITS.max);
+    expect(zoomView(most, { x: 100, y: 100 }, 2, LIMITS)).toBe(most);
+    expect(zoomView(most, { x: 0, y: 0 }, 1e-9, LIMITS).k).toBe(LIMITS.min);
+  });
+
+  it("holds the move of a pinch in the largest pan", () => {
+    const pinched = pinchView({ x: MOST - 10, y: 0, k: 1 }, [{ x: 0, y: 0 }, { x: 100, y: 0 }], [{ x: 50, y: 0 }, { x: 150, y: 0 }], LIMITS, MOST);
+    expect(pinched).toEqual({ x: MOST, y: 0, k: 1 });
+  });
+
+  it("writes a view as the value of the CSS property transform", () => {
+    expect(viewTransform(zoomView(UNIT_VIEW, { x: 100, y: 50 }, 2, LIMITS))).toBe("translate(-100px, -50px) scale(2)");
   });
 });

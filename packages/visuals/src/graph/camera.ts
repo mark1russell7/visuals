@@ -51,17 +51,30 @@ export function viewAt(point: Point, at: Point, k: number): PictureView {
   return { x: at.x - point.x * k, y: at.y - point.y * k, k };
 }
 
-/** This function gives the view after a move of the picture by a screen distance. */
-export function panView(view: PictureView, dx: number, dy: number): PictureView {
-  return { x: view.x + dx, y: view.y + dy, k: view.k };
+/** This function gives a position after a move, not farther than `most` from zero. A move that is not a finite number changes nothing. */
+function moved(at: number, by: number, most: number): number {
+  return Number.isFinite(by) ? Math.min(most, Math.max(-most, at + by)) : at;
+}
+
+/**
+ * This function gives the view after a move of the picture by a screen distance.
+ * A distance that is not a finite number does not move the picture on its axis.
+ *
+ * `most` is the largest distance between the origin of the picture and the origin of the screen on each axis, in CSS pixels.
+ * The default has no limit. A camera that a person moves with no end needs one, because a sum of large numbers is not finite.
+ */
+export function panView(view: PictureView, dx: number, dy: number, most: number = Number.POSITIVE_INFINITY): PictureView {
+  return { x: moved(view.x, dx, most), y: moved(view.y, dy, most), k: view.k };
 }
 
 /**
  * This function gives the view after a zoom by `factor`. The zoom stays in its limits.
  * The screen point `at` shows the same point of the picture before and after the zoom.
+ * The result is `view` itself when the zoom does not change, for example at a limit.
  */
 export function zoomView(view: PictureView, at: Point, factor: number, limits: ZoomLimits = ZOOM_LIMITS): PictureView {
   const k = clampZoom(view.k * factor, limits);
+  if (k === view.k) return view;
   const ratio = k / view.k;
   return { x: at.x - (at.x - view.x) * ratio, y: at.y - (at.y - view.y) * ratio, k };
 }
@@ -75,15 +88,16 @@ export type PointerPair = readonly [Point, Point];
  * The zoom changes by the ratio of the two distances between the pointers.
  * The point of the picture at the middle of the pointers stays at their middle.
  * Thus each pointer keeps its point of the picture, if the pointers do not turn and the zoom is in its limits.
+ * `most` is the limit of the move of the middle, as in `panView`.
  */
-export function pinchView(view: PictureView, before: PointerPair, after: PointerPair, limits: ZoomLimits = ZOOM_LIMITS): PictureView {
+export function pinchView(view: PictureView, before: PointerPair, after: PointerPair, limits: ZoomLimits = ZOOM_LIMITS, most: number = Number.POSITIVE_INFINITY): PictureView {
   const from = { x: (before[0].x + before[1].x) / 2, y: (before[0].y + before[1].y) / 2 };
   const to = { x: (after[0].x + after[1].x) / 2, y: (after[0].y + after[1].y) / 2 };
   const was = Math.hypot(before[0].x - before[1].x, before[0].y - before[1].y);
   const is = Math.hypot(after[0].x - after[1].x, after[0].y - after[1].y);
   // Two pointers at one position give no ratio. The picture then only moves.
   const factor = was > 0 && is > 0 ? is / was : 1;
-  return zoomView(panView(view, to.x - from.x, to.y - from.y), to, factor, limits);
+  return zoomView(panView(view, to.x - from.x, to.y - from.y, most), to, factor, limits);
 }
 
 /** The speed of the zoom of a wheel: the change of the natural logarithm of the zoom for one CSS pixel of the wheel. */
@@ -104,6 +118,14 @@ export const WHEEL_PINCH = 10;
 export function wheelFactor(deltaY: number, deltaMode: number = 0, pinch: boolean = false): number {
   const pixels = deltaMode === 1 ? deltaY * WHEEL_LINE : deltaY;
   return Math.exp(0 - pixels * WHEEL_SPEED * (pinch ? WHEEL_PINCH : 1));
+}
+
+/**
+ * This function gives a view as the value of the CSS property `transform`, for a picture of HTML elements.
+ * The element needs `transform-origin: 0 0`.
+ */
+export function viewTransform(view: PictureView): string {
+  return `translate(${view.x}px, ${view.y}px) scale(${view.k})`;
 }
 
 /** The parts of a picture that a page covers, from each edge, in CSS pixels. */
