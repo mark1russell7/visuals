@@ -7,7 +7,7 @@ import { stackContents } from "../stage/stack.ts";
 import { globeModel, globeStill, type GlobeModel, type GlobeSceneProps } from "./globe-model.ts";
 import { MOST_LABELS, openStage } from "./live.ts";
 import { mostWanted } from "./row-values.ts";
-import { GLOBE_SHAPE, PLACES_SHAPE } from "./shapes.ts";
+import { GLOBE_SHAPE, PLACES_SHAPE } from "./shapes/globe.ts";
 import { mountScene, type SceneMount, type SceneMountInput } from "./shell.ts";
 
 export type { GlobeSceneProps } from "./globe-model.ts";

@@ -11,7 +11,7 @@ import { rowFault } from "./marks-model.ts";
 import { LAND, SCENE_PALETTES } from "./palette.ts";
 import { amountIn, itemOf, keyIn, LEVEL_WORDS, levelIn, numberIn, placeIn, rowsBy, textIn } from "./row-values.ts";
 import type { SceneFault, SceneRead, SceneRow } from "./rows.ts";
-import type { SceneShape } from "./shapes.ts";
+import type { SceneShape } from "./shapes/fields.ts";
 import { recordName, type SceneItem, type SceneLook, type SceneModel, type SceneProps } from "./shell.ts";
 
 /** The props of the globe, of the still globe and of the orbits. */

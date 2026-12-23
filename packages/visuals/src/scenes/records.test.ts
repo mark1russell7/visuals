@@ -3,8 +3,9 @@ import { SHAPES, checkShapeDefinition, shapeById, type Shape } from "@mark1russe
 import { describe, expect, it } from "vitest";
 import * as catalog from "../catalog.ts";
 import * as charts from "../charts/catalog.ts";
-import { checkScene } from "./rows.ts";
-import { GRAPH_SHAPE, PLACES_SHAPE, SCENE_SHAPES } from "./shapes.ts";
+import { GRAPH_SHAPE } from "./shapes/picture.ts";
+import { PLACES_SHAPE } from "./shapes/globe.ts";
+import { SCENE_SHAPES, checkScene } from "./shapes.ts";
 
 // The assignment is a check of the types: the shapes of the scenes fit the shapes of splay.
 const REGISTRY: readonly Shape[] = [...SHAPES, ...SCENE_SHAPES];

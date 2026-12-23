@@ -5,7 +5,7 @@ import { chartTelemetry } from "../charts/otel.ts";
 import { LENS_LANES_RECORD, LENS_SCENE_RECORD } from "./lens-record.ts";
 import { lensSceneModel, lensTime } from "./lens-model.ts";
 import { readScene } from "./rows.ts";
-import { LENS_SHAPE } from "./shapes.ts";
+import { LENS_SHAPE } from "./shapes/lens.ts";
 import { mountLensLanes } from "./lens-lanes.ts";
 
 const { rows, props } = LENS_LANES_RECORD.preview;

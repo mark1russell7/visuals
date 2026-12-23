@@ -5,7 +5,7 @@ import type { PictureRecord } from "../graph/records.ts";
 import { createPictureStage } from "../graph/stage.ts";
 import { SCENE_PALETTES } from "./palette.ts";
 import { pictureModel, type GraphModel, type GraphSceneProps } from "./picture-model.ts";
-import { GRAPH_SHAPE, PICTURE_SHAPE } from "./shapes.ts";
+import { GRAPH_SHAPE, PICTURE_SHAPE } from "./shapes/picture.ts";
 import { mountScene, type SceneLook, type SceneMount, type SceneMountInput } from "./shell.ts";
 
 export type { GraphSceneProps } from "./picture-model.ts";

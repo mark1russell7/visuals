@@ -6,8 +6,13 @@ import { globeModel, globeStill } from "./globe-model.ts";
 import { marksModel } from "./marks-model.ts";
 import { SCENE_PALETTES } from "./palette.ts";
 import { pictureModel } from "./picture-model.ts";
-import { checkScene, readScene } from "./rows.ts";
-import { CAPACITY_SHAPE, GLOBE_SHAPE, GRAPH_SHAPE, MARKS_SHAPE, PICTURE_SHAPE, SCENE_SHAPES, type SceneShape } from "./shapes.ts";
+import { readScene } from "./rows.ts";
+import { CAPACITY_SHAPE } from "./shapes/capacity.ts";
+import { GLOBE_SHAPE } from "./shapes/globe.ts";
+import { GRAPH_SHAPE, PICTURE_SHAPE } from "./shapes/picture.ts";
+import { MARKS_SHAPE } from "./shapes/marks.ts";
+import { SCENE_SHAPES, checkScene } from "./shapes.ts";
+import type { SceneShape } from "./shapes/fields.ts";
 import { sceneTableSpec, SCENE_TABLE_ROWS } from "./shell.ts";
 
 const point = (id: string | number, more: object = {}) => ({ id, label: `Point ${String(id)}`, x: 0, y: 0, z: 0, ...more });
