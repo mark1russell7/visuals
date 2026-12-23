@@ -46,7 +46,7 @@ The [run](https://github.com/mark1russell7/visuals/actions/runs/51334149682) use
 
 ## A new run
 
-The workflow [`focus-ring.yml`](../.github/workflows/focus-ring.yml) starts on a pull request that changes the ring. This command starts it on a branch:
+The workflow [`focus-ring.yml`](../.github/workflows/focus-ring.yml) starts on each pull request. It measures only when the pull request changes the ring or the measure. This command starts it on a branch:
 
 ```sh
 gh workflow run focus-ring.yml --ref <branch>
