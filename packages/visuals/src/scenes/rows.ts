@@ -3,7 +3,7 @@
  * The module needs no browser and no three.js.
  */
 import { fieldOf, isRecord, kindOf, numberOf, readTime, textOf } from "@mark1russell7/optional/read";
-import { SCENE_SHAPES, type SceneField, type ScenePart, type SceneShape } from "./shapes.ts";
+import type { SceneField, ScenePart, SceneShape } from "./shapes/fields.ts";
 
 /** One fault of the rows of a scene. */
 export interface SceneFault {
@@ -176,14 +176,4 @@ function rootedRows(part: ScenePart, field: SceneField, rows: readonly SceneRow[
     fault(part, row.index, field.name, known.has(keyOf(parent)) ? `a chain of ${field.name} that ends at a row with no ${field.name}` : `the id of a good row of ${part.name}`, parent);
     return false;
   });
-}
-
-/**
- * This function gives the faults of the rows of a scene. A good list of rows gives an empty list.
- * `shape` is the id of a shape of `SCENE_SHAPES`. The function throws a `RangeError` for a different id.
- */
-export function checkScene(shape: string, rows: unknown): readonly SceneFault[] {
-  const found = SCENE_SHAPES.find((one) => one.id === shape);
-  if (found === undefined) throw new RangeError(`No scene has the shape ${shape}. The shapes are ${SCENE_SHAPES.map((one) => one.id).join(", ")}.`);
-  return readScene(found, rows).faults;
 }

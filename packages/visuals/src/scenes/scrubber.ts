@@ -5,7 +5,7 @@ import { createScrubber } from "../scrubber/scrubber.ts";
 import { adoptScrubberStyle } from "../scrubber/style.ts";
 import { numberIn, textIn } from "./row-values.ts";
 import type { SceneRead } from "./rows.ts";
-import { MOMENTS_SHAPE } from "./shapes.ts";
+import { MOMENTS_SHAPE } from "./shapes/moments.ts";
 import { mountScene, type SceneModel, type SceneMount, type SceneMountInput, type SceneProps } from "./shell.ts";
 
 export type { SceneLogger, SceneMount, SceneMountInput, ScenePicked, SceneProps, SceneTheme } from "./shell.ts";

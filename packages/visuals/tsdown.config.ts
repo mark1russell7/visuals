@@ -1,6 +1,6 @@
 import { createPrinter } from "@mark1russell7/text/print";
 import { defineConfig, type UserConfig } from "tsdown";
-import { exportFaults, ignoreFaults, sceneFaults, type BuiltCode, type BuiltModule } from "./tools/build-gates.ts";
+import { exportFaults, ignoreFaults, sceneFaults, shapeFaults, type BuiltCode, type BuiltModule } from "./tools/build-gates.ts";
 import { rawText } from "./tools/raw-text.ts";
 
 /** The printer of the sizes that the build tells to a person. */
@@ -150,27 +150,34 @@ const SCENE_BUDGETS: ReadonlyMap<string, number> = new Map([
   // Measured: 22,437 bytes on 2026-12-22, with the record of the tokens and its maths. 22,437 × 1.1 = 24,681.
   ["marks", 24_700],
   // Measured: 191,580 bytes on 2026-12-21, with no doc comments. 191,580 × 1.1 = 210,738.
+  // The measure is 201,641 bytes on 2026-12-23, with only the shape of the scene. The budget stays, because 201,641 × 1.1 is more than the budget.
   ["scenes/capacity", 210_800],
   // Measured: 186,069 bytes on 2026-12-21, with no doc comments. 186,069 × 1.1 = 204,676.
   ["scenes/floor", 204_700],
   // Measured: 179,099 bytes on 2026-12-21, with no doc comments. 179,099 × 1.1 = 197,009.
   ["scenes/globe", 197_100],
   // Measured: 128,237 bytes on 2026-12-22, with the shape of a lens in the check of the rows. 128,237 × 1.1 = 141,061.
-  ["scenes/globe-still", 141_100],
+  // Measured: 115,543 bytes on 2026-12-23, with only the shape of the scene. 115,543 × 1.1 = 127,097.
+  ["scenes/globe-still", 127_100],
   // Measured: 270,996 bytes on 2026-12-21, with no doc comments. 270,996 × 1.1 = 298,096. The layout engine `ireko` is approximately 105,000 bytes of it.
   ["scenes/graph", 298_100],
   // Measured: 235,193 bytes on 2026-12-22, with no doc comments. 235,193 × 1.1 = 258,712.
-  ["scenes/lens", 258_800],
+  // Measured: 227,343 bytes on 2026-12-23, with only the shape of the scene. 227,343 × 1.1 = 250,077.
+  ["scenes/lens", 250_100],
   // Measured: 142,630 bytes on 2026-12-22, with no doc comments. 142,630 × 1.1 = 156,893.
-  ["scenes/lens-lanes", 156_900],
+  // Measured: 130,331 bytes on 2026-12-23, with only the shape of the scene. 130,331 × 1.1 = 143,364.
+  ["scenes/lens-lanes", 143_400],
   // Measured: 199,631 bytes on 2026-12-21, with no doc comments. 199,631 × 1.1 = 219,594.
   ["scenes/orbits", 219_600],
   // Measured: 118,874 bytes on 2026-12-22, with the shape of a lens in the check of the rows. 118,874 × 1.1 = 130,761.
-  ["scenes/scrubber", 130_800],
+  // Measured: 103,890 bytes on 2026-12-23, with only the shape of the scene. 103,890 × 1.1 = 114,279.
+  ["scenes/scrubber", 114_300],
   // Measured: 153,180 bytes on 2026-12-22, with the shape of a lens in the check of the rows. 153,180 × 1.1 = 168,498.
-  ["scenes/slabs", 168_500],
+  // Measured: 139,318 bytes on 2026-12-23, with only the shape of the scene. 139,318 × 1.1 = 153,250.
+  ["scenes/slabs", 153_300],
   // Measured: 164,000 bytes on 2026-12-22, with the shape of a lens in the check of the rows. 164,000 × 1.1 = 180,400.
-  ["scenes/stage", 180_400],
+  // Measured: 151,057 bytes on 2026-12-23, with only the shape of the scene. 151,057 × 1.1 = 166,163.
+  ["scenes/stage", 166_200],
   // Measured: 22,673 bytes on 2026-12-22, with no doc comments and with the tick stepper. 22,673 × 1.1 = 24,940.
   ["tour", 25_000],
   // Measured: 27,907 bytes on 2026-12-22, with no doc comments. 27,907 × 1.1 = 30,698.
@@ -391,6 +398,7 @@ export default defineConfig([
           ...ignoreFaults(code),
           ...exportFaults(code, entries),
           ...sceneFaults(code, [...VIEW_BUDGETS.keys(), CHARTS_ENTRY], (entry) => loadOf(code, `${entry}.js`).files),
+          ...shapeFaults(code, [...SCENE_BUDGETS.keys()].filter((entry) => entry.startsWith("scenes/")), (entry) => loadOf(code, `${entry}.js`).files),
         ];
         if (faults.length > 0) throw new Error(faults.join("\n"));
       },

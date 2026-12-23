@@ -7,7 +7,7 @@ import { fitView } from "../extent.ts";
 import { stackContents } from "../stage/stack.ts";
 import { lensSceneModel, lensTime, type LensSceneModel } from "./lens-model.ts";
 import { groundContent, openStage } from "./live.ts";
-import { LENS_SHAPE } from "./shapes.ts";
+import { LENS_SHAPE } from "./shapes/lens.ts";
 import { mountScene, type SceneMount, type SceneMountInput, type SceneProps } from "./shell.ts";
 import { markersTheme } from "./stage.ts";
 

@@ -13,7 +13,7 @@ import { adoptStyle, compactStyle } from "../adopt-style.ts";
 import SCENES_CSS from "../../styles/scenes.css?raw";
 import type { SceneScheme } from "./palette.ts";
 import { readScene, type SceneFault, type SceneRead } from "./rows.ts";
-import type { SceneShape } from "./shapes.ts";
+import type { SceneShape } from "./shapes/fields.ts";
 import { sceneTelemetry, type SceneRenderFacts } from "./telemetry.ts";
 
 /** The body of the warning about a row that a scene does not draw. The attributes have the field and the reason. */

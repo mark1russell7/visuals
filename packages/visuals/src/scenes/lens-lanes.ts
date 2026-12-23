@@ -4,7 +4,7 @@ import { omissionLog } from "../charts/log.ts";
 import { adoptStyle, compactStyle } from "../adopt-style.ts";
 import { lensSceneModel, lensTime } from "./lens-model.ts";
 import { readScene } from "./rows.ts";
-import { LENS_SHAPE } from "./shapes.ts";
+import { LENS_SHAPE } from "./shapes/lens.ts";
 import LENS_CSS from "../../styles/lens.css?raw";
 import type { LensScale } from "../lens/axis.ts";
 import { createLensLanes } from "../lens/view.ts";
