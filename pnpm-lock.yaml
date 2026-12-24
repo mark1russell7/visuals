@@ -363,8 +363,8 @@ importers:
         specifier: ^4.10.2
         version: 4.11.1
       ireko:
-        specifier: ^0.2.11
-        version: 0.2.11
+        specifier: ^0.3.3
+        version: 0.3.3
       three:
         specifier: ^0.187.0
         version: 0.187.0
@@ -457,8 +457,8 @@ importers:
         specifier: ^4.10.2
         version: 4.11.1
       ireko:
-        specifier: ^0.2.11
-        version: 0.2.11
+        specifier: ^0.3.3
+        version: 0.3.3
       three:
         specifier: ^0.187.0
         version: 0.187.0
@@ -2423,8 +2423,8 @@ packages:
     resolution: {integrity: sha512-0KI/607xoxSToH7GjN1FfSbLoU0+btTicjsQSWQlh/hZykN8KpmMf7uYwPW3R+akZ6R/w18ZlXSHBYXiYUPO3g==}
     engines: {node: '>= 0.10'}
 
-  ireko@0.2.11:
-    resolution: {integrity: sha512-hNk8zUB0myS5UKXi9Pdg7TcPfpflBnKjde6BhOxdScF/f388cmBFWzwJ6g1IJnVTZ0s5rlHuy27eQeWI4r/V2g==}
+  ireko@0.3.3:
+    resolution: {integrity: sha512-Dn3q93g0js9/K3OoZ2Xu2MU6vli5YtBcFQ1QBfy13c4EAlSvV8fBRetp4QQCUfBGRwuTF+e5ydSc58xIwbzKPA==}
     engines: {node: '>=22.12'}
     peerDependencies:
       '@xyflow/react': ^12.0.0
@@ -5087,7 +5087,7 @@ snapshots:
 
   ipaddr.js@1.9.1: {}
 
-  ireko@0.2.11: {}
+  ireko@0.3.3: {}
 
   is-core-module@2.19.0:
     dependencies:
