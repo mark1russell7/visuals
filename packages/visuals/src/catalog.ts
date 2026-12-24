@@ -1,6 +1,7 @@
 // The entry `./catalog`: the component records of the scenes and of the charts, as data. It imports no three.js and no browser code.
 // Each record names the module of its component, and only that module draws. A page loads the module of a component that it shows.
 export * from "./charts/catalog.ts";
+export { ENTRY_PARTS, ENTRY_SCENES } from "./entry-list.ts";
 export { CAPACITY_SCENE_RECORD } from "./scenes/capacity-record.ts";
 export { FLOOR_SCENE_RECORD } from "./scenes/floor-record.ts";
 export { GLOBE_SCENE_RECORD } from "./scenes/globe-record.ts";

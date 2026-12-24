@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>The catalog of visuals</title>
+<meta name="description" content="Each entry of @mark1russell7/visuals with a live example and its source text.">
+<script>
+  // The theme before the first paint: the choice of the visitor, else the theme of the system.
+  try { const t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}
+</script>
+<link rel="stylesheet" href="../src/style.css">
+<link rel="stylesheet" href="../src/catalog.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../">visuals</a>
+  <nav aria-label="Site">
+    <a href="./" aria-current="page">Catalog</a>
+    <a href="../releases/">Releases</a>
+    <a href="../status/">Status</a>
+    <a href="https://github.com/mark1russell7/visuals">GitHub</a>
+    <button id="theme" class="theme" type="button" aria-label="Change the theme"><span aria-hidden="true">◐</span></button>
+  </nav>
+</header>
+
+<main>
+  <h1>Catalog</h1>
+  <p class="lead">Each chart and each scene of the package, live, with the code that makes it.</p>
+  <div id="catalog-gauge" class="catalog-gauge"></div>
+  <div class="catalog-find">
+    <label for="catalog-find">Find</label>
+    <input id="catalog-find" type="search" placeholder="bars, time, graph" autocomplete="off" spellcheck="false">
+    <p id="catalog-count" class="note" role="status"></p>
+  </div>
+  <noscript><p class="note">The examples need JavaScript.</p></noscript>
+  <div id="catalog-examples" class="catalog-examples"></div>
+
+  <section id="catalog-rest" aria-labelledby="catalog-rest-title">
+    <h2 id="catalog-rest-title">The entries with no picture of their own</h2>
+    <dl id="catalog-notes" class="catalog-notes"></dl>
+  </section>
+</main>
+<script type="module" src="../src/catalog.ts"></script>
+</body>
+</html>
