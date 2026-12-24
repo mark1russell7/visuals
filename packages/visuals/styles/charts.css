@@ -606,12 +606,39 @@
   opacity: 0.6;
 }
 
+/* The other charts with a selection do the same. The chosen mark keeps its look, so a person also sees the mark below the pointer. */
+:is(.visuals-dots-picture, .visuals-flow-picture, .visuals-graph-picture, .visuals-lanes-picture)[data-selection] :is(.visuals-dots-dot, .visuals-flow-band, .visuals-graph-box, .visuals-lanes-mark):not([data-selected], [data-selected] > *) {
+  opacity: 0.25;
+}
+
+:is(.visuals-dots-picture, .visuals-flow-picture, .visuals-graph-picture, .visuals-lanes-picture)[data-selection] :is(.visuals-dots-dot, .visuals-flow-band, .visuals-graph-node, .visuals-lanes-mark)[data-selected="some"] {
+  opacity: 0.6;
+}
+
+.visuals-graph-picture[data-selection] .visuals-graph-edge:not([data-near="true"]) {
+  opacity: 0.35;
+}
+
+/* A cell keeps its number in the color of the text, so a person reads each value with a selection too. */
+.visuals-heat-grid[data-selection] .visuals-heat-cell[data-level]:not([data-selected="all"]) {
+  background: color-mix(in srgb, var(--_heat) var(--_kept, 25%), transparent);
+  color: var(--_ink);
+}
+
+.visuals-heat-grid[data-selection] .visuals-heat-cell[data-selected="some"] {
+  --_kept: 45%;
+}
+
 .visuals-chart-tick.visuals-bars-name[data-marked] {
   font-weight: 600;
 }
 
 /* A chart that selects with a click shows a pointer for a click. */
 .visuals-bars[data-select] .visuals-bars-plot,
+.visuals-dots[data-select] .visuals-dots-plot,
+.visuals-flow[data-select] .visuals-flow-plot,
+.visuals-graph[data-select] .visuals-graph-plot,
+.visuals-lanes[data-select] .visuals-lanes-plot,
 .visuals-line[data-select] .visuals-line-plot {
   cursor: pointer;
 }
@@ -841,7 +868,7 @@
   stroke-width: 2px;
 }
 
-.visuals-lanes-picture:has([data-on]) .visuals-lanes-mark:not([data-on]) {
+.visuals-lanes-picture:not([data-selection]):has([data-on]) .visuals-lanes-mark:not([data-on]) {
   opacity: 0.45;
 }
 
@@ -1968,6 +1995,26 @@
     fill: Highlight;
   }
 
+  .visuals-dots-dot[data-selected] {
+    fill: Highlight;
+    stroke: Highlight;
+  }
+
+  .visuals-graph-node[data-selected] > .visuals-graph-box,
+  .visuals-lanes-mark[data-selected] > :is(.visuals-lanes-bar, .visuals-lanes-ghost) {
+    stroke: Highlight;
+    stroke-width: 2px;
+  }
+
+  .visuals-flow-band[data-selected] {
+    fill: Highlight;
+  }
+
+  .visuals-heat-cell[data-selected] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
   .visuals-table-row[data-selected] {
     outline: 2px solid Highlight;
     outline-offset: -2px;
@@ -2022,7 +2069,7 @@
   fill: var(--_band);
 }
 
-.visuals-flow-picture:has([data-on]) .visuals-flow-band:not([data-on]) {
+.visuals-flow-picture:not([data-selection]):has([data-on]) .visuals-flow-band:not([data-on]) {
   opacity: 0.45;
 }
 
@@ -2063,6 +2110,52 @@
 }
 
 .visuals-flow-table[hidden] {
+  display: none;
+}
+
+/* The switch between a chart and its table. The two buttons are one control, and the form that the page shows has the strong border. */
+.visuals-forms-switch {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 0.5rem;
+}
+
+.visuals-forms-button {
+  min-width: 4rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--_line);
+  background: none;
+  color: var(--_quiet);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.visuals-forms-button:first-child {
+  border-radius: 0.375rem 0 0 0.375rem;
+}
+
+.visuals-forms-button:last-child {
+  margin-inline-start: -1px;
+  border-radius: 0 0.375rem 0.375rem 0;
+}
+
+.visuals-forms-button[aria-pressed="true"] {
+  position: relative;
+  border-color: var(--_ink);
+  color: var(--_ink);
+  font-weight: 600;
+}
+
+.visuals-forms-button:focus-visible {
+  position: relative;
+  outline: 2px solid var(--_focus);
+  outline-offset: 1px;
+}
+
+.visuals-forms-chart[hidden],
+.visuals-forms-table[hidden] {
   display: none;
 }
 

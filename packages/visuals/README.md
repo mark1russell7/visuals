@@ -39,6 +39,7 @@ The package has the entries and the five style sheets of this list:
 - Each scene has an entry with its mount function, for example `/scenes/globe`. The section "The scenes of a catalog" has the list.
 - Each record names a mount function in the entry of its chart: `mount(element, { props, rows, emit, theme, telemetry, logger })`.
 - The entry `/charts/table` gives the data of each shape of `@mark1russell7/splay/shapes` as a table. It is the table view of a chart.
+- The entry `/charts/forms` puts a chart in a page with a switch to its table. The table sorts and filters the same rows.
 - The entry `/charts/bundle` gives the bar chart, the line chart, their shared parts and the table view in one file, with no three.js.
 - The file `/charts.css` is the style sheet of the charts.
 
@@ -2387,7 +2388,7 @@ chip.setChip({ word: "does not fit", tone: "critical" });
 
 ## One selection in many viewers
 
-The bar chart, the line chart and the table can share one selection. A selection in one viewer then highlights the same records in the others.
+The viewers of a page can share one selection. These are the bar chart, the line chart, the dot plot, the lanes, the flow chart, the graph, the heat map and the table. A selection in one viewer then highlights the same records in the others.
 The selection is a set of record keys with no framework. Each viewer tells the keys of the records behind its marks.
 
 ```ts
@@ -2442,7 +2443,39 @@ stop();
 - With a selection, the table has the role `grid`, and each row tells a screen reader if it is selected. The text of the slider of a chart ends with "Selected" or "Partly selected".
 - The option `words` of a selection gives these two words in a different language. `SELECTION_WORDS` has the English words.
 - New data keeps the selection. A key that no viewer has stays in the set until the page removes it.
-- `mountBars` and `mountLine` take the same input `selection`.
+- The mount functions of these charts take the same input `selection`. It gets the row of the page, for example the span of a bar in lanes.
+- A click on a dot, a bar of lanes, a node, a link or a cell selects its records. The keys of the keyboard are the same in each chart.
+
+## A chart with a switch to its table
+
+The entry `/charts/forms` puts a chart in a page with a switch of two buttons, "Chart" and "Table". It works with the mount function of each chart.
+A person who does not see the picture gets the same rows in a table that sorts and filters.
+
+```ts
+import { mountForms } from "@mark1russell7/visuals/charts/forms";
+import { mountHeat } from "@mark1russell7/visuals/charts/heat";
+import "@mark1russell7/visuals/charts.css";
+
+const rows = { cells: [{ row: "Build", column: "08:00", value: 6 }, { row: "Test", column: "08:00", value: 14 }] };
+const view = mountForms(document.body, {
+  mount: mountHeat,
+  shape: "matrix",
+  input: { rows, props: { label: "Minutes of each step in each hour" } },
+});
+
+view.setForm("table");
+view.form(); // => "table"
+view.update({ cells: [...rows.cells, { row: "Build", column: "09:00", value: 9 }] }, { label: "Minutes of each step in each hour" });
+view.destroy();
+```
+
+- `input` is the full input of the mount function: the props, the rows, the events, the theme, the logger, the telemetry and the selection.
+- `shape` is the name of the shape of the rows. The table comes from `SHAPE_TABLES` of the entry `/charts/table`.
+- The view makes the table when a person first asks for it. The table keeps its sort and its filter after a change of the form.
+- The chart and the table share the selection of the input. A row that is selected in the table is also selected in the picture.
+- `form: "table"` starts with the table, and `onForm` tells each choice of a person. A page can keep the choice.
+- The option `words` gives the texts of the switch in a different language. `FORMS_WORDS` has the English texts.
+- The logger gets a warning for each row that the table cannot read, with the kind `forms`.
 
 ## One window of time for many viewers
 
@@ -2657,6 +2690,8 @@ globe.update({ points: [] });
 globe.destroy();
 ```
 
+- `ENTRY_PARTS` tells for each entry with no picture of its own what it is. `ENTRY_SCENES` names the record that shows an entry of a scene.
+- The [catalog page](https://mark1russell7.github.io/visuals/catalog/) shows each record live, with the code that makes it. It counts the entries with an example.
 - Give `SCENE_SHAPES` to the catalog together with the shapes of splay. Splay does not know the shapes of the scenes.
 - `module.href` starts with `/shared/visuals/`. A host that serves the files of `build/` at a different address changes it.
 - The modules import their packages by name, so a page needs a bundler or an import map. The time control imports no package.
@@ -2735,6 +2770,8 @@ Each chart has an entry of its own. A page with no bundler loads only the chart 
 | `/charts/dots` | The dot plot: its data, its check, its picture, its view and its mount function. |
 | `/charts/fan` | The fan: its data, its check, its picture and its view. |
 | `/charts/flow` | The flow chart: its data, its check, its picture, its view and its mount function. |
+| `/charts/forms` | A chart with a switch to its table: the words of the switch and its view. |
+| `/charts/graph` | The view of a graph or a tree: its data, its check, its picture, its view and its mount function. |
 | `/charts/heat` | The heat map: its data, its check, its scale, its picture, its view and its mount function. |
 | `/charts/held` | The held bar: its values, its check, its picture and its view. |
 | `/charts/lanes` | The lanes: their data, their check, their picture, their view and their mount function. |
@@ -2745,7 +2782,7 @@ Each chart has an entry of its own. A page with no bundler loads only the chart 
 | `/charts/table` | The table of each data shape: its columns, its rows and its view. |
 | `/charts/timeline` | The timeline: the window of time of a page, its picture, its view, its mount function and the rows of a shape in a window. |
 | `/charts/core` | The parts that the charts share: the axes, the frame of a plot, the shared words and the selection of many viewers. |
-| `/charts` | Each name of the fourteen entries above. A page with a bundler imports from it. |
+| `/charts` | Each name of the entries above. A page with a bundler imports from it. |
 | `/charts/bundle` | The names of `/charts/bars`, `/charts/line`, `/charts/core` and `/charts/table` in one file. A page with no bundler loads one file for these charts. |
 | `/charts/otel` | `chartTelemetry` and `stageTelemetry`: the telemetry of the charts and of a stage from the providers of the page. It imports `@opentelemetry/api`. |
 | `/charts/catalog` | The records of the charts for a catalog of components. The line chart, the bar chart, the flow chart, the heat map, the lanes, the timeline, the lens bar and the rollout have a record. |

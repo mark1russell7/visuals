@@ -1,7 +1,8 @@
 import { chartElements, followSize, hasFocus, setAttribute as set, tabStop } from "./dom.ts";
 import { omissionLog, type ChartLogger } from "./log.ts";
+import { PICK_KEYS, markSelected, pickKeys, selectedPart, selectedText, type ChartSelection, type PickEvent } from "./selection.ts";
 import { renderTelemetry, type ChartRenderFacts, type ChartTelemetry } from "./telemetry.ts";
-import { HEAT_WORDS, checkHeat, heatOmissions, heatPicture, heatSet, type HeatCell, type HeatData, type HeatFault, type HeatFormat, type HeatModel, type HeatScaleOptions, type HeatSet, type HeatWords } from "./heat-model.ts";
+import { HEAT_WORDS, checkHeat, heatOmissions, heatPicture, heatSet, type HeatCell, type HeatData, type HeatFault, type HeatFormat, type HeatItem, type HeatModel, type HeatScaleOptions, type HeatSet, type HeatWords } from "./heat-model.ts";
 
 /** The parts of the look of a heat map that change with its data: the steps of the scale and the texts. */
 export interface HeatLook extends HeatScaleOptions {
@@ -29,6 +30,11 @@ export interface HeatOptions extends HeatLook {
   readonly onCell?: ((cell: HeatPick | undefined) => void) | undefined;
   /** This function starts after a person selects a cell: a click or a tap, or Enter or Space on the cell with the focus. */
   readonly onSelect?: ((cell: HeatPick) => void) | undefined;
+  /**
+   * The selection that the chart shares with other viewers. A cell with a selected record keeps its color, and each other cell has less color.
+   * A click, or Enter or Space on the cell with the focus, selects its records. With Shift, it adds them. Escape clears the selection.
+   */
+  readonly selection?: ChartSelection<HeatItem> | undefined;
   /**
    * The logger of the warnings about the parts of the options that the chart does not use. Give the logger of the page, for example `diagnostics` of otel-ts.
    * With no logger, the warnings go to otel-ts in Node, and nowhere in a browser.
@@ -79,7 +85,9 @@ const PAGE_ROWS = 5;
 export function createHeat(container: HTMLElement, options: HeatOptions): HeatView {
   const { make, shape, sign } = chartElements(container.ownerDocument);
   const words: HeatWords = { ...HEAT_WORDS, ...options.words };
-  const { onCell, onSelect } = options;
+  const { onCell, onSelect, selection } = options;
+  /** With a function or a selection that gets a pick, a click and the keys select a cell. */
+  const picks = onSelect !== undefined || selection !== undefined;
   let data = options.data;
   // The options have each part of the first look.
   let look: HeatLook = options;
@@ -90,6 +98,8 @@ export function createHeat(container: HTMLElement, options: HeatOptions): HeatVi
   /** The index of the cell with the tab stop. */
   let stop = 0;
   let cells: HTMLTableCellElement[] = [];
+  /** The keys of the records behind each cell. A pair with no item has no record. */
+  let records: readonly (readonly string[])[] = [];
 
   const element = make("div", "visuals-chart visuals-heat");
   element.setAttribute("role", "group");
@@ -187,8 +197,8 @@ export function createHeat(container: HTMLElement, options: HeatOptions): HeatVi
     set(element, "data-state", now);
     set(element, "aria-label", look.label ?? "");
     set(table, "aria-label", look.label ?? "");
-    element.toggleAttribute("data-select", onSelect !== undefined);
-    if (onSelect !== undefined) table.setAttribute("aria-keyshortcuts", SELECT_KEYS);
+    element.toggleAttribute("data-select", picks);
+    if (picks) table.setAttribute("aria-keyshortcuts", selection === undefined ? SELECT_KEYS : PICK_KEYS);
     void logOmissions(look.label ?? "", now === "ready" ? heatOmissions(look) : []);
     message.hidden = now === "ready";
     message.textContent = now === "empty" ? words.empty : now === "fault" ? words.fault(faults[0]?.message ?? "") : "";
@@ -215,8 +225,32 @@ export function createHeat(container: HTMLElement, options: HeatOptions): HeatVi
       table.replaceChildren();
       legend.replaceChildren();
     }
+    records = readRecords();
     if (focused >= 0) focusCell(stop);
     show();
+  }
+
+  /** This function gives the keys of the records behind each cell of the model. */
+  function readRecords(): readonly (readonly string[])[] {
+    if (selection === undefined || model === undefined) return [];
+    return model.cells.map(({ item }) => {
+      const row = item === undefined ? undefined : data.cells[item];
+      return row === undefined || item === undefined ? [] : selection.keys(row, item);
+    });
+  }
+
+  /** This function shows the selected cells. A screen reader tells a cell with only selected records as selected. */
+  function showSelection(): void {
+    if (selection === undefined) return;
+    table.toggleAttribute("data-selection", selection.model.keys().size > 0);
+    cells.forEach((item, index) => {
+      const part = selectedPart(selection.model, records[index] ?? []);
+      set(item, "aria-selected", String(part === "all"));
+      // The state `aria-selected` has only two values, so the name of the cell tells a part of the records.
+      const label = model?.cells[index]?.label ?? "";
+      set(item, "aria-label", part === "some" ? selectedText(`${label}.`, part, selection.words) : label);
+      markSelected(item, part);
+    });
   }
 
   /** This function shows the chosen cell: its mark and the readout. */
@@ -226,6 +260,7 @@ export function createHeat(container: HTMLElement, options: HeatOptions): HeatVi
     });
     const cell = chosen === undefined ? undefined : model?.cells[chosen];
     readout.textContent = cell?.label ?? "";
+    showSelection();
   }
 
   /** This function gives the names of the row and of the column of a cell from its index. */
@@ -279,8 +314,10 @@ export function createHeat(container: HTMLElement, options: HeatOptions): HeatVi
   }
 
   /** This function selects a cell, and tells the page. */
-  function select(index: number): void {
+  function select(index: number, event: PickEvent): void {
     const picked = pickOf(index);
+    // The selection changes first, so `onSelect` reads the new keys.
+    if (selection !== undefined) pickKeys(selection.model, records[index] ?? [], event);
     if (picked !== undefined) onSelect?.(picked);
   }
 
@@ -290,10 +327,13 @@ export function createHeat(container: HTMLElement, options: HeatOptions): HeatVi
       const next = moveOf(event, index);
       const pick = event.key === "Enter" || event.key === " ";
       // These keys scroll the page by default.
-      if (next !== undefined || (pick && onSelect !== undefined)) event.preventDefault();
+      if (next !== undefined || (pick && picks)) event.preventDefault();
       if (next !== undefined) focusCell(next);
-      if (event.key === "Escape") choose(undefined, true);
-      if (pick) select(index);
+      if (event.key === "Escape") {
+        choose(undefined, true);
+        selection?.model.clear();
+      }
+      if (pick) select(index, event);
     });
     item.addEventListener("focus", () => {
       stop = index;
@@ -308,13 +348,14 @@ export function createHeat(container: HTMLElement, options: HeatOptions): HeatVi
     item.addEventListener("pointerenter", () => {
       choose(index, true);
     });
-    item.addEventListener("click", () => {
+    item.addEventListener("click", (event) => {
       focusCell(index);
-      select(index);
+      select(index, event);
     });
   }
 
   const unlisten = new AbortController();
+  const unlink = selection?.model.listen(showSelection);
   table.addEventListener(
     "pointerleave",
     (event) => {
@@ -374,6 +415,7 @@ export function createHeat(container: HTMLElement, options: HeatOptions): HeatVi
       unfollow();
       unfollow = undefined;
       unlisten.abort();
+      unlink?.();
       element.remove();
     },
   };

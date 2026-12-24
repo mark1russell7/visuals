@@ -14,6 +14,7 @@ import {
   dotsRows,
   dotsText,
   type Dots,
+  type DotsItem,
   type DotsAxisOptions,
   type DotsFault,
   type DotsFormat,
@@ -22,7 +23,9 @@ import {
   type DotsWords,
 } from "./dots-model.ts";
 import { pixel as fmt, type ChartSize } from "./frame.ts";
+import { linkMarks } from "./linked-marks.ts";
 import { CHART_FAULT_MESSAGE, omissionLog, type ChartLogger } from "./log.ts";
+import type { ChartSelection } from "./selection.ts";
 import { renderTelemetry, type ChartRenderFacts, type ChartTelemetry } from "./telemetry.ts";
 
 /** The parts of the look of a dot plot that change with the data. */
@@ -46,6 +49,11 @@ export interface DotsOptions extends DotsLook {
    * The index is the index of the dot in the data.
    */
   readonly onDot?: ((index: number | undefined) => void) | undefined;
+  /**
+   * The selection that the chart shares with other viewers. A dot with a selected record keeps its color, and each other one has less color.
+   * A click, or Enter or Space on the chosen one, selects its records. With Shift, it adds them. Escape clears the selection.
+   */
+  readonly selection?: ChartSelection<DotsItem> | undefined;
   /**
    * The logger of the warnings about data with a fault and about a limit that the axis does not use.
    * With no logger, the warnings go to otel-ts in Node, and nowhere in a browser.
@@ -122,6 +130,31 @@ export function createDots(container: HTMLElement, options: DotsOptions): DotsVi
   readout.setAttribute("aria-hidden", "true");
   element.append(legend, plot, summary, readout);
 
+  /** This function gives the place in the slider of the dot below a pointer. */
+  const under = (event: MouseEvent): number | undefined => {
+    if (picture === undefined) return undefined;
+    const box = svg.getBoundingClientRect();
+    const index = dotAt(picture, { x: event.clientX - box.left, y: event.clientY - box.top });
+    return index === undefined ? undefined : order.indexOf(index);
+  };
+  /** The link of the dots to the shared selection of the page. */
+  const links = linkMarks(options.selection, {
+    element,
+    picture: svg,
+    plot,
+    range,
+    rows: () => (state() === "ready" ? data.dots : []),
+    marks: () => marks,
+    under,
+    rowAt: (place) => order[place],
+    choose: (index) => {
+      choose(index, true);
+    },
+    draw: () => {
+      show();
+    },
+  });
+
   const state = (): "ready" | "empty" | "fault" => (faults.length > 0 ? "fault" : data.dots.length === 0 ? "empty" : "ready");
   const format = (): DotsFormat => look.format ?? dotsFormat(data, look);
   const dotSign = (open: boolean): SVGSVGElement => {
@@ -155,6 +188,7 @@ export function createDots(container: HTMLElement, options: DotsOptions): DotsVi
     const ready = now === "ready";
     texts = ready ? dotsItems(data, format(), words) : [];
     order = ready ? dotsOrder(data) : [];
+    links.read();
     if (chosen !== undefined && chosen >= texts.length) chosen = undefined;
     set(element, "data-state", now);
     set(element, "aria-label", look.label ?? "");
@@ -226,8 +260,9 @@ export function createDots(container: HTMLElement, options: DotsOptions): DotsVi
 
   /** This function shows the chosen dot: its ring, the readout and the text of the slider. */
   function show(): void {
-    const here = texts[order[Number(range.value)] ?? -1];
-    set(range, "aria-valuetext", here === undefined ? (message.textContent ?? "") : dotsItemText(here));
+    const stop = order[Number(range.value)];
+    const here = texts[stop ?? -1];
+    set(range, "aria-valuetext", here === undefined ? (message.textContent ?? "") : links.text(dotsItemText(here), stop));
     const at = chosen === undefined ? undefined : picture?.dots[chosen];
     ring.toggleAttribute("data-on", at !== undefined);
     if (at !== undefined) {
@@ -235,6 +270,7 @@ export function createDots(container: HTMLElement, options: DotsOptions): DotsVi
       set(ring, "cy", fmt(at.y));
     }
     marks.forEach((mark, index) => mark.toggleAttribute("data-on", index === chosen));
+    links.show();
     const told = chosen === undefined ? undefined : texts[chosen];
     if (told === undefined) {
       readout.replaceChildren();
@@ -266,12 +302,7 @@ export function createDots(container: HTMLElement, options: DotsOptions): DotsVi
   const unchoose = followChoice(
     plot,
     range,
-    (event) => {
-      if (picture === undefined) return undefined;
-      const box = svg.getBoundingClientRect();
-      const index = dotAt(picture, { x: event.clientX - box.left, y: event.clientY - box.top });
-      return index === undefined ? undefined : order.indexOf(index);
-    },
+    under,
     () => chosen,
     (place) => {
       choose(place === undefined ? undefined : order[place], true);
@@ -326,6 +357,7 @@ export function createDots(container: HTMLElement, options: DotsOptions): DotsVi
       unfollow();
       unfollow = undefined;
       unchoose();
+      links.stop();
       element.remove();
     },
   };

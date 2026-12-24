@@ -2,7 +2,9 @@ import type { Rect } from "@mark1russell7/layout-contract";
 import { KEY_LINE, TEXT_GAP, TICK_GAP, chartElements, followChoice, followSize, hasFocus, leftForWidths, setAttribute as set, textBox, thinEvery, type ChartAttributes, type TextSpan } from "./dom.ts";
 import { pixel as fmt, type ChartTick } from "./frame.ts";
 import { LANES_INSET, LANES_WORDS, checkLanes, laneBarState, laneBarText, laneBarTexts, laneOver, lanesBarAt, lanesBases, lanesFormat, lanesHeads, lanesPicture, lanesText, type LaneBar, type LaneBarPicture, type LaneBarTexts, type Lanes, type LanesBases, type LanesFault, type LanesFormat, type LanesPicture, type LanesTexts, type LanesWords } from "./lanes-model.ts";
+import { linkMarks } from "./linked-marks.ts";
 import { CHART_FAULT_MESSAGE, omissionLog, type ChartLogger } from "./log.ts";
+import type { ChartSelection } from "./selection.ts";
 import { renderTelemetry, type ChartRenderFacts, type ChartTelemetry } from "./telemetry.ts";
 
 /** This function tells if two texts of one line touch: the space between them is less than `TEXT_GAP`. It is here, so that a view with no such texts does not load it. */
@@ -29,6 +31,11 @@ export interface LanesOptions extends LanesLook {
    * The index is the index of the bar in `lanesBars`, and `id` is the id of the bar. A page shows the details of that bar.
    */
   readonly onBar?: ((index: number | undefined, id: string | undefined) => void) | undefined;
+  /**
+   * The selection that the chart shares with other viewers. A bar with a selected record keeps its color, and each other one has less color.
+   * A click, or Enter or Space on the chosen one, selects its records. With Shift, it adds them. Escape clears the selection.
+   */
+  readonly selection?: ChartSelection<LaneBar> | undefined;
   /**
    * The tracer and the meter of the page. Each render gets a span and a point of the metrics of the render. `chartTelemetry` of `./charts/otel` gives them.
    * With no telemetry, a render records nothing.
@@ -271,6 +278,28 @@ export function createLanes(container: HTMLElement, options: LanesOptions): Lane
   readout.setAttribute("aria-hidden", "true");
   element.append(legend, plot, summary, readout);
 
+  /** This function gives the index of the bar below a pointer. */
+  const under = (event: MouseEvent): number | undefined => {
+    const box = svg.getBoundingClientRect();
+    return picture === undefined ? undefined : lanesBarAt(picture, { x: event.clientX - box.left, y: event.clientY - box.top });
+  };
+  /** The link of the bars to the shared selection of the page. */
+  const links = linkMarks(options.selection, {
+    element,
+    picture: svg,
+    plot,
+    range,
+    rows: () => bars.map(({ bar }) => bar),
+    marks: () => bars.map((_, index) => marks.get(keyOf(index))?.element),
+    under,
+    choose: (index) => {
+      choose(index, true);
+    },
+    draw: () => {
+      show();
+    },
+  });
+
   /** The state of the data: lanes with a fault and a chart with no lane have no picture. */
   const state = (): "ready" | "empty" | "fault" => (faults.length > 0 ? "fault" : lanes.lanes.length === 0 ? "empty" : "ready");
   /** This function records each render with a span and the metrics of the render. The marks are the bars that the chart draws. */
@@ -336,6 +365,7 @@ export function createLanes(container: HTMLElement, options: LanesOptions): Lane
     const now = state();
     const ready = now === "ready";
     bars = ready ? lanes.lanes.flatMap((lane, at) => lane.bars.map((bar) => ({ bar, lane: at }))) : [];
+    links.read();
     bases = ready ? lanesBases(lanes, bases) : undefined;
     format = lanesFormat(ready ? lanes : { lanes: [] }, look.format);
     set(element, "data-state", now);
@@ -494,8 +524,10 @@ export function createLanes(container: HTMLElement, options: LanesOptions): Lane
       const item = index === undefined ? undefined : bars[index];
       return item === undefined ? undefined : laneBarTexts(lanes, item.lane, item.bar, format, words);
     };
-    const here = textsOf(Number(range.value));
-    set(range, "aria-valuetext", here === undefined ? (message.textContent ?? "") : laneBarText(here, words));
+    const stop = Number(range.value);
+    const here = textsOf(stop);
+    set(range, "aria-valuetext", here === undefined ? (message.textContent ?? "") : links.text(laneBarText(here, words), stop));
+    links.show();
     const on = chosen === undefined ? undefined : keyOf(chosen);
     for (const [key, mark] of marks) mark.element.toggleAttribute("data-on", key === on);
     const bar = chosen === undefined ? undefined : bars[chosen]?.bar;
@@ -538,12 +570,8 @@ export function createLanes(container: HTMLElement, options: LanesOptions): Lane
   const unchoose = followChoice(
     plot,
     range,
-    (event) => {
-      const box = svg.getBoundingClientRect();
-      const under = picture === undefined ? undefined : lanesBarAt(picture, { x: event.clientX - box.left, y: event.clientY - box.top });
-      // The bar of a slider with the focus stays when the pointer is on no bar.
-      return under ?? (hasFocus(range) ? chosen : undefined);
-    },
+    // The bar of a slider with the focus stays when the pointer is on no bar.
+    (event) => under(event) ?? (hasFocus(range) ? chosen : undefined),
     () => chosen,
     (index) => {
       choose(index, true);
@@ -600,6 +628,7 @@ export function createLanes(container: HTMLElement, options: LanesOptions): Lane
       unfollow();
       unfollow = undefined;
       unchoose();
+      links.stop();
       element.remove();
     },
   };

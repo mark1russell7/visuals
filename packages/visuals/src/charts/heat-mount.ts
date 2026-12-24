@@ -1,6 +1,7 @@
-import type { HeatData } from "./heat-model.ts";
+import type { HeatData, HeatItem } from "./heat-model.ts";
 import { createHeat, type HeatLook, type HeatPick } from "./heat-view.ts";
 import type { ChartLogger } from "./log.ts";
+import type { ChartSelection } from "./selection.ts";
 import type { ChartTelemetry } from "./telemetry.ts";
 
 /** The props of the heat map in a page document. Each prop is optional, and `HEAT_RECORD` has their JSON Schema. */
@@ -36,6 +37,8 @@ export interface HeatMountInput {
   readonly logger?: ChartLogger | undefined;
   /** The tracer and the meter of the page, for a span and the metrics of each render. With no telemetry, a render records nothing. */
   readonly telemetry?: ChartTelemetry | undefined;
+  /** The selection that the chart shares with other viewers of the page. */
+  readonly selection?: ChartSelection<HeatItem> | undefined;
 }
 
 /** A heat map that a host of components put in its page. */
@@ -67,6 +70,7 @@ export function mountHeat(element: HTMLElement, input: HeatMountInput): HeatMoun
     data: input.rows ?? NO_DATA,
     logger: input.logger,
     telemetry: input.telemetry,
+    selection: input.selection,
     onCell: (cell: HeatPick | undefined) => {
       emit?.("pick", cell ?? NO_CELL);
     },

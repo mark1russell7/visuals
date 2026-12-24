@@ -40,7 +40,8 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // Measured: 42,394 bytes on 2026-12-21, with no doc comments. 42,394 × 1.1 = 46,633. The view now has `mountDag` for the catalog of splay, with the read of the rows.
   ["charts/dag", 46_700],
   // Measured: 42,610 bytes on 2026-12-22, with no doc comments. 42,610 × 1.1 = 46,871. The dot plot: its model, its view and `mountDots`.
-  ["charts/dots", 46_900],
+  // Measured: 49,305 bytes on 2026-12-24, with no doc comments. 49,305 × 1.1 = 54,236. The view now has the shared selection of the viewers of a page.
+  ["charts/dots", 54_300],
   // Measured: 25,752 bytes on 2026-12-12, with no doc comments. 25,752 × 1.1 = 28,327.
   // Measured: 45,434 bytes on 2026-12-21, with no doc comments. 45,434 × 1.1 = 49,977. The view now has `mountFan` for the catalog of splay, with the read of the rows, the axis of the time, a table of the values and a span and the metrics of each render.
   ["charts/fan", 50_000],
@@ -55,10 +56,14 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // A page that shows a different chart from its own entry does not load `ireko`.
   // The router of `@mark1russell7/highways` is approximately 1,090,000 bytes, so it is not in this entry: `./charts/graph-routes` gives it to a page with a bundler.
   // The first measure was 154,904 bytes. The view and the table view in the fallback now have the render telemetry.
-  ["charts/graph", 177_400],
+  // Measured: 179,782 bytes on 2026-12-24, with no doc comments. 179,782 × 1.1 = 197,761. The view now has the shared selection of the viewers of a page.
+  ["charts/graph", 197_800],
   // Measured: 31,437 bytes on 2026-12-21, with no doc comments. 31,437 × 1.1 = 34,581.
   // The first measure was 27,815 bytes. The view now has the render telemetry.
-  ["charts/heat", 34_600],
+  // Measured: 35,921 bytes on 2026-12-24, with no doc comments. 35,921 × 1.1 = 39,514. The view now has the shared selection of the viewers of a page.
+  ["charts/heat", 39_600],
+  // Measured: 44,064 bytes on 2026-12-24, with no doc comments. 44,064 × 1.1 = 48,471. The switch between a chart and its table, with the table view of `./charts/table`.
+  ["charts/forms", 48_500],
   // Measured: 10,423 bytes on 2026-12-19, with no doc comments. 10,423 × 1.1 = 11,465. The held bar: a text with each value and a thin bar.
   // Measured: 21,848 bytes on 2026-12-21, with no doc comments. 21,848 × 1.1 = 24,033. The view now has `mountHeld` for the catalog of splay, with the read of the rows and a span and the metrics of each render.
   ["charts/held", 24_100],
@@ -350,6 +355,7 @@ export default defineConfig([
       "src/charts/dots.ts",
       "src/charts/fan.ts",
       "src/charts/flow.ts",
+      "src/charts/forms.ts",
       "src/charts/graph.ts",
       "src/charts/graph-routes.ts",
       "src/charts/heat.ts",

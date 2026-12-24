@@ -27,3 +27,4 @@ export {
 export { CHART_FAULT_MESSAGE, CHART_LOGGER, CHART_LOG_ATTRIBUTES, type ChartLogger } from "./log.ts";
 export { mountFlow, type FlowMount, type FlowMountInput, type FlowPicked, type FlowProps } from "./flow-mount.ts";
 export { createFlow, type FlowLook, type FlowView, type FlowViewOptions } from "./flow-view.ts";
+export { SELECTION_WORDS, createSelection, type ChartSelection, type Selection, type SelectionWords } from "./selection.ts";

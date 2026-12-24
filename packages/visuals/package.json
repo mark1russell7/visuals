@@ -63,6 +63,7 @@
     "./charts/dots": "./src/charts/dots.ts",
     "./charts/fan": "./src/charts/fan.ts",
     "./charts/flow": "./src/charts/flow.ts",
+    "./charts/forms": "./src/charts/forms.ts",
     "./charts/graph": "./src/charts/graph.ts",
     "./charts/graph-routes": "./src/charts/graph-routes.ts",
     "./charts/heat": "./src/charts/heat.ts",
@@ -135,6 +136,7 @@
   "devDependencies": {
     "@mark1russell7/cue": "^6.0.0",
     "@mark1russell7/highways": "^0.20.0",
+    "@mark1russell7/rational": "^0.1.5",
     "@mark1russell7/rigor-bench": "^0.3.36",
     "@mark1russell7/rigor-generators": "^0.2.9",
     "@mark1russell7/rigor-testkit": "^0.2.16",
@@ -295,6 +297,11 @@
         "types": "./build/charts/flow.d.ts",
         "import": "./build/charts/flow.js",
         "default": "./build/charts/flow.js"
+      },
+      "./charts/forms": {
+        "types": "./build/charts/forms.d.ts",
+        "import": "./build/charts/forms.js",
+        "default": "./build/charts/forms.js"
       },
       "./charts/graph": {
         "types": "./build/charts/graph.d.ts",

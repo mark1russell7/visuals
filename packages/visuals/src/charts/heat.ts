@@ -38,3 +38,4 @@ export { CHART_LOGGER, CHART_LOG_ATTRIBUTES, CHART_OMISSION_MESSAGE, type ChartL
 export { type ChartOmission } from "./parts.ts";
 export { mountHeat, type HeatEvent, type HeatMount, type HeatMountInput, type HeatPicked, type HeatProps } from "./heat-mount.ts";
 export { createHeat, type HeatLook, type HeatOptions, type HeatPick, type HeatView } from "./heat-view.ts";
+export { SELECTION_WORDS, createSelection, type ChartSelection, type Selection, type SelectionWords } from "./selection.ts";

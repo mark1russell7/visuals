@@ -1,8 +1,10 @@
 import type { Lanes } from "./lanes-model.ts";
-import { lanesOfSpans, type SpanLanes, type SpanLanesOptions, type SpanRows } from "./lanes-shape.ts";
+import { lanesOfSpans, type SpanLanes, type SpanRow, type SpanLanesOptions, type SpanRows } from "./lanes-shape.ts";
 import { createLanes } from "./lanes-view.ts";
+import { tableSelection } from "./linked-marks.ts";
 import { CHART_FALLBACK_MESSAGE, NO_CHART_LOGGER, omissionLog, type ChartLogger } from "./log.ts";
 import type { ChartOmission } from "./parts.ts";
+import type { ChartSelection } from "./selection.ts";
 import type { ShapeTableView } from "./shape-table-view.ts";
 import type { ChartTelemetry } from "./telemetry.ts";
 
@@ -37,6 +39,8 @@ export interface LanesMountInput {
   readonly logger?: ChartLogger | undefined;
   /** The tracer and the meter of the page, for a span and the metrics of each render of the chart and of its table. With no telemetry, a render records nothing. */
   readonly telemetry?: ChartTelemetry | undefined;
+  /** The selection that the chart shares with other viewers of the page. */
+  readonly selection?: ChartSelection<SpanRow> | undefined;
 }
 
 /** A lanes chart that a host of components put in its page. */
@@ -60,7 +64,7 @@ const NO_BAR: LanesPicked = { row: null, lane: null };
  * That occurs for a row with a fault and for more lanes than `LANES_MOUNT_LIMIT`. The logger gets one warning.
  */
 export function mountLanes(element: HTMLElement, input: LanesMountInput): LanesMount {
-  const { emit, telemetry } = input;
+  const { emit, telemetry, selection } = input;
   const log = omissionLog("lanes", input.logger, CHART_FALLBACK_MESSAGE);
   let data = NO_DATA;
   let shown = NO_CHART;
@@ -77,6 +81,15 @@ export function mountLanes(element: HTMLElement, input: LanesMountInput): LanesM
     logger: NO_CHART_LOGGER,
     // Each bar has the size 1, so the readout and the text of the slider tell only its name.
     words: { item: (name) => name },
+    // The bars go by lane, and the rows have the sequence of the page. So the index of a bar gives its row.
+    selection: selection && {
+      ...selection,
+      keys: (_, index) => {
+        const row = shown.rows[index] ?? -1;
+        const span = data.spans[row];
+        return span === undefined ? [] : selection.keys(span, row);
+      },
+    },
     onBar: (index) => {
       const row = index === undefined ? undefined : shown.rows[index];
       const span = row === undefined ? undefined : data.spans[row];
@@ -95,7 +108,7 @@ export function mountLanes(element: HTMLElement, input: LanesMountInput): LanesM
     // A page loads the code of the table only for a chart that cannot draw.
     const { createShapeTable } = await import("./shape-table-view.ts");
     if (at !== turn || gone) return;
-    if (table === undefined) table = createShapeTable(element, { shape: "lanes", data, label, telemetry });
+    if (table === undefined) table = createShapeTable(element, { shape: "lanes", data, label, telemetry, selection: tableSelection(selection, () => data.spans) });
     else table.setData(data, { label });
   }
 

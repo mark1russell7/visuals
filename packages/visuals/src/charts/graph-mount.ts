@@ -1,6 +1,7 @@
 import type { GraphData, GraphDirection, GraphInput, GraphLayoutOptions, TreeData } from "./graph-model.ts";
-import { createGraph, type GraphLook } from "./graph-view.ts";
+import { createGraph, type GraphLook, type GraphRow } from "./graph-view.ts";
 import type { ChartLogger } from "./log.ts";
+import type { ChartSelection } from "./selection.ts";
 import type { ChartTelemetry } from "./telemetry.ts";
 
 /** The props of the graph view in a page document. Each prop is optional, and `GRAPH_RECORD` and `TREE_RECORD` have their JSON Schema. */
@@ -29,6 +30,8 @@ export interface GraphMountInput<Rows> {
   readonly router?: GraphLayoutOptions["router"];
   /** The tracer and the meter of the page, for a span and the metrics of each render. With no telemetry, a render records nothing. */
   readonly telemetry?: ChartTelemetry | undefined;
+  /** The selection that the chart shares with other viewers of the page. A row of it is a node. */
+  readonly selection?: ChartSelection<GraphRow> | undefined;
 }
 
 /** A graph view that a host of components put in its page. */
@@ -60,6 +63,7 @@ function mountShape<Rows extends GraphData | TreeData>(element: HTMLElement, inp
     logger: input.logger,
     router: input.router,
     telemetry: input.telemetry,
+    selection: input.selection,
     onNode: (index) => {
       input.emit?.("pick", { id: idOf(rows.nodes, index) });
     },

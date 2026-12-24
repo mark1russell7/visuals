@@ -1019,14 +1019,14 @@ barsClear("change");
 click(barsSample("groups"));
 check("the first sample of the bar chart comes back", await until(() => barsRows().length === 4 && barsParts("mark").length === 10 && text(BARS_READOUT) === ""), [barsRows().length, barsParts("mark").length]);
 
-// The linked viewers: a bar chart, a line chart and a table with one selection. A pick in one of them highlights the same jobs in the others.
+// The linked viewers: a bar chart, a line chart, a heat map and a table with one selection. A pick in one of them highlights the same jobs in the others.
 $("#linked-steps")?.scrollIntoView();
 const linkedMarks = (): readonly (string | null)[] => $$("#linked-steps .visuals-bars-picture .visuals-bars-mark").map((mark) => mark.getAttribute("data-selected"));
 const linkedDots = (): readonly (string | null)[] => $$("#linked-hours .visuals-line-picked .visuals-line-dot").map((dot) => dot.getAttribute("data-selected"));
 const linkedJobs = (): readonly string[] => $$("#linked-jobs .visuals-table-row[data-selected]").map((row) => row.querySelector("th")?.textContent ?? "");
 const linkedKey = (element: Element | null, key: string, shiftKey = false): unknown => element?.dispatchEvent(new KeyboardEvent("keydown", { key, shiftKey, bubbles: true, cancelable: true }));
 const linkedEmpty = (): boolean => linkedMarks().every((part) => part === null) && linkedDots().length === 0 && linkedJobs().length === 0 && text("#linked-count").startsWith("No job is selected.");
-check("the page shows the three linked viewers", await until(() => linkedMarks().length === 4 && $$("#linked-jobs .visuals-table-row").length === 12 && $("#linked-hours .visuals-line-line") !== null, 8000), [linkedMarks().length, $$("#linked-jobs .visuals-table-row").length]);
+check("the page shows the linked viewers", await until(() => linkedMarks().length === 4 && $$("#linked-jobs .visuals-table-row").length === 12 && $("#linked-hours .visuals-line-line") !== null, 8000), [linkedMarks().length, $$("#linked-jobs .visuals-table-row").length]);
 check("no job is selected before a pick", linkedEmpty(), text("#linked-count"));
 {
   const plot = $("#linked-steps .visuals-bars-plot");
@@ -1057,6 +1057,18 @@ check("Enter on a time highlights its jobs in the bars and in the table", await 
 }
 click("#linked-clear");
 check("the button clears the selection in each viewer", await until(linkedEmpty), [linkedMarks(), linkedDots(), linkedJobs()]);
+{
+  const form = (name: string): HTMLElement | undefined => $$("#linked-cells .visuals-forms-button").find((button) => button.textContent === name);
+  const cells = (): readonly string[] => $$("#linked-cells .visuals-table-row[data-selected] th, #linked-cells .visuals-table-row[data-selected] td").map((cell) => cell.textContent ?? "");
+  check("the heat map starts as a picture with a switch", form("Chart")?.getAttribute("aria-pressed") === "true" && $$("#linked-cells .visuals-table-row").length === 0, $("#linked-cells")?.textContent?.slice(0, 80));
+  $$("#linked-jobs .visuals-table-row")[1]?.click();
+  check("a click on a row highlights its cell in the heat map", await until(() => $$("#linked-cells .visuals-forms-chart [data-selected]").length === 1), $$("#linked-cells .visuals-forms-chart [data-selected]").length);
+  form("Table")?.click();
+  check("the switch shows the cells as a table with the same selection", await until(() => $$("#linked-cells .visuals-table-row").length === 12 && cells().join() === "Test,08:00,14"), cells());
+  form("Chart")?.click();
+  check("the switch shows the picture again", await until(() => $("#linked-cells .visuals-forms-chart")?.hidden === false && $("#linked-cells .visuals-forms-table")?.hidden === true), form("Chart")?.getAttribute("aria-pressed"));
+}
+click("#linked-clear");
 
 // The timeline: a pull over the picture makes a window, and the lanes, the line, the bars and the table show only the jobs of that window.
 $("#timeline")?.scrollIntoView();

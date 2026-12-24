@@ -144,6 +144,7 @@ startHeat({
 startLinked({
   steps: byId("linked-steps"),
   hours: byId("linked-hours"),
+  cells: byId("linked-cells"),
   jobs: byId("linked-jobs"),
   count: byId("linked-count"),
   clear: byId("linked-clear"),
