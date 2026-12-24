@@ -30,7 +30,7 @@ The package has the entries and the five style sheets of this list:
 - The entry `/orbits` has the marks that move around a ball, and a title that rolls. It also needs `three`.
 - The entry `/gltf` gives a scene as a file of glTF 2.0, for a different 3D program. It also needs `three`.
 - The entry `/charts` has the flat charts of a page. It does not need `three`. The charts are a fan for a forecast, lanes of work, a queue, range cards, a line chart, a bar chart and a heat map. It also has a dot plot of runs, a rollout of policies and the finish of a task graph. The last chart is a view of a graph or a tree.
-- Each chart has an entry of its own: `/charts/bars`, `/charts/dots`, `/charts/fan`, `/charts/graph`, `/charts/heat`, `/charts/lanes`, `/charts/line`, `/charts/queue` and `/charts/ranges`. The entry `/charts/core` has their shared parts.
+- Each chart has an entry of its own: `/charts/bars`, `/charts/dots`, `/charts/fan`, `/charts/graph`, `/charts/heat`, `/charts/lanes`, `/charts/line`, `/charts/queue`, `/charts/ranges` and `/charts/rhythm`. The entry `/charts/core` has their shared parts.
 - The entry `/charts/line-layers` has more marks for the line chart: areas, named times and the names of the lines. It also has the choice of the lines of the readout.
 - The entry `/charts/timeline` has one window of time for the viewers of a page. A person moves the window, and each viewer shows only the rows in it.
 - The entries `/charts/lenses`, `/charts/stepper`, `/charts/rollout` and `/charts/dag` have the views of a scheduler.
@@ -50,6 +50,7 @@ These records have one shape of rows each:
 | `chart.stepper` | `mountStepper` | `sequence` | One step each, in order. |
 | `chart.dag` | `mountDag` | `graph` | The tasks and what waits for them. The prop `finish` has the results of the runs. |
 | `chart.queue` | `mountQueue` | `categories` | One item each, in the order of service. `value` is its wait. |
+| `chart.rhythm` | `mountRhythm` | `categories` | One rhythm each. `value` is the count of its beats in one loop. |
 | `chart.fan` | `mountFan` | `time-series` | The series `p10`, `p50` and `p90` are quantiles. Each other series is a line. |
 | `chart.dots` | `mountDots` | `distribution` | One run each. `row` is the name of its row, and `open` makes it a ring. |
 | `chart.held` | `mountHeld` | `figures` | `value` is the held amount, and `need` is the need. |
@@ -1809,6 +1810,55 @@ chart.setQueue({ ...queue, items: queue.items.map((item) => ({ ...item, wait: it
 - The words of the chart are English. The option `words` gives the words of a different language.
 - The chart writes no inline style and no inline script, so it works under a strict content security policy.
 
+## Beats against beats
+
+The entry `/charts/rhythm` shows rhythms that go through one loop, for example 3 beats against 4.
+Each rhythm is a lane with one dot for each beat. A line through the lanes joins the beats that come at the same time.
+
+```ts
+import { checkRhythms, createRhythm, rhythmBeats, rhythmMarks, rhythmText, type Rhythms } from "@mark1russell7/visuals/charts/rhythm";
+import "@mark1russell7/visuals/charts.css";
+
+// Three beats against four, in a loop of 2 seconds.
+const data: Rhythms = {
+  loop: 2,
+  parts: [
+    { name: "Right hand", beats: 3 },
+    { name: "Left hand", beats: 4 },
+  ],
+};
+
+checkRhythms(data); // => []
+rhythmMarks(data, 0).map((mark) => mark.exact); // => ["0", "1/3", "2/3"]
+rhythmMarks(data, 0).map((mark) => mark.seconds); // => ["0", "2/3", "4/3"]
+rhythmBeats(data).filter((beat) => beat.parts.length === 2).map((beat) => beat.exact); // => ["0"]
+rhythmText(data); // => "Right hand: 3 beats. Left hand: 4 beats. All beat together one time, at the start of the loop."
+
+const heard: string[] = [];
+const chart = createRhythm(document.body, {
+  label: "Three beats against four",
+  data,
+  // The chart has no sound. A page plays its sound here.
+  onBeat: (beat) => heard.push(beat.exact),
+});
+
+// The first quarter of the loop shows the next subdivisions of each beat.
+chart.setWindow({ from: 0, to: 0.25 });
+```
+
+- Each time is a fraction with no rounding. Two beats are at the same time only when their fractions are equal.
+- The full loop shows only the beats. Each zoom to half of the window shows one more level of subdivisions: the halves, then the quarters.
+- A lane shows a level only when its marks have sufficient space, so a dense lane shows fewer levels.
+- The buttons `Closer` and `Wider` and the keys `+` and `-` change the zoom. The key `0` shows the full loop. The chosen mark stays in the middle.
+- A pointer or an arrow key chooses a mark. The readout gives its time and its distance to the nearest beat of each other rhythm.
+- The button `Play` moves a line through the loop, and each beat becomes large for a moment. With no `loop`, the player uses `RHYTHM_PLAY_TIME`.
+- A person who asks for less motion sees the line go from beat to beat, with no pulse.
+- The table below the chart gives the same times as text, for the marks that the picture shows.
+- A chart has 8 rhythms or fewer, and a rhythm has 64 beats or fewer. `checkRhythms` gives the faults of the data.
+- The option `onMark` tells the page the chosen mark. The options `logger` and `telemetry` do the same as for a queue.
+- `mountRhythm` and `RHYTHM_RECORD` put the chart in a page from a catalog of components. The event `beat` comes at each beat.
+- The procedure `charts.rhythm` of `@procedures/visuals` gives the texts, the table, the picture and the faults as one JSON call.
+
 ## Dot plot
 
 A dot plot shows each run of a measurement as one dot, in rows on one axis. A person sees the count and the spread of the runs, and not only their mean.
@@ -2778,6 +2828,7 @@ Each chart has an entry of its own. A page with no bundler loads only the chart 
 | `/charts/line` | The line chart: its data, its check, its picture, its view and its mount function. |
 | `/charts/line-layers` | More marks for the line chart: areas, named times and the names of the lines. It also has the choice of the lines of the readout. |
 | `/charts/queue` | The queue: its data, its check, its picture and its view. |
+| `/charts/rhythm` | Beats against beats in one loop: the exact times, the check, the picture and the view with its player. |
 | `/charts/ranges` | The range cards: their data, their check, their picture and their view. |
 | `/charts/table` | The table of each data shape: its columns, its rows and its view. |
 | `/charts/timeline` | The timeline: the window of time of a page, its picture, its view, its mount function and the rows of a shape in a window. |
@@ -2803,8 +2854,8 @@ The default colors of the series follow the property `color-scheme` of the page.
 | `--chart-line` | The color of the lines of the grid. | 16% of the color of the text |
 | `--chart-surface` | The color in the ring of a dot, of a line and of the name of a reference line, and between two bars of a stack. Give it the color behind the chart. | `Canvas` |
 | `--chart-focus` | The color of the outline of the picture that has the keyboard. | `Highlight` |
-| `--chart-series-1` | The color of the bands and of the middle line of a fan, of the first group of lanes and of a queue, of the bars of range cards, and of the first series of a line chart and of a bar chart. | A blue |
-| `--chart-series-2` | The color of the first line on top of a fan, of the second group of lanes and of a queue, and of the second series of a line chart and of a bar chart. | An orange |
+| `--chart-series-1` | The color of the bands and of the middle line of a fan, of the first group of lanes and of a queue, of the bars of range cards, of the beats of the rhythms, and of the first series of a line chart and of a bar chart. | A blue |
+| `--chart-series-2` | The color of the first line on top of a fan, of the second group of lanes and of a queue, of the beats that rhythms share, and of the second series of a line chart and of a bar chart. | An orange |
 | `--chart-series-3` | The color of the second line on top of a fan, of the third group of lanes and of a queue, and of the third series of a line chart and of a bar chart. | A green |
 | `--chart-heat-low` | The lightest color of the scale of a heat map. | A pale blue |
 | `--chart-heat-high` | The strongest color of the scale of a heat map. The other colors mix the two colors. | A dark blue, and a pale blue on a dark surface |

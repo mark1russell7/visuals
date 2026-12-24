@@ -5,6 +5,7 @@ import { checkFan, fanPicture, fanReadout, fanTable, fanText, type Fan } from "@
 import { checkLanes, laneCapacity, laneOver, laneStack, lanesHeads, lanesOfSpans, lanesPicture, lanesTable, lanesText, type Lanes } from "@mark1russell7/visuals/charts/lanes";
 import { checkDots, dotsFormat, dotsPicture, dotsTable, dotsText, type Dots } from "@mark1russell7/visuals/charts/dots";
 import { checkQueue, queuePicture, queueTable, queueText, type Queue } from "@mark1russell7/visuals/charts/queue";
+import { checkRhythms, rhythmBeats, rhythmPicture, rhythmText, type Rhythms } from "@mark1russell7/visuals/charts/rhythm";
 import { flowModel, type FlowData } from "@mark1russell7/visuals/charts/flow";
 import { checkHeat, heatModel, type HeatData } from "@mark1russell7/visuals/charts/heat";
 import { checkLine, lineSet, lineTable, type LineData, type LinePoint } from "@mark1russell7/visuals/charts/line";
@@ -16,7 +17,7 @@ import { createRegistry, invokePath, outputValue } from "@procedures/client";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { CASES } from "../test/support.ts";
-import { chartsModule, chartsProcedures, FLOW_MAX_LINKS, type DotsOutput, type FanOutput, type HeatOutput, type LanesOutput, type QueueOutput, type WindowOutput, type WorkLanesOutput } from "./index.ts";
+import { chartsModule, chartsProcedures, FLOW_MAX_LINKS, type DotsOutput, type FanOutput, type HeatOutput, type LanesOutput, type QueueOutput, type RhythmOutput, type WindowOutput, type WorkLanesOutput } from "./index.ts";
 
 const registry = createRegistry(chartsModule);
 /** This function calls a procedure with the JSON form of an input, as a call over a wire does. */
@@ -138,8 +139,8 @@ const heatDataArb: fc.Arbitrary<HeatData> = fc
   .map((cells) => ({ cells }));
 
 describe("the procedures of the charts", () => {
-  it("are charts.dag, charts.dagSpread, charts.dots, charts.fan, charts.fit, charts.flow, charts.heat, charts.held, charts.lanes, charts.line, charts.queue, charts.rollout, charts.table, charts.window and charts.workLanes, each with no effect", () => {
-    expect(chartsProcedures.map((procedure) => procedure.path.join("."))).toEqual(["charts.dag", "charts.dagSpread", "charts.dots", "charts.fan", "charts.fit", "charts.flow", "charts.heat", "charts.held", "charts.lanes", "charts.line", "charts.queue", "charts.rollout", "charts.table", "charts.window", "charts.workLanes"]);
+  it("are charts.dag, charts.dagSpread, charts.dots, charts.fan, charts.fit, charts.flow, charts.heat, charts.held, charts.lanes, charts.line, charts.queue, charts.rhythm, charts.rollout, charts.table, charts.window and charts.workLanes, each with no effect", () => {
+    expect(chartsProcedures.map((procedure) => procedure.path.join("."))).toEqual(["charts.dag", "charts.dagSpread", "charts.dots", "charts.fan", "charts.fit", "charts.flow", "charts.heat", "charts.held", "charts.lanes", "charts.line", "charts.queue", "charts.rhythm", "charts.rollout", "charts.table", "charts.window", "charts.workLanes"]);
   });
 
   it("charts.flow gives the model of flowModel, or no model and its faults", async () => {
@@ -444,6 +445,36 @@ describe("the procedures of the charts", () => {
       { seed: seedOf("procedures/charts.queue"), numRuns: 200 },
     );
     expect(Math.min(good, wrong)).toBeGreaterThan(20);
+  });
+
+  it("charts.rhythm gives the text, the exact beats and the picture of the functions of the rhythms, or only the faults of checkRhythms", async () => {
+    let good = 0;
+    let wrong = 0;
+    const parts = fc.array(fc.record({ name: fc.constantFrom("A", "B", "C", "D", "E", "F", ""), beats: fc.oneof({ weight: 9, arbitrary: fc.integer({ min: 1, max: 9 }) }, { weight: 1, arbitrary: fc.constantFrom(0, 65, 2.5) }) }), { maxLength: 3 });
+    const rhythmsArb: fc.Arbitrary<Rhythms> = fc.record({ parts, loop: fc.constantFrom(0.5, 2, 3) }, { requiredKeys: ["parts"] });
+    const windowArb = fc.record({ from: fc.integer({ min: 0, max: 3 }).map((part) => part / 8), to: fc.integer({ min: 4, max: 8 }).map((part) => part / 8) });
+    await fc.assert(
+      fc.asyncProperty(rhythmsArb, fc.option(fc.integer({ min: 200, max: 1200 }), { nil: undefined }), fc.option(windowArb, { nil: undefined }), async (rhythms, width, window) => {
+        const result = (await call("rhythm", { rhythms, width, window })) as RhythmOutput;
+        const faults = checkRhythms(rhythms);
+        if (faults.length > 0) {
+          wrong += 1;
+          expect(result).toEqual({ text: "", beats: [], picture: null, faults });
+          return;
+        }
+        good += 1;
+        expect(asJson(result)).toEqual(asJson({ text: rhythmText(rhythms), beats: rhythmBeats(rhythms), picture: width === undefined ? null : rhythmPicture(rhythms, width, window), faults: [] }));
+      }),
+      { seed: seedOf("procedures/charts.rhythm"), numRuns: 200 },
+    );
+    expect(Math.min(good, wrong)).toBeGreaterThan(20);
+  });
+
+  it("charts.rhythm gives 3 against 4 with exact times, and refuses a picture with no width", async () => {
+    const rhythms: Rhythms = { parts: [{ name: "Right", beats: 3 }, { name: "Left", beats: 4 }], loop: 2 };
+    const { beats } = (await call("rhythm", { rhythms })) as RhythmOutput;
+    expect(beats.map(({ exact, seconds, parts: names }) => [exact, seconds, names])).toEqual([["0", "0", [0, 1]], ["1/4", "1/2", [1]], ["1/3", "2/3", [0]], ["1/2", "1", [1]], ["2/3", "4/3", [0]], ["3/4", "3/2", [1]]]);
+    await expect(call("rhythm", { rhythms, width: 0 })).rejects.toThrow();
   });
 
   it("charts.dots gives the text, the table and the picture of the functions of the dot plot, or only the faults of checkDots", async () => {

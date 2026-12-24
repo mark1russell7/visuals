@@ -7,7 +7,7 @@ const DAY = 86_400_000;
 
 /** One case for each procedure: a good input, the counts that its span has, and an input that the procedure refuses. */
 export interface ChartsCase {
-  readonly name: "table" | "line" | "lanes" | "workLanes" | "fan" | "queue" | "heat" | "rollout" | "dag" | "dagSpread" | "dots" | "flow" | "held" | "fit" | "window";
+  readonly name: "table" | "line" | "lanes" | "workLanes" | "fan" | "queue" | "rhythm" | "heat" | "rollout" | "dag" | "dagSpread" | "dots" | "flow" | "held" | "fit" | "window";
   readonly input: object;
   readonly counts: Readonly<Record<string, number>>;
   readonly refused: object;
@@ -91,6 +91,12 @@ export const CASES: readonly ChartsCase[] = [
     input: { queue: { items: [{ name: PRIVATE_TEXT, wait: 40 }, { name: "Second", wait: 5, size: 3 }], aging: 30 }, size: { width: 640, height: 200 } },
     counts: { "visuals.charts.items": 2, "visuals.charts.rows": 2, "visuals.charts.faults": 0 },
     refused: { queue: { items: [{ name: "First", wait: "long" }] } },
+  },
+  {
+    name: "rhythm",
+    input: { rhythms: { parts: [{ name: PRIVATE_TEXT, beats: 3 }, { name: "Second", beats: 4 }], loop: 2 }, width: 640 },
+    counts: { "visuals.charts.parts": 2, "visuals.charts.rows": 6, "visuals.charts.faults": 0 },
+    refused: { rhythms: { parts: [{ name: "First", beats: "three" }] } },
   },
   {
     name: "heat",

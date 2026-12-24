@@ -2,9 +2,9 @@
  * The mount functions of the charts of `catalog.ts` that came with the component records of the nine views: events, updates, texts, wrong rows and telemetry.
  */
 import { captureTelemetry } from "@mark1russell7/rigor-testkit/otel";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeHost, type FakeElement } from "../../test/fake-page.ts";
-import { CHIPS_RECORD, DAG_RECORD, DOTS_RECORD, FAN_RECORD, HELD_RECORD, QUEUE_RECORD, RANGES_RECORD, STEPPER_RECORD, TABLE_RECORD } from "./catalog.ts";
+import { CHIPS_RECORD, DAG_RECORD, DOTS_RECORD, FAN_RECORD, HELD_RECORD, QUEUE_RECORD, RANGES_RECORD, RHYTHM_RECORD, STEPPER_RECORD, TABLE_RECORD } from "./catalog.ts";
 import { mountChips } from "./chips-mount.ts";
 import { mountDag } from "./dag-mount.ts";
 import { mountDots } from "./dots-mount.ts";
@@ -15,6 +15,7 @@ import type { ChartMount, ChartMountInput } from "./mount-parts.ts";
 import { chartTelemetry } from "./otel.ts";
 import { mountQueue } from "./queue-mount.ts";
 import { mountRanges } from "./ranges-mount.ts";
+import { mountRhythm } from "./rhythm-mount.ts";
 import { mountStepper } from "./stepper-mount.ts";
 import { mountTable } from "./table-mount.ts";
 import { CHART_METRICS, CHART_RENDER_ATTRIBUTES, CHART_RENDER_SPAN, CHART_SCOPE } from "./telemetry.ts";
@@ -40,6 +41,13 @@ function mounted<Props, Rows, Emit>(
   };
   return { host, chart, events, warnings, all, one, texts, slide };
 }
+
+// The player of the rhythms uses the pictures of the browser. These tests make no picture.
+beforeAll(() => {
+  vi.stubGlobal("requestAnimationFrame", () => 1);
+  vi.stubGlobal("cancelAnimationFrame", () => undefined);
+});
+afterAll(() => void vi.unstubAllGlobals());
 
 const click = (element: FakeElement): void => void element.dispatchEvent(new Event("click"));
 
@@ -184,8 +192,29 @@ describe("mountChips", () => {
   });
 });
 
-/** Each of the nine mounts, with its record and its kind in the logs and the telemetry. */
-const NINE = [
+describe("mountRhythm", () => {
+  it("emits the rhythm and the exact place of a chosen mark, and shows new rows", () => {
+    const { one, all, slide, events, chart } = mounted(mountRhythm, { props: RHYTHM_RECORD.preview.props, rows: RHYTHM_RECORD.preview.rows, theme: "dark" });
+    expect([one("visuals-rhythm").getAttribute("data-theme"), one("visuals-rhythm").getAttribute("aria-label")]).toEqual(["dark", "Three beats against four"]);
+    slide("visuals-rhythm-range", 4);
+    expect(events).toEqual([["pick", { name: "Left hand", place: "1/4" }]]);
+    chart.update({ items: [{ name: "Bell", value: 5 }] }, { label: "Five" });
+    expect([all("visuals-rhythm-beat").filter((dot) => dot.getAttribute("r") === "6").length, one("visuals-rhythm").getAttribute("aria-label")]).toEqual([5, "Five"]);
+    chart.destroy();
+    chart.update({ items: [] }, {});
+    expect(all("visuals-rhythm")).toEqual([]);
+  });
+
+  it("emits a beat with the names of its rhythms when the player starts", () => {
+    const { one, events, chart } = mounted(mountRhythm, { rows: RHYTHM_RECORD.preview.rows });
+    click(one("visuals-rhythm-play"));
+    expect(events).toEqual([["beat", { names: ["Right hand", "Left hand"], place: "0" }]]);
+    chart.destroy();
+  });
+});
+
+/** Each of the ten mounts, with its record and its kind in the logs and the telemetry. */
+const TEN = [
   { kind: "stepper", mount: mountStepper, record: STEPPER_RECORD, wrong: { items: [null, { title: 3 }] } },
   { kind: "dag", mount: mountDag, record: DAG_RECORD, wrong: { nodes: [null, 7], edges: [{ source: "x", target: "y" }] } },
   { kind: "dots", mount: mountDots, record: DOTS_RECORD, wrong: { values: [null, { value: "slow" }] } },
@@ -193,11 +222,12 @@ const NINE = [
   { kind: "fan", mount: mountFan, record: FAN_RECORD, wrong: { points: [null, { time: "soon", value: 1 }] } },
   { kind: "held", mount: mountHeld, record: HELD_RECORD, wrong: { figures: [null, { label: "A", value: "much" }] } },
   { kind: "ranges", mount: mountRanges, record: RANGES_RECORD, wrong: { options: [null], measures: [{ option: "x", name: "A", value: 1 }] } },
+  { kind: "rhythm", mount: mountRhythm, record: RHYTHM_RECORD, wrong: { items: [null, { name: "A", value: "three" }] } },
   { kind: "table", mount: mountTable, record: TABLE_RECORD, wrong: { rows: [null, 4] } },
   { kind: "chip", mount: mountChips, record: CHIPS_RECORD, wrong: { items: [null, { title: "A", state: "great" }] } },
 ] as const;
 
-describe.each(NINE)("the mount of the $kind chart with wrong rows", ({ kind, mount, record, wrong }) => {
+describe.each(TEN)("the mount of the $kind chart with wrong rows", ({ kind, mount, record, wrong }) => {
   it("logs a warning and does not throw, for wrong rows, for a part that is not a list and for data that is not a record", () => {
     for (const rows of [wrong, { items: 1, nodes: 1, points: 1, figures: 1, options: 1, rows: 1 }, "text"]) {
       const { chart, warnings } = mounted(mount as never, { rows: record.preview.rows, props: record.preview.props });
@@ -224,7 +254,7 @@ afterAll(async () => {
   await capture.shutdown();
 });
 
-describe.each(NINE)("the telemetry of the mount of the $kind chart", ({ kind, mount, record }) => {
+describe.each(TEN)("the telemetry of the mount of the $kind chart", ({ kind, mount, record }) => {
   it("has a span and the metrics of the first render and of the render of new data", async () => {
     const { chart } = mounted(mount as never, { rows: record.preview.rows, props: record.preview.props, telemetry: chartTelemetry() });
     chart.update(null as never, record.preview.props as never);

@@ -477,6 +477,27 @@
     </div>
   </section>
 
+  <section class="plate plate-rhythm" aria-label="A live chart of beats against beats">
+    <div class="title">
+      <h2>Beats against beats</h2>
+      <p class="lead">Two rhythms go through one loop. Each beat has its exact place as a fraction, and a line joins the beats that come together. Move closer, and each beat shows its next subdivisions.</p>
+    </div>
+
+    <div class="chart">
+      <div id="rhythm-views" class="views" role="group" aria-label="Samples of the rhythms"></div>
+      <p id="rhythm-title" class="rhythm-title"></p>
+      <div id="rhythm" class="rhythm">
+        <noscript><p class="note">The chart needs JavaScript.</p></noscript>
+      </div>
+      <p class="hint">Point at a beat, or give the chart the focus and press an arrow key. Press + to move closer, - to move away and 0 for the full loop.</p>
+    </div>
+
+    <div class="panel">
+      <p id="rhythm-read" class="rhythm-read"></p>
+      <p class="note">Sample data. With less motion on your system, the player moves from beat to beat with no pulse.</p>
+    </div>
+  </section>
+
   <section class="plate plate-scheduler" aria-label="The views of a scheduler">
     <div class="title">
       <h2>A scheduler, in four views</h2>
@@ -972,7 +993,7 @@ chart.setQueue(next);</code></pre>
       <li>The area of a chip grows with the size of its item. A <code>scale</code> keeps the width of a size when the largest item goes.</li>
       <li>A queue with levels has a head at the start of each run of a level, with the count of its items.</li>
       <li>The plot has a fixed height. The items that have no space are one text at the end, so a long queue has few elements.</li>
-      <li>Each chart has an entry: <code>/charts/bars</code>, <code>/charts/dots</code>, <code>/charts/fan</code>, <code>/charts/forms</code>, <code>/charts/graph</code>, <code>/charts/heat</code>, <code>/charts/lanes</code>, <code>/charts/line</code>, <code>/charts/line-layers</code>, <code>/charts/queue</code>, <code>/charts/ranges</code> and <code>/charts/timeline</code>. A page with no bundler loads only the chart that it shows.</li>
+      <li>Each chart has an entry: <code>/charts/bars</code>, <code>/charts/dots</code>, <code>/charts/fan</code>, <code>/charts/forms</code>, <code>/charts/graph</code>, <code>/charts/heat</code>, <code>/charts/lanes</code>, <code>/charts/line</code>, <code>/charts/line-layers</code>, <code>/charts/queue</code>, <code>/charts/ranges</code>, <code>/charts/rhythm</code> and <code>/charts/timeline</code>. A page with no bundler loads only the chart that it shows.</li>
     </ul>
 
     <h2>Show rows of spans as lanes</h2>

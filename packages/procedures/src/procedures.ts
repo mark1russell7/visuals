@@ -1,5 +1,5 @@
 /**
- * The procedures of the charts: `charts.table`, `charts.line`, `charts.lanes`, `charts.workLanes`, `charts.fan`, `charts.queue`, `charts.heat`, `charts.rollout`, `charts.dag`, `charts.dagSpread`, `charts.dots`, `charts.flow`, `charts.held`, `charts.fit` and `charts.window`. Each procedure gives the value of the plain function of `@mark1russell7/visuals`.
+ * The procedures of the charts: `charts.table`, `charts.line`, `charts.lanes`, `charts.workLanes`, `charts.fan`, `charts.queue`, `charts.rhythm`, `charts.heat`, `charts.rollout`, `charts.dag`, `charts.dagSpread`, `charts.dots`, `charts.flow`, `charts.held`, `charts.fit` and `charts.window`. Each procedure gives the value of the plain function of `@mark1russell7/visuals`.
  * A procedure has no effect, and the telemetry is in the wrapper only.
  */
 import { checkDag, criticalPath, dagFinishOf, dagKnee, dagSpread } from "@mark1russell7/visuals/charts/dag";
@@ -10,13 +10,14 @@ import { checkRollout, rolloutRows } from "@mark1russell7/visuals/charts/rollout
 import { checkFan, fanFormat, fanPicture, fanReadout, fanTable, fanText } from "@mark1russell7/visuals/charts/fan";
 import { checkLanes, laneBarState, laneCapacity, laneLoad, laneOver, laneStack, lanesHeads, lanesOfSpans, lanesPicture, lanesTable, lanesText } from "@mark1russell7/visuals/charts/lanes";
 import { checkQueue, queuePicture, queueTable, queueText } from "@mark1russell7/visuals/charts/queue";
+import { RHYTHM_LOOP, checkRhythms, rhythmBeats, rhythmPicture, rhythmText, rhythmWindow } from "@mark1russell7/visuals/charts/rhythm";
 import { checkLine, lineSet, lineTable } from "@mark1russell7/visuals/charts/line";
 import { shapeTableRows, tableOf, type ShapeTable } from "@mark1russell7/visuals/charts/table";
 import { rowsInWindow, shapeTimes } from "@mark1russell7/visuals/charts/timeline";
 import { heldPicture, heldScale } from "@mark1russell7/visuals/charts/held";
 import { fitChipOf, type FitChip, type FitTone } from "@mark1russell7/visuals/charts/chips";
 import { createProcedure, PURE_EFFECTS, type AnyProcedure } from "@procedures/client/browser";
-import { dotsInputSchema, dotsOutputSchema, type DotsInput, type DotsOutput, fanInputSchema, fanOutputSchema, queueInputSchema, queueOutputSchema, type FanInput, type FanOutput, type QueueInput, type QueueOutput, fitInputSchema, fitOutputSchema, heldInputSchema, heldOutputSchema, type FitFault, type FitInput, type FitOutput, type HeldInput, type HeldOutput, flowInputSchema, flowOutputSchema, type FlowInput, type FlowOutput, dagInputSchema, dagOutputSchema, dagSpreadInputSchema, dagSpreadOutputSchema, type DagSpreadInput, type DagSpreadOutput, heatInputSchema, heatOutputSchema, type HeatInput, type HeatOutput, lanesInputSchema, lanesOutputSchema, type LanesInput, type LanesOutput, lineInputSchema, lineOutputSchema, rolloutInputSchema, rolloutOutputSchema, tableInputSchema, tableOutputSchema, type DagInput, type DagOutput, type LineInput, type LineOutput, type RolloutInput, type RolloutOutput, type TableInput, windowInputSchema, windowOutputSchema, type WindowInput, type WindowOutput, workLanesInputSchema, workLanesOutputSchema, type WorkLanesInput, type WorkLanesOutput } from "./schemas.ts";
+import { rhythmInputSchema, rhythmOutputSchema, type RhythmInput, type RhythmOutput, dotsInputSchema, dotsOutputSchema, type DotsInput, type DotsOutput, fanInputSchema, fanOutputSchema, queueInputSchema, queueOutputSchema, type FanInput, type FanOutput, type QueueInput, type QueueOutput, fitInputSchema, fitOutputSchema, heldInputSchema, heldOutputSchema, type FitFault, type FitInput, type FitOutput, type HeldInput, type HeldOutput, flowInputSchema, flowOutputSchema, type FlowInput, type FlowOutput, dagInputSchema, dagOutputSchema, dagSpreadInputSchema, dagSpreadOutputSchema, type DagSpreadInput, type DagSpreadOutput, heatInputSchema, heatOutputSchema, type HeatInput, type HeatOutput, lanesInputSchema, lanesOutputSchema, type LanesInput, type LanesOutput, lineInputSchema, lineOutputSchema, rolloutInputSchema, rolloutOutputSchema, tableInputSchema, tableOutputSchema, type DagInput, type DagOutput, type LineInput, type LineOutput, type RolloutInput, type RolloutOutput, type TableInput, windowInputSchema, windowOutputSchema, type WindowInput, type WindowOutput, workLanesInputSchema, workLanesOutputSchema, type WorkLanesInput, type WorkLanesOutput } from "./schemas.ts";
 import { observed } from "./telemetry.ts";
 
 /** This function gives the count of the rows of each part of a table. */
@@ -235,6 +236,34 @@ export const chartsQueue: AnyProcedure = createProcedure()
   )
   .build();
 
+/** This function gives the output of `charts.rhythm`. Data with a fault gives only the faults of `checkRhythms`. */
+function rhythmOutput({ rhythms, width, window }: RhythmInput): RhythmOutput {
+  const faults = checkRhythms(rhythms);
+  if (faults.length > 0) return { text: "", beats: [], picture: null, faults };
+  const { from, to } = window ?? RHYTHM_LOOP;
+  const shown = rhythmWindow((from + to) / 2, to - from);
+  return { text: rhythmText(rhythms), beats: rhythmBeats(rhythms), picture: width === undefined ? null : rhythmPicture(rhythms, width, shown), faults };
+}
+
+/** The procedure `charts.rhythm`: the beats of the rhythms of one loop with their exact times, the text, the picture for a width, and the faults. */
+export const chartsRhythm: AnyProcedure = createProcedure()
+  .path(["charts", "rhythm"])
+  .input(rhythmInputSchema)
+  .output(rhythmOutputSchema)
+  .meta({ description: "Give the beats of the rhythms of one loop in order: the exact time of each as a fraction, the rhythms that share it, the text, the picture for a width and a part of the loop, and the faults", output: "json", effects: PURE_EFFECTS })
+  .handler(
+    async (input: RhythmInput): Promise<RhythmOutput> =>
+      observed(
+        {
+          path: ["charts", "rhythm"],
+          input: { "visuals.charts.parts": input.rhythms.parts.length },
+          output: (result: RhythmOutput) => ({ "visuals.charts.rows": result.beats.length, "visuals.charts.faults": result.faults.length }),
+        },
+        () => rhythmOutput(input),
+      ),
+  )
+  .build();
+
 /** The size of the picture of `charts.heat`. The output has no geometry, so the width does not change a value of the output. */
 const NO_SIZE = { width: 0, height: 0 };
 
@@ -443,4 +472,4 @@ export const chartsWindow: AnyProcedure = createProcedure()
   .build();
 
 /** The procedures of the package, in the order of their paths. */
-export const chartsProcedures: readonly AnyProcedure[] = [chartsDag, chartsDagSpread, chartsDots, chartsFan, chartsFit, chartsFlow, chartsHeat, chartsHeld, chartsLanes, chartsLine, chartsQueue, chartsRollout, chartsTable, chartsWindow, chartsWorkLanes];
+export const chartsProcedures: readonly AnyProcedure[] = [chartsDag, chartsDagSpread, chartsDots, chartsFan, chartsFit, chartsFlow, chartsHeat, chartsHeld, chartsLanes, chartsLine, chartsQueue, chartsRhythm, chartsRollout, chartsTable, chartsWindow, chartsWorkLanes];

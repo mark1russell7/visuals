@@ -75,6 +75,7 @@
     "./charts/otel": "./src/charts/otel.ts",
     "./charts/queue": "./src/charts/queue.ts",
     "./charts/ranges": "./src/charts/ranges.ts",
+    "./charts/rhythm": "./src/charts/rhythm.ts",
     "./charts/rollout": "./src/charts/rollout.ts",
     "./charts/stepper": "./src/charts/stepper.ts",
     "./charts/table": "./src/charts/table.ts",
@@ -357,6 +358,11 @@
         "types": "./build/charts/ranges.d.ts",
         "import": "./build/charts/ranges.js",
         "default": "./build/charts/ranges.js"
+      },
+      "./charts/rhythm": {
+        "types": "./build/charts/rhythm.d.ts",
+        "import": "./build/charts/rhythm.js",
+        "default": "./build/charts/rhythm.js"
       },
       "./charts/rollout": {
         "types": "./build/charts/rollout.d.ts",

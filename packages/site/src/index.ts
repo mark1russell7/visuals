@@ -13,6 +13,7 @@ import { startLine } from "./line-demo.ts";
 import { startLinked } from "./linked-demo.ts";
 import { startTimeline } from "./timeline-demo.ts";
 import { startQueue } from "./queue-demo.ts";
+import { startRhythm } from "./rhythm-demo.ts";
 import { startRanges } from "./ranges-demo.ts";
 import { startRoom } from "./room.ts";
 import { startScheduler } from "./scheduler-demo.ts";
@@ -167,6 +168,13 @@ startQueue({
   laterText: byId("queue-later-text"),
   read: byId("queue-read"),
   table: byId("queue-table"),
+});
+
+startRhythm({
+  picture: byId("rhythm"),
+  title: byId("rhythm-title"),
+  views: byId("rhythm-views"),
+  read: byId("rhythm-read"),
 });
 
 startRanges({

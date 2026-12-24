@@ -9,8 +9,8 @@
  *   --chart-line      the lines of the grid
  *   --chart-surface   the color behind the chart: the ring of a dot, of a line and of the name of a reference line, and the line between two bars of a stack
  *   --chart-focus     the outline of the picture that has the keyboard
- *   --chart-series-1  the first series: the bins of the spread of a task graph, the boxes of a graph and the edges of its chosen node, the bands and the middle line of a fan, the bands from the first column of a flow, the first line of a line chart, the first group of lanes and of a queue, the bars of range cards, the dots and the bands of a dot plot, and the first series of a bar chart
- *   --chart-series-2  the second series: the first line of a fan, the bands from the second column of a flow, the second line of a line chart, the second group of lanes and of a queue, and the second series of a bar chart
+ *   --chart-series-1  the first series: the bins of the spread of a task graph, the boxes of a graph and the edges of its chosen node, the bands and the middle line of a fan, the bands from the first column of a flow, the first line of a line chart, the first group of lanes and of a queue, the bars of range cards, the dots and the bands of a dot plot, the beats of the rhythms, and the first series of a bar chart
+ *   --chart-series-2  the second series: the first line of a fan, the bands from the second column of a flow, the second line of a line chart, the second group of lanes and of a queue, the beats that rhythms share, and the second series of a bar chart
  *   --chart-series-3  the third series: the second line of a fan, the bands from the third column of a flow, the third line of a line chart, the third group of lanes and of a queue, and the third series of a bar chart
  *   --chart-heat-low  the lightest color of the scale of a heat map. The other colors mix it with --chart-heat-high
  *   --chart-heat-high the strongest color of the scale of a heat map. Each step of the scale has a different lightness
@@ -137,6 +137,7 @@
 .visuals-line-range,
 .visuals-queue-range,
 .visuals-ranges-range,
+.visuals-rhythm-range,
 .visuals-timeline-range {
   position: absolute;
   inset: 0;
@@ -159,7 +160,8 @@
 .visuals-flow-range:focus-visible:not([data-pressed]) + .visuals-flow-picture,
 .visuals-lanes-range:focus-visible:not([data-pressed]) + .visuals-lanes-picture,
 .visuals-line-range:focus-visible:not([data-pressed]) + .visuals-line-picture,
-.visuals-queue-range:focus-visible:not([data-pressed]) + .visuals-queue-picture {
+.visuals-queue-range:focus-visible:not([data-pressed]) + .visuals-queue-picture,
+.visuals-rhythm-range:focus-visible:not([data-pressed]) + .visuals-rhythm-picture {
   border-radius: 0.125rem;
   outline: 2px solid var(--_focus);
   outline-offset: 2px;
@@ -172,6 +174,7 @@
 .visuals-lanes-message,
 .visuals-line-message,
 .visuals-queue-message,
+.visuals-rhythm-message,
 .visuals-timeline-message {
   display: grid;
   position: absolute;
@@ -191,6 +194,7 @@
 .visuals-lanes-message[hidden],
 .visuals-line-message[hidden],
 .visuals-queue-message[hidden],
+.visuals-rhythm-message[hidden],
 .visuals-timeline-message[hidden] {
   display: none;
 }
@@ -273,7 +277,8 @@
 .visuals-lanes-readout,
 .visuals-line-readout,
 .visuals-queue-readout,
-.visuals-ranges-readout {
+.visuals-ranges-readout,
+.visuals-rhythm-readout {
   display: flex;
   flex-wrap: wrap;
   align-content: start;
@@ -288,7 +293,8 @@
 /* A narrow chart has the readout of a fan and of a line chart on three lines or fewer. The readout of each other chart has two lines or fewer. */
 @container (max-width: 34rem) {
   .visuals-fan-readout,
-  .visuals-line-readout {
+  .visuals-line-readout,
+  .visuals-rhythm-readout {
     min-height: 4.5em;
   }
 
@@ -307,14 +313,16 @@
 .visuals-lanes-name,
 .visuals-line-at,
 .visuals-queue-name,
-.visuals-ranges-chosen {
+.visuals-ranges-chosen,
+.visuals-rhythm-value {
   font-weight: 600;
 }
 
 .visuals-dots-fact,
 .visuals-lanes-fact,
 .visuals-queue-fact,
-.visuals-ranges-fact {
+.visuals-ranges-fact,
+.visuals-rhythm-fact {
   color: var(--_quiet);
   white-space: nowrap;
 }
@@ -325,7 +333,8 @@
 .visuals-lanes-name,
 .visuals-line-item,
 .visuals-queue-name,
-.visuals-ranges-chosen {
+.visuals-ranges-chosen,
+.visuals-rhythm-value {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
@@ -708,6 +717,7 @@
 .visuals-lanes-summary,
 .visuals-queue-summary,
 .visuals-ranges-summary,
+.visuals-rhythm-summary,
 .visuals-fan-table,
 .visuals-ranges-hidden {
   position: absolute;
@@ -721,14 +731,16 @@
 }
 
 /* A dot plot. Its height comes from its rows, so the picture gives the height of the plot. A chart with no picture has the space of its message. */
-.visuals-dots-plot {
+.visuals-dots-plot,
+.visuals-rhythm-plot {
   position: relative;
   min-height: 4rem;
   direction: ltr;
   touch-action: pan-y;
 }
 
-.visuals-dots-picture {
+.visuals-dots-picture,
+.visuals-rhythm-picture {
   display: block;
   position: relative;
   max-width: 100%;
@@ -990,6 +1002,105 @@
   .visuals-queue-mark {
     transition: opacity 120ms ease-out;
   }
+}
+
+/*
+ * Rhythms. Each rhythm is a lane with a dot for each beat. A line joins the beats at the same time, and a short line is a subdivision.
+ */
+.visuals-rhythm-tools {
+  margin-block-end: 0.75rem;
+}
+
+.visuals-rhythm-name {
+  fill: var(--_ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.visuals-rhythm-lane {
+  fill: none;
+  stroke: var(--_line);
+  stroke-width: 1px;
+  shape-rendering: crispEdges;
+}
+
+.visuals-rhythm-part {
+  fill: none;
+  stroke: var(--_quiet);
+  stroke-width: 1.5px;
+}
+
+.visuals-rhythm-beat {
+  fill: var(--_series-1);
+  stroke: var(--_surface);
+  stroke-width: 2px;
+}
+
+.visuals-rhythm-beat[data-shared] {
+  fill: var(--_series-2);
+}
+
+.visuals-rhythm-shared {
+  fill: none;
+  stroke: var(--_series-2);
+  stroke-width: 2px;
+}
+
+/* A pulse: the player went through the beat. The mark has more width for a moment. */
+.visuals-rhythm-beat[data-hit] {
+  stroke: var(--_series-1);
+  stroke-width: 6px;
+}
+
+.visuals-rhythm-beat[data-shared][data-hit] {
+  stroke: var(--_series-2);
+}
+
+.visuals-rhythm-shared[data-hit] {
+  stroke-width: 5px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .visuals-rhythm-beat,
+  .visuals-rhythm-shared {
+    transition: stroke-width 90ms ease-out;
+  }
+}
+
+.visuals-rhythm-ring {
+  fill: none;
+  stroke: var(--_ink);
+  stroke-width: 1.5px;
+  pointer-events: none;
+}
+
+.visuals-rhythm-cursor {
+  fill: none;
+  stroke: var(--_ink);
+  stroke-width: 1.5px;
+  pointer-events: none;
+}
+
+.visuals-rhythm-ring:not([data-on]),
+.visuals-rhythm-cursor:not([data-on]) {
+  display: none;
+}
+
+.visuals-rhythm-table {
+  margin-block-start: 0.5rem;
+  font-size: 0.875rem;
+}
+
+/* The table has five columns, so the names of the columns can have two lines on a phone. */
+.visuals-rhythm-table .visuals-table-names .visuals-table-head {
+  white-space: normal;
+}
+
+.visuals-rhythm-title {
+  width: fit-content;
+  padding: 0.375rem 0.25rem;
+  color: var(--_quiet);
+  cursor: pointer;
 }
 
 /*
@@ -1930,6 +2041,23 @@
     stroke: Highlight;
   }
 
+  /* A shared beat has only its border. The line through the lanes tells it also. */
+  .visuals-rhythm-beat {
+    fill: CanvasText;
+    stroke: Canvas;
+  }
+
+  .visuals-rhythm-beat[data-shared] {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+
+  .visuals-rhythm-beat[data-hit],
+  .visuals-rhythm-ring,
+  .visuals-rhythm-cursor {
+    stroke: Highlight;
+  }
+
   /* A chip has only its border. The full part of an aging bar has the color of the text, and the readout tells an aged item. */
   .visuals-queue-chip {
     fill: Canvas;
@@ -2169,6 +2297,7 @@
 
 .visuals-lenses-lens,
 .visuals-stepper button,
+.visuals-rhythm-tools button,
 .visuals-dag-task-name {
   border: 1px solid var(--_line);
   border-radius: 0.375rem;
@@ -2201,6 +2330,8 @@
 
 .visuals-lenses button:focus-visible,
 .visuals-stepper button:focus-visible,
+.visuals-rhythm-tools button:focus-visible,
+.visuals-rhythm-title:focus-visible,
 .visuals-rollout-range:focus-visible,
 .visuals-rollout-scroll:focus-visible,
 .visuals-dag button:focus-visible {
@@ -2209,19 +2340,22 @@
 }
 
 /* A tick stepper: its buttons and the text of its place. */
-.visuals-stepper {
+.visuals-stepper,
+.visuals-rhythm-tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.375rem;
 }
 
-.visuals-stepper button {
+.visuals-stepper button,
+.visuals-rhythm-tools button {
   min-width: 4.5rem;
   padding: 0.375rem 0.75rem;
 }
 
-.visuals-stepper button:disabled {
+.visuals-stepper button:disabled,
+.visuals-rhythm-tools button:disabled {
   opacity: 0.45;
   cursor: default;
 }

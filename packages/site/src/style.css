@@ -810,6 +810,7 @@ button {
 .plate-linked,
 .plate-queue,
 .plate-ranges,
+.plate-rhythm,
 .plate-scheduler,
 .plate-timeline {
   margin-top: 4rem;
@@ -824,6 +825,7 @@ button {
 .plate-linked h2,
 .plate-queue h2,
 .plate-ranges h2,
+.plate-rhythm h2,
 .plate-scheduler h2,
 .plate-timeline h2 {
   margin-top: 0;
@@ -839,6 +841,7 @@ button {
 .linked,
 .queue,
 .ranges,
+.rhythm,
 .scheduler,
 .timeline {
   --chart-ink: var(--ink);
@@ -940,6 +943,7 @@ button {
 .linked-title,
 .queue-title,
 .ranges-title,
+.rhythm-title,
 .timeline-title {
   min-height: 1.6em;
   margin: 1rem 0 0.5rem;
@@ -956,6 +960,7 @@ button {
 .plate-linked .views,
 .plate-queue .views,
 .plate-ranges .views,
+.plate-rhythm .views,
 .plate-timeline .views {
   justify-content: flex-start;
 }
@@ -969,7 +974,8 @@ button {
 .plate-lanes .views button[aria-pressed="true"],
 .plate-line .views button[aria-pressed="true"],
 .plate-queue .views button[aria-pressed="true"],
-.plate-ranges .views button[aria-pressed="true"] {
+.plate-ranges .views button[aria-pressed="true"],
+.plate-rhythm .views button[aria-pressed="true"] {
   border-color: var(--link);
   box-shadow: inset 0 0 0 1px var(--link);
 }
@@ -983,6 +989,7 @@ button {
 .plate-linked .hint,
 .plate-queue .hint,
 .plate-ranges .hint,
+.plate-rhythm .hint,
 .plate-timeline .hint {
   text-align: start;
 }
@@ -994,7 +1001,8 @@ button {
 .lanes-read,
 .line-read,
 .queue-read,
-.ranges-read {
+.ranges-read,
+.rhythm-read {
   margin: 0;
 }
 

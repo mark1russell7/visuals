@@ -13,6 +13,7 @@ export { LENSES_RECORD } from "./lenses-record.ts";
 export { LINE_RECORD } from "./line-record.ts";
 export { QUEUE_RECORD } from "./queue-record.ts";
 export { RANGES_RECORD } from "./ranges-record.ts";
+export { RHYTHM_RECORD } from "./rhythm-record.ts";
 export { ROLLOUT_RECORD } from "./rollout-record.ts";
 export { STEPPER_RECORD } from "./stepper-record.ts";
 export { TABLE_RECORD } from "./table-record.ts";

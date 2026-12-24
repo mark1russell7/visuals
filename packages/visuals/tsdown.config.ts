@@ -93,6 +93,9 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // Measured: 28,332 bytes on 2026-12-12, with no doc comments. 28,332 × 1.1 = 31,166.
   // Measured: 43,917 bytes on 2026-12-21, with no doc comments. 43,917 × 1.1 = 48,309. The view now has `mountRanges` for the catalog of splay, with the read of the rows, the log records and a span and the metrics of each render.
   ["charts/ranges", 48_400],
+  // Measured: 80,448 bytes on 2026-12-24, with no doc comments. 80,448 × 1.1 = 88,493. It includes the exact fractions of `@mark1russell7/rational`
+  // and the table of the shapes, because the table of the times is a part of the chart.
+  ["charts/rhythm", 88_500],
   // Measured: 26,639 bytes on 2026-12-20, with no doc comments. 26,639 × 1.1 = 29,302. It includes the quantiles and the mean of `@mark1russell7/rigor-statistics`.
   // The measure is 28,692 bytes on 2026-12-20, with `mountRollout` for the catalog of splay. The budget stays, because the entry fits.
   // Measured: 30,083 bytes on 2026-12-21, with no doc comments. 30,083 × 1.1 = 33,092. The ridges now count the costs with `linearHistogram` of
@@ -141,7 +144,8 @@ const BUNDLE_BUDGET = 104_700;
  */
 const SCENE_BUDGETS: ReadonlyMap<string, number> = new Map([
   // Measured: 125,226 bytes on 2026-12-22, with the two records of a lens. 125,226 × 1.1 = 137,749.
-  ["catalog", 137_800],
+  // Measured: 139,524 bytes on 2026-12-24. 139,524 × 1.1 = 153,476. It has the records of the forms and of the rhythms, and the part of each entry with no record.
+  ["catalog", 153_500],
   // Measured: 69,215 bytes on 2026-12-22, with the flat form of the tokens. 69,215 × 1.1 = 76,136.
   ["capacity", 76_200],
   // Measured: 40,936 bytes on 2026-12-22, with no doc comments. 40,936 × 1.1 = 45,030.
@@ -222,6 +226,9 @@ const BUNDLED_STATISTICS = "@mark1russell7/rigor-statistics";
  * The router of `@mark1russell7/highways` is not in the build: `./charts/graph-routes` imports the package, for a page with a bundler.
  */
 const BUNDLED_LAYOUT = "ireko";
+
+/** The package of the exact fractions. `./charts/rhythm` gives each time with no rounding, so the build copies only the code that it uses. It uses `@mark1russell7/integer`. */
+const BUNDLED_FRACTIONS = "@mark1russell7/rational";
 
 /** The start of a doc comment. */
 const DOC_COMMENT = "/**";
@@ -310,8 +317,8 @@ const SHARED = {
   // The style sheet of the scrubber comes into `SCRUBBER_STYLE` as text, so the file `styles/scrubber.css` is its one source.
   plugins: [rawText()],
   deps: {
-    alwaysBundle: [BUNDLED, BUNDLED_TEXT, BUNDLED_GRAPH, BUNDLED_STATISTICS, BUNDLED_LAYOUT],
-    onlyBundle: ["@mark1russell7/optional", BUNDLED_TEXT, "@mark1russell7/collections", BUNDLED_STATISTICS, BUNDLED_LAYOUT],
+    alwaysBundle: [BUNDLED, BUNDLED_TEXT, BUNDLED_GRAPH, BUNDLED_STATISTICS, BUNDLED_LAYOUT, BUNDLED_FRACTIONS, "@mark1russell7/integer"],
+    onlyBundle: ["@mark1russell7/optional", BUNDLED_TEXT, "@mark1russell7/collections", BUNDLED_STATISTICS, BUNDLED_LAYOUT, BUNDLED_FRACTIONS, "@mark1russell7/integer"],
   },
   outputOptions: { comments: JS_COMMENTS },
   // An entry can also be the shared chunk of its own code. So a scene that reads the code of a chart does not split the files of that chart.
@@ -367,6 +374,7 @@ export default defineConfig([
       "src/charts/otel.ts",
       "src/charts/queue.ts",
       "src/charts/ranges.ts",
+      "src/charts/rhythm.ts",
       "src/charts/rollout.ts",
       "src/charts/stepper.ts",
       "src/charts/table.ts",

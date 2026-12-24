@@ -11,6 +11,7 @@ The data of the charts of `@mark1russell7/visuals` as procedures of `@procedures
 | `charts.fan` | `{ fan, size?, zero?, floor?, whole? }` | One text and one row of the table for each step, the picture and the faults. | `fanText`, `fanTable`, `fanPicture` and `checkFan` of `/charts/fan` |
 | `charts.dots` | `{ dots, width?, values?, floor? }` | The text of the rows, one row of the table for each run, the picture and the faults. | `dotsText`, `dotsTable`, `dotsPicture` and `checkDots` of `/charts/dots` |
 | `charts.queue` | `{ queue, size? }` | The text of the queue, one row of the table for each item, the picture and the faults. | `queueText`, `queueTable`, `queuePicture` and `checkQueue` of `/charts/queue` |
+| `charts.rhythm` | `{ rhythms, width?, window? }` | The text of the rhythms, each beat with its exact time and the rhythms that share it, the picture and the faults. | `rhythmText`, `rhythmBeats`, `rhythmPicture` and `checkRhythms` of `/charts/rhythm` |
 | `charts.heat` | `{ data, steps?, whole? }` | The names of the rows and the columns, the steps of the color scale, the legend, one cell for each pair, the omissions and the faults. | `heatPicture`, `heatOmissions` and `checkHeat` of `/charts/heat` |
 | `charts.rollout` | `{ rollout, weight }` | The mean cost, the quantiles and the opportunity cost of each policy, and the faults. | `rolloutRows` and `checkRollout` of `/charts/rollout` |
 | `charts.dag` | `{ dag }` | The critical path for each count of workers, the knee and the faults. | `criticalPath`, `dagKnee` and `checkDag` of `/charts/dag` |

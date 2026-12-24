@@ -8,6 +8,7 @@ import type { Dag, DagFault, DagFinish, DagRun, DagSpread } from "@mark1russell7
 import { DOTS_FAULT_CODES, type Dots, type DotsAxisOptions, type DotsFault, type DotsPicture, type DotsTable } from "@mark1russell7/visuals/charts/dots";
 import { FAN_FAULT_CODES, type Fan, type FanFault, type FanPicture, type FanTable } from "@mark1russell7/visuals/charts/fan";
 import { LANES_FAULT_CODES, type LaneBarState, type LaneSpan, type Lanes, type LanesFault, type LanesPicture, type LanesTable, type SpanLanesOptions, type SpanRows } from "@mark1russell7/visuals/charts/lanes";
+import { RHYTHM_FAULT_CODES, type RhythmBeat, type RhythmFault, type RhythmPicture, type RhythmWindow, type Rhythms } from "@mark1russell7/visuals/charts/rhythm";
 import { QUEUE_FAULT_CODES, type Queue, type QueueFault, type QueuePicture, type QueueTable } from "@mark1russell7/visuals/charts/queue";
 import { FLOW_FAULT_CODES, type FlowData, type FlowFault, type FlowModel } from "@mark1russell7/visuals/charts/flow";
 import type { ChartOmission, HeatData, HeatFault, HeatLegendEntry, HeatStep } from "@mark1russell7/visuals/charts/heat";
@@ -574,6 +575,56 @@ export const queueOutputSchema: z.ZodType<QueueOutput> = z.object({
   rows: z.array(z.array(z.string())),
   picture: queuePictureSchema.nullable(),
   faults: z.array(z.object({ code: z.enum(QUEUE_FAULT_CODES), part: z.string(), message: z.string() })),
+});
+
+/** The input of `charts.rhythm`: the rhythms of one loop, and optionally the width of the picture and the part of the loop in it. */
+export interface RhythmInput {
+  readonly rhythms: Rhythms;
+  /** The width of the picture, in CSS pixels. With no width, the output has no picture. */
+  readonly width?: number | undefined;
+  /** The part of the loop in the picture. The default is the full loop. A smaller part shows more subdivisions. */
+  readonly window?: RhythmWindow | undefined;
+}
+
+/** The schema of the input of `charts.rhythm`. A wrong count of beats or an empty name gives a fault in the output, not a refusal. */
+export const rhythmInputSchema: z.ZodType<RhythmInput> = z
+  .object({
+    rhythms: z.object({ parts: z.array(z.object({ name: z.string(), beats: z.number() })), loop: z.number().optional() }).strict(),
+    width: z.number().positive().max(10_000).optional(),
+    window: z.object({ from: z.number(), to: z.number() }).strict().optional(),
+  })
+  .strict();
+
+/** The output of `charts.rhythm`. Data with a fault has only its faults. */
+export interface RhythmOutput {
+  /** The value of `rhythmText`: the rhythms as one text, for a person who does not see the chart. */
+  readonly text: string;
+  /** The value of `rhythmBeats`: each beat in the order of its time, with the indexes of the rhythms that have it. */
+  readonly beats: readonly RhythmBeat[];
+  /** The value of `rhythmPicture` for the width of the input, or `null` with no width. */
+  readonly picture: RhythmPicture | null;
+  readonly faults: readonly RhythmFault[];
+}
+
+const rhythmTime = { exact: z.string(), at: z.number(), seconds: z.string().optional(), time: z.number().optional() };
+const rhythmBeatSchema: z.ZodType<RhythmBeat> = z.object({ ...rhythmTime, parts: z.array(z.number()) });
+const rhythmMarkSchema = z.object({ ...rhythmTime, part: z.number(), beat: z.number(), inside: z.string(), level: z.number(), same: z.array(z.number()) });
+const rhythmPictureSchema: z.ZodType<RhythmPicture> = z.object({
+  width: z.number(),
+  height: z.number(),
+  plot: rectSchema,
+  window: z.object({ from: z.number(), to: z.number() }),
+  lanes: z.array(z.object({ part: z.number(), top: z.number(), y: z.number(), level: z.number(), marks: z.array(z.object({ mark: rhythmMarkSchema, x: z.number(), label: z.string().optional() })) })),
+  shared: z.array(z.object({ beat: rhythmBeatSchema, x: z.number() })),
+  ticks: z.array(z.object({ value: z.number(), at: z.number(), text: z.string(), align: z.enum(["start", "middle", "end"]) })),
+});
+
+/** The schema of the output of `charts.rhythm`. */
+export const rhythmOutputSchema: z.ZodType<RhythmOutput> = z.object({
+  text: z.string(),
+  beats: z.array(rhythmBeatSchema),
+  picture: rhythmPictureSchema.nullable(),
+  faults: z.array(z.object({ code: z.enum(RHYTHM_FAULT_CODES), part: z.string(), message: z.string() })),
 });
 
 /** The most links of one call of `charts.flow`. The passes against crossings take a time that grows with the square of the count of the bands. */

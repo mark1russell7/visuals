@@ -1102,6 +1102,25 @@ check("the timeline and its viewers show all the jobs before a pull", await unti
   check("an empty filter shows each row", await until(() => windowJobs() === 24), windowJobs());
 }
 
+// The rhythms of the entry `charts/rhythm`: 3 beats against 4, with the exact times, and a zoom that shows the subdivisions.
+$("#rhythm")?.scrollIntoView();
+{
+  const RHYTHM = "#rhythm .visuals-rhythm";
+  const count = (name: string): number => $$(`${RHYTHM}-picture .visuals-rhythm-${name}`).length;
+  const cells = (at: number): string => $$(`${RHYTHM}-table tbody tr`).map((row) => row.children[at]?.textContent ?? "").join(" ");
+  const click = (name: string): void => $(`${RHYTHM}-${name}`)?.click();
+  check("the page shows the rhythms", await until(() => $(`${RHYTHM}[data-state="ready"]`) !== null && count("beat") > 0, 8000), $(RHYTHM)?.getAttribute("data-state"));
+  check("3 beats against 4 share only the first beat", count("beat") === 7 && count("shared") === 1 && count("part") === 0, [count("beat"), count("shared"), count("part")]);
+  check("the table gives the exact times of the beats", cells(2) === "0 1/3 2/3 0 1/4 1/2 3/4", cells(2));
+  click("closer");
+  click("closer");
+  check("a zoom shows the subdivisions of the beats", await until(() => count("part") > 0), count("part"));
+  click("all");
+  check("the button of the full loop shows the beats again", await until(() => count("part") === 0 && count("beat") === 7), [count("part"), count("beat")]);
+  $$("#rhythm-views button")[1]?.click();
+  check("a second sample shows a different pair of rhythms", await until(() => count("beat") === 12), count("beat"));
+}
+
 // The chart of a queue: the queue of the entry `charts/queue`. Its slider gives the jobs to a keyboard, and the pointer finds the chip below it.
 $("#queue")?.scrollIntoView();
 const QUEUE = "#queue .visuals-queue";
