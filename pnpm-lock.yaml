@@ -413,7 +413,7 @@ importers:
         version: 0.20.0(@opentelemetry/context-async-hooks@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/resources@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-metrics@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/semantic-conventions@1.45.0)(zod@4.6.7)
       '@mark1russell7/rational':
         specifier: ^0.1.5
-        version: 0.1.5
+        version: 0.1.7
       '@mark1russell7/rigor-bench':
         specifier: ^0.3.36
         version: 0.3.38(esbuild@0.28.2)
@@ -1171,8 +1171,8 @@ packages:
   '@mark1russell7/highways@0.20.0':
     resolution: {integrity: sha512-GiBs1/wSm4UwKOCz6oRMeU/7OpvNfck4sZpIws9wEHc48sSeTXIKxy7ft7PbqCWcAXA2wnH+Qxf720sTyTHpuA==}
 
-  '@mark1russell7/integer@0.1.2':
-    resolution: {integrity: sha512-8l+uassBEmDKYLUiYMx/IUyftrUTMi5zSOO7UlPNLSrVOOtDdBPNmo7mTA5OW783S8ujIyg0aabBjO1NfKSjIg==}
+  '@mark1russell7/integer@0.1.3':
+    resolution: {integrity: sha512-KakhISvwK/Q5NG8t7W+4kcyvaGZlHLIbHUeE4FgSMaIhYiK7kr8xzdu3iZEekNf20HuNXnXYRJPUmGHf1JfyyQ==}
     engines: {node: '>=22'}
 
   '@mark1russell7/layout-contract@0.12.1':
@@ -1284,8 +1284,8 @@ packages:
       zod:
         optional: true
 
-  '@mark1russell7/rational@0.1.5':
-    resolution: {integrity: sha512-xdwXp7y5ZNnBVr2aIMWVgbFCoZo9NS+G3uOEAdZczyYmHk8dVVX8If9Jd1x5sfgr08tMqLWIWOyUUUN/26JiVg==}
+  '@mark1russell7/rational@0.1.7':
+    resolution: {integrity: sha512-gZi/dKLnrGs/kjP7uLLwq+RUq8rHMcQ+N6aBU581bwGPopWCYtoSrGVTdaunnfC4VkzbOiCXVOaSCBltoREfFQ==}
     engines: {node: '>=22'}
 
   '@mark1russell7/rigor-bench@0.3.38':
@@ -3974,7 +3974,7 @@ snapshots:
       - page-lifecycle-tracker
       - zod
 
-  '@mark1russell7/integer@0.1.2': {}
+  '@mark1russell7/integer@0.1.3': {}
 
   '@mark1russell7/layout-contract@0.12.1(@opentelemetry/context-async-hooks@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/resources@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-metrics@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/semantic-conventions@1.45.0)(zod@4.6.7)':
     dependencies:
@@ -4061,19 +4061,19 @@ snapshots:
 
   '@mark1russell7/quantity@0.4.8(zod@4.6.7)':
     dependencies:
-      '@mark1russell7/rational': 0.1.5
+      '@mark1russell7/rational': 0.1.7
     optionalDependencies:
       zod: 4.6.7
 
   '@mark1russell7/quantity@0.5.4(zod@4.6.7)':
     dependencies:
-      '@mark1russell7/rational': 0.1.5
+      '@mark1russell7/rational': 0.1.7
     optionalDependencies:
       zod: 4.6.7
 
-  '@mark1russell7/rational@0.1.5':
+  '@mark1russell7/rational@0.1.7':
     dependencies:
-      '@mark1russell7/integer': 0.1.2
+      '@mark1russell7/integer': 0.1.3
 
   '@mark1russell7/rigor-bench@0.3.38(esbuild@0.28.2)':
     dependencies:
@@ -4119,7 +4119,7 @@ snapshots:
       '@mark1russell7/collections': 0.11.6(zod@4.6.7)
       '@mark1russell7/files': 0.0.3
       '@mark1russell7/quantity': 0.5.4(zod@4.6.7)
-      '@mark1russell7/rational': 0.1.5
+      '@mark1russell7/rational': 0.1.7
       '@mark1russell7/rigor-generators': 0.1.19
       '@mark1russell7/text': 0.0.6
     optionalDependencies:
