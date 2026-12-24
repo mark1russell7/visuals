@@ -26,11 +26,12 @@ The package has the entries and the five style sheets of this list:
 - The file `/floor.css` is the style sheet of the panels.
 - The entry `/graph` has the stage of a flat picture, for example a graph of boxes and edges. It does not need `three`.
 - The entry `/graph/canvas` has only the camera and the gestures of `/graph`, for a page that draws its own elements.
+- The entry `/graph/rhythm` has a layer of `/graph` for the beats of a graph. A route lights only at the beats that its two ends share.
 - The entry `/slabs` has a board of slabs as data, its probe, its views and its still picture as SVG. It does not need `three`.
 - The entry `/orbits` has the marks that move around a ball, and a title that rolls. It also needs `three`.
 - The entry `/gltf` gives a scene as a file of glTF 2.0, for a different 3D program. It also needs `three`.
 - The entry `/charts` has the flat charts of a page. It does not need `three`. The charts are a fan for a forecast, lanes of work, a queue, range cards, a line chart, a bar chart and a heat map. It also has a dot plot of runs, a rollout of policies and the finish of a task graph. The last chart is a view of a graph or a tree.
-- Each chart has an entry of its own: `/charts/bars`, `/charts/dots`, `/charts/fan`, `/charts/graph`, `/charts/heat`, `/charts/lanes`, `/charts/line`, `/charts/queue` and `/charts/ranges`. The entry `/charts/core` has their shared parts.
+- Each chart has an entry of its own: `/charts/bars`, `/charts/dots`, `/charts/fan`, `/charts/graph`, `/charts/heat`, `/charts/lanes`, `/charts/line`, `/charts/queue`, `/charts/ranges` and `/charts/rhythm`. The entry `/charts/core` has their shared parts.
 - The entry `/charts/line-layers` has more marks for the line chart: areas, named times and the names of the lines. It also has the choice of the lines of the readout.
 - The entry `/charts/timeline` has one window of time for the viewers of a page. A person moves the window, and each viewer shows only the rows in it.
 - The entries `/charts/lenses`, `/charts/stepper`, `/charts/rollout` and `/charts/dag` have the views of a scheduler.
@@ -39,6 +40,7 @@ The package has the entries and the five style sheets of this list:
 - Each scene has an entry with its mount function, for example `/scenes/globe`. The section "The scenes of a catalog" has the list.
 - Each record names a mount function in the entry of its chart: `mount(element, { props, rows, emit, theme, telemetry, logger })`.
 - The entry `/charts/table` gives the data of each shape of `@mark1russell7/splay/shapes` as a table. It is the table view of a chart.
+- The entry `/charts/forms` puts a chart in a page with a switch to its table. The table sorts and filters the same rows.
 - The entry `/charts/bundle` gives the bar chart, the line chart, their shared parts and the table view in one file, with no three.js.
 - The file `/charts.css` is the style sheet of the charts.
 
@@ -49,6 +51,7 @@ These records have one shape of rows each:
 | `chart.stepper` | `mountStepper` | `sequence` | One step each, in order. |
 | `chart.dag` | `mountDag` | `graph` | The tasks and what waits for them. The prop `finish` has the results of the runs. |
 | `chart.queue` | `mountQueue` | `categories` | One item each, in the order of service. `value` is its wait. |
+| `chart.rhythm` | `mountRhythm` | `categories` | One rhythm each. `value` is the count of its beats in one loop. |
 | `chart.fan` | `mountFan` | `time-series` | The series `p10`, `p50` and `p90` are quantiles. Each other series is a line. |
 | `chart.dots` | `mountDots` | `distribution` | One run each. `row` is the name of its row, and `open` makes it a ring. |
 | `chart.held` | `mountHeld` | `figures` | `value` is the held amount, and `need` is the need. |
@@ -62,7 +65,7 @@ These records have one shape of rows each:
 npm install @mark1russell7/visuals three
 ```
 
-A package that uses only the entries `.`, `/marks`, `/capacity`, `/lens`, `/zoom`, `/tour`, `/scrubber`, `/graph`, `/graph/canvas`, `/slabs` and `/charts` does not install `three`.
+A package that uses only the entries `.`, `/marks`, `/capacity`, `/lens`, `/zoom`, `/tour`, `/scrubber`, `/graph`, `/graph/canvas`, `/graph/rhythm`, `/slabs` and `/charts` does not install `three`.
 
 ## A stage
 
@@ -1356,6 +1359,44 @@ canvas.addEventListener("pointerup", (event) => {
 - `frameRects` gets the bounds of groups of boxes, the largest group first. It takes the first group that a person can read.
 - The zoom stays in `ZOOM_LIMITS`. Each function with a zoom takes different limits as a parameter.
 
+## The beats of a graph
+
+The entry `/graph/rhythm` shows the beats of the boxes of a graph, for example the parts of a piece of music, or timers.
+`createRhythmLayer` makes a layer, and `stackPictureContents` puts it on top of the content of the same picture.
+
+```ts
+import { createPictureContent, createPictureStage, LIGHT_PICTURE_THEME, plainLooks, stackPictureContents } from "@mark1russell7/visuals/graph";
+import { createRhythmLayer, pictureRhythms } from "@mark1russell7/visuals/graph/rhythm";
+
+// Two connected boxes with 3 and 4 beats, in a loop of 4 seconds.
+const beats = { light: 3, pump: 4 };
+const layer = createRhythmLayer(picture, { beats, loop: 4 });
+const stage = createPictureStage(box, {
+  content: stackPictureContents([createPictureContent(picture, { looks: plainLooks() }), layer]),
+  theme: LIGHT_PICTURE_THEME,
+  label: layer.text(),
+});
+
+// A switch of the page turns the beats off.
+layer.setOn(false);
+stage?.refresh();
+
+const graph = { boxes: ["light", "pump"], routes: [{ id: "wire", source: "light", target: "pump" }], beats };
+pictureRhythms(graph).routes[0]?.shared.map((time) => time.exact); // => ["0"]
+```
+
+- Each box with beats has a lane at its bottom with one dot for each beat. A dot has the second color when a route shares the beat.
+- At each beat, the outline of the box has a pulse of `RHYTHM_PULSE`. A route has a light only at the beats that its two ends share.
+- Each time is a fraction with no rounding, so 3 beats and 4 beats share only the start of the loop.
+- A zoom to a box shows the subdivisions of its beats, and then the exact times. A box that is small on the screen has no lane.
+- Between two beats, the layer asks the stage for no picture. A box out of the view asks for none.
+- A person who asks for less motion sees the lanes with no pulse and no light.
+- The layer has no record of its own, so a person points at the boxes and the routes below it.
+- `text` gives the beats as one text. Put it in the page, because a person who does not see the canvas needs it.
+- A box has 64 beats or fewer. `faults` gives the beats that the layer cannot draw, and it draws the other beats.
+- The option `colors` gives the two colors for a theme. The options `logger` and `telemetry` do the same as for a chart. A pulse makes no span.
+- The procedure `graph.rhythm` of `@procedures/visuals` gives the times, the shared times, the text and the faults as one JSON call.
+
 ## A canvas of HTML elements
 
 `navigateCanvas` moves and zooms a canvas that fills a page. `dragElement` lets a person drag an element of the canvas.
@@ -1807,6 +1848,55 @@ chart.setQueue({ ...queue, items: queue.items.map((item) => ({ ...item, wait: it
 - The procedure `charts.queue` of `@procedures/visuals` gives the text, the table, the picture and the faults as one JSON call.
 - The words of the chart are English. The option `words` gives the words of a different language.
 - The chart writes no inline style and no inline script, so it works under a strict content security policy.
+
+## Beats against beats
+
+The entry `/charts/rhythm` shows rhythms that go through one loop, for example 3 beats against 4.
+Each rhythm is a lane with one dot for each beat. A line through the lanes joins the beats that come at the same time.
+
+```ts
+import { checkRhythms, createRhythm, rhythmBeats, rhythmMarks, rhythmText, type Rhythms } from "@mark1russell7/visuals/charts/rhythm";
+import "@mark1russell7/visuals/charts.css";
+
+// Three beats against four, in a loop of 2 seconds.
+const data: Rhythms = {
+  loop: 2,
+  parts: [
+    { name: "Right hand", beats: 3 },
+    { name: "Left hand", beats: 4 },
+  ],
+};
+
+checkRhythms(data); // => []
+rhythmMarks(data, 0).map((mark) => mark.exact); // => ["0", "1/3", "2/3"]
+rhythmMarks(data, 0).map((mark) => mark.seconds); // => ["0", "2/3", "4/3"]
+rhythmBeats(data).filter((beat) => beat.parts.length === 2).map((beat) => beat.exact); // => ["0"]
+rhythmText(data); // => "Right hand: 3 beats. Left hand: 4 beats. All beat together one time, at the start of the loop."
+
+const heard: string[] = [];
+const chart = createRhythm(document.body, {
+  label: "Three beats against four",
+  data,
+  // The chart has no sound. A page plays its sound here.
+  onBeat: (beat) => heard.push(beat.exact),
+});
+
+// The first quarter of the loop shows the next subdivisions of each beat.
+chart.setWindow({ from: 0, to: 0.25 });
+```
+
+- Each time is a fraction with no rounding. Two beats are at the same time only when their fractions are equal.
+- The full loop shows only the beats. Each zoom to half of the window shows one more level of subdivisions: the halves, then the quarters.
+- A lane shows a level only when its marks have sufficient space, so a dense lane shows fewer levels.
+- The buttons `Closer` and `Wider` and the keys `+` and `-` change the zoom. The key `0` shows the full loop. The chosen mark stays in the middle.
+- A pointer or an arrow key chooses a mark. The readout gives its time and its distance to the nearest beat of each other rhythm.
+- The button `Play` moves a line through the loop, and each beat becomes large for a moment. With no `loop`, the player uses `RHYTHM_PLAY_TIME`.
+- A person who asks for less motion sees the line go from beat to beat, with no pulse.
+- The table below the chart gives the same times as text, for the marks that the picture shows.
+- A chart has 8 rhythms or fewer, and a rhythm has 64 beats or fewer. `checkRhythms` gives the faults of the data.
+- The option `onMark` tells the page the chosen mark. The options `logger` and `telemetry` do the same as for a queue.
+- `mountRhythm` and `RHYTHM_RECORD` put the chart in a page from a catalog of components. The event `beat` comes at each beat.
+- The procedure `charts.rhythm` of `@procedures/visuals` gives the texts, the table, the picture and the faults as one JSON call.
 
 ## Dot plot
 
@@ -2387,7 +2477,7 @@ chip.setChip({ word: "does not fit", tone: "critical" });
 
 ## One selection in many viewers
 
-The bar chart, the line chart and the table can share one selection. A selection in one viewer then highlights the same records in the others.
+The viewers of a page can share one selection. These are the bar chart, the line chart, the dot plot, the lanes, the flow chart, the graph, the heat map and the table. A selection in one viewer then highlights the same records in the others.
 The selection is a set of record keys with no framework. Each viewer tells the keys of the records behind its marks.
 
 ```ts
@@ -2442,7 +2532,39 @@ stop();
 - With a selection, the table has the role `grid`, and each row tells a screen reader if it is selected. The text of the slider of a chart ends with "Selected" or "Partly selected".
 - The option `words` of a selection gives these two words in a different language. `SELECTION_WORDS` has the English words.
 - New data keeps the selection. A key that no viewer has stays in the set until the page removes it.
-- `mountBars` and `mountLine` take the same input `selection`.
+- The mount functions of these charts take the same input `selection`. It gets the row of the page, for example the span of a bar in lanes.
+- A click on a dot, a bar of lanes, a node, a link or a cell selects its records. The keys of the keyboard are the same in each chart.
+
+## A chart with a switch to its table
+
+The entry `/charts/forms` puts a chart in a page with a switch of two buttons, "Chart" and "Table". It works with the mount function of each chart.
+A person who does not see the picture gets the same rows in a table that sorts and filters.
+
+```ts
+import { mountForms } from "@mark1russell7/visuals/charts/forms";
+import { mountHeat } from "@mark1russell7/visuals/charts/heat";
+import "@mark1russell7/visuals/charts.css";
+
+const rows = { cells: [{ row: "Build", column: "08:00", value: 6 }, { row: "Test", column: "08:00", value: 14 }] };
+const view = mountForms(document.body, {
+  mount: mountHeat,
+  shape: "matrix",
+  input: { rows, props: { label: "Minutes of each step in each hour" } },
+});
+
+view.setForm("table");
+view.form(); // => "table"
+view.update({ cells: [...rows.cells, { row: "Build", column: "09:00", value: 9 }] }, { label: "Minutes of each step in each hour" });
+view.destroy();
+```
+
+- `input` is the full input of the mount function: the props, the rows, the events, the theme, the logger, the telemetry and the selection.
+- `shape` is the name of the shape of the rows. The table comes from `SHAPE_TABLES` of the entry `/charts/table`.
+- The view makes the table when a person first asks for it. The table keeps its sort and its filter after a change of the form.
+- The chart and the table share the selection of the input. A row that is selected in the table is also selected in the picture.
+- `form: "table"` starts with the table, and `onForm` tells each choice of a person. A page can keep the choice.
+- The option `words` gives the texts of the switch in a different language. `FORMS_WORDS` has the English texts.
+- The logger gets a warning for each row that the table cannot read, with the kind `forms`.
 
 ## One window of time for many viewers
 
@@ -2657,6 +2779,8 @@ globe.update({ points: [] });
 globe.destroy();
 ```
 
+- `ENTRY_PARTS` tells for each entry with no picture of its own what it is. `ENTRY_SCENES` names the record that shows an entry of a scene.
+- The [catalog page](https://mark1russell7.github.io/visuals/catalog/) shows each record live, with the code that makes it. It counts the entries with an example.
 - Give `SCENE_SHAPES` to the catalog together with the shapes of splay. Splay does not know the shapes of the scenes.
 - `module.href` starts with `/shared/visuals/`. A host that serves the files of `build/` at a different address changes it.
 - The modules import their packages by name, so a page needs a bundler or an import map. The time control imports no package.
@@ -2735,17 +2859,20 @@ Each chart has an entry of its own. A page with no bundler loads only the chart 
 | `/charts/dots` | The dot plot: its data, its check, its picture, its view and its mount function. |
 | `/charts/fan` | The fan: its data, its check, its picture and its view. |
 | `/charts/flow` | The flow chart: its data, its check, its picture, its view and its mount function. |
+| `/charts/forms` | A chart with a switch to its table: the words of the switch and its view. |
+| `/charts/graph` | The view of a graph or a tree: its data, its check, its picture, its view and its mount function. |
 | `/charts/heat` | The heat map: its data, its check, its scale, its picture, its view and its mount function. |
 | `/charts/held` | The held bar: its values, its check, its picture and its view. |
 | `/charts/lanes` | The lanes: their data, their check, their picture, their view and their mount function. |
 | `/charts/line` | The line chart: its data, its check, its picture, its view and its mount function. |
 | `/charts/line-layers` | More marks for the line chart: areas, named times and the names of the lines. It also has the choice of the lines of the readout. |
 | `/charts/queue` | The queue: its data, its check, its picture and its view. |
+| `/charts/rhythm` | Beats against beats in one loop: the exact times, the check, the picture and the view with its player. |
 | `/charts/ranges` | The range cards: their data, their check, their picture and their view. |
 | `/charts/table` | The table of each data shape: its columns, its rows and its view. |
 | `/charts/timeline` | The timeline: the window of time of a page, its picture, its view, its mount function and the rows of a shape in a window. |
 | `/charts/core` | The parts that the charts share: the axes, the frame of a plot, the shared words and the selection of many viewers. |
-| `/charts` | Each name of the fourteen entries above. A page with a bundler imports from it. |
+| `/charts` | Each name of the entries above. A page with a bundler imports from it. |
 | `/charts/bundle` | The names of `/charts/bars`, `/charts/line`, `/charts/core` and `/charts/table` in one file. A page with no bundler loads one file for these charts. |
 | `/charts/otel` | `chartTelemetry` and `stageTelemetry`: the telemetry of the charts and of a stage from the providers of the page. It imports `@opentelemetry/api`. |
 | `/charts/catalog` | The records of the charts for a catalog of components. The line chart, the bar chart, the flow chart, the heat map, the lanes, the timeline, the lens bar and the rollout have a record. |
@@ -2766,8 +2893,8 @@ The default colors of the series follow the property `color-scheme` of the page.
 | `--chart-line` | The color of the lines of the grid. | 16% of the color of the text |
 | `--chart-surface` | The color in the ring of a dot, of a line and of the name of a reference line, and between two bars of a stack. Give it the color behind the chart. | `Canvas` |
 | `--chart-focus` | The color of the outline of the picture that has the keyboard. | `Highlight` |
-| `--chart-series-1` | The color of the bands and of the middle line of a fan, of the first group of lanes and of a queue, of the bars of range cards, and of the first series of a line chart and of a bar chart. | A blue |
-| `--chart-series-2` | The color of the first line on top of a fan, of the second group of lanes and of a queue, and of the second series of a line chart and of a bar chart. | An orange |
+| `--chart-series-1` | The color of the bands and of the middle line of a fan, of the first group of lanes and of a queue, of the bars of range cards, of the beats of the rhythms, and of the first series of a line chart and of a bar chart. | A blue |
+| `--chart-series-2` | The color of the first line on top of a fan, of the second group of lanes and of a queue, of the beats that rhythms share, and of the second series of a line chart and of a bar chart. | An orange |
 | `--chart-series-3` | The color of the second line on top of a fan, of the third group of lanes and of a queue, and of the third series of a line chart and of a bar chart. | A green |
 | `--chart-heat-low` | The lightest color of the scale of a heat map. | A pale blue |
 | `--chart-heat-high` | The strongest color of the scale of a heat map. The other colors mix the two colors. | A dark blue, and a pale blue on a dark surface |

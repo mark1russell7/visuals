@@ -51,6 +51,7 @@
     "./gltf": "./src/gltf.ts",
     "./graph": "./src/graph.ts",
     "./graph/canvas": "./src/graph/canvas.ts",
+    "./graph/rhythm": "./src/graph/rhythm.ts",
     "./slabs": "./src/slabs.ts",
     "./orbits": "./src/orbits.ts",
     "./charts": "./src/charts.ts",
@@ -63,6 +64,7 @@
     "./charts/dots": "./src/charts/dots.ts",
     "./charts/fan": "./src/charts/fan.ts",
     "./charts/flow": "./src/charts/flow.ts",
+    "./charts/forms": "./src/charts/forms.ts",
     "./charts/graph": "./src/charts/graph.ts",
     "./charts/graph-routes": "./src/charts/graph-routes.ts",
     "./charts/heat": "./src/charts/heat.ts",
@@ -74,6 +76,7 @@
     "./charts/otel": "./src/charts/otel.ts",
     "./charts/queue": "./src/charts/queue.ts",
     "./charts/ranges": "./src/charts/ranges.ts",
+    "./charts/rhythm": "./src/charts/rhythm.ts",
     "./charts/rollout": "./src/charts/rollout.ts",
     "./charts/stepper": "./src/charts/stepper.ts",
     "./charts/table": "./src/charts/table.ts",
@@ -135,6 +138,7 @@
   "devDependencies": {
     "@mark1russell7/cue": "^6.0.0",
     "@mark1russell7/highways": "^0.20.0",
+    "@mark1russell7/rational": "^0.1.5",
     "@mark1russell7/rigor-bench": "^0.3.36",
     "@mark1russell7/rigor-generators": "^0.2.9",
     "@mark1russell7/rigor-testkit": "^0.2.16",
@@ -236,6 +240,11 @@
         "import": "./build/graph/canvas.js",
         "default": "./build/graph/canvas.js"
       },
+      "./graph/rhythm": {
+        "types": "./build/graph/rhythm.d.ts",
+        "import": "./build/graph/rhythm.js",
+        "default": "./build/graph/rhythm.js"
+      },
       "./slabs": {
         "types": "./build/slabs.d.ts",
         "import": "./build/slabs.js",
@@ -296,6 +305,11 @@
         "import": "./build/charts/flow.js",
         "default": "./build/charts/flow.js"
       },
+      "./charts/forms": {
+        "types": "./build/charts/forms.d.ts",
+        "import": "./build/charts/forms.js",
+        "default": "./build/charts/forms.js"
+      },
       "./charts/graph": {
         "types": "./build/charts/graph.d.ts",
         "import": "./build/charts/graph.js",
@@ -350,6 +364,11 @@
         "types": "./build/charts/ranges.d.ts",
         "import": "./build/charts/ranges.js",
         "default": "./build/charts/ranges.js"
+      },
+      "./charts/rhythm": {
+        "types": "./build/charts/rhythm.d.ts",
+        "import": "./build/charts/rhythm.js",
+        "default": "./build/charts/rhythm.js"
       },
       "./charts/rollout": {
         "types": "./build/charts/rollout.d.ts",

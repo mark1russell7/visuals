@@ -33,3 +33,4 @@ export {
 } from "./dots-model.ts";
 export { createDots, type DotsLook, type DotsOptions, type DotsView } from "./dots-view.ts";
 export { mountDots, type DotsMount, type DotsMountInput, type DotsPicked, type DotsProps, type DotsRowProps, type DotsRunRow, type DotsRunRows } from "./dots-mount.ts";
+export { SELECTION_WORDS, createSelection, type ChartSelection, type Selection, type SelectionWords } from "./selection.ts";

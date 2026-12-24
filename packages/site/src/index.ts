@@ -1,5 +1,6 @@
 import { byId, copyText, setupTheme } from "@mark1russell7/site-pages/chrome";
 import { startBars } from "./bars-demo.ts";
+import { startBeats } from "./beats-demo.ts";
 import { startBookings } from "./bookings-demo.ts";
 import { startCapacity } from "./capacity-demo.ts";
 import { startDemo } from "./demo.ts";
@@ -13,6 +14,7 @@ import { startLine } from "./line-demo.ts";
 import { startLinked } from "./linked-demo.ts";
 import { startTimeline } from "./timeline-demo.ts";
 import { startQueue } from "./queue-demo.ts";
+import { startRhythm } from "./rhythm-demo.ts";
 import { startRanges } from "./ranges-demo.ts";
 import { startRoom } from "./room.ts";
 import { startScheduler } from "./scheduler-demo.ts";
@@ -144,6 +146,7 @@ startHeat({
 startLinked({
   steps: byId("linked-steps"),
   hours: byId("linked-hours"),
+  cells: byId("linked-cells"),
   jobs: byId("linked-jobs"),
   count: byId("linked-count"),
   clear: byId("linked-clear"),
@@ -166,6 +169,20 @@ startQueue({
   laterText: byId("queue-later-text"),
   read: byId("queue-read"),
   table: byId("queue-table"),
+});
+
+startRhythm({
+  picture: byId("rhythm"),
+  title: byId("rhythm-title"),
+  views: byId("rhythm-views"),
+  read: byId("rhythm-read"),
+});
+
+startBeats({
+  picture: byId("beats"),
+  views: byId("beats-views"),
+  toggle: byId<HTMLButtonElement>("beats-toggle"),
+  text: byId("beats-text"),
 });
 
 startRanges({

@@ -139,11 +139,11 @@ describe("the home page", () => {
     expect(page).toContain("const model = createSelection();");
   });
 
-  it("has three linked viewers, tells their keys, and tells that the jobs are sample data", () => {
+  it("has four linked viewers, tells their keys, and tells that the jobs are sample data", () => {
     const ids = [...entry.matchAll(/byId(?:<[^>]+>)?\("(linked[^"]*)"\)/g)].map((match) => match[1]);
-    expect(ids).toHaveLength(5);
+    expect(ids).toHaveLength(6);
     expect(page).toContain("Press Enter to select it, Shift and Enter to add it, and Escape to clear.");
-    expect(page).toContain("Sample data. Each job of the three viewers is made up.");
+    expect(page).toContain("Sample data. Each job of the four viewers is made up.");
     expect(page).toMatch(/id="linked-count" class="linked-count" role="status"/);
   });
 
@@ -153,6 +153,20 @@ describe("the home page", () => {
     expect(page).toContain("Press Escape to remove the window.");
     expect(page).toContain("Sample data. Each job of the timeline is made up.");
     expect(page).toMatch(/id="timeline-count" class="timeline-count" role="status"/);
+  });
+
+  it("has the chart of the rhythms, tells its keys, and tells that the chart is sample data", () => {
+    const ids = [...entry.matchAll(/byId(?:<[^>]+>)?\("(rhythm[^"]*)"\)/g)].map((match) => match[1]);
+    expect(ids).toEqual(["rhythm", "rhythm-title", "rhythm-views", "rhythm-read"]);
+    expect(page).toContain("Press + to move closer, - to move away and 0 for the full loop.");
+    expect(page).toContain("With less motion on your system, the player moves from beat to beat with no pulse.");
+  });
+
+  it("has the graph with beats, its switch, and the text for a person who asks for less motion", () => {
+    const ids = [...entry.matchAll(/byId(?:<[^>]+>)?\("(beats[^"]*)"\)/g)].map((match) => match[1]);
+    expect(ids).toEqual(["beats", "beats-views", "beats-toggle", "beats-text"]);
+    expect(page).toContain('<button type="button" id="beats-toggle" aria-pressed="true">');
+    expect(page).toContain("the graph shows the dots of the beats with no pulse.");
   });
 
   it("shows how to put a queue in a page, from the entry of that chart", () => {

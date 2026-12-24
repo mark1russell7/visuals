@@ -1,4 +1,5 @@
 import type { CapacityTheme } from "@mark1russell7/visuals/capacity-stage";
+import type { PictureTheme } from "@mark1russell7/visuals/graph";
 import type { GlobeTheme } from "@mark1russell7/visuals/globe";
 import type { ArcsTheme, MarkersTheme } from "@mark1russell7/visuals/markers";
 import type { ZoomColors } from "@mark1russell7/visuals/zoom";
@@ -110,6 +111,21 @@ export function threadTheme(): ThreadTheme {
     quiet: color("--line"),
     waits: color("--topic-waits"),
     waitsFill: color("--topic-waits-fill"),
+  };
+}
+
+/** This function makes the theme of the graph with beats from the colors of the page. A beat has the color of a link. */
+export function beatsTheme(): PictureTheme {
+  return {
+    box: color("--page"),
+    boxLine: color("--quiet"),
+    container: color("--panel"),
+    containerLine: color("--line"),
+    text: color("--ink"),
+    mutedText: color("--quiet"),
+    route: color("--topic-line"),
+    accent: color("--link"),
+    paper: color("--page"),
   };
 }
 

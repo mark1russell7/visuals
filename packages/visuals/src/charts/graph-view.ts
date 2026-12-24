@@ -2,8 +2,10 @@ import { chartElements, setAttribute as set } from "./dom.ts";
 import { FIT_SIGNS, FIT_TONES, type FitChip } from "./fit-chip.ts";
 import { pixel as fmt } from "./frame.ts";
 import { GRAPH_SIGN_SPACE, graphPicture, graphPictureFaults, type GraphDirection, type GraphFault, type GraphInput, type GraphLayoutOptions, type GraphPicture, type GraphPoint } from "./graph-model.ts";
+import { linkMarks, tableSelection } from "./linked-marks.ts";
 import { omissionLog, type ChartLogger } from "./log.ts";
 import type { ChartOmission } from "./parts.ts";
+import type { ChartSelection } from "./selection.ts";
 import { createShapeTable, type ShapeTableView } from "./shape-table-view.ts";
 import { renderTelemetry, type ChartRenderFacts, type ChartTelemetry } from "./telemetry.ts";
 
@@ -61,7 +63,15 @@ export interface GraphOptions extends GraphLook {
   readonly telemetry?: ChartTelemetry | undefined;
   /** This function starts after a person chooses a node with a pointer or a key. The index is the index of the row of the node in the data. */
   readonly onNode?: ((index: number | undefined) => void) | undefined;
+  /**
+   * The selection that the chart shares with other viewers. A node with a selected record keeps its color, and each other one has less color.
+   * A click, or Enter or Space on the chosen one, selects its records. With Shift, it adds them. Escape clears the selection.
+   */
+  readonly selection?: ChartSelection<GraphRow> | undefined;
 }
+
+/** One row of the nodes of a graph or of a tree. */
+export type GraphRow = GraphInput["data"]["nodes"][number];
 
 /** The view of a graph or a tree in a page. It has the boxes and the edges, a readout of the chosen node, and the table of data with a fault. */
 export interface GraphView {
@@ -158,6 +168,29 @@ export function createGraph(container: HTMLElement, options: GraphOptions): Grap
   const legend = make("ul", "visuals-chart-legend visuals-graph-legend");
   element.append(legend, plot, message, summary, readout, fallback);
 
+  const { selection } = options;
+  /** The link of the nodes to the shared selection of the page. The slider has the sequence of the nodes of the picture. */
+  const links = linkMarks(selection, {
+    element,
+    picture: svg,
+    plot,
+    range,
+    rows: () => (picture === undefined ? [] : input.data.nodes),
+    marks: () => input.data.nodes.map((_, index) => nodeMarks.get(index)),
+    under: (event) => {
+      const path = event.composedPath();
+      const place = (picture?.nodes ?? []).findIndex(({ index }) => path.some((target) => target === nodeMarks.get(index)));
+      return place < 0 ? undefined : place;
+    },
+    rowAt: (place) => picture?.nodes[place]?.index,
+    choose: (index) => {
+      choose(index);
+    },
+    draw: () => {
+      showChoice();
+    },
+  });
+
   /** This function gives the text of the readout of a node. */
   function nodeText(index: number): string {
     const node = picture?.nodes.find((item) => item.index === index);
@@ -208,7 +241,8 @@ export function createGraph(container: HTMLElement, options: GraphOptions): Grap
     if (at >= 0) range.value = String(at);
     const text = chosen === undefined ? "" : nodeText(chosen);
     readout.textContent = text;
-    set(range, "aria-valuetext", text === "" ? (look.label ?? "") : text);
+    set(range, "aria-valuetext", text === "" ? (look.label ?? "") : links.text(text, chosen));
+    links.show();
   }
 
   /** This function chooses a node, and starts `onNode` when the choice changes. */
@@ -256,6 +290,7 @@ export function createGraph(container: HTMLElement, options: GraphOptions): Grap
     const made = graphPicture(input, { router: options.router, direction: look.direction });
     faults = made.faults;
     picture = made.picture;
+    links.read();
     const empty = picture !== undefined && picture.nodes.length === 0;
     const state = picture === undefined ? "fault" : empty ? "empty" : "ready";
     set(element, "data-state", state);
@@ -280,7 +315,7 @@ export function createGraph(container: HTMLElement, options: GraphOptions): Grap
     } else paint(picture);
     // Data with a fault shows its table: the view of each shape that does not need a picture.
     if (state === "fault") {
-      if (table === undefined) table = createShapeTable(fallback, { shape: input.shape, data: input.data, label: look.label ?? "" });
+      if (table === undefined) table = createShapeTable(fallback, { shape: input.shape, data: input.data, label: look.label ?? "", selection: tableSelection(selection, () => input.data.nodes, "nodes") });
       else table.setData(input.data, { shape: input.shape, label: look.label ?? "" });
     } else {
       table?.dispose();
@@ -323,6 +358,7 @@ export function createGraph(container: HTMLElement, options: GraphOptions): Grap
     dispose(): void {
       if (!on) return;
       on = false;
+      links.stop();
       table?.dispose();
       element.remove();
     },

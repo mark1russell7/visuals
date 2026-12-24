@@ -18,6 +18,9 @@ import { chartTelemetry } from "./otel.ts";
 import type { Queue } from "./queue-model.ts";
 import { mountQueue } from "./queue-mount.ts";
 import { createQueue } from "./queue-view.ts";
+import type { Rhythms } from "./rhythm-model.ts";
+import { mountRhythm } from "./rhythm-mount.ts";
+import { createRhythm } from "./rhythm-view.ts";
 import { CHART_METRICS, CHART_RENDER_SPAN, CHART_SCOPE, type ChartTelemetry } from "./telemetry.ts";
 
 /** A name that no span and no metric has. */
@@ -74,6 +77,19 @@ const VIEWS: readonly ViewCase[] = [
       return { fault: () => view.setQueue({ items: [{ name: "First", wait: -1 }] }), empty: () => view.setQueue({ items: [] }), good: () => view.setQueue(queue) };
     },
     mountWrong: (host, logger) => void mountQueue(host, { rows: { items: [{ name: "First", value: -1 }] }, logger }),
+    mountMessage: CHART_FAULT_MESSAGE,
+  },
+  {
+    kind: "rhythm",
+    marks: 7,
+    wrongMarks: 0,
+    part: "parts[0].beats",
+    make: (host, signals) => {
+      const rhythms: Rhythms = { parts: [{ name: PRIVATE, beats: 3 }, { name: "Second", beats: 4 }] };
+      const view = createRhythm(host, { label: PRIVATE, data: rhythms, ...signals });
+      return { fault: () => view.setData({ parts: [{ name: "First", beats: 0 }] }), empty: () => view.setData({ parts: [] }), good: () => view.setData(rhythms) };
+    },
+    mountWrong: (host, logger) => void mountRhythm(host, { rows: { items: [{ name: "First", value: 0 }] }, logger }),
     mountMessage: CHART_FAULT_MESSAGE,
   },
   {

@@ -9,6 +9,7 @@ import type { PictureContent, PicturePick } from "./stage.ts";
  * - A pick asks the last content first. The first record that a content gives is the record.
  * - A record that two contents have is one record: each of them gets its highlight.
  * - A content does not get the state of the canvas of an earlier content: the stack restores it.
+ * - Of the times that the contents ask for with `wait`, the shortest one has the effect.
  * - The stage disposes the stack, and the stack disposes each content.
  */
 export function stackPictureContents<P, T>(contents: readonly [PictureContent<P, T>, ...PictureContent<P, T>[]]): PictureContent<P, T> {
@@ -27,12 +28,18 @@ export function stackPictureContents<P, T>(contents: readonly [PictureContent<P,
     },
     draw(context, frame, theme, highlight): boolean {
       let active = false;
+      const { wait } = frame;
+      // In one content the last call has the effect. Between the contents the shortest time has it, so no content is late.
+      const waits: number[] = [];
       // Each content has its picture, also after a content that continues to change.
-      for (const content of contents) {
+      contents.forEach((content, index) => {
+        const own = wait === undefined ? frame : { ...frame, wait: (ms: number): void => void (waits[index] = ms) };
         context.save();
-        active = content.draw(context, frame, theme, highlight) || active;
+        active = content.draw(context, own, theme, highlight) || active;
         context.restore();
-      }
+      });
+      const asked = waits.filter(Number.isFinite);
+      if (asked.length > 0) wait?.(Math.min(...asked));
       return active;
     },
     dispose(): void {

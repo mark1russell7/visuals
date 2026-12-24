@@ -16,6 +16,7 @@
 <header class="top">
   <a class="brand" href="./">visuals</a>
   <nav aria-label="Site">
+    <a href="./catalog/">Catalog</a>
     <a href="./releases/">Releases</a>
     <a href="./status/">Status</a>
     <a href="https://github.com/mark1russell7/visuals">GitHub</a>
@@ -390,10 +391,10 @@
     </div>
   </section>
 
-  <section class="plate plate-linked" aria-label="Three viewers with one selection">
+  <section class="plate plate-linked" aria-label="Four viewers with one selection">
     <div class="title">
-      <h2>One selection in three viewers</h2>
-      <p class="lead">A bar chart, a line chart and a table show the same jobs. Select a bar, and the same jobs are highlighted in the line and in the table.</p>
+      <h2>One selection in four viewers</h2>
+      <p class="lead">A bar chart, a line chart, a heat map and a table show the same jobs. Select a bar, and the same jobs are highlighted in each other viewer. The switch above the heat map shows the same cells as a table.</p>
     </div>
 
     <div class="chart">
@@ -403,7 +404,9 @@
       </div>
       <p class="linked-title">Minutes of the jobs that start in each hour</p>
       <div id="linked-hours" class="linked"></div>
-      <p class="hint">Click a bar, a time or a row. Hold Shift to add to the selection. A click on the same mark clears it.</p>
+      <p class="linked-title">Minutes of each step in each hour</p>
+      <div id="linked-cells" class="linked"></div>
+      <p class="hint">Click a bar, a time, a cell or a row. Hold Shift to add to the selection. A click on the same mark clears it.</p>
       <p class="hint">With a keyboard, press Tab to go to a viewer and an arrow key to choose a mark. Press Enter to select it, Shift and Enter to add it, and Escape to clear.</p>
     </div>
 
@@ -411,7 +414,7 @@
       <p id="linked-count" class="linked-count" role="status"></p>
       <div class="views"><button id="linked-clear" type="button">Clear the selection</button></div>
       <div id="linked-jobs" class="linked"></div>
-      <p class="note">Sample data. Each job of the three viewers is made up.</p>
+      <p class="note">Sample data. Each job of the four viewers is made up.</p>
     </div>
   </section>
 
@@ -471,6 +474,48 @@
         <div id="queue-table" class="queue-table scroll-cue" role="region" aria-label="The jobs of the queue" tabindex="0"></div>
       </details>
       <p class="note">Sample data. Each job of the queue is made up.</p>
+    </div>
+  </section>
+
+  <section class="plate plate-rhythm" aria-label="A live chart of beats against beats">
+    <div class="title">
+      <h2>Beats against beats</h2>
+      <p class="lead">Two rhythms go through one loop. Each beat has its exact place as a fraction, and a line joins the beats that come together. Move closer, and each beat shows its next subdivisions.</p>
+    </div>
+
+    <div class="chart">
+      <div id="rhythm-views" class="views" role="group" aria-label="Samples of the rhythms"></div>
+      <p id="rhythm-title" class="rhythm-title"></p>
+      <div id="rhythm" class="rhythm">
+        <noscript><p class="note">The chart needs JavaScript.</p></noscript>
+      </div>
+      <p class="hint">Point at a beat, or give the chart the focus and press an arrow key. Press + to move closer, - to move away and 0 for the full loop.</p>
+    </div>
+
+    <div class="panel">
+      <p id="rhythm-read" class="rhythm-read"></p>
+      <p class="note">Sample data. With less motion on your system, the player moves from beat to beat with no pulse.</p>
+    </div>
+  </section>
+
+  <section class="plate plate-beats" aria-label="A live graph with beats">
+    <div class="title">
+      <h2>Beats on a graph</h2>
+      <p class="lead">Each node of this graph has its own beat, and a dot for each beat of the loop. A line between two nodes lights only when the two beat at exactly the same time. Go to a node to see the subdivisions of its beats.</p>
+    </div>
+
+    <div class="chart">
+      <div id="beats-views" class="views" role="group" aria-label="Views of the graph"></div>
+      <div id="beats" class="beats">
+        <noscript><p class="note">The picture needs JavaScript.</p></noscript>
+      </div>
+      <p class="hint">An orange dot is a beat that two connected nodes share. Select a node to go to it. Drag to move the picture, or press + and - to change the zoom.</p>
+    </div>
+
+    <div class="panel">
+      <p class="views"><button type="button" id="beats-toggle" aria-pressed="true">Show the beats</button></p>
+      <p id="beats-text" class="beats-text"></p>
+      <p class="note">Sample data. With less motion on your system, the graph shows the dots of the beats with no pulse.</p>
     </div>
   </section>
 
@@ -969,7 +1014,7 @@ chart.setQueue(next);</code></pre>
       <li>The area of a chip grows with the size of its item. A <code>scale</code> keeps the width of a size when the largest item goes.</li>
       <li>A queue with levels has a head at the start of each run of a level, with the count of its items.</li>
       <li>The plot has a fixed height. The items that have no space are one text at the end, so a long queue has few elements.</li>
-      <li>Each chart has an entry: <code>/charts/bars</code>, <code>/charts/dots</code>, <code>/charts/fan</code>, <code>/charts/graph</code>, <code>/charts/heat</code>, <code>/charts/lanes</code>, <code>/charts/line</code>, <code>/charts/line-layers</code>, <code>/charts/queue</code>, <code>/charts/ranges</code> and <code>/charts/timeline</code>. A page with no bundler loads only the chart that it shows.</li>
+      <li>Each chart has an entry: <code>/charts/bars</code>, <code>/charts/dots</code>, <code>/charts/fan</code>, <code>/charts/forms</code>, <code>/charts/graph</code>, <code>/charts/heat</code>, <code>/charts/lanes</code>, <code>/charts/line</code>, <code>/charts/line-layers</code>, <code>/charts/queue</code>, <code>/charts/ranges</code>, <code>/charts/rhythm</code> and <code>/charts/timeline</code>. A page with no bundler loads only the chart that it shows.</li>
     </ul>
 
     <h2>Show rows of spans as lanes</h2>

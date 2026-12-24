@@ -669,6 +669,31 @@ wheelFactor: build/camera.chunk.d.ts#wheelFactor
 zoomLimitsFor: build/camera.chunk.d.ts#zoomLimitsFor
 zoomView: build/camera.chunk.d.ts#zoomView
 
+## ./graph/rhythm (build/graph/rhythm.d.ts): names
+
+type BoxRhythm: build/graph/rhythm.d.ts#BoxRhythm
+type PictureBeats: build/graph/rhythm.d.ts#PictureBeats
+type PictureRhythms: build/graph/rhythm.d.ts#PictureRhythms
+RHYTHM_LANE: build/graph/rhythm.d.ts#RHYTHM_LANE
+RHYTHM_PLAY_TIME: build/rhythm-model.chunk.d.ts#RHYTHM_PLAY_TIME
+RHYTHM_PULSE: build/rhythm-model.chunk.d.ts#RHYTHM_PULSE
+type RhythmGraph: build/graph/rhythm.d.ts#RhythmGraph
+type RhythmLayer: build/graph/rhythm.d.ts#RhythmLayer
+type RhythmLayerColors: build/graph/rhythm.d.ts#RhythmLayerColors
+type RhythmLayerOptions: build/graph/rhythm.d.ts#RhythmLayerOptions
+type RhythmPaintState: build/graph/rhythm.d.ts#RhythmPaintState
+type RhythmRoute: build/graph/rhythm.d.ts#RhythmRoute
+type RhythmTime: build/rhythm-model.chunk.d.ts#RhythmTime
+type RouteRhythm: build/graph/rhythm.d.ts#RouteRhythm
+SHARED_BEAT_COLOR: build/graph/rhythm.d.ts#SHARED_BEAT_COLOR
+beatPulse: build/graph/rhythm.d.ts#beatPulse
+checkPictureRhythms: build/graph/rhythm.d.ts#checkPictureRhythms
+createRhythmLayer: build/graph/rhythm.d.ts#createRhythmLayer
+nextBeat: build/graph/rhythm.d.ts#nextBeat
+pictureRhythmText: build/graph/rhythm.d.ts#pictureRhythmText
+pictureRhythms: build/graph/rhythm.d.ts#pictureRhythms
+rhythmShapes: build/graph/rhythm.d.ts#rhythmShapes
+
 ## ./slabs (build/slabs.d.ts): names
 
 type FaceColors: build/still.chunk.d.ts#FaceColors
@@ -773,6 +798,10 @@ CHART_WORDS: build/words.chunk.d.ts#CHART_WORDS
 type ChartAttributes: build/telemetry.chunk.d.ts#ChartAttributes
 type ChartAxis: build/axis.chunk.d.ts#ChartAxis
 type ChartCounter: build/telemetry.chunk.d.ts#ChartCounter
+type ChartForm: build/charts/forms.d.ts#ChartForm
+type ChartForms: build/charts/forms.d.ts#ChartForms
+type ChartFormsInput: build/charts/forms.d.ts#ChartFormsInput
+type ChartFormsOptions: build/charts/forms.d.ts#ChartFormsOptions
 type ChartHistogram: build/telemetry.chunk.d.ts#ChartHistogram
 type ChartInset: build/frame.chunk.d.ts#ChartInset
 type ChartLogger: build/log.chunk.d.ts#ChartLogger
@@ -856,6 +885,7 @@ FLOW_GAP: build/charts/flow.d.ts#FLOW_GAP
 FLOW_INSET: build/charts/flow.d.ts#FLOW_INSET
 FLOW_NODE_WIDTH: build/charts/flow.d.ts#FLOW_NODE_WIDTH
 FLOW_WORDS: build/charts/flow.d.ts#FLOW_WORDS
+FORMS_WORDS: build/charts/forms.d.ts#FORMS_WORDS
 type Fan: build/charts/fan.d.ts#Fan
 type FanBandLevels: build/charts/fan.d.ts#FanBandLevels
 type FanFault: build/charts/fan.d.ts#FanFault
@@ -898,6 +928,7 @@ type FlowProps: build/charts/flow.d.ts#FlowProps
 type FlowView: build/charts/flow.d.ts#FlowView
 type FlowViewOptions: build/charts/flow.d.ts#FlowViewOptions
 type FlowWords: build/charts/flow.d.ts#FlowWords
+type FormsWords: build/charts/forms.d.ts#FormsWords
 GRAPH_END_TOLERANCE: build/charts/graph.d.ts#GRAPH_END_TOLERANCE
 GRAPH_FAULT_CODES: build/charts/graph.d.ts#GRAPH_FAULT_CODES
 GRAPH_FONT_SIZE: build/charts/graph.d.ts#GRAPH_FONT_SIZE
@@ -929,6 +960,7 @@ type GraphPictureFault: build/charts/graph.d.ts#GraphPictureFault
 type GraphPictureFaultCode: build/charts/graph.d.ts#GraphPictureFaultCode
 type GraphPoint: build/charts/graph.d.ts#GraphPoint
 type GraphProps: build/charts/graph.d.ts#GraphProps
+type GraphRow: build/charts/graph.d.ts#GraphRow
 type GraphShape: build/charts/graph.d.ts#GraphShape
 type GraphView: build/charts/graph.d.ts#GraphView
 type GraphWords: build/charts/graph.d.ts#GraphWords
@@ -1096,6 +1128,13 @@ RANGE_FAULT_CODES: build/charts/ranges.d.ts#RANGE_FAULT_CODES
 RANGE_INSET: build/charts/ranges.d.ts#RANGE_INSET
 RANGE_MEASURES: build/charts/ranges.d.ts#RANGE_MEASURES
 RANGE_WORDS: build/charts/ranges.d.ts#RANGE_WORDS
+RHYTHM_FAULT_CODES: build/rhythm-model.chunk.d.ts#RHYTHM_FAULT_CODES
+RHYTHM_LIMITS: build/rhythm-model.chunk.d.ts#RHYTHM_LIMITS
+RHYTHM_LOOP: build/rhythm-model.chunk.d.ts#RHYTHM_LOOP
+RHYTHM_PLAY_TIME: build/rhythm-model.chunk.d.ts#RHYTHM_PLAY_TIME
+RHYTHM_PULSE: build/rhythm-model.chunk.d.ts#RHYTHM_PULSE
+RHYTHM_SIZES: build/rhythm-model.chunk.d.ts#RHYTHM_SIZES
+RHYTHM_WORDS: build/rhythm-model.chunk.d.ts#RHYTHM_WORDS
 ROLLOUT_BINS: build/charts/rollout.d.ts#ROLLOUT_BINS
 ROLLOUT_MAX_WEIGHT: build/charts/rollout.d.ts#ROLLOUT_MAX_WEIGHT
 ROLLOUT_WORDS: build/charts/rollout.d.ts#ROLLOUT_WORDS
@@ -1124,6 +1163,30 @@ type RangesPicked: build/charts/ranges.d.ts#RangesPicked
 type RangesProps: build/charts/ranges.d.ts#RangesProps
 type RangesRows: build/charts/ranges.d.ts#RangesRows
 type ReferenceTone: build/log.chunk.d.ts#ReferenceTone
+type Rhythm: build/rhythm-model.chunk.d.ts#Rhythm
+type RhythmBeat: build/rhythm-model.chunk.d.ts#RhythmBeat
+type RhythmEvent: build/charts/rhythm.d.ts#RhythmEvent
+type RhythmFault: build/rhythm-model.chunk.d.ts#RhythmFault
+type RhythmFaultCode: build/rhythm-model.chunk.d.ts#RhythmFaultCode
+type RhythmGap: build/rhythm-model.chunk.d.ts#RhythmGap
+type RhythmLane: build/rhythm-model.chunk.d.ts#RhythmLane
+type RhythmLook: build/charts/rhythm.d.ts#RhythmLook
+type RhythmMark: build/rhythm-model.chunk.d.ts#RhythmMark
+type RhythmMount: build/charts/rhythm.d.ts#RhythmMount
+type RhythmMountInput: build/charts/rhythm.d.ts#RhythmMountInput
+type RhythmOptions: build/charts/rhythm.d.ts#RhythmOptions
+type RhythmPicked: build/charts/rhythm.d.ts#RhythmPicked
+type RhythmPicture: build/rhythm-model.chunk.d.ts#RhythmPicture
+type RhythmPlace: build/rhythm-model.chunk.d.ts#RhythmPlace
+type RhythmProps: build/charts/rhythm.d.ts#RhythmProps
+type RhythmRow: build/charts/rhythm.d.ts#RhythmRow
+type RhythmRows: build/charts/rhythm.d.ts#RhythmRows
+type RhythmTexts: build/rhythm-model.chunk.d.ts#RhythmTexts
+type RhythmTime: build/rhythm-model.chunk.d.ts#RhythmTime
+type RhythmView: build/charts/rhythm.d.ts#RhythmView
+type RhythmWindow: build/rhythm-model.chunk.d.ts#RhythmWindow
+type RhythmWords: build/rhythm-model.chunk.d.ts#RhythmWords
+type Rhythms: build/rhythm-model.chunk.d.ts#Rhythms
 type Rollout: build/charts/rollout.d.ts#Rollout
 type RolloutFault: build/charts/rollout.d.ts#RolloutFault
 type RolloutMeasureRow: build/charts/rollout.d.ts#RolloutMeasureRow
@@ -1143,34 +1206,34 @@ type RolloutView: build/charts/rollout.d.ts#RolloutView
 type RolloutWords: build/charts/rollout.d.ts#RolloutWords
 type RowTimes: build/charts/timeline.d.ts#RowTimes
 SELECTION_WORDS: build/selection.chunk.d.ts#SELECTION_WORDS
-SHAPE_TABLES: build/charts/table.d.ts#SHAPE_TABLES
-SHAPE_TABLE_FAULT_CODES: build/charts/table.d.ts#SHAPE_TABLE_FAULT_CODES
-SHAPE_TABLE_WORDS: build/charts/table.d.ts#SHAPE_TABLE_WORDS
+SHAPE_TABLES: build/shape-table-view.chunk.d.ts#SHAPE_TABLES
+SHAPE_TABLE_FAULT_CODES: build/shape-table-view.chunk.d.ts#SHAPE_TABLE_FAULT_CODES
+SHAPE_TABLE_WORDS: build/shape-table-view.chunk.d.ts#SHAPE_TABLE_WORDS
 SHAPE_TIMES: build/charts/timeline.d.ts#SHAPE_TIMES
 STEPPER_INTERVAL: build/charts/stepper.d.ts#STEPPER_INTERVAL
 STEPPER_WORDS: build/charts/stepper.d.ts#STEPPER_WORDS
 type Selection: build/selection.chunk.d.ts#Selection
 type SelectionWords: build/selection.chunk.d.ts#SelectionWords
-type ShapeCell: build/charts/table.d.ts#ShapeCell
-type ShapeLink: build/charts/table.d.ts#ShapeLink
-type ShapePoint: build/charts/table.d.ts#ShapePoint
-type ShapeRecord: build/charts/table.d.ts#ShapeRecord
-type ShapeTable: build/charts/table.d.ts#ShapeTable
-type ShapeTableColumn: build/charts/table.d.ts#ShapeTableColumn
-type ShapeTableFault: build/charts/table.d.ts#ShapeTableFault
-type ShapeTableFaultCode: build/charts/table.d.ts#ShapeTableFaultCode
-type ShapeTableField: build/charts/table.d.ts#ShapeTableField
-type ShapeTableKind: build/charts/table.d.ts#ShapeTableKind
-type ShapeTableLook: build/charts/table.d.ts#ShapeTableLook
-type ShapeTableOptions: build/charts/table.d.ts#ShapeTableOptions
+type ShapeCell: build/shape-table-view.chunk.d.ts#ShapeCell
+type ShapeLink: build/shape-table-view.chunk.d.ts#ShapeLink
+type ShapePoint: build/shape-table-view.chunk.d.ts#ShapePoint
+type ShapeRecord: build/shape-table-view.chunk.d.ts#ShapeRecord
+type ShapeTable: build/shape-table-view.chunk.d.ts#ShapeTable
+type ShapeTableColumn: build/shape-table-view.chunk.d.ts#ShapeTableColumn
+type ShapeTableFault: build/shape-table-view.chunk.d.ts#ShapeTableFault
+type ShapeTableFaultCode: build/shape-table-view.chunk.d.ts#ShapeTableFaultCode
+type ShapeTableField: build/shape-table-view.chunk.d.ts#ShapeTableField
+type ShapeTableKind: build/shape-table-view.chunk.d.ts#ShapeTableKind
+type ShapeTableLook: build/shape-table-view.chunk.d.ts#ShapeTableLook
+type ShapeTableOptions: build/shape-table-view.chunk.d.ts#ShapeTableOptions
 type ShapeTableOrder: build/charts/table.d.ts#ShapeTableOrder
-type ShapeTablePart: build/charts/table.d.ts#ShapeTablePart
-type ShapeTablePartSpec: build/charts/table.d.ts#ShapeTablePartSpec
-type ShapeTableRow: build/charts/table.d.ts#ShapeTableRow
+type ShapeTablePart: build/shape-table-view.chunk.d.ts#ShapeTablePart
+type ShapeTablePartSpec: build/shape-table-view.chunk.d.ts#ShapeTablePartSpec
+type ShapeTableRow: build/shape-table-view.chunk.d.ts#ShapeTableRow
 type ShapeTableSort: build/charts/table.d.ts#ShapeTableSort
-type ShapeTableSpec: build/charts/table.d.ts#ShapeTableSpec
-type ShapeTableView: build/charts/table.d.ts#ShapeTableView
-type ShapeTableWords: build/charts/table.d.ts#ShapeTableWords
+type ShapeTableSpec: build/shape-table-view.chunk.d.ts#ShapeTableSpec
+type ShapeTableView: build/shape-table-view.chunk.d.ts#ShapeTableView
+type ShapeTableWords: build/shape-table-view.chunk.d.ts#ShapeTableWords
 type SpanLanes: build/lanes-shape.chunk.d.ts#SpanLanes
 type SpanLanesOptions: build/lanes-shape.chunk.d.ts#SpanLanesOptions
 type SpanRow: build/lanes-shape.chunk.d.ts#SpanRow
@@ -1244,6 +1307,7 @@ checkLenses: build/charts/lenses.d.ts#checkLenses
 checkLine: build/line-model.chunk.d.ts#checkLine
 checkQueue: build/charts/queue.d.ts#checkQueue
 checkRanges: build/charts/ranges.d.ts#checkRanges
+checkRhythms: build/rhythm-model.chunk.d.ts#checkRhythms
 checkRollout: build/charts/rollout.d.ts#checkRollout
 choiceKey: build/charts/lenses.d.ts#choiceKey
 chosenLens: build/charts/lenses.d.ts#chosenLens
@@ -1261,9 +1325,10 @@ createLensBar: build/charts/lenses.d.ts#createLensBar
 createLine: build/line-view.chunk.d.ts#createLine
 createQueue: build/charts/queue.d.ts#createQueue
 createRangeCards: build/charts/ranges.d.ts#createRangeCards
+createRhythm: build/charts/rhythm.d.ts#createRhythm
 createRollout: build/charts/rollout.d.ts#createRollout
 createSelection: build/selection.chunk.d.ts#createSelection
-createShapeTable: build/charts/table.d.ts#createShapeTable
+createShapeTable: build/shape-table-view.chunk.d.ts#createShapeTable
 createStepper: build/charts/stepper.d.ts#createStepper
 createTimeWindow: build/charts/timeline.d.ts#createTimeWindow
 createTimeline: build/charts/timeline.d.ts#createTimeline
@@ -1322,7 +1387,7 @@ heldPicture: build/charts/held.d.ts#heldPicture
 heldScale: build/charts/held.d.ts#heldScale
 heldValueText: build/charts/held.d.ts#heldValueText
 highestFirst: build/charts/line-layers.d.ts#highestFirst
-isShapeLink: build/charts/table.d.ts#isShapeLink
+isShapeLink: build/shape-table-view.chunk.d.ts#isShapeLink
 laneBarState: build/lanes-shape.chunk.d.ts#laneBarState
 laneBarText: build/lanes-shape.chunk.d.ts#laneBarText
 laneCapacity: build/lanes-shape.chunk.d.ts#laneCapacity
@@ -1360,6 +1425,7 @@ mountDag: build/charts/dag.d.ts#mountDag
 mountDots: build/charts/dots.d.ts#mountDots
 mountFan: build/charts/fan.d.ts#mountFan
 mountFlow: build/charts/flow.d.ts#mountFlow
+mountForms: build/charts/forms.d.ts#mountForms
 mountGraph: build/charts/graph.d.ts#mountGraph
 mountHeat: build/charts/heat.d.ts#mountHeat
 mountHeld: build/charts/held.d.ts#mountHeld
@@ -1368,6 +1434,7 @@ mountLensBar: build/charts/lenses.d.ts#mountLensBar
 mountLine: build/charts/line.d.ts#mountLine
 mountQueue: build/charts/queue.d.ts#mountQueue
 mountRanges: build/charts/ranges.d.ts#mountRanges
+mountRhythm: build/charts/rhythm.d.ts#mountRhythm
 mountRollout: build/charts/rollout.d.ts#mountRollout
 mountStepper: build/charts/stepper.d.ts#mountStepper
 mountTable: build/charts/table.d.ts#mountTable
@@ -1401,20 +1468,30 @@ rangeText: build/charts/ranges.d.ts#rangeText
 rangeValuesText: build/charts/ranges.d.ts#rangeValuesText
 referenceOmissions: build/log.chunk.d.ts#referenceOmissions
 renderTelemetry: build/telemetry.chunk.d.ts#renderTelemetry
+rhythmBeats: build/rhythm-model.chunk.d.ts#rhythmBeats
+rhythmGaps: build/rhythm-model.chunk.d.ts#rhythmGaps
+rhythmLevel: build/rhythm-model.chunk.d.ts#rhythmLevel
+rhythmMarks: build/rhythm-model.chunk.d.ts#rhythmMarks
+rhythmPassed: build/rhythm-model.chunk.d.ts#rhythmPassed
+rhythmPicture: build/rhythm-model.chunk.d.ts#rhythmPicture
+rhythmText: build/rhythm-model.chunk.d.ts#rhythmText
+rhythmTexts: build/rhythm-model.chunk.d.ts#rhythmTexts
+rhythmWindow: build/rhythm-model.chunk.d.ts#rhythmWindow
+rhythmX: build/rhythm-model.chunk.d.ts#rhythmX
 rolloutCosts: build/charts/rollout.d.ts#rolloutCosts
 rolloutOfOptions: build/charts/rollout.d.ts#rolloutOfOptions
 rolloutRidges: build/charts/rollout.d.ts#rolloutRidges
 rolloutRows: build/charts/rollout.d.ts#rolloutRows
 rowsInWindow: build/charts/timeline.d.ts#rowsInWindow
 seriesNames: build/charts/line-layers.d.ts#seriesNames
-shapeCellText: build/charts/table.d.ts#shapeCellText
-shapeLinkHref: build/charts/table.d.ts#shapeLinkHref
-shapeLinkOf: build/charts/table.d.ts#shapeLinkOf
-shapeTableGaps: build/charts/table.d.ts#shapeTableGaps
+shapeCellText: build/shape-table-view.chunk.d.ts#shapeCellText
+shapeLinkHref: build/shape-table-view.chunk.d.ts#shapeLinkHref
+shapeLinkOf: build/shape-table-view.chunk.d.ts#shapeLinkOf
+shapeTableGaps: build/shape-table-view.chunk.d.ts#shapeTableGaps
 shapeTableRows: build/charts/table.d.ts#shapeTableRows
 shapeTimes: build/charts/timeline.d.ts#shapeTimes
 spanCounts: build/charts/timeline.d.ts#spanCounts
-tableOf: build/charts/table.d.ts#tableOf
+tableOf: build/shape-table-view.chunk.d.ts#tableOf
 tickBack: build/charts/stepper.d.ts#tickBack
 tickForward: build/charts/stepper.d.ts#tickForward
 tickStart: build/charts/stepper.d.ts#tickStart
@@ -1713,6 +1790,7 @@ LENSES_RECORD: build/charts/catalog.d.ts#LENSES_RECORD
 LINE_RECORD: build/charts/catalog.d.ts#LINE_RECORD
 QUEUE_RECORD: build/charts/catalog.d.ts#QUEUE_RECORD
 RANGES_RECORD: build/charts/catalog.d.ts#RANGES_RECORD
+RHYTHM_RECORD: build/charts/catalog.d.ts#RHYTHM_RECORD
 ROLLOUT_RECORD: build/charts/catalog.d.ts#ROLLOUT_RECORD
 STEPPER_RECORD: build/charts/catalog.d.ts#STEPPER_RECORD
 TABLE_RECORD: build/charts/catalog.d.ts#TABLE_RECORD
@@ -1824,6 +1902,7 @@ mountDag: build/charts/dag.d.ts#mountDag
 
 ## ./charts/dots (build/charts/dots.d.ts): names
 
+type ChartSelection: build/selection.chunk.d.ts#ChartSelection
 DOTS_FAULT_CODES: build/charts/dots.d.ts#DOTS_FAULT_CODES
 DOTS_INSET: build/charts/dots.d.ts#DOTS_INSET
 DOTS_SIZES: build/charts/dots.d.ts#DOTS_SIZES
@@ -1851,8 +1930,12 @@ type DotsRunRows: build/charts/dots.d.ts#DotsRunRows
 type DotsTable: build/charts/dots.d.ts#DotsTable
 type DotsView: build/charts/dots.d.ts#DotsView
 type DotsWords: build/charts/dots.d.ts#DotsWords
+SELECTION_WORDS: build/selection.chunk.d.ts#SELECTION_WORDS
+type Selection: build/selection.chunk.d.ts#Selection
+type SelectionWords: build/selection.chunk.d.ts#SelectionWords
 checkDots: build/charts/dots.d.ts#checkDots
 createDots: build/charts/dots.d.ts#createDots
+createSelection: build/selection.chunk.d.ts#createSelection
 dotAt: build/charts/dots.d.ts#dotAt
 dotsAxis: build/charts/dots.d.ts#dotsAxis
 dotsFormat: build/charts/dots.d.ts#dotsFormat
@@ -1917,6 +2000,7 @@ CHART_FAULT_MESSAGE: build/log.chunk.d.ts#CHART_FAULT_MESSAGE
 CHART_LOGGER: build/log.chunk.d.ts#CHART_LOGGER
 CHART_LOG_ATTRIBUTES: build/log.chunk.d.ts#CHART_LOG_ATTRIBUTES
 type ChartLogger: build/log.chunk.d.ts#ChartLogger
+type ChartSelection: build/selection.chunk.d.ts#ChartSelection
 FLOW_FAULT_CODES: build/charts/flow.d.ts#FLOW_FAULT_CODES
 FLOW_GAP: build/charts/flow.d.ts#FLOW_GAP
 FLOW_INSET: build/charts/flow.d.ts#FLOW_INSET
@@ -1938,8 +2022,12 @@ type FlowProps: build/charts/flow.d.ts#FlowProps
 type FlowView: build/charts/flow.d.ts#FlowView
 type FlowViewOptions: build/charts/flow.d.ts#FlowViewOptions
 type FlowWords: build/charts/flow.d.ts#FlowWords
+SELECTION_WORDS: build/selection.chunk.d.ts#SELECTION_WORDS
+type Selection: build/selection.chunk.d.ts#Selection
+type SelectionWords: build/selection.chunk.d.ts#SelectionWords
 checkFlow: build/charts/flow.d.ts#checkFlow
 createFlow: build/charts/flow.d.ts#createFlow
+createSelection: build/selection.chunk.d.ts#createSelection
 flowBandAt: build/charts/flow.d.ts#flowBandAt
 flowBandPath: build/charts/flow.d.ts#flowBandPath
 flowFormat: build/charts/flow.d.ts#flowFormat
@@ -1950,8 +2038,28 @@ flowNodeAt: build/charts/flow.d.ts#flowNodeAt
 flowText: build/charts/flow.d.ts#flowText
 mountFlow: build/charts/flow.d.ts#mountFlow
 
+## ./charts/forms (build/charts/forms.d.ts): names
+
+CHART_FAULT_MESSAGE: build/log.chunk.d.ts#CHART_FAULT_MESSAGE
+CHART_LOGGER: build/log.chunk.d.ts#CHART_LOGGER
+CHART_LOG_ATTRIBUTES: build/log.chunk.d.ts#CHART_LOG_ATTRIBUTES
+type ChartForm: build/charts/forms.d.ts#ChartForm
+type ChartForms: build/charts/forms.d.ts#ChartForms
+type ChartFormsInput: build/charts/forms.d.ts#ChartFormsInput
+type ChartFormsOptions: build/charts/forms.d.ts#ChartFormsOptions
+type ChartLogger: build/log.chunk.d.ts#ChartLogger
+type ChartSelection: build/selection.chunk.d.ts#ChartSelection
+FORMS_WORDS: build/charts/forms.d.ts#FORMS_WORDS
+type FormsWords: build/charts/forms.d.ts#FormsWords
+SELECTION_WORDS: build/selection.chunk.d.ts#SELECTION_WORDS
+type Selection: build/selection.chunk.d.ts#Selection
+type SelectionWords: build/selection.chunk.d.ts#SelectionWords
+createSelection: build/selection.chunk.d.ts#createSelection
+mountForms: build/charts/forms.d.ts#mountForms
+
 ## ./charts/graph (build/charts/graph.d.ts): names
 
+type ChartSelection: build/selection.chunk.d.ts#ChartSelection
 FIT_SIGNS: build/fit-chip.chunk.d.ts#FIT_SIGNS
 FIT_TONES: build/fit-chip.chunk.d.ts#FIT_TONES
 type FitChip: build/fit-chip.chunk.d.ts#FitChip
@@ -1987,13 +2095,18 @@ type GraphPictureFault: build/charts/graph.d.ts#GraphPictureFault
 type GraphPictureFaultCode: build/charts/graph.d.ts#GraphPictureFaultCode
 type GraphPoint: build/charts/graph.d.ts#GraphPoint
 type GraphProps: build/charts/graph.d.ts#GraphProps
+type GraphRow: build/charts/graph.d.ts#GraphRow
 type GraphShape: build/charts/graph.d.ts#GraphShape
 type GraphView: build/charts/graph.d.ts#GraphView
 type GraphWords: build/charts/graph.d.ts#GraphWords
+SELECTION_WORDS: build/selection.chunk.d.ts#SELECTION_WORDS
+type Selection: build/selection.chunk.d.ts#Selection
+type SelectionWords: build/selection.chunk.d.ts#SelectionWords
 type TreeData: build/charts/graph.d.ts#TreeData
 type TreeNodeRow: build/charts/graph.d.ts#TreeNodeRow
 checkGraph: build/charts/graph.d.ts#checkGraph
 createGraph: build/charts/graph.d.ts#createGraph
+createSelection: build/selection.chunk.d.ts#createSelection
 graphPicture: build/charts/graph.d.ts#graphPicture
 graphPictureFaults: build/charts/graph.d.ts#graphPictureFaults
 mountGraph: build/charts/graph.d.ts#mountGraph
@@ -2011,6 +2124,7 @@ CHART_LOG_ATTRIBUTES: build/log.chunk.d.ts#CHART_LOG_ATTRIBUTES
 CHART_OMISSION_MESSAGE: build/log.chunk.d.ts#CHART_OMISSION_MESSAGE
 type ChartLogger: build/log.chunk.d.ts#ChartLogger
 type ChartOmission: build/log.chunk.d.ts#ChartOmission
+type ChartSelection: build/selection.chunk.d.ts#ChartSelection
 HEAT_FAULT_CODES: build/charts/heat.d.ts#HEAT_FAULT_CODES
 HEAT_LEVELS: build/charts/heat.d.ts#HEAT_LEVELS
 HEAT_ROW: build/charts/heat.d.ts#HEAT_ROW
@@ -2042,8 +2156,12 @@ type HeatSet: build/charts/heat.d.ts#HeatSet
 type HeatStep: build/charts/heat.d.ts#HeatStep
 type HeatView: build/charts/heat.d.ts#HeatView
 type HeatWords: build/charts/heat.d.ts#HeatWords
+SELECTION_WORDS: build/selection.chunk.d.ts#SELECTION_WORDS
+type Selection: build/selection.chunk.d.ts#Selection
+type SelectionWords: build/selection.chunk.d.ts#SelectionWords
 checkHeat: build/charts/heat.d.ts#checkHeat
 createHeat: build/charts/heat.d.ts#createHeat
+createSelection: build/selection.chunk.d.ts#createSelection
 heatAt: build/charts/heat.d.ts#heatAt
 heatFormat: build/charts/heat.d.ts#heatFormat
 heatLegend: build/charts/heat.d.ts#heatLegend
@@ -2084,6 +2202,7 @@ mountHeld: build/charts/held.d.ts#mountHeld
 
 ## ./charts/lanes (build/charts/lanes.d.ts): names
 
+type ChartSelection: build/selection.chunk.d.ts#ChartSelection
 LANES_FAULT_CODES: build/lanes-shape.chunk.d.ts#LANES_FAULT_CODES
 LANES_GAP: build/lanes-shape.chunk.d.ts#LANES_GAP
 LANES_GROUP_LIMIT: build/lanes-shape.chunk.d.ts#LANES_GROUP_LIMIT
@@ -2117,12 +2236,16 @@ type LanesTable: build/lanes-shape.chunk.d.ts#LanesTable
 type LanesTexts: build/lanes-shape.chunk.d.ts#LanesTexts
 type LanesView: build/charts/lanes.d.ts#LanesView
 type LanesWords: build/lanes-shape.chunk.d.ts#LanesWords
+SELECTION_WORDS: build/selection.chunk.d.ts#SELECTION_WORDS
+type Selection: build/selection.chunk.d.ts#Selection
+type SelectionWords: build/selection.chunk.d.ts#SelectionWords
 type SpanLanes: build/lanes-shape.chunk.d.ts#SpanLanes
 type SpanLanesOptions: build/lanes-shape.chunk.d.ts#SpanLanesOptions
 type SpanRow: build/lanes-shape.chunk.d.ts#SpanRow
 type SpanRows: build/lanes-shape.chunk.d.ts#SpanRows
 checkLanes: build/lanes-shape.chunk.d.ts#checkLanes
 createLanes: build/charts/lanes.d.ts#createLanes
+createSelection: build/selection.chunk.d.ts#createSelection
 laneBarState: build/lanes-shape.chunk.d.ts#laneBarState
 laneBarText: build/lanes-shape.chunk.d.ts#laneBarText
 laneCapacity: build/lanes-shape.chunk.d.ts#laneCapacity
@@ -2373,6 +2496,53 @@ rangeTable: build/charts/ranges.d.ts#rangeTable
 rangeText: build/charts/ranges.d.ts#rangeText
 rangeValuesText: build/charts/ranges.d.ts#rangeValuesText
 
+## ./charts/rhythm (build/charts/rhythm.d.ts): names
+
+RHYTHM_FAULT_CODES: build/rhythm-model.chunk.d.ts#RHYTHM_FAULT_CODES
+RHYTHM_LIMITS: build/rhythm-model.chunk.d.ts#RHYTHM_LIMITS
+RHYTHM_LOOP: build/rhythm-model.chunk.d.ts#RHYTHM_LOOP
+RHYTHM_PLAY_TIME: build/rhythm-model.chunk.d.ts#RHYTHM_PLAY_TIME
+RHYTHM_PULSE: build/rhythm-model.chunk.d.ts#RHYTHM_PULSE
+RHYTHM_SIZES: build/rhythm-model.chunk.d.ts#RHYTHM_SIZES
+RHYTHM_WORDS: build/rhythm-model.chunk.d.ts#RHYTHM_WORDS
+type Rhythm: build/rhythm-model.chunk.d.ts#Rhythm
+type RhythmBeat: build/rhythm-model.chunk.d.ts#RhythmBeat
+type RhythmEvent: build/charts/rhythm.d.ts#RhythmEvent
+type RhythmFault: build/rhythm-model.chunk.d.ts#RhythmFault
+type RhythmFaultCode: build/rhythm-model.chunk.d.ts#RhythmFaultCode
+type RhythmGap: build/rhythm-model.chunk.d.ts#RhythmGap
+type RhythmLane: build/rhythm-model.chunk.d.ts#RhythmLane
+type RhythmLook: build/charts/rhythm.d.ts#RhythmLook
+type RhythmMark: build/rhythm-model.chunk.d.ts#RhythmMark
+type RhythmMount: build/charts/rhythm.d.ts#RhythmMount
+type RhythmMountInput: build/charts/rhythm.d.ts#RhythmMountInput
+type RhythmOptions: build/charts/rhythm.d.ts#RhythmOptions
+type RhythmPicked: build/charts/rhythm.d.ts#RhythmPicked
+type RhythmPicture: build/rhythm-model.chunk.d.ts#RhythmPicture
+type RhythmPlace: build/rhythm-model.chunk.d.ts#RhythmPlace
+type RhythmProps: build/charts/rhythm.d.ts#RhythmProps
+type RhythmRow: build/charts/rhythm.d.ts#RhythmRow
+type RhythmRows: build/charts/rhythm.d.ts#RhythmRows
+type RhythmTexts: build/rhythm-model.chunk.d.ts#RhythmTexts
+type RhythmTime: build/rhythm-model.chunk.d.ts#RhythmTime
+type RhythmView: build/charts/rhythm.d.ts#RhythmView
+type RhythmWindow: build/rhythm-model.chunk.d.ts#RhythmWindow
+type RhythmWords: build/rhythm-model.chunk.d.ts#RhythmWords
+type Rhythms: build/rhythm-model.chunk.d.ts#Rhythms
+checkRhythms: build/rhythm-model.chunk.d.ts#checkRhythms
+createRhythm: build/charts/rhythm.d.ts#createRhythm
+mountRhythm: build/charts/rhythm.d.ts#mountRhythm
+rhythmBeats: build/rhythm-model.chunk.d.ts#rhythmBeats
+rhythmGaps: build/rhythm-model.chunk.d.ts#rhythmGaps
+rhythmLevel: build/rhythm-model.chunk.d.ts#rhythmLevel
+rhythmMarks: build/rhythm-model.chunk.d.ts#rhythmMarks
+rhythmPassed: build/rhythm-model.chunk.d.ts#rhythmPassed
+rhythmPicture: build/rhythm-model.chunk.d.ts#rhythmPicture
+rhythmText: build/rhythm-model.chunk.d.ts#rhythmText
+rhythmTexts: build/rhythm-model.chunk.d.ts#rhythmTexts
+rhythmWindow: build/rhythm-model.chunk.d.ts#rhythmWindow
+rhythmX: build/rhythm-model.chunk.d.ts#rhythmX
+
 ## ./charts/rollout (build/charts/rollout.d.ts): names
 
 ROLLOUT_BINS: build/charts/rollout.d.ts#ROLLOUT_BINS
@@ -2441,46 +2611,46 @@ type ChartSpan: build/telemetry.chunk.d.ts#ChartSpan
 type ChartTelemetry: build/telemetry.chunk.d.ts#ChartTelemetry
 type ChartTracer: build/telemetry.chunk.d.ts#ChartTracer
 SELECTION_WORDS: build/selection.chunk.d.ts#SELECTION_WORDS
-SHAPE_TABLES: build/charts/table.d.ts#SHAPE_TABLES
-SHAPE_TABLE_FAULT_CODES: build/charts/table.d.ts#SHAPE_TABLE_FAULT_CODES
-SHAPE_TABLE_WORDS: build/charts/table.d.ts#SHAPE_TABLE_WORDS
+SHAPE_TABLES: build/shape-table-view.chunk.d.ts#SHAPE_TABLES
+SHAPE_TABLE_FAULT_CODES: build/shape-table-view.chunk.d.ts#SHAPE_TABLE_FAULT_CODES
+SHAPE_TABLE_WORDS: build/shape-table-view.chunk.d.ts#SHAPE_TABLE_WORDS
 type Selection: build/selection.chunk.d.ts#Selection
 type SelectionWords: build/selection.chunk.d.ts#SelectionWords
-type ShapeCell: build/charts/table.d.ts#ShapeCell
-type ShapeLink: build/charts/table.d.ts#ShapeLink
-type ShapePoint: build/charts/table.d.ts#ShapePoint
-type ShapeRecord: build/charts/table.d.ts#ShapeRecord
-type ShapeTable: build/charts/table.d.ts#ShapeTable
-type ShapeTableColumn: build/charts/table.d.ts#ShapeTableColumn
-type ShapeTableFault: build/charts/table.d.ts#ShapeTableFault
-type ShapeTableFaultCode: build/charts/table.d.ts#ShapeTableFaultCode
-type ShapeTableField: build/charts/table.d.ts#ShapeTableField
-type ShapeTableKind: build/charts/table.d.ts#ShapeTableKind
-type ShapeTableLook: build/charts/table.d.ts#ShapeTableLook
-type ShapeTableOptions: build/charts/table.d.ts#ShapeTableOptions
+type ShapeCell: build/shape-table-view.chunk.d.ts#ShapeCell
+type ShapeLink: build/shape-table-view.chunk.d.ts#ShapeLink
+type ShapePoint: build/shape-table-view.chunk.d.ts#ShapePoint
+type ShapeRecord: build/shape-table-view.chunk.d.ts#ShapeRecord
+type ShapeTable: build/shape-table-view.chunk.d.ts#ShapeTable
+type ShapeTableColumn: build/shape-table-view.chunk.d.ts#ShapeTableColumn
+type ShapeTableFault: build/shape-table-view.chunk.d.ts#ShapeTableFault
+type ShapeTableFaultCode: build/shape-table-view.chunk.d.ts#ShapeTableFaultCode
+type ShapeTableField: build/shape-table-view.chunk.d.ts#ShapeTableField
+type ShapeTableKind: build/shape-table-view.chunk.d.ts#ShapeTableKind
+type ShapeTableLook: build/shape-table-view.chunk.d.ts#ShapeTableLook
+type ShapeTableOptions: build/shape-table-view.chunk.d.ts#ShapeTableOptions
 type ShapeTableOrder: build/charts/table.d.ts#ShapeTableOrder
-type ShapeTablePart: build/charts/table.d.ts#ShapeTablePart
-type ShapeTablePartSpec: build/charts/table.d.ts#ShapeTablePartSpec
-type ShapeTableRow: build/charts/table.d.ts#ShapeTableRow
+type ShapeTablePart: build/shape-table-view.chunk.d.ts#ShapeTablePart
+type ShapeTablePartSpec: build/shape-table-view.chunk.d.ts#ShapeTablePartSpec
+type ShapeTableRow: build/shape-table-view.chunk.d.ts#ShapeTableRow
 type ShapeTableSort: build/charts/table.d.ts#ShapeTableSort
-type ShapeTableSpec: build/charts/table.d.ts#ShapeTableSpec
-type ShapeTableView: build/charts/table.d.ts#ShapeTableView
-type ShapeTableWords: build/charts/table.d.ts#ShapeTableWords
+type ShapeTableSpec: build/shape-table-view.chunk.d.ts#ShapeTableSpec
+type ShapeTableView: build/shape-table-view.chunk.d.ts#ShapeTableView
+type ShapeTableWords: build/shape-table-view.chunk.d.ts#ShapeTableWords
 type TableMount: build/charts/table.d.ts#TableMount
 type TableMountInput: build/charts/table.d.ts#TableMountInput
 type TableProps: build/charts/table.d.ts#TableProps
 type TableRows: build/charts/table.d.ts#TableRows
 createSelection: build/selection.chunk.d.ts#createSelection
-createShapeTable: build/charts/table.d.ts#createShapeTable
-isShapeLink: build/charts/table.d.ts#isShapeLink
+createShapeTable: build/shape-table-view.chunk.d.ts#createShapeTable
+isShapeLink: build/shape-table-view.chunk.d.ts#isShapeLink
 mountTable: build/charts/table.d.ts#mountTable
 nextShapeTableSort: build/charts/table.d.ts#nextShapeTableSort
-shapeCellText: build/charts/table.d.ts#shapeCellText
-shapeLinkHref: build/charts/table.d.ts#shapeLinkHref
-shapeLinkOf: build/charts/table.d.ts#shapeLinkOf
-shapeTableGaps: build/charts/table.d.ts#shapeTableGaps
+shapeCellText: build/shape-table-view.chunk.d.ts#shapeCellText
+shapeLinkHref: build/shape-table-view.chunk.d.ts#shapeLinkHref
+shapeLinkOf: build/shape-table-view.chunk.d.ts#shapeLinkOf
+shapeTableGaps: build/shape-table-view.chunk.d.ts#shapeTableGaps
 shapeTableRows: build/charts/table.d.ts#shapeTableRows
-tableOf: build/charts/table.d.ts#tableOf
+tableOf: build/shape-table-view.chunk.d.ts#tableOf
 
 ## ./charts/timeline (build/charts/timeline.d.ts): names
 
@@ -2674,6 +2844,8 @@ CAPACITY_SCENE_RECORD: build/catalog.d.ts#CAPACITY_SCENE_RECORD
 CHIPS_RECORD: build/charts/catalog.d.ts#CHIPS_RECORD
 DAG_RECORD: build/charts/catalog.d.ts#DAG_RECORD
 DOTS_RECORD: build/charts/catalog.d.ts#DOTS_RECORD
+ENTRY_PARTS: build/catalog.d.ts#ENTRY_PARTS
+ENTRY_SCENES: build/catalog.d.ts#ENTRY_SCENES
 FAN_RECORD: build/charts/catalog.d.ts#FAN_RECORD
 FLOOR_SCENE_RECORD: build/catalog.d.ts#FLOOR_SCENE_RECORD
 FLOW_RECORD: build/charts/catalog.d.ts#FLOW_RECORD
@@ -2691,6 +2863,7 @@ LINE_RECORD: build/charts/catalog.d.ts#LINE_RECORD
 ORBITS_SCENE_RECORD: build/catalog.d.ts#ORBITS_SCENE_RECORD
 QUEUE_RECORD: build/charts/catalog.d.ts#QUEUE_RECORD
 RANGES_RECORD: build/charts/catalog.d.ts#RANGES_RECORD
+RHYTHM_RECORD: build/charts/catalog.d.ts#RHYTHM_RECORD
 ROLLOUT_RECORD: build/charts/catalog.d.ts#ROLLOUT_RECORD
 SCENE_SHAPES: build/catalog.d.ts#SCENE_SHAPES
 SCRUBBER_SCENE_RECORD: build/catalog.d.ts#SCRUBBER_SCENE_RECORD
@@ -3640,6 +3813,12 @@ export declare const CAPACITY_SCENE_RECORD: {
     }];
   };
 };
+
+### build/catalog.d.ts#ENTRY_PARTS
+export declare const ENTRY_PARTS: Readonly<Record<string, string>>;
+
+### build/catalog.d.ts#ENTRY_SCENES
+export declare const ENTRY_SCENES: Readonly<Record<string, string>>;
 
 ### build/catalog.d.ts#FLOOR_SCENE_RECORD
 export declare const FLOOR_SCENE_RECORD: {
@@ -9844,6 +10023,167 @@ export declare const RANGES_RECORD: {
   };
 };
 
+### build/charts/catalog.d.ts#RHYTHM_RECORD
+export declare const RHYTHM_RECORD: {
+  readonly id: "chart.rhythm";
+  readonly version: "1.0.0";
+  readonly kind: "chart";
+  readonly places: readonly ["page"];
+  readonly title: "Rhythms";
+  readonly hint: "Beats against beats in one loop, for example 3 against 4. Each time is an exact fraction, and a zoom shows the next subdivisions.";
+  readonly icon: readonly ["M3 8h18", "M3 16h18", "M5 8h.01", "M11 8h.01", "M17 8h.01", "M5 16h.01", "M9 16h.01", "M13 16h.01", "M17 16h.01"];
+  readonly layer: "chart";
+  readonly order: 32;
+  readonly accepts: readonly [{
+    readonly shape: "categories";
+    readonly min: 1;
+  }];
+  readonly props: {
+    readonly $schema: "https://json-schema.org/draft/2020-12/schema";
+    readonly type: "object";
+    readonly additionalProperties: false;
+    readonly properties: {
+      readonly label: {
+        readonly type: "string";
+        readonly minLength: 1;
+        readonly description: "The name of the chart for a person who does not see it.";
+      };
+      readonly loop: {
+        readonly type: "number";
+        readonly exclusiveMinimum: 0;
+        readonly description: "The time of one loop, in seconds. With no value, each time is only a part of the loop.";
+      };
+    };
+  };
+  readonly actions: readonly [{
+    readonly event: "pick";
+    readonly payload: {
+      readonly type: "object";
+      readonly additionalProperties: false;
+      readonly required: readonly ["name", "place"];
+      readonly properties: {
+        readonly name: {
+          readonly type: readonly ["string", "null"];
+        };
+        readonly place: {
+          readonly type: readonly ["string", "null"];
+        };
+      };
+    };
+    readonly says: "A person chose a mark, or left the chart.";
+  }, {
+    readonly event: "beat";
+    readonly payload: {
+      readonly type: "object";
+      readonly additionalProperties: false;
+      readonly required: readonly ["names", "place"];
+      readonly properties: {
+        readonly names: {
+          readonly type: "array";
+          readonly items: {
+            readonly type: "string";
+          };
+        };
+        readonly place: {
+          readonly type: "string";
+        };
+      };
+    };
+    readonly says: "The player went through a beat.";
+  }];
+  readonly module: {
+    readonly href: "/shared/visuals/charts/rhythm.js";
+    readonly export: "mountRhythm";
+  };
+  readonly fits: readonly [{
+    readonly words: readonly ["rhythm", "rhythms", "polyrhythm", "beats", "beat"];
+    readonly weight: 3;
+  }, {
+    readonly words: readonly ["loop", "period", "cycle", "against", "subdivision"];
+    readonly weight: 2;
+  }];
+  readonly preview: {
+    readonly props: {
+      readonly label: "Three beats against four";
+      readonly loop: 2;
+    };
+    readonly rows: {
+      readonly items: readonly [{
+        readonly name: "Right hand";
+        readonly value: 3;
+      }, {
+        readonly name: "Left hand";
+        readonly value: 4;
+      }];
+    };
+  };
+  readonly tests: {
+    readonly fit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly items: readonly [{
+          readonly name: "Pulse";
+          readonly value: 1;
+        }];
+      };
+    }, {
+      readonly props: {
+        readonly label: "Five against seven";
+        readonly loop: 3.5;
+      };
+      readonly rows: {
+        readonly items: readonly [{
+          readonly name: "Bell";
+          readonly value: 5;
+        }, {
+          readonly name: "Drum";
+          readonly value: 7;
+        }];
+      };
+    }];
+    readonly misfit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly items: readonly [{
+          readonly name: "Bell";
+          readonly value: "five";
+        }];
+      };
+      readonly field: "/rows/items/0/value";
+    }, {
+      readonly props: {};
+      readonly rows: {
+        readonly items: readonly [{
+          readonly value: 3;
+        }];
+      };
+      readonly field: "/rows/items/0/name";
+    }, {
+      readonly props: {
+        readonly loop: 0;
+      };
+      readonly rows: {
+        readonly items: readonly [{
+          readonly name: "Bell";
+          readonly value: 5;
+        }];
+      };
+      readonly field: "/props/loop";
+    }, {
+      readonly props: {
+        readonly colour: "red";
+      };
+      readonly rows: {
+        readonly items: readonly [{
+          readonly name: "Bell";
+          readonly value: 5;
+        }];
+      };
+      readonly field: "/props/colour";
+    }];
+  };
+};
+
 ### build/charts/catalog.d.ts#ROLLOUT_RECORD
 export declare const ROLLOUT_RECORD: {
   readonly id: "chart.rollout";
@@ -10957,13 +11297,16 @@ interface DotsLook extends DotsAxisOptions {
 type DotsMount = ChartMount<DotsRunRows, DotsProps>;
 
 ### build/charts/dots.d.ts#DotsMountInput
-type DotsMountInput = ChartMountInput<DotsProps, DotsRunRows, (event: "pick", payload: DotsPicked) => void>;
+interface DotsMountInput extends ChartMountInput<DotsProps, DotsRunRows, (event: "pick", payload: DotsPicked) => void> {
+  readonly selection?: ChartSelection<DotsRunRow> | undefined;
+}
 
 ### build/charts/dots.d.ts#DotsOptions
 interface DotsOptions extends DotsLook {
   readonly label: string;
   readonly data: Dots;
   readonly onDot?: ((index: number | undefined) => void) | undefined;
+  readonly selection?: ChartSelection<DotsItem> | undefined;
   readonly logger?: ChartLogger | undefined;
   readonly telemetry?: ChartTelemetry | undefined;
 }
@@ -11424,6 +11767,7 @@ interface FlowMountInput {
   readonly emit?: ((event: "pick", payload: FlowPicked) => void) | undefined;
   readonly logger?: ChartLogger | undefined;
   readonly telemetry?: ChartTelemetry | undefined;
+  readonly selection?: ChartSelection<FlowLink> | undefined;
 }
 
 ### build/charts/flow.d.ts#FlowNode
@@ -11477,6 +11821,7 @@ interface FlowViewOptions extends FlowLook {
   readonly logger?: ChartLogger | undefined;
   readonly telemetry?: ChartTelemetry | undefined;
   readonly onLink?: ((index: number | undefined) => void) | undefined;
+  readonly selection?: ChartSelection<FlowLink> | undefined;
 }
 
 ### build/charts/flow.d.ts#FlowWords
@@ -11517,6 +11862,55 @@ export declare function flowText(model: FlowModel, format: (amount: number) => s
 
 ### build/charts/flow.d.ts#mountFlow
 export declare function mountFlow(element: HTMLElement, input: FlowMountInput): FlowMount;
+
+### build/charts/forms.d.ts#ChartForm
+type ChartForm = "chart" | "table";
+
+### build/charts/forms.d.ts#ChartForms
+interface ChartForms<Rows, Props> {
+  readonly element: HTMLElement;
+  form(): ChartForm;
+  setForm(form: ChartForm): void;
+  update(rows: Rows | null | undefined, props?: Props | null): void;
+  destroy(): void;
+}
+
+### build/charts/forms.d.ts#ChartFormsInput
+interface ChartFormsInput<Rows, Props> {
+  readonly rows?: Rows | null | undefined;
+  readonly props?: Props | null | undefined;
+  readonly logger?: ChartLogger | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
+}
+
+### build/charts/forms.d.ts#ChartFormsOptions
+interface ChartFormsOptions<Rows, Props, Input extends ChartFormsInput<Rows, Props>> {
+  readonly mount: (element: HTMLElement, input: Input) => {
+    update(rows: Rows | null | undefined, props?: Props | null): void;
+    destroy(): void;
+  };
+  readonly input: Input;
+  readonly shape: string;
+  readonly form?: ChartForm | undefined;
+  readonly label?: string | undefined;
+  readonly cell?: ShapeTableOptions["cell"];
+  readonly read?: ShapeTableOptions["read"];
+  readonly words?: Partial<FormsWords> | undefined;
+  readonly onForm?: ((form: ChartForm) => void) | undefined;
+}
+
+### build/charts/forms.d.ts#FORMS_WORDS
+export declare const FORMS_WORDS: FormsWords;
+
+### build/charts/forms.d.ts#FormsWords
+interface FormsWords {
+  readonly chart: string;
+  readonly table: string;
+  readonly group: (label: string) => string;
+}
+
+### build/charts/forms.d.ts#mountForms
+export declare function mountForms<Rows, Props, Input extends ChartFormsInput<Rows, Props>>(container: HTMLElement, options: ChartFormsOptions<Rows, Props, Input>): ChartForms<Rows, Props>;
 
 ### build/charts/graph-routes.d.ts#GRAPH_ROUTES_NAME
 export declare const GRAPH_ROUTES_NAME = "visuals-graph-corners";
@@ -11623,6 +12017,7 @@ interface GraphMountInput<Rows> {
   readonly logger?: ChartLogger | undefined;
   readonly router?: GraphLayoutOptions["router"];
   readonly telemetry?: ChartTelemetry | undefined;
+  readonly selection?: ChartSelection<GraphRow> | undefined;
 }
 
 ### build/charts/graph.d.ts#GraphNodePicture
@@ -11656,6 +12051,7 @@ interface GraphOptions extends GraphLook {
   readonly logger?: ChartLogger | undefined;
   readonly telemetry?: ChartTelemetry | undefined;
   readonly onNode?: ((index: number | undefined) => void) | undefined;
+  readonly selection?: ChartSelection<GraphRow> | undefined;
 }
 
 ### build/charts/graph.d.ts#GraphPicked
@@ -11693,6 +12089,9 @@ interface GraphProps {
   readonly label?: string | undefined;
   readonly direction?: GraphDirection | undefined;
 }
+
+### build/charts/graph.d.ts#GraphRow
+type GraphRow = GraphInput["data"]["nodes"][number];
 
 ### build/charts/graph.d.ts#GraphShape
 type GraphShape = "graph" | "tree";
@@ -11870,6 +12269,7 @@ interface HeatMountInput {
   readonly emit?: ((...event: HeatEvent) => void) | undefined;
   readonly logger?: ChartLogger | undefined;
   readonly telemetry?: ChartTelemetry | undefined;
+  readonly selection?: ChartSelection<HeatItem> | undefined;
 }
 
 ### build/charts/heat.d.ts#HeatOptions
@@ -11879,6 +12279,7 @@ interface HeatOptions extends HeatLook {
   readonly words?: Partial<HeatWords> | undefined;
   readonly onCell?: ((cell: HeatPick | undefined) => void) | undefined;
   readonly onSelect?: ((cell: HeatPick) => void) | undefined;
+  readonly selection?: ChartSelection<HeatItem> | undefined;
   readonly logger?: ChartLogger | undefined;
   readonly telemetry?: ChartTelemetry | undefined;
 }
@@ -12137,6 +12538,7 @@ interface LanesMountInput {
   readonly emit?: ((event: "pick", payload: LanesPicked) => void) | undefined;
   readonly logger?: ChartLogger | undefined;
   readonly telemetry?: ChartTelemetry | undefined;
+  readonly selection?: ChartSelection<SpanRow> | undefined;
 }
 
 ### build/charts/lanes.d.ts#LanesOptions
@@ -12145,6 +12547,7 @@ interface LanesOptions extends LanesLook {
   readonly lanes: Lanes;
   readonly words?: Partial<LanesWords> | undefined;
   readonly onBar?: ((index: number | undefined, id: string | undefined) => void) | undefined;
+  readonly selection?: ChartSelection<LaneBar> | undefined;
   readonly telemetry?: ChartTelemetry | undefined;
   readonly logger?: ChartLogger | undefined;
 }
@@ -12843,6 +13246,78 @@ export declare function rangeText(data: RangeCards, format?: RangeFormat, words?
 ### build/charts/ranges.d.ts#rangeValuesText
 export declare function rangeValuesText(range: RangeValueTexts | undefined, words?: RangeWords): string;
 
+### build/charts/rhythm.d.ts#RhythmEvent
+type RhythmEvent = [event: "pick", payload: RhythmPicked] | [event: "beat", payload: {
+  readonly names: readonly string[];
+  readonly place: string;
+}];
+
+### build/charts/rhythm.d.ts#RhythmLook
+interface RhythmLook {
+  readonly label?: string | undefined;
+}
+
+### build/charts/rhythm.d.ts#RhythmMount
+type RhythmMount = ChartMount<RhythmRows, RhythmProps>;
+
+### build/charts/rhythm.d.ts#RhythmMountInput
+type RhythmMountInput = ChartMountInput<RhythmProps, RhythmRows, (...event: RhythmEvent) => void>;
+
+### build/charts/rhythm.d.ts#RhythmOptions
+interface RhythmOptions extends RhythmLook {
+  readonly label: string;
+  readonly data: Rhythms;
+  readonly words?: Partial<RhythmWords> | undefined;
+  readonly onMark?: ((mark: RhythmMark | undefined) => void) | undefined;
+  readonly onBeat?: ((beat: RhythmBeat) => void) | undefined;
+  readonly logger?: ChartLogger | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
+}
+
+### build/charts/rhythm.d.ts#RhythmPicked
+interface RhythmPicked {
+  readonly name: string | null;
+  readonly place: string | null;
+}
+
+### build/charts/rhythm.d.ts#RhythmProps
+interface RhythmProps {
+  readonly label?: string | undefined;
+  readonly loop?: number | undefined;
+}
+
+### build/charts/rhythm.d.ts#RhythmRow
+interface RhythmRow {
+  readonly name: string;
+  readonly value: number;
+}
+
+### build/charts/rhythm.d.ts#RhythmRows
+interface RhythmRows {
+  readonly items: readonly RhythmRow[];
+}
+
+### build/charts/rhythm.d.ts#RhythmView
+interface RhythmView {
+  readonly element: HTMLElement;
+  data(): Rhythms;
+  faults(): readonly RhythmFault[];
+  setData(data: Rhythms, look?: RhythmLook): void;
+  window(): RhythmWindow;
+  setWindow(window: RhythmWindow): void;
+  mark(): RhythmMark | undefined;
+  playing(): boolean;
+  play(): void;
+  pause(): void;
+  dispose(): void;
+}
+
+### build/charts/rhythm.d.ts#createRhythm
+export declare function createRhythm(container: HTMLElement, options: RhythmOptions): RhythmView;
+
+### build/charts/rhythm.d.ts#mountRhythm
+export declare function mountRhythm(element: HTMLElement, input: RhythmMountInput): RhythmMount;
+
 ### build/charts/rollout.d.ts#ROLLOUT_BINS
 export declare const ROLLOUT_BINS = 36;
 
@@ -13116,156 +13591,16 @@ export declare function tickForward<S>(process: TickProcess<S>, place: TickPlace
 ### build/charts/stepper.d.ts#tickStart
 export declare function tickStart<S>(process: TickProcess<S>): TickPlace<S>;
 
-### build/charts/table.d.ts#SHAPE_TABLES
-export declare const SHAPE_TABLES: Readonly<Record<string, ShapeTableSpec>>;
-
-### build/charts/table.d.ts#SHAPE_TABLE_FAULT_CODES
-export declare const SHAPE_TABLE_FAULT_CODES: readonly ["shape", "data", "part", "row"];
-
-### build/charts/table.d.ts#SHAPE_TABLE_WORDS
-export declare const SHAPE_TABLE_WORDS: ShapeTableWords;
-
-### build/charts/table.d.ts#ShapeCell
-type ShapeCell = string | number | boolean | ShapePoint | ShapeLink | null;
-
-### build/charts/table.d.ts#ShapeLink
-interface ShapeLink {
-  readonly href: string;
-  readonly text: string;
-}
-
-### build/charts/table.d.ts#ShapePoint
-interface ShapePoint {
-  readonly lat: number;
-  readonly lon: number;
-}
-
-### build/charts/table.d.ts#ShapeRecord
-interface ShapeRecord {
-  readonly id: string;
-  readonly parts: readonly {
-    readonly name: string;
-    readonly optional?: boolean;
-    readonly fields: readonly {
-      readonly name: string;
-      readonly kind: string;
-      readonly optional?: boolean;
-    }[];
-  }[];
-}
-
-### build/charts/table.d.ts#ShapeTable
-interface ShapeTable {
-  readonly shape: string;
-  readonly title: string;
-  readonly parts: readonly ShapeTablePart[];
-  readonly faults: readonly ShapeTableFault[];
-}
-
-### build/charts/table.d.ts#ShapeTableColumn
-interface ShapeTableColumn {
-  readonly field: string;
-  readonly name: string;
-  readonly kind: ShapeTableKind;
-}
-
-### build/charts/table.d.ts#ShapeTableFault
-interface ShapeTableFault {
-  readonly code: ShapeTableFaultCode;
-  readonly part: string;
-  readonly message: string;
-}
-
-### build/charts/table.d.ts#ShapeTableFaultCode
-type ShapeTableFaultCode = (typeof SHAPE_TABLE_FAULT_CODES)[number];
-
-### build/charts/table.d.ts#ShapeTableField
-interface ShapeTableField {
-  readonly field: string;
-  readonly name: string;
-  readonly kind: ShapeTableKind;
-  readonly optional?: boolean;
-  readonly extra?: boolean;
-}
-
-### build/charts/table.d.ts#ShapeTableKind
-type ShapeTableKind = "number" | "text" | "key" | "time" | "point" | "link" | "value";
-
-### build/charts/table.d.ts#ShapeTableLook
-interface ShapeTableLook {
-  readonly shape?: string | undefined;
-  readonly label?: string | undefined;
-}
-
-### build/charts/table.d.ts#ShapeTableOptions
-interface ShapeTableOptions {
-  readonly shape: string;
-  readonly data: unknown;
-  readonly label: string;
-  readonly cell?: ((value: ShapeCell, column: ShapeTableColumn) => string | undefined) | undefined;
-  readonly read?: ((shape: string, data: unknown) => ShapeTable) | undefined;
-  readonly words?: Partial<ShapeTableWords> | undefined;
-  readonly selection?: ChartSelection<ShapeTableRow> | undefined;
-  readonly sortable?: boolean | undefined;
-  readonly filterable?: boolean | undefined;
-  readonly telemetry?: ChartTelemetry | undefined;
-}
-
 ### build/charts/table.d.ts#ShapeTableOrder
 interface ShapeTableOrder {
   readonly sort?: ShapeTableSort | undefined;
   readonly filter?: string | undefined;
 }
 
-### build/charts/table.d.ts#ShapeTablePart
-interface ShapeTablePart {
-  readonly name: string;
-  readonly title: string;
-  readonly columns: readonly ShapeTableColumn[];
-  readonly rows: readonly (readonly ShapeCell[])[];
-}
-
-### build/charts/table.d.ts#ShapeTablePartSpec
-interface ShapeTablePartSpec {
-  readonly name: string;
-  readonly title: string;
-  readonly optional?: boolean;
-  readonly columns: readonly ShapeTableField[];
-}
-
-### build/charts/table.d.ts#ShapeTableRow
-interface ShapeTableRow {
-  readonly part: string;
-  readonly cells: readonly ShapeCell[];
-}
-
 ### build/charts/table.d.ts#ShapeTableSort
 interface ShapeTableSort {
   readonly field: string;
   readonly descending?: boolean | undefined;
-}
-
-### build/charts/table.d.ts#ShapeTableSpec
-interface ShapeTableSpec {
-  readonly title: string;
-  readonly parts: readonly ShapeTablePartSpec[];
-}
-
-### build/charts/table.d.ts#ShapeTableView
-interface ShapeTableView {
-  readonly element: HTMLElement;
-  table(): ShapeTable;
-  setData(data: unknown, look?: ShapeTableLook): void;
-  dispose(): void;
-}
-
-### build/charts/table.d.ts#ShapeTableWords
-interface ShapeTableWords {
-  readonly item: (name: string, title: string) => string;
-  readonly empty: string;
-  readonly fault: (message: string) => string;
-  readonly filter: string;
-  readonly found: (kept: number, total: number) => string;
 }
 
 ### build/charts/table.d.ts#TableMount
@@ -13286,35 +13621,14 @@ interface TableRows {
   readonly rows: readonly Readonly<Record<string, unknown>>[];
 }
 
-### build/charts/table.d.ts#createShapeTable
-export declare function createShapeTable(container: HTMLElement, options: ShapeTableOptions): ShapeTableView;
-
-### build/charts/table.d.ts#isShapeLink
-export declare const isShapeLink: (cell: ShapeCell) => cell is ShapeLink;
-
 ### build/charts/table.d.ts#mountTable
 export declare function mountTable(element: HTMLElement, input: TableMountInput): TableMount;
 
 ### build/charts/table.d.ts#nextShapeTableSort
 export declare function nextShapeTableSort(sort: ShapeTableSort | undefined, field: string): ShapeTableSort | undefined;
 
-### build/charts/table.d.ts#shapeCellText
-export declare function shapeCellText(cell: ShapeCell, column: ShapeTableColumn): string;
-
-### build/charts/table.d.ts#shapeLinkHref
-export declare function shapeLinkHref(value: unknown): string | undefined;
-
-### build/charts/table.d.ts#shapeLinkOf
-export declare function shapeLinkOf(value: unknown): ShapeLink | undefined;
-
-### build/charts/table.d.ts#shapeTableGaps
-export declare function shapeTableGaps(shapes: readonly ShapeRecord[]): readonly string[];
-
 ### build/charts/table.d.ts#shapeTableRows
 export declare function shapeTableRows(part: ShapeTablePart, order?: ShapeTableOrder, text?: (cell: ShapeCell, column: ShapeTableColumn) => string): readonly number[];
-
-### build/charts/table.d.ts#tableOf
-export declare function tableOf(shape: string, data: unknown, known?: ShapeTableSpec | undefined): ShapeTable;
 
 ### build/charts/timeline.d.ts#RowTimes
 interface RowTimes {
@@ -14161,6 +14475,115 @@ export declare function pointerUp(pointers: Pointers, id: number, at: Point, lim
 
 ### build/graph.d.ts#stackPictureContents
 export declare function stackPictureContents<P, T>(contents: readonly [PictureContent<P, T>, ...PictureContent<P, T>[]]): PictureContent<P, T>;
+
+### build/graph/rhythm.d.ts#BoxRhythm
+interface BoxRhythm {
+  readonly id: string;
+  readonly beats: number;
+  readonly times: readonly RhythmTime[];
+}
+
+### build/graph/rhythm.d.ts#PictureBeats
+type PictureBeats = Readonly<Record<string, number>>;
+
+### build/graph/rhythm.d.ts#PictureRhythms
+interface PictureRhythms {
+  readonly boxes: readonly BoxRhythm[];
+  readonly routes: readonly RouteRhythm[];
+}
+
+### build/graph/rhythm.d.ts#RHYTHM_LANE
+export declare const RHYTHM_LANE: {
+  readonly width: 48;
+  readonly height: 32;
+  readonly inset: 10;
+  readonly beat: 3;
+  readonly least: 8;
+  readonly closer: 120;
+  readonly fine: 12;
+  readonly apart: 40;
+  readonly texts: 96;
+  readonly letter: 11;
+};
+
+### build/graph/rhythm.d.ts#RhythmGraph
+interface RhythmGraph {
+  readonly boxes: readonly string[];
+  readonly routes: readonly RhythmRoute[];
+  readonly beats: PictureBeats;
+  readonly loop?: number | undefined;
+}
+
+### build/graph/rhythm.d.ts#RhythmLayer
+interface RhythmLayer<T> extends PictureContent<never, T> {
+  on(): boolean;
+  setOn(on: boolean): void;
+  setPicture(picture: LayoutPicture, beats?: PictureBeats): void;
+  rhythms(): PictureRhythms;
+  faults(): readonly ChartOmission[];
+  text(nameOf?: (id: string) => string): string;
+}
+
+### build/graph/rhythm.d.ts#RhythmLayerColors
+interface RhythmLayerColors {
+  readonly beat: string;
+  readonly shared: string;
+}
+
+### build/graph/rhythm.d.ts#RhythmLayerOptions
+interface RhythmLayerOptions<T extends PictureTheme> {
+  readonly beats: PictureBeats;
+  readonly loop?: number | undefined;
+  readonly on?: boolean | undefined;
+  readonly colors?: ((theme: T) => RhythmLayerColors) | undefined;
+  readonly label?: string | undefined;
+  readonly logger?: ChartLogger | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
+}
+
+### build/graph/rhythm.d.ts#RhythmPaintState
+interface RhythmPaintState {
+  readonly zoom: number;
+  readonly visible: Rect;
+  readonly place?: number | undefined;
+  readonly loop: number;
+}
+
+### build/graph/rhythm.d.ts#RhythmRoute
+type RhythmRoute = Pick<PictureRoute, "id" | "source" | "target">;
+
+### build/graph/rhythm.d.ts#RouteRhythm
+interface RouteRhythm extends RhythmRoute {
+  readonly shared: readonly RhythmTime[];
+}
+
+### build/graph/rhythm.d.ts#SHARED_BEAT_COLOR
+export declare const SHARED_BEAT_COLOR = "#d95f02";
+
+### build/graph/rhythm.d.ts#beatPulse
+export declare function beatPulse(place: number, at: number, loop?: number): number;
+
+### build/graph/rhythm.d.ts#checkPictureRhythms
+export declare function checkPictureRhythms({ boxes, beats, loop }: RhythmGraph): readonly ChartOmission[];
+
+### build/graph/rhythm.d.ts#createRhythmLayer
+export declare function createRhythmLayer<T extends PictureTheme>(picture: LayoutPicture, options: RhythmLayerOptions<T>): RhythmLayer<T>;
+
+### build/graph/rhythm.d.ts#nextBeat
+export declare function nextBeat(place: number, times: readonly number[], loop?: number): number | undefined;
+
+### build/graph/rhythm.d.ts#pictureRhythmText
+export declare function pictureRhythmText({ boxes, routes }: PictureRhythms, nameOf?: (id: string) => string): string;
+
+### build/graph/rhythm.d.ts#pictureRhythms
+export declare function pictureRhythms({ boxes, routes, beats, loop }: RhythmGraph): PictureRhythms;
+
+### build/graph/rhythm.d.ts#rhythmShapes
+export declare function rhythmShapes(index: PictureIndex, rhythms: PictureRhythms, theme: PictureTheme, colors: RhythmLayerColors, state: RhythmPaintState): {
+  readonly shapes: readonly PaintShape[];
+  readonly active: boolean;
+  readonly times: readonly number[];
+};
 
 ### build/highlight.chunk.d.ts#CLICK_DISTANCE
 declare const CLICK_DISTANCE = 4;
@@ -16512,6 +16935,186 @@ declare function spanPart(span: TimeSpan, at: number): number;
 ### build/replay.chunk.d.ts#spanTime
 declare function spanTime(span: TimeSpan, part: number): number;
 
+### build/rhythm-model.chunk.d.ts#RHYTHM_FAULT_CODES
+declare const RHYTHM_FAULT_CODES: readonly ["count", "name", "beats", "loop"];
+
+### build/rhythm-model.chunk.d.ts#RHYTHM_LIMITS
+declare const RHYTHM_LIMITS: {
+  readonly parts: number;
+  readonly beats: number;
+  readonly span: number;
+};
+
+### build/rhythm-model.chunk.d.ts#RHYTHM_LOOP
+declare const RHYTHM_LOOP: RhythmWindow;
+
+### build/rhythm-model.chunk.d.ts#RHYTHM_PLAY_TIME
+declare const RHYTHM_PLAY_TIME = 4;
+
+### build/rhythm-model.chunk.d.ts#RHYTHM_PULSE
+declare const RHYTHM_PULSE = 180;
+
+### build/rhythm-model.chunk.d.ts#RHYTHM_SIZES
+declare const RHYTHM_SIZES: {
+  readonly lane: 64;
+  readonly line: 34;
+  readonly beat: 6;
+  readonly gap: 28;
+  readonly letter: 7.5;
+};
+
+### build/rhythm-model.chunk.d.ts#RHYTHM_WORDS
+declare const RHYTHM_WORDS: RhythmWords;
+
+### build/rhythm-model.chunk.d.ts#Rhythm
+interface Rhythm {
+  readonly name: string;
+  readonly beats: number;
+}
+
+### build/rhythm-model.chunk.d.ts#RhythmBeat
+interface RhythmBeat extends RhythmTime {
+  readonly parts: readonly number[];
+}
+
+### build/rhythm-model.chunk.d.ts#RhythmFault
+interface RhythmFault extends ChartOmission {
+  readonly code: RhythmFaultCode;
+}
+
+### build/rhythm-model.chunk.d.ts#RhythmFaultCode
+type RhythmFaultCode = (typeof RHYTHM_FAULT_CODES)[number];
+
+### build/rhythm-model.chunk.d.ts#RhythmGap
+interface RhythmGap extends RhythmTime {
+  readonly part: number;
+  readonly beat: number;
+  readonly side: "same" | "before" | "after";
+}
+
+### build/rhythm-model.chunk.d.ts#RhythmLane
+interface RhythmLane {
+  readonly part: number;
+  readonly top: number;
+  readonly y: number;
+  readonly level: number;
+  readonly marks: readonly RhythmPlace[];
+}
+
+### build/rhythm-model.chunk.d.ts#RhythmMark
+interface RhythmMark extends RhythmTime {
+  readonly part: number;
+  readonly beat: number;
+  readonly inside: string;
+  readonly level: number;
+  readonly same: readonly number[];
+}
+
+### build/rhythm-model.chunk.d.ts#RhythmPicture
+interface RhythmPicture {
+  readonly width: number;
+  readonly height: number;
+  readonly plot: Rect;
+  readonly window: RhythmWindow;
+  readonly lanes: readonly RhythmLane[];
+  readonly shared: readonly {
+    readonly beat: RhythmBeat;
+    readonly x: number;
+  }[];
+  readonly ticks: readonly ChartTick[];
+}
+
+### build/rhythm-model.chunk.d.ts#RhythmPlace
+interface RhythmPlace {
+  readonly mark: RhythmMark;
+  readonly x: number;
+  readonly label?: string | undefined;
+}
+
+### build/rhythm-model.chunk.d.ts#RhythmTexts
+interface RhythmTexts {
+  readonly rhythm: string;
+  readonly mark: string;
+  readonly time: string;
+  readonly gaps: readonly string[];
+}
+
+### build/rhythm-model.chunk.d.ts#RhythmTime
+interface RhythmTime {
+  readonly exact: string;
+  readonly at: number;
+  readonly seconds?: string | undefined;
+  readonly time?: number | undefined;
+}
+
+### build/rhythm-model.chunk.d.ts#RhythmWindow
+interface RhythmWindow {
+  readonly from: number;
+  readonly to: number;
+}
+
+### build/rhythm-model.chunk.d.ts#RhythmWords
+interface RhythmWords extends ChartWords {
+  readonly beat: string;
+  readonly shared: string;
+  readonly subdivision: string;
+  readonly play: string;
+  readonly pause: string;
+  readonly closer: string;
+  readonly wider: string;
+  readonly earlier: string;
+  readonly later: string;
+  readonly all: string;
+  readonly table: string;
+  readonly columns: readonly [rhythm: string, mark: string, place: string, time: string, same: string];
+  readonly beats: (count: number) => string;
+  readonly mark: (beat: number, beats: number, inside: string) => string;
+  readonly time: (exact: string, seconds: string | undefined) => string;
+  readonly seconds: (exact: string, near: number) => string;
+  readonly gap: (side: RhythmGap["side"], distance: string, beat: number, name: string) => string;
+  readonly together: (count: number, places: readonly string[]) => string;
+  readonly window: (from: string, to: string) => string;
+}
+
+### build/rhythm-model.chunk.d.ts#Rhythms
+interface Rhythms {
+  readonly parts: readonly Rhythm[];
+  readonly loop?: number | undefined;
+}
+
+### build/rhythm-model.chunk.d.ts#checkRhythms
+declare function checkRhythms({ parts, loop }: Rhythms): readonly RhythmFault[];
+
+### build/rhythm-model.chunk.d.ts#rhythmBeats
+declare function rhythmBeats(data: Rhythms): readonly RhythmBeat[];
+
+### build/rhythm-model.chunk.d.ts#rhythmGaps
+declare function rhythmGaps(data: Rhythms, mark: Pick<RhythmMark, "part" | "beat" | "inside">): readonly RhythmGap[];
+
+### build/rhythm-model.chunk.d.ts#rhythmLevel
+declare function rhythmLevel(beats: number, { from, to }: RhythmWindow, width: number): number;
+
+### build/rhythm-model.chunk.d.ts#rhythmMarks
+declare function rhythmMarks(data: Rhythms, part: number, level?: number, { from, to }?: RhythmWindow): readonly RhythmMark[];
+
+### build/rhythm-model.chunk.d.ts#rhythmPassed
+declare function rhythmPassed(beats: readonly RhythmBeat[], from: number, to: number): readonly RhythmBeat[];
+
+### build/rhythm-model.chunk.d.ts#rhythmPicture
+declare function rhythmPicture(data: Rhythms, width: number, window?: RhythmWindow): RhythmPicture;
+
+### build/rhythm-model.chunk.d.ts#rhythmText
+declare function rhythmText(data: Rhythms, words?: RhythmWords): string;
+
+### build/rhythm-model.chunk.d.ts#rhythmTexts
+declare function rhythmTexts(data: Rhythms, mark: RhythmMark, words?: RhythmWords): RhythmTexts;
+
+### build/rhythm-model.chunk.d.ts#rhythmWindow
+declare function rhythmWindow(middle: number, span: number): RhythmWindow;
+
+### build/rhythm-model.chunk.d.ts#rhythmX
+declare const rhythmX: ({ plot, window: { from, to } }: Pick<RhythmPicture, "plot" | "window">, at: number) => number;
+
 ### build/scenes/capacity.d.ts#CapacitySceneProps
 interface CapacitySceneProps extends SceneProps {
   readonly view?: "tilt" | "front" | undefined;
@@ -16724,6 +17327,167 @@ interface SelectionWords {
 
 ### build/selection.chunk.d.ts#createSelection
 declare function createSelection(keys?: Iterable<string>): Selection;
+
+### build/shape-table-view.chunk.d.ts#SHAPE_TABLES
+declare const SHAPE_TABLES: Readonly<Record<string, ShapeTableSpec>>;
+
+### build/shape-table-view.chunk.d.ts#SHAPE_TABLE_FAULT_CODES
+declare const SHAPE_TABLE_FAULT_CODES: readonly ["shape", "data", "part", "row"];
+
+### build/shape-table-view.chunk.d.ts#SHAPE_TABLE_WORDS
+declare const SHAPE_TABLE_WORDS: ShapeTableWords;
+
+### build/shape-table-view.chunk.d.ts#ShapeCell
+type ShapeCell = string | number | boolean | ShapePoint | ShapeLink | null;
+
+### build/shape-table-view.chunk.d.ts#ShapeLink
+interface ShapeLink {
+  readonly href: string;
+  readonly text: string;
+}
+
+### build/shape-table-view.chunk.d.ts#ShapePoint
+interface ShapePoint {
+  readonly lat: number;
+  readonly lon: number;
+}
+
+### build/shape-table-view.chunk.d.ts#ShapeRecord
+interface ShapeRecord {
+  readonly id: string;
+  readonly parts: readonly {
+    readonly name: string;
+    readonly optional?: boolean;
+    readonly fields: readonly {
+      readonly name: string;
+      readonly kind: string;
+      readonly optional?: boolean;
+    }[];
+  }[];
+}
+
+### build/shape-table-view.chunk.d.ts#ShapeTable
+interface ShapeTable {
+  readonly shape: string;
+  readonly title: string;
+  readonly parts: readonly ShapeTablePart[];
+  readonly faults: readonly ShapeTableFault[];
+}
+
+### build/shape-table-view.chunk.d.ts#ShapeTableColumn
+interface ShapeTableColumn {
+  readonly field: string;
+  readonly name: string;
+  readonly kind: ShapeTableKind;
+}
+
+### build/shape-table-view.chunk.d.ts#ShapeTableFault
+interface ShapeTableFault {
+  readonly code: ShapeTableFaultCode;
+  readonly part: string;
+  readonly message: string;
+}
+
+### build/shape-table-view.chunk.d.ts#ShapeTableFaultCode
+type ShapeTableFaultCode = (typeof SHAPE_TABLE_FAULT_CODES)[number];
+
+### build/shape-table-view.chunk.d.ts#ShapeTableField
+interface ShapeTableField {
+  readonly field: string;
+  readonly name: string;
+  readonly kind: ShapeTableKind;
+  readonly optional?: boolean;
+  readonly extra?: boolean;
+}
+
+### build/shape-table-view.chunk.d.ts#ShapeTableKind
+type ShapeTableKind = "number" | "text" | "key" | "time" | "point" | "link" | "value";
+
+### build/shape-table-view.chunk.d.ts#ShapeTableLook
+interface ShapeTableLook {
+  readonly shape?: string | undefined;
+  readonly label?: string | undefined;
+}
+
+### build/shape-table-view.chunk.d.ts#ShapeTableOptions
+interface ShapeTableOptions {
+  readonly shape: string;
+  readonly data: unknown;
+  readonly label: string;
+  readonly cell?: ((value: ShapeCell, column: ShapeTableColumn) => string | undefined) | undefined;
+  readonly read?: ((shape: string, data: unknown) => ShapeTable) | undefined;
+  readonly words?: Partial<ShapeTableWords> | undefined;
+  readonly selection?: ChartSelection<ShapeTableRow> | undefined;
+  readonly sortable?: boolean | undefined;
+  readonly filterable?: boolean | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
+}
+
+### build/shape-table-view.chunk.d.ts#ShapeTablePart
+interface ShapeTablePart {
+  readonly name: string;
+  readonly title: string;
+  readonly columns: readonly ShapeTableColumn[];
+  readonly rows: readonly (readonly ShapeCell[])[];
+}
+
+### build/shape-table-view.chunk.d.ts#ShapeTablePartSpec
+interface ShapeTablePartSpec {
+  readonly name: string;
+  readonly title: string;
+  readonly optional?: boolean;
+  readonly columns: readonly ShapeTableField[];
+}
+
+### build/shape-table-view.chunk.d.ts#ShapeTableRow
+interface ShapeTableRow {
+  readonly part: string;
+  readonly cells: readonly ShapeCell[];
+}
+
+### build/shape-table-view.chunk.d.ts#ShapeTableSpec
+interface ShapeTableSpec {
+  readonly title: string;
+  readonly parts: readonly ShapeTablePartSpec[];
+}
+
+### build/shape-table-view.chunk.d.ts#ShapeTableView
+interface ShapeTableView {
+  readonly element: HTMLElement;
+  table(): ShapeTable;
+  setData(data: unknown, look?: ShapeTableLook): void;
+  dispose(): void;
+}
+
+### build/shape-table-view.chunk.d.ts#ShapeTableWords
+interface ShapeTableWords {
+  readonly item: (name: string, title: string) => string;
+  readonly empty: string;
+  readonly fault: (message: string) => string;
+  readonly filter: string;
+  readonly found: (kept: number, total: number) => string;
+}
+
+### build/shape-table-view.chunk.d.ts#createShapeTable
+declare function createShapeTable(container: HTMLElement, options: ShapeTableOptions): ShapeTableView;
+
+### build/shape-table-view.chunk.d.ts#isShapeLink
+declare const isShapeLink: (cell: ShapeCell) => cell is ShapeLink;
+
+### build/shape-table-view.chunk.d.ts#shapeCellText
+declare function shapeCellText(cell: ShapeCell, column: ShapeTableColumn): string;
+
+### build/shape-table-view.chunk.d.ts#shapeLinkHref
+declare function shapeLinkHref(value: unknown): string | undefined;
+
+### build/shape-table-view.chunk.d.ts#shapeLinkOf
+declare function shapeLinkOf(value: unknown): ShapeLink | undefined;
+
+### build/shape-table-view.chunk.d.ts#shapeTableGaps
+declare function shapeTableGaps(shapes: readonly ShapeRecord[]): readonly string[];
+
+### build/shape-table-view.chunk.d.ts#tableOf
+declare function tableOf(shape: string, data: unknown, known?: ShapeTableSpec | undefined): ShapeTable;
 
 ### build/shell.chunk.d.ts#SceneLogger
 interface SceneLogger extends ChartLogger {

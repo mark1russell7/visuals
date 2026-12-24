@@ -4,9 +4,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import packageJson from "../package.json" with { type: "json" };
 import { ScenePage } from "../test/scene-page.ts";
 import * as catalog from "./catalog.ts";
+import { ENTRY_PARTS, ENTRY_SCENES } from "./entry-list.ts";
 
 // The one contract of the charts and the scenes: each entry with a picture has a component record, and each record has a component that starts and ends.
-// A new entry fails here until it has a record in `./catalog`, or a reason in `PARTS`.
+// A new entry fails here until it has a record in `./catalog`, or a reason in `ENTRY_PARTS`.
 
 const SHAPE_REGISTRY: readonly Shape[] = [...SHAPES, ...catalog.SCENE_SHAPES];
 const RECORDS: readonly ComponentRecord[] = Object.values(catalog).filter((one): one is Extract<typeof one, { readonly module: unknown }> => typeof one === "object" && "module" in one);
@@ -14,43 +15,6 @@ const RECORDS: readonly ComponentRecord[] = Object.values(catalog).filter((one):
 /** The place where a host serves the files of the build. `./charts/bars` is the file `/shared/visuals/charts/bars.js`. */
 const SERVED = "/shared/visuals";
 const entryOf = ({ module: { href } }: ComponentRecord): string => `.${href.slice(SERVED.length).replace(/\.js$/, "")}`;
-
-/** The entries of the scenes for a program, each with the record of its component. */
-const SCENES: Readonly<Record<string, string>> = {
-  "./three": "scene.stage",
-  "./globe": "scene.globe",
-  "./globe-still": "scene.globe-still",
-  "./orbits": "scene.orbits",
-  "./floor": "scene.floor",
-  "./slabs": "scene.slabs",
-  "./capacity-stage": "scene.capacity",
-  "./lens": "scene.lens-lanes",
-  "./lens-stage": "scene.lens",
-  "./graph": "scene.graph",
-  "./scrubber": "scene.scrubber",
-};
-
-/** The entries with no component, each with its reason. */
-const PARTS: Readonly<Record<string, string>> = {
-  ".": "the maths of the camera and of the views",
-  "./marks": "the types and the check of the marks, which are rows of scene.stage",
-  "./markers": "the marks of a stage, which are rows of scene.stage",
-  "./capacity": "the data and the maths of scene.capacity",
-  "./zoom": "the levels of a nest and their flat picture: a page gives it the boxes as functions and objects, which no row has",
-  "./zoom-stage": "the same levels on a stage of the page",
-  "./tour": "the stops of a tour: a page gives it a function that moves the picture of the page, which no row has",
-  "./graph/canvas": "the camera and the gestures of a canvas: a page gives it its own elements, which no row has",
-  "./labels": "the names of a stage, which each scene has as a prop",
-  "./gltf": "the export of a scene as a file, which draws nothing",
-  "./catalog": "the records",
-  "./charts": "each chart in one entry, for a page with a bundler",
-  "./charts/bundle": "the bar chart, the line chart and the table view in one file: each has its record under its own entry",
-  "./charts/catalog": "the records of the charts",
-  "./charts/core": "the shared parts of the charts",
-  "./charts/graph-routes": "the router of the graph chart, which is an option of it",
-  "./charts/line-layers": "more marks of the line chart, which are an option of it",
-  "./charts/otel": "the tracer and the meter of the charts",
-};
 
 const ENTRIES = Object.keys(packageJson.exports).filter((entry) => !/\.(css|json)$/.test(entry));
 
@@ -60,8 +24,8 @@ const load = (entry: string): Promise<Readonly<Record<string, unknown>>> => impo
 /** The components of the package: each entry with a picture, and each function `mount…` of the entry of a component. */
 const COMPONENTS = (
   await Promise.all(
-    ENTRIES.filter((entry) => !(entry in PARTS)).map(async (entry) => {
-      const mounts = entry in SCENES ? [] : Object.keys(await load(entry)).filter((name) => /^mount[A-Z]/.test(name));
+    ENTRIES.filter((entry) => !(entry in ENTRY_PARTS)).map(async (entry) => {
+      const mounts = entry in ENTRY_SCENES ? [] : Object.keys(await load(entry)).filter((name) => /^mount[A-Z]/.test(name));
       return mounts.length === 0 ? [{ entry, mount: undefined }] : mounts.map((mount) => ({ entry, mount }));
     }),
   )
@@ -69,7 +33,7 @@ const COMPONENTS = (
 
 /** This function gives the components that have no record. */
 function missing(records: readonly ComponentRecord[]): readonly string[] {
-  const has = ({ entry, mount }: (typeof COMPONENTS)[number]): boolean => records.some((record) => (entry in SCENES ? record.id === SCENES[entry] : entryOf(record) === entry && record.module.export === mount));
+  const has = ({ entry, mount }: (typeof COMPONENTS)[number]): boolean => records.some((record) => (entry in ENTRY_SCENES ? record.id === ENTRY_SCENES[entry] : entryOf(record) === entry && record.module.export === mount));
   return COMPONENTS.filter((one) => !has(one)).map(({ entry, mount }) => (mount === undefined ? entry : `${entry} ${mount}`));
 }
 
@@ -90,7 +54,7 @@ describe("the contract of the records of the package", () => {
   it("each component of the package has a record", () => {
     expect(missing(RECORDS)).toEqual([]);
     // The lists have no entry that the package does not have.
-    expect([...Object.keys(SCENES), ...Object.keys(PARTS)].filter((entry) => !ENTRIES.includes(entry))).toEqual([]);
+    expect([...Object.keys(ENTRY_SCENES), ...Object.keys(ENTRY_PARTS)].filter((entry) => !ENTRIES.includes(entry))).toEqual([]);
   });
 
   it("finds each record that a person takes out", () => {

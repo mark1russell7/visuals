@@ -33,5 +33,6 @@ export {
   type TreeNodeRow,
 } from "./graph-model.ts";
 export { FIT_SIGNS, FIT_TONES, type FitChip, type FitTone } from "./fit-chip.ts";
-export { GRAPH_WORDS, createGraph, type GraphLook, type GraphOptions, type GraphView, type GraphWords } from "./graph-view.ts";
+export { GRAPH_WORDS, createGraph, type GraphLook, type GraphOptions, type GraphRow, type GraphView, type GraphWords } from "./graph-view.ts";
 export { mountGraph, mountTree, type GraphMount, type GraphMountInput, type GraphPicked, type GraphProps } from "./graph-mount.ts";
+export { SELECTION_WORDS, createSelection, type ChartSelection, type Selection, type SelectionWords } from "./selection.ts";

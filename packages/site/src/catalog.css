@@ -1,0 +1,113 @@
+/* The page of the catalog: a gauge, a field and one card for each example. */
+.catalog-gauge {
+  max-width: 34rem;
+  margin: 1.5rem 0;
+}
+
+.catalog-find {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: 0 0 1.5rem;
+}
+
+.catalog-find label {
+  font-weight: 600;
+}
+
+.catalog-find input {
+  flex: 1 1 14rem;
+  max-width: 24rem;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.375rem;
+  background: var(--page);
+  color: var(--ink);
+  font: inherit;
+}
+
+.catalog-find .note {
+  margin: 0;
+}
+
+.catalog-examples {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr));
+  gap: 2.5rem 3rem;
+}
+
+.catalog-card {
+  --chart-surface: var(--page);
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.catalog-card h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.catalog-hint {
+  margin: 0.25rem 0 1rem;
+  color: var(--quiet);
+}
+
+/* The box has a height before its example starts, so the page does not move much. */
+.catalog-example {
+  min-width: 0;
+  min-height: 9rem;
+}
+
+.catalog-example[data-state="live"] {
+  min-height: 0;
+}
+
+.catalog-example[data-state="stopped"] {
+  padding: 0.75rem;
+  border: 1px solid var(--level-over);
+  border-radius: 0.375rem;
+}
+
+.catalog-name {
+  margin: auto 0 0;
+  padding-top: 1rem;
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+}
+
+.catalog-source summary {
+  min-height: 2.75rem;
+  padding: 0.5rem 0;
+  cursor: pointer;
+}
+
+.catalog-source pre {
+  max-height: 24rem;
+  margin: 0 0 0.5rem;
+}
+
+.catalog-notes {
+  display: grid;
+  gap: 0.25rem 1.5rem;
+  margin: 0;
+}
+
+.catalog-notes dt {
+  overflow-wrap: anywhere;
+}
+
+.catalog-notes dd {
+  margin: 0 0 0.5rem;
+  color: var(--quiet);
+}
+
+@media (min-width: 56rem) {
+  .catalog-notes {
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+}

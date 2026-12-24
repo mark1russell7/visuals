@@ -1,7 +1,9 @@
 import { chartElements, followChoice, followSize, hasFocus, setAttribute as set } from "./dom.ts";
-import { FLOW_WORDS, checkFlow, flowBandAt, flowBandPath, flowFormat, flowLinkTexts, flowModel, flowText, type FlowData, type FlowFault, type FlowModel, type FlowOptions, type FlowWords } from "./flow-model.ts";
+import { FLOW_WORDS, checkFlow, flowBandAt, flowBandPath, flowFormat, flowLinkTexts, flowModel, flowText, type FlowData, type FlowFault, type FlowLink, type FlowModel, type FlowOptions, type FlowWords } from "./flow-model.ts";
 import { pixel as fmt } from "./frame.ts";
+import { linkMarks, tableSelection } from "./linked-marks.ts";
 import { CHART_FAULT_MESSAGE, omissionLog, type ChartLogger } from "./log.ts";
+import type { ChartSelection } from "./selection.ts";
 import { createShapeTable, type ShapeTableView } from "./shape-table-view.ts";
 import { renderTelemetry, type ChartRenderFacts, type ChartTelemetry } from "./telemetry.ts";
 import { estimateWidth, shorterText } from "../text-fit.ts";
@@ -36,6 +38,11 @@ export interface FlowViewOptions extends FlowLook {
    * The index is the index of the link in the data. A page shows the details of that link.
    */
   readonly onLink?: ((index: number | undefined) => void) | undefined;
+  /**
+   * The selection that the chart shares with other viewers. A band with a selected record keeps its color, and each other one has less color.
+   * A click, or Enter or Space on the chosen one, selects its records. With Shift, it adds them. Escape clears the selection.
+   */
+  readonly selection?: ChartSelection<FlowLink> | undefined;
 }
 
 /** The view of a flow in a page. It has the picture, a readout of the chosen band, and the table of the links when the picture cannot draw. */
@@ -112,6 +119,29 @@ export function createFlow(container: HTMLElement, options: FlowViewOptions): Fl
   const fallback = make("div", "visuals-flow-table");
   element.append(plot, summary, readout, fallback);
 
+  /** This function gives the index of the band below a pointer. */
+  const under = (event: MouseEvent): number | undefined => {
+    const box = svg.getBoundingClientRect();
+    return model === undefined ? undefined : flowBandAt(model, { x: event.clientX - box.left, y: event.clientY - box.top });
+  };
+  const { selection } = options;
+  /** The link of the bands to the shared selection of the page. */
+  const links = linkMarks(selection, {
+    element,
+    picture: svg,
+    plot,
+    range,
+    rows: () => (state() === "ready" ? data.links : []),
+    marks: () => marks,
+    under,
+    choose: (index) => {
+      choose(index, true);
+    },
+    draw: () => {
+      show();
+    },
+  });
+
   const state = (): "ready" | "empty" | "fault" => (faults.length > 0 ? "fault" : data.links.length === 0 ? "empty" : "ready");
   /** This function records each render with a span and the metrics of the render. */
   const render = renderTelemetry("flow", options.telemetry);
@@ -121,6 +151,7 @@ export function createFlow(container: HTMLElement, options: FlowViewOptions): Fl
   function drawFrame(): void {
     const now = state();
     texts = now === "ready" ? flowLinkTexts(data, look.format, words) : [];
+    links.read();
     set(element, "data-state", now);
     set(element, "aria-label", look.label ?? "");
     set(range, "aria-label", look.label ?? "");
@@ -131,7 +162,7 @@ export function createFlow(container: HTMLElement, options: FlowViewOptions): Fl
     message.textContent = now === "empty" ? words.empty : now === "fault" ? words.fault(faults[0]?.message ?? "") : "";
     // The table of the links is the fallback of a chart with no picture. A person who does not see the colors gets the same numbers.
     if (now === "fault") {
-      if (table === undefined) table = createShapeTable(fallback, { shape: "flow", data, label: look.label ?? "" });
+      if (table === undefined) table = createShapeTable(fallback, { shape: "flow", data, label: look.label ?? "", selection: tableSelection(selection, () => data.links) });
       else table.setData(data, { label: look.label });
     } else {
       table?.dispose();
@@ -176,10 +207,12 @@ export function createFlow(container: HTMLElement, options: FlowViewOptions): Fl
 
   /** This function shows the chosen band: its mark in the picture, the readout, and the text of the slider. */
   function show(): void {
-    set(range, "aria-valuetext", texts[Number(range.value)] ?? message.textContent ?? "");
+    const at = Number(range.value);
+    set(range, "aria-valuetext", links.text(texts[at] ?? message.textContent ?? "", at));
     marks.forEach((mark, index) => {
       mark.toggleAttribute("data-on", index === chosen);
     });
+    links.show();
     readout.textContent = chosen === undefined ? "" : (texts[chosen] ?? "");
   }
 
@@ -196,12 +229,8 @@ export function createFlow(container: HTMLElement, options: FlowViewOptions): Fl
   const unchoose = followChoice(
     plot,
     range,
-    (event) => {
-      const box = svg.getBoundingClientRect();
-      const under = model === undefined ? undefined : flowBandAt(model, { x: event.clientX - box.left, y: event.clientY - box.top });
-      // The band of a slider with the focus stays when the pointer is on no band.
-      return under ?? (hasFocus(range) ? chosen : undefined);
-    },
+    // The band of a slider with the focus stays when the pointer is on no band.
+    (event) => under(event) ?? (hasFocus(range) ? chosen : undefined),
     () => chosen,
     (index) => {
       choose(index, true);
@@ -251,6 +280,7 @@ export function createFlow(container: HTMLElement, options: FlowViewOptions): Fl
       unfollow();
       unfollow = undefined;
       unchoose();
+      links.stop();
       table?.dispose();
       element.remove();
     },

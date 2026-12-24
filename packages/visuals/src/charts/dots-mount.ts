@@ -4,6 +4,7 @@ import { createDots, type DotsLook } from "./dots-view.ts";
 import { CHART_FAULT_MESSAGE, omissionLog } from "./log.ts";
 import { partRows, themed, type ChartMount, type ChartMountInput } from "./mount-parts.ts";
 import type { ChartOmission } from "./parts.ts";
+import type { ChartSelection } from "./selection.ts";
 
 /** One run as a row of the shape `distribution`: its value, and optionally the name of its row in the picture. */
 export interface DotsRunRow {
@@ -61,7 +62,10 @@ export interface DotsPicked {
 }
 
 /** The input of `mountDots`. */
-export type DotsMountInput = ChartMountInput<DotsProps, DotsRunRows, (event: "pick", payload: DotsPicked) => void>;
+export interface DotsMountInput extends ChartMountInput<DotsProps, DotsRunRows, (event: "pick", payload: DotsPicked) => void> {
+  /** The selection that the chart shares with other viewers of the page. */
+  readonly selection?: ChartSelection<DotsRunRow> | undefined;
+}
 
 /** A dot plot that a host of components put in its page. */
 export type DotsMount = ChartMount<DotsRunRows, DotsProps>;
@@ -111,7 +115,8 @@ function lookOf(props: DotsProps | null | undefined, data: Dots): DotsLook & { r
  * The chart has a text of the runs for a screen reader. The colors follow the property `color-scheme` of the page.
  */
 export function mountDots(element: HTMLElement, input: DotsMountInput): DotsMount {
-  const { emit, theme, telemetry, logger } = input;
+  const { emit, theme, telemetry, logger, selection } = input;
+  let runs = input.rows?.values;
   const log = omissionLog("dots", logger, CHART_FAULT_MESSAGE);
   const first = dotsOf(input.rows, input.props);
   const look = lookOf(input.props, first.data);
@@ -120,6 +125,14 @@ export function mountDots(element: HTMLElement, input: DotsMountInput): DotsMoun
     data: first.data,
     telemetry,
     logger,
+    // A dot has the index of its row, so the page gives the keys of its own row.
+    selection: selection && {
+      ...selection,
+      keys: (_, index) => {
+        const run = runs?.[index];
+        return run === undefined ? [] : selection.keys(run, index);
+      },
+    },
     onDot: (index) => {
       const { dots, rows } = view.data();
       const dot = index === undefined ? undefined : dots[index];
@@ -132,6 +145,7 @@ export function mountDots(element: HTMLElement, input: DotsMountInput): DotsMoun
   return {
     update(rows, props): void {
       if (!on) return;
+      runs = rows?.values;
       const next = dotsOf(rows, props);
       const nextLook = lookOf(props, next.data);
       view.setData(next.data, nextLook);

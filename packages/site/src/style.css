@@ -802,6 +802,7 @@ button {
 
 /* The forecast, the lanes, the line chart, the bar chart, the flow chart, the graph, the linked viewers, the timeline, the queue and the range cards: the plates from the fourth. A wide page puts their charts at the left, as the globe is. */
 .plate-bars,
+.plate-beats,
 .plate-fan,
 .plate-flow,
 .plate-graph,
@@ -810,12 +811,14 @@ button {
 .plate-linked,
 .plate-queue,
 .plate-ranges,
+.plate-rhythm,
 .plate-scheduler,
 .plate-timeline {
   margin-top: 4rem;
 }
 
 .plate-bars h2,
+.plate-beats h2,
 .plate-fan h2,
 .plate-flow h2,
 .plate-graph h2,
@@ -824,9 +827,21 @@ button {
 .plate-linked h2,
 .plate-queue h2,
 .plate-ranges h2,
+.plate-rhythm h2,
 .plate-scheduler h2,
 .plate-timeline h2 {
   margin-top: 0;
+}
+
+/* The graph with beats: a flat stage, so its box has a height. */
+.beats {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  margin-top: 0.75rem;
+}
+
+.beats-text {
+  margin: 1rem 0;
 }
 
 /* A chart of the package, with the colors of the page. The colors of its series are the colors of the package. */
@@ -839,6 +854,7 @@ button {
 .linked,
 .queue,
 .ranges,
+.rhythm,
 .scheduler,
 .timeline {
   --chart-ink: var(--ink);
@@ -940,6 +956,7 @@ button {
 .linked-title,
 .queue-title,
 .ranges-title,
+.rhythm-title,
 .timeline-title {
   min-height: 1.6em;
   margin: 1rem 0 0.5rem;
@@ -948,6 +965,7 @@ button {
 }
 
 .plate-bars .views,
+.plate-beats .views,
 .plate-fan .views,
 .plate-flow .views,
 .plate-graph .views,
@@ -956,6 +974,7 @@ button {
 .plate-linked .views,
 .plate-queue .views,
 .plate-ranges .views,
+.plate-rhythm .views,
 .plate-timeline .views {
   justify-content: flex-start;
 }
@@ -963,18 +982,21 @@ button {
 /* One sample is in the chart. Its button has the color of a selection. */
 .plate-room .views button[aria-pressed="true"],
 .plate-bars .views button[aria-pressed="true"],
+.plate-beats .views button[aria-pressed="true"],
 .plate-fan .views button[aria-pressed="true"],
 .plate-flow .views button[aria-pressed="true"],
 .plate-graph .views button[aria-pressed="true"],
 .plate-lanes .views button[aria-pressed="true"],
 .plate-line .views button[aria-pressed="true"],
 .plate-queue .views button[aria-pressed="true"],
-.plate-ranges .views button[aria-pressed="true"] {
+.plate-ranges .views button[aria-pressed="true"],
+.plate-rhythm .views button[aria-pressed="true"] {
   border-color: var(--link);
   box-shadow: inset 0 0 0 1px var(--link);
 }
 
 .plate-bars .hint,
+.plate-beats .hint,
 .plate-fan .hint,
 .plate-flow .hint,
 .plate-graph .hint,
@@ -983,6 +1005,7 @@ button {
 .plate-linked .hint,
 .plate-queue .hint,
 .plate-ranges .hint,
+.plate-rhythm .hint,
 .plate-timeline .hint {
   text-align: start;
 }
@@ -994,7 +1017,8 @@ button {
 .lanes-read,
 .line-read,
 .queue-read,
-.ranges-read {
+.ranges-read,
+.rhythm-read {
   margin: 0;
 }
 

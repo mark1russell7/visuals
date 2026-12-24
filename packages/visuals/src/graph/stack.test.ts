@@ -82,6 +82,19 @@ describe("stackPictureContents", () => {
     expect(stackPictureContents([fake("first", calls), fake("second", calls, { active: true })]).draw(contextOf([]), frame, "light", () => 0)).toBe(true);
   });
 
+  it("asks the stage for the shortest time of its contents, and for the last time of one content", () => {
+    const asked: number[] = [];
+    const waiting = (...times: readonly number[]): PictureContent<string, string> => ({ ...fake("waiting", []), draw: (_context, { wait }) => (times.forEach((ms) => wait?.(ms)), false) });
+    const draw = (contents: readonly [PictureContent<string, string>, ...PictureContent<string, string>[]], wait?: (ms: number) => void): boolean => stackPictureContents(contents).draw(contextOf([]), { ...frame, wait }, "light", () => 0);
+    const wait = (ms: number): void => void asked.push(ms);
+    draw([waiting(40), waiting(900)], wait);
+    draw([waiting(900), waiting(), waiting(20, 60)], wait);
+    draw([waiting(), waiting()], wait);
+    expect(asked).toEqual([40, 60]);
+    // A person who asks for less motion has a frame with no such function.
+    expect(draw([waiting(40), waiting(900)])).toBe(false);
+  });
+
   it("disposes each content, also next to a content that keeps nothing", () => {
     const calls: string[] = [];
     const plain: PictureContent<string, string> = { bounds: { x: 0, y: 0, w: 1, h: 1 }, has: () => false, pick: () => undefined, draw: () => false };

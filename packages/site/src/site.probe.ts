@@ -1019,14 +1019,14 @@ barsClear("change");
 click(barsSample("groups"));
 check("the first sample of the bar chart comes back", await until(() => barsRows().length === 4 && barsParts("mark").length === 10 && text(BARS_READOUT) === ""), [barsRows().length, barsParts("mark").length]);
 
-// The linked viewers: a bar chart, a line chart and a table with one selection. A pick in one of them highlights the same jobs in the others.
+// The linked viewers: a bar chart, a line chart, a heat map and a table with one selection. A pick in one of them highlights the same jobs in the others.
 $("#linked-steps")?.scrollIntoView();
 const linkedMarks = (): readonly (string | null)[] => $$("#linked-steps .visuals-bars-picture .visuals-bars-mark").map((mark) => mark.getAttribute("data-selected"));
 const linkedDots = (): readonly (string | null)[] => $$("#linked-hours .visuals-line-picked .visuals-line-dot").map((dot) => dot.getAttribute("data-selected"));
 const linkedJobs = (): readonly string[] => $$("#linked-jobs .visuals-table-row[data-selected]").map((row) => row.querySelector("th")?.textContent ?? "");
 const linkedKey = (element: Element | null, key: string, shiftKey = false): unknown => element?.dispatchEvent(new KeyboardEvent("keydown", { key, shiftKey, bubbles: true, cancelable: true }));
 const linkedEmpty = (): boolean => linkedMarks().every((part) => part === null) && linkedDots().length === 0 && linkedJobs().length === 0 && text("#linked-count").startsWith("No job is selected.");
-check("the page shows the three linked viewers", await until(() => linkedMarks().length === 4 && $$("#linked-jobs .visuals-table-row").length === 12 && $("#linked-hours .visuals-line-line") !== null, 8000), [linkedMarks().length, $$("#linked-jobs .visuals-table-row").length]);
+check("the page shows the linked viewers", await until(() => linkedMarks().length === 4 && $$("#linked-jobs .visuals-table-row").length === 12 && $("#linked-hours .visuals-line-line") !== null, 8000), [linkedMarks().length, $$("#linked-jobs .visuals-table-row").length]);
 check("no job is selected before a pick", linkedEmpty(), text("#linked-count"));
 {
   const plot = $("#linked-steps .visuals-bars-plot");
@@ -1057,6 +1057,18 @@ check("Enter on a time highlights its jobs in the bars and in the table", await 
 }
 click("#linked-clear");
 check("the button clears the selection in each viewer", await until(linkedEmpty), [linkedMarks(), linkedDots(), linkedJobs()]);
+{
+  const form = (name: string): HTMLElement | undefined => $$("#linked-cells .visuals-forms-button").find((button) => button.textContent === name);
+  const cells = (): readonly string[] => $$("#linked-cells .visuals-table-row[data-selected] th, #linked-cells .visuals-table-row[data-selected] td").map((cell) => cell.textContent ?? "");
+  check("the heat map starts as a picture with a switch", form("Chart")?.getAttribute("aria-pressed") === "true" && $$("#linked-cells .visuals-table-row").length === 0, $("#linked-cells")?.textContent?.slice(0, 80));
+  $$("#linked-jobs .visuals-table-row")[1]?.click();
+  check("a click on a row highlights its cell in the heat map", await until(() => $$("#linked-cells .visuals-forms-chart [data-selected]").length === 1), $$("#linked-cells .visuals-forms-chart [data-selected]").length);
+  form("Table")?.click();
+  check("the switch shows the cells as a table with the same selection", await until(() => $$("#linked-cells .visuals-table-row").length === 12 && cells().join() === "Test,08:00,14"), cells());
+  form("Chart")?.click();
+  check("the switch shows the picture again", await until(() => $("#linked-cells .visuals-forms-chart")?.hidden === false && $("#linked-cells .visuals-forms-table")?.hidden === true), form("Chart")?.getAttribute("aria-pressed"));
+}
+click("#linked-clear");
 
 // The timeline: a pull over the picture makes a window, and the lanes, the line, the bars and the table show only the jobs of that window.
 $("#timeline")?.scrollIntoView();
@@ -1088,6 +1100,54 @@ check("the timeline and its viewers show all the jobs before a pull", await unti
   check("the filter of the table keeps the rows with each word", await until(() => windowJobs() === 2), windowJobs());
   write("");
   check("an empty filter shows each row", await until(() => windowJobs() === 24), windowJobs());
+}
+
+// The rhythms of the entry `charts/rhythm`: 3 beats against 4, with the exact times, and a zoom that shows the subdivisions.
+$("#rhythm")?.scrollIntoView();
+{
+  const RHYTHM = "#rhythm .visuals-rhythm";
+  const count = (name: string): number => $$(`${RHYTHM}-picture .visuals-rhythm-${name}`).length;
+  const cells = (at: number): string => $$(`${RHYTHM}-table tbody tr`).map((row) => row.children[at]?.textContent ?? "").join(" ");
+  const click = (name: string): void => $(`${RHYTHM}-${name}`)?.click();
+  check("the page shows the rhythms", await until(() => $(`${RHYTHM}[data-state="ready"]`) !== null && count("beat") > 0, 8000), $(RHYTHM)?.getAttribute("data-state"));
+  check("3 beats against 4 share only the first beat", count("beat") === 7 && count("shared") === 1 && count("part") === 0, [count("beat"), count("shared"), count("part")]);
+  check("the table gives the exact times of the beats", cells(2) === "0 1/3 2/3 0 1/4 1/2 3/4", cells(2));
+  click("closer");
+  click("closer");
+  check("a zoom shows the subdivisions of the beats", await until(() => count("part") > 0), count("part"));
+  click("all");
+  check("the button of the full loop shows the beats again", await until(() => count("part") === 0 && count("beat") === 7), [count("part"), count("beat")]);
+  $$("#rhythm-views button")[1]?.click();
+  check("a second sample shows a different pair of rhythms", await until(() => count("beat") === 12), count("beat"));
+}
+
+// The beats of a graph, of the entry `graph/rhythm`: the layer on a flat stage, its switch and its pulse.
+$("#beats")?.scrollIntoView();
+{
+  const canvas = $("#beats canvas") as HTMLCanvasElement | null;
+  /** The count of the pixels with the color of a shared beat. */
+  const shared = (): number => {
+    const { data } = canvas!.getContext("2d")!.getImageData(0, 0, canvas!.width, canvas!.height);
+    let count = 0;
+    for (let at = 0; at < data.length; at += 4) if (data[at]! > 190 && data[at + 1]! > 60 && data[at + 1]! < 150 && data[at + 2]! < 60) count += 1;
+    return count;
+  };
+  const toggle = $("#beats-toggle");
+  check("the graph shows its beats", canvas !== null && (await until(() => shared() > 0, 8000)), canvas === null ? "no canvas" : shared());
+  const counts: number[] = [];
+  const end = performance.now() + 4400;
+  while (performance.now() < end) {
+    counts.push(shared());
+    await new Promise((done) => setTimeout(done, 40));
+  }
+  check("a route lights at the shared beats, and it has no light between them", Math.max(...counts) > 3 * Math.min(...counts) && Math.min(...counts) > 0, [Math.min(...counts), Math.max(...counts)]);
+  toggle?.click();
+  check("the switch turns the beats off", toggle?.getAttribute("aria-pressed") === "false" && (await until(() => shared() === 0)), shared());
+  toggle?.click();
+  check("the switch turns the beats on again", toggle?.getAttribute("aria-pressed") === "true" && (await until(() => shared() > 0)), shared());
+  $$("#beats-views button")[1]?.click();
+  check("a button goes to a node", await until(() => $$("#beats-views button")[1]?.getAttribute("aria-pressed") === "true"));
+  check("the beats are a text too", ($("#beats-text")?.textContent ?? "").includes("Light and Pump beat together at 0 of the loop."), $("#beats-text")?.textContent);
 }
 
 // The chart of a queue: the queue of the entry `charts/queue`. Its slider gives the jobs to a keyboard, and the pointer finds the chip below it.
