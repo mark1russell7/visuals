@@ -203,8 +203,8 @@ importers:
         specifier: ^0.70.0
         version: 0.70.1
       '@mark1russell7/cue':
-        specifier: ^2.0.0
-        version: 2.1.6
+        specifier: ^5.0.0
+        version: 5.0.0
       '@mark1russell7/rigor-mutation':
         specifier: ^0.2.32
         version: 0.2.34
@@ -264,8 +264,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@mark1russell7/cue':
-        specifier: ^2.0.0
-        version: 2.1.6
+        specifier: ^5.0.0
+        version: 5.0.0
       '@mark1russell7/rigor-generators':
         specifier: ^0.2.9
         version: 0.2.10
@@ -315,8 +315,8 @@ importers:
         specifier: ^5.3.0
         version: 5.3.1
       '@mark1russell7/cue':
-        specifier: ^2.0.0
-        version: 2.1.6
+        specifier: ^5.0.0
+        version: 5.0.0
       '@mark1russell7/geo':
         specifier: ^0.5.0
         version: 0.5.31(@opentelemetry/context-async-hooks@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/resources@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-metrics@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/semantic-conventions@1.45.0)(zod@4.6.7)
@@ -403,8 +403,8 @@ importers:
         version: 1.10.0
     devDependencies:
       '@mark1russell7/cue':
-        specifier: ^2.0.0
-        version: 2.1.6
+        specifier: ^5.0.0
+        version: 5.0.0
       '@mark1russell7/highways':
         specifier: ^0.20.0
         version: 0.20.0(@opentelemetry/context-async-hooks@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/resources@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-metrics@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/semantic-conventions@1.45.0)(zod@4.6.7)
@@ -1145,8 +1145,8 @@ packages:
     engines: {node: '>=22'}
     hasBin: true
 
-  '@mark1russell7/cue@2.1.6':
-    resolution: {integrity: sha512-msYQ8yMDaI0Q0sRPPpy+uzvZvXNaBbddbvkKtfTCFcklVdfgDFzjuIynbI0OQpJwZrmrnNT/vm20mYnf0bOCPg==}
+  '@mark1russell7/cue@5.0.0':
+    resolution: {integrity: sha512-H5yYxFoO3xeJRwdk80hjD10oE9h8X+vIok5jhIdf4pMeHCVinPEq/Z7FGMsBZw7u/94YW8SvG8PsD1ZnhXsmVQ==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -3897,7 +3897,9 @@ snapshots:
       acorn: 8.19.2
       yaml: 2.9.1
 
-  '@mark1russell7/cue@2.1.6': {}
+  '@mark1russell7/cue@5.0.0':
+    dependencies:
+      '@mark1russell7/text': 0.0.48
 
   '@mark1russell7/files@0.0.13': {}
 
