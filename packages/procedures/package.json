@@ -30,7 +30,7 @@
     "zod": "^4.6.5"
   },
   "devDependencies": {
-    "@mark1russell7/cue": "^2.0.0",
+    "@mark1russell7/cue": "^5.0.0",
     "@mark1russell7/rigor-generators": "^0.2.9",
     "@mark1russell7/rigor-testkit": "^0.2.16",
     "@modelcontextprotocol/sdk": "^1.32.3",
