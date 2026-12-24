@@ -7,7 +7,7 @@
  * - The flip arm, the head with each sample `FLIP_SLOW` times slower, reads beyond the limit. Else the run cannot see
  *   a draw that gets 2 times slower, and the read is a no read. A no read is not a pass.
  */
-import { gateOf, limitVerdict, type Gate, type GateCaseOutcome, type LimitVerdict, type PairedTime } from "@mark1russell7/rigor-bench";
+import { gateOf, limitRecordCases, limitVerdict, type Gate, type GateCaseOutcome, type GateRecordCase, type LimitVerdict, type PairedTime } from "@mark1russell7/rigor-bench";
 import { mulberry32, seedOf } from "@mark1russell7/rigor-generators";
 import type { BarsData } from "../src/charts/bars-model.ts";
 
@@ -63,4 +63,17 @@ export function drawRead(pairs: Readonly<Record<string, readonly PairedTime[]>>,
   const headCases: GateCaseOutcome[] = head.cases.length > 0 ? head.cases.map((each) => ({ case: each.case, outcome: each.outcome })) : [{ case: id, outcome: "cannot decide" }];
   const cases = flip.outcome === "beyond" ? headCases : [...headCases, { case: flipCase(id), outcome: "cannot decide" as const }];
   return { head, flip, cases, gate: gateOf(cases) };
+}
+
+/**
+ * This function gives the cases of the gate record: each case of the gate, in its order. A case of the head has its ratio, the
+ * interval and the limit. A flip case has no numbers. A number that is not finite stays out, because a record cannot hold it.
+ */
+export function recordCases(read: DrawRead): GateRecordCase[] {
+  const measured = new Map(limitRecordCases(read.head).map((one) => [one.case, one]));
+  return read.cases.map((one) => {
+    const { value, low, high, limit, unit } = measured.get(one.case) ?? {};
+    const numbers = Object.entries({ value, low, high, limit }).filter(([, number]) => Number.isFinite(number));
+    return { case: one.case, outcome: one.outcome, ...Object.fromEntries(numbers), ...(unit !== undefined && { unit }) };
+  });
 }

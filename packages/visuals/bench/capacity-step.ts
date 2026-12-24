@@ -7,4 +7,4 @@
 import { runGate } from "./arms.ts";
 import { STEP_CASES, stepRead } from "./capacity-step-gate.ts";
 
-await runGate({ script: "capacity-step.ts", child: "./capacity-step-child.ts", cases: STEP_CASES, title: "The speed gate of a picture of the capacity marks", read: stepRead });
+await runGate({ gate: "capacity-step", script: "capacity-step.ts", child: "./capacity-step-child.ts", cases: STEP_CASES, title: "The speed gate of a picture of the capacity marks", read: stepRead });

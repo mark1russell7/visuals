@@ -7,4 +7,4 @@
 import { runGate } from "./arms.ts";
 import { DRAW_CASE, drawRead } from "./bars-draw-gate.ts";
 
-await runGate({ script: "bars-draw.ts", child: "./bars-draw-child.ts", cases: [DRAW_CASE], title: "The speed gate of a draw of 1000 bars", read: drawRead });
+await runGate({ gate: "bars-draw", script: "bars-draw.ts", child: "./bars-draw-child.ts", cases: [DRAW_CASE], title: "The speed gate of a draw of 1000 bars", read: drawRead });
