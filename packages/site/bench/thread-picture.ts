@@ -6,16 +6,16 @@
  * - It makes a git worktree of the base commit in `--dir` and installs it. Then it starts each arm with `freshRun` of
  *   rigor-bench: the base, the head and the flip (the head with each sample 2 times slower).
  * - It prints the prediction about the nested view before the first round, and the read of the prediction after the last.
- * - It prints one JSON line for each pair, writes the gate line and the verdict of the gate, and exits with 1 when the
+ * - It prints one JSON line for each pair, writes the gate line, the verdict and the gate record, and exits with 1 when the
  *   gate does not pass. A no read is not a pass.
  */
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { gateLine, jobModels, writeGateLine, writeGateVerdict } from "@mark1russell7/rigor-bench";
+import { jobModels } from "@mark1russell7/rigor-bench";
 import { checkoutArm, freshRun, repoCommit } from "@mark1russell7/rigor-bench/fresh";
 import { createPrinter } from "@mark1russell7/text/print";
-import { BASE_ARM, CASES, FLIP_ARM, FLIP_SLOW, HEAD_ARM, nestedLines, nestedReads, pictureRead, PREDICTION } from "./thread-picture-gate.ts";
+import { BASE_ARM, CASES, FLIP_ARM, FLIP_SLOW, HEAD_ARM, nestedLines, nestedReads, pictureRead, PREDICTION, writeRead } from "./thread-picture-gate.ts";
 
 /** 8 rounds: each pair has each order 4 times. */
 const DEFAULT_ROUNDS = 8;
@@ -55,8 +55,7 @@ try {
   const nested = nestedReads(run.pairs);
   out.line(JSON.stringify({ record: "nested", prediction: PREDICTION, reads: nested }));
   for (const line of nestedLines(nested)) out.line(line);
-  writeGateLine(gateLine(read.cases, { title: "The speed gate of the thread picture", enforced: true, reason: read.gate.reason, models: jobModels([run.env]) }));
-  writeGateVerdict(read.gate.outcome);
+  writeRead(read, jobModels([run.env]));
   out.line(`${read.gate.outcome}: ${read.gate.reason}`);
   if (read.gate.outcome !== "pass") process.exitCode = 1;
 } finally {

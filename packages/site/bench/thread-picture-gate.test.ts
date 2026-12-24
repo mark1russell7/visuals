@@ -1,11 +1,14 @@
-import { firstArm, type PairedTime } from "@mark1russell7/rigor-bench";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { firstArm, readGateRecord, type PairedTime } from "@mark1russell7/rigor-bench";
 import { mulberry32, seedOf } from "@mark1russell7/rigor-generators";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { fakeAdvance } from "../src/thread/advance.test-util.ts";
 import { denseSample } from "../src/thread/dense.test-util.ts";
 import { withPanels } from "../src/thread/panel.test-util.ts";
 import { threadPicture } from "../src/thread/picture.ts";
-import { AA_PAIR, CASES, caseOf, FLIP_ARM, flipCase, HEAD_ARM, nestedLines, nestedReads, pictureRead, PUSH_BOXES, PUSH_OF, TOPICS, type PictureCase } from "./thread-picture-gate.ts";
+import { AA_PAIR, CASES, caseOf, FLIP_ARM, flipCase, HEAD_ARM, nestedLines, nestedReads, pictureRead, PUSH_BOXES, PUSH_OF, recordCases, TOPICS, writeRead, type PictureCase } from "./thread-picture-gate.ts";
 
 const ROUNDS = 8;
 
@@ -98,5 +101,31 @@ describe("the report of the nested view against the flat view", () => {
   it("tells that a run has no times", () => {
     expect(nestedReads({})).toEqual([]);
     expect(nestedLines([])).toEqual(["The run has no times of the two views."]);
+  });
+});
+
+describe("the gate record", () => {
+  const folder = mkdtempSync(join(tmpdir(), "gate-record-"));
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    rmSync(folder, { recursive: true, force: true });
+  });
+
+  it("is written for a pass, with the ratio, the interval and the limit of each case", () => {
+    for (const name of ["GITHUB_OUTPUT", "GITHUB_STEP_SUMMARY"]) vi.stubEnv(name, undefined);
+    vi.stubEnv("GATE_RECORD_DIR", folder);
+    writeRead(pictureRead(run(() => 1, () => 2)), []);
+    const kept = readGateRecord(JSON.parse(readFileSync(join(folder, "thread-picture.json"), "utf8")));
+    expect([kept.gate, kept.outcome, kept.enforced, kept.cases.length]).toEqual(["thread-picture", "pass", true, CASES.length]);
+    for (const one of kept.cases) {
+      expect(one).toMatchObject({ outcome: "within", limit: 1.5, unit: "ratio" });
+      expect(one.high).toBeLessThan(1.5);
+    }
+  });
+
+  it("names the case that blocks and the flip that the run cannot see, with no numbers for the flip", () => {
+    const cases = recordCases(pictureRead(run((one) => (one.id === "flat-200" ? 2 : 1), () => 2)));
+    expect(cases.filter((one) => one.outcome !== "within").map((one) => one.case)).toEqual(["flat-200", flipCase("flat-200")]);
+    expect(cases.find((one) => one.case === flipCase("flat-200"))).toEqual({ case: flipCase("flat-200"), outcome: "cannot decide" });
   });
 });

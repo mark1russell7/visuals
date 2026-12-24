@@ -10,7 +10,7 @@
  *
  * The run also compares the nested view with the flat view at each size (`nestedReads`). That part is a report, not a gate.
  */
-import { caseIntervals, gateOf, limitVerdict, type Gate, type GateCaseOutcome, type LimitVerdict, type PairedTime } from "@mark1russell7/rigor-bench";
+import { caseIntervals, gateLine, gateOf, gateRecord, gateRunPlace, limitRecordCases, limitVerdict, writeGateLine, writeGateRecord, writeGateVerdict, type Gate, type GateCaseOutcome, type GateRecordCase, type JobModel, type LimitVerdict, type PairedTime } from "@mark1russell7/rigor-bench";
 
 /** The counts of the boxes of the documents. */
 export const SIZES = [100, 200, 400, 800] as const;
@@ -113,6 +113,30 @@ export function pictureRead(pairs: Pairs): PictureRead {
     ...(outcomeOf(flip, id) === "beyond" ? [] : [{ case: flipCase(id), outcome: "cannot decide" as const }]),
   ]);
   return { head, flip, cases, gate: gateOf(cases) };
+}
+
+/**
+ * This function gives the cases of the gate record: each case of the gate, in its order. A case of the head has its ratio, the
+ * interval and the limit. A flip case has no numbers. A number that is not finite stays out, because a record cannot hold it.
+ */
+export function recordCases(read: PictureRead): GateRecordCase[] {
+  const measured = new Map(limitRecordCases(read.head).map((one) => [one.case, one]));
+  return read.cases.map((one) => {
+    const { value, low, high, limit, unit } = measured.get(one.case) ?? {};
+    const numbers = Object.entries({ value, low, high, limit }).filter(([, number]) => Number.isFinite(number));
+    return { case: one.case, outcome: one.outcome, ...Object.fromEntries(numbers), ...(unit !== undefined && { unit }) };
+  });
+}
+
+/**
+ * This function writes the read of the gate: its line, its verdict and its gate record. A pass gives no line, but it gives a
+ * record. The record goes into the folder `GATE_RECORD_DIR`. Without that folder, the function writes no record.
+ */
+export function writeRead(read: PictureRead, models: readonly JobModel[]): void {
+  const title = "The speed gate of the thread picture";
+  writeGateLine(gateLine(read.cases, { title, enforced: true, reason: read.gate.reason, models }));
+  writeGateVerdict(read.gate.outcome);
+  writeGateRecord(gateRecord({ gate: "thread-picture", title, enforced: true, at: new Date(), ...gateRunPlace(process.env), cases: recordCases(read) }));
 }
 
 /** The time of the nested picture over the time of the flat picture at one size, with the interval of its median. */

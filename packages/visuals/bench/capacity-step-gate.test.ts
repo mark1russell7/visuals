@@ -1,9 +1,13 @@
-import { firstArm, type PairedTime } from "@mark1russell7/rigor-bench";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { firstArm, gateRecord, readGateRecord, type PairedTime } from "@mark1russell7/rigor-bench";
 import { mulberry32, seedOf } from "@mark1russell7/rigor-generators";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { checkCapacity } from "../src/capacity/check.ts";
 import { beltPlaces } from "../src/capacity/model.ts";
-import { AA_PAIR, FLIP_ARM, HEAD_ARM, flipCase } from "./bars-draw-gate.ts";
+import { writeRead } from "./arms.ts";
+import { AA_PAIR, FLIP_ARM, HEAD_ARM, flipCase, recordCases } from "./bars-draw-gate.ts";
 import { BELT_CASE, BELT_ITEMS, BLOCKS, BLOCKS_CASE, STEP_CASES, stepMarks, stepRead } from "./capacity-step-gate.ts";
 
 const ROUNDS = 8;
@@ -47,5 +51,37 @@ describe("stepMarks", () => {
     expect(stepMarks(BLOCKS_CASE)).toHaveLength(BLOCKS);
     for (const id of STEP_CASES) expect(checkCapacity(stepMarks(id))).toEqual([]);
     expect(() => stepMarks("other")).toThrow(RangeError);
+  });
+});
+
+describe("the gate record", () => {
+  const folder = mkdtempSync(join(tmpdir(), "gate-record-"));
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    rmSync(folder, { recursive: true, force: true });
+  });
+
+  it("is written for a pass, with the ratio, the interval and the limit of each case", () => {
+    for (const name of ["GITHUB_OUTPUT", "GITHUB_STEP_SUMMARY"]) vi.stubEnv(name, undefined);
+    vi.stubEnv("GATE_RECORD_DIR", folder);
+    writeRead({ gate: "capacity-step", title: "A gate" }, stepRead(run(both(1), both(2))), []);
+    const kept = readGateRecord(JSON.parse(readFileSync(join(folder, "capacity-step.json"), "utf8")));
+    expect([kept.gate, kept.outcome, kept.enforced, kept.cases.length]).toEqual(["capacity-step", "pass", true, STEP_CASES.length]);
+    for (const one of kept.cases) {
+      expect(one).toMatchObject({ outcome: "within", limit: 1.5, unit: "ratio" });
+      expect(one.high).toBeLessThan(1.5);
+    }
+  });
+
+  it("names the case that blocks, and a flip that the run cannot see", () => {
+    const cases = recordCases(stepRead(run({ [BELT_CASE]: 2 }, { [BELT_CASE]: 4, [BLOCKS_CASE]: 1 })));
+    expect(cases.map((one) => [one.case, one.outcome])).toEqual([[BELT_CASE, "beyond"], [BLOCKS_CASE, "within"], [flipCase(BLOCKS_CASE), "cannot decide"]]);
+    expect(cases[2]).toEqual({ case: flipCase(BLOCKS_CASE), outcome: "cannot decide" });
+  });
+
+  it("has no numbers for a run with no records, and a run of one round makes a record", () => {
+    expect(recordCases(stepRead({}))[0]).toEqual({ case: BELT_CASE, outcome: "cannot decide" });
+    const one = Object.fromEntries(Object.entries(run(both(1), both(2))).map(([id, records]) => [id, records.filter((record) => record.round === 0)]));
+    expect(() => gateRecord({ gate: "capacity-step", at: new Date(), cases: recordCases(stepRead(one)) })).not.toThrow();
   });
 });
