@@ -498,6 +498,27 @@
     </div>
   </section>
 
+  <section class="plate plate-beats" aria-label="A live graph with beats">
+    <div class="title">
+      <h2>Beats on a graph</h2>
+      <p class="lead">Each node of this graph has its own beat, and a dot for each beat of the loop. A line between two nodes lights only when the two beat at exactly the same time. Go to a node to see the subdivisions of its beats.</p>
+    </div>
+
+    <div class="chart">
+      <div id="beats-views" class="views" role="group" aria-label="Views of the graph"></div>
+      <div id="beats" class="beats">
+        <noscript><p class="note">The picture needs JavaScript.</p></noscript>
+      </div>
+      <p class="hint">An orange dot is a beat that two connected nodes share. Select a node to go to it. Drag to move the picture, or press + and - to change the zoom.</p>
+    </div>
+
+    <div class="panel">
+      <p class="views"><button type="button" id="beats-toggle" aria-pressed="true">Show the beats</button></p>
+      <p id="beats-text" class="beats-text"></p>
+      <p class="note">Sample data. With less motion on your system, the graph shows the dots of the beats with no pulse.</p>
+    </div>
+  </section>
+
   <section class="plate plate-scheduler" aria-label="The views of a scheduler">
     <div class="title">
       <h2>A scheduler, in four views</h2>

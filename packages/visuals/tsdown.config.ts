@@ -152,6 +152,8 @@ const SCENE_BUDGETS: ReadonlyMap<string, number> = new Map([
   ["capacity-stage", 45_100],
   // Measured: 25,213 bytes on 2026-12-23, with no doc comments. 25,213 × 1.1 = 27,734.
   ["graph/canvas", 27_800],
+  // Measured: 73,264 bytes on 2026-12-24, with no doc comments. 73,264 × 1.1 = 80,591. Most of it is the painter, which `./graph` also has.
+  ["graph/rhythm", 80_600],
   // Measured: 52,178 bytes on 2026-12-22, with no doc comments. 52,178 × 1.1 = 57,396.
   ["lens", 57_400],
   // Measured: 100,135 bytes on 2026-12-22, with no doc comments. 100,135 × 1.1 = 110,149.
@@ -351,6 +353,7 @@ export default defineConfig([
       "src/gltf.ts",
       "src/graph.ts",
       "src/graph/canvas.ts",
+      "src/graph/rhythm.ts",
       "src/slabs.ts",
       "src/orbits.ts",
       "src/charts.ts",

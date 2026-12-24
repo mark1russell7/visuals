@@ -26,6 +26,7 @@ export const ENTRY_PARTS: Readonly<Record<string, string>> = {
   "./zoom-stage": "the same levels on a stage of the page",
   "./tour": "the stops of a tour: a page gives it a function that moves the picture of the page, which no row has",
   "./graph/canvas": "the camera and the gestures of a canvas: a page gives it its own elements, which no row has",
+  "./graph/rhythm": "the beats of a graph: a layer that a page puts on top of the picture of scene.graph, which no row has",
   "./labels": "the names of a stage, which each scene has as a prop",
   "./gltf": "the export of a scene as a file, which draws nothing",
   "./catalog": "the records",

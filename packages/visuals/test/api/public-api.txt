@@ -669,6 +669,31 @@ wheelFactor: build/camera.chunk.d.ts#wheelFactor
 zoomLimitsFor: build/camera.chunk.d.ts#zoomLimitsFor
 zoomView: build/camera.chunk.d.ts#zoomView
 
+## ./graph/rhythm (build/graph/rhythm.d.ts): names
+
+type BoxRhythm: build/graph/rhythm.d.ts#BoxRhythm
+type PictureBeats: build/graph/rhythm.d.ts#PictureBeats
+type PictureRhythms: build/graph/rhythm.d.ts#PictureRhythms
+RHYTHM_LANE: build/graph/rhythm.d.ts#RHYTHM_LANE
+RHYTHM_PLAY_TIME: build/rhythm-model.chunk.d.ts#RHYTHM_PLAY_TIME
+RHYTHM_PULSE: build/rhythm-model.chunk.d.ts#RHYTHM_PULSE
+type RhythmGraph: build/graph/rhythm.d.ts#RhythmGraph
+type RhythmLayer: build/graph/rhythm.d.ts#RhythmLayer
+type RhythmLayerColors: build/graph/rhythm.d.ts#RhythmLayerColors
+type RhythmLayerOptions: build/graph/rhythm.d.ts#RhythmLayerOptions
+type RhythmPaintState: build/graph/rhythm.d.ts#RhythmPaintState
+type RhythmRoute: build/graph/rhythm.d.ts#RhythmRoute
+type RhythmTime: build/rhythm-model.chunk.d.ts#RhythmTime
+type RouteRhythm: build/graph/rhythm.d.ts#RouteRhythm
+SHARED_BEAT_COLOR: build/graph/rhythm.d.ts#SHARED_BEAT_COLOR
+beatPulse: build/graph/rhythm.d.ts#beatPulse
+checkPictureRhythms: build/graph/rhythm.d.ts#checkPictureRhythms
+createRhythmLayer: build/graph/rhythm.d.ts#createRhythmLayer
+nextBeat: build/graph/rhythm.d.ts#nextBeat
+pictureRhythmText: build/graph/rhythm.d.ts#pictureRhythmText
+pictureRhythms: build/graph/rhythm.d.ts#pictureRhythms
+rhythmShapes: build/graph/rhythm.d.ts#rhythmShapes
+
 ## ./slabs (build/slabs.d.ts): names
 
 type FaceColors: build/still.chunk.d.ts#FaceColors
@@ -1103,13 +1128,13 @@ RANGE_FAULT_CODES: build/charts/ranges.d.ts#RANGE_FAULT_CODES
 RANGE_INSET: build/charts/ranges.d.ts#RANGE_INSET
 RANGE_MEASURES: build/charts/ranges.d.ts#RANGE_MEASURES
 RANGE_WORDS: build/charts/ranges.d.ts#RANGE_WORDS
-RHYTHM_FAULT_CODES: build/charts/rhythm.d.ts#RHYTHM_FAULT_CODES
-RHYTHM_LIMITS: build/charts/rhythm.d.ts#RHYTHM_LIMITS
-RHYTHM_LOOP: build/charts/rhythm.d.ts#RHYTHM_LOOP
-RHYTHM_PLAY_TIME: build/charts/rhythm.d.ts#RHYTHM_PLAY_TIME
-RHYTHM_PULSE: build/charts/rhythm.d.ts#RHYTHM_PULSE
-RHYTHM_SIZES: build/charts/rhythm.d.ts#RHYTHM_SIZES
-RHYTHM_WORDS: build/charts/rhythm.d.ts#RHYTHM_WORDS
+RHYTHM_FAULT_CODES: build/rhythm-model.chunk.d.ts#RHYTHM_FAULT_CODES
+RHYTHM_LIMITS: build/rhythm-model.chunk.d.ts#RHYTHM_LIMITS
+RHYTHM_LOOP: build/rhythm-model.chunk.d.ts#RHYTHM_LOOP
+RHYTHM_PLAY_TIME: build/rhythm-model.chunk.d.ts#RHYTHM_PLAY_TIME
+RHYTHM_PULSE: build/rhythm-model.chunk.d.ts#RHYTHM_PULSE
+RHYTHM_SIZES: build/rhythm-model.chunk.d.ts#RHYTHM_SIZES
+RHYTHM_WORDS: build/rhythm-model.chunk.d.ts#RHYTHM_WORDS
 ROLLOUT_BINS: build/charts/rollout.d.ts#ROLLOUT_BINS
 ROLLOUT_MAX_WEIGHT: build/charts/rollout.d.ts#ROLLOUT_MAX_WEIGHT
 ROLLOUT_WORDS: build/charts/rollout.d.ts#ROLLOUT_WORDS
@@ -1138,30 +1163,30 @@ type RangesPicked: build/charts/ranges.d.ts#RangesPicked
 type RangesProps: build/charts/ranges.d.ts#RangesProps
 type RangesRows: build/charts/ranges.d.ts#RangesRows
 type ReferenceTone: build/log.chunk.d.ts#ReferenceTone
-type Rhythm: build/charts/rhythm.d.ts#Rhythm
-type RhythmBeat: build/charts/rhythm.d.ts#RhythmBeat
+type Rhythm: build/rhythm-model.chunk.d.ts#Rhythm
+type RhythmBeat: build/rhythm-model.chunk.d.ts#RhythmBeat
 type RhythmEvent: build/charts/rhythm.d.ts#RhythmEvent
-type RhythmFault: build/charts/rhythm.d.ts#RhythmFault
-type RhythmFaultCode: build/charts/rhythm.d.ts#RhythmFaultCode
-type RhythmGap: build/charts/rhythm.d.ts#RhythmGap
-type RhythmLane: build/charts/rhythm.d.ts#RhythmLane
+type RhythmFault: build/rhythm-model.chunk.d.ts#RhythmFault
+type RhythmFaultCode: build/rhythm-model.chunk.d.ts#RhythmFaultCode
+type RhythmGap: build/rhythm-model.chunk.d.ts#RhythmGap
+type RhythmLane: build/rhythm-model.chunk.d.ts#RhythmLane
 type RhythmLook: build/charts/rhythm.d.ts#RhythmLook
-type RhythmMark: build/charts/rhythm.d.ts#RhythmMark
+type RhythmMark: build/rhythm-model.chunk.d.ts#RhythmMark
 type RhythmMount: build/charts/rhythm.d.ts#RhythmMount
 type RhythmMountInput: build/charts/rhythm.d.ts#RhythmMountInput
 type RhythmOptions: build/charts/rhythm.d.ts#RhythmOptions
 type RhythmPicked: build/charts/rhythm.d.ts#RhythmPicked
-type RhythmPicture: build/charts/rhythm.d.ts#RhythmPicture
-type RhythmPlace: build/charts/rhythm.d.ts#RhythmPlace
+type RhythmPicture: build/rhythm-model.chunk.d.ts#RhythmPicture
+type RhythmPlace: build/rhythm-model.chunk.d.ts#RhythmPlace
 type RhythmProps: build/charts/rhythm.d.ts#RhythmProps
 type RhythmRow: build/charts/rhythm.d.ts#RhythmRow
 type RhythmRows: build/charts/rhythm.d.ts#RhythmRows
-type RhythmTexts: build/charts/rhythm.d.ts#RhythmTexts
-type RhythmTime: build/charts/rhythm.d.ts#RhythmTime
+type RhythmTexts: build/rhythm-model.chunk.d.ts#RhythmTexts
+type RhythmTime: build/rhythm-model.chunk.d.ts#RhythmTime
 type RhythmView: build/charts/rhythm.d.ts#RhythmView
-type RhythmWindow: build/charts/rhythm.d.ts#RhythmWindow
-type RhythmWords: build/charts/rhythm.d.ts#RhythmWords
-type Rhythms: build/charts/rhythm.d.ts#Rhythms
+type RhythmWindow: build/rhythm-model.chunk.d.ts#RhythmWindow
+type RhythmWords: build/rhythm-model.chunk.d.ts#RhythmWords
+type Rhythms: build/rhythm-model.chunk.d.ts#Rhythms
 type Rollout: build/charts/rollout.d.ts#Rollout
 type RolloutFault: build/charts/rollout.d.ts#RolloutFault
 type RolloutMeasureRow: build/charts/rollout.d.ts#RolloutMeasureRow
@@ -1282,7 +1307,7 @@ checkLenses: build/charts/lenses.d.ts#checkLenses
 checkLine: build/line-model.chunk.d.ts#checkLine
 checkQueue: build/charts/queue.d.ts#checkQueue
 checkRanges: build/charts/ranges.d.ts#checkRanges
-checkRhythms: build/charts/rhythm.d.ts#checkRhythms
+checkRhythms: build/rhythm-model.chunk.d.ts#checkRhythms
 checkRollout: build/charts/rollout.d.ts#checkRollout
 choiceKey: build/charts/lenses.d.ts#choiceKey
 chosenLens: build/charts/lenses.d.ts#chosenLens
@@ -1443,16 +1468,16 @@ rangeText: build/charts/ranges.d.ts#rangeText
 rangeValuesText: build/charts/ranges.d.ts#rangeValuesText
 referenceOmissions: build/log.chunk.d.ts#referenceOmissions
 renderTelemetry: build/telemetry.chunk.d.ts#renderTelemetry
-rhythmBeats: build/charts/rhythm.d.ts#rhythmBeats
-rhythmGaps: build/charts/rhythm.d.ts#rhythmGaps
-rhythmLevel: build/charts/rhythm.d.ts#rhythmLevel
-rhythmMarks: build/charts/rhythm.d.ts#rhythmMarks
-rhythmPassed: build/charts/rhythm.d.ts#rhythmPassed
-rhythmPicture: build/charts/rhythm.d.ts#rhythmPicture
-rhythmText: build/charts/rhythm.d.ts#rhythmText
-rhythmTexts: build/charts/rhythm.d.ts#rhythmTexts
-rhythmWindow: build/charts/rhythm.d.ts#rhythmWindow
-rhythmX: build/charts/rhythm.d.ts#rhythmX
+rhythmBeats: build/rhythm-model.chunk.d.ts#rhythmBeats
+rhythmGaps: build/rhythm-model.chunk.d.ts#rhythmGaps
+rhythmLevel: build/rhythm-model.chunk.d.ts#rhythmLevel
+rhythmMarks: build/rhythm-model.chunk.d.ts#rhythmMarks
+rhythmPassed: build/rhythm-model.chunk.d.ts#rhythmPassed
+rhythmPicture: build/rhythm-model.chunk.d.ts#rhythmPicture
+rhythmText: build/rhythm-model.chunk.d.ts#rhythmText
+rhythmTexts: build/rhythm-model.chunk.d.ts#rhythmTexts
+rhythmWindow: build/rhythm-model.chunk.d.ts#rhythmWindow
+rhythmX: build/rhythm-model.chunk.d.ts#rhythmX
 rolloutCosts: build/charts/rollout.d.ts#rolloutCosts
 rolloutOfOptions: build/charts/rollout.d.ts#rolloutOfOptions
 rolloutRidges: build/charts/rollout.d.ts#rolloutRidges
@@ -2473,50 +2498,50 @@ rangeValuesText: build/charts/ranges.d.ts#rangeValuesText
 
 ## ./charts/rhythm (build/charts/rhythm.d.ts): names
 
-RHYTHM_FAULT_CODES: build/charts/rhythm.d.ts#RHYTHM_FAULT_CODES
-RHYTHM_LIMITS: build/charts/rhythm.d.ts#RHYTHM_LIMITS
-RHYTHM_LOOP: build/charts/rhythm.d.ts#RHYTHM_LOOP
-RHYTHM_PLAY_TIME: build/charts/rhythm.d.ts#RHYTHM_PLAY_TIME
-RHYTHM_PULSE: build/charts/rhythm.d.ts#RHYTHM_PULSE
-RHYTHM_SIZES: build/charts/rhythm.d.ts#RHYTHM_SIZES
-RHYTHM_WORDS: build/charts/rhythm.d.ts#RHYTHM_WORDS
-type Rhythm: build/charts/rhythm.d.ts#Rhythm
-type RhythmBeat: build/charts/rhythm.d.ts#RhythmBeat
+RHYTHM_FAULT_CODES: build/rhythm-model.chunk.d.ts#RHYTHM_FAULT_CODES
+RHYTHM_LIMITS: build/rhythm-model.chunk.d.ts#RHYTHM_LIMITS
+RHYTHM_LOOP: build/rhythm-model.chunk.d.ts#RHYTHM_LOOP
+RHYTHM_PLAY_TIME: build/rhythm-model.chunk.d.ts#RHYTHM_PLAY_TIME
+RHYTHM_PULSE: build/rhythm-model.chunk.d.ts#RHYTHM_PULSE
+RHYTHM_SIZES: build/rhythm-model.chunk.d.ts#RHYTHM_SIZES
+RHYTHM_WORDS: build/rhythm-model.chunk.d.ts#RHYTHM_WORDS
+type Rhythm: build/rhythm-model.chunk.d.ts#Rhythm
+type RhythmBeat: build/rhythm-model.chunk.d.ts#RhythmBeat
 type RhythmEvent: build/charts/rhythm.d.ts#RhythmEvent
-type RhythmFault: build/charts/rhythm.d.ts#RhythmFault
-type RhythmFaultCode: build/charts/rhythm.d.ts#RhythmFaultCode
-type RhythmGap: build/charts/rhythm.d.ts#RhythmGap
-type RhythmLane: build/charts/rhythm.d.ts#RhythmLane
+type RhythmFault: build/rhythm-model.chunk.d.ts#RhythmFault
+type RhythmFaultCode: build/rhythm-model.chunk.d.ts#RhythmFaultCode
+type RhythmGap: build/rhythm-model.chunk.d.ts#RhythmGap
+type RhythmLane: build/rhythm-model.chunk.d.ts#RhythmLane
 type RhythmLook: build/charts/rhythm.d.ts#RhythmLook
-type RhythmMark: build/charts/rhythm.d.ts#RhythmMark
+type RhythmMark: build/rhythm-model.chunk.d.ts#RhythmMark
 type RhythmMount: build/charts/rhythm.d.ts#RhythmMount
 type RhythmMountInput: build/charts/rhythm.d.ts#RhythmMountInput
 type RhythmOptions: build/charts/rhythm.d.ts#RhythmOptions
 type RhythmPicked: build/charts/rhythm.d.ts#RhythmPicked
-type RhythmPicture: build/charts/rhythm.d.ts#RhythmPicture
-type RhythmPlace: build/charts/rhythm.d.ts#RhythmPlace
+type RhythmPicture: build/rhythm-model.chunk.d.ts#RhythmPicture
+type RhythmPlace: build/rhythm-model.chunk.d.ts#RhythmPlace
 type RhythmProps: build/charts/rhythm.d.ts#RhythmProps
 type RhythmRow: build/charts/rhythm.d.ts#RhythmRow
 type RhythmRows: build/charts/rhythm.d.ts#RhythmRows
-type RhythmTexts: build/charts/rhythm.d.ts#RhythmTexts
-type RhythmTime: build/charts/rhythm.d.ts#RhythmTime
+type RhythmTexts: build/rhythm-model.chunk.d.ts#RhythmTexts
+type RhythmTime: build/rhythm-model.chunk.d.ts#RhythmTime
 type RhythmView: build/charts/rhythm.d.ts#RhythmView
-type RhythmWindow: build/charts/rhythm.d.ts#RhythmWindow
-type RhythmWords: build/charts/rhythm.d.ts#RhythmWords
-type Rhythms: build/charts/rhythm.d.ts#Rhythms
-checkRhythms: build/charts/rhythm.d.ts#checkRhythms
+type RhythmWindow: build/rhythm-model.chunk.d.ts#RhythmWindow
+type RhythmWords: build/rhythm-model.chunk.d.ts#RhythmWords
+type Rhythms: build/rhythm-model.chunk.d.ts#Rhythms
+checkRhythms: build/rhythm-model.chunk.d.ts#checkRhythms
 createRhythm: build/charts/rhythm.d.ts#createRhythm
 mountRhythm: build/charts/rhythm.d.ts#mountRhythm
-rhythmBeats: build/charts/rhythm.d.ts#rhythmBeats
-rhythmGaps: build/charts/rhythm.d.ts#rhythmGaps
-rhythmLevel: build/charts/rhythm.d.ts#rhythmLevel
-rhythmMarks: build/charts/rhythm.d.ts#rhythmMarks
-rhythmPassed: build/charts/rhythm.d.ts#rhythmPassed
-rhythmPicture: build/charts/rhythm.d.ts#rhythmPicture
-rhythmText: build/charts/rhythm.d.ts#rhythmText
-rhythmTexts: build/charts/rhythm.d.ts#rhythmTexts
-rhythmWindow: build/charts/rhythm.d.ts#rhythmWindow
-rhythmX: build/charts/rhythm.d.ts#rhythmX
+rhythmBeats: build/rhythm-model.chunk.d.ts#rhythmBeats
+rhythmGaps: build/rhythm-model.chunk.d.ts#rhythmGaps
+rhythmLevel: build/rhythm-model.chunk.d.ts#rhythmLevel
+rhythmMarks: build/rhythm-model.chunk.d.ts#rhythmMarks
+rhythmPassed: build/rhythm-model.chunk.d.ts#rhythmPassed
+rhythmPicture: build/rhythm-model.chunk.d.ts#rhythmPicture
+rhythmText: build/rhythm-model.chunk.d.ts#rhythmText
+rhythmTexts: build/rhythm-model.chunk.d.ts#rhythmTexts
+rhythmWindow: build/rhythm-model.chunk.d.ts#rhythmWindow
+rhythmX: build/rhythm-model.chunk.d.ts#rhythmX
 
 ## ./charts/rollout (build/charts/rollout.d.ts): names
 
@@ -13221,90 +13246,15 @@ export declare function rangeText(data: RangeCards, format?: RangeFormat, words?
 ### build/charts/ranges.d.ts#rangeValuesText
 export declare function rangeValuesText(range: RangeValueTexts | undefined, words?: RangeWords): string;
 
-### build/charts/rhythm.d.ts#RHYTHM_FAULT_CODES
-export declare const RHYTHM_FAULT_CODES: readonly ["count", "name", "beats", "loop"];
-
-### build/charts/rhythm.d.ts#RHYTHM_LIMITS
-export declare const RHYTHM_LIMITS: {
-  readonly parts: number;
-  readonly beats: number;
-  readonly span: number;
-};
-
-### build/charts/rhythm.d.ts#RHYTHM_LOOP
-export declare const RHYTHM_LOOP: RhythmWindow;
-
-### build/charts/rhythm.d.ts#RHYTHM_PLAY_TIME
-export declare const RHYTHM_PLAY_TIME = 4;
-
-### build/charts/rhythm.d.ts#RHYTHM_PULSE
-export declare const RHYTHM_PULSE = 180;
-
-### build/charts/rhythm.d.ts#RHYTHM_SIZES
-export declare const RHYTHM_SIZES: {
-  readonly lane: 64;
-  readonly line: 34;
-  readonly beat: 6;
-  readonly gap: 28;
-  readonly letter: 7.5;
-};
-
-### build/charts/rhythm.d.ts#RHYTHM_WORDS
-export declare const RHYTHM_WORDS: RhythmWords;
-
-### build/charts/rhythm.d.ts#Rhythm
-interface Rhythm {
-  readonly name: string;
-  readonly beats: number;
-}
-
-### build/charts/rhythm.d.ts#RhythmBeat
-interface RhythmBeat extends RhythmTime {
-  readonly parts: readonly number[];
-}
-
 ### build/charts/rhythm.d.ts#RhythmEvent
 type RhythmEvent = [event: "pick", payload: RhythmPicked] | [event: "beat", payload: {
   readonly names: readonly string[];
   readonly place: string;
 }];
 
-### build/charts/rhythm.d.ts#RhythmFault
-interface RhythmFault extends ChartOmission {
-  readonly code: RhythmFaultCode;
-}
-
-### build/charts/rhythm.d.ts#RhythmFaultCode
-type RhythmFaultCode = (typeof RHYTHM_FAULT_CODES)[number];
-
-### build/charts/rhythm.d.ts#RhythmGap
-interface RhythmGap extends RhythmTime {
-  readonly part: number;
-  readonly beat: number;
-  readonly side: "same" | "before" | "after";
-}
-
-### build/charts/rhythm.d.ts#RhythmLane
-interface RhythmLane {
-  readonly part: number;
-  readonly top: number;
-  readonly y: number;
-  readonly level: number;
-  readonly marks: readonly RhythmPlace[];
-}
-
 ### build/charts/rhythm.d.ts#RhythmLook
 interface RhythmLook {
   readonly label?: string | undefined;
-}
-
-### build/charts/rhythm.d.ts#RhythmMark
-interface RhythmMark extends RhythmTime {
-  readonly part: number;
-  readonly beat: number;
-  readonly inside: string;
-  readonly level: number;
-  readonly same: readonly number[];
 }
 
 ### build/charts/rhythm.d.ts#RhythmMount
@@ -13330,27 +13280,6 @@ interface RhythmPicked {
   readonly place: string | null;
 }
 
-### build/charts/rhythm.d.ts#RhythmPicture
-interface RhythmPicture {
-  readonly width: number;
-  readonly height: number;
-  readonly plot: Rect;
-  readonly window: RhythmWindow;
-  readonly lanes: readonly RhythmLane[];
-  readonly shared: readonly {
-    readonly beat: RhythmBeat;
-    readonly x: number;
-  }[];
-  readonly ticks: readonly ChartTick[];
-}
-
-### build/charts/rhythm.d.ts#RhythmPlace
-interface RhythmPlace {
-  readonly mark: RhythmMark;
-  readonly x: number;
-  readonly label?: string | undefined;
-}
-
 ### build/charts/rhythm.d.ts#RhythmProps
 interface RhythmProps {
   readonly label?: string | undefined;
@@ -13368,22 +13297,6 @@ interface RhythmRows {
   readonly items: readonly RhythmRow[];
 }
 
-### build/charts/rhythm.d.ts#RhythmTexts
-interface RhythmTexts {
-  readonly rhythm: string;
-  readonly mark: string;
-  readonly time: string;
-  readonly gaps: readonly string[];
-}
-
-### build/charts/rhythm.d.ts#RhythmTime
-interface RhythmTime {
-  readonly exact: string;
-  readonly at: number;
-  readonly seconds?: string | undefined;
-  readonly time?: number | undefined;
-}
-
 ### build/charts/rhythm.d.ts#RhythmView
 interface RhythmView {
   readonly element: HTMLElement;
@@ -13399,79 +13312,11 @@ interface RhythmView {
   dispose(): void;
 }
 
-### build/charts/rhythm.d.ts#RhythmWindow
-interface RhythmWindow {
-  readonly from: number;
-  readonly to: number;
-}
-
-### build/charts/rhythm.d.ts#RhythmWords
-interface RhythmWords extends ChartWords {
-  readonly beat: string;
-  readonly shared: string;
-  readonly subdivision: string;
-  readonly play: string;
-  readonly pause: string;
-  readonly closer: string;
-  readonly wider: string;
-  readonly earlier: string;
-  readonly later: string;
-  readonly all: string;
-  readonly table: string;
-  readonly columns: readonly [rhythm: string, mark: string, place: string, time: string, same: string];
-  readonly beats: (count: number) => string;
-  readonly mark: (beat: number, beats: number, inside: string) => string;
-  readonly time: (exact: string, seconds: string | undefined) => string;
-  readonly seconds: (exact: string, near: number) => string;
-  readonly gap: (side: RhythmGap["side"], distance: string, beat: number, name: string) => string;
-  readonly together: (count: number, places: readonly string[]) => string;
-  readonly window: (from: string, to: string) => string;
-}
-
-### build/charts/rhythm.d.ts#Rhythms
-interface Rhythms {
-  readonly parts: readonly Rhythm[];
-  readonly loop?: number | undefined;
-}
-
-### build/charts/rhythm.d.ts#checkRhythms
-export declare function checkRhythms({ parts, loop }: Rhythms): readonly RhythmFault[];
-
 ### build/charts/rhythm.d.ts#createRhythm
 export declare function createRhythm(container: HTMLElement, options: RhythmOptions): RhythmView;
 
 ### build/charts/rhythm.d.ts#mountRhythm
 export declare function mountRhythm(element: HTMLElement, input: RhythmMountInput): RhythmMount;
-
-### build/charts/rhythm.d.ts#rhythmBeats
-export declare function rhythmBeats(data: Rhythms): readonly RhythmBeat[];
-
-### build/charts/rhythm.d.ts#rhythmGaps
-export declare function rhythmGaps(data: Rhythms, mark: Pick<RhythmMark, "part" | "beat" | "inside">): readonly RhythmGap[];
-
-### build/charts/rhythm.d.ts#rhythmLevel
-export declare function rhythmLevel(beats: number, { from, to }: RhythmWindow, width: number): number;
-
-### build/charts/rhythm.d.ts#rhythmMarks
-export declare function rhythmMarks(data: Rhythms, part: number, level?: number, { from, to }?: RhythmWindow): readonly RhythmMark[];
-
-### build/charts/rhythm.d.ts#rhythmPassed
-export declare function rhythmPassed(beats: readonly RhythmBeat[], from: number, to: number): readonly RhythmBeat[];
-
-### build/charts/rhythm.d.ts#rhythmPicture
-export declare function rhythmPicture(data: Rhythms, width: number, window?: RhythmWindow): RhythmPicture;
-
-### build/charts/rhythm.d.ts#rhythmText
-export declare function rhythmText(data: Rhythms, words?: RhythmWords): string;
-
-### build/charts/rhythm.d.ts#rhythmTexts
-export declare function rhythmTexts(data: Rhythms, mark: RhythmMark, words?: RhythmWords): RhythmTexts;
-
-### build/charts/rhythm.d.ts#rhythmWindow
-export declare function rhythmWindow(middle: number, span: number): RhythmWindow;
-
-### build/charts/rhythm.d.ts#rhythmX
-export declare const rhythmX: ({ plot, window: { from, to } }: Pick<RhythmPicture, "plot" | "window">, at: number) => number;
 
 ### build/charts/rollout.d.ts#ROLLOUT_BINS
 export declare const ROLLOUT_BINS = 36;
@@ -14630,6 +14475,115 @@ export declare function pointerUp(pointers: Pointers, id: number, at: Point, lim
 
 ### build/graph.d.ts#stackPictureContents
 export declare function stackPictureContents<P, T>(contents: readonly [PictureContent<P, T>, ...PictureContent<P, T>[]]): PictureContent<P, T>;
+
+### build/graph/rhythm.d.ts#BoxRhythm
+interface BoxRhythm {
+  readonly id: string;
+  readonly beats: number;
+  readonly times: readonly RhythmTime[];
+}
+
+### build/graph/rhythm.d.ts#PictureBeats
+type PictureBeats = Readonly<Record<string, number>>;
+
+### build/graph/rhythm.d.ts#PictureRhythms
+interface PictureRhythms {
+  readonly boxes: readonly BoxRhythm[];
+  readonly routes: readonly RouteRhythm[];
+}
+
+### build/graph/rhythm.d.ts#RHYTHM_LANE
+export declare const RHYTHM_LANE: {
+  readonly width: 48;
+  readonly height: 32;
+  readonly inset: 10;
+  readonly beat: 3;
+  readonly least: 8;
+  readonly closer: 120;
+  readonly fine: 12;
+  readonly apart: 40;
+  readonly texts: 96;
+  readonly letter: 11;
+};
+
+### build/graph/rhythm.d.ts#RhythmGraph
+interface RhythmGraph {
+  readonly boxes: readonly string[];
+  readonly routes: readonly RhythmRoute[];
+  readonly beats: PictureBeats;
+  readonly loop?: number | undefined;
+}
+
+### build/graph/rhythm.d.ts#RhythmLayer
+interface RhythmLayer<T> extends PictureContent<never, T> {
+  on(): boolean;
+  setOn(on: boolean): void;
+  setPicture(picture: LayoutPicture, beats?: PictureBeats): void;
+  rhythms(): PictureRhythms;
+  faults(): readonly ChartOmission[];
+  text(nameOf?: (id: string) => string): string;
+}
+
+### build/graph/rhythm.d.ts#RhythmLayerColors
+interface RhythmLayerColors {
+  readonly beat: string;
+  readonly shared: string;
+}
+
+### build/graph/rhythm.d.ts#RhythmLayerOptions
+interface RhythmLayerOptions<T extends PictureTheme> {
+  readonly beats: PictureBeats;
+  readonly loop?: number | undefined;
+  readonly on?: boolean | undefined;
+  readonly colors?: ((theme: T) => RhythmLayerColors) | undefined;
+  readonly label?: string | undefined;
+  readonly logger?: ChartLogger | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
+}
+
+### build/graph/rhythm.d.ts#RhythmPaintState
+interface RhythmPaintState {
+  readonly zoom: number;
+  readonly visible: Rect;
+  readonly place?: number | undefined;
+  readonly loop: number;
+}
+
+### build/graph/rhythm.d.ts#RhythmRoute
+type RhythmRoute = Pick<PictureRoute, "id" | "source" | "target">;
+
+### build/graph/rhythm.d.ts#RouteRhythm
+interface RouteRhythm extends RhythmRoute {
+  readonly shared: readonly RhythmTime[];
+}
+
+### build/graph/rhythm.d.ts#SHARED_BEAT_COLOR
+export declare const SHARED_BEAT_COLOR = "#d95f02";
+
+### build/graph/rhythm.d.ts#beatPulse
+export declare function beatPulse(place: number, at: number, loop?: number): number;
+
+### build/graph/rhythm.d.ts#checkPictureRhythms
+export declare function checkPictureRhythms({ boxes, beats, loop }: RhythmGraph): readonly ChartOmission[];
+
+### build/graph/rhythm.d.ts#createRhythmLayer
+export declare function createRhythmLayer<T extends PictureTheme>(picture: LayoutPicture, options: RhythmLayerOptions<T>): RhythmLayer<T>;
+
+### build/graph/rhythm.d.ts#nextBeat
+export declare function nextBeat(place: number, times: readonly number[], loop?: number): number | undefined;
+
+### build/graph/rhythm.d.ts#pictureRhythmText
+export declare function pictureRhythmText({ boxes, routes }: PictureRhythms, nameOf?: (id: string) => string): string;
+
+### build/graph/rhythm.d.ts#pictureRhythms
+export declare function pictureRhythms({ boxes, routes, beats, loop }: RhythmGraph): PictureRhythms;
+
+### build/graph/rhythm.d.ts#rhythmShapes
+export declare function rhythmShapes(index: PictureIndex, rhythms: PictureRhythms, theme: PictureTheme, colors: RhythmLayerColors, state: RhythmPaintState): {
+  readonly shapes: readonly PaintShape[];
+  readonly active: boolean;
+  readonly times: readonly number[];
+};
 
 ### build/highlight.chunk.d.ts#CLICK_DISTANCE
 declare const CLICK_DISTANCE = 4;
@@ -16980,6 +16934,186 @@ declare function spanPart(span: TimeSpan, at: number): number;
 
 ### build/replay.chunk.d.ts#spanTime
 declare function spanTime(span: TimeSpan, part: number): number;
+
+### build/rhythm-model.chunk.d.ts#RHYTHM_FAULT_CODES
+declare const RHYTHM_FAULT_CODES: readonly ["count", "name", "beats", "loop"];
+
+### build/rhythm-model.chunk.d.ts#RHYTHM_LIMITS
+declare const RHYTHM_LIMITS: {
+  readonly parts: number;
+  readonly beats: number;
+  readonly span: number;
+};
+
+### build/rhythm-model.chunk.d.ts#RHYTHM_LOOP
+declare const RHYTHM_LOOP: RhythmWindow;
+
+### build/rhythm-model.chunk.d.ts#RHYTHM_PLAY_TIME
+declare const RHYTHM_PLAY_TIME = 4;
+
+### build/rhythm-model.chunk.d.ts#RHYTHM_PULSE
+declare const RHYTHM_PULSE = 180;
+
+### build/rhythm-model.chunk.d.ts#RHYTHM_SIZES
+declare const RHYTHM_SIZES: {
+  readonly lane: 64;
+  readonly line: 34;
+  readonly beat: 6;
+  readonly gap: 28;
+  readonly letter: 7.5;
+};
+
+### build/rhythm-model.chunk.d.ts#RHYTHM_WORDS
+declare const RHYTHM_WORDS: RhythmWords;
+
+### build/rhythm-model.chunk.d.ts#Rhythm
+interface Rhythm {
+  readonly name: string;
+  readonly beats: number;
+}
+
+### build/rhythm-model.chunk.d.ts#RhythmBeat
+interface RhythmBeat extends RhythmTime {
+  readonly parts: readonly number[];
+}
+
+### build/rhythm-model.chunk.d.ts#RhythmFault
+interface RhythmFault extends ChartOmission {
+  readonly code: RhythmFaultCode;
+}
+
+### build/rhythm-model.chunk.d.ts#RhythmFaultCode
+type RhythmFaultCode = (typeof RHYTHM_FAULT_CODES)[number];
+
+### build/rhythm-model.chunk.d.ts#RhythmGap
+interface RhythmGap extends RhythmTime {
+  readonly part: number;
+  readonly beat: number;
+  readonly side: "same" | "before" | "after";
+}
+
+### build/rhythm-model.chunk.d.ts#RhythmLane
+interface RhythmLane {
+  readonly part: number;
+  readonly top: number;
+  readonly y: number;
+  readonly level: number;
+  readonly marks: readonly RhythmPlace[];
+}
+
+### build/rhythm-model.chunk.d.ts#RhythmMark
+interface RhythmMark extends RhythmTime {
+  readonly part: number;
+  readonly beat: number;
+  readonly inside: string;
+  readonly level: number;
+  readonly same: readonly number[];
+}
+
+### build/rhythm-model.chunk.d.ts#RhythmPicture
+interface RhythmPicture {
+  readonly width: number;
+  readonly height: number;
+  readonly plot: Rect;
+  readonly window: RhythmWindow;
+  readonly lanes: readonly RhythmLane[];
+  readonly shared: readonly {
+    readonly beat: RhythmBeat;
+    readonly x: number;
+  }[];
+  readonly ticks: readonly ChartTick[];
+}
+
+### build/rhythm-model.chunk.d.ts#RhythmPlace
+interface RhythmPlace {
+  readonly mark: RhythmMark;
+  readonly x: number;
+  readonly label?: string | undefined;
+}
+
+### build/rhythm-model.chunk.d.ts#RhythmTexts
+interface RhythmTexts {
+  readonly rhythm: string;
+  readonly mark: string;
+  readonly time: string;
+  readonly gaps: readonly string[];
+}
+
+### build/rhythm-model.chunk.d.ts#RhythmTime
+interface RhythmTime {
+  readonly exact: string;
+  readonly at: number;
+  readonly seconds?: string | undefined;
+  readonly time?: number | undefined;
+}
+
+### build/rhythm-model.chunk.d.ts#RhythmWindow
+interface RhythmWindow {
+  readonly from: number;
+  readonly to: number;
+}
+
+### build/rhythm-model.chunk.d.ts#RhythmWords
+interface RhythmWords extends ChartWords {
+  readonly beat: string;
+  readonly shared: string;
+  readonly subdivision: string;
+  readonly play: string;
+  readonly pause: string;
+  readonly closer: string;
+  readonly wider: string;
+  readonly earlier: string;
+  readonly later: string;
+  readonly all: string;
+  readonly table: string;
+  readonly columns: readonly [rhythm: string, mark: string, place: string, time: string, same: string];
+  readonly beats: (count: number) => string;
+  readonly mark: (beat: number, beats: number, inside: string) => string;
+  readonly time: (exact: string, seconds: string | undefined) => string;
+  readonly seconds: (exact: string, near: number) => string;
+  readonly gap: (side: RhythmGap["side"], distance: string, beat: number, name: string) => string;
+  readonly together: (count: number, places: readonly string[]) => string;
+  readonly window: (from: string, to: string) => string;
+}
+
+### build/rhythm-model.chunk.d.ts#Rhythms
+interface Rhythms {
+  readonly parts: readonly Rhythm[];
+  readonly loop?: number | undefined;
+}
+
+### build/rhythm-model.chunk.d.ts#checkRhythms
+declare function checkRhythms({ parts, loop }: Rhythms): readonly RhythmFault[];
+
+### build/rhythm-model.chunk.d.ts#rhythmBeats
+declare function rhythmBeats(data: Rhythms): readonly RhythmBeat[];
+
+### build/rhythm-model.chunk.d.ts#rhythmGaps
+declare function rhythmGaps(data: Rhythms, mark: Pick<RhythmMark, "part" | "beat" | "inside">): readonly RhythmGap[];
+
+### build/rhythm-model.chunk.d.ts#rhythmLevel
+declare function rhythmLevel(beats: number, { from, to }: RhythmWindow, width: number): number;
+
+### build/rhythm-model.chunk.d.ts#rhythmMarks
+declare function rhythmMarks(data: Rhythms, part: number, level?: number, { from, to }?: RhythmWindow): readonly RhythmMark[];
+
+### build/rhythm-model.chunk.d.ts#rhythmPassed
+declare function rhythmPassed(beats: readonly RhythmBeat[], from: number, to: number): readonly RhythmBeat[];
+
+### build/rhythm-model.chunk.d.ts#rhythmPicture
+declare function rhythmPicture(data: Rhythms, width: number, window?: RhythmWindow): RhythmPicture;
+
+### build/rhythm-model.chunk.d.ts#rhythmText
+declare function rhythmText(data: Rhythms, words?: RhythmWords): string;
+
+### build/rhythm-model.chunk.d.ts#rhythmTexts
+declare function rhythmTexts(data: Rhythms, mark: RhythmMark, words?: RhythmWords): RhythmTexts;
+
+### build/rhythm-model.chunk.d.ts#rhythmWindow
+declare function rhythmWindow(middle: number, span: number): RhythmWindow;
+
+### build/rhythm-model.chunk.d.ts#rhythmX
+declare const rhythmX: ({ plot, window: { from, to } }: Pick<RhythmPicture, "plot" | "window">, at: number) => number;
 
 ### build/scenes/capacity.d.ts#CapacitySceneProps
 interface CapacitySceneProps extends SceneProps {

@@ -162,6 +162,13 @@ describe("the home page", () => {
     expect(page).toContain("With less motion on your system, the player moves from beat to beat with no pulse.");
   });
 
+  it("has the graph with beats, its switch, and the text for a person who asks for less motion", () => {
+    const ids = [...entry.matchAll(/byId(?:<[^>]+>)?\("(beats[^"]*)"\)/g)].map((match) => match[1]);
+    expect(ids).toEqual(["beats", "beats-views", "beats-toggle", "beats-text"]);
+    expect(page).toContain('<button type="button" id="beats-toggle" aria-pressed="true">');
+    expect(page).toContain("the graph shows the dots of the beats with no pulse.");
+  });
+
   it("shows how to put a queue in a page, from the entry of that chart", () => {
     expect(page).toContain('import { checkQueue, createQueue } from "@mark1russell7/visuals/charts/queue";');
     expect(page).toContain("chart.setQueue(next);");

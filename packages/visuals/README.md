@@ -26,6 +26,7 @@ The package has the entries and the five style sheets of this list:
 - The file `/floor.css` is the style sheet of the panels.
 - The entry `/graph` has the stage of a flat picture, for example a graph of boxes and edges. It does not need `three`.
 - The entry `/graph/canvas` has only the camera and the gestures of `/graph`, for a page that draws its own elements.
+- The entry `/graph/rhythm` has a layer of `/graph` for the beats of a graph. A route lights only at the beats that its two ends share.
 - The entry `/slabs` has a board of slabs as data, its probe, its views and its still picture as SVG. It does not need `three`.
 - The entry `/orbits` has the marks that move around a ball, and a title that rolls. It also needs `three`.
 - The entry `/gltf` gives a scene as a file of glTF 2.0, for a different 3D program. It also needs `three`.
@@ -64,7 +65,7 @@ These records have one shape of rows each:
 npm install @mark1russell7/visuals three
 ```
 
-A package that uses only the entries `.`, `/marks`, `/capacity`, `/lens`, `/zoom`, `/tour`, `/scrubber`, `/graph`, `/graph/canvas`, `/slabs` and `/charts` does not install `three`.
+A package that uses only the entries `.`, `/marks`, `/capacity`, `/lens`, `/zoom`, `/tour`, `/scrubber`, `/graph`, `/graph/canvas`, `/graph/rhythm`, `/slabs` and `/charts` does not install `three`.
 
 ## A stage
 
@@ -1357,6 +1358,44 @@ canvas.addEventListener("pointerup", (event) => {
 - The zoom of a move changes by an equal factor for each equal step, so it has one speed in the picture.
 - `frameRects` gets the bounds of groups of boxes, the largest group first. It takes the first group that a person can read.
 - The zoom stays in `ZOOM_LIMITS`. Each function with a zoom takes different limits as a parameter.
+
+## The beats of a graph
+
+The entry `/graph/rhythm` shows the beats of the boxes of a graph, for example the parts of a piece of music, or timers.
+`createRhythmLayer` makes a layer, and `stackPictureContents` puts it on top of the content of the same picture.
+
+```ts
+import { createPictureContent, createPictureStage, LIGHT_PICTURE_THEME, plainLooks, stackPictureContents } from "@mark1russell7/visuals/graph";
+import { createRhythmLayer, pictureRhythms } from "@mark1russell7/visuals/graph/rhythm";
+
+// Two connected boxes with 3 and 4 beats, in a loop of 4 seconds.
+const beats = { light: 3, pump: 4 };
+const layer = createRhythmLayer(picture, { beats, loop: 4 });
+const stage = createPictureStage(box, {
+  content: stackPictureContents([createPictureContent(picture, { looks: plainLooks() }), layer]),
+  theme: LIGHT_PICTURE_THEME,
+  label: layer.text(),
+});
+
+// A switch of the page turns the beats off.
+layer.setOn(false);
+stage?.refresh();
+
+const graph = { boxes: ["light", "pump"], routes: [{ id: "wire", source: "light", target: "pump" }], beats };
+pictureRhythms(graph).routes[0]?.shared.map((time) => time.exact); // => ["0"]
+```
+
+- Each box with beats has a lane at its bottom with one dot for each beat. A dot has the second color when a route shares the beat.
+- At each beat, the outline of the box has a pulse of `RHYTHM_PULSE`. A route has a light only at the beats that its two ends share.
+- Each time is a fraction with no rounding, so 3 beats and 4 beats share only the start of the loop.
+- A zoom to a box shows the subdivisions of its beats, and then the exact times. A box that is small on the screen has no lane.
+- Between two beats, the layer asks the stage for no picture. A box out of the view asks for none.
+- A person who asks for less motion sees the lanes with no pulse and no light.
+- The layer has no record of its own, so a person points at the boxes and the routes below it.
+- `text` gives the beats as one text. Put it in the page, because a person who does not see the canvas needs it.
+- A box has 64 beats or fewer. `faults` gives the beats that the layer cannot draw, and it draws the other beats.
+- The option `colors` gives the two colors for a theme. The options `logger` and `telemetry` do the same as for a chart. A pulse makes no span.
+- The procedure `graph.rhythm` of `@procedures/visuals` gives the times, the shared times, the text and the faults as one JSON call.
 
 ## A canvas of HTML elements
 

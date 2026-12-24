@@ -5,7 +5,9 @@
       "vitestConfig": "vitest.mutation.config.ts",
       "mutate": [
         "src/charts/**/*.ts",
+        "src/graph/rhythm-*.ts",
         "!src/charts/**/*.test.ts",
+        "!src/graph/**/*.test.ts",
         "!src/charts/bars.ts",
         "!src/charts/bundle.ts",
         "!src/charts/catalog.ts",
@@ -37,7 +39,7 @@
         "flat": ["src/charts/dots-*.ts", "src/charts/fan-*.ts", "src/charts/lanes-*.ts", "src/charts/queue-*.ts", "src/charts/ranges-*.ts", "src/charts/rhythm-*.ts"],
         "flow": ["src/charts/flow-*.ts", "src/charts/heat-*.ts", "src/charts/held-*.ts", "src/charts/fit-chip.ts"],
         "scheduler": ["src/charts/dag-*.ts", "src/charts/lenses-*.ts", "src/charts/rollout-*.ts", "src/charts/stepper-*.ts"],
-        "graph": ["src/charts/graph-*.ts"],
+        "graph": ["src/charts/graph-*.ts", "src/graph/rhythm-*.ts"],
         "shared": [
           "src/charts/axis.ts",
           "src/charts/log-axis.ts",

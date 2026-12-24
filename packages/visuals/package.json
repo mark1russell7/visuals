@@ -51,6 +51,7 @@
     "./gltf": "./src/gltf.ts",
     "./graph": "./src/graph.ts",
     "./graph/canvas": "./src/graph/canvas.ts",
+    "./graph/rhythm": "./src/graph/rhythm.ts",
     "./slabs": "./src/slabs.ts",
     "./orbits": "./src/orbits.ts",
     "./charts": "./src/charts.ts",
@@ -238,6 +239,11 @@
         "types": "./build/graph/canvas.d.ts",
         "import": "./build/graph/canvas.js",
         "default": "./build/graph/canvas.js"
+      },
+      "./graph/rhythm": {
+        "types": "./build/graph/rhythm.d.ts",
+        "import": "./build/graph/rhythm.js",
+        "default": "./build/graph/rhythm.js"
       },
       "./slabs": {
         "types": "./build/slabs.d.ts",

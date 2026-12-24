@@ -251,7 +251,7 @@ function roundRect(rect: Rect, radius: number, more: number): PaintOutline {
 }
 
 /** This function gives the outline of a box, larger by `more` at each side. A polygon does not become larger. */
-function outlineOf(box: PictureBox, radius: number, more: number): PaintOutline {
+export function outlineOf(box: PictureBox, radius: number, more: number): PaintOutline {
   const region: Region = box.shape === undefined ? { kind: "rect", x: box.x, y: box.y, w: box.w, h: box.h } : translate(box.shape, box.x, box.y);
   switch (region.kind) {
     case "rect":

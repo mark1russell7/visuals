@@ -1,5 +1,6 @@
 import { byId, copyText, setupTheme } from "@mark1russell7/site-pages/chrome";
 import { startBars } from "./bars-demo.ts";
+import { startBeats } from "./beats-demo.ts";
 import { startBookings } from "./bookings-demo.ts";
 import { startCapacity } from "./capacity-demo.ts";
 import { startDemo } from "./demo.ts";
@@ -175,6 +176,13 @@ startRhythm({
   title: byId("rhythm-title"),
   views: byId("rhythm-views"),
   read: byId("rhythm-read"),
+});
+
+startBeats({
+  picture: byId("beats"),
+  views: byId("beats-views"),
+  toggle: byId<HTMLButtonElement>("beats-toggle"),
+  text: byId("beats-text"),
 });
 
 startRanges({

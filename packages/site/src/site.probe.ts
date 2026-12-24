@@ -1121,6 +1121,35 @@ $("#rhythm")?.scrollIntoView();
   check("a second sample shows a different pair of rhythms", await until(() => count("beat") === 12), count("beat"));
 }
 
+// The beats of a graph, of the entry `graph/rhythm`: the layer on a flat stage, its switch and its pulse.
+$("#beats")?.scrollIntoView();
+{
+  const canvas = $("#beats canvas") as HTMLCanvasElement | null;
+  /** The count of the pixels with the color of a shared beat. */
+  const shared = (): number => {
+    const { data } = canvas!.getContext("2d")!.getImageData(0, 0, canvas!.width, canvas!.height);
+    let count = 0;
+    for (let at = 0; at < data.length; at += 4) if (data[at]! > 190 && data[at + 1]! > 60 && data[at + 1]! < 150 && data[at + 2]! < 60) count += 1;
+    return count;
+  };
+  const toggle = $("#beats-toggle");
+  check("the graph shows its beats", canvas !== null && (await until(() => shared() > 0, 8000)), canvas === null ? "no canvas" : shared());
+  const counts: number[] = [];
+  const end = performance.now() + 4400;
+  while (performance.now() < end) {
+    counts.push(shared());
+    await new Promise((done) => setTimeout(done, 40));
+  }
+  check("a route lights at the shared beats, and it has no light between them", Math.max(...counts) > 3 * Math.min(...counts) && Math.min(...counts) > 0, [Math.min(...counts), Math.max(...counts)]);
+  toggle?.click();
+  check("the switch turns the beats off", toggle?.getAttribute("aria-pressed") === "false" && (await until(() => shared() === 0)), shared());
+  toggle?.click();
+  check("the switch turns the beats on again", toggle?.getAttribute("aria-pressed") === "true" && (await until(() => shared() > 0)), shared());
+  $$("#beats-views button")[1]?.click();
+  check("a button goes to a node", await until(() => $$("#beats-views button")[1]?.getAttribute("aria-pressed") === "true"));
+  check("the beats are a text too", ($("#beats-text")?.textContent ?? "").includes("Light and Pump beat together at 0 of the loop."), $("#beats-text")?.textContent);
+}
+
 // The chart of a queue: the queue of the entry `charts/queue`. Its slider gives the jobs to a keyboard, and the pointer finds the chip below it.
 $("#queue")?.scrollIntoView();
 const QUEUE = "#queue .visuals-queue";
