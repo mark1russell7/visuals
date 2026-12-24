@@ -1,5 +1,13 @@
 # @mark1russell7/visuals
 
+## 0.7.9
+
+### Patch Changes
+
+- d24d132: The dot plot, the lanes, the flow chart, the graph and the heat map take the option `selection`, as the bar chart and the line chart do. The new entry `/charts/forms` has `mountForms`: a chart with a switch to a table of the same rows, with a sort, a filter and the same selection. The entry `/catalog` exports `ENTRY_PARTS` and `ENTRY_SCENES`: what each entry with no record is, and the record that shows an entry of a scene. PATCH: new options, new exports and a new entry before 1.0.0.
+- d24d132: The new entry `/graph/rhythm` shows the beats of the boxes of a flat picture. A route lights only at the beats that its two ends share, and a zoom to a box shows the subdivisions of its beats. A stack of picture contents now uses the shortest time that its contents ask for with `wait`, so no content is late. PATCH: a new entry before 1.0.0.
+- d24d132: The new entry `/charts/rhythm` shows beats against beats in one loop, for example 3 against 4. Each time is an exact fraction, a zoom shows the next subdivisions, a player goes through the beats, and a table gives the times as text. `mountRhythm` and `RHYTHM_RECORD` put it in a catalog of components. PATCH: a new entry before 1.0.0.
+
 ## 0.7.8
 
 ### Patch Changes
