@@ -116,6 +116,16 @@ export function pictureRead(pairs: Pairs): PictureRead {
 }
 
 /**
+ * This function gives the rounds of the second read, or undefined when the first read is the verdict.
+ *
+ * Only a no read has a second read, and that read has two times the rounds. A failure stays a failure. A second no read
+ * is not a pass.
+ */
+export function secondRounds(outcome: PictureRead["gate"]["outcome"], rounds: number): number | undefined {
+  return outcome === "no read" ? rounds * 2 : undefined;
+}
+
+/**
  * This function gives the cases of the gate record: each case of the gate, in its order. A case of the head has its ratio, the
  * interval and the limit. A flip case has no numbers. A number that is not finite stays out, because a record cannot hold it.
  */

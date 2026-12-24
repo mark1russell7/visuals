@@ -8,7 +8,7 @@ import { fakeAdvance } from "../src/thread/advance.test-util.ts";
 import { denseSample } from "../src/thread/dense.test-util.ts";
 import { withPanels } from "../src/thread/panel.test-util.ts";
 import { threadPicture } from "../src/thread/picture.ts";
-import { AA_PAIR, CASES, caseOf, FLIP_ARM, flipCase, HEAD_ARM, nestedLines, nestedReads, pictureRead, PUSH_BOXES, PUSH_OF, recordCases, TOPICS, writeRead, type PictureCase } from "./thread-picture-gate.ts";
+import { AA_PAIR, CASES, caseOf, FLIP_ARM, flipCase, HEAD_ARM, nestedLines, nestedReads, pictureRead, PUSH_BOXES, PUSH_OF, recordCases, secondRounds, TOPICS, writeRead, type PictureCase } from "./thread-picture-gate.ts";
 
 const ROUNDS = 8;
 
@@ -127,5 +127,13 @@ describe("the gate record", () => {
     const cases = recordCases(pictureRead(run((one) => (one.id === "flat-200" ? 2 : 1), () => 2)));
     expect(cases.filter((one) => one.outcome !== "within").map((one) => one.case)).toEqual(["flat-200", flipCase("flat-200")]);
     expect(cases.find((one) => one.case === flipCase("flat-200"))).toEqual({ case: flipCase("flat-200"), outcome: "cannot decide" });
+  });
+
+  it("gives a second read only to a no read, and the second read has two times the rounds", () => {
+    const same = (): number => 1;
+    const slow = (): number => 2;
+    expect(secondRounds(pictureRead(run(same, slow)).gate.outcome, ROUNDS)).toBeUndefined();
+    expect(secondRounds(pictureRead(run(slow, slow)).gate.outcome, ROUNDS)).toBeUndefined();
+    expect(secondRounds(pictureRead(run(same, same)).gate.outcome, ROUNDS)).toBe(2 * ROUNDS);
   });
 });

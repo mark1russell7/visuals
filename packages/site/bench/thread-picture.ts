@@ -7,7 +7,7 @@
  *   rigor-bench: the base, the head and the flip (the head with each sample 2 times slower).
  * - It prints the prediction about the nested view before the first round, and the read of the prediction after the last.
  * - It prints one JSON line for each pair, writes the gate line, the verdict and the gate record, and exits with 1 when the
- *   gate does not pass. A no read is not a pass.
+ *   gate does not pass. A no read has one second read with two times the rounds. A second no read is not a pass.
  */
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,7 +15,7 @@ import { parseArgs } from "node:util";
 import { jobModels } from "@mark1russell7/rigor-bench";
 import { checkoutArm, freshRun, repoCommit } from "@mark1russell7/rigor-bench/fresh";
 import { createPrinter } from "@mark1russell7/text/print";
-import { BASE_ARM, CASES, FLIP_ARM, FLIP_SLOW, HEAD_ARM, nestedLines, nestedReads, pictureRead, PREDICTION, writeRead } from "./thread-picture-gate.ts";
+import { BASE_ARM, CASES, FLIP_ARM, FLIP_SLOW, HEAD_ARM, nestedLines, nestedReads, pictureRead, PREDICTION, secondRounds, writeRead } from "./thread-picture-gate.ts";
 
 /** 8 rounds: each pair has each order 4 times. */
 const DEFAULT_ROUNDS = 8;
@@ -48,10 +48,17 @@ try {
   const head = { id: HEAD_ARM, command, cwd: repo, commit };
   const flip = { id: FLIP_ARM, command: [...command, "--slow", String(FLIP_SLOW)], cwd: repo, commit };
   out.line(`The prediction: ${PREDICTION}`);
-  const run = await freshRun({ base, candidates: [head, flip], cases: CASES.map((one) => one.id), rounds, aa: true, warmUp: 1, timeoutMs: CHILD_TIMEOUT_MS });
-  for (const [pair, records] of Object.entries(run.pairs)) out.line(JSON.stringify({ record: "pair", pair, records }));
-  const read = pictureRead(run.pairs);
-  out.line(JSON.stringify({ record: "verdict", outcome: read.gate.outcome, head: read.head.reason, flip: read.flip.reason, cases: read.head.cases }));
+  const readOnce = async (count: number) => {
+    const run = await freshRun({ base, candidates: [head, flip], cases: CASES.map((one) => one.id), rounds: count, aa: true, warmUp: 1, timeoutMs: CHILD_TIMEOUT_MS });
+    for (const [pair, records] of Object.entries(run.pairs)) out.line(JSON.stringify({ record: "pair", rounds: count, pair, records }));
+    const read = pictureRead(run.pairs);
+    out.line(JSON.stringify({ record: "verdict", rounds: count, outcome: read.gate.outcome, head: read.head.reason, flip: read.flip.reason, cases: read.head.cases }));
+    return { run, read };
+  };
+  const first = await readOnce(rounds);
+  const again = secondRounds(first.read.gate.outcome, rounds);
+  if (again !== undefined) out.line(`The first read gave no outcome: ${first.read.gate.reason}. The second read has ${String(again)} rounds.`);
+  const { run, read } = again === undefined ? first : await readOnce(again);
   const nested = nestedReads(run.pairs);
   out.line(JSON.stringify({ record: "nested", prediction: PREDICTION, reads: nested }));
   for (const line of nestedLines(nested)) out.line(line);
