@@ -37,10 +37,10 @@ const PACKAGE = "@mark1russell7/visuals";
 /** The address of the files of the build in a record. */
 const SERVED = "/shared/visuals";
 
-const isRecord = (one: unknown): one is CatalogRecord => typeof one === "object" && one !== null && "module" in one && "preview" in one;
+const isComponent = (one: unknown): one is CatalogRecord => typeof one === "object" && one !== null && "module" in one && "preview" in one;
 
 /** Each record of the package, in the order of the entry `/catalog`. */
-export const CATALOG_RECORDS: readonly CatalogRecord[] = Object.values<unknown>(catalog).filter(isRecord);
+export const CATALOG_RECORDS: readonly CatalogRecord[] = Object.values<unknown>(catalog).filter(isComponent);
 
 /** This function gives the entry of the module of a record. */
 export const entryOf = ({ module: { href } }: CatalogRecord): string => `.${href.slice(SERVED.length).replace(/\.js$/, "")}`;

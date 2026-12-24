@@ -31,7 +31,7 @@ const JOBS: readonly Job[] = [
 /** The events of a person on a fake page. */
 const key = (name: string, held: object = {}): Event => Object.assign(new Event("keydown", { cancelable: true }), { key: name, ...held });
 const click = (x: number, y: number, held: object = {}): Event => Object.assign(new Event("click", { cancelable: true }), { clientX: x, clientY: y, ...held });
-const numberOf = (mark: FakeElement, name: string): number => Number(mark.getAttribute(name));
+const attrNumber = (mark: FakeElement, name: string): number => Number(mark.getAttribute(name));
 
 /** One chart of the test: its mount, the class of its marks, and a point in one of its marks. */
 interface Chart {
@@ -55,7 +55,7 @@ const CHARTS: readonly Chart[] = [
     name: "dots",
     mount: (host, model) => mountDots(host, { rows: { values: JOBS.map((job) => ({ value: job.minutes, row: job.team })) }, selection: linkOf(model, jobAt) }),
     mark: "visuals-dots-dot",
-    point: (mark) => ({ x: numberOf(mark, "cx"), y: numberOf(mark, "cy") }),
+    point: (mark) => ({ x: attrNumber(mark, "cx"), y: attrNumber(mark, "cy") }),
     jobs: JOBS.map((job) => [job.id]),
   },
   {
@@ -75,7 +75,7 @@ const CHARTS: readonly Chart[] = [
     mark: "visuals-lanes-mark",
     point: (mark) => {
       const bar = mark.all("visuals-lanes-bar")[0]!;
-      return { x: numberOf(bar, "x") + numberOf(bar, "width") / 2, y: numberOf(bar, "y") + numberOf(bar, "height") / 2 };
+      return { x: attrNumber(bar, "x") + attrNumber(bar, "width") / 2, y: attrNumber(bar, "y") + attrNumber(bar, "height") / 2 };
     },
     // The bars go by lane: m1 has the jobs 1 and 4, and m2 has the jobs 2 and 3.
     jobs: [["j1"], ["j4"], ["j2"], ["j3"]],
@@ -171,13 +171,13 @@ describe("a shared selection in the graph and in the tree", () => {
     const selection = linkOf<{ readonly id: string | number }>(model, (node) => [String(node.id)]);
     const mount = shape === "graph" ? mountGraph(page, { rows: { nodes, edges }, selection }) : mountTree(page, { rows: { nodes }, selection });
     const marks = host.all("visuals-graph-node");
-    const selected = (): readonly string[] => marks.flatMap((mark) => (mark.getAttribute("data-selected") === "all" ? [nodes[numberOf(mark, "data-index")]!.id] : []));
+    const selected = (): readonly string[] => marks.flatMap((mark) => (mark.getAttribute("data-selected") === "all" ? [nodes[attrNumber(mark, "data-index")]!.id] : []));
     const plot = host.all("visuals-graph-plot")[0]!;
     const range = host.all("visuals-graph-range")[0]!;
     expect(selected()).toEqual(["j3"]);
     for (const mark of marks) {
       plot.dispatchEvent(at(mark));
-      expect(selected()).toEqual([nodes[numberOf(mark, "data-index")]!.id]);
+      expect(selected()).toEqual([nodes[attrNumber(mark, "data-index")]!.id]);
       expect(range.getAttribute("aria-valuetext")).toMatch(/\. Selected\.$/);
     }
     plot.dispatchEvent(at(undefined));
