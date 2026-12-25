@@ -31,7 +31,7 @@ jobs:
       match: ${{ steps.changes.outputs.match }}
     steps:
       - id: changes
-        uses: mark1russell7/template/.github/actions/changes@88d867839b2a903ee8c988bdb51044a843fb070b # main
+        uses: mark1russell7/template/.github/actions/changes@c528052bed3c3abf4f7e9fe39cf212b6ca3946f9 # main
         with:
           paths: |
             packages/visuals/src/charts/dom.ts
@@ -51,7 +51,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@88d867839b2a903ee8c988bdb51044a843fb070b # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@c528052bed3c3abf4f7e9fe39cf212b6ca3946f9 # main
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
@@ -64,7 +64,7 @@ jobs:
       # The image of the runner has Chrome and Edge. Playwright gives its own build of Firefox, in the same way as the site check of the template.
       - name: Install the driver of the browsers
         run: npm install --prefix "$RUNNER_TEMP/focus-ring-playwright" --no-save --no-package-lock --no-audit --no-fund playwright-core@1.64.1
-      - uses: mark1russell7/template/.github/actions/setup-playwright@88d867839b2a903ee8c988bdb51044a843fb070b # main
+      - uses: mark1russell7/template/.github/actions/setup-playwright@c528052bed3c3abf4f7e9fe39cf212b6ca3946f9 # main
         with:
           command: ${{ runner.temp }}/focus-ring-playwright/node_modules/.bin/playwright-core
           browsers: firefox
@@ -92,7 +92,7 @@ jobs:
     timeout-minutes: 10
     permissions: {}
     steps:
-      - uses: mark1russell7/template/.github/actions/gate-summary@88d867839b2a903ee8c988bdb51044a843fb070b # main
+      - uses: mark1russell7/template/.github/actions/gate-summary@c528052bed3c3abf4f7e9fe39cf212b6ca3946f9 # main
         with:
           needs: ${{ toJSON(needs) }}
           changes: changes
