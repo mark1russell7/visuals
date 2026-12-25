@@ -122,6 +122,23 @@ const stage = createStage(document.body, {
 - A new size of the container keeps the view, until a person moves the camera.
 - The stage makes no move for a person who asks for less motion.
 
+### The budget of a picture
+
+A slow graphics card makes few pictures in a second, and a turn of the camera is then not smooth. With the option `budget`, the stage gives such a card fewer pixels while a part moves.
+
+```ts
+const stage = createStage(box, { content, theme, label: "A box that turns", views, home: "home", budget: { frame: 24, lowest: 1 } });
+```
+
+- `frame` is the longest time of one picture, in milliseconds. The default is 24.
+- `lowest` is the least count of pixels for each CSS pixel. The default is 0.75.
+- The median time of 12 pictures decides, so one slow picture changes nothing.
+- A picture at rest is sharp: the stage makes a picture with all the pixels a short time after a motion.
+- After some good pictures, the stage tries more pixels. It waits longer after each try that is too slow.
+- When fewer pixels do not help, the stage goes back to all the pixels. An example is a screen with 30 pictures in a second.
+- With no `budget`, each picture has all its pixels. The scenes of the catalog have a budget.
+- `frameBudget` is the same rule with no browser. A test gives it the time of each picture.
+
 ## The content
 
 A stage knows nothing about the data. The content gives it these parts:
@@ -2949,6 +2966,7 @@ const stage = createStage(box, { content: capacity, theme, label: "A computer an
 - The word of `stageTelemetry` is the attribute `visuals.stage.kind` of each signal. Use one of a small set of words.
 - Each picture gets a point of `visuals.stage.frame.duration`, in seconds.
 - A picture of 50 ms or longer is a long task of the page. It also gets a point of `visuals.stage.long_frames`.
+- A change of the count of pixels by the budget gets a point of `visuals.stage.quality_changes`. Its attribute `visuals.stage.quality.change` is `lower`, `higher` or `held`.
 - The span `visuals.stage.start` goes from the start of the stage to the end of its first picture.
 - A content that throws gets a point of `visuals.stage.faults` and an error record. The error then goes to the browser as before.
 - A lost WebGL context gets the same two signals, with the type `WebGLContextLost`.

@@ -6,6 +6,7 @@ import { isClick, highlightOf, NO_HIGHLIGHTS, type Highlight, type Highlights } 
 import { lessMotion, moveAt, MOVE_TIME, type Move } from "../motion.ts";
 import type { StageTheme } from "../theme.ts";
 import { cameraPosition, clampPlace, FIELD_OF_VIEW, speedAt, turnAcross, viewOf, type Place } from "../view.ts";
+import { frameBudget, STAGE_BUDGET, type StageBudget } from "./frame-budget.ts";
 import { frameLoop, watchOnScreen } from "./loop.ts";
 import { watchStage, type StageTelemetry } from "./telemetry.ts";
 
@@ -120,6 +121,11 @@ export interface StageOptions<P, T extends StageTheme = StageTheme> {
    */
   readonly pan?: boolean | undefined;
   readonly lights?: StageLights | undefined;
+  /**
+   * The budget of the time of one picture while a part moves. On a slow graphics card, the pictures of a motion then have fewer pixels.
+   * The picture is sharp again a short time after the motion. With no value, each picture has all its pixels.
+   */
+  readonly budget?: StageBudget | undefined;
   /**
    * The tracer, the meter and the logger of the page, for the time of each picture and for the faults. With no value, the stage records nothing.
    * `stageTelemetry` of the entry `/charts/otel` gives them.
@@ -256,6 +262,16 @@ export function createStage<P, T extends StageTheme = StageTheme>(container: HTM
   let height = 1;
   let disposed = false;
 
+  /** The full count of pixels for each CSS pixel, and the count of the last picture. */
+  let full = Math.min(globalThis.devicePixelRatio, 2);
+  let shown = full;
+  const budget = options.budget === undefined ? undefined : frameBudget(full, options.budget);
+  /** This value is true while each picture asks for the next picture. */
+  let moving = false;
+  /** This value is true when the next picture is the sharp picture after a motion. */
+  let sharp = false;
+  let rest: ReturnType<typeof setTimeout> | undefined;
+
   const loop = frameLoop((now, seconds) => watch.frame(() => draw(now, seconds)));
   const invalidate = loop.invalidate;
 
@@ -364,7 +380,10 @@ export function createStage<P, T extends StageTheme = StageTheme>(container: HTM
     const tall = container.clientHeight;
     if (width === 0 || tall === 0) return false;
     height = tall;
-    renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio, 2));
+    full = Math.min(globalThis.devicePixelRatio, 2);
+    shown = full;
+    budget?.reset(full);
+    renderer.setPixelRatio(full);
     renderer.setSize(width, tall, false);
     camera.aspect = width / tall;
     camera.updateProjectionMatrix();
@@ -380,6 +399,31 @@ export function createStage<P, T extends StageTheme = StageTheme>(container: HTM
     return true;
   };
 
+  /**
+   * This function sets the count of pixels of the next picture from the budget.
+   * One picture with no motion around it, for example for a highlight, keeps the count of the picture before.
+   */
+  const setQuality = (seconds: number): void => {
+    if (budget === undefined) return;
+    clearTimeout(rest);
+    const change = moving && !sharp ? budget.motion(seconds * 1000) : budget.pause();
+    if (change !== undefined) watch.quality(change);
+    const next = sharp ? full : moving ? budget.ratio() : shown;
+    sharp = false;
+    if (next === shown) return;
+    shown = next;
+    renderer.setPixelRatio(next);
+  };
+  /** This function asks for the sharp picture a short time after the last picture of a motion. A new motion before this time cancels it. */
+  const restAfter = (active: boolean): void => {
+    moving = active;
+    if (active || budget === undefined || shown === full) return;
+    rest = setTimeout(() => {
+      sharp = true;
+      invalidate();
+    }, STAGE_BUDGET.rest);
+  };
+
   /** This function makes one picture. It gives true while the camera or the content continues to change. */
   function draw(now: number, seconds: number): boolean {
     let active = stepMove(now);
@@ -388,7 +432,9 @@ export function createStage<P, T extends StageTheme = StageTheme>(container: HTM
     setDepth();
     const stepped = content.step?.({ camera, seconds, settle: settle || lessMotion(), height, fieldOfView }) ?? false;
     settle = false;
+    setQuality(seconds);
     renderer.render(world, camera);
+    restAfter(stepped || active);
     return stepped || active;
   }
 
@@ -537,6 +583,7 @@ export function createStage<P, T extends StageTheme = StageTheme>(container: HTM
       const selected = highlights.selected !== undefined && content.has(highlights.selected) ? highlights.selected : undefined;
       highlights = { ...highlights, hovered: undefined, selected };
       settle = true;
+      budget?.reset(full);
       const before = reach;
       reach = cameraLimits(options, content.camera);
       setReach();
@@ -565,6 +612,7 @@ export function createStage<P, T extends StageTheme = StageTheme>(container: HTM
     dispose(): void {
       if (disposed) return;
       disposed = true;
+      clearTimeout(rest);
       loop.dispose();
       watch.end();
       stopWatch();

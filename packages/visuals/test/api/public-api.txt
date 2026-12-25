@@ -102,13 +102,16 @@ viewOf: build/extent.chunk.d.ts#viewOf
 
 ## ./three (build/three.d.ts): names
 
+type BudgetChange: build/stage.chunk.d.ts#BudgetChange
 type ComparedContent: build/three.d.ts#ComparedContent
 type ComparedSide: build/three.d.ts#ComparedSide
 FIELD_OF_VIEW: build/extent.chunk.d.ts#FIELD_OF_VIEW
+type FrameBudget: build/stage.chunk.d.ts#FrameBudget
 GHOST: build/three.d.ts#GHOST
 LONG_FRAME: build/telemetry.chunk2.d.ts#LONG_FRAME
 STACK_PICK_RADIUS: build/three.d.ts#STACK_PICK_RADIUS
 STAGE_ATTRIBUTES: build/telemetry.chunk2.d.ts#STAGE_ATTRIBUTES
+STAGE_BUDGET: build/stage.chunk.d.ts#STAGE_BUDGET
 STAGE_LIGHTS: build/stage.chunk.d.ts#STAGE_LIGHTS
 STAGE_METRICS: build/telemetry.chunk2.d.ts#STAGE_METRICS
 STAGE_START_SPAN: build/telemetry.chunk2.d.ts#STAGE_START_SPAN
@@ -116,6 +119,7 @@ type SlabContentOptions: build/three.d.ts#SlabContentOptions
 type SlabPick: build/three.d.ts#SlabPick
 type SlabTheme: build/three.d.ts#SlabTheme
 type Stage: build/stage.chunk.d.ts#Stage
+type StageBudget: build/stage.chunk.d.ts#StageBudget
 type StageCamera: build/stage.chunk.d.ts#StageCamera
 type StageContent: build/stage.chunk.d.ts#StageContent
 type StageFrame: build/stage.chunk.d.ts#StageFrame
@@ -127,6 +131,7 @@ type StagePolar: build/stage.chunk.d.ts#StagePolar
 type StageTelemetry: build/telemetry.chunk2.d.ts#StageTelemetry
 compareContents: build/three.d.ts#compareContents
 createStage: build/stage.chunk.d.ts#createStage
+frameBudget: build/stage.chunk.d.ts#frameBudget
 slabContent: build/three.d.ts#slabContent
 stackContents: build/three.d.ts#stackContents
 
@@ -18401,6 +18406,28 @@ declare function lensWires(stack: LensStack, size?: LensStackSize): readonly Lin
 ### build/stack.chunk.d.ts#spotRecord
 declare const spotRecord: ({ host, level }: LensSpot) => string;
 
+### build/stage.chunk.d.ts#BudgetChange
+type BudgetChange = "lower" | "higher" | "held";
+
+### build/stage.chunk.d.ts#FrameBudget
+interface FrameBudget {
+  ratio(): number;
+  motion(milliseconds: number): BudgetChange | undefined;
+  pause(): void;
+  reset(full: number): void;
+}
+
+### build/stage.chunk.d.ts#STAGE_BUDGET
+declare const STAGE_BUDGET: {
+  readonly frame: 24;
+  readonly lowest: 0.75;
+  readonly steps: readonly [1, 0.75, 0.5];
+  readonly window: 12;
+  readonly better: 96;
+  readonly settle: 2;
+  readonly rest: 150;
+};
+
 ### build/stage.chunk.d.ts#STAGE_LIGHTS
 declare const STAGE_LIGHTS: StageLights;
 
@@ -18415,6 +18442,12 @@ interface Stage<P, T extends StageTheme = StageTheme> {
   select(record: string | undefined): void;
   refresh(): void;
   dispose(): void;
+}
+
+### build/stage.chunk.d.ts#StageBudget
+interface StageBudget {
+  readonly frame?: number | undefined;
+  readonly lowest?: number | undefined;
 }
 
 ### build/stage.chunk.d.ts#StageCamera
@@ -18467,6 +18500,7 @@ interface StageOptions<P, T extends StageTheme = StageTheme> {
   readonly polar?: StagePolar | undefined;
   readonly pan?: boolean | undefined;
   readonly lights?: StageLights | undefined;
+  readonly budget?: StageBudget | undefined;
   readonly telemetry?: StageTelemetry | undefined;
   readonly onHover?: ((pick: P | undefined) => void) | undefined;
   readonly onSelect?: ((pick: P | undefined) => void) | undefined;
@@ -18487,6 +18521,9 @@ interface StagePolar {
 
 ### build/stage.chunk.d.ts#createStage
 declare function createStage<P, T extends StageTheme = StageTheme>(container: HTMLElement, options: StageOptions<P, T>): Stage<P, T> | undefined;
+
+### build/stage.chunk.d.ts#frameBudget
+declare function frameBudget(full: number, { frame, lowest }?: StageBudget): FrameBudget;
 
 ### build/still.chunk.d.ts#FaceColors
 interface FaceColors {
@@ -18669,6 +18706,7 @@ declare const LONG_FRAME = .05;
 declare const STAGE_ATTRIBUTES: {
   readonly kind: "visuals.stage.kind";
   readonly error: "error.type";
+  readonly change: "visuals.stage.quality.change";
 };
 
 ### build/telemetry.chunk2.d.ts#STAGE_METRICS
@@ -18676,6 +18714,7 @@ declare const STAGE_METRICS: {
   readonly frame: "visuals.stage.frame.duration";
   readonly long: "visuals.stage.long_frames";
   readonly faults: "visuals.stage.faults";
+  readonly quality: "visuals.stage.quality_changes";
 };
 
 ### build/telemetry.chunk2.d.ts#STAGE_SCOPE
