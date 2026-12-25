@@ -1,5 +1,15 @@
 # @mark1russell7/visuals
 
+## 0.7.11
+
+### Patch Changes
+
+- d516735: A dot of the dot plot can be a link: `href` gives its address, and Enter on the slider follows it. A run with `out: true` is out of its band, and its dot has a cross. `dotsStill` gives the chart as HTML text with no browser, for a server or a build. `treeMarkup` of `/dom` gives the HTML text of a tree of elements. PATCH: new optional fields and new functions before 1.0.0.
+- d516735: The option `budget` of `createStage` holds the time of one picture. On a slow graphics card, the pictures of a motion have fewer pixels, and the picture at rest is sharp. The stage goes back to all the pixels when fewer pixels do not help. The scenes of the catalog have this budget. The metric `visuals.stage.quality_changes` counts each change. PATCH: a new optional option and new functions before 1.0.0.
+- d516735: The entry `/terrain` shows the values of many rows over the same steps as ridges, for example the memory of each job against its limit. It has the check, the texts, the table and the still picture, with no `three`. `/three` has `terrainContent` for a stage. The catalog has the record `scene.terrain`, and the entry `/scenes/terrain` draws it. PATCH: new entries before 1.0.0.
+- d516735: The entry `/charts/waves` shows live signals. Each signal has a card with its last value, its state against a limit and a wave of its values. A person goes back in time in all the cards at once. The entry `/waves-stage` puts the same waves next to the marks of a stage, and a circle around each group of marks. The catalog has the record `chart.waves`. The root entry has `circleAround`, the smallest circle around points. PATCH: new entries and new functions before 1.0.0.
+- d516735: The entry `/work-graph` shows the tasks of a graph as blocks on a floor. A higher block has more tasks that wait for it. It has the places, the texts, the table and the still picture, with no `three`. `/three` has `workGraphContent` for a stage. The catalog has the record `scene.work-graph`, and the entry `/scenes/work-graph` draws it. PATCH: new entries before 1.0.0.
+
 ## 0.7.10
 
 ### Patch Changes
