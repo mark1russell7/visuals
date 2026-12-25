@@ -30,6 +30,7 @@ The package has the entries and the five style sheets of this list:
 - The entry `/graph/rhythm` has a layer of `/graph` for the beats of a graph. A route lights only at the beats that its two ends share.
 - The entry `/slabs` has a board of slabs as data, its probe, its views and its still picture as SVG. It does not need `three`.
 - The entry `/terrain` has a terrain of values as data: its check, its texts, its table and its still picture as SVG. It does not need `three`.
+- The entry `/work-graph` has the tasks of a graph as blocks on a floor. It has their places, their texts, their table and their still picture as SVG. It does not need `three`.
 - The entry `/orbits` has the marks that move around a ball, and a title that rolls. It also needs `three`.
 - The entry `/gltf` gives a scene as a file of glTF 2.0, for a different 3D program. It also needs `three`.
 - The entry `/colors` gives the colors of a style sheet as plain values, and mixes two colors. It needs no browser, and it does not need `three`.
@@ -70,7 +71,7 @@ These records have one shape of rows each:
 npm install @mark1russell7/visuals three
 ```
 
-Install `three` only for the entries that need it. These entries do not need it: `.`, `/marks`, `/capacity`, `/lens`, `/zoom`, `/tour`, `/scrubber`, `/graph`, `/graph/canvas`, `/graph/rhythm`, `/slabs`, `/terrain`, `/colors`, `/dom` and `/charts`.
+Install `three` only for the entries that need it. These entries do not need it: `.`, `/marks`, `/capacity`, `/lens`, `/zoom`, `/tour`, `/scrubber`, `/graph`, `/graph/canvas`, `/graph/rhythm`, `/slabs`, `/terrain`, `/work-graph`, `/colors`, `/dom` and `/charts`.
 
 ## A stage
 
@@ -1228,6 +1229,48 @@ const heat = drawTerrain(terrain, colors, "flat");
 - `terrainText` gives one line for each ridge, and `terrainTable` gives each value. They have all the facts of the picture.
 - The scene `scene.terrain` has the names, the keys, the table and the fallback. The key `t` shows the terrain from above, and `s` shows it from the side.
 - The procedure `charts.terrain` of `@procedures/visuals` gives the texts, the table and the still.
+
+## A work graph
+
+A work graph shows which task to end first. Each task is a block on a floor, and a higher block has more tasks that wait for it, directly or through a different task.
+
+```ts
+import { drawWorkGraph, workGraphOf, workText } from "@mark1russell7/visuals/work-graph";
+import { slabViews } from "@mark1russell7/visuals/slabs";
+import { createStage, workGraphContent } from "@mark1russell7/visuals/three";
+
+// The target of an edge waits for its source.
+const { graph, faults } = workGraphOf({
+  nodes: [{ id: "schema", label: "Schema", state: "active" }, { id: "store", label: "Store" }, { id: "release", label: "Release" }],
+  edges: [{ source: "schema", target: "store" }, { source: "store", target: "release" }],
+});
+const colors = { block: "#dbe4ff", route: "#6b7280", text: "#1d1d1b" };
+
+if (graph === undefined) console.log(faults);
+else {
+  createStage(box, {
+    content: workGraphContent(graph),
+    theme: { sky: "#ffffff", ground: "#808080", ...colors, waiting: "#c9740a", hover: "#8da2f0", pick: "#2346c4" },
+    label: workText(graph),
+    views: slabViews(false),
+    home: "tilt",
+    onSelect: (task) => console.log(task?.label, task?.waiting),
+  });
+
+  // A page with no WebGL 2 shows the still. The view "flat" is the graph from above.
+  const still = drawWorkGraph(graph, colors);
+}
+```
+
+- The places and the routes come from the graph chart of `/charts/graph`. From above, a person sees the same picture.
+- A selected task shows each task that waits for it, and each link on the way, in the color `waiting`.
+- In a still, a block has its name and its count, so the height is not the only sign.
+- The count has each task of the data. Leave out a task that is done, because it waits for nothing.
+- A cycle is not a fault: each task of a cycle waits for each other task of it.
+- A graph has 400 tasks or fewer, as `GRAPH_NODE_LIMIT` tells. A larger graph gives a fault, and the scene shows its table.
+- `workText` gives one line for each task, and `workTable` gives one row. The task that the most tasks wait for is first.
+- The scene `scene.work-graph` takes the shape `graph` of splay. The key `t` shows the graph from above, and `s` shows it from the side.
+- The procedure `charts.workGraph` of `@procedures/visuals` gives the texts, the table and the still.
 
 ## Two scenes in one stage
 
@@ -2917,6 +2960,7 @@ A record tells which data the component takes, which props it has, which events 
 | `scene.floor` | `/scenes/floor`, `mountFloor` | `scene-floor` | Marks with panels of details on the floor. |
 | `scene.slabs` | `/scenes/slabs`, `mountSlabs` | `scene-slabs` | A board of slabs. |
 | `scene.terrain` | `/scenes/terrain`, `mountTerrain` | `scene-terrain` | A ridge of values for each row, against the limit of the row. |
+| `scene.work-graph` | `/scenes/work-graph`, `mountWorkGraph` | `graph` | The tasks of a graph. A higher block has more tasks that wait for it. |
 | `scene.capacity` | `/scenes/capacity`, `mountCapacity` | `scene-capacity` | A capacity and its work. |
 | `scene.lens` | `/scenes/lens`, `mountLens` | `scene-lens` | The levels of each host as planes, at one time of a fault. |
 | `scene.lens-lanes` | `/scenes/lens-lanes`, `mountLensLanes` | `scene-lens` | The lanes of the same fault, with a cursor. Its event `time` gives the time to `scene.lens`. |
@@ -2966,7 +3010,7 @@ globe.destroy();
 - `update` shows new rows and new props. `destroy` removes the elements and the listeners, and it releases the memory of the graphics card.
 - A scene that is not in view stops its frames. It draws again when it comes into view.
 
-A browser with no WebGL 2 shows the fallback of the scene. The globe, the orbits, the slabs, the terrain and the capacity show a still picture. The stage and the floor show the table of the data.
+A browser with no WebGL 2 shows the fallback of the scene. The globe, the orbits, the slabs, the terrain, the work graph and the capacity show a still picture. The stage and the floor show the table of the data.
 The logger gets one record at the level `error`, and the span of the render has the status `ERROR`. The same occurs when the browser stops the WebGL context. The scene comes back when the browser gives the context again.
 
 ## The telemetry of a render

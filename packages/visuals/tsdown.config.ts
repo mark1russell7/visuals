@@ -205,6 +205,10 @@ const SCENE_BUDGETS: ReadonlyMap<string, number> = new Map([
   ["scenes/terrain", 164_300],
   // Measured: 22,056 bytes on 2026-12-25, with no doc comments. 22,056 × 1.1 = 24,262. It has the model, the check, the texts and the still.
   ["terrain", 24_300],
+  // Measured: 274,065 bytes on 2026-12-25, with no doc comments. 274,065 × 1.1 = 301,472. It draws with three.js, and it has the layout engine of the graph chart.
+  ["scenes/work-graph", 301_500],
+  // Measured: 159,307 bytes on 2026-12-25, with no doc comments. 159,307 × 1.1 = 175,238. Most of it is the layout engine of the graph chart.
+  ["work-graph", 175_300],
   // Measured: 22,673 bytes on 2026-12-22, with no doc comments and with the tick stepper. 22,673 × 1.1 = 24,940.
   ["tour", 25_000],
   // Measured: 38,019 bytes on 2026-12-25, with no doc comments. 38,019 × 1.1 = 41,821. The layer uses the model of the waves and the places of the labels.
@@ -373,6 +377,7 @@ export default defineConfig([
       "src/graph/rhythm.ts",
       "src/slabs.ts",
       "src/terrain.ts",
+      "src/work-graph.ts",
       "src/orbits.ts",
       "src/charts.ts",
       "src/charts/bars.ts",
@@ -416,6 +421,7 @@ export default defineConfig([
       "src/scenes/slabs.ts",
       "src/scenes/stage.ts",
       "src/scenes/terrain.ts",
+      "src/scenes/work-graph.ts",
     ],
     hooks: {
       "build:done": ({ chunks }) => {

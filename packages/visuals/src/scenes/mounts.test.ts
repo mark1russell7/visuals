@@ -16,6 +16,7 @@ import * as scrubber from "./scrubber.ts";
 import * as slabs from "./slabs.ts";
 import * as stage from "./stage.ts";
 import * as terrain from "./terrain.ts";
+import * as workGraph from "./work-graph.ts";
 import { SCENE_FALLBACK_MESSAGE, SCENE_ROW_MESSAGE, type SceneLogger, type SceneMount } from "./shell.ts";
 
 /** The renderers that the scenes made, and the place of the camera in the newest frame. */
@@ -48,6 +49,7 @@ const records = [
   catalog.FLOOR_SCENE_RECORD,
   catalog.SLABS_SCENE_RECORD,
   catalog.TERRAIN_SCENE_RECORD,
+  catalog.WORK_GRAPH_SCENE_RECORD,
   catalog.CAPACITY_SCENE_RECORD,
   catalog.LENS_SCENE_RECORD,
   catalog.GRAPH_SCENE_RECORD,
@@ -55,7 +57,7 @@ const records = [
 ];
 type Record = (typeof records)[number];
 
-const modules = { capacity, floor, globe, "globe-still": globeStill, graph, lens, orbits, scrubber, slabs, stage, terrain } as unknown as { readonly [name: string]: { readonly [name: string]: Mount } };
+const modules = { capacity, floor, globe, "globe-still": globeStill, graph, lens, orbits, scrubber, slabs, stage, terrain, "work-graph": workGraph } as unknown as { readonly [name: string]: { readonly [name: string]: Mount } };
 const mountOf = ({ module: { href, export: name } }: Record): Mount => modules[href.split("/").pop()!.replace(/\.js$/, "")]![name]!;
 
 afterEach(() => {

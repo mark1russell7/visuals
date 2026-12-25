@@ -20,12 +20,12 @@ const MOST_COLUMNS = 8;
 /** The two views of a terrain. */
 const VIEWS = slabViews(false);
 
-const recordOf = ({ id }: TerrainRidge): string => recordName("rows", id);
+const rowRecord = ({ id }: TerrainRidge): string => recordName("rows", id);
 
 /** This function gives the names of a terrain: each ridge at its left end, and a part of the columns at the front. */
 function namesOf(terrain: Terrain): readonly StageLabel[] {
   const { ridges, columns, width, depth } = terrain;
-  const rows = mostWanted(ridges, ({ level }) => levelRank(level), MOST_LABELS).map((ridge): StageLabel => ({ record: recordOf(ridge), text: ridge.label, rank: 1 + levelRank(ridge.level), at: { x: 0, y: 0, z: ridge.z + ridge.d / 2 }, sides: ["left", "above", "below"] }));
+  const rows = mostWanted(ridges, ({ level }) => levelRank(level), MOST_LABELS).map((ridge): StageLabel => ({ record: rowRecord(ridge), text: ridge.label, rank: 1 + levelRank(ridge.level), at: { x: 0, y: 0, z: ridge.z + ridge.d / 2 }, sides: ["left", "above", "below"] }));
   const every = Math.ceil(columns.length / MOST_COLUMNS);
   const steps = columns.flatMap((text, at): StageLabel[] => (at % every === 0 ? [{ record: `columns:${String(at)}`, text, at: { x: ((at + 0.5) * width) / columns.length, y: 0, z: depth }, sides: ["below"] }] : []));
   return [...rows, ...steps];
@@ -48,14 +48,14 @@ export function mountTerrain(element: HTMLElement, input: SceneMountInput<Terrai
           kind: "scene.terrain",
           input,
           content({ model, props }, at) {
-            const ridges = terrainContent(model, { recordOf });
+            const ridges = terrainContent(model, { recordOf: rowRecord });
             return props.names === false ? ridges : stackContents<TerrainPick, TerrainTheme>([ridges, createLabels(at, { labels: namesOf(model), edge: 4 })]);
           },
           theme: (palette) => ({ ...palette.lights, ...terrainColors(palette), hover: palette.hovered, pick: palette.selected }),
           views: { tilt: () => VIEWS.tilt, flat: () => VIEWS.flat },
           home: ({ props }) => (props.view === "flat" ? "flat" : "tilt"),
           keys: { t: "flat", s: "tilt" },
-          record: ({ ridge }) => recordOf(ridge),
+          record: ({ ridge }) => rowRecord(ridge),
         }),
       still: terrainStill,
     },

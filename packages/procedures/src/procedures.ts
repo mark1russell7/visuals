@@ -1,5 +1,5 @@
 /**
- * The procedures of the charts: `charts.table`, `charts.line`, `charts.lanes`, `charts.workLanes`, `charts.fan`, `charts.queue`, `charts.rhythm`, `charts.heat`, `charts.rollout`, `charts.dag`, `charts.dagSpread`, `charts.dots`, `charts.flow`, `charts.held`, `charts.fit`, `charts.terrain`, `charts.waves` and `charts.window`. Each procedure gives the value of the plain function of `@mark1russell7/visuals`.
+ * The procedures of the charts: `charts.table`, `charts.line`, `charts.lanes`, `charts.workLanes`, `charts.fan`, `charts.queue`, `charts.rhythm`, `charts.heat`, `charts.rollout`, `charts.dag`, `charts.dagSpread`, `charts.dots`, `charts.flow`, `charts.held`, `charts.fit`, `charts.terrain`, `charts.waves`, `charts.window` and `charts.workGraph`. Each procedure gives the value of the plain function of `@mark1russell7/visuals`.
  * A procedure has no effect, and the telemetry is in the wrapper only.
  */
 import { checkDag, criticalPath, dagFinishOf, dagKnee, dagSpread } from "@mark1russell7/visuals/charts/dag";
@@ -16,10 +16,11 @@ import { shapeTableRows, tableOf, type ShapeTable } from "@mark1russell7/visuals
 import { rowsInWindow, shapeTimes } from "@mark1russell7/visuals/charts/timeline";
 import { checkTerrain, drawTerrain, terrainOf, terrainTable, terrainText } from "@mark1russell7/visuals/terrain";
 import { checkWaves, wavePicture, wavesOrder, wavesSpan, wavesTable, wavesText } from "@mark1russell7/visuals/charts/waves";
+import { drawWorkGraph, workGraphOf, workTable, workText } from "@mark1russell7/visuals/work-graph";
 import { heldPicture, heldScale } from "@mark1russell7/visuals/charts/held";
 import { fitChipOf, type FitChip, type FitTone } from "@mark1russell7/visuals/charts/chips";
 import { createProcedure, PURE_EFFECTS, type AnyProcedure } from "@procedures/client/browser";
-import { terrainInputSchema, terrainOutputSchema, type TerrainInput, type TerrainOutput, wavesInputSchema, wavesOutputSchema, type WavesInput, type WavesOutput, rhythmInputSchema, rhythmOutputSchema, type RhythmInput, type RhythmOutput, dotsInputSchema, dotsOutputSchema, type DotsInput, type DotsOutput, fanInputSchema, fanOutputSchema, queueInputSchema, queueOutputSchema, type FanInput, type FanOutput, type QueueInput, type QueueOutput, fitInputSchema, fitOutputSchema, heldInputSchema, heldOutputSchema, type FitFault, type FitInput, type FitOutput, type HeldInput, type HeldOutput, flowInputSchema, flowOutputSchema, type FlowInput, type FlowOutput, dagInputSchema, dagOutputSchema, dagSpreadInputSchema, dagSpreadOutputSchema, type DagSpreadInput, type DagSpreadOutput, heatInputSchema, heatOutputSchema, type HeatInput, type HeatOutput, lanesInputSchema, lanesOutputSchema, type LanesInput, type LanesOutput, lineInputSchema, lineOutputSchema, rolloutInputSchema, rolloutOutputSchema, tableInputSchema, tableOutputSchema, type DagInput, type DagOutput, type LineInput, type LineOutput, type RolloutInput, type RolloutOutput, type TableInput, windowInputSchema, windowOutputSchema, type WindowInput, type WindowOutput, workLanesInputSchema, workLanesOutputSchema, type WorkLanesInput, type WorkLanesOutput } from "./schemas.ts";
+import { workGraphInputSchema, workGraphOutputSchema, type WorkGraphInput, type WorkGraphOutput, terrainInputSchema, terrainOutputSchema, type TerrainInput, type TerrainOutput, wavesInputSchema, wavesOutputSchema, type WavesInput, type WavesOutput, rhythmInputSchema, rhythmOutputSchema, type RhythmInput, type RhythmOutput, dotsInputSchema, dotsOutputSchema, type DotsInput, type DotsOutput, fanInputSchema, fanOutputSchema, queueInputSchema, queueOutputSchema, type FanInput, type FanOutput, type QueueInput, type QueueOutput, fitInputSchema, fitOutputSchema, heldInputSchema, heldOutputSchema, type FitFault, type FitInput, type FitOutput, type HeldInput, type HeldOutput, flowInputSchema, flowOutputSchema, type FlowInput, type FlowOutput, dagInputSchema, dagOutputSchema, dagSpreadInputSchema, dagSpreadOutputSchema, type DagSpreadInput, type DagSpreadOutput, heatInputSchema, heatOutputSchema, type HeatInput, type HeatOutput, lanesInputSchema, lanesOutputSchema, type LanesInput, type LanesOutput, lineInputSchema, lineOutputSchema, rolloutInputSchema, rolloutOutputSchema, tableInputSchema, tableOutputSchema, type DagInput, type DagOutput, type LineInput, type LineOutput, type RolloutInput, type RolloutOutput, type TableInput, windowInputSchema, windowOutputSchema, type WindowInput, type WindowOutput, workLanesInputSchema, workLanesOutputSchema, type WorkLanesInput, type WorkLanesOutput } from "./schemas.ts";
 import { observed } from "./telemetry.ts";
 
 /** This function gives the count of the rows of each part of a table. */
@@ -530,5 +531,32 @@ export const chartsWaves: AnyProcedure = createProcedure()
   )
   .build();
 
+/** This function gives the output of `charts.workGraph`. Data with a fault gives only the faults of the graph chart. */
+function workGraphOutput({ data, direction, colors, view }: WorkGraphInput): WorkGraphOutput {
+  const { graph, faults } = workGraphOf(data, { direction });
+  if (graph === undefined) return { text: "", head: [], rows: [], tasks: [], picture: null, faults };
+  const tasks = graph.blocks.map(({ id, label, needs, waiting }) => ({ id, label, needs, waiting: waiting.map((at) => graph.blocks[at]!.id) }));
+  return { text: workText(graph), ...workTable(graph), tasks, picture: colors === undefined ? null : drawWorkGraph(graph, colors, view), faults };
+}
+
+/** The procedure `charts.workGraph`: the tasks that wait for each task of a graph, directly or through a different task. A set of colors gives the picture as SVG. */
+export const chartsWorkGraph: AnyProcedure = createProcedure()
+  .path(["charts", "workGraph"])
+  .input(workGraphInputSchema)
+  .output(workGraphOutputSchema)
+  .meta({ description: "Give a work graph, where the target of an edge waits for its source: the tasks that wait for each task directly or through a different task, a text and a table with the task that the most tasks wait for first, the picture as SVG for a set of colors, and the faults", output: "json", effects: PURE_EFFECTS })
+  .handler(
+    async (input: WorkGraphInput): Promise<WorkGraphOutput> =>
+      observed(
+        {
+          path: ["charts", "workGraph"],
+          input: { "visuals.charts.points": input.data.nodes.length + input.data.edges.length },
+          output: (result: WorkGraphOutput) => ({ "visuals.charts.rows": result.rows.length, "visuals.charts.faults": result.faults.length }),
+        },
+        () => workGraphOutput(input),
+      ),
+  )
+  .build();
+
 /** The procedures of the package, in the order of their paths. */
-export const chartsProcedures: readonly AnyProcedure[] = [chartsDag, chartsDagSpread, chartsDots, chartsFan, chartsFit, chartsFlow, chartsHeat, chartsHeld, chartsLanes, chartsLine, chartsQueue, chartsRhythm, chartsRollout, chartsTable, chartsTerrain, chartsWaves, chartsWindow, chartsWorkLanes];
+export const chartsProcedures: readonly AnyProcedure[] = [chartsDag, chartsDagSpread, chartsDots, chartsFan, chartsFit, chartsFlow, chartsHeat, chartsHeld, chartsLanes, chartsLine, chartsQueue, chartsRhythm, chartsRollout, chartsTable, chartsTerrain, chartsWaves, chartsWindow, chartsWorkGraph, chartsWorkLanes];

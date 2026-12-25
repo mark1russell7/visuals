@@ -4,6 +4,7 @@ import { dagFinishOf, dagSpread } from "@mark1russell7/visuals/charts/dag";
 import { checkFan, fanPicture, fanReadout, fanTable, fanText, type Fan } from "@mark1russell7/visuals/charts/fan";
 import { checkLanes, laneCapacity, laneOver, laneStack, lanesHeads, lanesOfSpans, lanesPicture, lanesTable, lanesText, type Lanes } from "@mark1russell7/visuals/charts/lanes";
 import { checkTerrain, drawTerrain, terrainOf, terrainTable, terrainText, type TerrainData } from "@mark1russell7/visuals/terrain";
+import { drawWorkGraph, workGraphOf, workTable, workText, type GraphData } from "@mark1russell7/visuals/work-graph";
 import { checkWaves, wavePicture, wavesOrder, wavesSpan, wavesTable, wavesText, type Waves } from "@mark1russell7/visuals/charts/waves";
 import { checkDots, dotsFormat, dotsPicture, dotsStill, dotsTable, dotsText, type Dots } from "@mark1russell7/visuals/charts/dots";
 import { checkQueue, queuePicture, queueTable, queueText, type Queue } from "@mark1russell7/visuals/charts/queue";
@@ -19,7 +20,7 @@ import { createRegistry, invokePath, outputValue } from "@procedures/client";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { CASES } from "../test/support.ts";
-import { chartsModule, chartsProcedures, FLOW_MAX_LINKS, TERRAIN_MAX_CELLS, type DotsOutput, type FanOutput, type HeatOutput, type LanesOutput, type QueueOutput, type RhythmOutput, type TerrainOutput, type WavesOutput, type WindowOutput, type WorkLanesOutput } from "./index.ts";
+import { chartsModule, chartsProcedures, FLOW_MAX_LINKS, TERRAIN_MAX_CELLS, type DotsOutput, type FanOutput, type HeatOutput, type LanesOutput, type QueueOutput, type RhythmOutput, type TerrainOutput, type WavesOutput, type WindowOutput, type WorkGraphOutput, type WorkLanesOutput, WORK_GRAPH_MAX_EDGES } from "./index.ts";
 
 const registry = createRegistry(chartsModule);
 /** This function calls a procedure with the JSON form of an input, as a call over a wire does. */
@@ -141,8 +142,8 @@ const heatDataArb: fc.Arbitrary<HeatData> = fc
   .map((cells) => ({ cells }));
 
 describe("the procedures of the charts", () => {
-  it("are charts.dag, charts.dagSpread, charts.dots, charts.fan, charts.fit, charts.flow, charts.heat, charts.held, charts.lanes, charts.line, charts.queue, charts.rhythm, charts.rollout, charts.table, charts.terrain, charts.waves, charts.window and charts.workLanes, each with no effect", () => {
-    expect(chartsProcedures.map((procedure) => procedure.path.join("."))).toEqual(["charts.dag", "charts.dagSpread", "charts.dots", "charts.fan", "charts.fit", "charts.flow", "charts.heat", "charts.held", "charts.lanes", "charts.line", "charts.queue", "charts.rhythm", "charts.rollout", "charts.table", "charts.terrain", "charts.waves", "charts.window", "charts.workLanes"]);
+  it("are charts.dag, charts.dagSpread, charts.dots, charts.fan, charts.fit, charts.flow, charts.heat, charts.held, charts.lanes, charts.line, charts.queue, charts.rhythm, charts.rollout, charts.table, charts.terrain, charts.waves, charts.window, charts.workGraph and charts.workLanes, each with no effect", () => {
+    expect(chartsProcedures.map((procedure) => procedure.path.join("."))).toEqual(["charts.dag", "charts.dagSpread", "charts.dots", "charts.fan", "charts.fit", "charts.flow", "charts.heat", "charts.held", "charts.lanes", "charts.line", "charts.queue", "charts.rhythm", "charts.rollout", "charts.table", "charts.terrain", "charts.waves", "charts.window", "charts.workGraph", "charts.workLanes"]);
   });
 
   it("charts.flow gives the model of flowModel, or no model and its faults", async () => {
@@ -538,6 +539,40 @@ describe("the procedures of the charts", () => {
     await expect(call("terrain", { ...input, colors: { ...input.colors, plate: "red}</style><script>" } })).rejects.toThrow();
     const cells = Array.from({ length: TERRAIN_MAX_CELLS + 1 }, () => ({ row: "a", column: 0, value: 1 }));
     await expect(call("terrain", { terrain: { rows: [], columns: [], cells } })).rejects.toThrow();
+  });
+
+  it("charts.workGraph gives the text, the table, the waiting tasks and the still of the functions of the work graph, or only the faults", async () => {
+    let good = 0;
+    let wrong = 0;
+    const colors = { block: "#dbe4ff", route: "rgb(1 2 3)", text: "#111" };
+    const end = fc.integer({ min: 0, max: 5 });
+    const graphs = fc.record({ size: fc.integer({ min: 1, max: 6 }), edges: fc.array(fc.record({ source: end, target: end }), { maxLength: 5 }) }).map(({ size, edges }): GraphData => ({ nodes: Array.from({ length: size }, (_, id) => ({ id, label: `Task ${String(id)}` })), edges }));
+    await fc.assert(
+      fc.asyncProperty(graphs, fc.constantFrom(undefined, colors), fc.constantFrom(undefined, "tilt" as const, "flat" as const), fc.constantFrom(undefined, "down" as const), async (data, paint, view, direction) => {
+        const result = (await call("workGraph", { data, colors: paint, view, direction })) as WorkGraphOutput;
+        const { graph, faults } = workGraphOf(data, { direction });
+        if (graph === undefined) {
+          wrong += 1;
+          expect(faults.length).toBeGreaterThan(0);
+          expect(result).toEqual({ text: "", head: [], rows: [], tasks: [], picture: null, faults });
+          return;
+        }
+        good += 1;
+        // The ids are the indexes of the rows here.
+        const tasks = graph.blocks.map(({ id, label, needs, waiting }) => ({ id, label, needs, waiting }));
+        expect(asJson(result)).toEqual(asJson({ text: workText(graph), ...workTable(graph), tasks, picture: paint === undefined ? null : drawWorkGraph(graph, paint, view), faults: [] }));
+      }),
+      { seed: seedOf("procedures/charts.workGraph"), numRuns: 100 },
+    );
+    expect(Math.min(good, wrong)).toBeGreaterThan(10);
+  });
+
+  it("charts.workGraph gives the ids of the waiting tasks, and refuses a color that is not safe and too many edges", async () => {
+    const { input } = CASES.find((each) => each.name === "workGraph")! as { input: { data: GraphData; colors: object } };
+    expect(((await call("workGraph", input)) as WorkGraphOutput).tasks.map(({ waiting }) => waiting)).toEqual([["b", "c"], ["c"], []]);
+    await expect(call("workGraph", { ...input, colors: { ...input.colors, block: "red}</style><script>" } })).rejects.toThrow();
+    const edges = Array.from({ length: WORK_GRAPH_MAX_EDGES + 1 }, () => ({ source: "a", target: "b" }));
+    await expect(call("workGraph", { data: { ...input.data, edges } })).rejects.toThrow();
   });
 
   it("charts.waves gives the text, the table, the sequence and the pictures of the functions of the waves, or only the faults of checkWaves", async () => {

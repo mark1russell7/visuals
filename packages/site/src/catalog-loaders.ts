@@ -42,6 +42,7 @@ export const LOADERS: Readonly<Record<string, () => Promise<object>>> = {
   "./scenes/slabs": () => import("@mark1russell7/visuals/scenes/slabs"),
   "./scenes/stage": () => import("@mark1russell7/visuals/scenes/stage"),
   "./scenes/terrain": () => import("@mark1russell7/visuals/scenes/terrain"),
+  "./scenes/work-graph": () => import("@mark1russell7/visuals/scenes/work-graph"),
 };
 
 /** This function gives the mount function of a record: a function of the module of its entry. */

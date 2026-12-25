@@ -10,6 +10,7 @@ export const ENTRY_SCENES: Readonly<Record<string, string>> = {
   "./floor": "scene.floor",
   "./slabs": "scene.slabs",
   "./terrain": "scene.terrain",
+  "./work-graph": "scene.work-graph",
   "./capacity-stage": "scene.capacity",
   "./lens": "scene.lens-lanes",
   "./lens-stage": "scene.lens",

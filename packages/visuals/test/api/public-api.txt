@@ -132,12 +132,15 @@ type StageTelemetry: build/telemetry.chunk2.d.ts#StageTelemetry
 type TerrainContentOptions: build/three.d.ts#TerrainContentOptions
 type TerrainPick: build/three.d.ts#TerrainPick
 type TerrainTheme: build/three.d.ts#TerrainTheme
+type WorkGraphContentOptions: build/three.d.ts#WorkGraphContentOptions
+type WorkGraphTheme: build/three.d.ts#WorkGraphTheme
 compareContents: build/three.d.ts#compareContents
 createStage: build/stage.chunk.d.ts#createStage
 frameBudget: build/stage.chunk.d.ts#frameBudget
 slabContent: build/three.d.ts#slabContent
 stackContents: build/three.d.ts#stackContents
 terrainContent: build/three.d.ts#terrainContent
+workGraphContent: build/three.d.ts#workGraphContent
 
 ## ./globe (build/globe.d.ts): names
 
@@ -707,7 +710,7 @@ rhythmShapes: build/graph/rhythm.d.ts#rhythmShapes
 
 ## ./slabs (build/slabs.d.ts): names
 
-type FaceColors: build/still.chunk2.d.ts#FaceColors
+type FaceColors: build/still.chunk3.d.ts#FaceColors
 type Footprint: build/board.chunk.d.ts#Footprint
 type PlacedStack: build/board.chunk.d.ts#PlacedStack
 SLAB_ANGLES: build/board.chunk.d.ts#SLAB_ANGLES
@@ -718,11 +721,11 @@ type SlabBox: build/board.chunk.d.ts#SlabBox
 type SlabMetrics: build/board.chunk.d.ts#SlabMetrics
 type StackOverlap: build/board.chunk.d.ts#StackOverlap
 type StackPlace: build/board.chunk.d.ts#StackPlace
-type Still: build/still.chunk2.d.ts#Still
-type StillColors: build/still.chunk2.d.ts#StillColors
-type StillOptions: build/still.chunk2.d.ts#StillOptions
-type StillStroke: build/still.chunk2.d.ts#StillStroke
-drawStill: build/still.chunk2.d.ts#drawStill
+type Still: build/still.chunk3.d.ts#Still
+type StillColors: build/still.chunk3.d.ts#StillColors
+type StillOptions: build/still.chunk3.d.ts#StillOptions
+type StillStroke: build/still.chunk3.d.ts#StillStroke
+drawStill: build/still.chunk3.d.ts#drawStill
 drawnCorners: build/board.chunk.d.ts#drawnCorners
 itemsUnder: build/board.chunk.d.ts#itemsUnder
 placedStacks: build/board.chunk.d.ts#placedStacks
@@ -731,35 +734,61 @@ stackBase: build/board.chunk.d.ts#stackBase
 stackFootprint: build/board.chunk.d.ts#stackFootprint
 stackOrder: build/board.chunk.d.ts#stackOrder
 stackOverlaps: build/board.chunk.d.ts#stackOverlaps
-stillStyle: build/still.chunk2.d.ts#stillStyle
+stillStyle: build/still.chunk3.d.ts#stillStyle
 
 ## ./terrain (build/terrain.d.ts): names
 
-TERRAIN_FAULT_CODES: build/still.chunk.d.ts#TERRAIN_FAULT_CODES
-TERRAIN_NEAR: build/still.chunk.d.ts#TERRAIN_NEAR
-TERRAIN_SIZE: build/still.chunk.d.ts#TERRAIN_SIZE
-TERRAIN_STEPS: build/still.chunk.d.ts#TERRAIN_STEPS
-type Terrain: build/still.chunk.d.ts#Terrain
-type TerrainBlock: build/still.chunk.d.ts#TerrainBlock
-type TerrainCell: build/still.chunk.d.ts#TerrainCell
-type TerrainColors: build/still.chunk.d.ts#TerrainColors
-type TerrainColumn: build/still.chunk.d.ts#TerrainColumn
-type TerrainData: build/still.chunk.d.ts#TerrainData
-type TerrainFault: build/still.chunk.d.ts#TerrainFault
-type TerrainFaultCode: build/still.chunk.d.ts#TerrainFaultCode
-type TerrainKey: build/still.chunk.d.ts#TerrainKey
-type TerrainRidge: build/still.chunk.d.ts#TerrainRidge
-type TerrainRow: build/still.chunk.d.ts#TerrainRow
-type TerrainStill: build/still.chunk.d.ts#TerrainStill
-type TerrainTable: build/still.chunk.d.ts#TerrainTable
-type TerrainView: build/still.chunk.d.ts#TerrainView
-checkTerrain: build/still.chunk.d.ts#checkTerrain
-drawTerrain: build/still.chunk.d.ts#drawTerrain
-ridgeText: build/still.chunk.d.ts#ridgeText
-terrainCorners: build/still.chunk.d.ts#terrainCorners
-terrainOf: build/still.chunk.d.ts#terrainOf
-terrainTable: build/still.chunk.d.ts#terrainTable
-terrainText: build/still.chunk.d.ts#terrainText
+TERRAIN_FAULT_CODES: build/still.chunk2.d.ts#TERRAIN_FAULT_CODES
+TERRAIN_NEAR: build/still.chunk2.d.ts#TERRAIN_NEAR
+TERRAIN_SIZE: build/still.chunk2.d.ts#TERRAIN_SIZE
+TERRAIN_STEPS: build/still.chunk2.d.ts#TERRAIN_STEPS
+type Terrain: build/still.chunk2.d.ts#Terrain
+type TerrainBlock: build/still.chunk2.d.ts#TerrainBlock
+type TerrainCell: build/still.chunk2.d.ts#TerrainCell
+type TerrainColors: build/still.chunk2.d.ts#TerrainColors
+type TerrainColumn: build/still.chunk2.d.ts#TerrainColumn
+type TerrainData: build/still.chunk2.d.ts#TerrainData
+type TerrainFault: build/still.chunk2.d.ts#TerrainFault
+type TerrainFaultCode: build/still.chunk2.d.ts#TerrainFaultCode
+type TerrainKey: build/still.chunk2.d.ts#TerrainKey
+type TerrainRidge: build/still.chunk2.d.ts#TerrainRidge
+type TerrainRow: build/still.chunk2.d.ts#TerrainRow
+type TerrainStill: build/still.chunk2.d.ts#TerrainStill
+type TerrainTable: build/still.chunk2.d.ts#TerrainTable
+type TerrainView: build/still.chunk2.d.ts#TerrainView
+checkTerrain: build/still.chunk2.d.ts#checkTerrain
+drawTerrain: build/still.chunk2.d.ts#drawTerrain
+ridgeText: build/still.chunk2.d.ts#ridgeText
+terrainCorners: build/still.chunk2.d.ts#terrainCorners
+terrainOf: build/still.chunk2.d.ts#terrainOf
+terrainTable: build/still.chunk2.d.ts#terrainTable
+terrainText: build/still.chunk2.d.ts#terrainText
+
+## ./work-graph (build/work-graph.d.ts): names
+
+type FloorPoint: build/still.chunk.d.ts#FloorPoint
+GRAPH_FAULT_CODES: build/graph-model.chunk.d.ts#GRAPH_FAULT_CODES
+GRAPH_NODE_LIMIT: build/graph-model.chunk.d.ts#GRAPH_NODE_LIMIT
+type GraphData: build/graph-model.chunk.d.ts#GraphData
+type GraphDirection: build/graph-model.chunk.d.ts#GraphDirection
+type GraphFault: build/graph-model.chunk.d.ts#GraphFault
+type GraphKey: build/graph-model.chunk.d.ts#GraphKey
+type GraphLayoutOptions: build/graph-model.chunk.d.ts#GraphLayoutOptions
+WORK_SIZE: build/still.chunk.d.ts#WORK_SIZE
+type WorkBlock: build/still.chunk.d.ts#WorkBlock
+type WorkGraph: build/still.chunk.d.ts#WorkGraph
+type WorkGraphColors: build/still.chunk.d.ts#WorkGraphColors
+type WorkGraphStill: build/still.chunk.d.ts#WorkGraphStill
+type WorkGraphView: build/still.chunk.d.ts#WorkGraphView
+type WorkRoute: build/still.chunk.d.ts#WorkRoute
+type WorkTable: build/still.chunk.d.ts#WorkTable
+blockText: build/still.chunk.d.ts#blockText
+drawWorkGraph: build/still.chunk.d.ts#drawWorkGraph
+routeShapes: build/still.chunk.d.ts#routeShapes
+workCorners: build/still.chunk.d.ts#workCorners
+workGraphOf: build/work-graph.d.ts#workGraphOf
+workTable: build/still.chunk.d.ts#workTable
+workText: build/still.chunk.d.ts#workText
 
 ## ./orbits (build/orbits.d.ts): names
 
@@ -969,39 +998,39 @@ type FlowView: build/charts/flow.d.ts#FlowView
 type FlowViewOptions: build/charts/flow.d.ts#FlowViewOptions
 type FlowWords: build/charts/flow.d.ts#FlowWords
 type FormsWords: build/charts/forms.d.ts#FormsWords
-GRAPH_END_TOLERANCE: build/charts/graph.d.ts#GRAPH_END_TOLERANCE
-GRAPH_FAULT_CODES: build/charts/graph.d.ts#GRAPH_FAULT_CODES
-GRAPH_FONT_SIZE: build/charts/graph.d.ts#GRAPH_FONT_SIZE
-GRAPH_INSET: build/charts/graph.d.ts#GRAPH_INSET
-GRAPH_NODE_LIMIT: build/charts/graph.d.ts#GRAPH_NODE_LIMIT
-GRAPH_PICTURE_FAULT_CODES: build/charts/graph.d.ts#GRAPH_PICTURE_FAULT_CODES
-GRAPH_SIGN_SPACE: build/charts/graph.d.ts#GRAPH_SIGN_SPACE
-GRAPH_TEXT_LIMIT: build/charts/graph.d.ts#GRAPH_TEXT_LIMIT
+GRAPH_END_TOLERANCE: build/graph-model.chunk.d.ts#GRAPH_END_TOLERANCE
+GRAPH_FAULT_CODES: build/graph-model.chunk.d.ts#GRAPH_FAULT_CODES
+GRAPH_FONT_SIZE: build/graph-model.chunk.d.ts#GRAPH_FONT_SIZE
+GRAPH_INSET: build/graph-model.chunk.d.ts#GRAPH_INSET
+GRAPH_NODE_LIMIT: build/graph-model.chunk.d.ts#GRAPH_NODE_LIMIT
+GRAPH_PICTURE_FAULT_CODES: build/graph-model.chunk.d.ts#GRAPH_PICTURE_FAULT_CODES
+GRAPH_SIGN_SPACE: build/graph-model.chunk.d.ts#GRAPH_SIGN_SPACE
+GRAPH_TEXT_LIMIT: build/graph-model.chunk.d.ts#GRAPH_TEXT_LIMIT
 GRAPH_WORDS: build/charts/graph.d.ts#GRAPH_WORDS
-type GraphData: build/charts/graph.d.ts#GraphData
-type GraphDirection: build/charts/graph.d.ts#GraphDirection
-type GraphEdgePicture: build/charts/graph.d.ts#GraphEdgePicture
-type GraphEdgeRow: build/charts/graph.d.ts#GraphEdgeRow
-type GraphFault: build/charts/graph.d.ts#GraphFault
-type GraphFaultCode: build/charts/graph.d.ts#GraphFaultCode
-type GraphInput: build/charts/graph.d.ts#GraphInput
-type GraphKey: build/charts/graph.d.ts#GraphKey
-type GraphLayoutOptions: build/charts/graph.d.ts#GraphLayoutOptions
+type GraphData: build/graph-model.chunk.d.ts#GraphData
+type GraphDirection: build/graph-model.chunk.d.ts#GraphDirection
+type GraphEdgePicture: build/graph-model.chunk.d.ts#GraphEdgePicture
+type GraphEdgeRow: build/graph-model.chunk.d.ts#GraphEdgeRow
+type GraphFault: build/graph-model.chunk.d.ts#GraphFault
+type GraphFaultCode: build/graph-model.chunk.d.ts#GraphFaultCode
+type GraphInput: build/graph-model.chunk.d.ts#GraphInput
+type GraphKey: build/graph-model.chunk.d.ts#GraphKey
+type GraphLayoutOptions: build/graph-model.chunk.d.ts#GraphLayoutOptions
 type GraphLook: build/charts/graph.d.ts#GraphLook
 type GraphMount: build/charts/graph.d.ts#GraphMount
 type GraphMountInput: build/charts/graph.d.ts#GraphMountInput
-type GraphNodePicture: build/charts/graph.d.ts#GraphNodePicture
-type GraphNodeRow: build/charts/graph.d.ts#GraphNodeRow
-type GraphNodeState: build/charts/graph.d.ts#GraphNodeState
+type GraphNodePicture: build/graph-model.chunk.d.ts#GraphNodePicture
+type GraphNodeRow: build/graph-model.chunk.d.ts#GraphNodeRow
+type GraphNodeState: build/graph-model.chunk.d.ts#GraphNodeState
 type GraphOptions: build/charts/graph.d.ts#GraphOptions
 type GraphPicked: build/charts/graph.d.ts#GraphPicked
-type GraphPicture: build/charts/graph.d.ts#GraphPicture
-type GraphPictureFault: build/charts/graph.d.ts#GraphPictureFault
-type GraphPictureFaultCode: build/charts/graph.d.ts#GraphPictureFaultCode
-type GraphPoint: build/charts/graph.d.ts#GraphPoint
+type GraphPicture: build/graph-model.chunk.d.ts#GraphPicture
+type GraphPictureFault: build/graph-model.chunk.d.ts#GraphPictureFault
+type GraphPictureFaultCode: build/graph-model.chunk.d.ts#GraphPictureFaultCode
+type GraphPoint: build/graph-model.chunk.d.ts#GraphPoint
 type GraphProps: build/charts/graph.d.ts#GraphProps
 type GraphRow: build/charts/graph.d.ts#GraphRow
-type GraphShape: build/charts/graph.d.ts#GraphShape
+type GraphShape: build/graph-model.chunk.d.ts#GraphShape
 type GraphView: build/charts/graph.d.ts#GraphView
 type GraphWords: build/charts/graph.d.ts#GraphWords
 HEAT_FAULT_CODES: build/charts/heat.d.ts#HEAT_FAULT_CODES
@@ -1316,8 +1345,8 @@ type TimelineProps: build/charts/timeline.d.ts#TimelineProps
 type TimelineSet: build/charts/timeline.d.ts#TimelineSet
 type TimelineView: build/charts/timeline.d.ts#TimelineView
 type TimelineWords: build/charts/timeline.d.ts#TimelineWords
-type TreeData: build/charts/graph.d.ts#TreeData
-type TreeNodeRow: build/charts/graph.d.ts#TreeNodeRow
+type TreeData: build/graph-model.chunk.d.ts#TreeData
+type TreeNodeRow: build/graph-model.chunk.d.ts#TreeNodeRow
 type UsedLimits: build/log.chunk.d.ts#UsedLimits
 WAVES_FAULT_CODES: build/waves-model.chunk.d.ts#WAVES_FAULT_CODES
 WAVES_WORDS: build/waves-model.chunk.d.ts#WAVES_WORDS
@@ -1370,7 +1399,7 @@ checkDag: build/charts/dag.d.ts#checkDag
 checkDots: build/charts/dots.d.ts#checkDots
 checkFan: build/charts/fan.d.ts#checkFan
 checkFlow: build/charts/flow.d.ts#checkFlow
-checkGraph: build/charts/graph.d.ts#checkGraph
+checkGraph: build/graph-model.chunk.d.ts#checkGraph
 checkHeat: build/charts/heat.d.ts#checkHeat
 checkHeld: build/charts/held.d.ts#checkHeld
 checkLanes: build/lanes-shape.chunk.d.ts#checkLanes
@@ -1446,8 +1475,8 @@ flowModel: build/charts/flow.d.ts#flowModel
 flowNames: build/charts/flow.d.ts#flowNames
 flowNodeAt: build/charts/flow.d.ts#flowNodeAt
 flowText: build/charts/flow.d.ts#flowText
-graphPicture: build/charts/graph.d.ts#graphPicture
-graphPictureFaults: build/charts/graph.d.ts#graphPictureFaults
+graphPicture: build/graph-model.chunk.d.ts#graphPicture
+graphPictureFaults: build/graph-model.chunk.d.ts#graphPictureFaults
 heatAt: build/charts/heat.d.ts#heatAt
 heatFormat: build/charts/heat.d.ts#heatFormat
 heatLegend: build/charts/heat.d.ts#heatLegend
@@ -2162,51 +2191,51 @@ FIT_SIGNS: build/fit-chip.chunk.d.ts#FIT_SIGNS
 FIT_TONES: build/fit-chip.chunk.d.ts#FIT_TONES
 type FitChip: build/fit-chip.chunk.d.ts#FitChip
 type FitTone: build/fit-chip.chunk.d.ts#FitTone
-GRAPH_END_TOLERANCE: build/charts/graph.d.ts#GRAPH_END_TOLERANCE
-GRAPH_FAULT_CODES: build/charts/graph.d.ts#GRAPH_FAULT_CODES
-GRAPH_FONT_SIZE: build/charts/graph.d.ts#GRAPH_FONT_SIZE
-GRAPH_INSET: build/charts/graph.d.ts#GRAPH_INSET
-GRAPH_NODE_LIMIT: build/charts/graph.d.ts#GRAPH_NODE_LIMIT
-GRAPH_PICTURE_FAULT_CODES: build/charts/graph.d.ts#GRAPH_PICTURE_FAULT_CODES
-GRAPH_SIGN_SPACE: build/charts/graph.d.ts#GRAPH_SIGN_SPACE
-GRAPH_TEXT_LIMIT: build/charts/graph.d.ts#GRAPH_TEXT_LIMIT
+GRAPH_END_TOLERANCE: build/graph-model.chunk.d.ts#GRAPH_END_TOLERANCE
+GRAPH_FAULT_CODES: build/graph-model.chunk.d.ts#GRAPH_FAULT_CODES
+GRAPH_FONT_SIZE: build/graph-model.chunk.d.ts#GRAPH_FONT_SIZE
+GRAPH_INSET: build/graph-model.chunk.d.ts#GRAPH_INSET
+GRAPH_NODE_LIMIT: build/graph-model.chunk.d.ts#GRAPH_NODE_LIMIT
+GRAPH_PICTURE_FAULT_CODES: build/graph-model.chunk.d.ts#GRAPH_PICTURE_FAULT_CODES
+GRAPH_SIGN_SPACE: build/graph-model.chunk.d.ts#GRAPH_SIGN_SPACE
+GRAPH_TEXT_LIMIT: build/graph-model.chunk.d.ts#GRAPH_TEXT_LIMIT
 GRAPH_WORDS: build/charts/graph.d.ts#GRAPH_WORDS
-type GraphData: build/charts/graph.d.ts#GraphData
-type GraphDirection: build/charts/graph.d.ts#GraphDirection
-type GraphEdgePicture: build/charts/graph.d.ts#GraphEdgePicture
-type GraphEdgeRow: build/charts/graph.d.ts#GraphEdgeRow
-type GraphFault: build/charts/graph.d.ts#GraphFault
-type GraphFaultCode: build/charts/graph.d.ts#GraphFaultCode
-type GraphInput: build/charts/graph.d.ts#GraphInput
-type GraphKey: build/charts/graph.d.ts#GraphKey
-type GraphLayoutOptions: build/charts/graph.d.ts#GraphLayoutOptions
+type GraphData: build/graph-model.chunk.d.ts#GraphData
+type GraphDirection: build/graph-model.chunk.d.ts#GraphDirection
+type GraphEdgePicture: build/graph-model.chunk.d.ts#GraphEdgePicture
+type GraphEdgeRow: build/graph-model.chunk.d.ts#GraphEdgeRow
+type GraphFault: build/graph-model.chunk.d.ts#GraphFault
+type GraphFaultCode: build/graph-model.chunk.d.ts#GraphFaultCode
+type GraphInput: build/graph-model.chunk.d.ts#GraphInput
+type GraphKey: build/graph-model.chunk.d.ts#GraphKey
+type GraphLayoutOptions: build/graph-model.chunk.d.ts#GraphLayoutOptions
 type GraphLook: build/charts/graph.d.ts#GraphLook
 type GraphMount: build/charts/graph.d.ts#GraphMount
 type GraphMountInput: build/charts/graph.d.ts#GraphMountInput
-type GraphNodePicture: build/charts/graph.d.ts#GraphNodePicture
-type GraphNodeRow: build/charts/graph.d.ts#GraphNodeRow
-type GraphNodeState: build/charts/graph.d.ts#GraphNodeState
+type GraphNodePicture: build/graph-model.chunk.d.ts#GraphNodePicture
+type GraphNodeRow: build/graph-model.chunk.d.ts#GraphNodeRow
+type GraphNodeState: build/graph-model.chunk.d.ts#GraphNodeState
 type GraphOptions: build/charts/graph.d.ts#GraphOptions
 type GraphPicked: build/charts/graph.d.ts#GraphPicked
-type GraphPicture: build/charts/graph.d.ts#GraphPicture
-type GraphPictureFault: build/charts/graph.d.ts#GraphPictureFault
-type GraphPictureFaultCode: build/charts/graph.d.ts#GraphPictureFaultCode
-type GraphPoint: build/charts/graph.d.ts#GraphPoint
+type GraphPicture: build/graph-model.chunk.d.ts#GraphPicture
+type GraphPictureFault: build/graph-model.chunk.d.ts#GraphPictureFault
+type GraphPictureFaultCode: build/graph-model.chunk.d.ts#GraphPictureFaultCode
+type GraphPoint: build/graph-model.chunk.d.ts#GraphPoint
 type GraphProps: build/charts/graph.d.ts#GraphProps
 type GraphRow: build/charts/graph.d.ts#GraphRow
-type GraphShape: build/charts/graph.d.ts#GraphShape
+type GraphShape: build/graph-model.chunk.d.ts#GraphShape
 type GraphView: build/charts/graph.d.ts#GraphView
 type GraphWords: build/charts/graph.d.ts#GraphWords
 SELECTION_WORDS: build/selection.chunk.d.ts#SELECTION_WORDS
 type Selection: build/selection.chunk.d.ts#Selection
 type SelectionWords: build/selection.chunk.d.ts#SelectionWords
-type TreeData: build/charts/graph.d.ts#TreeData
-type TreeNodeRow: build/charts/graph.d.ts#TreeNodeRow
-checkGraph: build/charts/graph.d.ts#checkGraph
+type TreeData: build/graph-model.chunk.d.ts#TreeData
+type TreeNodeRow: build/graph-model.chunk.d.ts#TreeNodeRow
+checkGraph: build/graph-model.chunk.d.ts#checkGraph
 createGraph: build/charts/graph.d.ts#createGraph
 createSelection: build/selection.chunk.d.ts#createSelection
-graphPicture: build/charts/graph.d.ts#graphPicture
-graphPictureFaults: build/charts/graph.d.ts#graphPictureFaults
+graphPicture: build/graph-model.chunk.d.ts#graphPicture
+graphPictureFaults: build/graph-model.chunk.d.ts#graphPictureFaults
 mountGraph: build/charts/graph.d.ts#mountGraph
 mountTree: build/charts/graph.d.ts#mountTree
 
@@ -3078,6 +3107,7 @@ TERRAIN_SCENE_RECORD: build/catalog.d.ts#TERRAIN_SCENE_RECORD
 TIMELINE_RECORD: build/charts/catalog.d.ts#TIMELINE_RECORD
 TREE_RECORD: build/charts/catalog.d.ts#TREE_RECORD
 WAVES_RECORD: build/charts/catalog.d.ts#WAVES_RECORD
+WORK_GRAPH_SCENE_RECORD: build/catalog.d.ts#WORK_GRAPH_SCENE_RECORD
 checkScene: build/catalog.d.ts#checkScene
 
 ## ./scenes/capacity (build/scenes/capacity.d.ts): names
@@ -3211,6 +3241,17 @@ type SceneProps: build/shell.chunk.d.ts#SceneProps
 type SceneTheme: build/shell.chunk.d.ts#SceneTheme
 type TerrainSceneProps: build/scenes/terrain.d.ts#TerrainSceneProps
 mountTerrain: build/scenes/terrain.d.ts#mountTerrain
+
+## ./scenes/work-graph (build/scenes/work-graph.d.ts): names
+
+type SceneLogger: build/shell.chunk.d.ts#SceneLogger
+type SceneMount: build/shell.chunk.d.ts#SceneMount
+type SceneMountInput: build/shell.chunk.d.ts#SceneMountInput
+type ScenePicked: build/shell.chunk.d.ts#ScenePicked
+type SceneProps: build/shell.chunk.d.ts#SceneProps
+type SceneTheme: build/shell.chunk.d.ts#SceneTheme
+type WorkGraphSceneProps: build/scenes/work-graph.d.ts#WorkGraphSceneProps
+mountWorkGraph: build/scenes/work-graph.d.ts#mountWorkGraph
 
 ## Declarations
 
@@ -6241,6 +6282,160 @@ export declare const TERRAIN_SCENE_RECORD: {
         }];
       };
       readonly field: "/props/color";
+    }];
+  };
+};
+
+### build/catalog.d.ts#WORK_GRAPH_SCENE_RECORD
+export declare const WORK_GRAPH_SCENE_RECORD: {
+  readonly id: "scene.work-graph";
+  readonly version: "1.0.0";
+  readonly kind: "diagram";
+  readonly places: readonly ["page"];
+  readonly title: "Work graph";
+  readonly hint: "The tasks of a graph as blocks. A higher block has more tasks that wait for it, and a chosen task shows them.";
+  readonly icon: readonly ["M3 20v-5h5v5z", "M10 20V8h5v12z", "M17 20v-8h4v8z", "M2 20h20"];
+  readonly layer: "scene";
+  readonly order: 175;
+  readonly accepts: readonly [{
+    readonly shape: "graph";
+    readonly min: 2;
+  }];
+  readonly props: {
+    readonly $schema: typeof PROPS_DIALECT;
+    readonly type: "object";
+    readonly additionalProperties: false;
+    readonly properties: {
+      readonly label: typeof LABEL_PROP;
+      readonly view: {
+        readonly enum: readonly ["tilt", "flat"];
+        readonly description: "The first view: from the side, or from above. The default is tilt.";
+      };
+      readonly names: typeof NAMES_PROP;
+    };
+  };
+  readonly actions: readonly [typeof PICK_ACTION];
+  readonly module: {
+    readonly href: "/shared/visuals/scenes/work-graph.js";
+    readonly export: "mountWorkGraph";
+  };
+  readonly fits: readonly [{
+    readonly words: readonly ["work", "tasks", "blockers", "unblock"];
+    readonly weight: 2;
+  }, {
+    readonly words: readonly ["3d", "wait", "roadmap"];
+    readonly weight: 1;
+  }];
+  readonly preview: {
+    readonly props: {
+      readonly label: "The tasks of a release";
+    };
+    readonly rows: {
+      readonly nodes: readonly [{
+        readonly id: "schema";
+        readonly label: "Schema";
+      }, {
+        readonly id: "store";
+        readonly label: "Store";
+      }, {
+        readonly id: "server";
+        readonly label: "Server";
+      }, {
+        readonly id: "client";
+        readonly label: "Client";
+      }, {
+        readonly id: "docs";
+        readonly label: "Docs";
+      }, {
+        readonly id: "tests";
+        readonly label: "Tests";
+      }, {
+        readonly id: "release";
+        readonly label: "Release";
+      }];
+      readonly edges: readonly [{
+        readonly source: "schema";
+        readonly target: "store";
+      }, {
+        readonly source: "schema";
+        readonly target: "client";
+      }, {
+        readonly source: "store";
+        readonly target: "server";
+      }, {
+        readonly source: "server";
+        readonly target: "tests";
+      }, {
+        readonly source: "client";
+        readonly target: "tests";
+      }, {
+        readonly source: "client";
+        readonly target: "docs";
+      }, {
+        readonly source: "tests";
+        readonly target: "release";
+      }, {
+        readonly source: "docs";
+        readonly target: "release";
+      }];
+    };
+  };
+  readonly tests: {
+    readonly fit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly nodes: readonly [{
+          readonly id: 1;
+          readonly label: "One";
+        }, {
+          readonly id: 2;
+        }];
+        readonly edges: readonly [{
+          readonly source: 1;
+          readonly target: 2;
+        }];
+      };
+    }, {
+      readonly props: {
+        readonly view: "flat";
+        readonly names: false;
+      };
+      readonly rows: {
+        readonly nodes: readonly [{
+          readonly id: "a";
+        }, {
+          readonly id: "b";
+        }];
+        readonly edges: readonly [];
+      };
+    }];
+    readonly misfit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly nodes: readonly [{
+          readonly id: 1;
+        }, {
+          readonly id: 2;
+        }];
+        readonly edges: readonly [{
+          readonly source: 1;
+          readonly target: 3;
+        }];
+      };
+      readonly field: "/rows/edges/0/target";
+    }, {
+      readonly props: {
+        readonly view: "back";
+      };
+      readonly rows: {
+        readonly nodes: readonly [{
+          readonly id: 1;
+        }, {
+          readonly id: 2;
+        }];
+        readonly edges: readonly [];
+      };
+      readonly field: "/props/view";
     }];
   };
 };
@@ -12745,84 +12940,8 @@ export declare const GRAPH_ROUTES_NAME = "visuals-graph-corners";
 ### build/charts/graph-routes.d.ts#graphRoutes
 export declare function graphRoutes(): GraphRouter;
 
-### build/charts/graph.d.ts#GRAPH_END_TOLERANCE
-export declare const GRAPH_END_TOLERANCE = .5;
-
-### build/charts/graph.d.ts#GRAPH_FAULT_CODES
-export declare const GRAPH_FAULT_CODES: readonly ["data", "id", "duplicate", "end", "parent", "cycle", "limit", "layout"];
-
-### build/charts/graph.d.ts#GRAPH_FONT_SIZE
-export declare const GRAPH_FONT_SIZE = 13;
-
-### build/charts/graph.d.ts#GRAPH_INSET
-export declare const GRAPH_INSET = 8;
-
-### build/charts/graph.d.ts#GRAPH_NODE_LIMIT
-export declare const GRAPH_NODE_LIMIT = 400;
-
-### build/charts/graph.d.ts#GRAPH_PICTURE_FAULT_CODES
-export declare const GRAPH_PICTURE_FAULT_CODES: readonly ["box", "overlap", "end"];
-
-### build/charts/graph.d.ts#GRAPH_SIGN_SPACE
-export declare const GRAPH_SIGN_SPACE = 18;
-
-### build/charts/graph.d.ts#GRAPH_TEXT_LIMIT
-export declare const GRAPH_TEXT_LIMIT = 32;
-
 ### build/charts/graph.d.ts#GRAPH_WORDS
 export declare const GRAPH_WORDS: GraphWords;
-
-### build/charts/graph.d.ts#GraphData
-interface GraphData {
-  readonly nodes: readonly GraphNodeRow[];
-  readonly edges: readonly GraphEdgeRow[];
-}
-
-### build/charts/graph.d.ts#GraphDirection
-type GraphDirection = "down" | "right";
-
-### build/charts/graph.d.ts#GraphEdgePicture
-interface GraphEdgePicture {
-  readonly index: number;
-  readonly source: number;
-  readonly target: number;
-  readonly points: readonly GraphPoint[];
-}
-
-### build/charts/graph.d.ts#GraphEdgeRow
-interface GraphEdgeRow {
-  readonly source: GraphKey;
-  readonly target: GraphKey;
-  readonly weight?: number | null | undefined;
-}
-
-### build/charts/graph.d.ts#GraphFault
-interface GraphFault {
-  readonly code: GraphFaultCode;
-  readonly part: string;
-  readonly message: string;
-}
-
-### build/charts/graph.d.ts#GraphFaultCode
-type GraphFaultCode = (typeof GRAPH_FAULT_CODES)[number];
-
-### build/charts/graph.d.ts#GraphInput
-type GraphInput = {
-  readonly shape: "graph";
-  readonly data: GraphData;
-} | {
-  readonly shape: "tree";
-  readonly data: TreeData;
-};
-
-### build/charts/graph.d.ts#GraphKey
-type GraphKey = string | number;
-
-### build/charts/graph.d.ts#GraphLayoutOptions
-interface GraphLayoutOptions {
-  readonly router?: GraphRouter | undefined;
-  readonly direction?: GraphDirection | undefined;
-}
 
 ### build/charts/graph.d.ts#GraphLook
 interface GraphLook {
@@ -12847,28 +12966,6 @@ interface GraphMountInput<Rows> {
   readonly selection?: ChartSelection<GraphRow> | undefined;
 }
 
-### build/charts/graph.d.ts#GraphNodePicture
-interface GraphNodePicture {
-  readonly index: number;
-  readonly key: string;
-  readonly label: string;
-  readonly text: string;
-  readonly box: Rect;
-  readonly state?: FitChip | undefined;
-}
-
-### build/charts/graph.d.ts#GraphNodeRow
-interface GraphNodeRow extends GraphNodeState {
-  readonly id: GraphKey;
-  readonly label?: string | null | undefined;
-}
-
-### build/charts/graph.d.ts#GraphNodeState
-interface GraphNodeState {
-  readonly state?: string | null | undefined;
-  readonly tone?: FitTone | null | undefined;
-}
-
 ### build/charts/graph.d.ts#GraphOptions
 interface GraphOptions extends GraphLook {
   readonly label: string;
@@ -12886,31 +12983,6 @@ interface GraphPicked {
   readonly id: string | null;
 }
 
-### build/charts/graph.d.ts#GraphPicture
-interface GraphPicture {
-  readonly shape: GraphShape;
-  readonly nodes: readonly GraphNodePicture[];
-  readonly edges: readonly GraphEdgePicture[];
-  readonly width: number;
-  readonly height: number;
-  readonly omissions: readonly ChartOmission[];
-}
-
-### build/charts/graph.d.ts#GraphPictureFault
-interface GraphPictureFault {
-  readonly code: GraphPictureFaultCode;
-  readonly message: string;
-}
-
-### build/charts/graph.d.ts#GraphPictureFaultCode
-type GraphPictureFaultCode = (typeof GRAPH_PICTURE_FAULT_CODES)[number];
-
-### build/charts/graph.d.ts#GraphPoint
-interface GraphPoint {
-  readonly x: number;
-  readonly y: number;
-}
-
 ### build/charts/graph.d.ts#GraphProps
 interface GraphProps {
   readonly label?: string | undefined;
@@ -12919,9 +12991,6 @@ interface GraphProps {
 
 ### build/charts/graph.d.ts#GraphRow
 type GraphRow = GraphInput["data"]["nodes"][number];
-
-### build/charts/graph.d.ts#GraphShape
-type GraphShape = "graph" | "tree";
 
 ### build/charts/graph.d.ts#GraphView
 interface GraphView {
@@ -12944,33 +13013,8 @@ interface GraphWords {
   readonly state: (word: string, nodes?: number) => string;
 }
 
-### build/charts/graph.d.ts#TreeData
-interface TreeData {
-  readonly nodes: readonly TreeNodeRow[];
-}
-
-### build/charts/graph.d.ts#TreeNodeRow
-interface TreeNodeRow extends GraphNodeState {
-  readonly id: GraphKey;
-  readonly parent?: GraphKey | null | undefined;
-  readonly label?: string | null | undefined;
-  readonly value?: number | null | undefined;
-}
-
-### build/charts/graph.d.ts#checkGraph
-export declare function checkGraph(input: GraphInput): readonly GraphFault[];
-
 ### build/charts/graph.d.ts#createGraph
 export declare function createGraph(container: HTMLElement, options: GraphOptions): GraphView;
-
-### build/charts/graph.d.ts#graphPicture
-export declare function graphPicture(input: GraphInput, options?: GraphLayoutOptions): {
-  readonly picture: GraphPicture | undefined;
-  readonly faults: readonly GraphFault[];
-};
-
-### build/charts/graph.d.ts#graphPictureFaults
-export declare function graphPictureFaults(picture: GraphPicture, nodes: number): readonly GraphPictureFault[];
 
 ### build/charts/graph.d.ts#mountGraph
 export declare function mountGraph(element: HTMLElement, input: GraphMountInput<GraphData>): GraphMount<GraphData>;
@@ -15272,6 +15316,157 @@ export declare function gltfObjects(objects: readonly Object3D[], name?: string)
 
 ### build/gltf.d.ts#sceneGltf
 export declare function sceneGltf(objects: readonly Object3D[], options?: GltfOptions): Promise<GltfFile>;
+
+### build/graph-model.chunk.d.ts#GRAPH_END_TOLERANCE
+declare const GRAPH_END_TOLERANCE = .5;
+
+### build/graph-model.chunk.d.ts#GRAPH_FAULT_CODES
+declare const GRAPH_FAULT_CODES: readonly ["data", "id", "duplicate", "end", "parent", "cycle", "limit", "layout"];
+
+### build/graph-model.chunk.d.ts#GRAPH_FONT_SIZE
+declare const GRAPH_FONT_SIZE = 13;
+
+### build/graph-model.chunk.d.ts#GRAPH_INSET
+declare const GRAPH_INSET = 8;
+
+### build/graph-model.chunk.d.ts#GRAPH_NODE_LIMIT
+declare const GRAPH_NODE_LIMIT = 400;
+
+### build/graph-model.chunk.d.ts#GRAPH_PICTURE_FAULT_CODES
+declare const GRAPH_PICTURE_FAULT_CODES: readonly ["box", "overlap", "end"];
+
+### build/graph-model.chunk.d.ts#GRAPH_SIGN_SPACE
+declare const GRAPH_SIGN_SPACE = 18;
+
+### build/graph-model.chunk.d.ts#GRAPH_TEXT_LIMIT
+declare const GRAPH_TEXT_LIMIT = 32;
+
+### build/graph-model.chunk.d.ts#GraphData
+interface GraphData {
+  readonly nodes: readonly GraphNodeRow[];
+  readonly edges: readonly GraphEdgeRow[];
+}
+
+### build/graph-model.chunk.d.ts#GraphDirection
+type GraphDirection = "down" | "right";
+
+### build/graph-model.chunk.d.ts#GraphEdgePicture
+interface GraphEdgePicture {
+  readonly index: number;
+  readonly source: number;
+  readonly target: number;
+  readonly points: readonly GraphPoint[];
+}
+
+### build/graph-model.chunk.d.ts#GraphEdgeRow
+interface GraphEdgeRow {
+  readonly source: GraphKey;
+  readonly target: GraphKey;
+  readonly weight?: number | null | undefined;
+}
+
+### build/graph-model.chunk.d.ts#GraphFault
+interface GraphFault {
+  readonly code: GraphFaultCode;
+  readonly part: string;
+  readonly message: string;
+}
+
+### build/graph-model.chunk.d.ts#GraphFaultCode
+type GraphFaultCode = (typeof GRAPH_FAULT_CODES)[number];
+
+### build/graph-model.chunk.d.ts#GraphInput
+type GraphInput = {
+  readonly shape: "graph";
+  readonly data: GraphData;
+} | {
+  readonly shape: "tree";
+  readonly data: TreeData;
+};
+
+### build/graph-model.chunk.d.ts#GraphKey
+type GraphKey = string | number;
+
+### build/graph-model.chunk.d.ts#GraphLayoutOptions
+interface GraphLayoutOptions {
+  readonly router?: GraphRouter | undefined;
+  readonly direction?: GraphDirection | undefined;
+}
+
+### build/graph-model.chunk.d.ts#GraphNodePicture
+interface GraphNodePicture {
+  readonly index: number;
+  readonly key: string;
+  readonly label: string;
+  readonly text: string;
+  readonly box: Rect;
+  readonly state?: FitChip | undefined;
+}
+
+### build/graph-model.chunk.d.ts#GraphNodeRow
+interface GraphNodeRow extends GraphNodeState {
+  readonly id: GraphKey;
+  readonly label?: string | null | undefined;
+}
+
+### build/graph-model.chunk.d.ts#GraphNodeState
+interface GraphNodeState {
+  readonly state?: string | null | undefined;
+  readonly tone?: FitTone | null | undefined;
+}
+
+### build/graph-model.chunk.d.ts#GraphPicture
+interface GraphPicture {
+  readonly shape: GraphShape;
+  readonly nodes: readonly GraphNodePicture[];
+  readonly edges: readonly GraphEdgePicture[];
+  readonly width: number;
+  readonly height: number;
+  readonly omissions: readonly ChartOmission[];
+}
+
+### build/graph-model.chunk.d.ts#GraphPictureFault
+interface GraphPictureFault {
+  readonly code: GraphPictureFaultCode;
+  readonly message: string;
+}
+
+### build/graph-model.chunk.d.ts#GraphPictureFaultCode
+type GraphPictureFaultCode = (typeof GRAPH_PICTURE_FAULT_CODES)[number];
+
+### build/graph-model.chunk.d.ts#GraphPoint
+interface GraphPoint {
+  readonly x: number;
+  readonly y: number;
+}
+
+### build/graph-model.chunk.d.ts#GraphShape
+type GraphShape = "graph" | "tree";
+
+### build/graph-model.chunk.d.ts#TreeData
+interface TreeData {
+  readonly nodes: readonly TreeNodeRow[];
+}
+
+### build/graph-model.chunk.d.ts#TreeNodeRow
+interface TreeNodeRow extends GraphNodeState {
+  readonly id: GraphKey;
+  readonly parent?: GraphKey | null | undefined;
+  readonly label?: string | null | undefined;
+  readonly value?: number | null | undefined;
+}
+
+### build/graph-model.chunk.d.ts#checkGraph
+declare function checkGraph(input: GraphInput): readonly GraphFault[];
+
+### build/graph-model.chunk.d.ts#graphPicture
+declare function graphPicture(input: GraphInput, options?: GraphLayoutOptions): {
+  readonly picture: GraphPicture | undefined;
+  readonly faults: readonly GraphFault[];
+};
+
+### build/graph-model.chunk.d.ts#graphPictureFaults
+declare function graphPictureFaults(picture: GraphPicture, nodes: number): readonly GraphPictureFault[];
 
 ### build/graph.d.ts#CURRENT_STEP
 export declare const CURRENT_STEP = 50;
@@ -18180,6 +18375,15 @@ interface TerrainSceneProps extends SceneProps {
 ### build/scenes/terrain.d.ts#mountTerrain
 export declare function mountTerrain(element: HTMLElement, input: SceneMountInput<TerrainSceneProps>): SceneMount<TerrainSceneProps>;
 
+### build/scenes/work-graph.d.ts#WorkGraphSceneProps
+interface WorkGraphSceneProps extends SceneProps {
+  readonly view?: "tilt" | "flat" | undefined;
+  readonly names?: boolean | undefined;
+}
+
+### build/scenes/work-graph.d.ts#mountWorkGraph
+export declare function mountWorkGraph(element: HTMLElement, input: SceneMountInput<WorkGraphSceneProps>): SceneMount<WorkGraphSceneProps>;
+
 ### build/scrubber.d.ts#FRAME_LIMIT
 export declare const FRAME_LIMIT = 250;
 
@@ -18845,13 +19049,98 @@ declare function createStage<P, T extends StageTheme = StageTheme>(container: HT
 ### build/stage.chunk.d.ts#frameBudget
 declare function frameBudget(full: number, { frame, lowest }?: StageBudget): FrameBudget;
 
-### build/still.chunk.d.ts#TERRAIN_FAULT_CODES
+### build/still.chunk.d.ts#FloorPoint
+interface FloorPoint {
+  readonly x: number;
+  readonly z: number;
+}
+
+### build/still.chunk.d.ts#WORK_SIZE
+declare const WORK_SIZE: {
+  readonly low: number;
+  readonly high: number;
+  readonly route: number;
+  readonly arrow: number;
+};
+
+### build/still.chunk.d.ts#WorkBlock
+interface WorkBlock {
+  readonly index: number;
+  readonly id: GraphKey;
+  readonly label: string;
+  readonly state: string;
+  readonly x: number;
+  readonly z: number;
+  readonly w: number;
+  readonly d: number;
+  readonly h: number;
+  readonly needs: number;
+  readonly waiting: readonly number[];
+}
+
+### build/still.chunk.d.ts#WorkGraph
+interface WorkGraph {
+  readonly width: number;
+  readonly depth: number;
+  readonly blocks: readonly WorkBlock[];
+  readonly routes: readonly WorkRoute[];
+}
+
+### build/still.chunk.d.ts#WorkGraphColors
+interface WorkGraphColors {
+  readonly block: string;
+  readonly route: string;
+  readonly text: string;
+}
+
+### build/still.chunk.d.ts#WorkGraphStill
+interface WorkGraphStill {
+  readonly svg: string;
+  readonly viewBox: readonly [number, number, number, number];
+}
+
+### build/still.chunk.d.ts#WorkGraphView
+type WorkGraphView = "tilt" | "flat";
+
+### build/still.chunk.d.ts#WorkRoute
+interface WorkRoute {
+  readonly index: number;
+  readonly source: number;
+  readonly target: number;
+  readonly points: readonly FloorPoint[];
+}
+
+### build/still.chunk.d.ts#WorkTable
+interface WorkTable {
+  readonly head: readonly string[];
+  readonly rows: readonly (readonly string[])[];
+}
+
+### build/still.chunk.d.ts#blockText
+declare function blockText({ state, waiting, needs }: Pick<WorkBlock, "state" | "waiting" | "needs">): string;
+
+### build/still.chunk.d.ts#drawWorkGraph
+declare function drawWorkGraph(graph: WorkGraph, colors: WorkGraphColors, view?: WorkGraphView): WorkGraphStill;
+
+### build/still.chunk.d.ts#routeShapes
+declare function routeShapes(points: readonly FloorPoint[]): readonly (readonly FloorPoint[])[];
+
+### build/still.chunk.d.ts#workCorners
+declare function workCorners({ width, depth, blocks }: WorkGraph): readonly Point3[];
+
+### build/still.chunk.d.ts#workTable
+declare const workTable: ({ blocks }: WorkGraph) => WorkTable;
+
+### build/still.chunk.d.ts#workText
+declare function workText({ blocks, routes }: WorkGraph): string;
+
+### build/still.chunk2.d.ts#TERRAIN_FAULT_CODES
 declare const TERRAIN_FAULT_CODES: readonly ["name", "id", "ref", "pair", "number"];
 
-### build/still.chunk.d.ts#TERRAIN_NEAR
+### build/still.chunk2.d.ts#TERRAIN_NEAR
 declare const TERRAIN_NEAR = .9;
 
-### build/still.chunk.d.ts#TERRAIN_SIZE
+### build/still.chunk2.d.ts#TERRAIN_SIZE
 declare const TERRAIN_SIZE: {
   readonly width: number;
   readonly depth: number;
@@ -18861,10 +19150,10 @@ declare const TERRAIN_SIZE: {
   readonly rail: number;
 };
 
-### build/still.chunk.d.ts#TERRAIN_STEPS
+### build/still.chunk2.d.ts#TERRAIN_STEPS
 declare const TERRAIN_STEPS = 5;
 
-### build/still.chunk.d.ts#Terrain
+### build/still.chunk2.d.ts#Terrain
 interface Terrain {
   readonly width: number;
   readonly depth: number;
@@ -18875,7 +19164,7 @@ interface Terrain {
   readonly blocks: readonly TerrainBlock[];
 }
 
-### build/still.chunk.d.ts#TerrainBlock
+### build/still.chunk2.d.ts#TerrainBlock
 interface TerrainBlock {
   readonly ridge: number;
   readonly column: number;
@@ -18887,14 +19176,14 @@ interface TerrainBlock {
   readonly level: Level;
 }
 
-### build/still.chunk.d.ts#TerrainCell
+### build/still.chunk2.d.ts#TerrainCell
 interface TerrainCell {
   readonly row: TerrainKey;
   readonly column: TerrainKey;
   readonly value: number;
 }
 
-### build/still.chunk.d.ts#TerrainColors
+### build/still.chunk2.d.ts#TerrainColors
 interface TerrainColors {
   readonly steps: readonly [string, ...string[]];
   readonly near: string;
@@ -18903,13 +19192,13 @@ interface TerrainColors {
   readonly limit: string;
 }
 
-### build/still.chunk.d.ts#TerrainColumn
+### build/still.chunk2.d.ts#TerrainColumn
 interface TerrainColumn {
   readonly id: TerrainKey;
   readonly label: string;
 }
 
-### build/still.chunk.d.ts#TerrainData
+### build/still.chunk2.d.ts#TerrainData
 interface TerrainData {
   readonly rows: readonly TerrainRow[];
   readonly columns: readonly TerrainColumn[];
@@ -18917,20 +19206,20 @@ interface TerrainData {
   readonly unit?: string | undefined;
 }
 
-### build/still.chunk.d.ts#TerrainFault
+### build/still.chunk2.d.ts#TerrainFault
 interface TerrainFault {
   readonly code: TerrainFaultCode;
   readonly part: string;
   readonly message: string;
 }
 
-### build/still.chunk.d.ts#TerrainFaultCode
+### build/still.chunk2.d.ts#TerrainFaultCode
 type TerrainFaultCode = (typeof TERRAIN_FAULT_CODES)[number];
 
-### build/still.chunk.d.ts#TerrainKey
+### build/still.chunk2.d.ts#TerrainKey
 type TerrainKey = string | number;
 
-### build/still.chunk.d.ts#TerrainRidge
+### build/still.chunk2.d.ts#TerrainRidge
 interface TerrainRidge {
   readonly id: TerrainKey;
   readonly label: string;
@@ -18949,57 +19238,57 @@ interface TerrainRidge {
   readonly level: Level;
 }
 
-### build/still.chunk.d.ts#TerrainRow
+### build/still.chunk2.d.ts#TerrainRow
 interface TerrainRow {
   readonly id: TerrainKey;
   readonly label: string;
   readonly limit?: number | undefined;
 }
 
-### build/still.chunk.d.ts#TerrainStill
+### build/still.chunk2.d.ts#TerrainStill
 interface TerrainStill {
   readonly svg: string;
   readonly viewBox: readonly [number, number, number, number];
 }
 
-### build/still.chunk.d.ts#TerrainTable
+### build/still.chunk2.d.ts#TerrainTable
 interface TerrainTable {
   readonly head: readonly string[];
   readonly rows: readonly (readonly string[])[];
 }
 
-### build/still.chunk.d.ts#TerrainView
+### build/still.chunk2.d.ts#TerrainView
 type TerrainView = "tilt" | "flat";
 
-### build/still.chunk.d.ts#checkTerrain
+### build/still.chunk2.d.ts#checkTerrain
 declare function checkTerrain(data: TerrainData): readonly TerrainFault[];
 
-### build/still.chunk.d.ts#drawTerrain
+### build/still.chunk2.d.ts#drawTerrain
 declare function drawTerrain(terrain: Terrain, colors: TerrainColors, view?: TerrainView): TerrainStill;
 
-### build/still.chunk.d.ts#ridgeText
+### build/still.chunk2.d.ts#ridgeText
 declare function ridgeText({ peak, limit, values, over, level }: TerrainRidge, unit?: string): string;
 
-### build/still.chunk.d.ts#terrainCorners
+### build/still.chunk2.d.ts#terrainCorners
 declare function terrainCorners(terrain: Terrain): readonly Point3[];
 
-### build/still.chunk.d.ts#terrainOf
+### build/still.chunk2.d.ts#terrainOf
 declare function terrainOf(data: TerrainData): Terrain;
 
-### build/still.chunk.d.ts#terrainTable
+### build/still.chunk2.d.ts#terrainTable
 declare function terrainTable(terrain: Terrain): TerrainTable;
 
-### build/still.chunk.d.ts#terrainText
+### build/still.chunk2.d.ts#terrainText
 declare const terrainText: (terrain: Terrain) => string;
 
-### build/still.chunk2.d.ts#FaceColors
+### build/still.chunk3.d.ts#FaceColors
 interface FaceColors {
   readonly top: string;
   readonly south: string;
   readonly side: string;
 }
 
-### build/still.chunk2.d.ts#Still
+### build/still.chunk3.d.ts#Still
 interface Still {
   readonly svg: string;
   readonly viewBox: readonly [number, number, number, number];
@@ -19007,7 +19296,7 @@ interface Still {
   readonly paths: number;
 }
 
-### build/still.chunk2.d.ts#StillColors
+### build/still.chunk3.d.ts#StillColors
 interface StillColors {
   readonly levels: readonly [FaceColors, ...FaceColors[]];
   readonly stack: FaceColors;
@@ -19015,7 +19304,7 @@ interface StillColors {
   readonly edge?: StillStroke;
 }
 
-### build/still.chunk2.d.ts#StillOptions
+### build/still.chunk3.d.ts#StillOptions
 interface StillOptions<B extends SlabBox> {
   readonly metrics?: SlabMetrics;
   readonly toneOf?: (box: B) => number;
@@ -19023,16 +19312,16 @@ interface StillOptions<B extends SlabBox> {
   readonly pad?: number;
 }
 
-### build/still.chunk2.d.ts#StillStroke
+### build/still.chunk3.d.ts#StillStroke
 interface StillStroke {
   readonly color: string;
   readonly opacity: number;
 }
 
-### build/still.chunk2.d.ts#drawStill
+### build/still.chunk3.d.ts#drawStill
 declare function drawStill<B extends SlabBox>(board: SlabBoard<B>, angles: ViewAngles, colors: StillColors, options?: StillOptions<B>): Still;
 
-### build/still.chunk2.d.ts#stillStyle
+### build/still.chunk3.d.ts#stillStyle
 declare function stillStyle(colors: StillColors, motion?: boolean): string;
 
 ### build/table.chunk.d.ts#ShapeTableOrder
@@ -19262,6 +19551,18 @@ interface TerrainTheme extends StageTheme, TerrainColors {
   readonly pick: string;
 }
 
+### build/three.d.ts#WorkGraphContentOptions
+interface WorkGraphContentOptions {
+  readonly recordOf?: ((block: WorkBlock) => string) | undefined;
+}
+
+### build/three.d.ts#WorkGraphTheme
+interface WorkGraphTheme extends StageTheme, WorkGraphColors {
+  readonly waiting: string;
+  readonly hover: string;
+  readonly pick: string;
+}
+
 ### build/three.d.ts#compareContents
 export declare function compareContents<P, T extends StageTheme = StageTheme>(before: StageContent<P, T>, after: StageContent<P, T>, first?: ComparedSide): ComparedContent<P, T>;
 
@@ -19273,6 +19574,9 @@ export declare function stackContents<P, T extends StageTheme = StageTheme>(cont
 
 ### build/three.d.ts#terrainContent
 export declare function terrainContent(terrain: Terrain, options?: TerrainContentOptions): StageContent<TerrainPick, TerrainTheme>;
+
+### build/three.d.ts#workGraphContent
+export declare function workGraphContent(graph: WorkGraph, options?: WorkGraphContentOptions): StageContent<WorkBlock, WorkGraphTheme>;
 
 ### build/tokens.chunk.d.ts#ARC_SHAPES
 declare const ARC_SHAPES: Readonly<Record<ArcStyle, ArcShape>>;
@@ -19782,6 +20086,12 @@ interface ChartWords {
   readonly empty: string;
   readonly fault: (message: string) => string;
 }
+
+### build/work-graph.d.ts#workGraphOf
+export declare function workGraphOf(data: GraphData, { direction, router }?: GraphLayoutOptions): {
+  readonly graph: WorkGraph | undefined;
+  readonly faults: readonly GraphFault[];
+};
 
 ### build/zoom-stage.d.ts#createZoomNest
 export declare function createZoomNest(roots: readonly NestBox[], options: ZoomOptions): StageContent<ZoomPick, CapacityTheme>;

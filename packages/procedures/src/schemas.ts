@@ -6,6 +6,7 @@ import type { LineData, LineFault, LineTable } from "@mark1russell7/visuals/char
 import type { ChartReference } from "@mark1russell7/visuals/charts/core";
 import type { Dag, DagFault, DagFinish, DagRun, DagSpread } from "@mark1russell7/visuals/charts/dag";
 import { TERRAIN_FAULT_CODES, type TerrainColors, type TerrainData, type TerrainFault, type TerrainRidge, type TerrainStill, type TerrainTable, type TerrainView } from "@mark1russell7/visuals/terrain";
+import { GRAPH_FAULT_CODES, type GraphData, type GraphDirection, type GraphFault, type GraphKey, type WorkGraphColors, type WorkGraphStill, type WorkGraphView, type WorkTable } from "@mark1russell7/visuals/work-graph";
 import { WAVES_FAULT_CODES, WAVE_LEVELS, type WaveBox, type WavePicture, type Waves, type WavesFault, type WavesTable } from "@mark1russell7/visuals/charts/waves";
 import { DOTS_FAULT_CODES, type Dots, type DotsAxisOptions, type DotsFault, type DotsPicture, type DotsTable } from "@mark1russell7/visuals/charts/dots";
 import { FAN_FAULT_CODES, type Fan, type FanFault, type FanPicture, type FanTable } from "@mark1russell7/visuals/charts/fan";
@@ -986,4 +987,67 @@ export const terrainOutputSchema: z.ZodType<TerrainOutput> = z.object({
   ridges: z.array(z.object({ id: terrainKey, label: z.string(), level: z.enum(LEVELS), values: z.number(), over: z.number() })),
   picture: z.object({ svg: z.string(), viewBox: z.tuple([z.number(), z.number(), z.number(), z.number()]) }).nullable(),
   faults: z.array(z.object({ code: z.enum(TERRAIN_FAULT_CODES), part: z.string(), message: z.string() })),
+});
+
+/** The input of `charts.workGraph`: the data of the shape `graph`, and optionally the direction, the colors and the view of its picture. */
+export interface WorkGraphInput {
+  /** The tasks and their links. The target of an edge waits for its source. */
+  readonly data: GraphData;
+  /** The direction of the links. The default is to the right. */
+  readonly direction?: GraphDirection | undefined;
+  /** The colors of the picture. With no colors, the output has no picture. */
+  readonly colors?: WorkGraphColors | undefined;
+  /** The view of the picture: from the side, or from above. The default is from the side. */
+  readonly view?: WorkGraphView | undefined;
+}
+
+const taskKey = z.union([z.string(), z.number()]);
+
+/** The largest number of the edges of a work graph in one call. */
+export const WORK_GRAPH_MAX_EDGES = 2000;
+
+/** The schema of the input of `charts.workGraph`. A repeated id or an edge with no node gives a fault in the output, not a refusal. */
+export const workGraphInputSchema: z.ZodType<WorkGraphInput> = z
+  .object({
+    data: z
+      .object({
+        nodes: z.array(z.object({ id: taskKey, label: z.string().nullish(), state: z.string().nullish(), tone: z.enum(FIT_TONES).nullish() }).strict()),
+        edges: z.array(z.object({ source: taskKey, target: taskKey, weight: z.number().nullish() }).strict()).max(WORK_GRAPH_MAX_EDGES),
+      })
+      .strict(),
+    direction: z.enum(["down", "right"]).optional(),
+    colors: z.object({ block: colorSchema, route: colorSchema, text: colorSchema }).strict().optional(),
+    view: z.enum(["tilt", "flat"]).optional(),
+  })
+  .strict();
+
+/** A task of the output of `charts.workGraph`. */
+export interface WorkGraphTask {
+  readonly id: GraphKey;
+  readonly label: string;
+  /** The count of the tasks that the task needs directly. */
+  readonly needs: number;
+  /** The ids of the tasks that wait for the task, directly or through a different task. */
+  readonly waiting: readonly GraphKey[];
+}
+
+/** The output of `charts.workGraph`. The table has one row for each task. Data with a fault has only its faults. */
+export interface WorkGraphOutput extends WorkTable {
+  /** The value of `workText`: one line for each task, with the task that the most tasks wait for first. */
+  readonly text: string;
+  /** The tasks in the sequence of the data. */
+  readonly tasks: readonly WorkGraphTask[];
+  /** The value of `drawWorkGraph`: the picture as SVG and its box, or `null` with no colors. */
+  readonly picture: WorkGraphStill | null;
+  readonly faults: readonly GraphFault[];
+}
+
+/** The schema of the output of `charts.workGraph`. */
+export const workGraphOutputSchema: z.ZodType<WorkGraphOutput> = z.object({
+  text: z.string(),
+  head: z.array(z.string()),
+  rows: z.array(z.array(z.string())),
+  tasks: z.array(z.object({ id: taskKey, label: z.string(), needs: z.number(), waiting: z.array(taskKey) })),
+  picture: z.object({ svg: z.string(), viewBox: z.tuple([z.number(), z.number(), z.number(), z.number()]) }).nullable(),
+  faults: z.array(z.object({ code: z.enum(GRAPH_FAULT_CODES), part: z.string(), message: z.string() })),
 });
