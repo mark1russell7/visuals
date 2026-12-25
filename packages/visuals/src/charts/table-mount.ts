@@ -1,6 +1,6 @@
 import { omissionLog } from "./log.ts";
 import { themed, type ChartMount, type ChartMountInput } from "./mount-parts.ts";
-import { createShapeTable, type ShapeTableView } from "./shape-table-view.ts";
+import { createShapeTable, type ShapeTableNarrow, type ShapeTableView } from "./shape-table-view.ts";
 
 /** The rows of the table: data of the shape `table`. Each row is a record with any fields. */
 export interface TableRows {
@@ -15,6 +15,8 @@ export interface TableProps {
   readonly sortable?: boolean | undefined;
   /** With `true`, a field above the table keeps only the rows with each word of the field. */
   readonly filterable?: boolean | undefined;
+  /** The layout in a narrow box. With `cards`, each row is a card with the name of each column. The default is `scroll`. */
+  readonly narrow?: ShapeTableNarrow | undefined;
 }
 
 /** The input of `mountTable`. The table has no event. */
@@ -33,7 +35,7 @@ export function mountTable(element: HTMLElement, input: TableMountInput): TableM
   const { theme, telemetry, logger } = input;
   const log = omissionLog("table", logger);
   const labelOf = (props: TableProps | null | undefined): string => props?.label ?? "The records";
-  const toolsOf = (props: TableProps | null | undefined) => ({ sortable: props?.sortable === true, filterable: props?.filterable === true });
+  const toolsOf = (props: TableProps | null | undefined) => ({ sortable: props?.sortable === true, filterable: props?.filterable === true, narrow: props?.narrow ?? "scroll" });
   const make = (rows: TableRows, props: TableProps | null | undefined): ShapeTableView => {
     const made = createShapeTable(element, { shape: "table", data: rows, label: labelOf(props), telemetry, ...toolsOf(props) });
     themed(made.element, theme);
@@ -47,9 +49,9 @@ export function mountTable(element: HTMLElement, input: TableMountInput): TableM
     update(rows, props): void {
       if (!on) return;
       const next = toolsOf(props);
-      if (next.sortable === tools.sortable && next.filterable === tools.filterable) view.setData(rows ?? NO_DATA, { label: labelOf(props) });
+      if (next.sortable === tools.sortable && next.filterable === tools.filterable && next.narrow === tools.narrow) view.setData(rows ?? NO_DATA, { label: labelOf(props) });
       else {
-        // The buttons and the field are parts of the view from its start, so a change of these props makes a new view.
+        // The buttons, the field and the layout are parts of the view from its start, so a change of these props makes a new view.
         tools = next;
         view.dispose();
         view = make(rows ?? NO_DATA, props);

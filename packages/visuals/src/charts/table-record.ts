@@ -5,7 +5,7 @@
  */
 export const TABLE_RECORD = {
   id: "chart.table",
-  version: "1.0.0",
+  version: "1.1.0",
   kind: "table",
   places: ["page"],
   title: "Table",
@@ -22,6 +22,7 @@ export const TABLE_RECORD = {
       label: { type: "string", minLength: 1, description: "The name of the table for a person who does not see it." },
       sortable: { type: "boolean", description: "With true, the head of each column is a button that sorts the rows." },
       filterable: { type: "boolean", description: "With true, a field above the table keeps only the rows with each word of the field." },
+      narrow: { enum: ["scroll", "cards"], description: "The layout in a narrow box. With cards, each row is a card with the name of each column." },
     },
   },
   actions: [],
@@ -31,7 +32,7 @@ export const TABLE_RECORD = {
     { words: ["detail", "details", "raw", "each", "all"], weight: 2 },
   ],
   preview: {
-    props: { label: "The builds of today" },
+    props: { label: "The builds of today", sortable: true, narrow: "cards" },
     rows: {
       rows: [
         { job: "Typecheck", minutes: 3, passed: true },
@@ -43,6 +44,7 @@ export const TABLE_RECORD = {
     fit: [
       { props: {}, rows: { rows: [{ a: 1 }] } },
       { props: { sortable: true, filterable: true }, rows: { rows: [{ a: 1 }, { a: 2 }] } },
+      { props: { narrow: "cards", sortable: true }, rows: { rows: [{ job: "A", minutes: 3 }] } },
       { props: { label: "Jobs" }, rows: { rows: [{ name: "A", link: { href: "/a", text: "open" } }, { name: "B" }] } },
     ],
     misfit: [
@@ -50,6 +52,7 @@ export const TABLE_RECORD = {
       { props: {}, rows: { rows: "none" }, field: "/rows/rows" },
       { props: { label: "" }, rows: { rows: [{ a: 1 }] }, field: "/props/label" },
       { props: { sortable: "yes" }, rows: { rows: [{ a: 1 }] }, field: "/props/sortable" },
+      { props: { narrow: "list" }, rows: { rows: [{ a: 1 }] }, field: "/props/narrow" },
       { props: { colour: "red" }, rows: { rows: [{ a: 1 }] }, field: "/props/colour" },
     ],
   },

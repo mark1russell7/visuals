@@ -1219,12 +1219,14 @@ type ShapeLink: build/shape-table-view.chunk.d.ts#ShapeLink
 type ShapePoint: build/shape-table-view.chunk.d.ts#ShapePoint
 type ShapeRecord: build/shape-table-view.chunk.d.ts#ShapeRecord
 type ShapeTable: build/shape-table-view.chunk.d.ts#ShapeTable
+type ShapeTableCell: build/shape-table-view.chunk.d.ts#ShapeTableCell
 type ShapeTableColumn: build/shape-table-view.chunk.d.ts#ShapeTableColumn
 type ShapeTableFault: build/shape-table-view.chunk.d.ts#ShapeTableFault
 type ShapeTableFaultCode: build/shape-table-view.chunk.d.ts#ShapeTableFaultCode
 type ShapeTableField: build/shape-table-view.chunk.d.ts#ShapeTableField
 type ShapeTableKind: build/shape-table-view.chunk.d.ts#ShapeTableKind
 type ShapeTableLook: build/shape-table-view.chunk.d.ts#ShapeTableLook
+type ShapeTableNarrow: build/shape-table-view.chunk.d.ts#ShapeTableNarrow
 type ShapeTableOptions: build/shape-table-view.chunk.d.ts#ShapeTableOptions
 type ShapeTableOrder: build/charts/table.d.ts#ShapeTableOrder
 type ShapeTablePart: build/shape-table-view.chunk.d.ts#ShapeTablePart
@@ -1695,12 +1697,14 @@ type ShapeLink: build/charts/bundle.d.ts#ShapeLink
 type ShapePoint: build/charts/bundle.d.ts#ShapePoint
 type ShapeRecord: build/charts/bundle.d.ts#ShapeRecord
 type ShapeTable: build/charts/bundle.d.ts#ShapeTable
+type ShapeTableCell: build/charts/bundle.d.ts#ShapeTableCell
 type ShapeTableColumn: build/charts/bundle.d.ts#ShapeTableColumn
 type ShapeTableFault: build/charts/bundle.d.ts#ShapeTableFault
 type ShapeTableFaultCode: build/charts/bundle.d.ts#ShapeTableFaultCode
 type ShapeTableField: build/charts/bundle.d.ts#ShapeTableField
 type ShapeTableKind: build/charts/bundle.d.ts#ShapeTableKind
 type ShapeTableLook: build/charts/bundle.d.ts#ShapeTableLook
+type ShapeTableNarrow: build/charts/bundle.d.ts#ShapeTableNarrow
 type ShapeTableOptions: build/charts/bundle.d.ts#ShapeTableOptions
 type ShapeTableOrder: build/charts/bundle.d.ts#ShapeTableOrder
 type ShapeTablePart: build/charts/bundle.d.ts#ShapeTablePart
@@ -2621,12 +2625,14 @@ type ShapeLink: build/shape-table-view.chunk.d.ts#ShapeLink
 type ShapePoint: build/shape-table-view.chunk.d.ts#ShapePoint
 type ShapeRecord: build/shape-table-view.chunk.d.ts#ShapeRecord
 type ShapeTable: build/shape-table-view.chunk.d.ts#ShapeTable
+type ShapeTableCell: build/shape-table-view.chunk.d.ts#ShapeTableCell
 type ShapeTableColumn: build/shape-table-view.chunk.d.ts#ShapeTableColumn
 type ShapeTableFault: build/shape-table-view.chunk.d.ts#ShapeTableFault
 type ShapeTableFaultCode: build/shape-table-view.chunk.d.ts#ShapeTableFaultCode
 type ShapeTableField: build/shape-table-view.chunk.d.ts#ShapeTableField
 type ShapeTableKind: build/shape-table-view.chunk.d.ts#ShapeTableKind
 type ShapeTableLook: build/shape-table-view.chunk.d.ts#ShapeTableLook
+type ShapeTableNarrow: build/shape-table-view.chunk.d.ts#ShapeTableNarrow
 type ShapeTableOptions: build/shape-table-view.chunk.d.ts#ShapeTableOptions
 type ShapeTableOrder: build/charts/table.d.ts#ShapeTableOrder
 type ShapeTablePart: build/shape-table-view.chunk.d.ts#ShapeTablePart
@@ -2836,6 +2842,44 @@ zoomSize: build/picture.chunk.d.ts#zoomSize
 createZoomNest: build/zoom-stage.d.ts#createZoomNest
 stageSize: build/zoom-stage.d.ts#stageSize
 zoomMark: build/zoom-stage.d.ts#zoomMark
+
+## ./colors (build/colors.d.ts): names
+
+type ColorReader: build/colors.d.ts#ColorReader
+NO_COLOR: build/colors.d.ts#NO_COLOR
+type Scheme: build/colors.d.ts#Scheme
+colorOfLight: build/colors.d.ts#colorOfLight
+lightOf: build/colors.d.ts#lightOf
+mixed: build/colors.d.ts#mixed
+pageColors: build/colors.d.ts#pageColors
+sheetReader: build/colors.d.ts#sheetReader
+sheetTokens: build/colors.d.ts#sheetTokens
+
+## ./dom (build/dom.d.ts): names
+
+type Attrs: build/dom.d.ts#Attrs
+COMPONENT_ATTRIBUTE: build/dom.d.ts#COMPONENT_ATTRIBUTE
+type DomTree: build/dom.d.ts#DomTree
+type Kid: build/dom.d.ts#Kid
+PRESS_MEASURE: build/dom.d.ts#PRESS_MEASURE
+type PageTheme: build/dom.d.ts#PageTheme
+SVG_NS: build/dom.d.ts#SVG_NS
+SVG_TAGS: build/dom.d.ts#SVG_TAGS
+THEME_KEY: build/dom.d.ts#THEME_KEY
+type ThemeButtonOptions: build/dom.d.ts#ThemeButtonOptions
+append: build/dom.d.ts#append
+attrText: build/dom.d.ts#attrText
+el: build/dom.d.ts#el
+h: build/dom.d.ts#h
+isDarkPage: build/dom.d.ts#isDarkPage
+mounted: build/dom.d.ts#mounted
+pressReady: build/dom.d.ts#pressReady
+s: build/dom.d.ts#s
+setAttrs: build/dom.d.ts#setAttrs
+themeButton: build/dom.d.ts#themeButton
+treeNode: build/dom.d.ts#treeNode
+watchTheme: build/dom.d.ts#watchTheme
+whenNear: build/dom.d.ts#whenNear
 
 ## ./catalog (build/catalog.d.ts): names
 
@@ -6807,6 +6851,14 @@ interface ShapeTable {
   readonly faults: readonly ShapeTableFault[];
 }
 
+### build/charts/bundle.d.ts#ShapeTableCell
+interface ShapeTableCell {
+  readonly value: ShapeCell;
+  readonly column: ShapeTableColumn;
+  readonly row: ShapeTableRow;
+  readonly index: number;
+}
+
 ### build/charts/bundle.d.ts#ShapeTableColumn
 interface ShapeTableColumn {
   readonly field: string;
@@ -6842,12 +6894,17 @@ interface ShapeTableLook {
   readonly label?: string | undefined;
 }
 
+### build/charts/bundle.d.ts#ShapeTableNarrow
+type ShapeTableNarrow = "scroll" | "cards";
+
 ### build/charts/bundle.d.ts#ShapeTableOptions
 interface ShapeTableOptions {
   readonly shape: string;
   readonly data: unknown;
   readonly label: string;
   readonly cell?: ((value: ShapeCell, column: ShapeTableColumn) => string | undefined) | undefined;
+  readonly content?: ((cell: ShapeTableCell) => Node | undefined) | undefined;
+  readonly narrow?: ShapeTableNarrow | undefined;
   readonly read?: ((shape: string, data: unknown) => ShapeTable) | undefined;
   readonly words?: Partial<ShapeTableWords> | undefined;
   readonly selection?: ChartSelection<ShapeTableRow> | undefined;
@@ -6927,6 +6984,7 @@ interface TableProps {
   readonly label?: string | undefined;
   readonly sortable?: boolean | undefined;
   readonly filterable?: boolean | undefined;
+  readonly narrow?: ShapeTableNarrow | undefined;
 }
 
 ### build/charts/bundle.d.ts#TableRows
@@ -10569,7 +10627,7 @@ export declare const STEPPER_RECORD: {
 ### build/charts/catalog.d.ts#TABLE_RECORD
 export declare const TABLE_RECORD: {
   readonly id: "chart.table";
-  readonly version: "1.0.0";
+  readonly version: "1.1.0";
   readonly kind: "table";
   readonly places: readonly ["page"];
   readonly title: "Table";
@@ -10599,6 +10657,10 @@ export declare const TABLE_RECORD: {
         readonly type: "boolean";
         readonly description: "With true, a field above the table keeps only the rows with each word of the field.";
       };
+      readonly narrow: {
+        readonly enum: readonly ["scroll", "cards"];
+        readonly description: "The layout in a narrow box. With cards, each row is a card with the name of each column.";
+      };
     };
   };
   readonly actions: readonly [];
@@ -10616,6 +10678,8 @@ export declare const TABLE_RECORD: {
   readonly preview: {
     readonly props: {
       readonly label: "The builds of today";
+      readonly sortable: true;
+      readonly narrow: "cards";
     };
     readonly rows: {
       readonly rows: readonly [{
@@ -10647,6 +10711,17 @@ export declare const TABLE_RECORD: {
           readonly a: 1;
         }, {
           readonly a: 2;
+        }];
+      };
+    }, {
+      readonly props: {
+        readonly narrow: "cards";
+        readonly sortable: true;
+      };
+      readonly rows: {
+        readonly rows: readonly [{
+          readonly job: "A";
+          readonly minutes: 3;
         }];
       };
     }, {
@@ -10697,6 +10772,16 @@ export declare const TABLE_RECORD: {
         }];
       };
       readonly field: "/props/sortable";
+    }, {
+      readonly props: {
+        readonly narrow: "list";
+      };
+      readonly rows: {
+        readonly rows: readonly [{
+          readonly a: 1;
+        }];
+      };
+      readonly field: "/props/narrow";
     }, {
       readonly props: {
         readonly colour: "red";
@@ -11894,6 +11979,8 @@ interface ChartFormsOptions<Rows, Props, Input extends ChartFormsInput<Rows, Pro
   readonly form?: ChartForm | undefined;
   readonly label?: string | undefined;
   readonly cell?: ShapeTableOptions["cell"];
+  readonly content?: ShapeTableOptions["content"];
+  readonly narrow?: ShapeTableOptions["narrow"];
   readonly read?: ShapeTableOptions["read"];
   readonly words?: Partial<FormsWords> | undefined;
   readonly onForm?: ((form: ChartForm) => void) | undefined;
@@ -13614,6 +13701,7 @@ interface TableProps {
   readonly label?: string | undefined;
   readonly sortable?: boolean | undefined;
   readonly filterable?: boolean | undefined;
+  readonly narrow?: ShapeTableNarrow | undefined;
 }
 
 ### build/charts/table.d.ts#TableRows
@@ -13805,6 +13893,33 @@ export declare function timelineTime(picture: TimelinePicture, x: number): numbe
 ### build/charts/timeline.d.ts#timelineX
 export declare const timelineX: (picture: TimelinePicture, time: number) => number;
 
+### build/colors.d.ts#ColorReader
+type ColorReader = (value: string) => string;
+
+### build/colors.d.ts#NO_COLOR
+export declare const NO_COLOR = "#888888";
+
+### build/colors.d.ts#Scheme
+type Scheme = "light" | "dark";
+
+### build/colors.d.ts#colorOfLight
+export declare const colorOfLight: (light: readonly number[]) => string;
+
+### build/colors.d.ts#lightOf
+export declare const lightOf: (color: string) => readonly number[];
+
+### build/colors.d.ts#mixed
+export declare function mixed(a: string, b: string, part: number, strength?: number): string;
+
+### build/colors.d.ts#pageColors
+export declare function pageColors(css: string, scheme: Scheme, names?: Readonly<Record<string, string>>): ColorReader;
+
+### build/colors.d.ts#sheetReader
+export declare function sheetReader(css: string, scheme: Scheme, names?: Readonly<Record<string, string>>): (value: string) => string | undefined;
+
+### build/colors.d.ts#sheetTokens
+export declare function sheetTokens(css: string, selector: string): ReadonlyMap<string, string>;
+
 ### build/content.chunk.d.ts#CapacityContent
 interface CapacityContent extends StageContent<CapacityMark, CapacityTheme> {
   setMarks(marks: readonly CapacityMark[]): void;
@@ -13855,6 +13970,84 @@ declare function createMarkers(marks: readonly Mark[], options?: MarkersOptions)
 
 ### build/content.chunk2.d.ts#signReach
 declare function signReach(level: Level, radius?: number): number;
+
+### build/dom.d.ts#Attrs
+type Attrs = Readonly<Record<string, unknown>> | null | undefined;
+
+### build/dom.d.ts#COMPONENT_ATTRIBUTE
+export declare const COMPONENT_ATTRIBUTE = "data-component";
+
+### build/dom.d.ts#DomTree
+interface DomTree {
+  readonly tag: string;
+  readonly attrs: Readonly<Record<string, string>>;
+  readonly kids: readonly (DomTree | string)[];
+}
+
+### build/dom.d.ts#Kid
+type Kid = Node | string | number | null | undefined | false | readonly Kid[];
+
+### build/dom.d.ts#PRESS_MEASURE
+export declare const PRESS_MEASURE = "page.press.wait";
+
+### build/dom.d.ts#PageTheme
+type PageTheme = "light" | "dark";
+
+### build/dom.d.ts#SVG_NS
+export declare const SVG_NS = "http://www.w3.org/2000/svg";
+
+### build/dom.d.ts#SVG_TAGS
+export declare const SVG_TAGS: ReadonlySet<string>;
+
+### build/dom.d.ts#THEME_KEY
+export declare const THEME_KEY = "theme";
+
+### build/dom.d.ts#ThemeButtonOptions
+interface ThemeButtonOptions {
+  readonly class?: string | undefined;
+  readonly key?: string | undefined;
+  readonly words?: Readonly<Record<PageTheme, string>> | undefined;
+  readonly onChange?: ((theme: PageTheme) => void) | undefined;
+}
+
+### build/dom.d.ts#append
+export declare function append(node: ParentNode, kids: readonly Kid[]): void;
+
+### build/dom.d.ts#attrText
+export declare function attrText(name: string, value: unknown): string | null;
+
+### build/dom.d.ts#el
+export declare function el(tag: string, attrs?: Attrs, ...kids: Kid[]): Element;
+
+### build/dom.d.ts#h
+export declare function h(tag: string, attrs?: Attrs, ...kids: Kid[]): HTMLElement;
+
+### build/dom.d.ts#isDarkPage
+export declare function isDarkPage(): boolean;
+
+### build/dom.d.ts#mounted
+export declare function mounted<E extends Element | null>(id: string, root: E): E;
+
+### build/dom.d.ts#pressReady
+export declare function pressReady(button: HTMLElement): boolean;
+
+### build/dom.d.ts#s
+export declare function s(tag: string, attrs?: Attrs, ...kids: Kid[]): SVGElement;
+
+### build/dom.d.ts#setAttrs
+export declare function setAttrs(node: Element, attrs: Attrs): void;
+
+### build/dom.d.ts#themeButton
+export declare function themeButton(options?: ThemeButtonOptions): HTMLElement;
+
+### build/dom.d.ts#treeNode
+export declare function treeNode(tree: DomTree | string, tagOf?: (tag: string) => string, inPicture?: boolean): Node;
+
+### build/dom.d.ts#watchTheme
+export declare function watchTheme(page: Document, run: () => void): () => void;
+
+### build/dom.d.ts#whenNear
+export declare function whenNear(element: Element, start: () => void, signal?: AbortSignal): void;
 
 ### build/extent.chunk.d.ts#FIELD_OF_VIEW
 declare const FIELD_OF_VIEW = 32;
@@ -17374,6 +17567,14 @@ interface ShapeTable {
   readonly faults: readonly ShapeTableFault[];
 }
 
+### build/shape-table-view.chunk.d.ts#ShapeTableCell
+interface ShapeTableCell {
+  readonly value: ShapeCell;
+  readonly column: ShapeTableColumn;
+  readonly row: ShapeTableRow;
+  readonly index: number;
+}
+
 ### build/shape-table-view.chunk.d.ts#ShapeTableColumn
 interface ShapeTableColumn {
   readonly field: string;
@@ -17409,12 +17610,17 @@ interface ShapeTableLook {
   readonly label?: string | undefined;
 }
 
+### build/shape-table-view.chunk.d.ts#ShapeTableNarrow
+type ShapeTableNarrow = "scroll" | "cards";
+
 ### build/shape-table-view.chunk.d.ts#ShapeTableOptions
 interface ShapeTableOptions {
   readonly shape: string;
   readonly data: unknown;
   readonly label: string;
   readonly cell?: ((value: ShapeCell, column: ShapeTableColumn) => string | undefined) | undefined;
+  readonly content?: ((cell: ShapeTableCell) => Node | undefined) | undefined;
+  readonly narrow?: ShapeTableNarrow | undefined;
   readonly read?: ((shape: string, data: unknown) => ShapeTable) | undefined;
   readonly words?: Partial<ShapeTableWords> | undefined;
   readonly selection?: ChartSelection<ShapeTableRow> | undefined;

@@ -3,6 +3,7 @@ import type { PictureTheme } from "@mark1russell7/visuals/graph";
 import type { GlobeTheme } from "@mark1russell7/visuals/globe";
 import type { ArcsTheme, MarkersTheme } from "@mark1russell7/visuals/markers";
 import type { ZoomColors } from "@mark1russell7/visuals/zoom";
+import { watchTheme } from "@mark1russell7/visuals/dom";
 import type { RoomTheme } from "./room-solids.ts";
 import type { ThreadTheme } from "./thread/looks.ts";
 
@@ -129,13 +130,9 @@ export function beatsTheme(): PictureTheme {
   };
 }
 
-const darkScheme = matchMedia("(prefers-color-scheme: dark)");
-
 /**
  * This function starts `change` each time the page changes between its light colors and its dark colors.
- * The site of `room-view` has the same function. The two functions move to `@mark1russell7/site-pages/chrome`.
  */
 export function onThemeChange(change: () => void): void {
-  new MutationObserver(change).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  darkScheme.addEventListener("change", change);
+  watchTheme(document, change);
 }

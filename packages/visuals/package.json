@@ -89,6 +89,8 @@
     "./tour.css": "./styles/tour.css",
     "./zoom": "./src/zoom.ts",
     "./zoom-stage": "./src/zoom-stage.ts",
+    "./colors": "./src/colors.ts",
+    "./dom": "./src/dom.ts",
     "./catalog": "./src/catalog.ts",
     "./scenes/capacity": "./src/scenes/capacity.ts",
     "./scenes/floor": "./src/scenes/floor.ts",
@@ -417,6 +419,16 @@
         "types": "./build/zoom-stage.d.ts",
         "import": "./build/zoom-stage.js",
         "default": "./build/zoom-stage.js"
+      },
+      "./colors": {
+        "types": "./build/colors.d.ts",
+        "import": "./build/colors.js",
+        "default": "./build/colors.js"
+      },
+      "./dom": {
+        "types": "./build/dom.d.ts",
+        "import": "./build/dom.js",
+        "default": "./build/dom.js"
       },
       "./catalog": {
         "types": "./build/catalog.d.ts",

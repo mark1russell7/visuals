@@ -6,6 +6,10 @@
       "mutate": [
         "src/charts/**/*.ts",
         "src/graph/rhythm-*.ts",
+        "src/colors/**/*.ts",
+        "src/dom/**/*.ts",
+        "!src/colors/**/*.test.ts",
+        "!src/dom/**/*.test.ts",
         "!src/charts/**/*.test.ts",
         "!src/graph/**/*.test.ts",
         "!src/charts/bars.ts",
@@ -40,6 +44,7 @@
         "flow": ["src/charts/flow-*.ts", "src/charts/heat-*.ts", "src/charts/held-*.ts", "src/charts/fit-chip.ts"],
         "scheduler": ["src/charts/dag-*.ts", "src/charts/lenses-*.ts", "src/charts/rollout-*.ts", "src/charts/stepper-*.ts"],
         "graph": ["src/charts/graph-*.ts", "src/graph/rhythm-*.ts"],
+        "page": ["src/colors/*.ts", "src/dom/*.ts"],
         "shared": [
           "src/charts/axis.ts",
           "src/charts/log-axis.ts",

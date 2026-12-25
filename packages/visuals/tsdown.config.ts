@@ -50,7 +50,8 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // It also includes the strongly connected components of `@mark1russell7/collections/graph`, which find the loops of a flow.
   // Measured: 56,084 bytes on 2026-12-19, with no doc comments. 56,084 × 1.1 = 61,692. The table view in the flow now has the link cell and the render telemetry.
   // Measured: 63,863 bytes on 2026-12-21, with no doc comments. 63,863 × 1.1 = 70,249. The flow has the table view, and that view now sorts and filters its rows.
-  ["charts/flow", 70_300],
+  // Measured: 70,544 bytes on 2026-12-25, with no doc comments. 70,544 × 1.1 = 77,598. The table view of the flow now has the content of a page in its cells and the cards.
+  ["charts/flow", 77_600],
   // Measured: 161,265 bytes on 2026-12-19, with no doc comments, and 43,533 bytes after gzip. 161,265 × 1.1 = 177,392.
   // The view has its own entry and budget, because the layout engine `ireko` is approximately 105,000 bytes of it.
   // A page that shows a different chart from its own entry does not load `ireko`.
@@ -134,8 +135,9 @@ const BUNDLE_ENTRY = "charts/bundle";
  * The measure is 95,120 bytes on 2026-12-21. The views have since got the render telemetry and the link cell. 95,120 × 1.1 = 104,632.
  *
  * The measure is 101,849 bytes on 2026-12-22, with the sort and the filter of the table. The budget stays, because the entry fits.
+ * Measured: 105,748 bytes on 2026-12-25. 105,748 × 1.1 = 116,323. The table got the content of a page in its cells, and the rows as cards.
  */
-const BUNDLE_BUDGET = 104_700;
+const BUNDLE_BUDGET = 116_400;
 
 /**
  * The size budgets of the records and of the scenes, in the same measure as the views. The rule is the same: the measured size times 1.1, rounded up to the next 100 bytes.
@@ -150,6 +152,10 @@ const SCENE_BUDGETS: ReadonlyMap<string, number> = new Map([
   ["capacity", 76_200],
   // Measured: 40,936 bytes on 2026-12-22, with no doc comments. 40,936 × 1.1 = 45,030.
   ["capacity-stage", 45_100],
+  // Measured: 4,963 bytes on 2026-12-25, with no doc comments. 4,963 × 1.1 = 5,459.
+  ["colors", 5_500],
+  // Measured: 5,252 bytes on 2026-12-25, with no doc comments. 5,252 × 1.1 = 5,777.
+  ["dom", 5_800],
   // Measured: 25,213 bytes on 2026-12-23, with no doc comments. 25,213 × 1.1 = 27,734.
   ["graph/canvas", 27_800],
   // Measured: 73,264 bytes on 2026-12-24, with no doc comments. 73,264 × 1.1 = 80,591. Most of it is the painter, which `./graph` also has.
@@ -200,7 +206,7 @@ const SCENE_BUDGETS: ReadonlyMap<string, number> = new Map([
 ]);
 
 /** The entries outside the views that a page with no bundler loads from a CDN. They import no package. */
-const NO_PACKAGE: readonly string[] = ["floor", "catalog", "scenes/scrubber"];
+const NO_PACKAGE: readonly string[] = ["floor", "catalog", "colors", "dom", "scenes/scrubber"];
 
 /**
  * The comments of the built JavaScript. The `.js` files have no doc comments, so a page loads only code.
@@ -383,6 +389,8 @@ export default defineConfig([
       "src/charts/table.ts",
       "src/charts/timeline.ts",
       "src/catalog.ts",
+      "src/colors.ts",
+      "src/dom.ts",
       "src/scenes/capacity.ts",
       "src/scenes/floor.ts",
       "src/scenes/globe.ts",

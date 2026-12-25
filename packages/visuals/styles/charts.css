@@ -1556,6 +1556,96 @@
 }
 
 /*
+ * The rows of a table as cards in a narrow box. The first cell of a row is the title of its card, and each other cell has the name of its column.
+ * The buttons of the sort stay above the cards. The name of a column comes from the attribute data-name, and a screen reader reads it from the head of the column.
+ */
+@container (max-width: 40rem) {
+  [data-narrow="cards"] :is(.visuals-table-grid, .visuals-table-title, .visuals-table-body, .visuals-table-row, .visuals-table-body .visuals-table-head) {
+    display: block;
+  }
+
+  [data-narrow="cards"] .visuals-table-top {
+    display: block;
+    margin: 0 0 0.75rem;
+  }
+
+  [data-narrow="cards"] .visuals-table-names {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+  }
+
+  [data-narrow="cards"] .visuals-table-names > .visuals-table-head:nth-child(n) {
+    padding: 0;
+    border: 0;
+  }
+
+  /* With no button, the names of the columns are only for a screen reader: each cell shows its name. */
+  [data-narrow="cards"] .visuals-table-top:not(:has(.visuals-table-sort)) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  [data-narrow="cards"] .visuals-table-row {
+    margin: 0 0 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--_line);
+    border-radius: 0.375rem;
+  }
+
+  [data-narrow="cards"] .visuals-table-row > .visuals-table-head:first-child {
+    padding: 0 0 0.25rem;
+    border: 0;
+    font-weight: 600;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+
+  [data-narrow="cards"] .visuals-table-cell {
+    display: flow-root;
+    padding: 0.125rem 0;
+    padding-inline-start: 8rem;
+    border: 0;
+    text-align: start;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  [data-narrow="cards"] .visuals-table-cell::before {
+    float: inline-start;
+    box-sizing: border-box;
+    width: 8rem;
+    margin-inline-start: -8rem;
+    padding-inline-end: 0.75rem;
+    color: var(--_quiet);
+    content: attr(data-name);
+    content: attr(data-name) / "";
+  }
+
+  /* An empty cell takes no space, and it stays in the row for a screen reader. Each other cell thus keeps its column. */
+  [data-narrow="cards"] .visuals-table-cell:empty {
+    padding-block: 0;
+  }
+
+  [data-narrow="cards"] .visuals-table-cell:empty::before {
+    content: none;
+  }
+
+  /* The bar of a selected row goes along the full card. */
+  [data-narrow="cards"] .visuals-table-row[data-selected] {
+    box-shadow: inset 3px 0 0 var(--_series-1);
+  }
+
+  [data-narrow="cards"] .visuals-table-row[data-selected] > .visuals-table-head {
+    box-shadow: none;
+  }
+}
+
+/*
  * The held bar: a text with each value, and a thin bar below it. The text tells each value, so the bar is never the only source.
  * The track is a light step of the color of the held part. The gap to the need has a dashed border in the color of a critical state.
  */
