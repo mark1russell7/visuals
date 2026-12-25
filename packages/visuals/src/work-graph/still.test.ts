@@ -42,7 +42,7 @@ describe("the still of a work graph", () => {
   });
 
   it("has no motion and no script, and refuses a color that is not safe", () => {
-    expect(drawWorkGraph(graph, COLORS).svg).not.toMatch(/animation|<script/u);
+    for (const part of ["animation", "script"]) expect(drawWorkGraph(graph, COLORS).svg).not.toContain(part);
     expect(() => drawWorkGraph(graph, { ...COLORS, route: "red}svg{display:none" })).toThrow(RangeError);
   });
 

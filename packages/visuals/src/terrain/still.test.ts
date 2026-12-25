@@ -52,7 +52,7 @@ describe("the still of a terrain", () => {
   });
 
   it("has no motion and no script, and refuses a color that is not safe", () => {
-    expect(drawTerrain(terrainOf(DATA), COLORS).svg).not.toMatch(/animation|<script/u);
+    for (const part of ["animation", "script"]) expect(drawTerrain(terrainOf(DATA), COLORS).svg).not.toContain(part);
     expect(() => drawTerrain(terrainOf(DATA), { ...COLORS, over: "red}svg{display:none" })).toThrow(RangeError);
   });
 
