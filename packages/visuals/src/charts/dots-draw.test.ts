@@ -74,13 +74,18 @@ describe("dotsStill", () => {
       fc.property(text, text, fc.array(fc.record({ value: fc.integer({ min: -99, max: 99 }), label: text, href: text, open: fc.boolean(), out: fc.boolean() }), { minLength: 1, maxLength: 6 }), (name, label, dots) => {
         const html = dotsStill({ rows: [{ name }], dots }, { label });
         const open: string[] = [];
-        for (const [, end, tag] of html.matchAll(/<(\/?)([a-z]+)(?: [a-zA-Z-]+="[^"<>]*")*>/g)) {
-          if (end === "") open.push(tag!);
-          else expect(open.pop()).toBe(tag);
+        const [before, ...pieces] = html.split("<");
+        expect(before).toBe("");
+        for (const piece of pieces) {
+          // Each sign "<" starts a good tag, and the text after the tag has no sign ">".
+          const [tag, ...texts] = piece.split(">");
+          expect(texts).toHaveLength(1);
+          const [, end, name] = /^(\/?)([a-z]+)(?: [a-zA-Z-]+="[^"]*")*$/u.exec(tag!) ?? [];
+          expect(name).toBeDefined();
+          if (end === "") open.push(name!);
+          else expect(open.pop()).toBe(name);
         }
         expect(open).toEqual([]);
-        // Without its tags, the text has no sign of a tag.
-        expect(html.replaceAll(/<(\/?)([a-z]+)(?: [a-zA-Z-]+="[^"<>]*")*>/g, "")).not.toMatch(/[<>]/);
       }),
       { seed: seedOf("charts/dots-still"), numRuns: 100 },
     );
