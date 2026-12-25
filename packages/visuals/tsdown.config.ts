@@ -118,6 +118,8 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // Measured: 70,655 bytes on 2026-12-21, with no doc comments. 70,655 × 1.1 = 77,721. The picture uses the models of the line chart and of the lanes,
   // so a page that also shows these charts loads the larger part of the code one time only.
   ["charts/timeline", 77_800],
+  // Measured: 48,662 bytes on 2026-12-25, with no doc comments. 48,662 × 1.1 = 53,529. The waves of live signals: their model, their view and `mountWaves`.
+  ["charts/waves", 53_600],
 ]);
 
 /** The entry that gives each view together. */
@@ -201,6 +203,8 @@ const SCENE_BUDGETS: ReadonlyMap<string, number> = new Map([
   ["scenes/stage", 166_200],
   // Measured: 22,673 bytes on 2026-12-22, with no doc comments and with the tick stepper. 22,673 × 1.1 = 24,940.
   ["tour", 25_000],
+  // Measured: 38,019 bytes on 2026-12-25, with no doc comments. 38,019 × 1.1 = 41,821. The layer uses the model of the waves and the places of the labels.
+  ["waves-stage", 41_900],
   // Measured: 27,907 bytes on 2026-12-22, with no doc comments. 27,907 × 1.1 = 30,698.
   ["zoom", 30_700],
   // Measured: 62,392 bytes on 2026-12-22, with no doc comments. 62,392 × 1.1 = 68,631.
@@ -355,6 +359,7 @@ export default defineConfig([
       "src/tour.ts",
       "src/zoom.ts",
       "src/zoom-stage.ts",
+      "src/waves-stage.ts",
       "src/scrubber.ts",
       "src/labels.ts",
       "src/floor.ts",
@@ -390,6 +395,7 @@ export default defineConfig([
       "src/charts/stepper.ts",
       "src/charts/table.ts",
       "src/charts/timeline.ts",
+      "src/charts/waves.ts",
       "src/catalog.ts",
       "src/colors.ts",
       "src/dom.ts",

@@ -33,6 +33,7 @@ SAME_POINT: build/index.d.ts#SAME_POINT
 type SceneChange: build/index.d.ts#SceneChange
 type SceneDifference: build/index.d.ts#SceneDifference
 type SceneReader: build/index.d.ts#SceneReader
+type ScreenCircle: build/index.d.ts#ScreenCircle
 type StageExtent: build/extent.chunk.d.ts#StageExtent
 type StageLimits: build/extent.chunk.d.ts#StageLimits
 type StageTheme: build/theme.chunk.d.ts#StageTheme
@@ -57,6 +58,7 @@ changeAfter: build/replay.chunk.d.ts#changeAfter
 changeBefore: build/replay.chunk.d.ts#changeBefore
 changeIndex: build/replay.chunk.d.ts#changeIndex
 changeTimes: build/replay.chunk.d.ts#changeTimes
+circleAround: build/index.d.ts#circleAround
 clampPlace: build/extent.chunk.d.ts#clampPlace
 compareScenes: build/index.d.ts#compareScenes
 currentOffset: build/tube.chunk.d.ts#currentOffset
@@ -1280,6 +1282,35 @@ type TimelineWords: build/charts/timeline.d.ts#TimelineWords
 type TreeData: build/charts/graph.d.ts#TreeData
 type TreeNodeRow: build/charts/graph.d.ts#TreeNodeRow
 type UsedLimits: build/log.chunk.d.ts#UsedLimits
+WAVES_FAULT_CODES: build/waves-model.chunk.d.ts#WAVES_FAULT_CODES
+WAVES_WORDS: build/waves-model.chunk.d.ts#WAVES_WORDS
+WAVE_DOT: build/charts/waves.d.ts#WAVE_DOT
+WAVE_LEVELS: build/waves-model.chunk.d.ts#WAVE_LEVELS
+WaveBand: build/waves-model.chunk.d.ts#WaveBand
+WaveBox: build/waves-model.chunk.d.ts#WaveBox
+WaveFormat: build/waves-model.chunk.d.ts#WaveFormat
+WaveLevel: build/waves-model.chunk.d.ts#WaveLevel
+WaveLimit: build/waves-model.chunk.d.ts#WaveLimit
+WavePicture: build/waves-model.chunk.d.ts#WavePicture
+WavePoint: build/waves-model.chunk.d.ts#WavePoint
+WaveSignal: build/waves-model.chunk.d.ts#WaveSignal
+WaveSpan: build/waves-model.chunk.d.ts#WaveSpan
+WaveTexts: build/waves-model.chunk.d.ts#WaveTexts
+type WaveTreeOptions: build/charts/waves.d.ts#WaveTreeOptions
+Waves: build/waves-model.chunk.d.ts#Waves
+WavesFault: build/waves-model.chunk.d.ts#WavesFault
+WavesFaultCode: build/waves-model.chunk.d.ts#WavesFaultCode
+type WavesLook: build/charts/waves.d.ts#WavesLook
+type WavesMount: build/charts/waves.d.ts#WavesMount
+type WavesMountInput: build/charts/waves.d.ts#WavesMountInput
+type WavesOptions: build/charts/waves.d.ts#WavesOptions
+type WavesPicked: build/charts/waves.d.ts#WavesPicked
+type WavesProps: build/charts/waves.d.ts#WavesProps
+type WavesRows: build/charts/waves.d.ts#WavesRows
+type WavesSignalProps: build/charts/waves.d.ts#WavesSignalProps
+WavesTable: build/waves-model.chunk.d.ts#WavesTable
+type WavesView: build/charts/waves.d.ts#WavesView
+WavesWords: build/waves-model.chunk.d.ts#WavesWords
 type WindowBinding: build/charts/timeline.d.ts#WindowBinding
 type WindowBound: build/charts/timeline.d.ts#WindowBound
 areaUnder: build/charts/line-layers.d.ts#areaUnder
@@ -1312,6 +1343,7 @@ checkQueue: build/charts/queue.d.ts#checkQueue
 checkRanges: build/charts/ranges.d.ts#checkRanges
 checkRhythms: build/rhythm-model.chunk.d.ts#checkRhythms
 checkRollout: build/charts/rollout.d.ts#checkRollout
+checkWaves: build/waves-model.chunk.d.ts#checkWaves
 choiceKey: build/charts/lenses.d.ts#choiceKey
 chosenLens: build/charts/lenses.d.ts#chosenLens
 createBars: build/charts/bars.d.ts#createBars
@@ -1335,6 +1367,7 @@ createShapeTable: build/shape-table-view.chunk.d.ts#createShapeTable
 createStepper: build/charts/stepper.d.ts#createStepper
 createTimeWindow: build/charts/timeline.d.ts#createTimeWindow
 createTimeline: build/charts/timeline.d.ts#createTimeline
+createWaves: build/charts/waves.d.ts#createWaves
 criticalPath: build/charts/dag.d.ts#criticalPath
 criticalShare: build/charts/dag.d.ts#criticalShare
 dagFinishOf: build/charts/dag.d.ts#dagFinishOf
@@ -1445,6 +1478,7 @@ mountStepper: build/charts/stepper.d.ts#mountStepper
 mountTable: build/table.chunk.d.ts#mountTable
 mountTimeline: build/charts/timeline.d.ts#mountTimeline
 mountTree: build/charts/graph.d.ts#mountTree
+mountWaves: build/charts/waves.d.ts#mountWaves
 moveWindow: build/charts/timeline.d.ts#moveWindow
 nearestLine: build/charts/line-layers.d.ts#nearestLine
 nextShapeTableSort: build/table.chunk.d.ts#nextShapeTableSort
@@ -1495,6 +1529,7 @@ shapeLinkOf: build/shape-table-view.chunk.d.ts#shapeLinkOf
 shapeTableGaps: build/shape-table-view.chunk.d.ts#shapeTableGaps
 shapeTableRows: build/table.chunk.d.ts#shapeTableRows
 shapeTimes: build/charts/timeline.d.ts#shapeTimes
+signalLevel: build/waves-model.chunk.d.ts#signalLevel
 spanCounts: build/charts/timeline.d.ts#spanCounts
 tableOf: build/shape-table-view.chunk.d.ts#tableOf
 tickBack: build/charts/stepper.d.ts#tickBack
@@ -1514,6 +1549,21 @@ timelineTime: build/charts/timeline.d.ts#timelineTime
 timelineX: build/charts/timeline.d.ts#timelineX
 usedLimits: build/log.chunk.d.ts#usedLimits
 valueText: build/axis.chunk.d.ts#valueText
+waveAt: build/waves-model.chunk.d.ts#waveAt
+waveLevel: build/waves-model.chunk.d.ts#waveLevel
+waveParts: build/charts/waves.d.ts#waveParts
+wavePicture: build/waves-model.chunk.d.ts#wavePicture
+waveText: build/waves-model.chunk.d.ts#waveText
+waveTree: build/charts/waves.d.ts#waveTree
+waveValueText: build/waves-model.chunk.d.ts#waveValueText
+wavesOrder: build/waves-model.chunk.d.ts#wavesOrder
+wavesSpan: build/waves-model.chunk.d.ts#wavesSpan
+wavesTable: build/waves-model.chunk.d.ts#wavesTable
+wavesText: build/waves-model.chunk.d.ts#wavesText
+wavesTexts: build/waves-model.chunk.d.ts#wavesTexts
+wavesTimeText: build/waves-model.chunk.d.ts#wavesTimeText
+wavesTimes: build/waves-model.chunk.d.ts#wavesTimes
+worstLevel: build/waves-model.chunk.d.ts#worstLevel
 
 ## ./charts/bars (build/charts/bars.d.ts): names
 
@@ -1803,6 +1853,7 @@ STEPPER_RECORD: build/charts/catalog.d.ts#STEPPER_RECORD
 TABLE_RECORD: build/charts/catalog.d.ts#TABLE_RECORD
 TIMELINE_RECORD: build/charts/catalog.d.ts#TIMELINE_RECORD
 TREE_RECORD: build/charts/catalog.d.ts#TREE_RECORD
+WAVES_RECORD: build/charts/catalog.d.ts#WAVES_RECORD
 
 ## ./charts/chips (build/charts/chips.d.ts): names
 
@@ -2702,6 +2753,57 @@ timelineTexts: build/charts/timeline.d.ts#timelineTexts
 timelineTime: build/charts/timeline.d.ts#timelineTime
 timelineX: build/charts/timeline.d.ts#timelineX
 
+## ./charts/waves (build/charts/waves.d.ts): names
+
+WAVES_FAULT_CODES: build/waves-model.chunk.d.ts#WAVES_FAULT_CODES
+WAVES_WORDS: build/waves-model.chunk.d.ts#WAVES_WORDS
+WAVE_DOT: build/charts/waves.d.ts#WAVE_DOT
+WAVE_LEVELS: build/waves-model.chunk.d.ts#WAVE_LEVELS
+WaveBand: build/waves-model.chunk.d.ts#WaveBand
+WaveBox: build/waves-model.chunk.d.ts#WaveBox
+WaveFormat: build/waves-model.chunk.d.ts#WaveFormat
+WaveLevel: build/waves-model.chunk.d.ts#WaveLevel
+WaveLimit: build/waves-model.chunk.d.ts#WaveLimit
+WavePicture: build/waves-model.chunk.d.ts#WavePicture
+WavePoint: build/waves-model.chunk.d.ts#WavePoint
+WaveSignal: build/waves-model.chunk.d.ts#WaveSignal
+WaveSpan: build/waves-model.chunk.d.ts#WaveSpan
+WaveTexts: build/waves-model.chunk.d.ts#WaveTexts
+type WaveTreeOptions: build/charts/waves.d.ts#WaveTreeOptions
+Waves: build/waves-model.chunk.d.ts#Waves
+WavesFault: build/waves-model.chunk.d.ts#WavesFault
+WavesFaultCode: build/waves-model.chunk.d.ts#WavesFaultCode
+type WavesLook: build/charts/waves.d.ts#WavesLook
+type WavesMount: build/charts/waves.d.ts#WavesMount
+type WavesMountInput: build/charts/waves.d.ts#WavesMountInput
+type WavesOptions: build/charts/waves.d.ts#WavesOptions
+type WavesPicked: build/charts/waves.d.ts#WavesPicked
+type WavesProps: build/charts/waves.d.ts#WavesProps
+type WavesRows: build/charts/waves.d.ts#WavesRows
+type WavesSignalProps: build/charts/waves.d.ts#WavesSignalProps
+WavesTable: build/waves-model.chunk.d.ts#WavesTable
+type WavesView: build/charts/waves.d.ts#WavesView
+WavesWords: build/waves-model.chunk.d.ts#WavesWords
+checkWaves: build/waves-model.chunk.d.ts#checkWaves
+createWaves: build/charts/waves.d.ts#createWaves
+mountWaves: build/charts/waves.d.ts#mountWaves
+signalLevel: build/waves-model.chunk.d.ts#signalLevel
+waveAt: build/waves-model.chunk.d.ts#waveAt
+waveLevel: build/waves-model.chunk.d.ts#waveLevel
+waveParts: build/charts/waves.d.ts#waveParts
+wavePicture: build/waves-model.chunk.d.ts#wavePicture
+waveText: build/waves-model.chunk.d.ts#waveText
+waveTree: build/charts/waves.d.ts#waveTree
+waveValueText: build/waves-model.chunk.d.ts#waveValueText
+wavesOrder: build/waves-model.chunk.d.ts#wavesOrder
+wavesSpan: build/waves-model.chunk.d.ts#wavesSpan
+wavesTable: build/waves-model.chunk.d.ts#wavesTable
+wavesText: build/waves-model.chunk.d.ts#wavesText
+wavesTexts: build/waves-model.chunk.d.ts#wavesTexts
+wavesTimeText: build/waves-model.chunk.d.ts#wavesTimeText
+wavesTimes: build/waves-model.chunk.d.ts#wavesTimes
+worstLevel: build/waves-model.chunk.d.ts#worstLevel
+
 ## ./charts.css: no declaration file for ./styles/charts.css
 
 file ./charts.css: styles/charts.css
@@ -2849,6 +2951,15 @@ createZoomNest: build/zoom-stage.d.ts#createZoomNest
 stageSize: build/zoom-stage.d.ts#stageSize
 zoomMark: build/zoom-stage.d.ts#zoomMark
 
+## ./waves-stage (build/waves-stage.d.ts): names
+
+type StageGroup: build/waves-stage.d.ts#StageGroup
+type StageWaves: build/waves-stage.d.ts#StageWaves
+type StageWavesContent: build/waves-stage.d.ts#StageWavesContent
+type StageWavesOptions: build/waves-stage.d.ts#StageWavesOptions
+WAVES_STAGE: build/waves-stage.d.ts#WAVES_STAGE
+createStageWaves: build/waves-stage.d.ts#createStageWaves
+
 ## ./colors (build/colors.d.ts): names
 
 type ColorReader: build/colors.d.ts#ColorReader
@@ -2863,28 +2974,28 @@ sheetTokens: build/colors.d.ts#sheetTokens
 
 ## ./dom (build/dom.d.ts): names
 
-type Attrs: build/dom.d.ts#Attrs
-COMPONENT_ATTRIBUTE: build/dom.d.ts#COMPONENT_ATTRIBUTE
-type DomTree: build/dom.d.ts#DomTree
-type Kid: build/dom.d.ts#Kid
+type Attrs: build/build.chunk.d.ts#Attrs
+COMPONENT_ATTRIBUTE: build/build.chunk.d.ts#COMPONENT_ATTRIBUTE
+type DomTree: build/build.chunk.d.ts#DomTree
+type Kid: build/build.chunk.d.ts#Kid
 PRESS_MEASURE: build/dom.d.ts#PRESS_MEASURE
 type PageTheme: build/dom.d.ts#PageTheme
-SVG_NS: build/dom.d.ts#SVG_NS
-SVG_TAGS: build/dom.d.ts#SVG_TAGS
+SVG_NS: build/build.chunk.d.ts#SVG_NS
+SVG_TAGS: build/build.chunk.d.ts#SVG_TAGS
 THEME_KEY: build/dom.d.ts#THEME_KEY
 type ThemeButtonOptions: build/dom.d.ts#ThemeButtonOptions
-append: build/dom.d.ts#append
-attrText: build/dom.d.ts#attrText
-el: build/dom.d.ts#el
-h: build/dom.d.ts#h
+append: build/build.chunk.d.ts#append
+attrText: build/build.chunk.d.ts#attrText
+el: build/build.chunk.d.ts#el
+h: build/build.chunk.d.ts#h
 isDarkPage: build/dom.d.ts#isDarkPage
-mounted: build/dom.d.ts#mounted
+mounted: build/build.chunk.d.ts#mounted
 pressReady: build/dom.d.ts#pressReady
-s: build/dom.d.ts#s
-setAttrs: build/dom.d.ts#setAttrs
+s: build/build.chunk.d.ts#s
+setAttrs: build/build.chunk.d.ts#setAttrs
 themeButton: build/dom.d.ts#themeButton
 treeMarkup: build/dom.d.ts#treeMarkup
-treeNode: build/dom.d.ts#treeNode
+treeNode: build/build.chunk.d.ts#treeNode
 watchTheme: build/dom.d.ts#watchTheme
 whenNear: build/dom.d.ts#whenNear
 
@@ -2928,6 +3039,7 @@ type SceneShape: build/catalog.d.ts#SceneShape
 TABLE_RECORD: build/charts/catalog.d.ts#TABLE_RECORD
 TIMELINE_RECORD: build/charts/catalog.d.ts#TIMELINE_RECORD
 TREE_RECORD: build/charts/catalog.d.ts#TREE_RECORD
+WAVES_RECORD: build/charts/catalog.d.ts#WAVES_RECORD
 checkScene: build/catalog.d.ts#checkScene
 
 ## ./scenes/capacity (build/scenes/capacity.d.ts): names
@@ -3378,6 +3490,52 @@ declare function stackOrder<B extends SlabBox>(board: SlabBoard<B>, labelOf?: (b
 
 ### build/board.chunk.d.ts#stackOverlaps
 declare function stackOverlaps(board: SlabBoard, metrics?: SlabMetrics): StackOverlap[];
+
+### build/build.chunk.d.ts#Attrs
+type Attrs = Readonly<Record<string, unknown>> | null | undefined;
+
+### build/build.chunk.d.ts#COMPONENT_ATTRIBUTE
+declare const COMPONENT_ATTRIBUTE = "data-component";
+
+### build/build.chunk.d.ts#DomTree
+interface DomTree {
+  readonly tag: string;
+  readonly attrs: Readonly<Record<string, string>>;
+  readonly kids: readonly (DomTree | string)[];
+}
+
+### build/build.chunk.d.ts#Kid
+type Kid = Node | string | number | null | undefined | false | readonly Kid[];
+
+### build/build.chunk.d.ts#SVG_NS
+declare const SVG_NS = "http://www.w3.org/2000/svg";
+
+### build/build.chunk.d.ts#SVG_TAGS
+declare const SVG_TAGS: ReadonlySet<string>;
+
+### build/build.chunk.d.ts#append
+declare function append(node: ParentNode, kids: readonly Kid[]): void;
+
+### build/build.chunk.d.ts#attrText
+declare function attrText(name: string, value: unknown): string | null;
+
+### build/build.chunk.d.ts#el
+declare function el(tag: string, attrs?: Attrs, ...kids: Kid[]): Element;
+
+### build/build.chunk.d.ts#h
+declare function h(tag: string, attrs?: Attrs, ...kids: Kid[]): HTMLElement;
+
+### build/build.chunk.d.ts#mounted
+declare function mounted<E extends Element | null>(id: string, root: E): E;
+
+### build/build.chunk.d.ts#s
+declare function s(tag: string, attrs?: Attrs, ...kids: Kid[]): SVGElement;
+
+### build/build.chunk.d.ts#setAttrs
+declare function setAttrs(node: Element, attrs: Attrs): void;
+
+### build/build.chunk.d.ts#treeNode
+declare function treeNode(tree: DomTree | string, tagOf?: (tag: string) => string, inPicture?: boolean): Node;
 
 ### build/camera.chunk.d.ts#COVER_GAIN
 declare const COVER_GAIN = .01;
@@ -11122,6 +11280,238 @@ export declare const TREE_RECORD: {
   };
 };
 
+### build/charts/catalog.d.ts#WAVES_RECORD
+export declare const WAVES_RECORD: {
+  readonly id: "chart.waves";
+  readonly version: "1.0.0";
+  readonly kind: "chart";
+  readonly places: readonly ["page"];
+  readonly title: "Live signals";
+  readonly hint: "One small card for each signal: its last value, its state against a limit, and its values over time on one shared time.";
+  readonly icon: readonly ["M3 15c3-8 6-8 9 0s6 8 9 0", "M3 20h18", "M3 6h18"];
+  readonly layer: "chart";
+  readonly order: 14;
+  readonly accepts: readonly [{
+    readonly shape: "time-series";
+    readonly min: 1;
+  }];
+  readonly props: {
+    readonly $schema: "https://json-schema.org/draft/2020-12/schema";
+    readonly type: "object";
+    readonly additionalProperties: false;
+    readonly properties: {
+      readonly label: {
+        readonly type: "string";
+        readonly minLength: 1;
+        readonly description: "The name of the chart for a person who does not see it.";
+      };
+      readonly unit: {
+        readonly type: "string";
+        readonly minLength: 1;
+        readonly description: "The unit of the values of each signal with no unit, for example %.";
+      };
+      readonly worstFirst: {
+        readonly type: "boolean";
+        readonly description: "With true, the cards have the worst signal first.";
+      };
+      readonly signals: {
+        readonly type: "array";
+        readonly description: "The signals with a unit or a limit, in the order of the cards. A signal with no row has no reading.";
+        readonly items: {
+          readonly type: "object";
+          readonly additionalProperties: false;
+          readonly required: readonly ["name"];
+          readonly properties: {
+            readonly name: {
+              readonly type: "string";
+              readonly minLength: 1;
+              readonly description: "The name of the series of the signal.";
+            };
+            readonly unit: {
+              readonly type: "string";
+              readonly minLength: 1;
+              readonly description: "The unit of the values.";
+            };
+            readonly near: {
+              readonly type: "number";
+              readonly description: "The value from which the signal is near its limit.";
+            };
+            readonly over: {
+              readonly type: "number";
+              readonly description: "The value from which the signal is over its limit. With no value, the signal has no limit.";
+            };
+            readonly zero: {
+              readonly type: "boolean";
+              readonly description: "With true, the wave starts at the value 0.";
+            };
+            readonly top: {
+              readonly type: "number";
+              readonly description: "The least value of the top of the wave, for example 100 for a percent.";
+            };
+          };
+        };
+      };
+    };
+  };
+  readonly actions: readonly [{
+    readonly event: "pick";
+    readonly payload: {
+      readonly type: "object";
+      readonly additionalProperties: false;
+      readonly required: readonly ["time"];
+      readonly properties: {
+        readonly time: {
+          readonly type: readonly ["number", "null"];
+        };
+      };
+    };
+    readonly says: "A person chose a time, or left the chart.";
+  }];
+  readonly module: {
+    readonly href: "/shared/visuals/charts/waves.js";
+    readonly export: "mountWaves";
+  };
+  readonly fits: readonly [{
+    readonly words: readonly ["live", "signal", "signals", "sensor", "sensors", "telemetry", "gauge", "gauges"];
+    readonly weight: 3;
+  }, {
+    readonly words: readonly ["limit", "threshold", "temperature", "load", "machine", "machines", "health"];
+    readonly weight: 2;
+  }];
+  readonly preview: {
+    readonly props: {
+      readonly label: "The state of the machine";
+      readonly signals: readonly [{
+        readonly name: "Processor";
+        readonly unit: "%";
+        readonly near: 70;
+        readonly over: 90;
+        readonly zero: true;
+        readonly top: 100;
+      }, {
+        readonly name: "Temperature";
+        readonly unit: "°C";
+        readonly near: 75;
+        readonly over: 85;
+      }];
+    };
+    readonly rows: {
+      readonly points: readonly [{
+        readonly time: "2026-12-05T09:00:00Z";
+        readonly value: 22;
+        readonly series: "Processor";
+      }, {
+        readonly time: "2026-12-05T09:01:00Z";
+        readonly value: 41;
+        readonly series: "Processor";
+      }, {
+        readonly time: "2026-12-05T09:02:00Z";
+        readonly value: 93;
+        readonly series: "Processor";
+      }, {
+        readonly time: "2026-12-05T09:03:00Z";
+        readonly value: 74;
+        readonly series: "Processor";
+      }, {
+        readonly time: "2026-12-05T09:00:00Z";
+        readonly value: 48;
+        readonly series: "Temperature";
+      }, {
+        readonly time: "2026-12-05T09:01:00Z";
+        readonly value: 51;
+        readonly series: "Temperature";
+      }, {
+        readonly time: "2026-12-05T09:02:00Z";
+        readonly value: 63;
+        readonly series: "Temperature";
+      }, {
+        readonly time: "2026-12-05T09:03:00Z";
+        readonly value: 66;
+        readonly series: "Temperature";
+      }];
+    };
+  };
+  readonly tests: {
+    readonly fit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly points: readonly [{
+          readonly time: "2026-12-05";
+          readonly value: 1;
+        }];
+      };
+    }, {
+      readonly props: {
+        readonly unit: "W";
+        readonly worstFirst: true;
+        readonly signals: readonly [{
+          readonly name: "Rack";
+          readonly over: 900;
+        }];
+      };
+      readonly rows: {
+        readonly points: readonly [{
+          readonly time: 0;
+          readonly value: 410;
+          readonly series: "Rack";
+        }, {
+          readonly time: 60_000;
+          readonly value: 430;
+          readonly series: "Rack";
+        }];
+      };
+    }];
+    readonly misfit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly points: readonly [{
+          readonly time: 0;
+          readonly value: "hot";
+        }];
+      };
+      readonly field: "/rows/points/0/value";
+    }, {
+      readonly props: {
+        readonly signals: readonly [{
+          readonly over: 3;
+        }];
+      };
+      readonly rows: {
+        readonly points: readonly [{
+          readonly time: 0;
+          readonly value: 1;
+        }];
+      };
+      readonly field: "/props/signals/0/name";
+    }, {
+      readonly props: {
+        readonly signals: readonly [{
+          readonly name: "A";
+          readonly over: "3";
+        }];
+      };
+      readonly rows: {
+        readonly points: readonly [{
+          readonly time: 0;
+          readonly value: 1;
+        }];
+      };
+      readonly field: "/props/signals/0/over";
+    }, {
+      readonly props: {
+        readonly colour: "red";
+      };
+      readonly rows: {
+        readonly points: readonly [{
+          readonly time: 0;
+          readonly value: 1;
+        }];
+      };
+      readonly field: "/props/colour";
+    }];
+  };
+};
+
 ### build/charts/chips.d.ts#ChipsMount
 type ChipsMount = ChartMount<ChipsRows, ChipsProps>;
 
@@ -13888,6 +14278,95 @@ export declare function timelineTime(picture: TimelinePicture, x: number): numbe
 ### build/charts/timeline.d.ts#timelineX
 export declare const timelineX: (picture: TimelinePicture, time: number) => number;
 
+### build/charts/waves.d.ts#WAVE_DOT
+export declare const WAVE_DOT = 2.5;
+
+### build/charts/waves.d.ts#WaveTreeOptions
+interface WaveTreeOptions extends WaveBox {
+  readonly span?: WaveSpan | undefined;
+  readonly format?: WaveFormat | undefined;
+  readonly words?: WavesWords | undefined;
+  readonly named?: boolean | undefined;
+}
+
+### build/charts/waves.d.ts#WavesLook
+interface WavesLook {
+  readonly label?: string | undefined;
+  readonly format?: WaveFormat | undefined;
+  readonly worstFirst?: boolean | undefined;
+}
+
+### build/charts/waves.d.ts#WavesMount
+type WavesMount = ChartMount<WavesRows, WavesProps>;
+
+### build/charts/waves.d.ts#WavesMountInput
+type WavesMountInput = ChartMountInput<WavesProps, WavesRows, (event: "pick", payload: WavesPicked) => void>;
+
+### build/charts/waves.d.ts#WavesOptions
+interface WavesOptions extends WavesLook {
+  readonly label: string;
+  readonly data: Waves;
+  readonly words?: Partial<WavesWords> | undefined;
+  readonly onTime?: ((time: number | undefined) => void) | undefined;
+  readonly logger?: ChartLogger | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
+}
+
+### build/charts/waves.d.ts#WavesPicked
+interface WavesPicked {
+  readonly time: number | null;
+}
+
+### build/charts/waves.d.ts#WavesProps
+interface WavesProps {
+  readonly label?: string | undefined;
+  readonly unit?: string | undefined;
+  readonly signals?: readonly WavesSignalProps[] | undefined;
+  readonly worstFirst?: boolean | undefined;
+}
+
+### build/charts/waves.d.ts#WavesRows
+interface WavesRows {
+  readonly points: readonly {
+    readonly time: number | string;
+    readonly value: number;
+    readonly series?: string | undefined;
+  }[];
+}
+
+### build/charts/waves.d.ts#WavesSignalProps
+interface WavesSignalProps {
+  readonly name: string;
+  readonly unit?: string | undefined;
+  readonly near?: number | undefined;
+  readonly over?: number | undefined;
+  readonly zero?: boolean | undefined;
+  readonly top?: number | undefined;
+}
+
+### build/charts/waves.d.ts#WavesView
+interface WavesView {
+  readonly element: HTMLElement;
+  data(): Waves;
+  faults(): readonly WavesFault[];
+  setData(data: Waves, look?: WavesLook): void;
+  time(): number | undefined;
+  setTime(time: number | undefined): void;
+  dispose(): void;
+}
+
+### build/charts/waves.d.ts#createWaves
+export declare function createWaves(container: HTMLElement, options: WavesOptions): WavesView;
+
+### build/charts/waves.d.ts#mountWaves
+export declare function mountWaves(element: HTMLElement, input: WavesMountInput): WavesMount;
+
+### build/charts/waves.d.ts#waveParts
+export declare function waveParts(picture: WavePicture, { width, pad }: Pick<WaveBox, "width" | "pad">): readonly DomTree[];
+
+### build/charts/waves.d.ts#waveTree
+export declare function waveTree(signal: WaveSignal, options: WaveTreeOptions): DomTree;
+
 ### build/colors.d.ts#ColorReader
 type ColorReader = (value: string) => string;
 
@@ -13966,33 +14445,11 @@ declare function createMarkers(marks: readonly Mark[], options?: MarkersOptions)
 ### build/content.chunk2.d.ts#signReach
 declare function signReach(level: Level, radius?: number): number;
 
-### build/dom.d.ts#Attrs
-type Attrs = Readonly<Record<string, unknown>> | null | undefined;
-
-### build/dom.d.ts#COMPONENT_ATTRIBUTE
-export declare const COMPONENT_ATTRIBUTE = "data-component";
-
-### build/dom.d.ts#DomTree
-interface DomTree {
-  readonly tag: string;
-  readonly attrs: Readonly<Record<string, string>>;
-  readonly kids: readonly (DomTree | string)[];
-}
-
-### build/dom.d.ts#Kid
-type Kid = Node | string | number | null | undefined | false | readonly Kid[];
-
 ### build/dom.d.ts#PRESS_MEASURE
 export declare const PRESS_MEASURE = "page.press.wait";
 
 ### build/dom.d.ts#PageTheme
 type PageTheme = "light" | "dark";
-
-### build/dom.d.ts#SVG_NS
-export declare const SVG_NS = "http://www.w3.org/2000/svg";
-
-### build/dom.d.ts#SVG_TAGS
-export declare const SVG_TAGS: ReadonlySet<string>;
 
 ### build/dom.d.ts#THEME_KEY
 export declare const THEME_KEY = "theme";
@@ -14005,41 +14462,17 @@ interface ThemeButtonOptions {
   readonly onChange?: ((theme: PageTheme) => void) | undefined;
 }
 
-### build/dom.d.ts#append
-export declare function append(node: ParentNode, kids: readonly Kid[]): void;
-
-### build/dom.d.ts#attrText
-export declare function attrText(name: string, value: unknown): string | null;
-
-### build/dom.d.ts#el
-export declare function el(tag: string, attrs?: Attrs, ...kids: Kid[]): Element;
-
-### build/dom.d.ts#h
-export declare function h(tag: string, attrs?: Attrs, ...kids: Kid[]): HTMLElement;
-
 ### build/dom.d.ts#isDarkPage
 export declare function isDarkPage(): boolean;
 
-### build/dom.d.ts#mounted
-export declare function mounted<E extends Element | null>(id: string, root: E): E;
-
 ### build/dom.d.ts#pressReady
 export declare function pressReady(button: HTMLElement): boolean;
-
-### build/dom.d.ts#s
-export declare function s(tag: string, attrs?: Attrs, ...kids: Kid[]): SVGElement;
-
-### build/dom.d.ts#setAttrs
-export declare function setAttrs(node: Element, attrs: Attrs): void;
 
 ### build/dom.d.ts#themeButton
 export declare function themeButton(options?: ThemeButtonOptions): HTMLElement;
 
 ### build/dom.d.ts#treeMarkup
 export declare function treeMarkup(tree: DomTree | string, inPicture?: boolean): string;
-
-### build/dom.d.ts#treeNode
-export declare function treeNode(tree: DomTree | string, tagOf?: (tag: string) => string, inPicture?: boolean): Node;
 
 ### build/dom.d.ts#watchTheme
 export declare function watchTheme(page: Document, run: () => void): () => void;
@@ -14867,8 +15300,17 @@ interface SceneReader<T> {
   readonly tolerance?: number | undefined;
 }
 
+### build/index.d.ts#ScreenCircle
+interface ScreenCircle {
+  readonly center: Point;
+  readonly radius: number;
+}
+
 ### build/index.d.ts#approach
 export declare function approach(value: number, goal: number, seconds: number, time: number, snap?: number): number;
+
+### build/index.d.ts#circleAround
+export declare function circleAround(points: readonly Point[], pad?: number): ScreenCircle | undefined;
 
 ### build/index.d.ts#compareScenes
 export declare function compareScenes<T>(before: readonly T[], after: readonly T[], reader: SceneReader<T>): readonly SceneDifference<T>[];
@@ -18599,6 +19041,210 @@ interface GlobeTheme extends StageTheme {
   readonly hovered: string;
   readonly selected: string;
 }
+
+### build/waves-model.chunk.d.ts#WAVES_FAULT_CODES
+declare const WAVES_FAULT_CODES: readonly ["name", "number", "order", "limit"];
+
+### build/waves-model.chunk.d.ts#WAVES_WORDS
+declare const WAVES_WORDS: WavesWords;
+
+### build/waves-model.chunk.d.ts#WAVE_LEVELS
+declare const WAVE_LEVELS: readonly ["unknown", "ok", "near", "over"];
+
+### build/waves-model.chunk.d.ts#WaveBand
+interface WaveBand {
+  readonly y: number;
+  readonly height: number;
+}
+
+### build/waves-model.chunk.d.ts#WaveBox
+interface WaveBox {
+  readonly width: number;
+  readonly height: number;
+  readonly pad?: number | undefined;
+}
+
+### build/waves-model.chunk.d.ts#WaveFormat
+type WaveFormat = (value: number, signal: Pick<WaveSignal, "unit">) => string;
+
+### build/waves-model.chunk.d.ts#WaveLevel
+type WaveLevel = (typeof WAVE_LEVELS)[number];
+
+### build/waves-model.chunk.d.ts#WaveLimit
+interface WaveLimit {
+  readonly near: number;
+  readonly over: number;
+}
+
+### build/waves-model.chunk.d.ts#WavePicture
+interface WavePicture {
+  readonly edge: string;
+  readonly area: string;
+  readonly bands: {
+    readonly near: WaveBand | undefined;
+    readonly over: WaveBand | undefined;
+  };
+  readonly dots: readonly Point[];
+  readonly low: number;
+  readonly high: number;
+  readonly level: WaveLevel;
+}
+
+### build/waves-model.chunk.d.ts#WavePoint
+interface WavePoint {
+  readonly time: number;
+  readonly value: number;
+}
+
+### build/waves-model.chunk.d.ts#WaveSignal
+interface WaveSignal {
+  readonly name: string;
+  readonly unit?: string | undefined;
+  readonly points: readonly WavePoint[];
+  readonly limit?: WaveLimit | undefined;
+  readonly zero?: boolean | undefined;
+  readonly top?: number | undefined;
+}
+
+### build/waves-model.chunk.d.ts#WaveSpan
+interface WaveSpan {
+  readonly from: number;
+  readonly to: number;
+}
+
+### build/waves-model.chunk.d.ts#WaveTexts
+interface WaveTexts {
+  readonly name: string;
+  readonly last: string | undefined;
+  readonly level: WaveLevel;
+  readonly state: string;
+  readonly limit: string | undefined;
+  readonly range: string | undefined;
+}
+
+### build/waves-model.chunk.d.ts#Waves
+interface Waves {
+  readonly signals: readonly WaveSignal[];
+  readonly span?: WaveSpan | undefined;
+}
+
+### build/waves-model.chunk.d.ts#WavesFault
+interface WavesFault {
+  readonly code: WavesFaultCode;
+  readonly part: string;
+  readonly message: string;
+}
+
+### build/waves-model.chunk.d.ts#WavesFaultCode
+type WavesFaultCode = (typeof WAVES_FAULT_CODES)[number];
+
+### build/waves-model.chunk.d.ts#WavesTable
+interface WavesTable {
+  readonly head: readonly string[];
+  readonly rows: readonly (readonly string[])[];
+}
+
+### build/waves-model.chunk.d.ts#WavesWords
+interface WavesWords extends ChartWords {
+  readonly level: Readonly<Record<WaveLevel, string>>;
+  readonly free: string;
+  readonly limit: string;
+  readonly signal: string;
+  readonly last: string;
+  readonly state: string;
+  readonly range: string;
+  readonly count: (count: string, all: string, level: string) => string;
+}
+
+### build/waves-model.chunk.d.ts#checkWaves
+declare function checkWaves(data: Waves): readonly WavesFault[];
+
+### build/waves-model.chunk.d.ts#signalLevel
+declare const signalLevel: (signal: Pick<WaveSignal, "points" | "limit">) => WaveLevel;
+
+### build/waves-model.chunk.d.ts#waveAt
+declare function waveAt(points: readonly WavePoint[], time: number): number | undefined;
+
+### build/waves-model.chunk.d.ts#waveLevel
+declare function waveLevel(value: number | undefined, limit: WaveLimit | undefined): WaveLevel;
+
+### build/waves-model.chunk.d.ts#wavePicture
+declare function wavePicture(signal: Pick<WaveSignal, "points" | "limit" | "zero" | "top">, box: WaveBox, span?: WaveSpan): WavePicture;
+
+### build/waves-model.chunk.d.ts#waveText
+declare function waveText(texts: WaveTexts, words?: WavesWords): string;
+
+### build/waves-model.chunk.d.ts#waveValueText
+declare const waveValueText: WaveFormat;
+
+### build/waves-model.chunk.d.ts#wavesOrder
+declare function wavesOrder(signals: readonly Pick<WaveSignal, "points" | "limit">[]): readonly number[];
+
+### build/waves-model.chunk.d.ts#wavesSpan
+declare function wavesSpan(data: Waves): WaveSpan;
+
+### build/waves-model.chunk.d.ts#wavesTable
+declare function wavesTable(data: Waves, format?: WaveFormat, words?: WavesWords): WavesTable;
+
+### build/waves-model.chunk.d.ts#wavesText
+declare function wavesText(data: Waves, format?: WaveFormat, words?: WavesWords): string;
+
+### build/waves-model.chunk.d.ts#wavesTexts
+declare function wavesTexts(data: Waves, format?: WaveFormat, words?: WavesWords): readonly WaveTexts[];
+
+### build/waves-model.chunk.d.ts#wavesTimeText
+declare const wavesTimeText: (data: Waves) => ((time: number) => string);
+
+### build/waves-model.chunk.d.ts#wavesTimes
+declare function wavesTimes(data: Waves): readonly number[];
+
+### build/waves-model.chunk.d.ts#worstLevel
+declare const worstLevel: (levels: Iterable<WaveLevel>) => WaveLevel;
+
+### build/waves-stage.d.ts#StageGroup
+interface StageGroup {
+  readonly name: string;
+  readonly records: readonly string[];
+}
+
+### build/waves-stage.d.ts#StageWaves
+interface StageWaves {
+  readonly record: string;
+  readonly at: Point3;
+  readonly signals: readonly WaveSignal[];
+  readonly clear?: number | undefined;
+}
+
+### build/waves-stage.d.ts#StageWavesContent
+interface StageWavesContent extends StageContent<never> {
+  readonly element: HTMLElement;
+  setSignals(signals: ReadonlyMap<string, readonly WaveSignal[]>): void;
+}
+
+### build/waves-stage.d.ts#StageWavesOptions
+interface StageWavesOptions {
+  readonly marks: readonly StageWaves[];
+  readonly groups?: readonly StageGroup[] | undefined;
+  readonly most?: number | undefined;
+  readonly width?: number | undefined;
+  readonly height?: number | undefined;
+  readonly pad?: number | undefined;
+  readonly format?: WaveFormat | undefined;
+  readonly sides?: readonly LabelSide[] | undefined;
+  readonly visible?: ((at: Point3, eye: Point3) => boolean) | undefined;
+  readonly logger?: ChartLogger | undefined;
+}
+
+### build/waves-stage.d.ts#WAVES_STAGE
+export declare const WAVES_STAGE: {
+  readonly width: 84;
+  readonly height: 16;
+  readonly most: 2;
+  readonly pad: 44;
+};
+
+### build/waves-stage.d.ts#createStageWaves
+export declare function createStageWaves(container: HTMLElement, options: StageWavesOptions): StageWavesContent;
 
 ### build/words.chunk.d.ts#CHART_WORDS
 declare const CHART_WORDS: ChartWords;

@@ -24,7 +24,7 @@
  *   --chart-timeline-height  the height of the picture of a timeline
  *   --chart-lane-height  the height of one lane of lanes, when the page gives no --chart-height
  *   --chart-queue-rows   the count of the rows of chips of a queue, when the page gives no --chart-height
- *   --chart-card-width   the least width of a range card. The grid has as many columns of cards as it has space for
+ *   --chart-card-width   the least width of a range card and of a card of the waves. The grid has as many columns of cards as it has space for
  *
  * The default colors of the series are for a white surface and for a surface that is almost black.
  * They follow the property color-scheme of the page. A page with a different surface gives its own colors.
@@ -138,7 +138,8 @@
 .visuals-queue-range,
 .visuals-ranges-range,
 .visuals-rhythm-range,
-.visuals-timeline-range {
+.visuals-timeline-range,
+.visuals-waves-range {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -278,7 +279,8 @@
 .visuals-line-readout,
 .visuals-queue-readout,
 .visuals-ranges-readout,
-.visuals-rhythm-readout {
+.visuals-rhythm-readout,
+.visuals-waves-readout {
   display: flex;
   flex-wrap: wrap;
   align-content: start;
@@ -314,7 +316,8 @@
 .visuals-line-at,
 .visuals-queue-name,
 .visuals-ranges-chosen,
-.visuals-rhythm-value {
+.visuals-rhythm-value,
+.visuals-waves-chosen {
   font-weight: 600;
 }
 
@@ -718,6 +721,7 @@
 .visuals-queue-summary,
 .visuals-ranges-summary,
 .visuals-rhythm-summary,
+.visuals-waves-summary,
 .visuals-fan-table,
 .visuals-ranges-hidden {
   position: absolute;
@@ -1298,6 +1302,250 @@
 
 .visuals-ranges-message[hidden] {
   display: none;
+}
+
+/*
+ * The waves of live signals. Each card has the name, the value, the wave and the state of one signal.
+ * The color of a wave comes from its level. The sign and the word below the wave tell the level also, so the color is never the only sign.
+ */
+.visuals-waves-plot {
+  position: relative;
+}
+
+.visuals-waves-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--chart-card-width, 11rem)), 1fr));
+  gap: 0.75rem;
+}
+
+.visuals-waves-grid[hidden],
+.visuals-waves-message[hidden] {
+  display: none;
+}
+
+.visuals-waves-range:focus-visible:not([data-pressed]) ~ .visuals-waves-grid {
+  border-radius: 0.5rem;
+  outline: 2px solid var(--_focus);
+  outline-offset: 2px;
+}
+
+.visuals-waves-card {
+  display: grid;
+  align-content: start;
+  gap: 0.375rem;
+  min-width: 0;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--_line);
+  border-radius: 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.visuals-waves-card[data-level="over"] {
+  border-color: var(--_critical);
+}
+
+.visuals-waves-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 0.5rem;
+  margin: 0;
+}
+
+.visuals-waves-name {
+  overflow-wrap: anywhere;
+}
+
+.visuals-waves-value {
+  font-size: 1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.visuals-waves-state {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+  color: var(--_quiet);
+}
+
+/* The time goes from the left to the right in each language. A finger moves the page up and down, and the chart gets its move to the side. */
+.visuals-waves-strip {
+  min-width: 0;
+  direction: ltr;
+  touch-action: pan-y;
+}
+
+.visuals-wave {
+  --_wave: var(--_series-1);
+  display: block;
+  overflow: visible;
+}
+
+/* The picture has the width of its card, and it does not make its card wider. */
+.visuals-waves-strip > .visuals-wave {
+  width: 100%;
+}
+
+.visuals-wave[data-level="near"],
+.visuals-waves-sign[data-level="near"] {
+  --_wave: var(--_warning);
+}
+
+.visuals-wave[data-level="over"],
+.visuals-waves-sign[data-level="over"] {
+  --_wave: var(--_critical);
+}
+
+.visuals-wave[data-level="unknown"],
+.visuals-waves-sign[data-level="unknown"] {
+  --_wave: var(--_quiet);
+}
+
+.visuals-wave-band {
+  fill: color-mix(in srgb, var(--_warning) 14%, transparent);
+}
+
+.visuals-wave-band[data-limit="over"] {
+  fill: color-mix(in srgb, var(--_critical) 14%, transparent);
+}
+
+.visuals-wave-area {
+  fill: color-mix(in srgb, var(--_wave) 22%, transparent);
+}
+
+.visuals-wave-edge {
+  fill: none;
+  stroke: var(--_wave);
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.visuals-wave-dot,
+.visuals-waves-now {
+  fill: var(--_wave);
+  stroke: var(--_surface);
+  stroke-width: 1px;
+}
+
+.visuals-waves-sign {
+  --_wave: var(--_series-1);
+  fill: var(--_wave);
+  stroke: var(--_wave);
+}
+
+.visuals-waves-cursor {
+  fill: none;
+  stroke: var(--_quiet);
+  stroke-width: 1px;
+}
+
+.visuals-waves-cursor:not([data-on]),
+.visuals-waves-now:not([data-on]) {
+  display: none;
+}
+
+/*
+ * The waves on a stage: a layer above the picture of the stage. Give the container `position: relative`.
+ * Each stack and each circle has the worst level of its signals in `data-level`. The stack of the selected record has `data-highlight="2"`.
+ */
+.visuals-stage-waves {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  contain: layout paint;
+  /* The pointer goes through the layer to the picture. */
+  pointer-events: none;
+  user-select: none;
+  direction: ltr;
+}
+
+.visuals-stage-stack,
+.visuals-stage-group {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+}
+
+.visuals-stage-stack {
+  display: grid;
+  gap: 0.125rem;
+  padding: 0.1875rem 0.375rem;
+  border: 1px solid var(--_line);
+  border-radius: 0.375rem;
+  background: var(--_surface);
+}
+
+.visuals-stage-stack[data-highlight="1"],
+.visuals-stage-stack[data-highlight="2"] {
+  border-color: var(--_ink);
+}
+
+.visuals-stage-stack[data-level="over"] {
+  border-color: var(--_critical);
+}
+
+/* A mark with no signal has no stack. Its element has no size, so it gets no place. */
+.visuals-stage-stack:empty {
+  padding: 0;
+  border: 0;
+}
+
+.visuals-stage-row {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.visuals-stage-value {
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.visuals-stage-group {
+  border: 1.5px dashed var(--_quiet);
+  border-radius: 50%;
+}
+
+.visuals-stage-group[data-level="near"] {
+  border-color: var(--_warning);
+}
+
+.visuals-stage-group[data-level="over"] {
+  border-style: solid;
+  border-color: var(--_critical);
+}
+
+.visuals-stage-title {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  padding: 0 0.375rem;
+  transform: translate(-50%, -50%);
+  background: var(--_surface);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.visuals-stage-off {
+  visibility: hidden;
+}
+
+.visuals-waves-message {
+  margin: 0;
+  padding: 2rem 1rem;
+  color: var(--_quiet);
+  font-size: 0.875rem;
+  text-align: center;
 }
 
 /*
@@ -2208,6 +2456,39 @@
 
   .visuals-ranges-ghost {
     stroke: Highlight;
+  }
+
+  /* A wave has only its edge. The bands of a limit have a border, and the word below the wave tells the level. */
+  .visuals-wave-area {
+    fill: none;
+  }
+
+  .visuals-wave-band {
+    fill: none;
+    stroke: GrayText;
+  }
+
+  .visuals-wave-edge {
+    stroke: CanvasText;
+  }
+
+  .visuals-wave-dot,
+  .visuals-waves-sign {
+    fill: CanvasText;
+    stroke: CanvasText;
+  }
+
+  .visuals-waves-now {
+    fill: Highlight;
+  }
+
+  .visuals-waves-cursor {
+    stroke: Highlight;
+  }
+
+  .visuals-waves-card[data-level="over"] {
+    border-color: CanvasText;
+    border-width: 2px;
   }
 
   /* The second series has an empty bar with a border, and the third series has a border of dashes. The sign in the legend has the same look. */

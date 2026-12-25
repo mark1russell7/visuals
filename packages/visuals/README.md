@@ -20,6 +20,7 @@ The package has the entries and the five style sheets of this list:
 - The file `/lens.css` is the style sheet of the timeline. A page loads it after `/charts.css`.
 - The entry `/scrubber` has a control that sets the time of a picture. It needs a browser, and it does not need `three`.
 - The file `/scrubber.css` is the style sheet of the scrubber.
+- The entry `/waves-stage` has the live signals of the marks of a stage: small waves next to each mark, and a circle around each group. It needs a browser.
 - The entry `/labels` has the labels of a stage: a short text next to a point, as an element of the page. It needs a browser.
 - The file `/labels.css` is the style sheet of the labels.
 - The entry `/floor` has the panels on the floor of a stage: HTML that lies next to a mark, with a line to the mark. The layer needs a browser. Its pure functions run in Node.
@@ -33,7 +34,7 @@ The package has the entries and the five style sheets of this list:
 - The entry `/colors` gives the colors of a style sheet as plain values, and mixes two colors. It needs no browser, and it does not need `three`.
 - The entry `/dom` has the builder of the elements of a page, its theme and the start of its parts. It does not need `three`.
 - The entry `/charts` has the flat charts of a page. It does not need `three`. The charts are a fan for a forecast, lanes of work, a queue, range cards, a line chart, a bar chart and a heat map. It also has a dot plot of runs, a rollout of policies and the finish of a task graph. The last chart is a view of a graph or a tree.
-- Each chart has an entry of its own: `/charts/bars`, `/charts/dots`, `/charts/fan`, `/charts/graph`, `/charts/heat`, `/charts/lanes`, `/charts/line`, `/charts/queue`, `/charts/ranges` and `/charts/rhythm`. The entry `/charts/core` has their shared parts.
+- Each chart has an entry of its own: `/charts/bars`, `/charts/dots`, `/charts/fan`, `/charts/graph`, `/charts/heat`, `/charts/lanes`, `/charts/line`, `/charts/queue`, `/charts/ranges`, `/charts/rhythm` and `/charts/waves`. The entry `/charts/core` has their shared parts.
 - The entry `/charts/line-layers` has more marks for the line chart: areas, named times and the names of the lines. It also has the choice of the lines of the readout.
 - The entry `/charts/timeline` has one window of time for the viewers of a page. A person moves the window, and each viewer shows only the rows in it.
 - The entries `/charts/lenses`, `/charts/stepper`, `/charts/rollout` and `/charts/dag` have the views of a scheduler.
@@ -60,6 +61,7 @@ These records have one shape of rows each:
 | `chart.ranges` | `mountRanges` | `options` | One card for each option. Each measure is a range from `lo` to `hi`. |
 | `chart.table` | `mountTable` | `table` | Records with any fields. The props `sortable` and `filterable` let a person sort and filter them. With the prop `narrow`, each row is a card on a phone. |
 | `chart.chips` | `mountChips` | `sequence` | `title` is the word of a chip, and `state` is its tone. |
+| `chart.waves` | `mountWaves` | `time-series` | Each series is one signal. The prop `signals` has the unit and the limit of each signal. |
 
 ## Install
 
@@ -2041,6 +2043,89 @@ chart.setData({ ...data, cards: data.cards.slice(0, 1) });
 - `logAxis` of the entry `/charts/ranges` gives the same axis for a chart of a page. `axisPart`, `axisText` and `valueText` work with it.
 - The prop `log` of `mountRanges` has the names of the measures with a log axis.
 
+## Waves of live signals
+
+The waves show the state of a machine or of a service at this time, and how it came there. Each signal has one small card: its name, its last value, its state and a wave of its values.
+A signal can have a limit with two values. From `near`, the signal is near its limit. From `over`, it is over its limit.
+
+```ts
+import { checkWaves, createWaves, wavesText, type Waves } from "@mark1russell7/visuals/charts/waves";
+import "@mark1russell7/visuals/charts.css";
+
+const start = Date.UTC(2026, 11, 5, 9);
+const each = (values: readonly number[]) => values.map((value, minute) => ({ time: start + minute * 60_000, value }));
+
+const data: Waves = {
+  signals: [
+    { name: "Processor", unit: "%", points: each([22, 41, 93, 74]), limit: { near: 70, over: 90 }, zero: true, top: 100 },
+    { name: "Temperature", unit: "°C", points: each([48, 51, 63, 66]), limit: { near: 75, over: 85 } },
+    { name: "Power", unit: "W", points: each([210, 260, 410, 380]) },
+  ],
+};
+
+checkWaves(data); // => []
+wavesText(data); // "Near the limit: 1 of 3. Processor: 74%. Near the limit. ..."
+
+const chart = createWaves(document.body, {
+  label: "The state of the machine",
+  data,
+  onTime: (time) => {
+    console.log(time);
+  },
+});
+
+// After new values, each card keeps its place, and the chosen time stays.
+chart.setData({ signals: data.signals.slice(0, 2) });
+```
+
+- All the cards have one span of time. A pointer on one card shows the values of each signal at that time, so a person sees what changed together.
+- The chart has an `input` of the type `range`. A keyboard and a screen reader go back through the times with it. The key `Escape` goes back to the last values.
+- A chosen time also sets the state of each card: the card shows the level that the signal had then.
+- The level of a signal has a color, a sign and a word. A person who does not see the color reads the word.
+- The wave goes through each value, and it shows no peak that the values do not have.
+- A gap in the time, longer than three usual steps, is a gap in the wave. At a time in a gap, the card has no value.
+- With `zero`, the wave starts at the value 0. `top` gives the least value of its top, for example 100 for a percent.
+- `worstFirst` puts the worst signal first. With no `worstFirst`, a card does not move when its level changes.
+- `setTime` sets the chosen time from the page, for example from a scrubber or from a different chart.
+- `waveLevel`, `worstLevel` and `wavesOrder` give the levels as plain data. A legend, a badge and a list then agree with the chart.
+- `wavesTable` gives the signals as rows of texts. `wavesText` gives them as one text, and it starts with the count of the bad signals.
+- `waveTree` gives one wave as a tree of elements with no browser. `treeMarkup` of the entry `/dom` makes HTML text from it, for a table that a server writes.
+- `checkWaves` gives the faults of the data. The chart shows the first fault as a text, and it draws no wave.
+- The words of the chart are English. The option `words` gives the words of a different language, or of an alarm.
+
+### Waves next to the marks of a stage
+
+The entry `/waves-stage` puts the same waves in a 3D scene, next to the marks that they are of. A circle goes around each group of marks, for example the machines of one cluster.
+
+```ts
+import { createStage, stackContents } from "@mark1russell7/visuals/three";
+import { createStageWaves } from "@mark1russell7/visuals/waves-stage";
+import "@mark1russell7/visuals/charts.css";
+
+const at = [{ x: -2, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }, { x: 2, y: 0, z: 0 }];
+const load = (value: number) => ({ name: "Processor", unit: "%", points: [{ time: 0, value: 20 }, { time: 60_000, value }], limit: { near: 70, over: 90 } });
+
+const waves = createStageWaves(box, {
+  marks: at.map((place, index) => ({ record: `machine-${String(index)}`, at: place, signals: [load(30 + 32 * index)] })),
+  groups: [{ name: "Cluster", records: ["machine-0", "machine-1", "machine-2"] }],
+});
+
+// The theme is the theme of the marks on a stage. The content `machines` has the solids.
+createStage(box, { label: "The machines of the cluster", content: stackContents([machines, waves]), theme });
+
+// The next values of one machine. The other machines keep their waves.
+waves.setSignals(new Map([["machine-2", [load(97)]]]));
+```
+
+- Use the container of the stage, and give it `position: relative`.
+- Each mark shows its two worst signals. `most` gives a different count.
+- A stack of waves does not go on another stack or on a mark. The worst mark gets its place first, so an alarm stays in the picture.
+- A group has the color of its worst mark, so a person finds the bad cluster from far away.
+- All the waves have one span of time.
+- `visible` removes the waves of a mark that is behind a solid. `inSight` of the entry `/globe` gives the answer for a ball.
+- The layer is for the eyes only. Put the same signals in the page with `createWaves`, for a keyboard and a screen reader.
+- `circleAround` of the root entry gives the smallest circle around points of a picture.
+
 ## Line chart
 
 The fifth chart of the entry `/charts` is the line chart: values over time. It has one, two or three series.
@@ -2895,6 +2980,7 @@ Each chart has an entry of its own. A page with no bundler loads only the chart 
 | `/charts/ranges` | The range cards: their data, their check, their picture and their view. |
 | `/charts/table` | The table of each data shape: its columns, its rows and its view. |
 | `/charts/timeline` | The timeline: the window of time of a page, its picture, its view, its mount function and the rows of a shape in a window. |
+| `/charts/waves` | The waves of live signals: their data, their check, their levels, their picture, their view and their mount function. |
 | `/charts/core` | The parts that the charts share: the axes, the frame of a plot, the shared words and the selection of many viewers. |
 | `/charts` | Each name of the entries above. A page with a bundler imports from it. |
 | `/charts/bundle` | The names of `/charts/bars`, `/charts/line`, `/charts/core` and `/charts/table` in one file. A page with no bundler loads one file for these charts. |
@@ -2924,13 +3010,13 @@ The default colors of the series follow the property `color-scheme` of the page.
 | `--chart-heat-high` | The strongest color of the scale of a heat map. The other colors mix the two colors. | A dark blue, and a pale blue on a dark surface |
 | `--chart-alert` | The color of the hatch of lanes, where the bars hold more than the capacity, of the bar of an aged item of a queue, and of a reference line with `alert: true`. | A red |
 | `--chart-good` | The status palette: the color of the sign of a fit chip of the tone `good`. | A green |
-| `--chart-warning` | The color of the sign of a fit chip of the tone `warning`. | A yellow |
+| `--chart-warning` | The color of the sign of a fit chip of the tone `warning`, and of a wave near its limit. | A yellow |
 | `--chart-serious` | The color of the sign of a fit chip of the tone `serious`. | An orange |
-| `--chart-critical` | The color of the sign of a fit chip of the tone `critical`, and of the gap of a held bar. | `--chart-alert` |
+| `--chart-critical` | The color of the sign of a fit chip of the tone `critical`, of the gap of a held bar, and of a wave over its limit. | `--chart-alert` |
 | `--chart-height` | The height of the picture. | `15rem` for a fan |
 | `--chart-lane-height` | The height of one lane, for lanes with no `--chart-height`. | `10rem` |
 | `--chart-queue-rows` | The count of the rows of chips of a queue with no `--chart-height`. One row is 29 pixels high. | `4` |
-| `--chart-card-width` | The least width of a range card. The grid puts as many cards in a row as the page has space for. | `15rem` |
+| `--chart-card-width` | The least width of a range card and of a card of a wave. The grid puts as many cards in a row as the page has space for. | `15rem` |
 
 ## The colors of a style sheet
 

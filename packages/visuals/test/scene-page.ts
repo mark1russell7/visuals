@@ -80,7 +80,7 @@ function fakeWebgl(canvas: object, lost: () => void): object {
 
 /** An element of a page of a scene: it has a style, a shadow root, a size that a hidden parent takes away, and a canvas has its contexts. */
 class SceneElement extends FakeElement {
-  readonly style: Record<string, unknown> = { setProperty: (): undefined => undefined };
+  override readonly style: Record<string, unknown> = { setProperty: (): undefined => undefined };
   readonly dataset: Record<string, string> = {};
   readonly tag: string;
   readonly page: ScenePage;

@@ -1,10 +1,10 @@
 /**
- * The mount functions of the charts of `catalog.ts` that came with the component records of the nine views: events, updates, texts, wrong rows and telemetry.
+ * The mount functions of the charts of `catalog.ts` that came with the component records of the views: events, updates, texts, wrong rows and telemetry.
  */
 import { captureTelemetry } from "@mark1russell7/rigor-testkit/otel";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeHost, type FakeElement } from "../../test/fake-page.ts";
-import { CHIPS_RECORD, DAG_RECORD, DOTS_RECORD, FAN_RECORD, HELD_RECORD, QUEUE_RECORD, RANGES_RECORD, RHYTHM_RECORD, STEPPER_RECORD, TABLE_RECORD } from "./catalog.ts";
+import { CHIPS_RECORD, DAG_RECORD, DOTS_RECORD, FAN_RECORD, HELD_RECORD, QUEUE_RECORD, RANGES_RECORD, RHYTHM_RECORD, STEPPER_RECORD, TABLE_RECORD, WAVES_RECORD } from "./catalog.ts";
 import { mountChips } from "./chips-mount.ts";
 import { mountDag } from "./dag-mount.ts";
 import { mountDots } from "./dots-mount.ts";
@@ -19,6 +19,7 @@ import { mountRhythm } from "./rhythm-mount.ts";
 import { mountStepper } from "./stepper-mount.ts";
 import { mountTable } from "./table-mount.ts";
 import { CHART_METRICS, CHART_RENDER_ATTRIBUTES, CHART_RENDER_SPAN, CHART_SCOPE } from "./telemetry.ts";
+import { mountWaves } from "./waves-mount.ts";
 
 /** This function mounts a chart in a new page, and gives its parts, its events and its warnings. */
 function mounted<Props, Rows, Emit>(
@@ -213,8 +214,39 @@ describe("mountRhythm", () => {
   });
 });
 
-/** Each of the ten mounts, with its record and its kind in the logs and the telemetry. */
-const TEN = [
+describe("mountWaves", () => {
+  it("gives one card for each series, with the limits of the props, and emits the chosen time", () => {
+    const { texts, all, one, slide, events, chart } = mounted(mountWaves, { props: WAVES_RECORD.preview.props, rows: WAVES_RECORD.preview.rows, theme: "dark" });
+    expect(texts("visuals-waves-name")).toEqual(["Processor", "Temperature"]);
+    expect(texts("visuals-waves-value")).toEqual(["74%", "66°C"]);
+    expect(all("visuals-waves-card").map((card) => card.getAttribute("data-level"))).toEqual(["near", "ok"]);
+    expect([one("visuals-waves").getAttribute("aria-label"), one("visuals-waves").getAttribute("data-theme")]).toEqual(["The state of the machine", "dark"]);
+    slide("visuals-waves-range", 2);
+    expect([texts("visuals-waves-value"), events]).toEqual([["93%", "63°C"], [["pick", { time: Date.parse("2026-12-05T09:02:00Z") }]]]);
+    chart.destroy();
+    chart.update({ points: [] });
+    expect(all("visuals-waves")).toEqual([]);
+  });
+
+  it("sorts the rows of a series, gives the shared unit, and shows a signal of the props that has no row", () => {
+    const { texts, chart } = mounted(mountWaves, { props: { unit: "W", signals: [{ name: "Spare", over: 5 }] }, rows: { points: [{ time: 60_000, value: 9 }, { time: 0, value: 4 }] } });
+    expect([texts("visuals-waves-name"), texts("visuals-waves-value"), texts("visuals-waves-state")]).toEqual([["Spare", "Value"], ["", "9 W"], ["No reading", "No limit"]]);
+    // A prop that the new props do not have gets its default again.
+    chart.update({ points: [{ time: 0, value: 4 }] });
+    expect([texts("visuals-waves-name"), texts("visuals-waves-value")]).toEqual([["Value"], ["4"]]);
+  });
+
+  it("goes over the limit with no step near it, when the props have only the value of the limit", () => {
+    const { all, chart } = mounted(mountWaves, { props: { signals: [{ name: "A", over: 5 }] }, rows: { points: [{ time: 0, value: 5, series: "A" }] } });
+    const level = (): string | null => all("visuals-waves-card")[0]!.getAttribute("data-level");
+    expect(level()).toBe("over");
+    chart.update({ points: [{ time: 0, value: 4.9, series: "A" }] }, { signals: [{ name: "A", over: 5 }] });
+    expect(level()).toBe("ok");
+  });
+});
+
+/** Each of the mounts, with its record and its kind in the logs and the telemetry. */
+const MOUNTS = [
   { kind: "stepper", mount: mountStepper, record: STEPPER_RECORD, wrong: { items: [null, { title: 3 }] } },
   { kind: "dag", mount: mountDag, record: DAG_RECORD, wrong: { nodes: [null, 7], edges: [{ source: "x", target: "y" }] } },
   { kind: "dots", mount: mountDots, record: DOTS_RECORD, wrong: { values: [null, { value: "slow" }] } },
@@ -225,9 +257,10 @@ const TEN = [
   { kind: "rhythm", mount: mountRhythm, record: RHYTHM_RECORD, wrong: { items: [null, { name: "A", value: "three" }] } },
   { kind: "table", mount: mountTable, record: TABLE_RECORD, wrong: { rows: [null, 4] } },
   { kind: "chip", mount: mountChips, record: CHIPS_RECORD, wrong: { items: [null, { title: "A", state: "great" }] } },
+  { kind: "waves", mount: mountWaves, record: WAVES_RECORD, wrong: { points: [null, { time: "soon", value: 1 }] } },
 ] as const;
 
-describe.each(TEN)("the mount of the $kind chart with wrong rows", ({ kind, mount, record, wrong }) => {
+describe.each(MOUNTS)("the mount of the $kind chart with wrong rows", ({ kind, mount, record, wrong }) => {
   it("logs a warning and does not throw, for wrong rows, for a part that is not a list and for data that is not a record", () => {
     for (const rows of [wrong, { items: 1, nodes: 1, points: 1, figures: 1, options: 1, rows: 1 }, "text"]) {
       const { chart, warnings } = mounted(mount as never, { rows: record.preview.rows, props: record.preview.props });
@@ -254,7 +287,7 @@ afterAll(async () => {
   await capture.shutdown();
 });
 
-describe.each(TEN)("the telemetry of the mount of the $kind chart", ({ kind, mount, record }) => {
+describe.each(MOUNTS)("the telemetry of the mount of the $kind chart", ({ kind, mount, record }) => {
   it("has a span and the metrics of the first render and of the render of new data", async () => {
     const { chart } = mounted(mount as never, { rows: record.preview.rows, props: record.preview.props, telemetry: chartTelemetry() });
     chart.update(null as never, record.preview.props as never);

@@ -1,5 +1,5 @@
 /**
- * The procedures of the charts: `charts.table`, `charts.line`, `charts.lanes`, `charts.workLanes`, `charts.fan`, `charts.queue`, `charts.rhythm`, `charts.heat`, `charts.rollout`, `charts.dag`, `charts.dagSpread`, `charts.dots`, `charts.flow`, `charts.held`, `charts.fit` and `charts.window`. Each procedure gives the value of the plain function of `@mark1russell7/visuals`.
+ * The procedures of the charts: `charts.table`, `charts.line`, `charts.lanes`, `charts.workLanes`, `charts.fan`, `charts.queue`, `charts.rhythm`, `charts.heat`, `charts.rollout`, `charts.dag`, `charts.dagSpread`, `charts.dots`, `charts.flow`, `charts.held`, `charts.fit`, `charts.waves` and `charts.window`. Each procedure gives the value of the plain function of `@mark1russell7/visuals`.
  * A procedure has no effect, and the telemetry is in the wrapper only.
  */
 import { checkDag, criticalPath, dagFinishOf, dagKnee, dagSpread } from "@mark1russell7/visuals/charts/dag";
@@ -14,10 +14,11 @@ import { RHYTHM_LOOP, checkRhythms, rhythmBeats, rhythmPicture, rhythmText, rhyt
 import { checkLine, lineSet, lineTable } from "@mark1russell7/visuals/charts/line";
 import { shapeTableRows, tableOf, type ShapeTable } from "@mark1russell7/visuals/charts/table";
 import { rowsInWindow, shapeTimes } from "@mark1russell7/visuals/charts/timeline";
+import { checkWaves, wavePicture, wavesOrder, wavesSpan, wavesTable, wavesText } from "@mark1russell7/visuals/charts/waves";
 import { heldPicture, heldScale } from "@mark1russell7/visuals/charts/held";
 import { fitChipOf, type FitChip, type FitTone } from "@mark1russell7/visuals/charts/chips";
 import { createProcedure, PURE_EFFECTS, type AnyProcedure } from "@procedures/client/browser";
-import { rhythmInputSchema, rhythmOutputSchema, type RhythmInput, type RhythmOutput, dotsInputSchema, dotsOutputSchema, type DotsInput, type DotsOutput, fanInputSchema, fanOutputSchema, queueInputSchema, queueOutputSchema, type FanInput, type FanOutput, type QueueInput, type QueueOutput, fitInputSchema, fitOutputSchema, heldInputSchema, heldOutputSchema, type FitFault, type FitInput, type FitOutput, type HeldInput, type HeldOutput, flowInputSchema, flowOutputSchema, type FlowInput, type FlowOutput, dagInputSchema, dagOutputSchema, dagSpreadInputSchema, dagSpreadOutputSchema, type DagSpreadInput, type DagSpreadOutput, heatInputSchema, heatOutputSchema, type HeatInput, type HeatOutput, lanesInputSchema, lanesOutputSchema, type LanesInput, type LanesOutput, lineInputSchema, lineOutputSchema, rolloutInputSchema, rolloutOutputSchema, tableInputSchema, tableOutputSchema, type DagInput, type DagOutput, type LineInput, type LineOutput, type RolloutInput, type RolloutOutput, type TableInput, windowInputSchema, windowOutputSchema, type WindowInput, type WindowOutput, workLanesInputSchema, workLanesOutputSchema, type WorkLanesInput, type WorkLanesOutput } from "./schemas.ts";
+import { wavesInputSchema, wavesOutputSchema, type WavesInput, type WavesOutput, rhythmInputSchema, rhythmOutputSchema, type RhythmInput, type RhythmOutput, dotsInputSchema, dotsOutputSchema, type DotsInput, type DotsOutput, fanInputSchema, fanOutputSchema, queueInputSchema, queueOutputSchema, type FanInput, type FanOutput, type QueueInput, type QueueOutput, fitInputSchema, fitOutputSchema, heldInputSchema, heldOutputSchema, type FitFault, type FitInput, type FitOutput, type HeldInput, type HeldOutput, flowInputSchema, flowOutputSchema, type FlowInput, type FlowOutput, dagInputSchema, dagOutputSchema, dagSpreadInputSchema, dagSpreadOutputSchema, type DagSpreadInput, type DagSpreadOutput, heatInputSchema, heatOutputSchema, type HeatInput, type HeatOutput, lanesInputSchema, lanesOutputSchema, type LanesInput, type LanesOutput, lineInputSchema, lineOutputSchema, rolloutInputSchema, rolloutOutputSchema, tableInputSchema, tableOutputSchema, type DagInput, type DagOutput, type LineInput, type LineOutput, type RolloutInput, type RolloutOutput, type TableInput, windowInputSchema, windowOutputSchema, type WindowInput, type WindowOutput, workLanesInputSchema, workLanesOutputSchema, type WorkLanesInput, type WorkLanesOutput } from "./schemas.ts";
 import { observed } from "./telemetry.ts";
 
 /** This function gives the count of the rows of each part of a table. */
@@ -472,5 +473,33 @@ export const chartsWindow: AnyProcedure = createProcedure()
   )
   .build();
 
+/** This function gives the output of `charts.waves`. Data with a fault gives only the faults of `checkWaves`. */
+function wavesOutput({ waves, size }: WavesInput): WavesOutput {
+  const faults = checkWaves(waves);
+  if (faults.length > 0) return { text: "", head: [], rows: [], order: [], pictures: null, faults };
+  const span = wavesSpan(waves);
+  const pictures = size === undefined ? null : waves.signals.map((signal) => wavePicture(signal, size, span));
+  return { text: wavesText(waves), ...wavesTable(waves), order: wavesOrder(waves.signals), pictures, faults };
+}
+
+/** The procedure `charts.waves`: the state of live signals against their limits, as a text and a table, and the faults. A size gives the picture of each signal. */
+export const chartsWaves: AnyProcedure = createProcedure()
+  .path(["charts", "waves"])
+  .input(wavesInputSchema)
+  .output(wavesOutputSchema)
+  .meta({ description: "Give live signals against their limits: the text, one row of a table for each signal, the sequence with the worst signal first, the picture of each signal for a size, and the faults", output: "json", effects: PURE_EFFECTS })
+  .handler(
+    async (input: WavesInput): Promise<WavesOutput> =>
+      observed(
+        {
+          path: ["charts", "waves"],
+          input: { "visuals.charts.points": input.waves.signals.reduce((sum, signal) => sum + signal.points.length, 0) },
+          output: (result: WavesOutput) => ({ "visuals.charts.rows": result.rows.length, "visuals.charts.faults": result.faults.length }),
+        },
+        () => wavesOutput(input),
+      ),
+  )
+  .build();
+
 /** The procedures of the package, in the order of their paths. */
-export const chartsProcedures: readonly AnyProcedure[] = [chartsDag, chartsDagSpread, chartsDots, chartsFan, chartsFit, chartsFlow, chartsHeat, chartsHeld, chartsLanes, chartsLine, chartsQueue, chartsRhythm, chartsRollout, chartsTable, chartsWindow, chartsWorkLanes];
+export const chartsProcedures: readonly AnyProcedure[] = [chartsDag, chartsDagSpread, chartsDots, chartsFan, chartsFit, chartsFlow, chartsHeat, chartsHeld, chartsLanes, chartsLine, chartsQueue, chartsRhythm, chartsRollout, chartsTable, chartsWaves, chartsWindow, chartsWorkLanes];

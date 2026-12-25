@@ -5,6 +5,7 @@
 import type { LineData, LineFault, LineTable } from "@mark1russell7/visuals/charts/line";
 import type { ChartReference } from "@mark1russell7/visuals/charts/core";
 import type { Dag, DagFault, DagFinish, DagRun, DagSpread } from "@mark1russell7/visuals/charts/dag";
+import { WAVES_FAULT_CODES, WAVE_LEVELS, type WaveBox, type WavePicture, type Waves, type WavesFault, type WavesTable } from "@mark1russell7/visuals/charts/waves";
 import { DOTS_FAULT_CODES, type Dots, type DotsAxisOptions, type DotsFault, type DotsPicture, type DotsTable } from "@mark1russell7/visuals/charts/dots";
 import { FAN_FAULT_CODES, type Fan, type FanFault, type FanPicture, type FanTable } from "@mark1russell7/visuals/charts/fan";
 import { LANES_FAULT_CODES, type LaneBarState, type LaneSpan, type Lanes, type LanesFault, type LanesPicture, type LanesTable, type SpanLanesOptions, type SpanRows } from "@mark1russell7/visuals/charts/lanes";
@@ -865,4 +866,70 @@ export const windowOutputSchema: z.ZodType<WindowOutput> = z.object({
   kept: z.number(),
   total: z.number(),
   faults: z.array(z.object({ code: z.enum(["times", "part"]), part: z.string(), message: z.string() })),
+});
+
+/** The input of `charts.waves`: live signals with their limits, and optionally the size of the picture of one signal. */
+export interface WavesInput {
+  readonly waves: Waves;
+  /** The size of the picture of one signal, in CSS pixels. With no size, the output has no picture. */
+  readonly size?: WaveBox | undefined;
+}
+
+/** The schema of the input of `charts.waves`. Times that do not increase give a fault in the output, not a refusal. */
+export const wavesInputSchema: z.ZodType<WavesInput> = z
+  .object({
+    waves: z
+      .object({
+        signals: z.array(
+          z
+            .object({
+              name: z.string(),
+              unit: z.string().optional(),
+              points: z.array(z.object({ time: z.number(), value: z.number() })),
+              limit: z.object({ near: z.number(), over: z.number() }).strict().optional(),
+              zero: z.boolean().optional(),
+              top: z.number().optional(),
+            })
+            .strict(),
+        ),
+        span: z.object({ from: z.number(), to: z.number() }).strict().optional(),
+      })
+      .strict(),
+    size: z.object({ width: z.number().positive().max(100_000), height: z.number().positive().max(100_000), pad: z.number().min(0).optional() }).strict().optional(),
+  })
+  .strict();
+
+/** The output of `charts.waves`. It has one row of the table for each signal. Data with a fault has only its faults. */
+export interface WavesOutput extends WavesTable {
+  /** The value of `wavesText`: the count of the signals at each bad level, and the text of each signal. */
+  readonly text: string;
+  /** The value of `wavesOrder`: the indexes of the signals, with the worst level first. */
+  readonly order: readonly number[];
+  /** The value of `wavePicture` of each signal on one span of time, or `null` with no size. */
+  readonly pictures: readonly WavePicture[] | null;
+  readonly faults: readonly WavesFault[];
+}
+
+const waveBandSchema = z.union([z.object({ y: z.number(), height: z.number() }), z.undefined()]);
+
+/** The schema of the output of `charts.waves`. */
+export const wavesOutputSchema: z.ZodType<WavesOutput> = z.object({
+  text: z.string(),
+  head: z.array(z.string()),
+  rows: z.array(z.array(z.string())),
+  order: z.array(z.number()),
+  pictures: z
+    .array(
+      z.object({
+        edge: z.string(),
+        area: z.string(),
+        bands: z.object({ near: waveBandSchema, over: waveBandSchema }),
+        dots: z.array(pointAtSchema),
+        low: z.number(),
+        high: z.number(),
+        level: z.enum(WAVE_LEVELS),
+      }),
+    )
+    .nullable(),
+  faults: z.array(z.object({ code: z.enum(WAVES_FAULT_CODES), part: z.string(), message: z.string() })),
 });

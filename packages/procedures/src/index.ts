@@ -1,6 +1,6 @@
 /**
  * The data of the charts of `@mark1russell7/visuals` as procedures.
- * They are `charts.table`, `charts.line`, `charts.lanes`, `charts.workLanes`, `charts.fan`, `charts.queue`, `charts.rhythm`, `charts.heat`, `charts.rollout`, `charts.dag`, `charts.dagSpread`, `charts.dots`, `charts.flow`, `charts.held`, `charts.fit` and `charts.window`. Each call has a span, metrics and a log record.
+ * They are `charts.table`, `charts.line`, `charts.lanes`, `charts.workLanes`, `charts.fan`, `charts.queue`, `charts.rhythm`, `charts.heat`, `charts.rollout`, `charts.dag`, `charts.dagSpread`, `charts.dots`, `charts.flow`, `charts.held`, `charts.fit`, `charts.waves` and `charts.window`. Each call has a span, metrics and a log record.
  * The procedure `camera.move` does the same for the camera of a flat picture.
  * The procedures `capacity.check`, `capacity.picture` and `capacity.text` do the same for the capacity marks.
  * The procedures `colors.sheet` and `colors.mix` do the same for the colors of a page.
@@ -27,8 +27,8 @@ export {
   type CapacityTextInput,
   type CapacityTextOutput,
 } from "./capacity-schemas.ts";
-export { chartsDag, chartsDagSpread, chartsDots, chartsFan, chartsFit, chartsFlow, chartsHeat, chartsHeld, chartsLanes, chartsLine, chartsProcedures, chartsQueue, chartsRhythm, chartsRollout, chartsTable, chartsWindow, chartsWorkLanes } from "./procedures.ts";
-export type { FitFault, FitInput, FitOutput, HeldInput, HeldOutput, DagInput, DagOutput, DagSpreadInput, DagSpreadOutput, DotsInput, DotsOutput, FanInput, FanOutput, FlowInput, FlowOutput, HeatInput, HeatOutput, HeatOutputCell, LanesInput, LanesOutput, LanesOutputBar, LineInput, LineOutput, PictureSize, QueueInput, QueueOutput, RhythmInput, RhythmOutput, RolloutInput, RolloutOutput, TableInput, WindowFault, WindowInput, WindowOutput, WorkLanesInput, WorkLanesOutput, WorkLanesOutputLane } from "./schemas.ts";
+export { chartsDag, chartsDagSpread, chartsDots, chartsFan, chartsFit, chartsFlow, chartsHeat, chartsHeld, chartsLanes, chartsLine, chartsProcedures, chartsQueue, chartsRhythm, chartsRollout, chartsTable, chartsWaves, chartsWindow, chartsWorkLanes } from "./procedures.ts";
+export type { FitFault, FitInput, FitOutput, HeldInput, HeldOutput, DagInput, DagOutput, DagSpreadInput, DagSpreadOutput, DotsInput, DotsOutput, FanInput, FanOutput, FlowInput, FlowOutput, HeatInput, HeatOutput, HeatOutputCell, LanesInput, LanesOutput, LanesOutputBar, LineInput, LineOutput, PictureSize, QueueInput, QueueOutput, RhythmInput, RhythmOutput, RolloutInput, RolloutOutput, TableInput, WavesInput, WavesOutput, WindowFault, WindowInput, WindowOutput, WorkLanesInput, WorkLanesOutput, WorkLanesOutputLane } from "./schemas.ts";
 export { FLOW_MAX_LINKS } from "./schemas.ts";
 export { colorsMix, colorsProcedures, colorsSheet } from "./colors.ts";
 export { COLORS_MAX, COLORS_MAX_SHEET, type ColorsMixInput, type ColorsMixOutput, type ColorsSheetInput, type ColorsSheetOutput } from "./colors-schemas.ts";

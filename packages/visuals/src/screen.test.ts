@@ -1,7 +1,7 @@
 import fc from "fast-check";
 import { PerspectiveCamera, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
-import { screenPoint } from "./screen.ts";
+import { circleAround, screenPoint } from "./screen.ts";
 
 /** This function makes a camera at a position that looks at a target, with its matrices set. */
 function cameraAt(eye: { x: number; y: number; z: number }, target: { x: number; y: number; z: number }, fieldOfView: number, aspect: number): PerspectiveCamera {
@@ -72,5 +72,24 @@ describe("screenPoint", () => {
         expect(Math.abs((ours?.y ?? Number.NaN) - ((1 - theirs.y) / 2) * 600)).toBeLessThan(1e-6 * 600 * scale);
       }),
     );
+  });
+});
+
+describe("circleAround", () => {
+  it("has each point in the circle, with the free space outside the farthest point", () => {
+    const point = fc.record({ x: fc.integer({ min: -900, max: 900 }), y: fc.integer({ min: -900, max: 900 }) });
+    fc.assert(
+      fc.property(fc.array(point, { minLength: 1, maxLength: 20 }), fc.integer({ min: 0, max: 60 }), (points, pad) => {
+        const { center, radius } = circleAround(points, pad)!;
+        const far = Math.max(...points.map(({ x, y }) => Math.hypot(x - center.x, y - center.y)));
+        expect(radius).toBeCloseTo(far + pad, 9);
+      }),
+    );
+  });
+
+  it("is around one point with the free space only, and around no point it is nothing", () => {
+    expect(circleAround([{ x: 3, y: 4 }], 10)).toEqual({ center: { x: 3, y: 4 }, radius: 10 });
+    expect(circleAround([{ x: 0, y: 0 }, { x: 6, y: 8 }])).toEqual({ center: { x: 3, y: 4 }, radius: 5 });
+    expect(circleAround([])).toBeUndefined();
   });
 });

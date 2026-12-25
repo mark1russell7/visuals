@@ -10,10 +10,16 @@ export class FakeElement extends EventTarget {
   disabled = false;
   hidden = false;
   className = "";
-  /** The classes of the element. Only `add` is here, because the views use no other part of it. */
+  /** The style that a view sets through the object model, for example the transform of an overlay. */
+  readonly style: Record<string, unknown> = {};
+  /** The classes of the element. Only the parts that the views use are here. */
   readonly classList = {
     add: (name: string): void => {
       this.setAttribute("class", [this.getAttribute("class") ?? this.className, name].filter((part) => part !== "").join(" "));
+    },
+    toggle: (name: string, on: boolean): void => {
+      const names = (this.getAttribute("class") ?? this.className).split(" ").filter((part) => part !== "" && part !== name);
+      this.setAttribute("class", [...names, ...(on ? [name] : [])].join(" "));
     },
   };
   readonly clientWidth: number;

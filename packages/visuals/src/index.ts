@@ -42,7 +42,7 @@ export {
   type Replay,
   type TimeSpan,
 } from "./replay.ts";
-export { screenPoint } from "./screen.ts";
+export { circleAround, screenPoint, type ScreenCircle } from "./screen.ts";
 export {
   DARK_TUBE_COLORS,
   LIGHT_TUBE_COLORS,

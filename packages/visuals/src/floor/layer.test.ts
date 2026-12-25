@@ -18,7 +18,7 @@ interface Page {
 class FloorElement extends FakeElement {
   readonly page: Page;
   readonly nodeType = 1;
-  readonly style: Record<string, string> = {};
+  override readonly style: Record<string, string> = {};
   readonly dataset: Record<string, string> = {};
   id = "";
   override clientWidth = 1280;

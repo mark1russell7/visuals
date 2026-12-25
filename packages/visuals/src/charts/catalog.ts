@@ -18,3 +18,4 @@ export { ROLLOUT_RECORD } from "./rollout-record.ts";
 export { STEPPER_RECORD } from "./stepper-record.ts";
 export { TABLE_RECORD } from "./table-record.ts";
 export { TIMELINE_RECORD } from "./timeline-record.ts";
+export { WAVES_RECORD } from "./waves-record.ts";

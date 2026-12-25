@@ -81,6 +81,7 @@
     "./charts/stepper": "./src/charts/stepper.ts",
     "./charts/table": "./src/charts/table.ts",
     "./charts/timeline": "./src/charts/timeline.ts",
+    "./charts/waves": "./src/charts/waves.ts",
     "./charts.css": "./styles/charts.css",
     "./lens": "./src/lens.ts",
     "./lens-stage": "./src/lens-stage.ts",
@@ -89,6 +90,7 @@
     "./tour.css": "./styles/tour.css",
     "./zoom": "./src/zoom.ts",
     "./zoom-stage": "./src/zoom-stage.ts",
+    "./waves-stage": "./src/waves-stage.ts",
     "./colors": "./src/colors.ts",
     "./dom": "./src/dom.ts",
     "./catalog": "./src/catalog.ts",
@@ -392,6 +394,11 @@
         "import": "./build/charts/timeline.js",
         "default": "./build/charts/timeline.js"
       },
+      "./charts/waves": {
+        "types": "./build/charts/waves.d.ts",
+        "import": "./build/charts/waves.js",
+        "default": "./build/charts/waves.js"
+      },
       "./charts.css": "./styles/charts.css",
       "./lens": {
         "types": "./build/lens.d.ts",
@@ -419,6 +426,11 @@
         "types": "./build/zoom-stage.d.ts",
         "import": "./build/zoom-stage.js",
         "default": "./build/zoom-stage.js"
+      },
+      "./waves-stage": {
+        "types": "./build/waves-stage.d.ts",
+        "import": "./build/waves-stage.js",
+        "default": "./build/waves-stage.js"
       },
       "./colors": {
         "types": "./build/colors.d.ts",
