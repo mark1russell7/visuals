@@ -495,6 +495,22 @@ describe("setPicture", () => {
       draw(content);
       expect(asked).toEqual(["/pictures/far.png"]);
     });
+
+    it("shows the name on top of an image that is too small to read, with a height that a person can read", () => {
+      // The image fills the box, and the name of the box is on it, as in a small picture of a document.
+      const sheet = { id: "sheet", x: 200, y: 100, w: 160, h: 90 };
+      const picture: LayoutPicture = { schema: PICTURE_SCHEMA, boxes: [sheet], routes: [], labels: [{ id: "sheet-name", box: "sheet", x: 205, y: 100, w: 150, h: 20, lines: ["Plan"], lineHeight: 20, font: "16px sans-serif" }] };
+      const full: PictureLooks<PictureTheme> = { ...plain, box: (box, state, t) => ({ ...plain.box(box, state, t), image: { src: "/pictures/far.png", x: 0, y: 0, w: 160, h: 90 } }), label: (_item, _state, t) => ({ color: t.text, halo: t.paper, least: SMALLEST_TEXT_LINE }) };
+      const content = createPictureContent(picture, { looks: full, images: sourceOf([]) });
+      const { calls } = draw(content, { view: { x: 0, y: 0, k: 0.2 } });
+      const [image, name] = ["drawImage", "fillText Plan"].map((start) => calls.findIndex((call) => call.startsWith(start)));
+      expect(image).toBeGreaterThan(-1);
+      expect(name).toBeGreaterThan(image!);
+      // One line of the name is 4 pixels high at this zoom, so the content draws it larger. Its halo keeps it apart from the image.
+      const scale = SMALLEST_TEXT_LINE / (20 * 0.2);
+      expect(calls).toContain(`scale ${String(scale)} ${String(scale)}`);
+      expect(calls.findIndex((call) => call.startsWith("strokeText Plan"))).toBeGreaterThan(image!);
+    });
   });
 });
 
