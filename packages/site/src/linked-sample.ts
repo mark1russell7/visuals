@@ -58,6 +58,9 @@ export const keysOfCell = (cell: HeatItem): readonly string[] => idsOf(ofStep(ce
 /** This function gives the job of a row of the table. */
 export const keysOfRow = ({ cells }: ShapeTableRow): readonly string[] => [String(cells[0])];
 
+/** This function gives the jobs with the step of a job. The button in the row of the job selects them. */
+export const keysOfStep = (id: string): readonly string[] => idsOf(LINKED_JOBS.filter((job) => job.step === LINKED_JOBS.find((one) => one.id === id)?.step));
+
 /** This function gives the line of text about the selected jobs. */
 export function linkedText(keys: ReadonlySet<string>): string {
   const jobs = LINKED_JOBS.filter((job) => keys.has(job.id));

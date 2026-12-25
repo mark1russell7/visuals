@@ -2,7 +2,7 @@ import { checkBars } from "@mark1russell7/visuals/charts/bars";
 import { checkLine } from "@mark1russell7/visuals/charts/line";
 import { tableOf } from "@mark1russell7/visuals/charts/table";
 import { describe, expect, it } from "vitest";
-import { LINKED_BARS, LINKED_JOBS, LINKED_LINE, LINKED_ROWS, keysOfBar, keysOfPoint, keysOfRow, linkedText, minutesOf } from "./linked-sample.ts";
+import { LINKED_BARS, LINKED_JOBS, LINKED_LINE, LINKED_ROWS, keysOfBar, keysOfPoint, keysOfRow, keysOfStep, linkedText, minutesOf } from "./linked-sample.ts";
 
 const ids = LINKED_JOBS.map((job) => job.id).sort();
 
@@ -19,6 +19,8 @@ describe("the sample of the linked viewers", () => {
     expect(LINKED_BARS.items.flatMap(keysOfBar).sort()).toEqual(ids);
     expect(LINKED_LINE.points.flatMap(keysOfPoint).sort()).toEqual(ids);
     expect(rows.flatMap((cells) => keysOfRow({ part: "rows", cells })).sort()).toEqual(ids);
+    expect(keysOfStep("lint-9")).toEqual(["lint-9", "lint-11"]);
+    expect(keysOfStep("none")).toEqual([]);
   });
 
   it("gives each bar and each point the minutes of its jobs", () => {

@@ -56,6 +56,15 @@ describe("mountForms", () => {
     expect(seen).toEqual(["table", "chart"]);
   });
 
+  it("gives the content of the cells and the narrow layout to the table", () => {
+    const made = fakeHost();
+    made.className = "own";
+    const { host, one, rows } = start({}, { form: "table", narrow: "cards", content: ({ value }) => (value === 30 ? (made as unknown as Node) : undefined) });
+    expect(one("visuals-table").getAttribute("data-narrow")).toBe("cards");
+    expect(host.all("own")).toEqual([made]);
+    expect(rows()).toEqual(["Red|m1|", "Blue|m2|12", "Red|m2|48"]);
+  });
+
   it("sorts and filters the table, and keeps both after a change of the form and of the rows", () => {
     const page = start({}, { form: "table" });
     page.host.all("visuals-table-sort")[2]!.dispatchEvent(new Event("click"));

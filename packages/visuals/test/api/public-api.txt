@@ -1219,12 +1219,14 @@ type ShapeLink: build/shape-table-view.chunk.d.ts#ShapeLink
 type ShapePoint: build/shape-table-view.chunk.d.ts#ShapePoint
 type ShapeRecord: build/shape-table-view.chunk.d.ts#ShapeRecord
 type ShapeTable: build/shape-table-view.chunk.d.ts#ShapeTable
+type ShapeTableCell: build/shape-table-view.chunk.d.ts#ShapeTableCell
 type ShapeTableColumn: build/shape-table-view.chunk.d.ts#ShapeTableColumn
 type ShapeTableFault: build/shape-table-view.chunk.d.ts#ShapeTableFault
 type ShapeTableFaultCode: build/shape-table-view.chunk.d.ts#ShapeTableFaultCode
 type ShapeTableField: build/shape-table-view.chunk.d.ts#ShapeTableField
 type ShapeTableKind: build/shape-table-view.chunk.d.ts#ShapeTableKind
 type ShapeTableLook: build/shape-table-view.chunk.d.ts#ShapeTableLook
+type ShapeTableNarrow: build/shape-table-view.chunk.d.ts#ShapeTableNarrow
 type ShapeTableOptions: build/shape-table-view.chunk.d.ts#ShapeTableOptions
 type ShapeTableOrder: build/charts/table.d.ts#ShapeTableOrder
 type ShapeTablePart: build/shape-table-view.chunk.d.ts#ShapeTablePart
@@ -1695,12 +1697,14 @@ type ShapeLink: build/charts/bundle.d.ts#ShapeLink
 type ShapePoint: build/charts/bundle.d.ts#ShapePoint
 type ShapeRecord: build/charts/bundle.d.ts#ShapeRecord
 type ShapeTable: build/charts/bundle.d.ts#ShapeTable
+type ShapeTableCell: build/charts/bundle.d.ts#ShapeTableCell
 type ShapeTableColumn: build/charts/bundle.d.ts#ShapeTableColumn
 type ShapeTableFault: build/charts/bundle.d.ts#ShapeTableFault
 type ShapeTableFaultCode: build/charts/bundle.d.ts#ShapeTableFaultCode
 type ShapeTableField: build/charts/bundle.d.ts#ShapeTableField
 type ShapeTableKind: build/charts/bundle.d.ts#ShapeTableKind
 type ShapeTableLook: build/charts/bundle.d.ts#ShapeTableLook
+type ShapeTableNarrow: build/charts/bundle.d.ts#ShapeTableNarrow
 type ShapeTableOptions: build/charts/bundle.d.ts#ShapeTableOptions
 type ShapeTableOrder: build/charts/bundle.d.ts#ShapeTableOrder
 type ShapeTablePart: build/charts/bundle.d.ts#ShapeTablePart
@@ -2621,12 +2625,14 @@ type ShapeLink: build/shape-table-view.chunk.d.ts#ShapeLink
 type ShapePoint: build/shape-table-view.chunk.d.ts#ShapePoint
 type ShapeRecord: build/shape-table-view.chunk.d.ts#ShapeRecord
 type ShapeTable: build/shape-table-view.chunk.d.ts#ShapeTable
+type ShapeTableCell: build/shape-table-view.chunk.d.ts#ShapeTableCell
 type ShapeTableColumn: build/shape-table-view.chunk.d.ts#ShapeTableColumn
 type ShapeTableFault: build/shape-table-view.chunk.d.ts#ShapeTableFault
 type ShapeTableFaultCode: build/shape-table-view.chunk.d.ts#ShapeTableFaultCode
 type ShapeTableField: build/shape-table-view.chunk.d.ts#ShapeTableField
 type ShapeTableKind: build/shape-table-view.chunk.d.ts#ShapeTableKind
 type ShapeTableLook: build/shape-table-view.chunk.d.ts#ShapeTableLook
+type ShapeTableNarrow: build/shape-table-view.chunk.d.ts#ShapeTableNarrow
 type ShapeTableOptions: build/shape-table-view.chunk.d.ts#ShapeTableOptions
 type ShapeTableOrder: build/charts/table.d.ts#ShapeTableOrder
 type ShapeTablePart: build/shape-table-view.chunk.d.ts#ShapeTablePart
@@ -6807,6 +6813,14 @@ interface ShapeTable {
   readonly faults: readonly ShapeTableFault[];
 }
 
+### build/charts/bundle.d.ts#ShapeTableCell
+interface ShapeTableCell {
+  readonly value: ShapeCell;
+  readonly column: ShapeTableColumn;
+  readonly row: ShapeTableRow;
+  readonly index: number;
+}
+
 ### build/charts/bundle.d.ts#ShapeTableColumn
 interface ShapeTableColumn {
   readonly field: string;
@@ -6842,12 +6856,17 @@ interface ShapeTableLook {
   readonly label?: string | undefined;
 }
 
+### build/charts/bundle.d.ts#ShapeTableNarrow
+type ShapeTableNarrow = "scroll" | "cards";
+
 ### build/charts/bundle.d.ts#ShapeTableOptions
 interface ShapeTableOptions {
   readonly shape: string;
   readonly data: unknown;
   readonly label: string;
   readonly cell?: ((value: ShapeCell, column: ShapeTableColumn) => string | undefined) | undefined;
+  readonly content?: ((cell: ShapeTableCell) => Node | undefined) | undefined;
+  readonly narrow?: ShapeTableNarrow | undefined;
   readonly read?: ((shape: string, data: unknown) => ShapeTable) | undefined;
   readonly words?: Partial<ShapeTableWords> | undefined;
   readonly selection?: ChartSelection<ShapeTableRow> | undefined;
@@ -6927,6 +6946,7 @@ interface TableProps {
   readonly label?: string | undefined;
   readonly sortable?: boolean | undefined;
   readonly filterable?: boolean | undefined;
+  readonly narrow?: ShapeTableNarrow | undefined;
 }
 
 ### build/charts/bundle.d.ts#TableRows
@@ -10569,7 +10589,7 @@ export declare const STEPPER_RECORD: {
 ### build/charts/catalog.d.ts#TABLE_RECORD
 export declare const TABLE_RECORD: {
   readonly id: "chart.table";
-  readonly version: "1.0.0";
+  readonly version: "1.1.0";
   readonly kind: "table";
   readonly places: readonly ["page"];
   readonly title: "Table";
@@ -10599,6 +10619,10 @@ export declare const TABLE_RECORD: {
         readonly type: "boolean";
         readonly description: "With true, a field above the table keeps only the rows with each word of the field.";
       };
+      readonly narrow: {
+        readonly enum: readonly ["scroll", "cards"];
+        readonly description: "The layout in a narrow box. With cards, each row is a card with the name of each column.";
+      };
     };
   };
   readonly actions: readonly [];
@@ -10616,6 +10640,8 @@ export declare const TABLE_RECORD: {
   readonly preview: {
     readonly props: {
       readonly label: "The builds of today";
+      readonly sortable: true;
+      readonly narrow: "cards";
     };
     readonly rows: {
       readonly rows: readonly [{
@@ -10647,6 +10673,17 @@ export declare const TABLE_RECORD: {
           readonly a: 1;
         }, {
           readonly a: 2;
+        }];
+      };
+    }, {
+      readonly props: {
+        readonly narrow: "cards";
+        readonly sortable: true;
+      };
+      readonly rows: {
+        readonly rows: readonly [{
+          readonly job: "A";
+          readonly minutes: 3;
         }];
       };
     }, {
@@ -10697,6 +10734,16 @@ export declare const TABLE_RECORD: {
         }];
       };
       readonly field: "/props/sortable";
+    }, {
+      readonly props: {
+        readonly narrow: "list";
+      };
+      readonly rows: {
+        readonly rows: readonly [{
+          readonly a: 1;
+        }];
+      };
+      readonly field: "/props/narrow";
     }, {
       readonly props: {
         readonly colour: "red";
@@ -11894,6 +11941,8 @@ interface ChartFormsOptions<Rows, Props, Input extends ChartFormsInput<Rows, Pro
   readonly form?: ChartForm | undefined;
   readonly label?: string | undefined;
   readonly cell?: ShapeTableOptions["cell"];
+  readonly content?: ShapeTableOptions["content"];
+  readonly narrow?: ShapeTableOptions["narrow"];
   readonly read?: ShapeTableOptions["read"];
   readonly words?: Partial<FormsWords> | undefined;
   readonly onForm?: ((form: ChartForm) => void) | undefined;
@@ -13614,6 +13663,7 @@ interface TableProps {
   readonly label?: string | undefined;
   readonly sortable?: boolean | undefined;
   readonly filterable?: boolean | undefined;
+  readonly narrow?: ShapeTableNarrow | undefined;
 }
 
 ### build/charts/table.d.ts#TableRows
@@ -17374,6 +17424,14 @@ interface ShapeTable {
   readonly faults: readonly ShapeTableFault[];
 }
 
+### build/shape-table-view.chunk.d.ts#ShapeTableCell
+interface ShapeTableCell {
+  readonly value: ShapeCell;
+  readonly column: ShapeTableColumn;
+  readonly row: ShapeTableRow;
+  readonly index: number;
+}
+
 ### build/shape-table-view.chunk.d.ts#ShapeTableColumn
 interface ShapeTableColumn {
   readonly field: string;
@@ -17409,12 +17467,17 @@ interface ShapeTableLook {
   readonly label?: string | undefined;
 }
 
+### build/shape-table-view.chunk.d.ts#ShapeTableNarrow
+type ShapeTableNarrow = "scroll" | "cards";
+
 ### build/shape-table-view.chunk.d.ts#ShapeTableOptions
 interface ShapeTableOptions {
   readonly shape: string;
   readonly data: unknown;
   readonly label: string;
   readonly cell?: ((value: ShapeCell, column: ShapeTableColumn) => string | undefined) | undefined;
+  readonly content?: ((cell: ShapeTableCell) => Node | undefined) | undefined;
+  readonly narrow?: ShapeTableNarrow | undefined;
   readonly read?: ((shape: string, data: unknown) => ShapeTable) | undefined;
   readonly words?: Partial<ShapeTableWords> | undefined;
   readonly selection?: ChartSelection<ShapeTableRow> | undefined;

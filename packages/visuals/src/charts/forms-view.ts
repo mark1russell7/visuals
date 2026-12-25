@@ -42,6 +42,10 @@ export interface ChartFormsOptions<Rows, Props, Input extends ChartFormsInput<Ro
   readonly label?: string | undefined;
   /** The text of a cell of the table, as `cell` of `createShapeTable`. */
   readonly cell?: ShapeTableOptions["cell"];
+  /** The content of a cell of the table, as `content` of `createShapeTable`. */
+  readonly content?: ShapeTableOptions["content"];
+  /** The layout of the table in a narrow box, as `narrow` of `createShapeTable`. */
+  readonly narrow?: ShapeTableOptions["narrow"];
   /** The tables of a shape that is not in the registry of splay, as `read` of `createShapeTable`. The table of such a shape has no selection. */
   readonly read?: ShapeTableOptions["read"];
   readonly words?: Partial<FormsWords> | undefined;
@@ -124,6 +128,8 @@ export function mountForms<Rows, Props, Input extends ChartFormsInput<Rows, Prop
         data,
         label: label(),
         cell: options.cell,
+        content: options.content,
+        narrow: options.narrow,
         read: options.read,
         sortable: true,
         filterable: true,

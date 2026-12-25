@@ -56,7 +56,7 @@ These records have one shape of rows each:
 | `chart.dots` | `mountDots` | `distribution` | One run each. `row` is the name of its row, and `open` makes it a ring. |
 | `chart.held` | `mountHeld` | `figures` | `value` is the held amount, and `need` is the need. |
 | `chart.ranges` | `mountRanges` | `options` | One card for each option. Each measure is a range from `lo` to `hi`. |
-| `chart.table` | `mountTable` | `table` | Records with any fields. The props `sortable` and `filterable` let a person sort and filter them. |
+| `chart.table` | `mountTable` | `table` | Records with any fields. The props `sortable` and `filterable` let a person sort and filter them. With the prop `narrow`, each row is a card on a phone. |
 | `chart.chips` | `mountChips` | `sequence` | `title` is the word of a chip, and `state` is its tone. |
 
 ## Install
@@ -2421,6 +2421,10 @@ view.setData({ ...data, edges: [] });
 - New data keeps the sort, the words of the filter and the place of the keyboard.
 - `shapeTableRows` gives the rows of one part in a sort and a filter, with no browser.
 - `mountTable` takes the same two options as the props `sortable` and `filterable`.
+- The option `content` gives the content of a cell. It is a node of the page, for example a link with a note, a chip or a button. The sort and the filter use the value and the text of the cell.
+- A click or a key in a link, a button or a field of a cell stays with that control. It does not select the row.
+- With `narrow: "cards"`, each row is a card in a box of 40rem or less. Each cell has the name of its column, and a screen reader still reads a table. `mountTable` has the prop `narrow` too.
+- `mountForms` takes `cell`, `content` and `narrow` for its table.
 - `SHAPE_TABLES` has the table of each shape. `shapeTableGaps` compares it with a registry of shapes, and it names each shape that has no table.
 - A column of the kind `link` shows a link in each cell. In the shape `table`, a field with records `{ href, text }` gives such a column.
 - A link has an `http:` or `https:` address, or a path or a fragment of the same site. Each other address stays as a text, with no link.

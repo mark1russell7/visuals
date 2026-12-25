@@ -42,6 +42,20 @@ export interface ShapeTableRow {
   readonly cells: readonly ShapeCell[];
 }
 
+/** A cell of the table, for a page that makes its content. `index` is the place of the row in the data of its part. */
+export interface ShapeTableCell {
+  readonly value: ShapeCell;
+  readonly column: ShapeTableColumn;
+  readonly row: ShapeTableRow;
+  readonly index: number;
+}
+
+/**
+ * The layout of a table in a box of 40rem or less. With `scroll`, a table that is wider than its box scrolls in the box.
+ * With `cards`, each row is a card, and each cell has the name of its column.
+ */
+export type ShapeTableNarrow = "scroll" | "cards";
+
 /** The options of the view of the table of a shape. */
 export interface ShapeTableOptions {
   /** The id of the shape of the data: a key of `SHAPE_TABLES`, or a shape that `read` knows. */
@@ -52,6 +66,14 @@ export interface ShapeTableOptions {
   readonly label: string;
   /** This function gives the text of a cell, for example with a unit or in a local time. With `undefined`, the cell has the text of `shapeCellText`. */
   readonly cell?: ((value: ShapeCell, column: ShapeTableColumn) => string | undefined) | undefined;
+  /**
+   * This function gives the content of a cell, for example a link with a note, a chip or a button. With `undefined`, the cell has its text.
+   * The sort and the filter use the value and the text of the cell, so `cell` gives the words that a person can find.
+   * A click or a key in a control of the content stays with the control, and it does not select the row.
+   */
+  readonly content?: ((cell: ShapeTableCell) => Node | undefined) | undefined;
+  /** The layout of the table in a narrow box. The default is `scroll`. */
+  readonly narrow?: ShapeTableNarrow | undefined;
   /** This function gives the tables of the data of a shape. The default is `tableOf`. Give a different one for a shape that is not in the registry of splay. */
   readonly read?: ((shape: string, data: unknown) => ShapeTable) | undefined;
   /** The words of the view. The default is `SHAPE_TABLE_WORDS`. */
@@ -87,11 +109,23 @@ export interface ShapeTableView {
   dispose(): void;
 }
 
-/** This function tells if an event of a row starts in a link of a cell. A link keeps its own click and its own Enter key. */
-const inLink = (event: Event): boolean => {
+/** The controls of a cell that Enter and Space use. */
+const BUTTONS = "button, summary, [role=button]";
+/** The fields of a cell. A field uses each key. */
+const FIELDS = "input, select, textarea, [contenteditable]";
+
+/** This function tells if an event of a row starts in an element of a cell that the selector gives. */
+const startsIn = (event: Event, selector: string): boolean => {
   const target = event.target as { closest?: (selector: string) => unknown } | null;
-  return typeof target?.closest === "function" && target.closest("a") !== null;
+  return typeof target?.closest === "function" && target.closest(selector) !== null;
 };
+
+/** This function tells if a control of a cell uses the click. The click then does not select the row. */
+const ownsClick = (event: Event): boolean => startsIn(event, `a, label, ${BUTTONS}, ${FIELDS}`);
+
+/** This function tells if a control of a cell uses the key. A link uses Enter, a button uses Enter and Space, and a field uses each key. */
+const ownsKey = (event: KeyboardEvent): boolean =>
+  startsIn(event, FIELDS) || (event.key === "Enter" && startsIn(event, `a, ${BUTTONS}`)) || (event.key === " " && startsIn(event, BUTTONS));
 
 /**
  * This function makes the table view of the data of a shape in a container of a page. The style sheet `@mark1russell7/visuals/charts.css` draws it.
@@ -105,11 +139,13 @@ export function createShapeTable(container: HTMLElement, options: ShapeTableOpti
   const { make } = chartElements(container.ownerDocument);
   const words: ShapeTableWords = { ...SHAPE_TABLE_WORDS, ...options.words };
   const { selection, read = tableOf } = options;
+  const cards = options.narrow === "cards";
   let { shape, label } = options;
   let table = read(shape, options.data);
 
   const element = make("div", "visuals-chart visuals-table");
   element.setAttribute("role", "group");
+  if (cards) element.setAttribute("data-narrow", "cards");
   const message = make("p", "visuals-table-message");
   const parts = make("div", "visuals-table-parts");
   const cellText = (value: ShapeCell, column: ShapeTableColumn): string => options.cell?.(value, column) ?? shapeCellText(value, column);
@@ -174,14 +210,14 @@ export function createShapeTable(container: HTMLElement, options: ShapeTableOpti
       if (event.shiftKey) event.preventDefault();
     });
     line.addEventListener("click", (event) => {
-      if (inLink(event)) return;
+      if (ownsClick(event)) return;
       // A person who marks a text to copy it does not pick its row.
       if (!event.shiftKey && line.ownerDocument.getSelection?.()?.isCollapsed === false) return;
       stopAt(row, true);
       pickKeys(shared.model, keys, event);
     });
     line.addEventListener("keydown", (event) => {
-      if (inLink(event) && event.key === "Enter") return;
+      if (ownsKey(event)) return;
       if (event.key === "Escape") shared.model.clear();
       const rows = shown.filter((item) => item.part === part);
       const at = rows.indexOf(row);
@@ -259,6 +295,11 @@ export function createShapeTable(container: HTMLElement, options: ShapeTableOpti
     return button;
   }
 
+  /** This function gives an element its role in a table. In the layout of the cards, a browser drops the roles that the tags give. */
+  function role(part: HTMLElement, name: string): void {
+    if (cards) part.setAttribute("role", name);
+  }
+
   /** This function makes the table of a part. The box of the table scrolls, and a keyboard can scroll it. */
   function makePart(part: ShapeTablePart): { readonly box: HTMLElement; readonly grid: Grid } {
     const head = (text: string, scope: "col" | "row", kind: string): HTMLTableCellElement => {
@@ -266,6 +307,7 @@ export function createShapeTable(container: HTMLElement, options: ShapeTableOpti
       cell.setAttribute("scope", scope);
       cell.setAttribute("data-kind", kind);
       cell.textContent = text;
+      role(cell, scope === "col" ? "columnheader" : "rowheader");
       return cell;
     };
     const caption = make("caption", "visuals-table-title");
@@ -285,25 +327,38 @@ export function createShapeTable(container: HTMLElement, options: ShapeTableOpti
     );
     const top = make("thead", "visuals-table-top");
     top.append(names);
+    role(names, "row");
+    role(top, "rowgroup");
     const body = make("tbody", "visuals-table-body");
-    const lines = part.rows.map((row, index): Line => {
+    role(body, "rowgroup");
+    const lines = part.rows.map((cells, index): Line => {
       const line = make("tr", "visuals-table-row");
-      const cells = part.columns.map((column, at) => {
-        const value = row[at] ?? null;
+      role(line, "row");
+      const row: ShapeTableRow = { part: part.name, cells };
+      const made = part.columns.map((column, at) => {
+        const value = cells[at] ?? null;
         const text = cellText(value, column);
         const cell = at === 0 ? head(text, "row", column.kind) : make("td", "visuals-table-cell");
-        if (at !== 0) cell.setAttribute("data-kind", column.kind);
-        if (isShapeLink(value)) cell.replaceChildren(makeLink(value, text));
+        if (at !== 0) {
+          cell.setAttribute("data-kind", column.kind);
+          role(cell, selection === undefined ? "cell" : "gridcell");
+          // The style sheet shows the name of the column in a card.
+          if (cards) cell.setAttribute("data-name", column.name);
+        }
+        const own = options.content?.({ value, column, row, index });
+        if (own !== undefined) cell.replaceChildren(own);
+        else if (isShapeLink(value)) cell.replaceChildren(makeLink(value, text));
         else cell.textContent = text;
         return cell;
       });
-      line.append(...cells);
-      const item: Line = { line, part: part.name, keys: selection?.keys({ part: part.name, cells: row }, index) ?? [] };
+      line.append(...made);
+      const item: Line = { line, part: part.name, keys: selection?.keys(row, index) ?? [] };
       if (selection !== undefined) connect(item, selection);
       return item;
     });
     const grid = make("table", "visuals-table-grid");
     grid.append(caption, top, body);
+    role(grid, "table");
     if (selection !== undefined) {
       grid.setAttribute("role", "grid");
       grid.setAttribute("aria-multiselectable", "true");

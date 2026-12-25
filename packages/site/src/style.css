@@ -900,6 +900,31 @@ button {
   margin-bottom: 0.75rem;
 }
 
+/* The step of a job in the table: its name, and a button that selects each job of the step. */
+.linked-step {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+
+.linked-step button {
+  min-height: 1.5rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.25rem;
+  background: transparent;
+  color: var(--link);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.linked-step button:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 1px;
+}
+
 /* The timeline is above the viewers that follow it, so each of them is low. A person then sees the window and its effect together. */
 .timeline {
   --chart-height: clamp(9rem, 22vh, 12rem);
