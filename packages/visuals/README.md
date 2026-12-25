@@ -30,6 +30,8 @@ The package has the entries and the five style sheets of this list:
 - The entry `/slabs` has a board of slabs as data, its probe, its views and its still picture as SVG. It does not need `three`.
 - The entry `/orbits` has the marks that move around a ball, and a title that rolls. It also needs `three`.
 - The entry `/gltf` gives a scene as a file of glTF 2.0, for a different 3D program. It also needs `three`.
+- The entry `/colors` gives the colors of a style sheet as plain values, and mixes two colors. It needs no browser, and it does not need `three`.
+- The entry `/dom` has the builder of the elements of a page, its theme and the start of its parts. It does not need `three`.
 - The entry `/charts` has the flat charts of a page. It does not need `three`. The charts are a fan for a forecast, lanes of work, a queue, range cards, a line chart, a bar chart and a heat map. It also has a dot plot of runs, a rollout of policies and the finish of a task graph. The last chart is a view of a graph or a tree.
 - Each chart has an entry of its own: `/charts/bars`, `/charts/dots`, `/charts/fan`, `/charts/graph`, `/charts/heat`, `/charts/lanes`, `/charts/line`, `/charts/queue`, `/charts/ranges` and `/charts/rhythm`. The entry `/charts/core` has their shared parts.
 - The entry `/charts/line-layers` has more marks for the line chart: areas, named times and the names of the lines. It also has the choice of the lines of the readout.
@@ -65,7 +67,7 @@ These records have one shape of rows each:
 npm install @mark1russell7/visuals three
 ```
 
-A package that uses only the entries `.`, `/marks`, `/capacity`, `/lens`, `/zoom`, `/tour`, `/scrubber`, `/graph`, `/graph/canvas`, `/graph/rhythm`, `/slabs` and `/charts` does not install `three`.
+A package does not install `three` when it uses only `.`, `/marks`, `/capacity`, `/lens`, `/zoom`, `/tour`, `/scrubber`, `/graph`, `/graph/canvas`, `/graph/rhythm`, `/slabs`, `/colors`, `/dom` and `/charts`.
 
 ## A stage
 
@@ -2911,6 +2913,63 @@ The default colors of the series follow the property `color-scheme` of the page.
 | `--chart-lane-height` | The height of one lane, for lanes with no `--chart-height`. | `10rem` |
 | `--chart-queue-rows` | The count of the rows of chips of a queue with no `--chart-height`. One row is 29 pixels high. | `4` |
 | `--chart-card-width` | The least width of a range card. The grid puts as many cards in a row as the page has space for. | `15rem` |
+
+## The colors of a style sheet
+
+A page has its colors in the custom properties of its style sheet. A 3D scene and a picture for a file need each color as a value.
+The entry `/colors` reads the same properties from the text of the sheet. It has no browser and no package.
+
+```ts
+import { mixed, pageColors, sheetReader } from "@mark1russell7/visuals/colors";
+
+const css = ':root { --ink: #16181d; --tone: var(--ink) } @media (prefers-color-scheme: dark) { :root { --ink: #f4f5f7 } }';
+const dark = pageColors(css, "dark");
+console.log(dark("var(--tone)")); // #f4f5f7
+console.log(mixed(dark("var(--tone)"), "#000000", 0.5));
+console.log(sheetReader(css, "dark")("var(--none)")); // undefined
+```
+
+| Function | What it gives |
+| --- | --- |
+| `pageColors(css, scheme, names?)` | A reader of the colors in the scheme `light` or `dark`. A value that the sheet does not have gives the grey `NO_COLOR`. |
+| `sheetReader(css, scheme, names?)` | The same reader, but a value that the sheet does not have gives `undefined`. A check of a sheet uses it. |
+| `sheetTokens(css, selector)` | The custom properties of the blocks of one selector. |
+| `mixed(a, b, part, strength?)` | The mix of two hexadecimal colors in linear light, as `Color.lerp` of three.js gives it. |
+| `lightOf`, `colorOfLight` | The three parts of the light of a color, and the color of three parts. |
+
+- The readers follow `var()` with its fallback, and `light-dark()`. A name that uses itself has no color.
+- The dark values are in a block with `prefers-color-scheme: dark`, or in `:root[data-theme="dark"]`. The reader does not use a block for the printer.
+- `names` gives more properties, for example the names that a chart uses. They win over the sheet.
+- The procedures `colors.sheet` and `colors.mix` of `@procedures/visuals` give the same values as typed calls.
+
+## The elements of a page
+
+The entry `/dom` has one builder for HTML and SVG, with no framework and no package. Its import uses no API of a browser, so a test in Node.js can import it.
+
+```ts
+import { h, s, themeButton, whenNear } from "@mark1russell7/visuals/dom";
+
+const dot = s("svg", { viewBox: "0 0 8 8", "aria-hidden": true }, s("circle", { cx: 4, cy: 4, r: 3 }));
+const card = h("section", { class: "card", on: { click: () => console.log("open") } }, h("h2", null, dot, "Jobs"));
+document.body.append(themeButton({ class: "quiet" }), card);
+whenNear(card, () => card.append("The chart starts here."));
+```
+
+| Function | What it does |
+| --- | --- |
+| `h`, `s`, `el` | They make an element of HTML, an element of SVG, or the one that the tag needs. |
+| `setAttrs`, `append`, `attrText` | They set the attributes and add the children by the rules below. |
+| `treeNode` | It makes the elements of a tree of plain data. |
+| `mounted` | It marks the root of a component with the id of its record. |
+| `whenNear` | It starts a part one time, when the part comes near the screen. |
+| `pressReady` | It operates a click that came before the page was ready, and measures the wait as `page.press.wait` in User Timing. |
+| `isDarkPage`, `watchTheme`, `themeButton` | They give the theme, tell each change of the theme, and make the button that changes it. |
+
+- The builder leaves out an attribute or a child that is `null`, `undefined` or `false`. A list of children becomes flat.
+- The value `true` gives an empty attribute. An `aria-` attribute gets the text `true`, because ARIA reads only that text.
+- `text` sets a plain text. `html` sets HTML with no check, so give it only a text that is safe.
+- A key `on<event>` with a function adds a listener. The key `on` takes a record of listeners.
+- The theme button keeps the choice under the key `theme` of the local storage. The option `key` changes it.
 
 ## The camera maths
 

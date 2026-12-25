@@ -152,6 +152,10 @@ const SCENE_BUDGETS: ReadonlyMap<string, number> = new Map([
   ["capacity", 76_200],
   // Measured: 40,936 bytes on 2026-12-22, with no doc comments. 40,936 × 1.1 = 45,030.
   ["capacity-stage", 45_100],
+  // Measured: 4,963 bytes on 2026-12-25, with no doc comments. 4,963 × 1.1 = 5,459.
+  ["colors", 5_500],
+  // Measured: 5,252 bytes on 2026-12-25, with no doc comments. 5,252 × 1.1 = 5,777.
+  ["dom", 5_800],
   // Measured: 25,213 bytes on 2026-12-23, with no doc comments. 25,213 × 1.1 = 27,734.
   ["graph/canvas", 27_800],
   // Measured: 73,264 bytes on 2026-12-24, with no doc comments. 73,264 × 1.1 = 80,591. Most of it is the painter, which `./graph` also has.
@@ -202,7 +206,7 @@ const SCENE_BUDGETS: ReadonlyMap<string, number> = new Map([
 ]);
 
 /** The entries outside the views that a page with no bundler loads from a CDN. They import no package. */
-const NO_PACKAGE: readonly string[] = ["floor", "catalog", "scenes/scrubber"];
+const NO_PACKAGE: readonly string[] = ["floor", "catalog", "colors", "dom", "scenes/scrubber"];
 
 /**
  * The comments of the built JavaScript. The `.js` files have no doc comments, so a page loads only code.
@@ -385,6 +389,8 @@ export default defineConfig([
       "src/charts/table.ts",
       "src/charts/timeline.ts",
       "src/catalog.ts",
+      "src/colors.ts",
+      "src/dom.ts",
       "src/scenes/capacity.ts",
       "src/scenes/floor.ts",
       "src/scenes/globe.ts",

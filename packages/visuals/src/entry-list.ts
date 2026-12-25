@@ -29,6 +29,8 @@ export const ENTRY_PARTS: Readonly<Record<string, string>> = {
   "./graph/rhythm": "the beats of a graph: a layer that a page puts on top of the picture of scene.graph, which no row has",
   "./labels": "the names of a stage, which each scene has as a prop",
   "./gltf": "the export of a scene as a file, which draws nothing",
+  "./colors": "the colors of a style sheet as plain values, which draws nothing",
+  "./dom": "the builder of the elements of a page, which each view of a page can use",
   "./catalog": "the records",
   "./charts": "each chart in one entry, for a page with a bundler",
   "./charts/bundle": "the bar chart, the line chart and the table view in one file: each has its record under its own entry",
