@@ -55,7 +55,7 @@ These records have one shape of rows each:
 | `chart.queue` | `mountQueue` | `categories` | One item each, in the order of service. `value` is its wait. |
 | `chart.rhythm` | `mountRhythm` | `categories` | One rhythm each. `value` is the count of its beats in one loop. |
 | `chart.fan` | `mountFan` | `time-series` | The series `p10`, `p50` and `p90` are quantiles. Each other series is a line. |
-| `chart.dots` | `mountDots` | `distribution` | One run each. `row` is the name of its row, and `open` makes it a ring. |
+| `chart.dots` | `mountDots` | `distribution` | One run each. `row` is the name of its row, `open` makes it a ring, `out` gives it a cross, and `href` makes it a link. |
 | `chart.held` | `mountHeld` | `figures` | `value` is the held amount, and `need` is the need. |
 | `chart.ranges` | `mountRanges` | `options` | One card for each option. Each measure is a range from `lo` to `hi`. |
 | `chart.table` | `mountTable` | `table` | Records with any fields. The props `sortable` and `filterable` let a person sort and filter them. With the prop `narrow`, each row is a card on a phone. |
@@ -1941,6 +1941,11 @@ chart.setData({ ...runs, dots: [...runs.dots, { row: 1, value: 8.5, label: "Run 
 - The chart calculates no statistic. The page gives the median, the band and the mark of each row.
 - The band is a range behind the dots, for example the range that a model predicts. The mark is one value, for example the value of a formula.
 - A dot with `open: true` is a ring. Use it for a run that does not count.
+- A dot with `out: true` is a run out of its band. It is a larger disc with a cross, so its kind is not only a color.
+- A dot with `href` is a link. A click follows it. The first tap of a finger shows the run, and the second tap follows the link.
+- On the slider, Enter follows the link of the chosen run. The readout has the link too.
+- With a `selection`, a click and Space select, and Enter follows the link. A run with no link keeps Enter for the selection.
+- An address that is not `http:`, `https:` or of the same site gives no link and a log record. The record does not have the address.
 - Dots that touch each other go to three lanes, so a person sees each run. The lane has no meaning.
 - With `tracks`, a row has a line for each kind of event, and each dot names its `track`.
 - The option `floor` gives the lowest value that the quantity can have. The axis does not start below it.
@@ -1950,7 +1955,20 @@ chart.setData({ ...runs, dots: [...runs.dots, { row: 1, value: 8.5, label: "Run 
 - The chart has an `input` of the type `range`. A keyboard and a screen reader go through the runs by row and by value.
 - `dotsTable` gives the runs as rows of texts, and `dotsPicture` gives the geometry with no browser.
 - The options `logger` and `telemetry` do the same as for a queue.
-- The procedure `charts.dots` of `@procedures/visuals` gives the text, the table, the picture and the faults as one JSON call.
+- The procedure `charts.dots` of `@procedures/visuals` gives the text, the table, the picture, the HTML text and the faults as one JSON call.
+
+A server or a build makes the chart with no browser. `dotsStill` gives it as HTML text, and the same style sheet draws it:
+
+```ts
+import { dotsStill } from "@mark1russell7/visuals/charts/dots";
+
+const html = dotsStill({ dots: [{ value: 2, href: "/runs/1" }, { value: 9, out: true }] }, { label: "The runs", width: 480 });
+html.startsWith('<div class="visuals-chart visuals-dots" role="group" aria-label="The runs"'); // => true
+```
+
+- A person sees the chart before a script starts, and also with no script. Each dot has its text, and each link operates.
+- `createDots` in the same container removes the still and puts the live chart in its place.
+- Each text of the data is escaped, so a name with a tag stays a text.
 
 ## Range cards
 
@@ -2960,6 +2978,7 @@ whenNear(card, () => card.append("The chart starts here."));
 | `h`, `s`, `el` | They make an element of HTML, an element of SVG, or the one that the tag needs. |
 | `setAttrs`, `append`, `attrText` | They set the attributes and add the children by the rules below. |
 | `treeNode` | It makes the elements of a tree of plain data. |
+| `treeMarkup` | It gives the HTML text of such a tree, for a server. It escapes each text, and it refuses a tag with raw text, for example `script`. |
 | `mounted` | It marks the root of a component with the id of its record. |
 | `whenNear` | It starts a part one time, when the part comes near the screen. |
 | `pressReady` | It operates a click that came before the page was ready, and measures the wait as `page.press.wait` in User Timing. |

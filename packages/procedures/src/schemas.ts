@@ -457,6 +457,8 @@ export interface DotsInput extends DotsAxisOptions {
   readonly dots: Dots;
   /** The width of the picture, in CSS pixels. Its height comes from the rows. With no width, the output has no picture. */
   readonly width?: number | undefined;
+  /** The name of the chart. With it, the output has the chart as HTML text for a page that a server makes. */
+  readonly label?: string | undefined;
 }
 
 /** The schema of the input of `charts.dots`. A dot with no row gives a fault in the output, not a refusal. */
@@ -476,10 +478,11 @@ export const dotsInputSchema: z.ZodType<DotsInput> = z
             }),
           )
           .optional(),
-        dots: z.array(z.object({ value: z.number(), row: z.number().optional(), label: z.string().optional(), track: z.number().optional(), open: z.boolean().optional() })),
+        dots: z.array(z.object({ value: z.number(), row: z.number().optional(), label: z.string().optional(), track: z.number().optional(), open: z.boolean().optional(), out: z.boolean().optional(), href: z.string().optional() })),
       })
       .strict(),
     width: z.number().positive().max(100_000).optional(),
+    label: z.string().min(1).optional(),
     values: z.object({ min: z.number().optional(), max: z.number().optional() }).strict().optional(),
     floor: z.number().optional(),
   })
@@ -491,6 +494,8 @@ export interface DotsOutput extends DotsTable {
   readonly text: string;
   /** The value of `dotsPicture` for the width of the input, or `null` with no width. */
   readonly picture: DotsPicture | null;
+  /** The value of `dotsStill`: the chart as HTML text, or `null` with no `label`. The style sheet `charts.css` draws it. */
+  readonly html: string | null;
   readonly faults: readonly DotsFault[];
 }
 
@@ -517,6 +522,7 @@ export const dotsOutputSchema: z.ZodType<DotsOutput> = z.object({
   head: z.array(z.string()),
   rows: z.array(z.array(z.string())),
   picture: dotsPictureSchema.nullable(),
+  html: z.string().nullable(),
   faults: z.array(z.object({ code: z.enum(DOTS_FAULT_CODES), part: z.string(), message: z.string() })),
 });
 

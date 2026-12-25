@@ -3,7 +3,7 @@ import { seedOf } from "@mark1russell7/rigor-generators";
 import { dagFinishOf, dagSpread } from "@mark1russell7/visuals/charts/dag";
 import { checkFan, fanPicture, fanReadout, fanTable, fanText, type Fan } from "@mark1russell7/visuals/charts/fan";
 import { checkLanes, laneCapacity, laneOver, laneStack, lanesHeads, lanesOfSpans, lanesPicture, lanesTable, lanesText, type Lanes } from "@mark1russell7/visuals/charts/lanes";
-import { checkDots, dotsFormat, dotsPicture, dotsTable, dotsText, type Dots } from "@mark1russell7/visuals/charts/dots";
+import { checkDots, dotsFormat, dotsPicture, dotsStill, dotsTable, dotsText, type Dots } from "@mark1russell7/visuals/charts/dots";
 import { checkQueue, queuePicture, queueTable, queueText, type Queue } from "@mark1russell7/visuals/charts/queue";
 import { checkRhythms, rhythmBeats, rhythmPicture, rhythmText, type Rhythms } from "@mark1russell7/visuals/charts/rhythm";
 import { flowModel, type FlowData } from "@mark1russell7/visuals/charts/flow";
@@ -105,7 +105,7 @@ const dotsArb: fc.Arbitrary<Dots> = fc
     median: fc.option(fc.integer({ min: 0, max: 90 }), { nil: undefined }),
     band: fc.option(fc.tuple(fc.integer({ min: 0, max: 50 }), fc.oneof({ weight: 9, arbitrary: fc.integer({ min: 50, max: 90 }) }, { weight: 1, arbitrary: fc.constant(-1) })), { nil: undefined }),
     dots: fc.array(
-      fc.record({ value: fc.double({ min: 0, max: 100, noNaN: true }), row: fc.oneof({ weight: 30, arbitrary: fc.integer({ min: 0, max: 1 }) }, { weight: 1, arbitrary: fc.constant(2) }), label: fc.constantFrom("Run 1", "Run 2"), open: fc.boolean() }, { requiredKeys: ["value"] }),
+      fc.record({ value: fc.double({ min: 0, max: 100, noNaN: true }), row: fc.oneof({ weight: 30, arbitrary: fc.integer({ min: 0, max: 1 }) }, { weight: 1, arbitrary: fc.constant(2) }), label: fc.constantFrom("Run 1", "Run 2"), open: fc.boolean(), out: fc.boolean(), href: fc.constantFrom("/runs/1", "javascript:x") }, { requiredKeys: ["value"] }),
       { maxLength: 12 },
     ),
   })
@@ -483,18 +483,18 @@ describe("the procedures of the charts", () => {
     const width = fc.option(fc.integer({ min: 200, max: 1200 }), { nil: undefined });
     const limits = fc.record({ values: fc.record({ min: fc.integer({ min: -20, max: 20 }), max: fc.integer({ min: 80, max: 200 }) }, { requiredKeys: [] }), floor: fc.constant(0) }, { requiredKeys: [] });
     await fc.assert(
-      fc.asyncProperty(dotsArb, width, limits, async (dots, wide, options) => {
-        const result = (await call("dots", { dots, width: wide, ...options })) as DotsOutput;
+      fc.asyncProperty(dotsArb, width, limits, fc.constantFrom(undefined, "Runs"), async (dots, wide, options, label) => {
+        const result = (await call("dots", { dots, width: wide, label, ...options })) as DotsOutput;
         const faults = checkDots(dots);
         if (faults.length > 0) {
           wrong += 1;
-          expect(result).toEqual({ text: "", head: [], rows: [], picture: null, faults });
+          expect(result).toEqual({ text: "", head: [], rows: [], picture: null, html: null, faults });
           return;
         }
         good += 1;
         const format = dotsFormat(dots, options);
         const { head, rows } = dotsTable(dots, format);
-        expect(asJson(result)).toEqual(asJson({ text: dotsText(dots, format), head, rows, picture: wide === undefined ? null : dotsPicture(dots, wide, options), faults: [] }));
+        expect(asJson(result)).toEqual(asJson({ text: dotsText(dots, format), head, rows, picture: wide === undefined ? null : dotsPicture(dots, wide, options), html: label === undefined ? null : dotsStill(dots, { label, width: wide, ...options }), faults: [] }));
       }),
       { seed: seedOf("procedures/charts.dots"), numRuns: 200 },
     );

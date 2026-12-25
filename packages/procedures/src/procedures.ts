@@ -3,7 +3,7 @@
  * A procedure has no effect, and the telemetry is in the wrapper only.
  */
 import { checkDag, criticalPath, dagFinishOf, dagKnee, dagSpread } from "@mark1russell7/visuals/charts/dag";
-import { checkDots, dotsFormat, dotsPicture, dotsTable, dotsText } from "@mark1russell7/visuals/charts/dots";
+import { checkDots, dotsFormat, dotsPicture, dotsStill, dotsTable, dotsText } from "@mark1russell7/visuals/charts/dots";
 import { checkHeat, heatOmissions, heatPicture, heatSet } from "@mark1russell7/visuals/charts/heat";
 import { flowModel } from "@mark1russell7/visuals/charts/flow";
 import { checkRollout, rolloutRows } from "@mark1russell7/visuals/charts/rollout";
@@ -183,20 +183,21 @@ export const chartsFan: AnyProcedure = createProcedure()
   .build();
 
 /** This function gives the output of `charts.dots`. Data with a fault gives only the faults of `checkDots`. */
-function dotsOutput({ dots, width, values, floor }: DotsInput): DotsOutput {
+function dotsOutput({ dots, width, label, values, floor }: DotsInput): DotsOutput {
   const faults = checkDots(dots);
-  if (faults.length > 0) return { text: "", head: [], rows: [], picture: null, faults };
+  if (faults.length > 0) return { text: "", head: [], rows: [], picture: null, html: null, faults };
   const options = { values, floor };
   const format = dotsFormat(dots, options);
-  return { text: dotsText(dots, format), ...dotsTable(dots, format), picture: width === undefined ? null : dotsPicture(dots, width, options), faults };
+  const html = label === undefined ? null : dotsStill(dots, { ...options, label, width });
+  return { text: dotsText(dots, format), ...dotsTable(dots, format), picture: width === undefined ? null : dotsPicture(dots, width, options), html, faults };
 }
 
-/** The procedure `charts.dots`: the text and the table of runs in rows on one axis, the picture for a width, and the faults. */
+/** The procedure `charts.dots`: the text and the table of runs in rows on one axis, and the faults. A width gives the picture, and a label gives the HTML text. */
 export const chartsDots: AnyProcedure = createProcedure()
   .path(["charts", "dots"])
   .input(dotsInputSchema)
   .output(dotsOutputSchema)
-  .meta({ description: "Give runs in rows on one axis: the text, one row of a table for each run, the picture for a width, and the faults", output: "json", effects: PURE_EFFECTS })
+  .meta({ description: "Give runs in rows on one axis: the text, one row of a table for each run, the picture for a width, the HTML text for a name, and the faults", output: "json", effects: PURE_EFFECTS })
   .handler(
     async (input: DotsInput): Promise<DotsOutput> =>
       observed(

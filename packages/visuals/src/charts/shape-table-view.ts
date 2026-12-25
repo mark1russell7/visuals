@@ -1,4 +1,5 @@
 import { chartElements, giveFocus, hasFocus, setAttribute as set, tabStop } from "./dom.ts";
+import { linkAttributes } from "./links.ts";
 import { PICK_KEYS, markSelected, pickKeys, selectedPart, type ChartSelection } from "./selection.ts";
 import { isShapeLink, shapeCellText, tableOf, type ShapeCell, type ShapeLink, type ShapeTable, type ShapeTableColumn, type ShapeTablePart } from "./shape-table-model.ts";
 import { nextShapeTableSort, shapeTableRows, type ShapeTableOrder, type ShapeTableSort } from "./shape-table-order.ts";
@@ -233,11 +234,7 @@ export function createShapeTable(container: HTMLElement, options: ShapeTableOpti
   /** This function makes the link of a cell. A link to an other site opens in a new tab, and it gives no access to this page. */
   function makeLink(link: ShapeLink, text: string): HTMLAnchorElement {
     const anchor = make("a", "visuals-table-link");
-    anchor.setAttribute("href", link.href);
-    if (/^https?:/i.test(link.href)) {
-      anchor.setAttribute("target", "_blank");
-      anchor.setAttribute("rel", "noopener noreferrer");
-    }
+    for (const [name, value] of Object.entries(linkAttributes(link.href))) anchor.setAttribute(name, value);
     anchor.textContent = text;
     return anchor;
   }

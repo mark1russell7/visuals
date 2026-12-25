@@ -41,7 +41,8 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   ["charts/dag", 46_700],
   // Measured: 42,610 bytes on 2026-12-22, with no doc comments. 42,610 × 1.1 = 46,871. The dot plot: its model, its view and `mountDots`.
   // Measured: 49,305 bytes on 2026-12-24, with no doc comments. 49,305 × 1.1 = 54,236. The view now has the shared selection of the viewers of a page.
-  ["charts/dots", 54_300],
+  // Measured: 58,238 bytes on 2026-12-25, with no doc comments. 58,238 × 1.1 = 64,062. A dot can be a link or have a cross, and `dotsStill` gives the chart as HTML text.
+  ["charts/dots", 64_100],
   // Measured: 25,752 bytes on 2026-12-12, with no doc comments. 25,752 × 1.1 = 28,327.
   // Measured: 45,434 bytes on 2026-12-21, with no doc comments. 45,434 × 1.1 = 49,977. The view now has `mountFan` for the catalog of splay, with the read of the rows, the axis of the time, a table of the values and a span and the metrics of each render.
   ["charts/fan", 50_000],
@@ -155,7 +156,8 @@ const SCENE_BUDGETS: ReadonlyMap<string, number> = new Map([
   // Measured: 4,963 bytes on 2026-12-25, with no doc comments. 4,963 × 1.1 = 5,459.
   ["colors", 5_500],
   // Measured: 5,252 bytes on 2026-12-25, with no doc comments. 5,252 × 1.1 = 5,777.
-  ["dom", 5_800],
+  // Measured: 7,275 bytes on 2026-12-25, with no doc comments. 7,275 × 1.1 = 8,003. The entry now has `treeMarkup`, with the escape of HTML text.
+  ["dom", 8_100],
   // Measured: 25,213 bytes on 2026-12-23, with no doc comments. 25,213 × 1.1 = 27,734.
   ["graph/canvas", 27_800],
   // Measured: 73,264 bytes on 2026-12-24, with no doc comments. 73,264 × 1.1 = 80,591. Most of it is the painter, which `./graph` also has.

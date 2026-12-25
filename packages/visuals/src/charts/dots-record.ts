@@ -1,11 +1,11 @@
 /**
  * The component record of the dot plot, for the entry `/catalog` of `@mark1russell7/splay`. It is plain data.
- * It accepts the shape `distribution`: each value is one run. The fields `row`, `label`, `track` and `open` of a value are optional.
+ * It accepts the shape `distribution`: each value is one run. The fields `row`, `label`, `track`, `open`, `out` and `href` of a value are optional.
  * The host serves the files of `build/` of this package below `/shared/visuals/`. A host with a different address changes `module.href`.
  */
 export const DOTS_RECORD = {
   id: "chart.dots",
-  version: "1.0.0",
+  version: "1.1.0",
   kind: "chart",
   places: ["page"],
   title: "Dot plot",
@@ -48,6 +48,7 @@ export const DOTS_RECORD = {
         properties: {
           dot: { type: "string", minLength: 1, description: "The name of a full dot." },
           open: { type: "string", minLength: 1, description: "The name of a ring." },
+          out: { type: "string", minLength: 1, description: "The name of a run out of its band." },
           median: { type: "string", minLength: 1, description: "The name of the median." },
           band: { type: "string", minLength: 1, description: "The name of the band." },
           mark: { type: "string", minLength: 1, description: "The name of the mark." },
@@ -93,7 +94,7 @@ export const DOTS_RECORD = {
         { row: "Long time-out", label: "Run 1", value: 4.6 },
         { row: "Long time-out", label: "Run 2", value: 5.1 },
         { row: "Long time-out", label: "Run 3", value: 5.3 },
-        { row: "Long time-out", label: "Run 4", value: 5.9 },
+        { row: "Long time-out", label: "Run 4", value: 6.8, out: true, href: "#run-4" },
       ],
     },
   },

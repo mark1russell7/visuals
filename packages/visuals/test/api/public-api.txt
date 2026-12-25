@@ -871,6 +871,7 @@ type DotsRowPicture: build/charts/dots.d.ts#DotsRowPicture
 type DotsRowProps: build/charts/dots.d.ts#DotsRowProps
 type DotsRunRow: build/charts/dots.d.ts#DotsRunRow
 type DotsRunRows: build/charts/dots.d.ts#DotsRunRows
+type DotsStillOptions: build/charts/dots.d.ts#DotsStillOptions
 type DotsTable: build/charts/dots.d.ts#DotsTable
 type DotsView: build/charts/dots.d.ts#DotsView
 type DotsWords: build/charts/dots.d.ts#DotsWords
@@ -1228,11 +1229,11 @@ type ShapeTableKind: build/shape-table-view.chunk.d.ts#ShapeTableKind
 type ShapeTableLook: build/shape-table-view.chunk.d.ts#ShapeTableLook
 type ShapeTableNarrow: build/shape-table-view.chunk.d.ts#ShapeTableNarrow
 type ShapeTableOptions: build/shape-table-view.chunk.d.ts#ShapeTableOptions
-type ShapeTableOrder: build/charts/table.d.ts#ShapeTableOrder
+type ShapeTableOrder: build/table.chunk.d.ts#ShapeTableOrder
 type ShapeTablePart: build/shape-table-view.chunk.d.ts#ShapeTablePart
 type ShapeTablePartSpec: build/shape-table-view.chunk.d.ts#ShapeTablePartSpec
 type ShapeTableRow: build/shape-table-view.chunk.d.ts#ShapeTableRow
-type ShapeTableSort: build/charts/table.d.ts#ShapeTableSort
+type ShapeTableSort: build/table.chunk.d.ts#ShapeTableSort
 type ShapeTableSpec: build/shape-table-view.chunk.d.ts#ShapeTableSpec
 type ShapeTableView: build/shape-table-view.chunk.d.ts#ShapeTableView
 type ShapeTableWords: build/shape-table-view.chunk.d.ts#ShapeTableWords
@@ -1253,10 +1254,10 @@ TIMELINE_INSET: build/charts/timeline.d.ts#TIMELINE_INSET
 TIMELINE_STEPS: build/charts/timeline.d.ts#TIMELINE_STEPS
 TIMELINE_WORDS: build/charts/timeline.d.ts#TIMELINE_WORDS
 TIME_LIMIT: build/line-model.chunk.d.ts#TIME_LIMIT
-type TableMount: build/charts/table.d.ts#TableMount
-type TableMountInput: build/charts/table.d.ts#TableMountInput
-type TableProps: build/charts/table.d.ts#TableProps
-type TableRows: build/charts/table.d.ts#TableRows
+type TableMount: build/table.chunk.d.ts#TableMount
+type TableMountInput: build/table.chunk.d.ts#TableMountInput
+type TableProps: build/table.chunk.d.ts#TableProps
+type TableRows: build/table.chunk.d.ts#TableRows
 type TickPlace: build/charts/stepper.d.ts#TickPlace
 type TickProcess: build/charts/stepper.d.ts#TickProcess
 type TimeAxis: build/line-model.chunk.d.ts#TimeAxis
@@ -1340,6 +1341,7 @@ dagFinishOf: build/charts/dag.d.ts#dagFinishOf
 dagKnee: build/charts/dag.d.ts#dagKnee
 dagSpread: build/charts/dag.d.ts#dagSpread
 dotAt: build/charts/dots.d.ts#dotAt
+dotHref: build/charts/dots.d.ts#dotHref
 dotsAxis: build/charts/dots.d.ts#dotsAxis
 dotsFormat: build/charts/dots.d.ts#dotsFormat
 dotsItemText: build/charts/dots.d.ts#dotsItemText
@@ -1349,6 +1351,7 @@ dotsOmissions: build/charts/dots.d.ts#dotsOmissions
 dotsOrder: build/charts/dots.d.ts#dotsOrder
 dotsPicture: build/charts/dots.d.ts#dotsPicture
 dotsRows: build/charts/dots.d.ts#dotsRows
+dotsStill: build/charts/dots.d.ts#dotsStill
 dotsTable: build/charts/dots.d.ts#dotsTable
 dotsText: build/charts/dots.d.ts#dotsText
 drawnReferences: build/log.chunk.d.ts#drawnReferences
@@ -1439,12 +1442,12 @@ mountRanges: build/charts/ranges.d.ts#mountRanges
 mountRhythm: build/charts/rhythm.d.ts#mountRhythm
 mountRollout: build/charts/rollout.d.ts#mountRollout
 mountStepper: build/charts/stepper.d.ts#mountStepper
-mountTable: build/charts/table.d.ts#mountTable
+mountTable: build/table.chunk.d.ts#mountTable
 mountTimeline: build/charts/timeline.d.ts#mountTimeline
 mountTree: build/charts/graph.d.ts#mountTree
 moveWindow: build/charts/timeline.d.ts#moveWindow
 nearestLine: build/charts/line-layers.d.ts#nearestLine
-nextShapeTableSort: build/charts/table.d.ts#nextShapeTableSort
+nextShapeTableSort: build/table.chunk.d.ts#nextShapeTableSort
 niceAxis: build/axis.chunk.d.ts#niceAxis
 noLine: build/charts/line-layers.d.ts#noLine
 plotOf: build/frame.chunk.d.ts#plotOf
@@ -1487,10 +1490,10 @@ rolloutRows: build/charts/rollout.d.ts#rolloutRows
 rowsInWindow: build/charts/timeline.d.ts#rowsInWindow
 seriesNames: build/charts/line-layers.d.ts#seriesNames
 shapeCellText: build/shape-table-view.chunk.d.ts#shapeCellText
-shapeLinkHref: build/shape-table-view.chunk.d.ts#shapeLinkHref
+shapeLinkHref: build/table.chunk.d.ts#shapeLinkHref
 shapeLinkOf: build/shape-table-view.chunk.d.ts#shapeLinkOf
 shapeTableGaps: build/shape-table-view.chunk.d.ts#shapeTableGaps
-shapeTableRows: build/charts/table.d.ts#shapeTableRows
+shapeTableRows: build/table.chunk.d.ts#shapeTableRows
 shapeTimes: build/charts/timeline.d.ts#shapeTimes
 spanCounts: build/charts/timeline.d.ts#spanCounts
 tableOf: build/shape-table-view.chunk.d.ts#tableOf
@@ -1931,6 +1934,7 @@ type DotsRowPicture: build/charts/dots.d.ts#DotsRowPicture
 type DotsRowProps: build/charts/dots.d.ts#DotsRowProps
 type DotsRunRow: build/charts/dots.d.ts#DotsRunRow
 type DotsRunRows: build/charts/dots.d.ts#DotsRunRows
+type DotsStillOptions: build/charts/dots.d.ts#DotsStillOptions
 type DotsTable: build/charts/dots.d.ts#DotsTable
 type DotsView: build/charts/dots.d.ts#DotsView
 type DotsWords: build/charts/dots.d.ts#DotsWords
@@ -1941,6 +1945,7 @@ checkDots: build/charts/dots.d.ts#checkDots
 createDots: build/charts/dots.d.ts#createDots
 createSelection: build/selection.chunk.d.ts#createSelection
 dotAt: build/charts/dots.d.ts#dotAt
+dotHref: build/charts/dots.d.ts#dotHref
 dotsAxis: build/charts/dots.d.ts#dotsAxis
 dotsFormat: build/charts/dots.d.ts#dotsFormat
 dotsItemText: build/charts/dots.d.ts#dotsItemText
@@ -1950,6 +1955,7 @@ dotsOmissions: build/charts/dots.d.ts#dotsOmissions
 dotsOrder: build/charts/dots.d.ts#dotsOrder
 dotsPicture: build/charts/dots.d.ts#dotsPicture
 dotsRows: build/charts/dots.d.ts#dotsRows
+dotsStill: build/charts/dots.d.ts#dotsStill
 dotsTable: build/charts/dots.d.ts#dotsTable
 dotsText: build/charts/dots.d.ts#dotsText
 mountDots: build/charts/dots.d.ts#mountDots
@@ -2634,28 +2640,28 @@ type ShapeTableKind: build/shape-table-view.chunk.d.ts#ShapeTableKind
 type ShapeTableLook: build/shape-table-view.chunk.d.ts#ShapeTableLook
 type ShapeTableNarrow: build/shape-table-view.chunk.d.ts#ShapeTableNarrow
 type ShapeTableOptions: build/shape-table-view.chunk.d.ts#ShapeTableOptions
-type ShapeTableOrder: build/charts/table.d.ts#ShapeTableOrder
+type ShapeTableOrder: build/table.chunk.d.ts#ShapeTableOrder
 type ShapeTablePart: build/shape-table-view.chunk.d.ts#ShapeTablePart
 type ShapeTablePartSpec: build/shape-table-view.chunk.d.ts#ShapeTablePartSpec
 type ShapeTableRow: build/shape-table-view.chunk.d.ts#ShapeTableRow
-type ShapeTableSort: build/charts/table.d.ts#ShapeTableSort
+type ShapeTableSort: build/table.chunk.d.ts#ShapeTableSort
 type ShapeTableSpec: build/shape-table-view.chunk.d.ts#ShapeTableSpec
 type ShapeTableView: build/shape-table-view.chunk.d.ts#ShapeTableView
 type ShapeTableWords: build/shape-table-view.chunk.d.ts#ShapeTableWords
-type TableMount: build/charts/table.d.ts#TableMount
-type TableMountInput: build/charts/table.d.ts#TableMountInput
-type TableProps: build/charts/table.d.ts#TableProps
-type TableRows: build/charts/table.d.ts#TableRows
+type TableMount: build/table.chunk.d.ts#TableMount
+type TableMountInput: build/table.chunk.d.ts#TableMountInput
+type TableProps: build/table.chunk.d.ts#TableProps
+type TableRows: build/table.chunk.d.ts#TableRows
 createSelection: build/selection.chunk.d.ts#createSelection
 createShapeTable: build/shape-table-view.chunk.d.ts#createShapeTable
 isShapeLink: build/shape-table-view.chunk.d.ts#isShapeLink
-mountTable: build/charts/table.d.ts#mountTable
-nextShapeTableSort: build/charts/table.d.ts#nextShapeTableSort
+mountTable: build/table.chunk.d.ts#mountTable
+nextShapeTableSort: build/table.chunk.d.ts#nextShapeTableSort
 shapeCellText: build/shape-table-view.chunk.d.ts#shapeCellText
-shapeLinkHref: build/shape-table-view.chunk.d.ts#shapeLinkHref
+shapeLinkHref: build/table.chunk.d.ts#shapeLinkHref
 shapeLinkOf: build/shape-table-view.chunk.d.ts#shapeLinkOf
 shapeTableGaps: build/shape-table-view.chunk.d.ts#shapeTableGaps
-shapeTableRows: build/charts/table.d.ts#shapeTableRows
+shapeTableRows: build/table.chunk.d.ts#shapeTableRows
 tableOf: build/shape-table-view.chunk.d.ts#tableOf
 
 ## ./charts/timeline (build/charts/timeline.d.ts): names
@@ -2877,6 +2883,7 @@ pressReady: build/dom.d.ts#pressReady
 s: build/dom.d.ts#s
 setAttrs: build/dom.d.ts#setAttrs
 themeButton: build/dom.d.ts#themeButton
+treeMarkup: build/dom.d.ts#treeMarkup
 treeNode: build/dom.d.ts#treeNode
 watchTheme: build/dom.d.ts#watchTheme
 whenNear: build/dom.d.ts#whenNear
@@ -7886,7 +7893,7 @@ export declare const DAG_RECORD: {
 ### build/charts/catalog.d.ts#DOTS_RECORD
 export declare const DOTS_RECORD: {
   readonly id: "chart.dots";
-  readonly version: "1.0.0";
+  readonly version: "1.1.0";
   readonly kind: "chart";
   readonly places: readonly ["page"];
   readonly title: "Dot plot";
@@ -7977,6 +7984,11 @@ export declare const DOTS_RECORD: {
             readonly type: "string";
             readonly minLength: 1;
             readonly description: "The name of a ring.";
+          };
+          readonly out: {
+            readonly type: "string";
+            readonly minLength: 1;
+            readonly description: "The name of a run out of its band.";
           };
           readonly median: {
             readonly type: "string";
@@ -8091,7 +8103,9 @@ export declare const DOTS_RECORD: {
       }, {
         readonly row: "Long time-out";
         readonly label: "Run 4";
-        readonly value: 5.9;
+        readonly value: 6.8;
+        readonly out: true;
+        readonly href: "#run-4";
       }];
     };
   };
@@ -11315,6 +11329,7 @@ export declare const DOTS_INSET: ChartInset;
 ### build/charts/dots.d.ts#DOTS_SIZES
 export declare const DOTS_SIZES: {
   readonly dot: number;
+  readonly out: number;
   readonly head: number;
   readonly row: number;
   readonly after: number;
@@ -11361,6 +11376,8 @@ interface DotsItem {
   readonly label?: string | undefined;
   readonly track?: number | undefined;
   readonly open?: boolean | undefined;
+  readonly out?: boolean | undefined;
+  readonly href?: string | undefined;
 }
 
 ### build/charts/dots.d.ts#DotsItemTexts
@@ -11421,7 +11438,7 @@ interface DotsProps {
   readonly min?: number | undefined;
   readonly max?: number | undefined;
   readonly rows?: readonly DotsRowProps[] | undefined;
-  readonly words?: Partial<Pick<DotsWords, "dot" | "open" | "median" | "band" | "mark">> | undefined;
+  readonly words?: Partial<Pick<DotsWords, "dot" | "open" | "out" | "median" | "band" | "mark">> | undefined;
 }
 
 ### build/charts/dots.d.ts#DotsRow
@@ -11466,11 +11483,21 @@ interface DotsRunRow {
   readonly label?: string | undefined;
   readonly track?: number | undefined;
   readonly open?: boolean | undefined;
+  readonly out?: boolean | undefined;
+  readonly href?: string | undefined;
 }
 
 ### build/charts/dots.d.ts#DotsRunRows
 interface DotsRunRows {
   readonly values: readonly DotsRunRow[];
+}
+
+### build/charts/dots.d.ts#DotsStillOptions
+interface DotsStillOptions extends DotsAxisOptions {
+  readonly label: string;
+  readonly width?: number | undefined;
+  readonly format?: DotsFormat | undefined;
+  readonly words?: Partial<DotsWords> | undefined;
 }
 
 ### build/charts/dots.d.ts#DotsTable
@@ -11494,6 +11521,8 @@ interface DotsView {
 interface DotsWords extends ChartWords {
   readonly dot: string;
   readonly open: string;
+  readonly out: string;
+  readonly link: string;
   readonly median: string;
   readonly band: string;
   readonly mark: string;
@@ -11513,6 +11542,9 @@ export declare function createDots(container: HTMLElement, options: DotsOptions)
 
 ### build/charts/dots.d.ts#dotAt
 export declare function dotAt(picture: DotsPicture, point: Point): number | undefined;
+
+### build/charts/dots.d.ts#dotHref
+export declare const dotHref: (dot: Pick<DotsItem, "href">) => string | undefined;
 
 ### build/charts/dots.d.ts#dotsAxis
 export declare function dotsAxis(data: Dots, count?: number, options?: DotsAxisOptions): ChartAxis;
@@ -11542,6 +11574,9 @@ export declare function dotsPicture(data: Dots, width: number, options?: DotsAxi
 
 ### build/charts/dots.d.ts#dotsRows
 export declare const dotsRows: (data: Dots) => readonly DotsRow[];
+
+### build/charts/dots.d.ts#dotsStill
+export declare function dotsStill(data: Dots, options: DotsStillOptions): string;
 
 ### build/charts/dots.d.ts#dotsTable
 export declare function dotsTable(data: Dots, format?: DotsFormat, words?: DotsWords): DotsTable;
@@ -13678,46 +13713,6 @@ export declare function tickForward<S>(process: TickProcess<S>, place: TickPlace
 ### build/charts/stepper.d.ts#tickStart
 export declare function tickStart<S>(process: TickProcess<S>): TickPlace<S>;
 
-### build/charts/table.d.ts#ShapeTableOrder
-interface ShapeTableOrder {
-  readonly sort?: ShapeTableSort | undefined;
-  readonly filter?: string | undefined;
-}
-
-### build/charts/table.d.ts#ShapeTableSort
-interface ShapeTableSort {
-  readonly field: string;
-  readonly descending?: boolean | undefined;
-}
-
-### build/charts/table.d.ts#TableMount
-type TableMount = ChartMount<TableRows, TableProps>;
-
-### build/charts/table.d.ts#TableMountInput
-type TableMountInput = ChartMountInput<TableProps, TableRows>;
-
-### build/charts/table.d.ts#TableProps
-interface TableProps {
-  readonly label?: string | undefined;
-  readonly sortable?: boolean | undefined;
-  readonly filterable?: boolean | undefined;
-  readonly narrow?: ShapeTableNarrow | undefined;
-}
-
-### build/charts/table.d.ts#TableRows
-interface TableRows {
-  readonly rows: readonly Readonly<Record<string, unknown>>[];
-}
-
-### build/charts/table.d.ts#mountTable
-export declare function mountTable(element: HTMLElement, input: TableMountInput): TableMount;
-
-### build/charts/table.d.ts#nextShapeTableSort
-export declare function nextShapeTableSort(sort: ShapeTableSort | undefined, field: string): ShapeTableSort | undefined;
-
-### build/charts/table.d.ts#shapeTableRows
-export declare function shapeTableRows(part: ShapeTablePart, order?: ShapeTableOrder, text?: (cell: ShapeCell, column: ShapeTableColumn) => string): readonly number[];
-
 ### build/charts/timeline.d.ts#RowTimes
 interface RowTimes {
   readonly part: string;
@@ -14039,6 +14034,9 @@ export declare function setAttrs(node: Element, attrs: Attrs): void;
 
 ### build/dom.d.ts#themeButton
 export declare function themeButton(options?: ThemeButtonOptions): HTMLElement;
+
+### build/dom.d.ts#treeMarkup
+export declare function treeMarkup(tree: DomTree | string, inPicture?: boolean): string;
 
 ### build/dom.d.ts#treeNode
 export declare function treeNode(tree: DomTree | string, tagOf?: (tag: string) => string, inPicture?: boolean): Node;
@@ -17683,9 +17681,6 @@ declare const isShapeLink: (cell: ShapeCell) => cell is ShapeLink;
 ### build/shape-table-view.chunk.d.ts#shapeCellText
 declare function shapeCellText(cell: ShapeCell, column: ShapeTableColumn): string;
 
-### build/shape-table-view.chunk.d.ts#shapeLinkHref
-declare function shapeLinkHref(value: unknown): string | undefined;
-
 ### build/shape-table-view.chunk.d.ts#shapeLinkOf
 declare function shapeLinkOf(value: unknown): ShapeLink | undefined;
 
@@ -18093,6 +18088,49 @@ declare function drawStill<B extends SlabBox>(board: SlabBoard<B>, angles: ViewA
 
 ### build/still.chunk.d.ts#stillStyle
 declare function stillStyle(colors: StillColors, motion?: boolean): string;
+
+### build/table.chunk.d.ts#ShapeTableOrder
+interface ShapeTableOrder {
+  readonly sort?: ShapeTableSort | undefined;
+  readonly filter?: string | undefined;
+}
+
+### build/table.chunk.d.ts#ShapeTableSort
+interface ShapeTableSort {
+  readonly field: string;
+  readonly descending?: boolean | undefined;
+}
+
+### build/table.chunk.d.ts#TableMount
+type TableMount = ChartMount<TableRows, TableProps>;
+
+### build/table.chunk.d.ts#TableMountInput
+type TableMountInput = ChartMountInput<TableProps, TableRows>;
+
+### build/table.chunk.d.ts#TableProps
+interface TableProps {
+  readonly label?: string | undefined;
+  readonly sortable?: boolean | undefined;
+  readonly filterable?: boolean | undefined;
+  readonly narrow?: ShapeTableNarrow | undefined;
+}
+
+### build/table.chunk.d.ts#TableRows
+interface TableRows {
+  readonly rows: readonly Readonly<Record<string, unknown>>[];
+}
+
+### build/table.chunk.d.ts#mountTable
+declare function mountTable(element: HTMLElement, input: TableMountInput): TableMount;
+
+### build/table.chunk.d.ts#nextShapeTableSort
+declare function nextShapeTableSort(sort: ShapeTableSort | undefined, field: string): ShapeTableSort | undefined;
+
+### build/table.chunk.d.ts#shapeLinkHref
+declare function shapeLinkHref(value: unknown): string | undefined;
+
+### build/table.chunk.d.ts#shapeTableRows
+declare function shapeTableRows(part: ShapeTablePart, order?: ShapeTableOrder, text?: (cell: ShapeCell, column: ShapeTableColumn) => string): readonly number[];
 
 ### build/telemetry.chunk.d.ts#CHART_METRICS
 declare const CHART_METRICS: {

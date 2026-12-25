@@ -788,6 +788,40 @@
   stroke-width: 1.5px;
 }
 
+/* A run out of its band is a larger disc with a cross, so its kind is not only a color. */
+.visuals-dots-dot[data-out] {
+  fill: var(--_critical);
+  stroke: var(--_surface);
+  stroke-width: 1px;
+}
+
+.visuals-dots-dot > path {
+  fill: none;
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+}
+
+/* An open run out of its band has the cross in a ring. */
+.visuals-dots-dot[data-out][data-open] {
+  fill: var(--_surface);
+  stroke: var(--_critical);
+  stroke-width: 1.5px;
+}
+
+.visuals-dots-link {
+  cursor: pointer;
+}
+
+.visuals-dots-link:focus-visible {
+  outline: 2px solid var(--_focus);
+  outline-offset: 2px;
+}
+
+/* A picture of a server does not know the width of the page. It becomes smaller with its page, and keeps its shape. */
+.visuals-dots[data-still] .visuals-dots-picture {
+  height: auto;
+}
+
 .visuals-dots-ring {
   fill: none;
   stroke: var(--_ink);
@@ -2118,6 +2152,11 @@
   }
 
   .visuals-dots-dot {
+    fill: CanvasText;
+    stroke: Canvas;
+  }
+
+  .visuals-dots-dot[data-out] {
     fill: CanvasText;
     stroke: Canvas;
   }

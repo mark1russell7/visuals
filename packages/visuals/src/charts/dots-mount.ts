@@ -17,6 +17,10 @@ export interface DotsRunRow {
   readonly track?: number | undefined;
   /** With `true`, the run is a ring. */
   readonly open?: boolean | undefined;
+  /** With `true`, the run is out of its band, and its dot has a cross. */
+  readonly out?: boolean | undefined;
+  /** The address of the page of the run. The dot is then a link. */
+  readonly href?: string | undefined;
 }
 
 /** The rows of the dot plot: data of the shape `distribution`. Each value is one run. */
@@ -51,7 +55,7 @@ export interface DotsProps {
   /** The rows with a parameter, in the order of the picture. A row that only a run names comes after them. */
   readonly rows?: readonly DotsRowProps[] | undefined;
   /** The names of the parts in the legend. */
-  readonly words?: Partial<Pick<DotsWords, "dot" | "open" | "median" | "band" | "mark">> | undefined;
+  readonly words?: Partial<Pick<DotsWords, "dot" | "open" | "out" | "median" | "band" | "mark">> | undefined;
 }
 
 /** The payload of the event `pick` of a dot plot: the place, the row and the value of the chosen run. Each is `null` when a person leaves the chart. */
@@ -97,7 +101,7 @@ function dotsOf(rows: unknown, props: DotsProps | null | undefined): { readonly 
       names.set(name, row);
       given.push({ name });
     }
-    return { value: numberOf(run, "value") ?? Number.NaN, row, label: textOf(run, "label"), track: numberOf(run, "track"), open: fieldOf(run, "open") === true };
+    return { value: numberOf(run, "value") ?? Number.NaN, row, label: textOf(run, "label"), track: numberOf(run, "track"), open: fieldOf(run, "open") === true, out: fieldOf(run, "out") === true, href: textOf(run, "href") };
   });
   return { data: { rows: given, dots }, faults };
 }

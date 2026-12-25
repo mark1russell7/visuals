@@ -68,6 +68,10 @@ export class FakeElement extends EventTarget {
     Object.assign(this.ownerDocument, { activeElement: this });
     this.dispatchEvent(new Event("focus"));
   }
+  /** This function does a click of a program, as a browser does for an HTML element. */
+  click(): void {
+    this.dispatchEvent(new Event("click"));
+  }
   /** This function gives each element below this element that has a class. */
   all(name: string): FakeElement[] {
     const below = this.children.filter((child): child is FakeElement => typeof child !== "string");
