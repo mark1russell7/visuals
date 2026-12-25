@@ -90,13 +90,13 @@ export interface CapacityPictureInput extends CapacityTextInput {
 }
 
 /** A color of a picture. A character that ends a rule of CSS gives a refusal, so no picture has a text that is not safe. */
-const color = z.string().regex(/^[^<>{};&"'\\]+$/u);
+export const colorSchema: z.ZodType<string> = z.string().regex(/^[^<>{};&"'\\]+$/u);
 
 /** The schema of the input of `capacity.picture`. */
 export const capacityPictureInputSchema: z.ZodType<CapacityPictureInput> = z
   .object({
     marks: z.array(capacityMarkSchema).max(CAPACITY_MAX_PICTURES),
-    colors: z.object({ levels: z.object({ unknown: color, ok: color, near: color, over: color }).strict(), held: color, free: color, track: color, accent: color }).strict(),
+    colors: z.object({ levels: z.object({ unknown: colorSchema, ok: colorSchema, near: colorSchema, over: colorSchema }).strict(), held: colorSchema, free: colorSchema, track: colorSchema, accent: colorSchema }).strict(),
     time: z.number().optional(),
     width: z.number().optional(),
     widest: z.number().optional(),

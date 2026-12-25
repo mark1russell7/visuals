@@ -26,3 +26,28 @@ export function screenPoint(point: Point3, view: ArrayLike<number>, projection: 
     y: ((1 - row(projection, 1, x, y, z, w) / depth) / 2) * height,
   };
 }
+
+/** A circle in a picture, in CSS pixels. */
+export interface ScreenCircle {
+  readonly center: Point;
+  readonly radius: number;
+}
+
+/**
+ * This function gives a circle around the points of a picture, for example around the marks of one group.
+ * Its center is the middle of the box of the points, and each point is in the circle. `pad` is the free space between the farthest point and the circle.
+ * It is not the smallest circle, but it moves smoothly with the points. With no point, the function gives `undefined`.
+ */
+export function circleAround(points: readonly Point[], pad: number = 0): ScreenCircle | undefined {
+  if (points.length === 0) return undefined;
+  let [left, right, top, bottom] = [Infinity, -Infinity, Infinity, -Infinity];
+  for (const { x, y } of points) {
+    left = Math.min(left, x);
+    right = Math.max(right, x);
+    top = Math.min(top, y);
+    bottom = Math.max(bottom, y);
+  }
+  const center = { x: (left + right) / 2, y: (top + bottom) / 2 };
+  const reach = points.reduce((far, point) => Math.max(far, Math.hypot(point.x - center.x, point.y - center.y)), 0);
+  return { center, radius: reach + pad };
+}

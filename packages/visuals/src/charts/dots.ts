@@ -1,4 +1,5 @@
 // The entry `./charts/dots`: the dot plot, and no other chart. A page that shows only the runs of a measurement loads this entry.
+export { dotsStill, type DotsStillOptions } from "./dots-draw.ts";
 export {
   DOTS_FAULT_CODES,
   DOTS_INSET,
@@ -7,6 +8,7 @@ export {
   DOTS_WORDS,
   checkDots,
   dotAt,
+  dotHref,
   dotsAxis,
   dotsFormat,
   dotsItemText,

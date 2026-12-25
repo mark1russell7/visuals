@@ -12,6 +12,8 @@ export { ORBITS_SCENE_RECORD } from "./scenes/orbits-record.ts";
 export { SCRUBBER_SCENE_RECORD } from "./scenes/scrubber-record.ts";
 export { SLABS_SCENE_RECORD } from "./scenes/slabs-record.ts";
 export { STAGE_SCENE_RECORD } from "./scenes/stage-record.ts";
+export { TERRAIN_SCENE_RECORD } from "./scenes/terrain-record.ts";
+export { WORK_GRAPH_SCENE_RECORD } from "./scenes/work-graph-record.ts";
 export { checkScene, SCENE_SHAPES } from "./scenes/shapes.ts";
 export type { SceneField, ScenePart, SceneShape } from "./scenes/shapes/fields.ts";
 export type { SceneFault } from "./scenes/rows.ts";

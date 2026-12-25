@@ -3,7 +3,7 @@ import type { ChartSize } from "./frame.ts";
 const SVG = "http://www.w3.org/2000/svg";
 
 /** The box of the sign of a part in a legend and in a readout. */
-const KEY_BOX = "0 0 16 10";
+export const KEY_BOX = "0 0 16 10";
 
 /** The line of a sign. */
 export const KEY_LINE = "M1 5H15";

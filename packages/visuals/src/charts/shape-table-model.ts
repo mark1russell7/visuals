@@ -6,6 +6,9 @@
  */
 import { fieldOf, isRecord, type Fields } from "@mark1russell7/optional/read";
 import { instantOf } from "./instant.ts";
+import { shapeLinkHref } from "./links.ts";
+
+export { shapeLinkHref } from "./links.ts";
 
 /**
  * The kind of the values of a column. The kind `value` is for a column of records with any fields: its values have more than one kind.
@@ -197,28 +200,6 @@ export function shapeTableGaps(shapes: readonly ShapeRecord[]): readonly string[
 }
 
 const isPoint = (value: unknown): value is ShapePoint => isRecord(value) && Number.isFinite(value["lat"]) && Number.isFinite(value["lon"]);
-
-/** A path or a fragment of the same site: it starts with one `/`, or with `#`, `?` or `./`. A start of `//` is the address of an other site. */
-const SAME_SITE = /^(\/(?!\/)|#|\?|\.\/)/;
-
-/** A backslash, a space or a control character. A browser reads `/\` and `/<tab>/` as `//`, the start of the address of an other site. */
-const UNSAFE = /[\\\s\u0000-\u001f\u007f]/;
-
-/**
- * This function gives the address of a link, or `undefined` when a page cannot open it safely.
- * It keeps an `http:` or `https:` address, and a path or a fragment of the same site. It refuses each other scheme, for example `javascript:` and `data:`.
- */
-export function shapeLinkHref(value: unknown): string | undefined {
-  if (typeof value !== "string") return undefined;
-  const text = value.trim();
-  if (SAME_SITE.test(text)) return UNSAFE.test(text) ? undefined : text;
-  if (!/^https?:\/\//i.test(text)) return undefined;
-  try {
-    return new URL(text).href;
-  } catch {
-    return undefined;
-  }
-}
 
 /**
  * This function reads a link: a text with an address, or a record with the field `href` and an optional field `text`. A record with no text gets its address as its text.

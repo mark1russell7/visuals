@@ -3,7 +3,7 @@
   "name": "@procedures/visuals",
   "version": "0.0.0",
   "private": true,
-  "description": "The data of the charts of @mark1russell7/visuals as procedures: charts.table, charts.line, charts.lanes, charts.workLanes, charts.fan, charts.queue, charts.rhythm, charts.heat, charts.rollout, charts.dag, charts.dagSpread, charts.dots, charts.flow, charts.held, charts.fit, charts.window, camera.move, capacity.check, capacity.picture, capacity.text, colors.sheet, colors.mix, graph.rhythm, lens.coverage, lens.states, tokens.check, tokens.place, tour.check and zoom.boxes as typed JSON calls, with a span, metrics and a log record for each call.",
+  "description": "The data of the charts of @mark1russell7/visuals as procedures: charts.table, charts.line, charts.lanes, charts.workLanes, charts.fan, charts.queue, charts.rhythm, charts.heat, charts.rollout, charts.dag, charts.dagSpread, charts.dots, charts.flow, charts.held, charts.fit, charts.terrain, charts.waves, charts.window, charts.workGraph, camera.move, capacity.check, capacity.picture, capacity.text, colors.sheet, colors.mix, graph.rhythm, lens.coverage, lens.states, tokens.check, tokens.place, tour.check and zoom.boxes as typed JSON calls, with a span, metrics and a log record for each call.",
   "license": "MIT",
   "type": "module",
   "sideEffects": [

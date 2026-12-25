@@ -41,7 +41,8 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   ["charts/dag", 46_700],
   // Measured: 42,610 bytes on 2026-12-22, with no doc comments. 42,610 × 1.1 = 46,871. The dot plot: its model, its view and `mountDots`.
   // Measured: 49,305 bytes on 2026-12-24, with no doc comments. 49,305 × 1.1 = 54,236. The view now has the shared selection of the viewers of a page.
-  ["charts/dots", 54_300],
+  // Measured: 58,238 bytes on 2026-12-25, with no doc comments. 58,238 × 1.1 = 64,062. A dot can be a link or have a cross, and `dotsStill` gives the chart as HTML text.
+  ["charts/dots", 64_100],
   // Measured: 25,752 bytes on 2026-12-12, with no doc comments. 25,752 × 1.1 = 28,327.
   // Measured: 45,434 bytes on 2026-12-21, with no doc comments. 45,434 × 1.1 = 49,977. The view now has `mountFan` for the catalog of splay, with the read of the rows, the axis of the time, a table of the values and a span and the metrics of each render.
   ["charts/fan", 50_000],
@@ -117,6 +118,8 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // Measured: 70,655 bytes on 2026-12-21, with no doc comments. 70,655 × 1.1 = 77,721. The picture uses the models of the line chart and of the lanes,
   // so a page that also shows these charts loads the larger part of the code one time only.
   ["charts/timeline", 77_800],
+  // Measured: 48,662 bytes on 2026-12-25, with no doc comments. 48,662 × 1.1 = 53,529. The waves of live signals: their model, their view and `mountWaves`.
+  ["charts/waves", 53_600],
 ]);
 
 /** The entry that gives each view together. */
@@ -155,7 +158,8 @@ const SCENE_BUDGETS: ReadonlyMap<string, number> = new Map([
   // Measured: 4,963 bytes on 2026-12-25, with no doc comments. 4,963 × 1.1 = 5,459.
   ["colors", 5_500],
   // Measured: 5,252 bytes on 2026-12-25, with no doc comments. 5,252 × 1.1 = 5,777.
-  ["dom", 5_800],
+  // Measured: 7,275 bytes on 2026-12-25, with no doc comments. 7,275 × 1.1 = 8,003. The entry now has `treeMarkup`, with the escape of HTML text.
+  ["dom", 8_100],
   // Measured: 25,213 bytes on 2026-12-23, with no doc comments. 25,213 × 1.1 = 27,734.
   ["graph/canvas", 27_800],
   // Measured: 73,264 bytes on 2026-12-24, with no doc comments. 73,264 × 1.1 = 80,591. Most of it is the painter, which `./graph` also has.
@@ -197,8 +201,18 @@ const SCENE_BUDGETS: ReadonlyMap<string, number> = new Map([
   // Measured: 164,000 bytes on 2026-12-22, with the shape of a lens in the check of the rows. 164,000 × 1.1 = 180,400.
   // Measured: 151,057 bytes on 2026-12-23, with only the shape of the scene. 151,057 × 1.1 = 166,163.
   ["scenes/stage", 166_200],
+  // Measured: 149,279 bytes on 2026-12-25, with no doc comments. 149,279 × 1.1 = 164,207. It draws with three.js.
+  ["scenes/terrain", 164_300],
+  // Measured: 22,056 bytes on 2026-12-25, with no doc comments. 22,056 × 1.1 = 24,262. It has the model, the check, the texts and the still.
+  ["terrain", 24_300],
+  // Measured: 274,065 bytes on 2026-12-25, with no doc comments. 274,065 × 1.1 = 301,472. It draws with three.js, and it has the layout engine of the graph chart.
+  ["scenes/work-graph", 301_500],
+  // Measured: 159,307 bytes on 2026-12-25, with no doc comments. 159,307 × 1.1 = 175,238. Most of it is the layout engine of the graph chart.
+  ["work-graph", 175_300],
   // Measured: 22,673 bytes on 2026-12-22, with no doc comments and with the tick stepper. 22,673 × 1.1 = 24,940.
   ["tour", 25_000],
+  // Measured: 38,019 bytes on 2026-12-25, with no doc comments. 38,019 × 1.1 = 41,821. The layer uses the model of the waves and the places of the labels.
+  ["waves-stage", 41_900],
   // Measured: 27,907 bytes on 2026-12-22, with no doc comments. 27,907 × 1.1 = 30,698.
   ["zoom", 30_700],
   // Measured: 62,392 bytes on 2026-12-22, with no doc comments. 62,392 × 1.1 = 68,631.
@@ -353,6 +367,7 @@ export default defineConfig([
       "src/tour.ts",
       "src/zoom.ts",
       "src/zoom-stage.ts",
+      "src/waves-stage.ts",
       "src/scrubber.ts",
       "src/labels.ts",
       "src/floor.ts",
@@ -361,6 +376,8 @@ export default defineConfig([
       "src/graph/canvas.ts",
       "src/graph/rhythm.ts",
       "src/slabs.ts",
+      "src/terrain.ts",
+      "src/work-graph.ts",
       "src/orbits.ts",
       "src/charts.ts",
       "src/charts/bars.ts",
@@ -388,6 +405,7 @@ export default defineConfig([
       "src/charts/stepper.ts",
       "src/charts/table.ts",
       "src/charts/timeline.ts",
+      "src/charts/waves.ts",
       "src/catalog.ts",
       "src/colors.ts",
       "src/dom.ts",
@@ -402,6 +420,8 @@ export default defineConfig([
       "src/scenes/scrubber.ts",
       "src/scenes/slabs.ts",
       "src/scenes/stage.ts",
+      "src/scenes/terrain.ts",
+      "src/scenes/work-graph.ts",
     ],
     hooks: {
       "build:done": ({ chunks }) => {

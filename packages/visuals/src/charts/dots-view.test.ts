@@ -7,6 +7,7 @@ import { dotsPicture, type Dots } from "./dots-model.ts";
 import { mountDots, type DotsMountInput } from "./dots-mount.ts";
 import { DOTS_RECORD } from "./dots-record.ts";
 import { createDots, type DotsOptions } from "./dots-view.ts";
+import { createSelection } from "./selection.ts";
 import { CHART_FAULT_MESSAGE, CHART_LOG_ATTRIBUTES, CHART_OMISSION_MESSAGE } from "./log.ts";
 import { chartTelemetry } from "./otel.ts";
 import { CHART_METRICS, CHART_RENDER_ATTRIBUTES, CHART_SCOPE } from "./telemetry.ts";
@@ -122,6 +123,107 @@ describe("createDots", () => {
   });
 });
 
+describe("the links of the dots", () => {
+  const LINKED: Dots = {
+    rows: [{ name: "Short", band: { low: 1, high: 3 } }],
+    dots: [{ value: 2, label: "Run 1", href: "/runs/1" }, { value: 9, label: "Run 2", out: true, href: "https://runs.example/2" }, { value: 5 }, { value: 7, href: "javascript:alert(1)" }],
+  };
+  const press = (page: ReturnType<typeof shown>, index: number, pointerType: string, target?: FakeElement) => {
+    const { x, y } = dotsPicture(LINKED, 480).dots[index]!;
+    const followed: (string | null)[] = [];
+    for (const link of page.host.all("visuals-table-link")) link.addEventListener("click", () => followed.push(link.getAttribute("href")));
+    page.send("visuals-dots-plot", "pointerdown", { clientX: x, clientY: y, pointerType });
+    for (const link of page.host.all("visuals-table-link")) link.addEventListener("click", () => followed.push(link.getAttribute("href")));
+    const click = Object.assign(new Event("click", { cancelable: true }), { clientX: x, clientY: y });
+    if (target !== undefined) Object.assign(click, { composedPath: () => [target] });
+    page.one("visuals-dots-plot").dispatchEvent(click);
+    return { followed, prevented: click.defaultPrevented };
+  };
+
+  it("makes a link of each safe address, and logs an address that is not safe with no text of it", () => {
+    const { host, one, warnings, view } = shown({ data: LINKED });
+    const links = one("visuals-dots-picture").all("visuals-dots-link");
+    expect(links.map((link) => ["href", "target", "rel", "tabindex"].map((name) => link.getAttribute(name)))).toEqual([["/runs/1", null, null, "-1"], ["https://runs.example/2", "_blank", "noopener noreferrer", "-1"]]);
+    expect(links.map((link) => link.all("visuals-dots-dot").length)).toEqual([1, 1]);
+    expect(warnings).toEqual([`${CHART_OMISSION_MESSAGE} dots dots[3].href`]);
+    view.setDot(1);
+    expect([one("visuals-table-link").textContent, one("visuals-table-link").getAttribute("href")]).toEqual(["Run 2", "https://runs.example/2"]);
+    view.setDot(2);
+    expect(host.all("visuals-table-link")).toEqual([]);
+  });
+
+  it("tells the link to a screen reader, and follows it with Enter on the slider", () => {
+    const { host, one, slide, send } = shown({ data: { dots: [{ value: 1 }, { value: 2, href: "#two" }] } });
+    expect(one("visuals-dots-range").getAttribute("aria-valuetext")).toBe("1. Run.");
+    slide(1);
+    expect([one("visuals-dots-range").getAttribute("aria-valuetext"), one("visuals-table-link").textContent]).toEqual(["2. Run. Link.", "Link"]);
+    const followed: string[] = [];
+    // The chart draws the readout again only for a new choice, so the link stays.
+    host.all("visuals-table-link")[0]!.addEventListener("click", () => followed.push("two"));
+    send("visuals-dots-range", "keydown", { key: "Enter", shiftKey: true });
+    send("visuals-dots-range", "keydown", { key: "ArrowLeft" });
+    expect(followed).toEqual([]);
+    send("visuals-dots-range", "keydown", { key: "Enter" });
+    expect(followed).toEqual(["two"]);
+  });
+
+  it("lets the browser follow a click of a mouse, and shows the run at the first tap of a finger", () => {
+    const page = shown({ data: LINKED });
+    const [link, other] = page.one("visuals-dots-picture").all("visuals-dots-link");
+    expect(press(page, 0, "mouse", link)).toEqual({ followed: [], prevented: false });
+    const touch = shown({ data: LINKED });
+    const target = touch.one("visuals-dots-picture").all("visuals-dots-link")[0];
+    expect(press(touch, 0, "touch", target)).toEqual({ followed: [], prevented: true });
+    expect(touch.view.dot()).toBe(0);
+    expect(press(touch, 0, "touch", target)).toEqual({ followed: [], prevented: false });
+    // A second tap next to the dot follows the link too, and a click of a mouse there does not.
+    expect(press(touch, 0, "touch").followed.length).toBeGreaterThan(0);
+    expect(press(page, 0, "mouse").followed).toEqual([]);
+    // The element below the pointer is the link of a second dot, and the ring shows the first dot. The chart follows the link of the ring.
+    const crossed = press(page, 0, "mouse", other);
+    expect([crossed.prevented, new Set(crossed.followed)]).toEqual([true, new Set(["/runs/1"])]);
+  });
+
+  it("keeps a click for the selection, and Enter follows the link of the chosen dot", () => {
+    const model = createSelection();
+    const page = shown({ data: LINKED, selection: { model, keys: (dot) => [dot.label ?? "none"] } });
+    expect(page.one("visuals-dots-picture").all("visuals-dots-link")).toEqual([]);
+    press(page, 0, "mouse");
+    expect([...model.keys()]).toEqual(["Run 1"]);
+    const followed: string[] = [];
+    page.one("visuals-table-link").addEventListener("click", () => followed.push("one"));
+    page.send("visuals-dots-range", "keydown", { key: "Enter" });
+    expect([followed, [...model.keys()]]).toEqual([["one"], ["Run 1"]]);
+    page.send("visuals-dots-range", "keydown", { key: " " });
+    expect([...model.keys()]).toEqual([]);
+    // A run with no link keeps Enter for the selection.
+    page.slide(1);
+    page.send("visuals-dots-range", "keydown", { key: "Enter" });
+    expect([...model.keys()]).toEqual(["none"]);
+  });
+
+  it("shows a run out of its band with a cross and a larger ring", () => {
+    const { one, view, texts } = shown({ data: LINKED });
+    const out = one("visuals-dots-picture").all("visuals-dots-dot").filter((dot) => dot.hasAttribute("data-out"));
+    expect(out.map((dot) => dot.children.length)).toEqual([2]);
+    expect(texts("visuals-chart-entry")).toEqual(["Run", "Out of the band", "Band"]);
+    view.setDot(1);
+    expect([one("visuals-dots-ring").getAttribute("r"), texts("visuals-dots-fact")]).toEqual(["9", ["Short", "Run 2", "Out of the band"]]);
+    view.setDot(0);
+    expect(one("visuals-dots-ring").getAttribute("r")).toBe("7");
+  });
+
+  it("takes the place of the still of a server in its container", () => {
+    const host = fakeHost(480);
+    const still = fakeHost(480);
+    still.setAttribute("data-still", "");
+    const note = fakeHost(480);
+    host.append(still, note);
+    const view = createDots(host as unknown as HTMLElement, { label: "The runs", data: RUNS });
+    expect(host.children).toEqual([note, view.element]);
+  });
+});
+
 function mounted(input: DotsMountInput) {
   const host = fakeHost(480);
   const events: unknown[] = [];
@@ -139,7 +241,7 @@ describe("mountDots", () => {
   it("reads the rows of the props and of the runs, the unit and the words", () => {
     const { texts, slide, events, host, chart } = mounted({ props, rows, theme: "dark" });
     expect(texts("visuals-dots-name")).toEqual(["Short time-out", "Long time-out"]);
-    expect(texts("visuals-chart-entry")).toEqual(["Found", "Not found", "Median", "Predicted", "Mark"]);
+    expect(texts("visuals-chart-entry")).toEqual(["Found", "Not found", "Out of the band", "Median", "Predicted", "Mark"]);
     expect(host.all("visuals-dots")[0]!.getAttribute("data-theme")).toBe("dark");
     slide(4);
     expect([texts("visuals-dots-value"), texts("visuals-dots-fact")]).toEqual([["3.4 s"], ["Short time-out", "Run 5", "Not found"]]);

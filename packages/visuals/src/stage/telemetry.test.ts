@@ -90,6 +90,12 @@ describe("watchStage", () => {
     expect(records[0]?.attributes).toMatchObject({ ...attributes, "exception.type": "RangeError", "exception.message": "no geometry" });
   });
 
+  it("counts each change of the count of pixels, by its kind", async () => {
+    const watch = watchStage(stageTelemetry("capacity"));
+    for (const change of ["lower", "higher", "lower", "held"] as const) watch.quality(change);
+    expect(await pointsOf()).toEqual(["lower", "higher", "held"].map((change) => [STAGE_METRICS.quality, { ...KIND, "visuals.stage.quality.change": change }]));
+  });
+
   it("does not stop the stage for an error of the telemetry of the page", () => {
     const bad = (): never => {
       throw new Error("no exporter");
@@ -97,6 +103,7 @@ describe("watchStage", () => {
     const telemetry: StageTelemetry = { tracer: { startSpan: bad }, meter: { createCounter: () => ({ add: bad }), createHistogram: () => ({ record: bad }) }, logger: { error: bad } };
     expect(watchStage(telemetry).frame(() => true)).toBe(true);
     expect(() => watchStage(telemetry).contextLost()).not.toThrow();
+    expect(() => watchStage(telemetry).quality("lower")).not.toThrow();
   });
 
   it("records nothing with no telemetry", async () => {

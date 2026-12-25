@@ -113,6 +113,8 @@ export function startDemo(elements: DemoElements): void {
       pacific: globeView({ lat: 6, lon: 158 }, 78),
     },
     home: "atlantic",
+    // On a slow graphics card, a turn of the globe has fewer pixels, and the picture at rest is sharp.
+    budget: {},
     onHover: (pick) => {
       hover(pick?.record);
     },

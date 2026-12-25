@@ -3,6 +3,7 @@ import { SHAPES, checkShapeDefinition, shapeById, type Shape } from "@mark1russe
 import { describe, expect, it } from "vitest";
 import * as catalog from "../catalog.ts";
 import * as charts from "../charts/catalog.ts";
+import { readScene } from "./rows.ts";
 import { GRAPH_SHAPE } from "./shapes/picture.ts";
 import { PLACES_SHAPE } from "./shapes/globe.ts";
 import { SCENE_SHAPES, checkScene } from "./shapes.ts";
@@ -15,8 +16,8 @@ const RECORDS: readonly ComponentRecord[] = Object.values(catalog).filter((one):
 const SCENES = RECORDS.filter(({ layer }) => layer === "scene");
 
 describe("the entry ./catalog", () => {
-  it("has a correct catalog of the eleven scenes and of each chart", () => {
-    expect(SCENES.map(({ id }) => id).sort()).toEqual(["scene.capacity", "scene.floor", "scene.globe", "scene.globe-still", "scene.graph", "scene.lens", "scene.lens-lanes", "scene.orbits", "scene.scrubber", "scene.slabs", "scene.stage"]);
+  it("has a correct catalog of the thirteen scenes and of each chart", () => {
+    expect(SCENES.map(({ id }) => id).sort()).toEqual(["scene.capacity", "scene.floor", "scene.globe", "scene.globe-still", "scene.graph", "scene.lens", "scene.lens-lanes", "scene.orbits", "scene.scrubber", "scene.slabs", "scene.stage", "scene.terrain", "scene.work-graph"]);
     expect(RECORDS).toEqual(expect.arrayContaining(Object.values(charts)));
     expect(checkCatalog(RECORDS, REGISTRY)).toMatchObject({ tag: "ok" });
   });
@@ -61,8 +62,10 @@ describe("the shapes of the scenes", () => {
       for (const { rows, field } of tests.misfit) {
         // The count of the rows is a rule of the record, not of the shape.
         if (!field.startsWith("/rows/") || field === "/rows/moments") continue;
-        const shape = accepts.map((one) => one.shape).find((one) => one.startsWith("scene-"))!;
-        expect([id, checkScene(shape, rows)[0]?.pointer]).toEqual([id, field.slice("/rows".length)]);
+        // A scene with no shape of this package reads the shape `graph` of splay.
+        const shape = accepts.map((one) => one.shape).find((one) => one.startsWith("scene-"));
+        const faults = shape === undefined ? readScene(GRAPH_SHAPE, rows).faults : checkScene(shape, rows);
+        expect([id, faults[0]?.pointer]).toEqual([id, field.slice("/rows".length)]);
       }
       for (const { rows } of tests.fit) {
         const shape = SCENE_SHAPES.find((one) => accepts.some((accept) => accept.shape === one.id) && one.parts[0]!.name in (rows as object));

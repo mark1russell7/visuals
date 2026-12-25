@@ -1,6 +1,7 @@
 import type { Point, Rect } from "@mark1russell7/layout-contract";
 import { axisPart, axisText, fixedAxis, niceAxis, valueText, type ChartAxis } from "./axis.ts";
 import { X_TICK_SPACE, stepCount, ticksAcross, type ChartInset, type ChartTick } from "./frame.ts";
+import { shapeLinkHref } from "./links.ts";
 import { usedLimits, type AxisLimits, type ChartOmission, type UsedLimits } from "./parts.ts";
 import { CHART_WORDS, type ChartWords } from "./words.ts";
 
@@ -15,6 +16,10 @@ export interface DotsItem {
   readonly track?: number | undefined;
   /** With `true`, the dot is a ring. Use it for a run without the event of the chart, or for a run that does not count. */
   readonly open?: boolean | undefined;
+  /** With `true`, the run is out of its band, and the dot is a larger disc with a cross. Thus a person sees it also without its color. */
+  readonly out?: boolean | undefined;
+  /** The address of the page of the run. The dot is then a link. An address that a page cannot open safely gives no link. */
+  readonly href?: string | undefined;
 }
 
 /** One row of a dot plot. */
@@ -150,9 +155,18 @@ export function dotsAxis(data: Dots, count = 5, options: DotsAxisOptions = {}): 
   return fixedAxis(niceAxis(Math.min(low, min ?? low), Math.max(high, max ?? high), count, { floor: options.floor }), min, max);
 }
 
-/** This function gives an omission for each limit of the axis that a dot plot does not use. Data with a fault gives none, because it has no axis. */
+/** This function gives the address of the link of a dot, or `undefined` for a dot with no link. An address that a page cannot open safely gives no link. */
+export const dotHref = (dot: Pick<DotsItem, "href">): string | undefined => shapeLinkHref(dot.href);
+
+/**
+ * This function gives the omissions of a dot plot: each limit that the axis does not use, and each address that is not a link.
+ * Data with a fault gives none, because it has no picture.
+ */
 export function dotsOmissions(data: Dots, options: DotsAxisOptions = {}): readonly ChartOmission[] {
-  return checkDots(data).length > 0 ? [] : limitsOf(data, options).omissions;
+  if (checkDots(data).length > 0) return [];
+  // The message does not have the address, because an address can have a secret.
+  const links = data.dots.flatMap((dot, at) => (dot.href === undefined || dotHref(dot) !== undefined ? [] : [{ part: `dots[${String(at)}].href`, message: `dots[${String(at)}].href is not an address that a page can open safely` }]));
+  return [...limitsOf(data, options).omissions, ...links];
 }
 
 /** The text of a value of a dot plot, for example with its unit. */
@@ -170,6 +184,10 @@ export interface DotsWords extends ChartWords {
   readonly dot: string;
   /** The name of a ring in the legend and in the table. */
   readonly open: string;
+  /** The name of a run out of its band in the legend and in the table. */
+  readonly out: string;
+  /** The word after the text of a dot that is a link, for a screen reader. It is also the text of a link of a run with no name. */
+  readonly link: string;
   readonly median: string;
   readonly band: string;
   readonly mark: string;
@@ -189,6 +207,8 @@ export const DOTS_WORDS: DotsWords = {
   ...CHART_WORDS,
   dot: "Run",
   open: "Open run",
+  out: "Out of the band",
+  link: "Link",
   median: "Median",
   band: "Band",
   mark: "Mark",
@@ -215,14 +235,15 @@ export interface DotsItemTexts {
   readonly row: string | undefined;
   readonly value: string;
   readonly label: string | undefined;
-  /** The name of the kind of the dot: a full dot or a ring. */
+  /** The name of the kind of the dot: a full dot, a ring or a run out of its band. An open run out of its band has the two names. */
   readonly kind: string;
 }
 
 /** This function gives the texts of each dot, in the order of the data. */
 export function dotsItems(data: Dots, format: DotsFormat = dotsFormat(data), words: DotsWords = DOTS_WORDS): readonly DotsItemTexts[] {
   const rows = dotsRows(data);
-  return data.dots.map((dot) => ({ row: rows[dot.row ?? 0]?.name, value: format(dot.value), label: dot.label, kind: dot.open === true ? words.open : words.dot }));
+  const kindOf = ({ open, out }: DotsItem): string => (out !== true ? (open === true ? words.open : words.dot) : open === true ? `${words.open}, ${words.out}` : words.out);
+  return data.dots.map((dot) => ({ row: rows[dot.row ?? 0]?.name, value: format(dot.value), label: dot.label, kind: kindOf(dot) }));
 }
 
 /** This function gives one dot as one text, for a person who does not see the chart. */
@@ -234,16 +255,19 @@ export function dotsItemText(item: DotsItemTexts): string {
 export function dotsText(data: Dots, format: DotsFormat = dotsFormat(data), words: DotsWords = DOTS_WORDS): string {
   const values: number[][] = dotsRows(data).map(() => []);
   const open = values.map(() => 0);
+  const out = values.map(() => 0);
   for (const dot of data.dots) {
     const row = dot.row ?? 0;
     values[row]?.push(dot.value);
     if (dot.open === true) open[row] = (open[row] ?? 0) + 1;
+    if (dot.out === true) out[row] = (out[row] ?? 0) + 1;
   }
   const texts = dotsRows(data).map((row, at) => {
     const own = [...(values[at] ?? [])].sort((a, b) => a - b);
     const parts = [row.name, row.note, words.item(words.runs, String(own.length))];
     if (own.length > 0) parts.push(words.item(words.range, words.span(format(own[0]!), format(own[own.length - 1]!))));
     if (open[at]! > 0) parts.push(words.item(words.open, String(open[at])));
+    if (out[at]! > 0) parts.push(words.item(words.out, String(out[at])));
     if (row.median !== undefined) parts.push(words.item(words.median, format(row.median)));
     if (row.band !== undefined) parts.push(words.item(words.band, words.span(format(row.band.low), format(row.band.high))));
     if (row.mark !== undefined) parts.push(words.item(words.mark, format(row.mark)));
@@ -269,6 +293,8 @@ export function dotsTable(data: Dots, format: DotsFormat = dotsFormat(data), wor
 export const DOTS_SIZES: {
   /** The radius of a dot. */
   readonly dot: number;
+  /** The radius of a run out of its band. Its cross needs the space. */
+  readonly out: number;
   /** The height of the line above a row, with its name and its note. */
   readonly head: number;
   /** The height of a row with no tracks. */
@@ -281,7 +307,7 @@ export const DOTS_SIZES: {
   readonly track: number;
   /** The largest distance from a pointer to the dot that it chooses. */
   readonly reach: number;
-} = { dot: 4, head: 18, row: 26, after: 8, lane: 7, track: 10, reach: 16 };
+} = { dot: 4, out: 6, head: 18, row: 26, after: 8, lane: 7, track: 10, reach: 16 };
 
 /** The space around the rows. The texts of the axis are at the bottom. */
 export const DOTS_INSET: ChartInset = { top: 0, right: 12, bottom: 24, left: 12 };

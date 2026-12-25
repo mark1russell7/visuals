@@ -3,7 +3,10 @@ import { seedOf } from "@mark1russell7/rigor-generators";
 import { dagFinishOf, dagSpread } from "@mark1russell7/visuals/charts/dag";
 import { checkFan, fanPicture, fanReadout, fanTable, fanText, type Fan } from "@mark1russell7/visuals/charts/fan";
 import { checkLanes, laneCapacity, laneOver, laneStack, lanesHeads, lanesOfSpans, lanesPicture, lanesTable, lanesText, type Lanes } from "@mark1russell7/visuals/charts/lanes";
-import { checkDots, dotsFormat, dotsPicture, dotsTable, dotsText, type Dots } from "@mark1russell7/visuals/charts/dots";
+import { checkTerrain, drawTerrain, terrainOf, terrainTable, terrainText, type TerrainData } from "@mark1russell7/visuals/terrain";
+import { drawWorkGraph, workGraphOf, workTable, workText, type GraphData } from "@mark1russell7/visuals/work-graph";
+import { checkWaves, wavePicture, wavesOrder, wavesSpan, wavesTable, wavesText, type Waves } from "@mark1russell7/visuals/charts/waves";
+import { checkDots, dotsFormat, dotsPicture, dotsStill, dotsTable, dotsText, type Dots } from "@mark1russell7/visuals/charts/dots";
 import { checkQueue, queuePicture, queueTable, queueText, type Queue } from "@mark1russell7/visuals/charts/queue";
 import { checkRhythms, rhythmBeats, rhythmPicture, rhythmText, type Rhythms } from "@mark1russell7/visuals/charts/rhythm";
 import { flowModel, type FlowData } from "@mark1russell7/visuals/charts/flow";
@@ -17,7 +20,7 @@ import { createRegistry, invokePath, outputValue } from "@procedures/client";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { CASES } from "../test/support.ts";
-import { chartsModule, chartsProcedures, FLOW_MAX_LINKS, type DotsOutput, type FanOutput, type HeatOutput, type LanesOutput, type QueueOutput, type RhythmOutput, type WindowOutput, type WorkLanesOutput } from "./index.ts";
+import { chartsModule, chartsProcedures, FLOW_MAX_LINKS, TERRAIN_MAX_CELLS, type DotsOutput, type FanOutput, type HeatOutput, type LanesOutput, type QueueOutput, type RhythmOutput, type TerrainOutput, type WavesOutput, type WindowOutput, type WorkGraphOutput, type WorkLanesOutput, WORK_GRAPH_MAX_EDGES } from "./index.ts";
 
 const registry = createRegistry(chartsModule);
 /** This function calls a procedure with the JSON form of an input, as a call over a wire does. */
@@ -105,7 +108,7 @@ const dotsArb: fc.Arbitrary<Dots> = fc
     median: fc.option(fc.integer({ min: 0, max: 90 }), { nil: undefined }),
     band: fc.option(fc.tuple(fc.integer({ min: 0, max: 50 }), fc.oneof({ weight: 9, arbitrary: fc.integer({ min: 50, max: 90 }) }, { weight: 1, arbitrary: fc.constant(-1) })), { nil: undefined }),
     dots: fc.array(
-      fc.record({ value: fc.double({ min: 0, max: 100, noNaN: true }), row: fc.oneof({ weight: 30, arbitrary: fc.integer({ min: 0, max: 1 }) }, { weight: 1, arbitrary: fc.constant(2) }), label: fc.constantFrom("Run 1", "Run 2"), open: fc.boolean() }, { requiredKeys: ["value"] }),
+      fc.record({ value: fc.double({ min: 0, max: 100, noNaN: true }), row: fc.oneof({ weight: 30, arbitrary: fc.integer({ min: 0, max: 1 }) }, { weight: 1, arbitrary: fc.constant(2) }), label: fc.constantFrom("Run 1", "Run 2"), open: fc.boolean(), out: fc.boolean(), href: fc.constantFrom("/runs/1", "javascript:x") }, { requiredKeys: ["value"] }),
       { maxLength: 12 },
     ),
   })
@@ -139,8 +142,8 @@ const heatDataArb: fc.Arbitrary<HeatData> = fc
   .map((cells) => ({ cells }));
 
 describe("the procedures of the charts", () => {
-  it("are charts.dag, charts.dagSpread, charts.dots, charts.fan, charts.fit, charts.flow, charts.heat, charts.held, charts.lanes, charts.line, charts.queue, charts.rhythm, charts.rollout, charts.table, charts.window and charts.workLanes, each with no effect", () => {
-    expect(chartsProcedures.map((procedure) => procedure.path.join("."))).toEqual(["charts.dag", "charts.dagSpread", "charts.dots", "charts.fan", "charts.fit", "charts.flow", "charts.heat", "charts.held", "charts.lanes", "charts.line", "charts.queue", "charts.rhythm", "charts.rollout", "charts.table", "charts.window", "charts.workLanes"]);
+  it("are charts.dag, charts.dagSpread, charts.dots, charts.fan, charts.fit, charts.flow, charts.heat, charts.held, charts.lanes, charts.line, charts.queue, charts.rhythm, charts.rollout, charts.table, charts.terrain, charts.waves, charts.window, charts.workGraph and charts.workLanes, each with no effect", () => {
+    expect(chartsProcedures.map((procedure) => procedure.path.join("."))).toEqual(["charts.dag", "charts.dagSpread", "charts.dots", "charts.fan", "charts.fit", "charts.flow", "charts.heat", "charts.held", "charts.lanes", "charts.line", "charts.queue", "charts.rhythm", "charts.rollout", "charts.table", "charts.terrain", "charts.waves", "charts.window", "charts.workGraph", "charts.workLanes"]);
   });
 
   it("charts.flow gives the model of flowModel, or no model and its faults", async () => {
@@ -483,22 +486,133 @@ describe("the procedures of the charts", () => {
     const width = fc.option(fc.integer({ min: 200, max: 1200 }), { nil: undefined });
     const limits = fc.record({ values: fc.record({ min: fc.integer({ min: -20, max: 20 }), max: fc.integer({ min: 80, max: 200 }) }, { requiredKeys: [] }), floor: fc.constant(0) }, { requiredKeys: [] });
     await fc.assert(
-      fc.asyncProperty(dotsArb, width, limits, async (dots, wide, options) => {
-        const result = (await call("dots", { dots, width: wide, ...options })) as DotsOutput;
+      fc.asyncProperty(dotsArb, width, limits, fc.constantFrom(undefined, "Runs"), async (dots, wide, options, label) => {
+        const result = (await call("dots", { dots, width: wide, label, ...options })) as DotsOutput;
         const faults = checkDots(dots);
         if (faults.length > 0) {
           wrong += 1;
-          expect(result).toEqual({ text: "", head: [], rows: [], picture: null, faults });
+          expect(result).toEqual({ text: "", head: [], rows: [], picture: null, html: null, faults });
           return;
         }
         good += 1;
         const format = dotsFormat(dots, options);
         const { head, rows } = dotsTable(dots, format);
-        expect(asJson(result)).toEqual(asJson({ text: dotsText(dots, format), head, rows, picture: wide === undefined ? null : dotsPicture(dots, wide, options), faults: [] }));
+        expect(asJson(result)).toEqual(asJson({ text: dotsText(dots, format), head, rows, picture: wide === undefined ? null : dotsPicture(dots, wide, options), html: label === undefined ? null : dotsStill(dots, { label, width: wide, ...options }), faults: [] }));
       }),
       { seed: seedOf("procedures/charts.dots"), numRuns: 200 },
     );
     expect(Math.min(good, wrong)).toBeGreaterThan(20);
+  });
+
+  it("charts.terrain gives the text, the table, the levels and the still of the functions of the terrain, or only the faults of checkTerrain", async () => {
+    let good = 0;
+    let wrong = 0;
+    const colors = { steps: ["#112233", "rgb(1 2 3)"] as const, near: "#fa0", over: "#f00", plate: "#333", limit: "#fff" };
+    const cell = fc.record({ row: fc.integer({ min: 0, max: 3 }), column: fc.integer({ min: 0, max: 3 }), value: fc.integer({ min: 0, max: 12 }) });
+    const terrains = fc.record({ limits: fc.array(fc.option(fc.integer({ min: 0, max: 12 }), { nil: undefined }), { minLength: 3, maxLength: 4 }), cells: fc.array(cell, { maxLength: 6 }) }).map(({ limits, cells }): TerrainData => ({
+      rows: limits.map((limit, id) => ({ id, label: `Job ${String(id)}`, limit })),
+      columns: ["a", "b", "c", "d"].map((label, id) => ({ id, label })),
+      cells,
+      unit: "GB",
+    }));
+    await fc.assert(
+      fc.asyncProperty(terrains, fc.constantFrom(undefined, colors), fc.constantFrom(undefined, "tilt" as const, "flat" as const), async (data, paint, view) => {
+        const result = (await call("terrain", { terrain: data, colors: paint, view })) as TerrainOutput;
+        const faults = checkTerrain(data);
+        if (faults.length > 0) {
+          wrong += 1;
+          expect(result).toEqual({ text: "", head: [], rows: [], ridges: [], picture: null, faults });
+          return;
+        }
+        good += 1;
+        const terrain = terrainOf(data);
+        const ridges = terrain.ridges.map(({ id, label, level, values, over }) => ({ id, label, level, values, over }));
+        expect(asJson(result)).toEqual(asJson({ text: terrainText(terrain), ...terrainTable(terrain), ridges, picture: paint === undefined ? null : drawTerrain(terrain, { ...paint, steps: [...paint.steps] }, view), faults: [] }));
+      }),
+      { seed: seedOf("procedures/charts.terrain"), numRuns: 200 },
+    );
+    expect(Math.min(good, wrong)).toBeGreaterThan(20);
+  });
+
+  it("charts.terrain refuses a color that is not safe in a style, and too many cells", async () => {
+    const { input } = CASES.find((each) => each.name === "terrain")! as { input: { terrain: object; colors: object } };
+    await expect(call("terrain", { ...input, colors: { ...input.colors, plate: "red}</style><script>" } })).rejects.toThrow();
+    const cells = Array.from({ length: TERRAIN_MAX_CELLS + 1 }, () => ({ row: "a", column: 0, value: 1 }));
+    await expect(call("terrain", { terrain: { rows: [], columns: [], cells } })).rejects.toThrow();
+  });
+
+  it("charts.workGraph gives the text, the table, the waiting tasks and the still of the functions of the work graph, or only the faults", async () => {
+    let good = 0;
+    let wrong = 0;
+    const colors = { block: "#dbe4ff", route: "rgb(1 2 3)", text: "#111" };
+    const end = fc.integer({ min: 0, max: 5 });
+    const graphs = fc.record({ size: fc.integer({ min: 1, max: 6 }), edges: fc.array(fc.record({ source: end, target: end }), { maxLength: 5 }) }).map(({ size, edges }): GraphData => ({ nodes: Array.from({ length: size }, (_, id) => ({ id, label: `Task ${String(id)}` })), edges }));
+    await fc.assert(
+      fc.asyncProperty(graphs, fc.constantFrom(undefined, colors), fc.constantFrom(undefined, "tilt" as const, "flat" as const), fc.constantFrom(undefined, "down" as const), async (data, paint, view, direction) => {
+        const result = (await call("workGraph", { data, colors: paint, view, direction })) as WorkGraphOutput;
+        const { graph, faults } = workGraphOf(data, { direction });
+        if (graph === undefined) {
+          wrong += 1;
+          expect(faults.length).toBeGreaterThan(0);
+          expect(result).toEqual({ text: "", head: [], rows: [], tasks: [], picture: null, faults });
+          return;
+        }
+        good += 1;
+        // The ids are the indexes of the rows here.
+        const tasks = graph.blocks.map(({ id, label, needs, waiting }) => ({ id, label, needs, waiting }));
+        expect(asJson(result)).toEqual(asJson({ text: workText(graph), ...workTable(graph), tasks, picture: paint === undefined ? null : drawWorkGraph(graph, paint, view), faults: [] }));
+      }),
+      { seed: seedOf("procedures/charts.workGraph"), numRuns: 100 },
+    );
+    expect(Math.min(good, wrong)).toBeGreaterThan(10);
+  });
+
+  it("charts.workGraph gives the ids of the waiting tasks, and refuses a color that is not safe and too many edges", async () => {
+    const { input } = CASES.find((each) => each.name === "workGraph")! as { input: { data: GraphData; colors: object } };
+    expect(((await call("workGraph", input)) as WorkGraphOutput).tasks.map(({ waiting }) => waiting)).toEqual([["b", "c"], ["c"], []]);
+    await expect(call("workGraph", { ...input, colors: { ...input.colors, block: "red}</style><script>" } })).rejects.toThrow();
+    const edges = Array.from({ length: WORK_GRAPH_MAX_EDGES + 1 }, () => ({ source: "a", target: "b" }));
+    await expect(call("workGraph", { data: { ...input.data, edges } })).rejects.toThrow();
+  });
+
+  it("charts.waves gives the text, the table, the sequence and the pictures of the functions of the waves, or only the faults of checkWaves", async () => {
+    let good = 0;
+    let wrong = 0;
+    const steps = fc.array(fc.record({ step: fc.integer({ min: 0, max: 20 }), value: fc.integer({ min: -50, max: 150 }) }), { maxLength: 6 });
+    const signal = fc.record({ steps, limit: fc.option(fc.record({ near: fc.integer({ min: 40, max: 80 }), over: fc.integer({ min: 78, max: 110 }) }), { nil: undefined }), zero: fc.boolean() });
+    const waves = fc.array(signal, { maxLength: 4 }).map((signals): Waves => ({
+      signals: signals.map(({ steps: list, limit, zero }, at) => {
+        let time = 0;
+        return { name: `Signal ${String(at)}`, unit: "%", limit, zero, points: list.map(({ step, value }) => ({ time: (time += step), value })) };
+      }),
+    }));
+    await fc.assert(
+      fc.asyncProperty(waves, fc.constantFrom(undefined, { width: 160, height: 40 }), async (data, size) => {
+        const result = (await call("waves", { waves: data, size })) as WavesOutput;
+        const faults = checkWaves(data);
+        if (faults.length > 0) {
+          wrong += 1;
+          expect(result).toEqual({ text: "", head: [], rows: [], order: [], pictures: null, faults });
+          return;
+        }
+        good += 1;
+        const span = wavesSpan(data);
+        const pictures = size === undefined ? null : data.signals.map((one) => wavePicture(one, size, span));
+        expect(asJson(result)).toEqual(asJson({ text: wavesText(data), ...wavesTable(data), order: wavesOrder(data.signals), pictures, faults: [] }));
+      }),
+      { seed: seedOf("procedures/charts.waves"), numRuns: 200 },
+    );
+    expect(Math.min(good, wrong)).toBeGreaterThan(10);
+  });
+
+  it("charts.waves tells which signal is over its limit, and it puts this signal first", async () => {
+    const points = (value: number): object[] => [{ time: 0, value: 10 }, { time: 1000, value }];
+    const limit = { near: 70, over: 90 };
+    const { rows, order, text } = (await call("waves", { waves: { signals: [{ name: "Calm", points: points(20), limit }, { name: "Hot", points: points(95), limit }] } })) as WavesOutput;
+    expect(rows.map((row) => row[2])).toEqual(["Below the limit", "Over the limit"]);
+    expect(order).toEqual([1, 0]);
+    expect(text).toContain("Over the limit: 1 of 2.");
+    await expect(call("waves", { waves: { signals: [] }, size: { width: 0, height: 10 } })).rejects.toThrow();
   });
 
   it("charts.dots refuses a picture with no width", async () => {

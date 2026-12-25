@@ -5,6 +5,9 @@
 import type { LineData, LineFault, LineTable } from "@mark1russell7/visuals/charts/line";
 import type { ChartReference } from "@mark1russell7/visuals/charts/core";
 import type { Dag, DagFault, DagFinish, DagRun, DagSpread } from "@mark1russell7/visuals/charts/dag";
+import { TERRAIN_FAULT_CODES, type TerrainColors, type TerrainData, type TerrainFault, type TerrainRidge, type TerrainStill, type TerrainTable, type TerrainView } from "@mark1russell7/visuals/terrain";
+import { GRAPH_FAULT_CODES, type GraphData, type GraphDirection, type GraphFault, type GraphKey, type WorkGraphColors, type WorkGraphStill, type WorkGraphView, type WorkTable } from "@mark1russell7/visuals/work-graph";
+import { WAVES_FAULT_CODES, WAVE_LEVELS, type WaveBox, type WavePicture, type Waves, type WavesFault, type WavesTable } from "@mark1russell7/visuals/charts/waves";
 import { DOTS_FAULT_CODES, type Dots, type DotsAxisOptions, type DotsFault, type DotsPicture, type DotsTable } from "@mark1russell7/visuals/charts/dots";
 import { FAN_FAULT_CODES, type Fan, type FanFault, type FanPicture, type FanTable } from "@mark1russell7/visuals/charts/fan";
 import { LANES_FAULT_CODES, type LaneBarState, type LaneSpan, type Lanes, type LanesFault, type LanesPicture, type LanesTable, type SpanLanesOptions, type SpanRows } from "@mark1russell7/visuals/charts/lanes";
@@ -17,7 +20,9 @@ import type { ShapeCell, ShapeTable, ShapeTableColumn, ShapeTableFault, ShapeTab
 import type { RowTimes, TimeRange } from "@mark1russell7/visuals/charts/timeline";
 import { HELD_FAULT_CODES, type HeldBar, type HeldFault, type HeldPicture } from "@mark1russell7/visuals/charts/held";
 import { FIT_TONES, type FitChip } from "@mark1russell7/visuals/charts/chips";
+import { LEVELS } from "@mark1russell7/visuals/marks";
 import * as z from "zod";
+import { colorSchema } from "./capacity-schemas.ts";
 
 /** The input of `charts.table`: the id of a shape and its data, and optionally the sort and the filter of the rows. */
 export interface TableInput extends ShapeTableOrder {
@@ -457,6 +462,8 @@ export interface DotsInput extends DotsAxisOptions {
   readonly dots: Dots;
   /** The width of the picture, in CSS pixels. Its height comes from the rows. With no width, the output has no picture. */
   readonly width?: number | undefined;
+  /** The name of the chart. With it, the output has the chart as HTML text for a page that a server makes. */
+  readonly label?: string | undefined;
 }
 
 /** The schema of the input of `charts.dots`. A dot with no row gives a fault in the output, not a refusal. */
@@ -476,10 +483,11 @@ export const dotsInputSchema: z.ZodType<DotsInput> = z
             }),
           )
           .optional(),
-        dots: z.array(z.object({ value: z.number(), row: z.number().optional(), label: z.string().optional(), track: z.number().optional(), open: z.boolean().optional() })),
+        dots: z.array(z.object({ value: z.number(), row: z.number().optional(), label: z.string().optional(), track: z.number().optional(), open: z.boolean().optional(), out: z.boolean().optional(), href: z.string().optional() })),
       })
       .strict(),
     width: z.number().positive().max(100_000).optional(),
+    label: z.string().min(1).optional(),
     values: z.object({ min: z.number().optional(), max: z.number().optional() }).strict().optional(),
     floor: z.number().optional(),
   })
@@ -491,6 +499,8 @@ export interface DotsOutput extends DotsTable {
   readonly text: string;
   /** The value of `dotsPicture` for the width of the input, or `null` with no width. */
   readonly picture: DotsPicture | null;
+  /** The value of `dotsStill`: the chart as HTML text, or `null` with no `label`. The style sheet `charts.css` draws it. */
+  readonly html: string | null;
   readonly faults: readonly DotsFault[];
 }
 
@@ -517,6 +527,7 @@ export const dotsOutputSchema: z.ZodType<DotsOutput> = z.object({
   head: z.array(z.string()),
   rows: z.array(z.array(z.string())),
   picture: dotsPictureSchema.nullable(),
+  html: z.string().nullable(),
   faults: z.array(z.object({ code: z.enum(DOTS_FAULT_CODES), part: z.string(), message: z.string() })),
 });
 
@@ -859,4 +870,184 @@ export const windowOutputSchema: z.ZodType<WindowOutput> = z.object({
   kept: z.number(),
   total: z.number(),
   faults: z.array(z.object({ code: z.enum(["times", "part"]), part: z.string(), message: z.string() })),
+});
+
+/** The input of `charts.waves`: live signals with their limits, and optionally the size of the picture of one signal. */
+export interface WavesInput {
+  readonly waves: Waves;
+  /** The size of the picture of one signal, in CSS pixels. With no size, the output has no picture. */
+  readonly size?: WaveBox | undefined;
+}
+
+/** The schema of the input of `charts.waves`. Times that do not increase give a fault in the output, not a refusal. */
+export const wavesInputSchema: z.ZodType<WavesInput> = z
+  .object({
+    waves: z
+      .object({
+        signals: z.array(
+          z
+            .object({
+              name: z.string(),
+              unit: z.string().optional(),
+              points: z.array(z.object({ time: z.number(), value: z.number() })),
+              limit: z.object({ near: z.number(), over: z.number() }).strict().optional(),
+              zero: z.boolean().optional(),
+              top: z.number().optional(),
+            })
+            .strict(),
+        ),
+        span: z.object({ from: z.number(), to: z.number() }).strict().optional(),
+      })
+      .strict(),
+    size: z.object({ width: z.number().positive().max(100_000), height: z.number().positive().max(100_000), pad: z.number().min(0).optional() }).strict().optional(),
+  })
+  .strict();
+
+/** The output of `charts.waves`. It has one row of the table for each signal. Data with a fault has only its faults. */
+export interface WavesOutput extends WavesTable {
+  /** The value of `wavesText`: the count of the signals at each bad level, and the text of each signal. */
+  readonly text: string;
+  /** The value of `wavesOrder`: the indexes of the signals, with the worst level first. */
+  readonly order: readonly number[];
+  /** The value of `wavePicture` of each signal on one span of time, or `null` with no size. */
+  readonly pictures: readonly WavePicture[] | null;
+  readonly faults: readonly WavesFault[];
+}
+
+const waveBandSchema = z.union([z.object({ y: z.number(), height: z.number() }), z.undefined()]);
+
+/** The schema of the output of `charts.waves`. */
+export const wavesOutputSchema: z.ZodType<WavesOutput> = z.object({
+  text: z.string(),
+  head: z.array(z.string()),
+  rows: z.array(z.array(z.string())),
+  order: z.array(z.number()),
+  pictures: z
+    .array(
+      z.object({
+        edge: z.string(),
+        area: z.string(),
+        bands: z.object({ near: waveBandSchema, over: waveBandSchema }),
+        dots: z.array(pointAtSchema),
+        low: z.number(),
+        high: z.number(),
+        level: z.enum(WAVE_LEVELS),
+      }),
+    )
+    .nullable(),
+  faults: z.array(z.object({ code: z.enum(WAVES_FAULT_CODES), part: z.string(), message: z.string() })),
+});
+
+/** The input of `charts.terrain`: the rows, the columns and the values of a terrain, and optionally the colors and the view of its picture. */
+export interface TerrainInput {
+  readonly terrain: TerrainData;
+  /** The colors of the picture. With no colors, the output has no picture. */
+  readonly colors?: TerrainColors | undefined;
+  /** The view of the picture: from the side, or from above as a heat map. The default is from the side. */
+  readonly view?: TerrainView | undefined;
+}
+
+const terrainKey = z.union([z.string(), z.number()]);
+
+/** The largest number of the cells of a terrain in one call. */
+export const TERRAIN_MAX_CELLS = 10_000;
+
+/** The schema of the input of `charts.terrain`. A repeated cell or a negative value gives a fault in the output, not a refusal. */
+export const terrainInputSchema: z.ZodType<TerrainInput> = z
+  .object({
+    terrain: z
+      .object({
+        rows: z.array(z.object({ id: terrainKey, label: z.string(), limit: z.number().optional() }).strict()),
+        columns: z.array(z.object({ id: terrainKey, label: z.string() }).strict()),
+        cells: z.array(z.object({ row: terrainKey, column: terrainKey, value: z.number() }).strict()).max(TERRAIN_MAX_CELLS),
+        unit: z.string().optional(),
+      })
+      .strict(),
+    colors: z.object({ steps: z.tuple([colorSchema], colorSchema), near: colorSchema, over: colorSchema, plate: colorSchema, limit: colorSchema }).strict().optional(),
+    view: z.enum(["tilt", "flat"]).optional(),
+  })
+  .strict();
+
+/** The output of `charts.terrain`. It has one row of the table for each ridge. Data with a fault has only its faults. */
+export interface TerrainOutput extends TerrainTable {
+  /** The value of `terrainText`: one line for each ridge, with its largest value and its state against its limit. */
+  readonly text: string;
+  /** The ridges from the back to the front, each with its level and the count of its values over the limit. */
+  readonly ridges: readonly Pick<TerrainRidge, "id" | "label" | "level" | "values" | "over">[];
+  /** The value of `drawTerrain`: the picture as SVG and its box, or `null` with no colors. */
+  readonly picture: TerrainStill | null;
+  readonly faults: readonly TerrainFault[];
+}
+
+/** The schema of the output of `charts.terrain`. */
+export const terrainOutputSchema: z.ZodType<TerrainOutput> = z.object({
+  text: z.string(),
+  head: z.array(z.string()),
+  rows: z.array(z.array(z.string())),
+  ridges: z.array(z.object({ id: terrainKey, label: z.string(), level: z.enum(LEVELS), values: z.number(), over: z.number() })),
+  picture: z.object({ svg: z.string(), viewBox: z.tuple([z.number(), z.number(), z.number(), z.number()]) }).nullable(),
+  faults: z.array(z.object({ code: z.enum(TERRAIN_FAULT_CODES), part: z.string(), message: z.string() })),
+});
+
+/** The input of `charts.workGraph`: the data of the shape `graph`, and optionally the direction, the colors and the view of its picture. */
+export interface WorkGraphInput {
+  /** The tasks and their links. The target of an edge waits for its source. */
+  readonly data: GraphData;
+  /** The direction of the links. The default is to the right. */
+  readonly direction?: GraphDirection | undefined;
+  /** The colors of the picture. With no colors, the output has no picture. */
+  readonly colors?: WorkGraphColors | undefined;
+  /** The view of the picture: from the side, or from above. The default is from the side. */
+  readonly view?: WorkGraphView | undefined;
+}
+
+const taskKey = z.union([z.string(), z.number()]);
+
+/** The largest number of the edges of a work graph in one call. */
+export const WORK_GRAPH_MAX_EDGES = 2000;
+
+/** The schema of the input of `charts.workGraph`. A repeated id or an edge with no node gives a fault in the output, not a refusal. */
+export const workGraphInputSchema: z.ZodType<WorkGraphInput> = z
+  .object({
+    data: z
+      .object({
+        nodes: z.array(z.object({ id: taskKey, label: z.string().nullish(), state: z.string().nullish(), tone: z.enum(FIT_TONES).nullish() }).strict()),
+        edges: z.array(z.object({ source: taskKey, target: taskKey, weight: z.number().nullish() }).strict()).max(WORK_GRAPH_MAX_EDGES),
+      })
+      .strict(),
+    direction: z.enum(["down", "right"]).optional(),
+    colors: z.object({ block: colorSchema, route: colorSchema, text: colorSchema }).strict().optional(),
+    view: z.enum(["tilt", "flat"]).optional(),
+  })
+  .strict();
+
+/** A task of the output of `charts.workGraph`. */
+export interface WorkGraphTask {
+  readonly id: GraphKey;
+  readonly label: string;
+  /** The count of the tasks that the task needs directly. */
+  readonly needs: number;
+  /** The ids of the tasks that wait for the task, directly or through a different task. */
+  readonly waiting: readonly GraphKey[];
+}
+
+/** The output of `charts.workGraph`. The table has one row for each task. Data with a fault has only its faults. */
+export interface WorkGraphOutput extends WorkTable {
+  /** The value of `workText`: one line for each task, with the task that the most tasks wait for first. */
+  readonly text: string;
+  /** The tasks in the sequence of the data. */
+  readonly tasks: readonly WorkGraphTask[];
+  /** The value of `drawWorkGraph`: the picture as SVG and its box, or `null` with no colors. */
+  readonly picture: WorkGraphStill | null;
+  readonly faults: readonly GraphFault[];
+}
+
+/** The schema of the output of `charts.workGraph`. */
+export const workGraphOutputSchema: z.ZodType<WorkGraphOutput> = z.object({
+  text: z.string(),
+  head: z.array(z.string()),
+  rows: z.array(z.array(z.string())),
+  tasks: z.array(z.object({ id: taskKey, label: z.string(), needs: z.number(), waiting: z.array(taskKey) })),
+  picture: z.object({ svg: z.string(), viewBox: z.tuple([z.number(), z.number(), z.number(), z.number()]) }).nullable(),
+  faults: z.array(z.object({ code: z.enum(GRAPH_FAULT_CODES), part: z.string(), message: z.string() })),
 });

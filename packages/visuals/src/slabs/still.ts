@@ -1,5 +1,6 @@
 import { cssColor as color } from "@mark1russell7/text/css";
-import { viewAxes, type ViewAngles } from "../view.ts";
+import type { ViewAngles } from "../view.ts";
+import { flatCamera, type FlatFaces as Faces, type FlatPoint as Point } from "./faces.ts";
 import { placedStacks, SLAB_METRICS, type SlabBoard, type SlabBox, type SlabMetrics } from "./board.ts";
 
 /** The colors of the three faces of a solid that a still shows: the top, the south face and the east or west face. */
@@ -51,15 +52,6 @@ export interface Still {
   readonly paths: number;
 }
 
-type Point = readonly [number, number];
-
-/** The three faces of a solid that the camera sees. */
-interface Faces {
-  readonly top: Point[];
-  readonly south: Point[];
-  readonly side: Point[];
-}
-
 /** A face set to paint, with its tone and its nearness to the camera. */
 interface Piece {
   readonly tone: number;
@@ -101,23 +93,9 @@ export function drawStill<B extends SlabBox>(board: SlabBoard<B>, angles: ViewAn
   const metrics = options.metrics ?? SLAB_METRICS;
   const last = colors.levels.length - 1;
   const toneOf = (box: B): number => Math.max(0, Math.min(last, Math.round(options.toneOf?.(box) ?? box.depth)));
-  const { right, up, back } = viewAxes(angles);
-  // The point on the picture of a point of the scene: x to the east, y up, z to the south. The y of the picture goes down.
-  const project = (x: number, y: number, z: number): Point => [x * right.x + y * right.y + z * right.z, -(x * up.x + y * up.y + z * up.z)];
-  // The nearness of a point to the camera, for the order of the paint.
-  const near = (x: number, y: number, z: number): number => x * back.x + y * back.y + z * back.z;
-  const east = back.x >= 0;
+  const { east, project, near, faces } = flatCamera(angles);
   const fmt = (n: number): string => Math.round(n).toString();
   const poly = (pts: readonly Point[]): string => "M" + pts.map(([u, v]) => `${fmt(u)} ${fmt(v)}`).join("L") + "Z";
-  // The camera sees the top, the south face, and the east face (a camera on the east side) or the west face.
-  const faces = (x: number, z: number, w: number, d: number, y0: number, y1: number): Faces => {
-    const sx = east ? x + w : x;
-    return {
-      top: [project(x, y1, z), project(x + w, y1, z), project(x + w, y1, z + d), project(x, y1, z + d)],
-      south: [project(x, y1, z + d), project(x + w, y1, z + d), project(x + w, y0, z + d), project(x, y0, z + d)],
-      side: [project(sx, y1, z), project(sx, y1, z + d), project(sx, y0, z + d), project(sx, y0, z)],
-    };
-  };
 
   let minU = Infinity, maxU = -Infinity, minV = Infinity, maxV = -Infinity;
   const grow = (f: Faces): void => {

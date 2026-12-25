@@ -29,6 +29,7 @@ export const LOADERS: Readonly<Record<string, () => Promise<object>>> = {
   "./charts/stepper": () => import("@mark1russell7/visuals/charts/stepper"),
   "./charts/table": () => import("@mark1russell7/visuals/charts/table"),
   "./charts/timeline": () => import("@mark1russell7/visuals/charts/timeline"),
+  "./charts/waves": () => import("@mark1russell7/visuals/charts/waves"),
   "./scenes/capacity": () => import("@mark1russell7/visuals/scenes/capacity"),
   "./scenes/floor": () => import("@mark1russell7/visuals/scenes/floor"),
   "./scenes/globe": () => import("@mark1russell7/visuals/scenes/globe"),
@@ -40,6 +41,8 @@ export const LOADERS: Readonly<Record<string, () => Promise<object>>> = {
   "./scenes/scrubber": () => import("@mark1russell7/visuals/scenes/scrubber"),
   "./scenes/slabs": () => import("@mark1russell7/visuals/scenes/slabs"),
   "./scenes/stage": () => import("@mark1russell7/visuals/scenes/stage"),
+  "./scenes/terrain": () => import("@mark1russell7/visuals/scenes/terrain"),
+  "./scenes/work-graph": () => import("@mark1russell7/visuals/scenes/work-graph"),
 };
 
 /** This function gives the mount function of a record: a function of the module of its entry. */

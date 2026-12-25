@@ -53,6 +53,8 @@
     "./graph/canvas": "./src/graph/canvas.ts",
     "./graph/rhythm": "./src/graph/rhythm.ts",
     "./slabs": "./src/slabs.ts",
+    "./terrain": "./src/terrain.ts",
+    "./work-graph": "./src/work-graph.ts",
     "./orbits": "./src/orbits.ts",
     "./charts": "./src/charts.ts",
     "./charts/bars": "./src/charts/bars.ts",
@@ -81,6 +83,7 @@
     "./charts/stepper": "./src/charts/stepper.ts",
     "./charts/table": "./src/charts/table.ts",
     "./charts/timeline": "./src/charts/timeline.ts",
+    "./charts/waves": "./src/charts/waves.ts",
     "./charts.css": "./styles/charts.css",
     "./lens": "./src/lens.ts",
     "./lens-stage": "./src/lens-stage.ts",
@@ -89,6 +92,7 @@
     "./tour.css": "./styles/tour.css",
     "./zoom": "./src/zoom.ts",
     "./zoom-stage": "./src/zoom-stage.ts",
+    "./waves-stage": "./src/waves-stage.ts",
     "./colors": "./src/colors.ts",
     "./dom": "./src/dom.ts",
     "./catalog": "./src/catalog.ts",
@@ -103,6 +107,8 @@
     "./scenes/scrubber": "./src/scenes/scrubber.ts",
     "./scenes/slabs": "./src/scenes/slabs.ts",
     "./scenes/stage": "./src/scenes/stage.ts",
+    "./scenes/terrain": "./src/scenes/terrain.ts",
+    "./scenes/work-graph": "./src/scenes/work-graph.ts",
     "./package.json": "./package.json"
   },
   "files": [
@@ -252,6 +258,16 @@
         "import": "./build/slabs.js",
         "default": "./build/slabs.js"
       },
+      "./terrain": {
+        "types": "./build/terrain.d.ts",
+        "import": "./build/terrain.js",
+        "default": "./build/terrain.js"
+      },
+      "./work-graph": {
+        "types": "./build/work-graph.d.ts",
+        "import": "./build/work-graph.js",
+        "default": "./build/work-graph.js"
+      },
       "./orbits": {
         "types": "./build/orbits.d.ts",
         "import": "./build/orbits.js",
@@ -392,6 +408,11 @@
         "import": "./build/charts/timeline.js",
         "default": "./build/charts/timeline.js"
       },
+      "./charts/waves": {
+        "types": "./build/charts/waves.d.ts",
+        "import": "./build/charts/waves.js",
+        "default": "./build/charts/waves.js"
+      },
       "./charts.css": "./styles/charts.css",
       "./lens": {
         "types": "./build/lens.d.ts",
@@ -419,6 +440,11 @@
         "types": "./build/zoom-stage.d.ts",
         "import": "./build/zoom-stage.js",
         "default": "./build/zoom-stage.js"
+      },
+      "./waves-stage": {
+        "types": "./build/waves-stage.d.ts",
+        "import": "./build/waves-stage.js",
+        "default": "./build/waves-stage.js"
       },
       "./colors": {
         "types": "./build/colors.d.ts",
@@ -489,6 +515,16 @@
         "types": "./build/scenes/stage.d.ts",
         "import": "./build/scenes/stage.js",
         "default": "./build/scenes/stage.js"
+      },
+      "./scenes/terrain": {
+        "types": "./build/scenes/terrain.d.ts",
+        "import": "./build/scenes/terrain.js",
+        "default": "./build/scenes/terrain.js"
+      },
+      "./scenes/work-graph": {
+        "types": "./build/scenes/work-graph.d.ts",
+        "import": "./build/scenes/work-graph.js",
+        "default": "./build/scenes/work-graph.js"
       },
       "./package.json": "./package.json"
     }

@@ -5,6 +5,7 @@
  * `stageTelemetry` of the entry `./charts/otel` gives them from the providers that otel-ts registers.
  * With no telemetry, a stage records nothing.
  */
+import type { BudgetChange } from "./frame-budget.ts";
 import { errorType, safe, type ChartAttributes, type ChartCounter, type ChartHistogram, type ChartMeter, type ChartSpan, type ChartTelemetry } from "../charts/telemetry.ts";
 
 /** The scope of the tracer, the meter and the logger of a stage. */
@@ -21,6 +22,8 @@ export const STAGE_METRICS = {
   long: "visuals.stage.long_frames",
   /** The count of the faults, by kind and type of error. */
   faults: "visuals.stage.faults",
+  /** The count of the changes of the count of pixels by the budget of the stage, by kind and change. */
+  quality: "visuals.stage.quality_changes",
 } as const;
 
 /** The names of the attributes of the signals of a stage. */
@@ -29,6 +32,8 @@ export const STAGE_ATTRIBUTES = {
   kind: "visuals.stage.kind",
   /** The type of the error of a picture that throws, or `WebGLContextLost`. */
   error: "error.type",
+  /** The change of the count of pixels: `lower`, `higher` or `held`. */
+  change: "visuals.stage.quality.change",
 } as const;
 
 /** The time of a long picture, in seconds. It is the limit of a long task of a browser. */
@@ -60,6 +65,8 @@ export interface StageTelemetry extends ChartTelemetry {
 export interface StageWatch {
   /** This function records one picture around `run`. An error of `run` goes to the caller after its record. */
   frame(run: () => boolean): boolean;
+  /** This function records a change of the count of pixels by the budget of the stage. */
+  quality(change: BudgetChange): void;
   /** This function records that the browser took the graphics context. */
   contextLost(): void;
   /** This function ends the telemetry of the stage. */
@@ -76,15 +83,17 @@ interface StageInstruments {
   readonly frame: ChartHistogram;
   readonly long: ChartCounter;
   readonly faults: ChartCounter;
+  readonly quality: ChartCounter;
 }
 
 const instrumentsOf = (meter: ChartMeter): StageInstruments => ({
   frame: meter.createHistogram(STAGE_METRICS.frame, { unit: "s", description: "The time on the main thread of one picture of a stage, by kind and type of error", advice: { explicitBucketBoundaries: FRAME_BUCKETS } }),
   long: meter.createCounter(STAGE_METRICS.long, { unit: "{frame}", description: "The pictures of a stage that are a long task, by kind" }),
   faults: meter.createCounter(STAGE_METRICS.faults, { unit: "{fault}", description: "The faults of a stage, by kind and type of error" }),
+  quality: meter.createCounter(STAGE_METRICS.quality, { unit: "{change}", description: "The changes of the count of pixels of a stage, by kind and change" }),
 });
 
-const NO_WATCH: StageWatch = { frame: (run) => run(), contextLost: () => undefined, end: () => undefined };
+const NO_WATCH: StageWatch = { frame: (run) => run(), quality: () => undefined, contextLost: () => undefined, end: () => undefined };
 
 /**
  * This function gives the watch of one stage. The span of the start begins with this call, and the first picture ends it.
@@ -131,6 +140,7 @@ export function watchStage(telemetry: StageTelemetry | undefined): StageWatch {
         endSpan();
       }
     },
+    quality: (change) => void safe(() => instruments?.quality.add(1, { ...start, [STAGE_ATTRIBUTES.change]: change })),
     contextLost: () => fault(STAGE_CONTEXT_MESSAGE, undefined, "WebGLContextLost"),
     end: endSpan,
   };

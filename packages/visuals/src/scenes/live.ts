@@ -80,6 +80,8 @@ export function openStage<M, P extends SceneProps, V, T extends StageTheme>(box:
     home: "home",
     keys: scene.keys,
     telemetry: signalsOf(scene.kind, scene.input),
+    // A slow graphics card gets fewer pixels while a part moves, and a sharp picture after it.
+    budget: {},
     onSelect: (value) => pick(value === undefined ? undefined : scene.record(value)),
   });
   if (stage === undefined) {
