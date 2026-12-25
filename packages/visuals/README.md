@@ -29,6 +29,7 @@ The package has the entries and the five style sheets of this list:
 - The entry `/graph/canvas` has only the camera and the gestures of `/graph`, for a page that draws its own elements.
 - The entry `/graph/rhythm` has a layer of `/graph` for the beats of a graph. A route lights only at the beats that its two ends share.
 - The entry `/slabs` has a board of slabs as data, its probe, its views and its still picture as SVG. It does not need `three`.
+- The entry `/terrain` has a terrain of values as data: its check, its texts, its table and its still picture as SVG. It does not need `three`.
 - The entry `/orbits` has the marks that move around a ball, and a title that rolls. It also needs `three`.
 - The entry `/gltf` gives a scene as a file of glTF 2.0, for a different 3D program. It also needs `three`.
 - The entry `/colors` gives the colors of a style sheet as plain values, and mixes two colors. It needs no browser, and it does not need `three`.
@@ -69,7 +70,7 @@ These records have one shape of rows each:
 npm install @mark1russell7/visuals three
 ```
 
-A package does not install `three` when it uses only `.`, `/marks`, `/capacity`, `/lens`, `/zoom`, `/tour`, `/scrubber`, `/graph`, `/graph/canvas`, `/graph/rhythm`, `/slabs`, `/colors`, `/dom` and `/charts`.
+Install `three` only for the entries that need it. These entries do not need it: `.`, `/marks`, `/capacity`, `/lens`, `/zoom`, `/tour`, `/scrubber`, `/graph`, `/graph/canvas`, `/graph/rhythm`, `/slabs`, `/terrain`, `/colors`, `/dom` and `/charts`.
 
 ## A stage
 
@@ -1183,6 +1184,50 @@ const still = drawStill(board, tall ? SLAB_ANGLES.tall : SLAB_ANGLES.wide, color
 - A still has the colors of one theme, because a picture of a page cannot see the theme of the page. Draw one still for each theme.
 - In a still, each stack rises from its plinth one time when the picture loads. With reduced motion, the stacks do not move.
 - `stackOrder` gives the order of the stacks for the keys of a page: the tallest stack first, then by the label of its box.
+
+## A terrain of values
+
+A terrain shows the values of many rows over the same steps, for example the memory of each job over a morning. Each row is a ridge, and each value is a block with its height.
+
+```ts
+import { checkTerrain, drawTerrain, terrainOf, terrainText, type TerrainData } from "@mark1russell7/visuals/terrain";
+import { slabViews } from "@mark1russell7/visuals/slabs";
+import { createStage, terrainContent } from "@mark1russell7/visuals/three";
+
+const data: TerrainData = {
+  unit: "GB",
+  rows: [{ id: "build", label: "Build", limit: 8 }, { id: "index", label: "Index", limit: 4 }],
+  columns: [{ id: 9, label: "09:00" }, { id: 10, label: "10:00" }],
+  cells: [{ row: "build", column: 9, value: 5 }, { row: "build", column: 10, value: 7.6 }, { row: "index", column: 10, value: 4.8 }],
+};
+const colors = { steps: ["#dbe4ff", "#8da2f0", "#2346c4"], near: "#c9740a", over: "#b81d3a", plate: "#d2d2cc", limit: "#1d1d1b" } as const;
+
+// An empty list tells that the terrain shows each value.
+console.log(checkTerrain(data));
+
+const terrain = terrainOf(data);
+createStage(box, {
+  content: terrainContent(terrain),
+  theme: { sky: "#ffffff", ground: "#808080", ...colors, hover: "#c9740a", pick: "#b81d3a" },
+  label: terrainText(terrain),
+  views: slabViews(false),
+  home: "tilt",
+  onSelect: (pick) => console.log(pick?.ridge.label, pick?.column),
+});
+
+// A page with no WebGL 2 shows the still. The view "flat" is a heat map from above.
+const still = drawTerrain(terrain, colors);
+const heat = drawTerrain(terrain, colors, "flat");
+```
+
+- All ridges have one scale of the height, so a person compares two rows by their heights.
+- A row with a limit has a rail at the height of the limit. A value over the limit goes above the rail, so the color is not the only sign.
+- A value of `TERRAIN_NEAR` (0.9) of the limit or more is near the limit. The colors `near` and `over` are for these two levels.
+- A pair with no value has no block, and the table has an empty text for it. The value 0 has a thin block on the stage.
+- The rows go from the back to the front. A high ridge at the front hides the ridges behind it, so put the low rows at the front, or show the terrain from above.
+- `terrainText` gives one line for each ridge, and `terrainTable` gives each value. They have all the facts of the picture.
+- The scene `scene.terrain` has the names, the keys, the table and the fallback. The key `t` shows the terrain from above, and `s` shows it from the side.
+- The procedure `charts.terrain` of `@procedures/visuals` gives the texts, the table and the still.
 
 ## Two scenes in one stage
 
@@ -2871,6 +2916,7 @@ A record tells which data the component takes, which props it has, which events 
 | `scene.orbits` | `/scenes/orbits`, `mountOrbits` | `scene-orbits` | Marks that move around a ball. |
 | `scene.floor` | `/scenes/floor`, `mountFloor` | `scene-floor` | Marks with panels of details on the floor. |
 | `scene.slabs` | `/scenes/slabs`, `mountSlabs` | `scene-slabs` | A board of slabs. |
+| `scene.terrain` | `/scenes/terrain`, `mountTerrain` | `scene-terrain` | A ridge of values for each row, against the limit of the row. |
 | `scene.capacity` | `/scenes/capacity`, `mountCapacity` | `scene-capacity` | A capacity and its work. |
 | `scene.lens` | `/scenes/lens`, `mountLens` | `scene-lens` | The levels of each host as planes, at one time of a fault. |
 | `scene.lens-lanes` | `/scenes/lens-lanes`, `mountLensLanes` | `scene-lens` | The lanes of the same fault, with a cursor. Its event `time` gives the time to `scene.lens`. |
@@ -2920,7 +2966,7 @@ globe.destroy();
 - `update` shows new rows and new props. `destroy` removes the elements and the listeners, and it releases the memory of the graphics card.
 - A scene that is not in view stops its frames. It draws again when it comes into view.
 
-A browser with no WebGL 2 shows the fallback of the scene. The globe, the orbits, the slabs and the capacity show a still picture. The stage and the floor show the table of the data.
+A browser with no WebGL 2 shows the fallback of the scene. The globe, the orbits, the slabs, the terrain and the capacity show a still picture. The stage and the floor show the table of the data.
 The logger gets one record at the level `error`, and the span of the render has the status `ERROR`. The same occurs when the browser stops the WebGL context. The scene comes back when the browser gives the context again.
 
 ## The telemetry of a render

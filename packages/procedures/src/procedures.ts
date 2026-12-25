@@ -1,5 +1,5 @@
 /**
- * The procedures of the charts: `charts.table`, `charts.line`, `charts.lanes`, `charts.workLanes`, `charts.fan`, `charts.queue`, `charts.rhythm`, `charts.heat`, `charts.rollout`, `charts.dag`, `charts.dagSpread`, `charts.dots`, `charts.flow`, `charts.held`, `charts.fit`, `charts.waves` and `charts.window`. Each procedure gives the value of the plain function of `@mark1russell7/visuals`.
+ * The procedures of the charts: `charts.table`, `charts.line`, `charts.lanes`, `charts.workLanes`, `charts.fan`, `charts.queue`, `charts.rhythm`, `charts.heat`, `charts.rollout`, `charts.dag`, `charts.dagSpread`, `charts.dots`, `charts.flow`, `charts.held`, `charts.fit`, `charts.terrain`, `charts.waves` and `charts.window`. Each procedure gives the value of the plain function of `@mark1russell7/visuals`.
  * A procedure has no effect, and the telemetry is in the wrapper only.
  */
 import { checkDag, criticalPath, dagFinishOf, dagKnee, dagSpread } from "@mark1russell7/visuals/charts/dag";
@@ -14,11 +14,12 @@ import { RHYTHM_LOOP, checkRhythms, rhythmBeats, rhythmPicture, rhythmText, rhyt
 import { checkLine, lineSet, lineTable } from "@mark1russell7/visuals/charts/line";
 import { shapeTableRows, tableOf, type ShapeTable } from "@mark1russell7/visuals/charts/table";
 import { rowsInWindow, shapeTimes } from "@mark1russell7/visuals/charts/timeline";
+import { checkTerrain, drawTerrain, terrainOf, terrainTable, terrainText } from "@mark1russell7/visuals/terrain";
 import { checkWaves, wavePicture, wavesOrder, wavesSpan, wavesTable, wavesText } from "@mark1russell7/visuals/charts/waves";
 import { heldPicture, heldScale } from "@mark1russell7/visuals/charts/held";
 import { fitChipOf, type FitChip, type FitTone } from "@mark1russell7/visuals/charts/chips";
 import { createProcedure, PURE_EFFECTS, type AnyProcedure } from "@procedures/client/browser";
-import { wavesInputSchema, wavesOutputSchema, type WavesInput, type WavesOutput, rhythmInputSchema, rhythmOutputSchema, type RhythmInput, type RhythmOutput, dotsInputSchema, dotsOutputSchema, type DotsInput, type DotsOutput, fanInputSchema, fanOutputSchema, queueInputSchema, queueOutputSchema, type FanInput, type FanOutput, type QueueInput, type QueueOutput, fitInputSchema, fitOutputSchema, heldInputSchema, heldOutputSchema, type FitFault, type FitInput, type FitOutput, type HeldInput, type HeldOutput, flowInputSchema, flowOutputSchema, type FlowInput, type FlowOutput, dagInputSchema, dagOutputSchema, dagSpreadInputSchema, dagSpreadOutputSchema, type DagSpreadInput, type DagSpreadOutput, heatInputSchema, heatOutputSchema, type HeatInput, type HeatOutput, lanesInputSchema, lanesOutputSchema, type LanesInput, type LanesOutput, lineInputSchema, lineOutputSchema, rolloutInputSchema, rolloutOutputSchema, tableInputSchema, tableOutputSchema, type DagInput, type DagOutput, type LineInput, type LineOutput, type RolloutInput, type RolloutOutput, type TableInput, windowInputSchema, windowOutputSchema, type WindowInput, type WindowOutput, workLanesInputSchema, workLanesOutputSchema, type WorkLanesInput, type WorkLanesOutput } from "./schemas.ts";
+import { terrainInputSchema, terrainOutputSchema, type TerrainInput, type TerrainOutput, wavesInputSchema, wavesOutputSchema, type WavesInput, type WavesOutput, rhythmInputSchema, rhythmOutputSchema, type RhythmInput, type RhythmOutput, dotsInputSchema, dotsOutputSchema, type DotsInput, type DotsOutput, fanInputSchema, fanOutputSchema, queueInputSchema, queueOutputSchema, type FanInput, type FanOutput, type QueueInput, type QueueOutput, fitInputSchema, fitOutputSchema, heldInputSchema, heldOutputSchema, type FitFault, type FitInput, type FitOutput, type HeldInput, type HeldOutput, flowInputSchema, flowOutputSchema, type FlowInput, type FlowOutput, dagInputSchema, dagOutputSchema, dagSpreadInputSchema, dagSpreadOutputSchema, type DagSpreadInput, type DagSpreadOutput, heatInputSchema, heatOutputSchema, type HeatInput, type HeatOutput, lanesInputSchema, lanesOutputSchema, type LanesInput, type LanesOutput, lineInputSchema, lineOutputSchema, rolloutInputSchema, rolloutOutputSchema, tableInputSchema, tableOutputSchema, type DagInput, type DagOutput, type LineInput, type LineOutput, type RolloutInput, type RolloutOutput, type TableInput, windowInputSchema, windowOutputSchema, type WindowInput, type WindowOutput, workLanesInputSchema, workLanesOutputSchema, type WorkLanesInput, type WorkLanesOutput } from "./schemas.ts";
 import { observed } from "./telemetry.ts";
 
 /** This function gives the count of the rows of each part of a table. */
@@ -473,6 +474,34 @@ export const chartsWindow: AnyProcedure = createProcedure()
   )
   .build();
 
+/** This function gives the output of `charts.terrain`. Data with a fault gives only the faults of `checkTerrain`. */
+function terrainOutput({ terrain: data, colors, view }: TerrainInput): TerrainOutput {
+  const faults = checkTerrain(data);
+  if (faults.length > 0) return { text: "", head: [], rows: [], ridges: [], picture: null, faults };
+  const terrain = terrainOf(data);
+  const ridges = terrain.ridges.map(({ id, label, level, values, over }) => ({ id, label, level, values, over }));
+  return { text: terrainText(terrain), ...terrainTable(terrain), ridges, picture: colors === undefined ? null : drawTerrain(terrain, colors, view), faults };
+}
+
+/** The procedure `charts.terrain`: one ridge for each row against its limit, as a text and a table, and the faults. A set of colors gives the picture as SVG. */
+export const chartsTerrain: AnyProcedure = createProcedure()
+  .path(["charts", "terrain"])
+  .input(terrainInputSchema)
+  .output(terrainOutputSchema)
+  .meta({ description: "Give a terrain of values, for example the memory of each job over time against its limit: the text and the level of each ridge, a table with one row for each ridge, the picture as SVG for a set of colors, and the faults", output: "json", effects: PURE_EFFECTS })
+  .handler(
+    async (input: TerrainInput): Promise<TerrainOutput> =>
+      observed(
+        {
+          path: ["charts", "terrain"],
+          input: { "visuals.charts.points": input.terrain.cells.length },
+          output: (result: TerrainOutput) => ({ "visuals.charts.rows": result.rows.length, "visuals.charts.faults": result.faults.length }),
+        },
+        () => terrainOutput(input),
+      ),
+  )
+  .build();
+
 /** This function gives the output of `charts.waves`. Data with a fault gives only the faults of `checkWaves`. */
 function wavesOutput({ waves, size }: WavesInput): WavesOutput {
   const faults = checkWaves(waves);
@@ -502,4 +531,4 @@ export const chartsWaves: AnyProcedure = createProcedure()
   .build();
 
 /** The procedures of the package, in the order of their paths. */
-export const chartsProcedures: readonly AnyProcedure[] = [chartsDag, chartsDagSpread, chartsDots, chartsFan, chartsFit, chartsFlow, chartsHeat, chartsHeld, chartsLanes, chartsLine, chartsQueue, chartsRhythm, chartsRollout, chartsTable, chartsWaves, chartsWindow, chartsWorkLanes];
+export const chartsProcedures: readonly AnyProcedure[] = [chartsDag, chartsDagSpread, chartsDots, chartsFan, chartsFit, chartsFlow, chartsHeat, chartsHeld, chartsLanes, chartsLine, chartsQueue, chartsRhythm, chartsRollout, chartsTable, chartsTerrain, chartsWaves, chartsWindow, chartsWorkLanes];

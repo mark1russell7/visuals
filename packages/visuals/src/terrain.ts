@@ -1,0 +1,25 @@
+// The entry `@mark1russell7/visuals/terrain`: a terrain of values as data, its check, its texts and its still. It imports no three.js.
+export {
+  TERRAIN_FAULT_CODES,
+  TERRAIN_NEAR,
+  TERRAIN_SIZE,
+  TERRAIN_STEPS,
+  checkTerrain,
+  ridgeText,
+  terrainCorners,
+  terrainOf,
+  terrainTable,
+  terrainText,
+  type Terrain,
+  type TerrainBlock,
+  type TerrainCell,
+  type TerrainColumn,
+  type TerrainData,
+  type TerrainFault,
+  type TerrainFaultCode,
+  type TerrainKey,
+  type TerrainRidge,
+  type TerrainRow,
+  type TerrainTable,
+} from "./terrain/terrain.ts";
+export { drawTerrain, type TerrainColors, type TerrainStill, type TerrainView } from "./terrain/still.ts";

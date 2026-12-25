@@ -53,6 +53,7 @@
     "./graph/canvas": "./src/graph/canvas.ts",
     "./graph/rhythm": "./src/graph/rhythm.ts",
     "./slabs": "./src/slabs.ts",
+    "./terrain": "./src/terrain.ts",
     "./orbits": "./src/orbits.ts",
     "./charts": "./src/charts.ts",
     "./charts/bars": "./src/charts/bars.ts",
@@ -105,6 +106,7 @@
     "./scenes/scrubber": "./src/scenes/scrubber.ts",
     "./scenes/slabs": "./src/scenes/slabs.ts",
     "./scenes/stage": "./src/scenes/stage.ts",
+    "./scenes/terrain": "./src/scenes/terrain.ts",
     "./package.json": "./package.json"
   },
   "files": [
@@ -253,6 +255,11 @@
         "types": "./build/slabs.d.ts",
         "import": "./build/slabs.js",
         "default": "./build/slabs.js"
+      },
+      "./terrain": {
+        "types": "./build/terrain.d.ts",
+        "import": "./build/terrain.js",
+        "default": "./build/terrain.js"
       },
       "./orbits": {
         "types": "./build/orbits.d.ts",
@@ -501,6 +508,11 @@
         "types": "./build/scenes/stage.d.ts",
         "import": "./build/scenes/stage.js",
         "default": "./build/scenes/stage.js"
+      },
+      "./scenes/terrain": {
+        "types": "./build/scenes/terrain.d.ts",
+        "import": "./build/scenes/terrain.js",
+        "default": "./build/scenes/terrain.js"
       },
       "./package.json": "./package.json"
     }

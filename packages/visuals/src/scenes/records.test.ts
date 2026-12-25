@@ -15,8 +15,8 @@ const RECORDS: readonly ComponentRecord[] = Object.values(catalog).filter((one):
 const SCENES = RECORDS.filter(({ layer }) => layer === "scene");
 
 describe("the entry ./catalog", () => {
-  it("has a correct catalog of the eleven scenes and of each chart", () => {
-    expect(SCENES.map(({ id }) => id).sort()).toEqual(["scene.capacity", "scene.floor", "scene.globe", "scene.globe-still", "scene.graph", "scene.lens", "scene.lens-lanes", "scene.orbits", "scene.scrubber", "scene.slabs", "scene.stage"]);
+  it("has a correct catalog of the twelve scenes and of each chart", () => {
+    expect(SCENES.map(({ id }) => id).sort()).toEqual(["scene.capacity", "scene.floor", "scene.globe", "scene.globe-still", "scene.graph", "scene.lens", "scene.lens-lanes", "scene.orbits", "scene.scrubber", "scene.slabs", "scene.stage", "scene.terrain"]);
     expect(RECORDS).toEqual(expect.arrayContaining(Object.values(charts)));
     expect(checkCatalog(RECORDS, REGISTRY)).toMatchObject({ tag: "ok" });
   });

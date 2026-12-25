@@ -19,6 +19,7 @@ The data of the charts of `@mark1russell7/visuals` as procedures of `@procedures
 | `charts.flow` | `{ data, size?, nodeWidth?, gap?, sweeps? }` | The columns of the nodes, their heights, the bands and the crossings, or `null` and the faults. | `flowModel` and `checkFlow` of `/charts/flow` |
 | `charts.held` | `{ bars, scale? }` | The track end of the bars, the picture and the text of each held bar, and the count of the bars with a fault. | `heldScale` and `heldPicture` of `/charts/held` |
 | `charts.fit` | `{ chips }` | The word and the tone of each fit chip, and the faults with the index of each chip. | `fitChipOf` of `/charts/chips` |
+| `charts.terrain` | `{ terrain, colors?, view? }` | The text and the level of each ridge of a terrain, a table with one row for each ridge, the picture as SVG and the faults. | `terrainText`, `terrainTable`, `terrainOf`, `drawTerrain` and `checkTerrain` of `/terrain` |
 | `charts.waves` | `{ waves, size? }` | The text of live signals against their limits, one row of the table for each signal, the sequence with the worst signal first, the picture of each signal and the faults. | `wavesText`, `wavesTable`, `wavesOrder`, `wavePicture` and `checkWaves` of `/charts/waves` |
 | `charts.window` | `{ shape, data, window, times? }` | The data with only the rows in the window of time, the count of these rows, the count of all rows, and the faults. | `rowsInWindow` of `/charts/timeline` |
 | `camera.move` | `{ view?, steps, limits?, most? }` | The view of a camera after a list of moves, zooms and pinches, its CSS transform, and the count of the steps that changed it. | `panView`, `zoomView`, `pinchView` and `viewTransform` of `/graph` |
@@ -53,7 +54,8 @@ const table = outputValue(await invokePath(path, { shape: "graph", data }, { reg
 - `charts.dots` gives a picture only for an input with a `width`. The height of the picture comes from the rows.
 - `charts.dots` gives the chart as HTML text only for an input with a `label`, the name of the chart. A server puts the text in its page.
 - `charts.waves` gives the pictures only for an input with a `size`. Each picture has the same span of time.
-- For `charts.dots`, `charts.fan`, `charts.queue` and `charts.waves`, data with a fault gives only the faults: the texts and the table are empty.
+- `charts.terrain` gives the picture only for an input with `colors`. The view `flat` is a heat map from above. One call has 10,000 cells or fewer, as `TERRAIN_MAX_CELLS` tells.
+- For `charts.dots`, `charts.fan`, `charts.queue`, `charts.terrain` and `charts.waves`, data with a fault gives only the faults: the texts and the table are empty.
 - `charts.flow` refuses more than `FLOW_MAX_LINKS` links (2000). Data with a loop gives the fault `cycle` and no model, so each call ends.
 - A held bar with no scale in the input uses `heldScale` of all the bars, so the rows of a table share one track length.
 - A fit chip with an empty word gets the word of its tone, so a chip does not show only a color.
@@ -69,5 +71,5 @@ const table = outputValue(await invokePath(path, { shape: "graph", data }, { reg
 - Each call gets a point of `visuals.charts.calls` and of `visuals.charts.call.duration`, in seconds. A failed call has the attribute `error.type`.
 - Each call gets a log record of otel-ts in the trace of the span.
 - No signal has a text of the data of a chart.
-- A test sends the calls of `charts.dots`, `charts.fan`, `charts.lanes`, `charts.workLanes`, `charts.queue` and `charts.waves` over HTTP, WebSocket, a port, a local call and MCP. The trace and the context ids of the caller go to each signal.
+- A test sends the calls of `charts.dots`, `charts.fan`, `charts.lanes`, `charts.workLanes`, `charts.queue`, `charts.terrain` and `charts.waves` over HTTP, WebSocket, a port, a local call and MCP. The trace and the context ids of the caller go to each signal.
 - The host registers the providers. With no provider, each signal is a no-op.

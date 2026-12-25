@@ -7,7 +7,7 @@ const DAY = 86_400_000;
 
 /** One case for each procedure: a good input, the counts that its span has, and an input that the procedure refuses. */
 export interface ChartsCase {
-  readonly name: "table" | "line" | "lanes" | "workLanes" | "fan" | "queue" | "rhythm" | "heat" | "rollout" | "dag" | "dagSpread" | "dots" | "flow" | "held" | "fit" | "waves" | "window";
+  readonly name: "table" | "line" | "lanes" | "workLanes" | "fan" | "queue" | "rhythm" | "heat" | "rollout" | "dag" | "dagSpread" | "dots" | "flow" | "held" | "fit" | "terrain" | "waves" | "window";
   readonly input: object;
   readonly counts: Readonly<Record<string, number>>;
   readonly refused: object;
@@ -48,6 +48,15 @@ export const CASES: readonly ChartsCase[] = [
     input: { waves: { signals: [{ name: PRIVATE_TEXT, unit: "%", points: [{ time: 0, value: 20 }, { time: 1000, value: 95 }], limit: { near: 70, over: 90 }, zero: true }, { name: "Fan", points: [] }] }, size: { width: 120, height: 30 } },
     counts: { "visuals.charts.points": 2, "visuals.charts.rows": 2, "visuals.charts.faults": 0 },
     refused: { waves: { signals: [{ name: "Fan", points: [{ time: 0, value: "hot" }] }] } },
+  },
+  {
+    name: "terrain",
+    input: {
+      terrain: { rows: [{ id: "a", label: PRIVATE_TEXT, limit: 4 }, { id: "b", label: "Build" }], columns: [{ id: 0, label: "14:00" }, { id: 1, label: "15:00" }], cells: [{ row: "a", column: 0, value: 3 }, { row: "a", column: 1, value: 5 }, { row: "b", column: 0, value: 2 }], unit: "GB" },
+      colors: { steps: ["#123", "#456"], near: "#fa0", over: "#f00", plate: "#333", limit: "#fff" },
+    },
+    counts: { "visuals.charts.points": 3, "visuals.charts.rows": 2, "visuals.charts.faults": 0 },
+    refused: { terrain: { rows: [], columns: [], cells: [{ row: "a", column: 0, value: "high" }] } },
   },
   {
     name: "flow",

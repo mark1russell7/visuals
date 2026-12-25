@@ -16,12 +16,13 @@ import { MOMENTS_SHAPE } from "./shapes/moments.ts";
 import { ORBITS_SHAPE } from "./shapes/orbits.ts";
 import { PICTURE_SHAPE } from "./shapes/picture.ts";
 import { SLABS_SHAPE } from "./shapes/slabs.ts";
+import { TERRAIN_SHAPE } from "./shapes/terrain.ts";
 
 /**
  * The shapes of the scenes. A host adds them to the shapes of splay, for example `[...SHAPES, ...SCENE_SHAPES]`,
  * and gives the list to `validate`, `checkCatalog` and `rank` of `@mark1russell7/splay/catalog`.
  */
-export const SCENE_SHAPES: readonly SceneShape[] = [MARKS_SHAPE, GLOBE_SHAPE, ORBITS_SHAPE, FLOOR_SHAPE, SLABS_SHAPE, CAPACITY_SHAPE, LENS_SHAPE, PICTURE_SHAPE, MOMENTS_SHAPE];
+export const SCENE_SHAPES: readonly SceneShape[] = [MARKS_SHAPE, GLOBE_SHAPE, ORBITS_SHAPE, FLOOR_SHAPE, SLABS_SHAPE, CAPACITY_SHAPE, LENS_SHAPE, PICTURE_SHAPE, MOMENTS_SHAPE, TERRAIN_SHAPE];
 
 /**
  * This function gives the faults of the rows of a scene. A good list of rows gives an empty list.

@@ -201,6 +201,10 @@ const SCENE_BUDGETS: ReadonlyMap<string, number> = new Map([
   // Measured: 164,000 bytes on 2026-12-22, with the shape of a lens in the check of the rows. 164,000 × 1.1 = 180,400.
   // Measured: 151,057 bytes on 2026-12-23, with only the shape of the scene. 151,057 × 1.1 = 166,163.
   ["scenes/stage", 166_200],
+  // Measured: 149,279 bytes on 2026-12-25, with no doc comments. 149,279 × 1.1 = 164,207. It draws with three.js.
+  ["scenes/terrain", 164_300],
+  // Measured: 22,056 bytes on 2026-12-25, with no doc comments. 22,056 × 1.1 = 24,262. It has the model, the check, the texts and the still.
+  ["terrain", 24_300],
   // Measured: 22,673 bytes on 2026-12-22, with no doc comments and with the tick stepper. 22,673 × 1.1 = 24,940.
   ["tour", 25_000],
   // Measured: 38,019 bytes on 2026-12-25, with no doc comments. 38,019 × 1.1 = 41,821. The layer uses the model of the waves and the places of the labels.
@@ -368,6 +372,7 @@ export default defineConfig([
       "src/graph/canvas.ts",
       "src/graph/rhythm.ts",
       "src/slabs.ts",
+      "src/terrain.ts",
       "src/orbits.ts",
       "src/charts.ts",
       "src/charts/bars.ts",
@@ -410,6 +415,7 @@ export default defineConfig([
       "src/scenes/scrubber.ts",
       "src/scenes/slabs.ts",
       "src/scenes/stage.ts",
+      "src/scenes/terrain.ts",
     ],
     hooks: {
       "build:done": ({ chunks }) => {

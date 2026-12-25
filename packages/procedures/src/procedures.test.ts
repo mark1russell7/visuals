@@ -3,6 +3,7 @@ import { seedOf } from "@mark1russell7/rigor-generators";
 import { dagFinishOf, dagSpread } from "@mark1russell7/visuals/charts/dag";
 import { checkFan, fanPicture, fanReadout, fanTable, fanText, type Fan } from "@mark1russell7/visuals/charts/fan";
 import { checkLanes, laneCapacity, laneOver, laneStack, lanesHeads, lanesOfSpans, lanesPicture, lanesTable, lanesText, type Lanes } from "@mark1russell7/visuals/charts/lanes";
+import { checkTerrain, drawTerrain, terrainOf, terrainTable, terrainText, type TerrainData } from "@mark1russell7/visuals/terrain";
 import { checkWaves, wavePicture, wavesOrder, wavesSpan, wavesTable, wavesText, type Waves } from "@mark1russell7/visuals/charts/waves";
 import { checkDots, dotsFormat, dotsPicture, dotsStill, dotsTable, dotsText, type Dots } from "@mark1russell7/visuals/charts/dots";
 import { checkQueue, queuePicture, queueTable, queueText, type Queue } from "@mark1russell7/visuals/charts/queue";
@@ -18,7 +19,7 @@ import { createRegistry, invokePath, outputValue } from "@procedures/client";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { CASES } from "../test/support.ts";
-import { chartsModule, chartsProcedures, FLOW_MAX_LINKS, type DotsOutput, type FanOutput, type HeatOutput, type LanesOutput, type QueueOutput, type RhythmOutput, type WavesOutput, type WindowOutput, type WorkLanesOutput } from "./index.ts";
+import { chartsModule, chartsProcedures, FLOW_MAX_LINKS, TERRAIN_MAX_CELLS, type DotsOutput, type FanOutput, type HeatOutput, type LanesOutput, type QueueOutput, type RhythmOutput, type TerrainOutput, type WavesOutput, type WindowOutput, type WorkLanesOutput } from "./index.ts";
 
 const registry = createRegistry(chartsModule);
 /** This function calls a procedure with the JSON form of an input, as a call over a wire does. */
@@ -140,8 +141,8 @@ const heatDataArb: fc.Arbitrary<HeatData> = fc
   .map((cells) => ({ cells }));
 
 describe("the procedures of the charts", () => {
-  it("are charts.dag, charts.dagSpread, charts.dots, charts.fan, charts.fit, charts.flow, charts.heat, charts.held, charts.lanes, charts.line, charts.queue, charts.rhythm, charts.rollout, charts.table, charts.waves, charts.window and charts.workLanes, each with no effect", () => {
-    expect(chartsProcedures.map((procedure) => procedure.path.join("."))).toEqual(["charts.dag", "charts.dagSpread", "charts.dots", "charts.fan", "charts.fit", "charts.flow", "charts.heat", "charts.held", "charts.lanes", "charts.line", "charts.queue", "charts.rhythm", "charts.rollout", "charts.table", "charts.waves", "charts.window", "charts.workLanes"]);
+  it("are charts.dag, charts.dagSpread, charts.dots, charts.fan, charts.fit, charts.flow, charts.heat, charts.held, charts.lanes, charts.line, charts.queue, charts.rhythm, charts.rollout, charts.table, charts.terrain, charts.waves, charts.window and charts.workLanes, each with no effect", () => {
+    expect(chartsProcedures.map((procedure) => procedure.path.join("."))).toEqual(["charts.dag", "charts.dagSpread", "charts.dots", "charts.fan", "charts.fit", "charts.flow", "charts.heat", "charts.held", "charts.lanes", "charts.line", "charts.queue", "charts.rhythm", "charts.rollout", "charts.table", "charts.terrain", "charts.waves", "charts.window", "charts.workLanes"]);
   });
 
   it("charts.flow gives the model of flowModel, or no model and its faults", async () => {
@@ -500,6 +501,43 @@ describe("the procedures of the charts", () => {
       { seed: seedOf("procedures/charts.dots"), numRuns: 200 },
     );
     expect(Math.min(good, wrong)).toBeGreaterThan(20);
+  });
+
+  it("charts.terrain gives the text, the table, the levels and the still of the functions of the terrain, or only the faults of checkTerrain", async () => {
+    let good = 0;
+    let wrong = 0;
+    const colors = { steps: ["#112233", "rgb(1 2 3)"] as const, near: "#fa0", over: "#f00", plate: "#333", limit: "#fff" };
+    const cell = fc.record({ row: fc.integer({ min: 0, max: 3 }), column: fc.integer({ min: 0, max: 3 }), value: fc.integer({ min: 0, max: 12 }) });
+    const terrains = fc.record({ limits: fc.array(fc.option(fc.integer({ min: 0, max: 12 }), { nil: undefined }), { minLength: 3, maxLength: 4 }), cells: fc.array(cell, { maxLength: 6 }) }).map(({ limits, cells }): TerrainData => ({
+      rows: limits.map((limit, id) => ({ id, label: `Job ${String(id)}`, limit })),
+      columns: ["a", "b", "c", "d"].map((label, id) => ({ id, label })),
+      cells,
+      unit: "GB",
+    }));
+    await fc.assert(
+      fc.asyncProperty(terrains, fc.constantFrom(undefined, colors), fc.constantFrom(undefined, "tilt" as const, "flat" as const), async (data, paint, view) => {
+        const result = (await call("terrain", { terrain: data, colors: paint, view })) as TerrainOutput;
+        const faults = checkTerrain(data);
+        if (faults.length > 0) {
+          wrong += 1;
+          expect(result).toEqual({ text: "", head: [], rows: [], ridges: [], picture: null, faults });
+          return;
+        }
+        good += 1;
+        const terrain = terrainOf(data);
+        const ridges = terrain.ridges.map(({ id, label, level, values, over }) => ({ id, label, level, values, over }));
+        expect(asJson(result)).toEqual(asJson({ text: terrainText(terrain), ...terrainTable(terrain), ridges, picture: paint === undefined ? null : drawTerrain(terrain, { ...paint, steps: [...paint.steps] }, view), faults: [] }));
+      }),
+      { seed: seedOf("procedures/charts.terrain"), numRuns: 200 },
+    );
+    expect(Math.min(good, wrong)).toBeGreaterThan(20);
+  });
+
+  it("charts.terrain refuses a color that is not safe in a style, and too many cells", async () => {
+    const { input } = CASES.find((each) => each.name === "terrain")! as { input: { terrain: object; colors: object } };
+    await expect(call("terrain", { ...input, colors: { ...input.colors, plate: "red}</style><script>" } })).rejects.toThrow();
+    const cells = Array.from({ length: TERRAIN_MAX_CELLS + 1 }, () => ({ row: "a", column: 0, value: 1 }));
+    await expect(call("terrain", { terrain: { rows: [], columns: [], cells } })).rejects.toThrow();
   });
 
   it("charts.waves gives the text, the table, the sequence and the pictures of the functions of the waves, or only the faults of checkWaves", async () => {

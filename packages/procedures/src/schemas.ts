@@ -5,6 +5,7 @@
 import type { LineData, LineFault, LineTable } from "@mark1russell7/visuals/charts/line";
 import type { ChartReference } from "@mark1russell7/visuals/charts/core";
 import type { Dag, DagFault, DagFinish, DagRun, DagSpread } from "@mark1russell7/visuals/charts/dag";
+import { TERRAIN_FAULT_CODES, type TerrainColors, type TerrainData, type TerrainFault, type TerrainRidge, type TerrainStill, type TerrainTable, type TerrainView } from "@mark1russell7/visuals/terrain";
 import { WAVES_FAULT_CODES, WAVE_LEVELS, type WaveBox, type WavePicture, type Waves, type WavesFault, type WavesTable } from "@mark1russell7/visuals/charts/waves";
 import { DOTS_FAULT_CODES, type Dots, type DotsAxisOptions, type DotsFault, type DotsPicture, type DotsTable } from "@mark1russell7/visuals/charts/dots";
 import { FAN_FAULT_CODES, type Fan, type FanFault, type FanPicture, type FanTable } from "@mark1russell7/visuals/charts/fan";
@@ -18,7 +19,9 @@ import type { ShapeCell, ShapeTable, ShapeTableColumn, ShapeTableFault, ShapeTab
 import type { RowTimes, TimeRange } from "@mark1russell7/visuals/charts/timeline";
 import { HELD_FAULT_CODES, type HeldBar, type HeldFault, type HeldPicture } from "@mark1russell7/visuals/charts/held";
 import { FIT_TONES, type FitChip } from "@mark1russell7/visuals/charts/chips";
+import { LEVELS } from "@mark1russell7/visuals/marks";
 import * as z from "zod";
+import { colorSchema } from "./capacity-schemas.ts";
 
 /** The input of `charts.table`: the id of a shape and its data, and optionally the sort and the filter of the rows. */
 export interface TableInput extends ShapeTableOrder {
@@ -932,4 +935,55 @@ export const wavesOutputSchema: z.ZodType<WavesOutput> = z.object({
     )
     .nullable(),
   faults: z.array(z.object({ code: z.enum(WAVES_FAULT_CODES), part: z.string(), message: z.string() })),
+});
+
+/** The input of `charts.terrain`: the rows, the columns and the values of a terrain, and optionally the colors and the view of its picture. */
+export interface TerrainInput {
+  readonly terrain: TerrainData;
+  /** The colors of the picture. With no colors, the output has no picture. */
+  readonly colors?: TerrainColors | undefined;
+  /** The view of the picture: from the side, or from above as a heat map. The default is from the side. */
+  readonly view?: TerrainView | undefined;
+}
+
+const terrainKey = z.union([z.string(), z.number()]);
+
+/** The largest number of the cells of a terrain in one call. */
+export const TERRAIN_MAX_CELLS = 10_000;
+
+/** The schema of the input of `charts.terrain`. A repeated cell or a negative value gives a fault in the output, not a refusal. */
+export const terrainInputSchema: z.ZodType<TerrainInput> = z
+  .object({
+    terrain: z
+      .object({
+        rows: z.array(z.object({ id: terrainKey, label: z.string(), limit: z.number().optional() }).strict()),
+        columns: z.array(z.object({ id: terrainKey, label: z.string() }).strict()),
+        cells: z.array(z.object({ row: terrainKey, column: terrainKey, value: z.number() }).strict()).max(TERRAIN_MAX_CELLS),
+        unit: z.string().optional(),
+      })
+      .strict(),
+    colors: z.object({ steps: z.tuple([colorSchema], colorSchema), near: colorSchema, over: colorSchema, plate: colorSchema, limit: colorSchema }).strict().optional(),
+    view: z.enum(["tilt", "flat"]).optional(),
+  })
+  .strict();
+
+/** The output of `charts.terrain`. It has one row of the table for each ridge. Data with a fault has only its faults. */
+export interface TerrainOutput extends TerrainTable {
+  /** The value of `terrainText`: one line for each ridge, with its largest value and its state against its limit. */
+  readonly text: string;
+  /** The ridges from the back to the front, each with its level and the count of its values over the limit. */
+  readonly ridges: readonly Pick<TerrainRidge, "id" | "label" | "level" | "values" | "over">[];
+  /** The value of `drawTerrain`: the picture as SVG and its box, or `null` with no colors. */
+  readonly picture: TerrainStill | null;
+  readonly faults: readonly TerrainFault[];
+}
+
+/** The schema of the output of `charts.terrain`. */
+export const terrainOutputSchema: z.ZodType<TerrainOutput> = z.object({
+  text: z.string(),
+  head: z.array(z.string()),
+  rows: z.array(z.array(z.string())),
+  ridges: z.array(z.object({ id: terrainKey, label: z.string(), level: z.enum(LEVELS), values: z.number(), over: z.number() })),
+  picture: z.object({ svg: z.string(), viewBox: z.tuple([z.number(), z.number(), z.number(), z.number()]) }).nullable(),
+  faults: z.array(z.object({ code: z.enum(TERRAIN_FAULT_CODES), part: z.string(), message: z.string() })),
 });

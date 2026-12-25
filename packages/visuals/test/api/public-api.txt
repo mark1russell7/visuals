@@ -129,11 +129,15 @@ type StageOptions: build/stage.chunk.d.ts#StageOptions
 type StagePick: build/stage.chunk.d.ts#StagePick
 type StagePolar: build/stage.chunk.d.ts#StagePolar
 type StageTelemetry: build/telemetry.chunk2.d.ts#StageTelemetry
+type TerrainContentOptions: build/three.d.ts#TerrainContentOptions
+type TerrainPick: build/three.d.ts#TerrainPick
+type TerrainTheme: build/three.d.ts#TerrainTheme
 compareContents: build/three.d.ts#compareContents
 createStage: build/stage.chunk.d.ts#createStage
 frameBudget: build/stage.chunk.d.ts#frameBudget
 slabContent: build/three.d.ts#slabContent
 stackContents: build/three.d.ts#stackContents
+terrainContent: build/three.d.ts#terrainContent
 
 ## ./globe (build/globe.d.ts): names
 
@@ -188,23 +192,23 @@ type ArcOptions: build/tokens.chunk.d.ts#ArcOptions
 type ArcShape: build/tokens.chunk.d.ts#ArcShape
 type ArcStyle: build/tokens.chunk.d.ts#ArcStyle
 DIRECTION_TOLERANCE: build/tokens.chunk.d.ts#DIRECTION_TOLERANCE
-type FieldMark: build/mark.chunk.d.ts#FieldMark
-type FieldScale: build/mark.chunk.d.ts#FieldScale
-type Frame: build/mark.chunk.d.ts#Frame
-LEVELS: build/mark.chunk.d.ts#LEVELS
-LEVEL_SHAPES: build/mark.chunk.d.ts#LEVEL_SHAPES
-type Level: build/mark.chunk.d.ts#Level
-type LevelShape: build/mark.chunk.d.ts#LevelShape
-type LinkEnd: build/mark.chunk.d.ts#LinkEnd
-type LinkMark: build/mark.chunk.d.ts#LinkMark
+type FieldMark: build/mark.chunk2.d.ts#FieldMark
+type FieldScale: build/mark.chunk2.d.ts#FieldScale
+type Frame: build/mark.chunk2.d.ts#Frame
+LEVELS: build/levels.chunk.d.ts#LEVELS
+LEVEL_SHAPES: build/levels.chunk.d.ts#LEVEL_SHAPES
+type Level: build/levels.chunk.d.ts#Level
+type LevelShape: build/levels.chunk.d.ts#LevelShape
+type LinkEnd: build/mark.chunk2.d.ts#LinkEnd
+type LinkMark: build/mark.chunk2.d.ts#LinkMark
 MARK_FAULT_CODES: build/marks.d.ts#MARK_FAULT_CODES
-MARK_TYPES: build/mark.chunk.d.ts#MARK_TYPES
-type Mark: build/mark.chunk.d.ts#Mark
-type MarkBase: build/mark.chunk.d.ts#MarkBase
+MARK_TYPES: build/mark.chunk2.d.ts#MARK_TYPES
+type Mark: build/mark.chunk2.d.ts#Mark
+type MarkBase: build/mark.chunk2.d.ts#MarkBase
 type MarkFault: build/marks.d.ts#MarkFault
 type MarkFaultCode: build/marks.d.ts#MarkFaultCode
-type MarkType: build/mark.chunk.d.ts#MarkType
-type MeterMark: build/mark.chunk.d.ts#MeterMark
+type MarkType: build/mark.chunk2.d.ts#MarkType
+type MeterMark: build/mark.chunk2.d.ts#MeterMark
 PART_SIDES: build/part.chunk.d.ts#PART_SIDES
 PART_STATES: build/part.chunk.d.ts#PART_STATES
 type PartFault: build/part.chunk.d.ts#PartFault
@@ -213,10 +217,10 @@ type PartMark: build/part.chunk.d.ts#PartMark
 type PartPort: build/part.chunk.d.ts#PartPort
 type PartSide: build/part.chunk.d.ts#PartSide
 type PartState: build/part.chunk.d.ts#PartState
-type PointMark: build/mark.chunk.d.ts#PointMark
-type RunMark: build/mark.chunk.d.ts#RunMark
-SHAPE_OUTLINES: build/mark.chunk.d.ts#SHAPE_OUTLINES
-type ShapeOutline: build/mark.chunk.d.ts#ShapeOutline
+type PointMark: build/mark.chunk2.d.ts#PointMark
+type RunMark: build/mark.chunk2.d.ts#RunMark
+SHAPE_OUTLINES: build/levels.chunk.d.ts#SHAPE_OUTLINES
+type ShapeOutline: build/levels.chunk.d.ts#ShapeOutline
 type TokenFault: build/tokens.chunk.d.ts#TokenFault
 type TokenFaultCode: build/tokens.chunk.d.ts#TokenFaultCode
 type TokenHop: build/tokens.chunk.d.ts#TokenHop
@@ -230,22 +234,22 @@ arcPoints: build/tokens.chunk.d.ts#arcPoints
 checkMarks: build/marks.d.ts#checkMarks
 checkParts: build/part.chunk.d.ts#checkParts
 checkTokens: build/tokens.chunk.d.ts#checkTokens
-fieldCellCenter: build/mark.chunk.d.ts#fieldCellCenter
-fieldRowStep: build/mark.chunk.d.ts#fieldRowStep
-fieldValue: build/mark.chunk.d.ts#fieldValue
-levelRank: build/mark.chunk.d.ts#levelRank
-levelShape: build/mark.chunk.d.ts#levelShape
+fieldCellCenter: build/mark.chunk2.d.ts#fieldCellCenter
+fieldRowStep: build/mark.chunk2.d.ts#fieldRowStep
+fieldValue: build/mark.chunk2.d.ts#fieldValue
+levelRank: build/levels.chunk.d.ts#levelRank
+levelShape: build/levels.chunk.d.ts#levelShape
 partPorts: build/part.chunk.d.ts#partPorts
 portFrame: build/part.chunk.d.ts#portFrame
 portPlan: build/part.chunk.d.ts#portPlan
 portRecord: build/part.chunk.d.ts#portRecord
-shapeRing: build/mark.chunk.d.ts#shapeRing
+shapeRing: build/levels.chunk.d.ts#shapeRing
 tokenHops: build/tokens.chunk.d.ts#tokenHops
 tokenLink: build/tokens.chunk.d.ts#tokenLink
 tokenPlace: build/tokens.chunk.d.ts#tokenPlace
 tokenSpan: build/tokens.chunk.d.ts#tokenSpan
 tokenTimes: build/tokens.chunk.d.ts#tokenTimes
-transformMarks: build/mark.chunk.d.ts#transformMarks
+transformMarks: build/mark.chunk2.d.ts#transformMarks
 
 ## ./markers (build/markers.d.ts): names
 
@@ -267,33 +271,33 @@ signReach: build/content.chunk2.d.ts#signReach
 ## ./capacity (build/capacity.d.ts): names
 
 BLOCK_GAP: build/picture.chunk2.d.ts#BLOCK_GAP
-type BeamMark: build/mark.chunk2.d.ts#BeamMark
+type BeamMark: build/mark.chunk.d.ts#BeamMark
 type BeltCounts: build/picture.chunk2.d.ts#BeltCounts
-type BeltItem: build/mark.chunk2.d.ts#BeltItem
-type BeltMark: build/mark.chunk2.d.ts#BeltMark
+type BeltItem: build/mark.chunk.d.ts#BeltItem
+type BeltMark: build/mark.chunk.d.ts#BeltMark
 type BeltPlace: build/picture.chunk2.d.ts#BeltPlace
 type BeltTrack: build/picture.chunk2.d.ts#BeltTrack
 type BlockFill: build/picture.chunk2.d.ts#BlockFill
-type BlockMark: build/mark.chunk2.d.ts#BlockMark
+type BlockMark: build/mark.chunk.d.ts#BlockMark
 type BlockPart: build/picture.chunk2.d.ts#BlockPart
 CAPACITY_FAULT_CODES: build/capacity.d.ts#CAPACITY_FAULT_CODES
-CAPACITY_STATES: build/mark.chunk2.d.ts#CAPACITY_STATES
-CAPACITY_TYPES: build/mark.chunk2.d.ts#CAPACITY_TYPES
+CAPACITY_STATES: build/mark.chunk.d.ts#CAPACITY_STATES
+CAPACITY_TYPES: build/mark.chunk.d.ts#CAPACITY_TYPES
 CAPACITY_WORDS: build/picture.chunk2.d.ts#CAPACITY_WORDS
 type CapacityColors: build/picture.chunk2.d.ts#CapacityColors
 type CapacityFault: build/capacity.d.ts#CapacityFault
 type CapacityFaultCode: build/capacity.d.ts#CapacityFaultCode
-type CapacityMark: build/mark.chunk2.d.ts#CapacityMark
+type CapacityMark: build/mark.chunk.d.ts#CapacityMark
 type CapacityPicture: build/picture.chunk2.d.ts#CapacityPicture
 type CapacityPictureOptions: build/picture.chunk2.d.ts#CapacityPictureOptions
-type CapacityState: build/mark.chunk2.d.ts#CapacityState
+type CapacityState: build/mark.chunk.d.ts#CapacityState
 type CapacityText: build/picture.chunk2.d.ts#CapacityText
 type CapacityTextOptions: build/picture.chunk2.d.ts#CapacityTextOptions
-type CapacityType: build/mark.chunk2.d.ts#CapacityType
+type CapacityType: build/mark.chunk.d.ts#CapacityType
 type CapacityWords: build/picture.chunk2.d.ts#CapacityWords
 DIAL_START: build/picture.chunk2.d.ts#DIAL_START
 DIAL_SWEEP: build/picture.chunk2.d.ts#DIAL_SWEEP
-type DialMark: build/mark.chunk2.d.ts#DialMark
+type DialMark: build/mark.chunk.d.ts#DialMark
 type FloorRect: build/nest.chunk.d.ts#FloorRect
 type GateParts: build/capacity.d.ts#GateParts
 type LaneInput: build/capacity.d.ts#LaneInput
@@ -311,7 +315,7 @@ PULSE_TIME: build/picture.chunk2.d.ts#PULSE_TIME
 type PartPicture: build/capacity.d.ts#PartPicture
 type PartPictureOptions: build/capacity.d.ts#PartPictureOptions
 type PartWords: build/capacity.d.ts#PartWords
-type SlotsMark: build/mark.chunk2.d.ts#SlotsMark
+type SlotsMark: build/mark.chunk.d.ts#SlotsMark
 type Solid: build/solids.chunk.d.ts#Solid
 type SolidOptions: build/solids.chunk.d.ts#SolidOptions
 type SolidRole: build/solids.chunk.d.ts#SolidRole
@@ -350,10 +354,10 @@ sliceRect: build/nest.chunk.d.ts#sliceRect
 slotCenter: build/picture.chunk2.d.ts#slotCenter
 slotCounts: build/picture.chunk2.d.ts#slotCounts
 slotRows: build/picture.chunk2.d.ts#slotRows
-slotStates: build/mark.chunk2.d.ts#slotStates
+slotStates: build/mark.chunk.d.ts#slotStates
 spreadValues: build/capacity.d.ts#spreadValues
 tokenLine: build/capacity.d.ts#tokenLine
-transformCapacity: build/mark.chunk2.d.ts#transformCapacity
+transformCapacity: build/mark.chunk.d.ts#transformCapacity
 
 ## ./capacity-stage (build/capacity-stage.d.ts): names
 
@@ -703,7 +707,7 @@ rhythmShapes: build/graph/rhythm.d.ts#rhythmShapes
 
 ## ./slabs (build/slabs.d.ts): names
 
-type FaceColors: build/still.chunk.d.ts#FaceColors
+type FaceColors: build/still.chunk2.d.ts#FaceColors
 type Footprint: build/board.chunk.d.ts#Footprint
 type PlacedStack: build/board.chunk.d.ts#PlacedStack
 SLAB_ANGLES: build/board.chunk.d.ts#SLAB_ANGLES
@@ -714,11 +718,11 @@ type SlabBox: build/board.chunk.d.ts#SlabBox
 type SlabMetrics: build/board.chunk.d.ts#SlabMetrics
 type StackOverlap: build/board.chunk.d.ts#StackOverlap
 type StackPlace: build/board.chunk.d.ts#StackPlace
-type Still: build/still.chunk.d.ts#Still
-type StillColors: build/still.chunk.d.ts#StillColors
-type StillOptions: build/still.chunk.d.ts#StillOptions
-type StillStroke: build/still.chunk.d.ts#StillStroke
-drawStill: build/still.chunk.d.ts#drawStill
+type Still: build/still.chunk2.d.ts#Still
+type StillColors: build/still.chunk2.d.ts#StillColors
+type StillOptions: build/still.chunk2.d.ts#StillOptions
+type StillStroke: build/still.chunk2.d.ts#StillStroke
+drawStill: build/still.chunk2.d.ts#drawStill
 drawnCorners: build/board.chunk.d.ts#drawnCorners
 itemsUnder: build/board.chunk.d.ts#itemsUnder
 placedStacks: build/board.chunk.d.ts#placedStacks
@@ -727,7 +731,35 @@ stackBase: build/board.chunk.d.ts#stackBase
 stackFootprint: build/board.chunk.d.ts#stackFootprint
 stackOrder: build/board.chunk.d.ts#stackOrder
 stackOverlaps: build/board.chunk.d.ts#stackOverlaps
-stillStyle: build/still.chunk.d.ts#stillStyle
+stillStyle: build/still.chunk2.d.ts#stillStyle
+
+## ./terrain (build/terrain.d.ts): names
+
+TERRAIN_FAULT_CODES: build/still.chunk.d.ts#TERRAIN_FAULT_CODES
+TERRAIN_NEAR: build/still.chunk.d.ts#TERRAIN_NEAR
+TERRAIN_SIZE: build/still.chunk.d.ts#TERRAIN_SIZE
+TERRAIN_STEPS: build/still.chunk.d.ts#TERRAIN_STEPS
+type Terrain: build/still.chunk.d.ts#Terrain
+type TerrainBlock: build/still.chunk.d.ts#TerrainBlock
+type TerrainCell: build/still.chunk.d.ts#TerrainCell
+type TerrainColors: build/still.chunk.d.ts#TerrainColors
+type TerrainColumn: build/still.chunk.d.ts#TerrainColumn
+type TerrainData: build/still.chunk.d.ts#TerrainData
+type TerrainFault: build/still.chunk.d.ts#TerrainFault
+type TerrainFaultCode: build/still.chunk.d.ts#TerrainFaultCode
+type TerrainKey: build/still.chunk.d.ts#TerrainKey
+type TerrainRidge: build/still.chunk.d.ts#TerrainRidge
+type TerrainRow: build/still.chunk.d.ts#TerrainRow
+type TerrainStill: build/still.chunk.d.ts#TerrainStill
+type TerrainTable: build/still.chunk.d.ts#TerrainTable
+type TerrainView: build/still.chunk.d.ts#TerrainView
+checkTerrain: build/still.chunk.d.ts#checkTerrain
+drawTerrain: build/still.chunk.d.ts#drawTerrain
+ridgeText: build/still.chunk.d.ts#ridgeText
+terrainCorners: build/still.chunk.d.ts#terrainCorners
+terrainOf: build/still.chunk.d.ts#terrainOf
+terrainTable: build/still.chunk.d.ts#terrainTable
+terrainText: build/still.chunk.d.ts#terrainText
 
 ## ./orbits (build/orbits.d.ts): names
 
@@ -3042,6 +3074,7 @@ type SceneField: build/catalog.d.ts#SceneField
 type ScenePart: build/catalog.d.ts#ScenePart
 type SceneShape: build/catalog.d.ts#SceneShape
 TABLE_RECORD: build/charts/catalog.d.ts#TABLE_RECORD
+TERRAIN_SCENE_RECORD: build/catalog.d.ts#TERRAIN_SCENE_RECORD
 TIMELINE_RECORD: build/charts/catalog.d.ts#TIMELINE_RECORD
 TREE_RECORD: build/charts/catalog.d.ts#TREE_RECORD
 WAVES_RECORD: build/charts/catalog.d.ts#WAVES_RECORD
@@ -3167,6 +3200,17 @@ StageSceneProps: build/scenes/stage.d.ts#StageSceneProps
 markersTheme: build/scenes/stage.d.ts#markersTheme
 marksContent: build/scenes/stage.d.ts#marksContent
 mountStageScene: build/scenes/stage.d.ts#mountStageScene
+
+## ./scenes/terrain (build/scenes/terrain.d.ts): names
+
+type SceneLogger: build/shell.chunk.d.ts#SceneLogger
+type SceneMount: build/shell.chunk.d.ts#SceneMount
+type SceneMountInput: build/shell.chunk.d.ts#SceneMountInput
+type ScenePicked: build/shell.chunk.d.ts#ScenePicked
+type SceneProps: build/shell.chunk.d.ts#SceneProps
+type SceneTheme: build/shell.chunk.d.ts#SceneTheme
+type TerrainSceneProps: build/scenes/terrain.d.ts#TerrainSceneProps
+mountTerrain: build/scenes/terrain.d.ts#mountTerrain
 
 ## Declarations
 
@@ -5934,6 +5978,272 @@ interface SceneShape {
   readonly description: string;
   readonly parts: readonly ScenePart[];
 }
+
+### build/catalog.d.ts#TERRAIN_SCENE_RECORD
+export declare const TERRAIN_SCENE_RECORD: {
+  readonly id: "scene.terrain";
+  readonly version: "1.0.0";
+  readonly kind: "diagram";
+  readonly places: readonly ["page"];
+  readonly title: "Terrain";
+  readonly hint: "One ridge for each row, with the height of its value at each step. A rail shows the limit of a row.";
+  readonly icon: readonly ["M2 20h20", "M3 20l5-9 4 5 4-11 5 15", "M3 10h18"];
+  readonly layer: "scene";
+  readonly order: 155;
+  readonly accepts: readonly [{
+    readonly shape: "scene-terrain";
+    readonly min: 1;
+  }];
+  readonly props: {
+    readonly $schema: typeof PROPS_DIALECT;
+    readonly type: "object";
+    readonly additionalProperties: false;
+    readonly properties: {
+      readonly label: typeof LABEL_PROP;
+      readonly view: {
+        readonly enum: readonly ["tilt", "flat"];
+        readonly description: "The first view: from the side, or from above. The default is tilt.";
+      };
+      readonly names: typeof NAMES_PROP;
+      readonly unit: {
+        readonly type: "string";
+        readonly description: "The unit of the values and of the limits.";
+      };
+    };
+  };
+  readonly actions: readonly [typeof PICK_ACTION];
+  readonly module: {
+    readonly href: "/shared/visuals/scenes/terrain.js";
+    readonly export: "mountTerrain";
+  };
+  readonly fits: readonly [{
+    readonly words: readonly ["terrain", "ridges", "landscape", "leases"];
+    readonly weight: 3;
+  }, {
+    readonly words: readonly ["limit", "memory", "history", "3d"];
+    readonly weight: 1;
+  }];
+  readonly preview: {
+    readonly props: {
+      readonly label: "The memory of four jobs over a morning";
+      readonly unit: "GB";
+    };
+    readonly rows: {
+      readonly rows: readonly [{
+        readonly id: "build";
+        readonly label: "Build";
+        readonly limit: 8;
+      }, {
+        readonly id: "index";
+        readonly label: "Index";
+        readonly limit: 4;
+      }, {
+        readonly id: "tests";
+        readonly label: "Tests";
+        readonly limit: 6;
+      }, {
+        readonly id: "docs";
+        readonly label: "Docs";
+        readonly limit: 3;
+      }];
+      readonly columns: readonly [{
+        readonly id: 8;
+        readonly label: "08:00";
+      }, {
+        readonly id: 9;
+        readonly label: "09:00";
+      }, {
+        readonly id: 10;
+        readonly label: "10:00";
+      }, {
+        readonly id: 11;
+        readonly label: "11:00";
+      }, {
+        readonly id: 12;
+        readonly label: "12:00";
+      }, {
+        readonly id: 13;
+        readonly label: "13:00";
+      }];
+      readonly cells: readonly [{
+        readonly row: "build";
+        readonly column: 8;
+        readonly value: 2;
+      }, {
+        readonly row: "build";
+        readonly column: 9;
+        readonly value: 5;
+      }, {
+        readonly row: "build";
+        readonly column: 10;
+        readonly value: 7.6;
+      }, {
+        readonly row: "build";
+        readonly column: 11;
+        readonly value: 6;
+      }, {
+        readonly row: "build";
+        readonly column: 12;
+        readonly value: 3;
+      }, {
+        readonly row: "index";
+        readonly column: 9;
+        readonly value: 1.5;
+      }, {
+        readonly row: "index";
+        readonly column: 10;
+        readonly value: 3;
+      }, {
+        readonly row: "index";
+        readonly column: 11;
+        readonly value: 4.8;
+      }, {
+        readonly row: "index";
+        readonly column: 12;
+        readonly value: 5.2;
+      }, {
+        readonly row: "index";
+        readonly column: 13;
+        readonly value: 2;
+      }, {
+        readonly row: "tests";
+        readonly column: 8;
+        readonly value: 1;
+      }, {
+        readonly row: "tests";
+        readonly column: 9;
+        readonly value: 2;
+      }, {
+        readonly row: "tests";
+        readonly column: 10;
+        readonly value: 4;
+      }, {
+        readonly row: "tests";
+        readonly column: 11;
+        readonly value: 3;
+      }, {
+        readonly row: "docs";
+        readonly column: 11;
+        readonly value: 0.5;
+      }, {
+        readonly row: "docs";
+        readonly column: 12;
+        readonly value: 1.2;
+      }, {
+        readonly row: "docs";
+        readonly column: 13;
+        readonly value: 1;
+      }];
+    };
+  };
+  readonly tests: {
+    readonly fit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly rows: readonly [{
+          readonly id: 1;
+          readonly label: "One";
+        }];
+        readonly columns: readonly [{
+          readonly id: 1;
+          readonly label: "Now";
+        }];
+        readonly cells: readonly [{
+          readonly row: 1;
+          readonly column: 1;
+          readonly value: 0;
+        }];
+      };
+    }, {
+      readonly props: {
+        readonly view: "flat";
+        readonly unit: "GB";
+      };
+      readonly rows: {
+        readonly rows: readonly [{
+          readonly id: "a";
+          readonly label: "A";
+          readonly limit: 2;
+        }];
+        readonly columns: readonly [{
+          readonly id: "x";
+          readonly label: "X";
+        }];
+        readonly cells: readonly [{
+          readonly row: "a";
+          readonly column: "x";
+          readonly value: 3;
+        }];
+      };
+    }];
+    readonly misfit: readonly [{
+      readonly props: {};
+      readonly rows: {
+        readonly rows: readonly [{
+          readonly id: 1;
+          readonly label: "One";
+        }];
+        readonly columns: readonly [{
+          readonly id: 1;
+          readonly label: "Now";
+        }];
+        readonly cells: readonly [{
+          readonly row: 1;
+          readonly column: 1;
+          readonly value: -1;
+        }];
+      };
+      readonly field: "/rows/cells/0/value";
+    }, {
+      readonly props: {};
+      readonly rows: {
+        readonly rows: readonly [{
+          readonly id: 1;
+          readonly label: "One";
+        }];
+        readonly columns: readonly [{
+          readonly id: 1;
+          readonly label: "Now";
+        }];
+        readonly cells: readonly [{
+          readonly row: 2;
+          readonly column: 1;
+          readonly value: 1;
+        }];
+      };
+      readonly field: "/rows/cells/0/row";
+    }, {
+      readonly props: {};
+      readonly rows: {
+        readonly rows: readonly [{
+          readonly id: 1;
+          readonly label: "One";
+          readonly limit: -4;
+        }];
+        readonly columns: readonly [{
+          readonly id: 1;
+          readonly label: "Now";
+        }];
+      };
+      readonly field: "/rows/rows/0/limit";
+    }, {
+      readonly props: {
+        readonly color: "red";
+      };
+      readonly rows: {
+        readonly rows: readonly [{
+          readonly id: 1;
+          readonly label: "One";
+        }];
+        readonly columns: readonly [{
+          readonly id: 1;
+          readonly label: "Now";
+        }];
+      };
+      readonly field: "/props/color";
+    }];
+  };
+};
 
 ### build/catalog.d.ts#checkScene
 export declare function checkScene(shape: string, rows: unknown): readonly SceneFault[];
@@ -15772,6 +16082,38 @@ export declare function laneLine(lane: Lane, names: Pick<LaneNames, "title">, ti
 ### build/lens.d.ts#laneText
 export declare function laneText(lane: Lane, time: number, words?: Partial<LensWords>): string;
 
+### build/levels.chunk.d.ts#LEVELS
+declare const LEVELS: readonly ["unknown", "ok", "near", "over"];
+
+### build/levels.chunk.d.ts#LEVEL_SHAPES
+declare const LEVEL_SHAPES: readonly ["ring", "disc", "triangle", "square"];
+
+### build/levels.chunk.d.ts#Level
+type Level = (typeof LEVELS)[number];
+
+### build/levels.chunk.d.ts#LevelShape
+type LevelShape = (typeof LEVEL_SHAPES)[number];
+
+### build/levels.chunk.d.ts#SHAPE_OUTLINES
+declare const SHAPE_OUTLINES: Readonly<Record<LevelShape, ShapeOutline>>;
+
+### build/levels.chunk.d.ts#ShapeOutline
+interface ShapeOutline {
+  readonly radius: number;
+  readonly sides: number;
+  readonly start: number;
+  readonly hole: number;
+}
+
+### build/levels.chunk.d.ts#levelRank
+declare function levelRank(level: Level): number;
+
+### build/levels.chunk.d.ts#levelShape
+declare function levelShape(level: Level | undefined): LevelShape;
+
+### build/levels.chunk.d.ts#shapeRing
+declare function shapeRing(shape: LevelShape, radius?: number): Ring;
+
 ### build/line-model.chunk.d.ts#LINE_FAULT_CODES
 declare const LINE_FAULT_CODES: readonly ["number", "time", "band", "series", "difference"];
 
@@ -16381,128 +16723,7 @@ declare function routeFocus(focus: PictureFocus | undefined, route: PictureRoute
 ### build/looks.chunk.d.ts#routeLine
 declare function routeLine(route: PictureRoute): RouteLine | undefined;
 
-### build/mark.chunk.d.ts#FieldMark
-interface FieldMark extends MarkBase {
-  readonly type: "field";
-  readonly frame: Frame;
-  readonly across: Point3;
-  readonly cell: number;
-  readonly columns: number;
-  readonly rows: number;
-  readonly values: readonly (number | null)[];
-  readonly scale: FieldScale;
-}
-
-### build/mark.chunk.d.ts#FieldScale
-interface FieldScale {
-  readonly min: number;
-  readonly max: number;
-  readonly unit: string;
-}
-
-### build/mark.chunk.d.ts#Frame
-interface Frame {
-  readonly at: Point3;
-  readonly out: Point3;
-}
-
-### build/mark.chunk.d.ts#LEVELS
-declare const LEVELS: readonly ["unknown", "ok", "near", "over"];
-
-### build/mark.chunk.d.ts#LEVEL_SHAPES
-declare const LEVEL_SHAPES: readonly ["ring", "disc", "triangle", "square"];
-
-### build/mark.chunk.d.ts#Level
-type Level = (typeof LEVELS)[number];
-
-### build/mark.chunk.d.ts#LevelShape
-type LevelShape = (typeof LEVEL_SHAPES)[number];
-
-### build/mark.chunk.d.ts#LinkEnd
-interface LinkEnd {
-  readonly record: string;
-  readonly at: Point3;
-}
-
-### build/mark.chunk.d.ts#LinkMark
-interface LinkMark extends MarkBase {
-  readonly type: "link";
-  readonly from: LinkEnd;
-  readonly to: LinkEnd;
-}
-
-### build/mark.chunk.d.ts#MARK_TYPES
-declare const MARK_TYPES: readonly ["point", "run", "link", "field", "meter"];
-
-### build/mark.chunk.d.ts#Mark
-type Mark = PointMark | RunMark | LinkMark | FieldMark | MeterMark;
-
-### build/mark.chunk.d.ts#MarkBase
-interface MarkBase {
-  readonly record: string;
-  readonly kind: string;
-  readonly level: Level;
-  readonly label: string;
-}
-
-### build/mark.chunk.d.ts#MarkType
-type MarkType = (typeof MARK_TYPES)[number];
-
-### build/mark.chunk.d.ts#MeterMark
-interface MeterMark extends MarkBase {
-  readonly type: "meter";
-  readonly value: number;
-  readonly limit?: number | undefined;
-  readonly unit: string;
-}
-
-### build/mark.chunk.d.ts#PointMark
-interface PointMark extends MarkBase {
-  readonly type: "point";
-  readonly frame: Frame;
-  readonly size?: number | undefined;
-}
-
-### build/mark.chunk.d.ts#RunMark
-interface RunMark extends MarkBase {
-  readonly type: "run";
-  readonly path: readonly Frame[];
-  readonly width: number;
-}
-
-### build/mark.chunk.d.ts#SHAPE_OUTLINES
-declare const SHAPE_OUTLINES: Readonly<Record<LevelShape, ShapeOutline>>;
-
-### build/mark.chunk.d.ts#ShapeOutline
-interface ShapeOutline {
-  readonly radius: number;
-  readonly sides: number;
-  readonly start: number;
-  readonly hole: number;
-}
-
-### build/mark.chunk.d.ts#fieldCellCenter
-declare function fieldCellCenter(field: FieldMark, column: number, row: number): Point3;
-
-### build/mark.chunk.d.ts#fieldRowStep
-declare function fieldRowStep(field: FieldMark): Point3;
-
-### build/mark.chunk.d.ts#fieldValue
-declare function fieldValue(field: FieldMark, column: number, row: number): number | null;
-
-### build/mark.chunk.d.ts#levelRank
-declare function levelRank(level: Level): number;
-
-### build/mark.chunk.d.ts#levelShape
-declare function levelShape(level: Level | undefined): LevelShape;
-
-### build/mark.chunk.d.ts#shapeRing
-declare function shapeRing(shape: LevelShape, radius?: number): Ring;
-
-### build/mark.chunk.d.ts#transformMarks
-declare function transformMarks(marks: readonly Mark[], transform: Transform3): readonly Mark[];
-
-### build/mark.chunk2.d.ts#BeamMark
+### build/mark.chunk.d.ts#BeamMark
 interface BeamMark extends MarkBase {
   readonly type: "beam";
   readonly from: LinkEnd;
@@ -16511,13 +16732,13 @@ interface BeamMark extends MarkBase {
   readonly rate: number;
 }
 
-### build/mark.chunk2.d.ts#BeltItem
+### build/mark.chunk.d.ts#BeltItem
 interface BeltItem {
   readonly id: string;
   readonly enter: number;
 }
 
-### build/mark.chunk2.d.ts#BeltMark
+### build/mark.chunk.d.ts#BeltMark
 interface BeltMark extends MarkBase {
   readonly type: "belt";
   readonly path: readonly Frame[];
@@ -16526,7 +16747,7 @@ interface BeltMark extends MarkBase {
   readonly items: readonly BeltItem[];
 }
 
-### build/mark.chunk2.d.ts#BlockMark
+### build/mark.chunk.d.ts#BlockMark
 interface BlockMark extends MarkBase {
   readonly type: "block";
   readonly frame: Frame;
@@ -16540,22 +16761,22 @@ interface BlockMark extends MarkBase {
   readonly unit: string;
 }
 
-### build/mark.chunk2.d.ts#CAPACITY_STATES
+### build/mark.chunk.d.ts#CAPACITY_STATES
 declare const CAPACITY_STATES: readonly ["used", "held", "free"];
 
-### build/mark.chunk2.d.ts#CAPACITY_TYPES
+### build/mark.chunk.d.ts#CAPACITY_TYPES
 declare const CAPACITY_TYPES: readonly ["block", "slots", "dial", "belt", "beam"];
 
-### build/mark.chunk2.d.ts#CapacityMark
+### build/mark.chunk.d.ts#CapacityMark
 type CapacityMark = BlockMark | SlotsMark | DialMark | BeltMark | BeamMark;
 
-### build/mark.chunk2.d.ts#CapacityState
+### build/mark.chunk.d.ts#CapacityState
 type CapacityState = (typeof CAPACITY_STATES)[number];
 
-### build/mark.chunk2.d.ts#CapacityType
+### build/mark.chunk.d.ts#CapacityType
 type CapacityType = (typeof CAPACITY_TYPES)[number];
 
-### build/mark.chunk2.d.ts#DialMark
+### build/mark.chunk.d.ts#DialMark
 interface DialMark extends MarkBase {
   readonly type: "dial";
   readonly frame: Frame;
@@ -16565,7 +16786,7 @@ interface DialMark extends MarkBase {
   readonly limit?: number | undefined;
 }
 
-### build/mark.chunk2.d.ts#SlotsMark
+### build/mark.chunk.d.ts#SlotsMark
 interface SlotsMark extends MarkBase {
   readonly type: "slots";
   readonly frame: Frame;
@@ -16575,15 +16796,104 @@ interface SlotsMark extends MarkBase {
   readonly slots: readonly CapacityState[];
 }
 
-### build/mark.chunk2.d.ts#slotStates
+### build/mark.chunk.d.ts#slotStates
 declare function slotStates(counts: {
   readonly total: number;
   readonly used: number;
   readonly held?: number | undefined;
 }): readonly CapacityState[];
 
-### build/mark.chunk2.d.ts#transformCapacity
+### build/mark.chunk.d.ts#transformCapacity
 declare function transformCapacity(marks: readonly CapacityMark[], transform: Transform3): readonly CapacityMark[];
+
+### build/mark.chunk2.d.ts#FieldMark
+interface FieldMark extends MarkBase {
+  readonly type: "field";
+  readonly frame: Frame;
+  readonly across: Point3;
+  readonly cell: number;
+  readonly columns: number;
+  readonly rows: number;
+  readonly values: readonly (number | null)[];
+  readonly scale: FieldScale;
+}
+
+### build/mark.chunk2.d.ts#FieldScale
+interface FieldScale {
+  readonly min: number;
+  readonly max: number;
+  readonly unit: string;
+}
+
+### build/mark.chunk2.d.ts#Frame
+interface Frame {
+  readonly at: Point3;
+  readonly out: Point3;
+}
+
+### build/mark.chunk2.d.ts#LinkEnd
+interface LinkEnd {
+  readonly record: string;
+  readonly at: Point3;
+}
+
+### build/mark.chunk2.d.ts#LinkMark
+interface LinkMark extends MarkBase {
+  readonly type: "link";
+  readonly from: LinkEnd;
+  readonly to: LinkEnd;
+}
+
+### build/mark.chunk2.d.ts#MARK_TYPES
+declare const MARK_TYPES: readonly ["point", "run", "link", "field", "meter"];
+
+### build/mark.chunk2.d.ts#Mark
+type Mark = PointMark | RunMark | LinkMark | FieldMark | MeterMark;
+
+### build/mark.chunk2.d.ts#MarkBase
+interface MarkBase {
+  readonly record: string;
+  readonly kind: string;
+  readonly level: Level;
+  readonly label: string;
+}
+
+### build/mark.chunk2.d.ts#MarkType
+type MarkType = (typeof MARK_TYPES)[number];
+
+### build/mark.chunk2.d.ts#MeterMark
+interface MeterMark extends MarkBase {
+  readonly type: "meter";
+  readonly value: number;
+  readonly limit?: number | undefined;
+  readonly unit: string;
+}
+
+### build/mark.chunk2.d.ts#PointMark
+interface PointMark extends MarkBase {
+  readonly type: "point";
+  readonly frame: Frame;
+  readonly size?: number | undefined;
+}
+
+### build/mark.chunk2.d.ts#RunMark
+interface RunMark extends MarkBase {
+  readonly type: "run";
+  readonly path: readonly Frame[];
+  readonly width: number;
+}
+
+### build/mark.chunk2.d.ts#fieldCellCenter
+declare function fieldCellCenter(field: FieldMark, column: number, row: number): Point3;
+
+### build/mark.chunk2.d.ts#fieldRowStep
+declare function fieldRowStep(field: FieldMark): Point3;
+
+### build/mark.chunk2.d.ts#fieldValue
+declare function fieldValue(field: FieldMark, column: number, row: number): number | null;
+
+### build/mark.chunk2.d.ts#transformMarks
+declare function transformMarks(marks: readonly Mark[], transform: Transform3): readonly Mark[];
 
 ### build/markers.d.ts#TokensContent
 interface TokensContent extends StageContent<TokenMark, TokensTheme> {
@@ -17860,6 +18170,16 @@ export declare function marksContent(marks: readonly Mark[], box: HTMLElement, n
 ### build/scenes/stage.d.ts#mountStageScene
 export declare function mountStageScene(element: HTMLElement, input: SceneMountInput<StageSceneProps>): SceneMount<StageSceneProps>;
 
+### build/scenes/terrain.d.ts#TerrainSceneProps
+interface TerrainSceneProps extends SceneProps {
+  readonly view?: "tilt" | "flat" | undefined;
+  readonly names?: boolean | undefined;
+  readonly unit?: string | undefined;
+}
+
+### build/scenes/terrain.d.ts#mountTerrain
+export declare function mountTerrain(element: HTMLElement, input: SceneMountInput<TerrainSceneProps>): SceneMount<TerrainSceneProps>;
+
 ### build/scrubber.d.ts#FRAME_LIMIT
 export declare const FRAME_LIMIT = 250;
 
@@ -18525,14 +18845,161 @@ declare function createStage<P, T extends StageTheme = StageTheme>(container: HT
 ### build/stage.chunk.d.ts#frameBudget
 declare function frameBudget(full: number, { frame, lowest }?: StageBudget): FrameBudget;
 
-### build/still.chunk.d.ts#FaceColors
+### build/still.chunk.d.ts#TERRAIN_FAULT_CODES
+declare const TERRAIN_FAULT_CODES: readonly ["name", "id", "ref", "pair", "number"];
+
+### build/still.chunk.d.ts#TERRAIN_NEAR
+declare const TERRAIN_NEAR = .9;
+
+### build/still.chunk.d.ts#TERRAIN_SIZE
+declare const TERRAIN_SIZE: {
+  readonly width: number;
+  readonly depth: number;
+  readonly pitch: number;
+  readonly height: number;
+  readonly plate: number;
+  readonly rail: number;
+};
+
+### build/still.chunk.d.ts#TERRAIN_STEPS
+declare const TERRAIN_STEPS = 5;
+
+### build/still.chunk.d.ts#Terrain
+interface Terrain {
+  readonly width: number;
+  readonly depth: number;
+  readonly top: number;
+  readonly unit: string;
+  readonly columns: readonly string[];
+  readonly ridges: readonly TerrainRidge[];
+  readonly blocks: readonly TerrainBlock[];
+}
+
+### build/still.chunk.d.ts#TerrainBlock
+interface TerrainBlock {
+  readonly ridge: number;
+  readonly column: number;
+  readonly value: number;
+  readonly x: number;
+  readonly w: number;
+  readonly h: number;
+  readonly step: number;
+  readonly level: Level;
+}
+
+### build/still.chunk.d.ts#TerrainCell
+interface TerrainCell {
+  readonly row: TerrainKey;
+  readonly column: TerrainKey;
+  readonly value: number;
+}
+
+### build/still.chunk.d.ts#TerrainColors
+interface TerrainColors {
+  readonly steps: readonly [string, ...string[]];
+  readonly near: string;
+  readonly over: string;
+  readonly plate: string;
+  readonly limit: string;
+}
+
+### build/still.chunk.d.ts#TerrainColumn
+interface TerrainColumn {
+  readonly id: TerrainKey;
+  readonly label: string;
+}
+
+### build/still.chunk.d.ts#TerrainData
+interface TerrainData {
+  readonly rows: readonly TerrainRow[];
+  readonly columns: readonly TerrainColumn[];
+  readonly cells: readonly TerrainCell[];
+  readonly unit?: string | undefined;
+}
+
+### build/still.chunk.d.ts#TerrainFault
+interface TerrainFault {
+  readonly code: TerrainFaultCode;
+  readonly part: string;
+  readonly message: string;
+}
+
+### build/still.chunk.d.ts#TerrainFaultCode
+type TerrainFaultCode = (typeof TERRAIN_FAULT_CODES)[number];
+
+### build/still.chunk.d.ts#TerrainKey
+type TerrainKey = string | number;
+
+### build/still.chunk.d.ts#TerrainRidge
+interface TerrainRidge {
+  readonly id: TerrainKey;
+  readonly label: string;
+  readonly z: number;
+  readonly d: number;
+  readonly limit: number | undefined;
+  readonly rail: number | undefined;
+  readonly peak: {
+    readonly value: number;
+    readonly column: number;
+    readonly label: string;
+    readonly h: number;
+  } | undefined;
+  readonly values: number;
+  readonly over: number;
+  readonly level: Level;
+}
+
+### build/still.chunk.d.ts#TerrainRow
+interface TerrainRow {
+  readonly id: TerrainKey;
+  readonly label: string;
+  readonly limit?: number | undefined;
+}
+
+### build/still.chunk.d.ts#TerrainStill
+interface TerrainStill {
+  readonly svg: string;
+  readonly viewBox: readonly [number, number, number, number];
+}
+
+### build/still.chunk.d.ts#TerrainTable
+interface TerrainTable {
+  readonly head: readonly string[];
+  readonly rows: readonly (readonly string[])[];
+}
+
+### build/still.chunk.d.ts#TerrainView
+type TerrainView = "tilt" | "flat";
+
+### build/still.chunk.d.ts#checkTerrain
+declare function checkTerrain(data: TerrainData): readonly TerrainFault[];
+
+### build/still.chunk.d.ts#drawTerrain
+declare function drawTerrain(terrain: Terrain, colors: TerrainColors, view?: TerrainView): TerrainStill;
+
+### build/still.chunk.d.ts#ridgeText
+declare function ridgeText({ peak, limit, values, over, level }: TerrainRidge, unit?: string): string;
+
+### build/still.chunk.d.ts#terrainCorners
+declare function terrainCorners(terrain: Terrain): readonly Point3[];
+
+### build/still.chunk.d.ts#terrainOf
+declare function terrainOf(data: TerrainData): Terrain;
+
+### build/still.chunk.d.ts#terrainTable
+declare function terrainTable(terrain: Terrain): TerrainTable;
+
+### build/still.chunk.d.ts#terrainText
+declare const terrainText: (terrain: Terrain) => string;
+
+### build/still.chunk2.d.ts#FaceColors
 interface FaceColors {
   readonly top: string;
   readonly south: string;
   readonly side: string;
 }
 
-### build/still.chunk.d.ts#Still
+### build/still.chunk2.d.ts#Still
 interface Still {
   readonly svg: string;
   readonly viewBox: readonly [number, number, number, number];
@@ -18540,7 +19007,7 @@ interface Still {
   readonly paths: number;
 }
 
-### build/still.chunk.d.ts#StillColors
+### build/still.chunk2.d.ts#StillColors
 interface StillColors {
   readonly levels: readonly [FaceColors, ...FaceColors[]];
   readonly stack: FaceColors;
@@ -18548,7 +19015,7 @@ interface StillColors {
   readonly edge?: StillStroke;
 }
 
-### build/still.chunk.d.ts#StillOptions
+### build/still.chunk2.d.ts#StillOptions
 interface StillOptions<B extends SlabBox> {
   readonly metrics?: SlabMetrics;
   readonly toneOf?: (box: B) => number;
@@ -18556,16 +19023,16 @@ interface StillOptions<B extends SlabBox> {
   readonly pad?: number;
 }
 
-### build/still.chunk.d.ts#StillStroke
+### build/still.chunk2.d.ts#StillStroke
 interface StillStroke {
   readonly color: string;
   readonly opacity: number;
 }
 
-### build/still.chunk.d.ts#drawStill
+### build/still.chunk2.d.ts#drawStill
 declare function drawStill<B extends SlabBox>(board: SlabBoard<B>, angles: ViewAngles, colors: StillColors, options?: StillOptions<B>): Still;
 
-### build/still.chunk.d.ts#stillStyle
+### build/still.chunk2.d.ts#stillStyle
 declare function stillStyle(colors: StillColors, motion?: boolean): string;
 
 ### build/table.chunk.d.ts#ShapeTableOrder
@@ -18778,6 +19245,23 @@ interface SlabTheme extends StageTheme {
   readonly pick: string;
 }
 
+### build/three.d.ts#TerrainContentOptions
+interface TerrainContentOptions {
+  readonly recordOf?: ((ridge: TerrainRidge) => string) | undefined;
+}
+
+### build/three.d.ts#TerrainPick
+interface TerrainPick {
+  readonly ridge: TerrainRidge;
+  readonly column: number;
+}
+
+### build/three.d.ts#TerrainTheme
+interface TerrainTheme extends StageTheme, TerrainColors {
+  readonly hover: string;
+  readonly pick: string;
+}
+
 ### build/three.d.ts#compareContents
 export declare function compareContents<P, T extends StageTheme = StageTheme>(before: StageContent<P, T>, after: StageContent<P, T>, first?: ComparedSide): ComparedContent<P, T>;
 
@@ -18786,6 +19270,9 @@ export declare function slabContent<B extends SlabBox, I>(board: SlabBoard<B, I>
 
 ### build/three.d.ts#stackContents
 export declare function stackContents<P, T extends StageTheme = StageTheme>(contents: readonly [StageContent<P, T>, ...StageContent<P, T>[]]): StageContent<P, T>;
+
+### build/three.d.ts#terrainContent
+export declare function terrainContent(terrain: Terrain, options?: TerrainContentOptions): StageContent<TerrainPick, TerrainTheme>;
 
 ### build/tokens.chunk.d.ts#ARC_SHAPES
 declare const ARC_SHAPES: Readonly<Record<ArcStyle, ArcShape>>;
