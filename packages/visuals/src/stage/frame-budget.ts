@@ -1,3 +1,4 @@
+import { median } from "@mark1russell7/rigor-statistics";
 /** The budget of the pictures of a stage while a part moves. */
 export interface StageBudget {
   /** The longest time of one picture, in milliseconds. The default is 24, so a screen of 60 Hz can miss a picture sometimes. */
@@ -43,9 +44,6 @@ export interface FrameBudget {
   /** This function starts the budget again with a full count of pixels. Use it for a new size and for a new content. */
   reset(full: number): void;
 }
-
-/** This function gives the median of a list that is not empty. */
-const medianOf = (values: readonly number[]): number => [...values].sort((a, b) => a - b)[values.length >> 1]!;
 
 /**
  * This function makes the budget of the pictures of a motion. A slow graphics card then gets fewer pixels and not fewer pictures.
@@ -95,17 +93,17 @@ export function frameBudget(full: number, { frame = STAGE_BUDGET.frame, lowest =
       }
       times.push(milliseconds);
       if (times.length < STAGE_BUDGET.window) return undefined;
-      const median = medianOf(times);
+      const middle = median(times);
       times = [];
-      if (median <= frame) {
+      if (middle <= frame) {
         good += STAGE_BUDGET.window;
         return level > 0 && good >= wait ? change(level - 1, "higher") : undefined;
       }
       good = 0;
       if (raised) wait = Math.min(2 * wait, LONGEST_WAIT);
-      if (level === 0) before = median;
+      if (level === 0) before = middle;
       if (level + 1 < ratios.length) return change(level + 1, "lower");
-      if (level === 0 || median < before * HELPS) return undefined;
+      if (level === 0 || middle < before * HELPS) return undefined;
       held = true;
       return change(0, "held");
     },
