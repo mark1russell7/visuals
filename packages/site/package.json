@@ -28,11 +28,11 @@
     "@mark1russell7/text": "^0.0.51",
     "@mark1russell7/visuals": "workspace:*",
     "@types/node": "^26.6.5",
-    "@types/three": "^0.187.0",
+    "@types/three": "^0.188.0",
     "@vitest/coverage-v8": "^5.0.3",
     "fast-check": "^4.10.2",
     "ireko": "^0.3.3",
-    "three": "^0.187.0",
+    "three": "^0.188.0",
     "typescript": "^7.0.2",
     "vite": "^8.3.8",
     "vitest": "^5.0.3"
