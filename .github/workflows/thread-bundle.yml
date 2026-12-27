@@ -34,7 +34,7 @@ jobs:
         with:
           node-version: 26
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: mark1russell7/template/.github/actions/pnpm-install@c528052bed3c3abf4f7e9fe39cf212b6ca3946f9 # main
       - run: pnpm --filter @visuals/site build:thread
       # The step writes the SHA-256 of the module, so a page can check the file that it takes.
       - run: sha256sum packages/site/dist/thread/thread-view.js | tee packages/site/dist/thread/thread-view.js.sha256
