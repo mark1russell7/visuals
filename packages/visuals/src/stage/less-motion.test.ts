@@ -125,6 +125,18 @@ describe("a stage for a person who asks for less motion", () => {
     stage.dispose();
   });
 
+  it("ends a move between two views at the next picture after the person asks for less motion", () => {
+    const { stage, ask, frame } = openStage(false);
+    frame(16);
+    stage.setView("top");
+    frame(16 + MOVE_TIME / 4);
+    expect(stage.place().polar).toBeGreaterThan(0.25);
+    ask(true);
+    frame(32 + MOVE_TIME / 4);
+    expect(stage.place().polar).toBeCloseTo(0.2);
+    stage.dispose();
+  });
+
   it("moves for a person who does not ask for less motion", () => {
     const { stage, settles, frame } = openStage(false);
     expect(made.map((controls) => controls.enableDamping)).toEqual([true]);

@@ -360,10 +360,14 @@ export function createStage<P, T extends StageTheme = StageTheme>(container: HTM
   };
   /**
    * This function gives the controls the choice of the person for less motion. The person can change it while the page is open.
-   * With less motion, the turn after a drag stops where it is.
+   * With less motion, a move between two views goes to its end, and the turn after a drag stops where it is.
    */
   const followMotion = (): void => {
     const damped = !lessMotion();
+    if (!damped && move !== undefined) {
+      put(move.to);
+      move = undefined;
+    }
     if (controls.enableDamping === damped) return;
     stopDrift();
     controls.enableDamping = damped;
@@ -436,9 +440,9 @@ export function createStage<P, T extends StageTheme = StageTheme>(container: HTM
 
   /** This function makes one picture. It gives true while the camera or the content continues to change. */
   function draw(now: number, seconds: number): boolean {
+    followMotion();
     let active = stepMove(now);
     setSpeed();
-    followMotion();
     active = controls.update() || active;
     setDepth();
     const stepped = content.step?.({ camera, seconds, settle: settle || lessMotion(), height, fieldOfView }) ?? false;

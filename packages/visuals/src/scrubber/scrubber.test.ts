@@ -55,8 +55,11 @@ describe("a scrubber for a person who asks for less motion", () => {
   });
 });
 
-/** This function plays a scrubber that is off the screen for 2 seconds, and it gives the time of the clock and of the replay at each change. */
-function playAway(): number[][] {
+/**
+ * This function plays a scrubber that is off the screen for 3 seconds, and it gives the time of the clock and of the replay at each change.
+ * `middle` starts after the first second.
+ */
+function playAway(middle: () => void = () => undefined): number[][] {
   vi.useFakeTimers();
   const { host } = scrubberPage();
   const page = host.ownerDocument as unknown as { defaultView: object };
@@ -88,6 +91,8 @@ function playAway(): number[][] {
     duration: 10_000,
   });
   scrubber.setReplay(replayPlay(scrubber.replay()));
+  vi.advanceTimersByTime(1000);
+  middle();
   vi.advanceTimersByTime(2000);
   scrubber.dispose();
   return changes;
@@ -96,12 +101,19 @@ function playAway(): number[][] {
 describe("a scrubber off the screen", () => {
   it("goes in small steps, and in a few large steps for a person who asks for less motion", () => {
     expect(AWAY_STEP).toBe(250);
-    expect(playAway()).toEqual([250, 500, 750, 1000, 1250, 1500, 1750, 2000].map((now) => [now, now / 100]));
+    expect(playAway()).toEqual(Array.from({ length: 12 }, (_, step) => (step + 1) * 250).map((now) => [now, now / 100]));
     vi.stubGlobal("matchMedia", () => ({ matches: true }));
     expect(playAway()).toEqual([
       [1000, 10],
       [2000, 20],
+      [3000, 30],
     ]);
+  });
+
+  it("follows a change of the choice while it plays", () => {
+    const less = (): void => void vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    // The step that waits at the change keeps its time.
+    expect(playAway(less).map(([now]) => now)).toEqual([250, 500, 750, 1000, 1250, 2250]);
   });
 });
 
