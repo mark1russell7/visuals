@@ -7839,7 +7839,7 @@ interface ShapeTableField {
 }
 
 ### build/charts/bundle.d.ts#ShapeTableKind
-type ShapeTableKind = "number" | "text" | "key" | "time" | "point" | "link" | "value";
+type ShapeTableKind = "number" | "text" | "key" | "time" | "point" | "link" | "json" | "value";
 
 ### build/charts/bundle.d.ts#ShapeTableLook
 interface ShapeTableLook {
@@ -18823,7 +18823,7 @@ interface ShapeTableField {
 }
 
 ### build/shape-table-view.chunk.d.ts#ShapeTableKind
-type ShapeTableKind = "number" | "text" | "key" | "time" | "point" | "link" | "value";
+type ShapeTableKind = "number" | "text" | "key" | "time" | "point" | "link" | "json" | "value";
 
 ### build/shape-table-view.chunk.d.ts#ShapeTableLook
 interface ShapeTableLook {
