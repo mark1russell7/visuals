@@ -15100,7 +15100,7 @@ interface ThemeButtonOptions {
 }
 
 ### build/dom.d.ts#isDarkPage
-export declare function isDarkPage(): boolean;
+export declare function isDarkPage(page?: Document): boolean;
 
 ### build/dom.d.ts#pressReady
 export declare function pressReady(button: HTMLElement): boolean;
