@@ -2,16 +2,37 @@ import { checkShape, SHAPES } from "@mark1russell7/splay/shapes";
 import { captureTelemetry } from "@mark1russell7/rigor-testkit/otel";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { fakeHost, type FakeElement } from "../../test/fake-page.ts";
-import { DOTS_RECORD, FLOW_RECORD, GRAPH_RECORD, HEAT_RECORD, LANES_RECORD, TREE_RECORD } from "./catalog.ts";
+import {
+  DAG_RECORD,
+  DOTS_RECORD,
+  FAN_RECORD,
+  FLOW_RECORD,
+  GRAPH_RECORD,
+  HEAT_RECORD,
+  LANES_RECORD,
+  LENSES_RECORD,
+  QUEUE_RECORD,
+  RANGES_RECORD,
+  ROLLOUT_RECORD,
+  STEPPER_RECORD,
+  TREE_RECORD,
+} from "./catalog.ts";
+import { mountDag } from "./dag.ts";
 import { mountDots } from "./dots.ts";
+import { mountFan } from "./fan.ts";
 import { mountFlow } from "./flow.ts";
 import { mountForms, type ChartForm, type ChartFormsOptions } from "./forms.ts";
 import { mountGraph, mountTree } from "./graph.ts";
 import { mountHeat } from "./heat.ts";
 import { mountLanes } from "./lanes.ts";
+import { mountLensBar } from "./lenses.ts";
 import { CHART_LOG_ATTRIBUTES } from "./log.ts";
 import { chartTelemetry } from "./otel.ts";
+import { mountQueue } from "./queue.ts";
+import { mountRanges } from "./ranges.ts";
+import { mountRollout } from "./rollout.ts";
 import { createSelection } from "./selection.ts";
+import { mountStepper } from "./stepper.ts";
 import { CHART_RENDER_SPAN } from "./telemetry.ts";
 import { SHAPE_TABLES } from "./table.ts";
 
@@ -129,11 +150,18 @@ describe("mountForms", () => {
 
 // The contract of the viewers of the data shapes: each viewer reads its rows from the registry of the shapes, and each has a table of the same rows.
 const VIEWERS = [
+  { record: DAG_RECORD, mount: mountDag },
   { record: DOTS_RECORD, mount: mountDots },
+  { record: FAN_RECORD, mount: mountFan },
   { record: FLOW_RECORD, mount: mountFlow },
   { record: GRAPH_RECORD, mount: mountGraph },
   { record: HEAT_RECORD, mount: mountHeat },
   { record: LANES_RECORD, mount: mountLanes },
+  { record: LENSES_RECORD, mount: mountLensBar },
+  { record: QUEUE_RECORD, mount: mountQueue },
+  { record: RANGES_RECORD, mount: mountRanges },
+  { record: ROLLOUT_RECORD, mount: mountRollout },
+  { record: STEPPER_RECORD, mount: mountStepper },
   { record: TREE_RECORD, mount: mountTree },
 ] as const;
 

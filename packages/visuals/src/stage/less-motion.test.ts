@@ -3,8 +3,8 @@ import { fitView } from "../extent.ts";
 import { MOVE_TIME } from "../motion.ts";
 import { createStage, type Stage, type StageContent } from "./stage.ts";
 
-/** The controls that the stage made, so a test reads their damping. */
-const made = vi.hoisted((): { enableDamping?: boolean }[] => []);
+/** The controls that the stage made, so a test reads their damping and gives them a drag. */
+const made = vi.hoisted((): { enableDamping?: boolean; drag: number; dispatchEvent: (event: Event) => boolean }[] => []);
 
 // Node has no WebGL and no page, so the renderer and the controls are stand-ins. The stage and its loop are the true code.
 vi.mock("three", async (load) => ({
@@ -21,14 +21,24 @@ vi.mock("three", async (load) => ({
 vi.mock("three/addons/controls/OrbitControls.js", async () => {
   const { Vector3 } = await vi.importActual<typeof import("three")>("three");
   return {
-    OrbitControls: class {
+    OrbitControls: class extends EventTarget {
       readonly target = new Vector3();
       enableDamping?: boolean;
-      constructor() {
+      /** The turn that a drag gave and that the camera did not make yet, in meters. */
+      drag = 0;
+      readonly object: { readonly position: { x: number } };
+      constructor(object: { readonly position: { x: number } }) {
+        super();
+        this.object = object;
         made.push(this);
       }
-      update = (): boolean => false;
-      addEventListener(): void {}
+      // As the true controls: an update with damping uses a part of the turn, and an update with no damping uses all of it.
+      update = (): boolean => {
+        const turn = this.enableDamping === true ? this.drag * 0.14 : this.drag;
+        this.drag = this.enableDamping === true ? this.drag - turn : 0;
+        this.object.position.x += turn;
+        return turn !== 0;
+      };
       dispose(): void {}
     },
   };
@@ -41,7 +51,8 @@ afterEach(() => {
 });
 
 /** This function makes a stage on a stand-in page for a person who asks for less motion, or for a person who does not. */
-function openStage(less: boolean): { readonly stage: Stage<string>; readonly settles: readonly boolean[]; readonly frame: (now: number) => void } {
+function openStage(first: boolean): { readonly stage: Stage<string>; readonly ask: (less: boolean) => void; readonly settles: readonly boolean[]; readonly frame: (now: number) => void } {
+  let less = first;
   const frames: ((now: number) => void)[] = [];
   const now = vi.spyOn(performance, "now").mockReturnValue(0);
   vi.stubGlobal("matchMedia", (query: string) => ({ matches: less && query === "(prefers-reduced-motion: reduce)" }));
@@ -66,6 +77,9 @@ function openStage(less: boolean): { readonly stage: Stage<string>; readonly set
   if (stage === undefined) throw new Error("the stand-in page has no stage");
   return {
     stage,
+    ask: (next) => {
+      less = next;
+    },
     settles,
     frame: (time) => {
       now.mockReturnValue(time);
@@ -89,6 +103,47 @@ describe("a stage for a person who asks for less motion", () => {
     const { stage, settles, frame } = openStage(true);
     for (const time of [16, 32, 48]) frame(time);
     expect(settles).toEqual([true, true, true]);
+    stage.dispose();
+  });
+
+  it("follows a change of the choice while the page is open: the turn after a drag stops where it is", () => {
+    const { stage, ask, frame } = openStage(false);
+    frame(16);
+    const controls = made[0]!;
+    controls.drag = 1;
+    frame(32);
+    const turned = stage.place();
+    expect(controls.drag).toBeCloseTo(0.86);
+    ask(true);
+    frame(48);
+    expect(controls.enableDamping).toBe(false);
+    expect(stage.place().azimuth).toBeCloseTo(turned.azimuth);
+    expect(stage.place().distance).toBeCloseTo(turned.distance);
+    ask(false);
+    frame(64);
+    expect(controls.enableDamping).toBe(true);
+    stage.dispose();
+  });
+
+  it("follows a change at the start of a drag, when the stage makes no picture", () => {
+    const { stage, ask } = openStage(false);
+    const controls = made[0]!;
+    ask(true);
+    expect(controls.enableDamping).toBe(true);
+    controls.dispatchEvent(new Event("start"));
+    expect(controls.enableDamping).toBe(false);
+    stage.dispose();
+  });
+
+  it("ends a move between two views at the next picture after the person asks for less motion", () => {
+    const { stage, ask, frame } = openStage(false);
+    frame(16);
+    stage.setView("top");
+    frame(16 + MOVE_TIME / 4);
+    expect(stage.place().polar).toBeGreaterThan(0.25);
+    ask(true);
+    frame(32 + MOVE_TIME / 4);
+    expect(stage.place().polar).toBeCloseTo(0.2);
     stage.dispose();
   });
 
