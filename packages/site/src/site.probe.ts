@@ -1121,6 +1121,25 @@ $("#rhythm")?.scrollIntoView();
   check("a second sample shows a different pair of rhythms", await until(() => count("beat") === 12), count("beat"));
 }
 
+// The towers of the graph section: the number opens a tower, and the slider reads the two ends of an edge.
+$("#graph-towers")?.scrollIntoView();
+{
+  const number = (): HTMLElement | null => $("#graph-towers .visuals-tower");
+  const state = (): string | null => number()?.getAttribute("aria-expanded") ?? null;
+  check("the graph section shows the edges as towers", await until(() => state() === "false", 8000), text("#graph-towers"));
+  check("the number names the count and the two groups", number()?.getAttribute("aria-label") === "48 edges between Shop and Orders", number()?.getAttribute("aria-label"));
+  number()?.click();
+  check("a press on the number opens the tower", await until(() => state() === "true"), state());
+  number()?.click();
+  check("a second press joins the edges again", await until(() => state() === "false"), state());
+  const range = $("#graph-towers input[type=range]") as HTMLInputElement | null;
+  if (range !== null) {
+    range.value = "1";
+    range.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  check("the slider reads the two ends of an edge", /^Call \d+: from \w+ to \w+$/.test(range?.getAttribute("aria-valuetext") ?? ""), range?.getAttribute("aria-valuetext"));
+}
+
 // The beats of a graph, of the entry `graph/rhythm`: the layer on a flat stage, its switch and its pulse.
 $("#beats")?.scrollIntoView();
 {

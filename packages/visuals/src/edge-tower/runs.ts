@@ -1,4 +1,5 @@
 /** The runs of a graph: the edges between the same two places are one run, and each run is one tower. This module has no layout engine and no three.js. */
+import { countOf } from "@mark1russell7/text/english";
 import type { Point3 } from "@mark1russell7/layout-contract";
 import type { GraphKey } from "../charts/graph-model.ts";
 import { towerOf, type EdgeTower, type TowerWindow } from "./tower.ts";
@@ -183,20 +184,18 @@ export interface TowerScene {
   readonly runs: readonly PlacedRun[];
 }
 
-const counted = (count: number, one: string, many: string): string => `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
-
 /** This function gives an edge as text: its label and its two ends. A screen reader says it. */
 export const edgeText = ({ label, source, target }: Pick<RunEdge, "label" | "source" | "target">): string => `${label}: from ${source} to ${target}`;
 
 /** This function gives the text of the number of a run, for example `68 edges between Store and Server`. */
 export const runText = (scene: { readonly places: readonly TowerPlace[] }, { edges, from, to }: Pick<EdgeRun, "edges" | "from" | "to">): string =>
-  `${counted(edges.length, "edge", "edges")} between ${scene.places[from]!.label} and ${scene.places[to]!.label}`;
+  `${countOf(edges.length, "edge")} between ${scene.places[from]!.label} and ${scene.places[to]!.label}`;
 
 /** This function gives the towers as text: the counts, one line for each run, and one line for each edge. */
 export function towerText(scene: { readonly places: readonly TowerPlace[]; readonly runs: readonly EdgeRun[] }): string {
   const edges = scene.runs.reduce((sum, run) => sum + run.edges.length, 0);
   return [
-    `${counted(edges, "edge", "edges")} in ${counted(scene.runs.length, "run", "runs")} between ${counted(scene.places.length, "place", "places")}.`,
+    `${countOf(edges, "edge")} in ${countOf(scene.runs.length, "run")} between ${countOf(scene.places.length, "place")}.`,
     ...scene.runs.flatMap((run) => [`${runText(scene, run)}.`, ...run.edges.map((edge) => `- ${edgeText(edge)}.`)]),
   ].join("\n");
 }

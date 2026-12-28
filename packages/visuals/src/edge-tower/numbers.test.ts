@@ -1,3 +1,5 @@
+import { seedOf } from "@mark1russell7/rigor-generators";
+import fc from "fast-check";
 import { PerspectiveCamera } from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ScenePage } from "../../test/scene-page.ts";
@@ -15,12 +17,12 @@ const frame: StageFrame = { seconds: 0, camera, height: 400, fieldOfView: 40, se
 afterEach(() => void vi.unstubAllGlobals());
 
 /** This function makes the numbers in a fake page. */
-function show(numbers = NUMBERS) {
+function show(numbers = NUMBERS, focused?: string) {
   const page = new ScenePage();
   for (const [name, value] of Object.entries(page.globals)) vi.stubGlobal(name, value);
   const open = new Set<string>();
   const [onPress, onSeek] = [vi.fn(), vi.fn()];
-  const content = createTowerNumbers(page.host as unknown as HTMLElement, { numbers, isOpen: (run) => open.has(run), onPress, onSeek });
+  const content = createTowerNumbers(page.host as unknown as HTMLElement, { numbers, isOpen: (run) => open.has(run), onPress, onSeek, focused });
   return { page, open, onPress, onSeek, content, buttons: [...content.element.children] as HTMLButtonElement[] };
 }
 
@@ -53,6 +55,32 @@ describe("the numbers of the towers", () => {
     const tops = buttons.map(({ style }) => Number(/, (-?\d+)px/.exec(style.transform)?.[1]));
     const { offsetHeight: height } = buttons[0]!;
     expect(tops).toEqual([200 - height - 4, 200, 200, 200 - 2 * (height + 4)]);
+  });
+
+  it("do not cover each other at any place, and none goes out of the picture at the top", () => {
+    const place = fc.record({ x: fc.integer({ min: -30, max: 30 }), y: fc.integer({ min: 0, max: 36 }), z: fc.integer({ min: -30, max: 0 }) });
+    fc.assert(
+      fc.property(fc.array(place, { minLength: 2, maxLength: 9 }), (places) => {
+        const { content } = show(places.map((at, index) => ({ run: String(index), text: "9", name: "9 edges", at })));
+        content.step?.(frame);
+        const boxes = content.boxes();
+        expect(boxes.every(({ y }) => y >= 0)).toBe(true);
+        boxes.forEach((a, at) => {
+          for (const b of boxes.slice(at + 1)) expect(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y).toBe(true);
+        });
+      }),
+      { seed: seedOf("edge-tower/numbers"), numRuns: 200 },
+    );
+  });
+
+  it("give the focus of the keyboard to the numbers that come after them", () => {
+    const first = show();
+    expect(first.content.focused()).toBeUndefined();
+    first.buttons[1]!.focus();
+    expect(first.content.focused()).toBe("a~c");
+    const next = show(NUMBERS, "a~c");
+    expect([next.content.focused(), next.onSeek.mock.calls]).toEqual(["a~c", []]);
+    expect(show(NUMBERS, "no run").content.focused()).toBeUndefined();
   });
 
   it("give their boxes, so a name does not go below a number", () => {

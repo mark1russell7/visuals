@@ -45,10 +45,22 @@ const TOWER_STYLE = compactStyle(EDGE_TOWER_CSS);
 /** The two views: from the side, and from above. */
 const VIEWS = { side: fitView(TOWER_ANGLES), above: fitView({ polar: 0.35, azimuth: 0 }) };
 
-/** This function gives the view of one run, from the side of `angles`. */
-const runView = (run: PlacedRun, angles: ViewAngles): StageView => ({ fieldOfView, aspect }) => {
+/** A run, and the side from which the camera shows it. */
+interface RunSide {
+  readonly run: PlacedRun;
+  readonly angles: ViewAngles;
+}
+
+/**
+ * This function gives the view of one run. The stage keeps a view and uses it again for new data and for a new size.
+ * So `find` gives the run of the newest data. With no such run, the view shows all the towers.
+ */
+const runView = (find: () => RunSide | undefined): StageView => (frame) => {
+  const found = find();
+  if (found === undefined) return VIEWS.side(frame);
+  const { run, angles } = found;
   const target = { x: run.x, y: numberPoint(run).y / 2, z: run.z };
-  return { target, ...angles, distance: fitDistance(runCorners(run), target, angles, fieldOfView, aspect) * FIT_MARGIN };
+  return { target, ...angles, distance: fitDistance(runCorners(run), target, angles, frame.fieldOfView, frame.aspect) * FIT_MARGIN };
 };
 
 /** This function gives the names of the blocks. A block with more nodes gets its place first. */
@@ -73,6 +85,15 @@ export function mountEdgeTower(element: HTMLElement, input: EdgeTowerInput): Sce
   let towers: TowerContent | undefined;
   let numbers: TowerNumbersContent | undefined;
   let live: StageLive<TowerScene, EdgeTowerSceneProps> | undefined;
+  /** The newest model, with the text of its rows. The same rows keep the model, so the picture keeps its parts, its motion and the focus of a number. */
+  let made: { readonly rows: string; readonly result: ReturnType<typeof edgeTowerModel> } | undefined;
+
+  /** This function shows the state of each run on the picture. */
+  const showOpen = (): void => {
+    for (const { id } of made?.result.model.runs ?? []) towers?.setOpen(id, open.has(id));
+    numbers?.refresh();
+    live?.refresh();
+  };
 
   const press = (scene: TowerScene, id: string): void => {
     const run = scene.runs.find((one) => one.id === id);
@@ -81,9 +102,7 @@ export function mountEdgeTower(element: HTMLElement, input: EdgeTowerInput): Sce
     record(next, run.edges.length, () => {
       if (next) open.add(id);
       else open.delete(id);
-      towers?.setOpen(id, next);
-      numbers?.refresh();
-      live?.refresh();
+      showOpen();
       input.emit?.("split", { run: id, open: next, edges: run.edges.length });
     });
   };
@@ -95,25 +114,33 @@ export function mountEdgeTower(element: HTMLElement, input: EdgeTowerInput): Sce
       shapes: [TOWERS_SHAPE],
       model(parts, props) {
         const asked = JSON.stringify(props.open ?? []);
-        if (asked !== given) open = new Set(props.open);
+        const fresh = asked !== given;
+        if (fresh) open = new Set(props.open);
         given = asked;
-        return edgeTowerModel(parts);
+        const text = JSON.stringify([parts, props.names !== false]);
+        if (made?.rows !== text) made = { rows: text, result: edgeTowerModel(parts) };
+        else if (fresh) showOpen();
+        return made.result;
       },
       open: (box, look, pick) => {
         adoptStyle(box.getRootNode() as Document | ShadowRoot, TOWER_STYLE);
-        live = openStage<TowerScene, EdgeTowerSceneProps, RunEdge, TowerTheme>(box, look, pick, {
+        const stage = openStage<TowerScene, EdgeTowerSceneProps, RunEdge, TowerTheme>(box, look, pick, {
           kind: KIND,
           input,
           content({ model, props }, at) {
             towers = towerContent(model, { recordOf: towerRecord, open });
             const counts = createTowerNumbers(at, {
               numbers: model.runs.map((run) => ({ run: run.id, text: run.edges.length.toLocaleString("en-US"), name: runText(model, run), at: numberPoint(run) })),
+              focused: numbers?.focused(),
               isOpen: (run) => open.has(run),
               onPress: (run) => press(model, run),
-              onSeek: (id) => {
-                const run = model.runs.find((one) => one.id === id);
-                if (run !== undefined) live?.setView(runView(run, TOWER_ANGLES));
-              },
+              onSeek: (id) =>
+                live?.setView(
+                  runView(() => {
+                    const run = made?.result.model.runs.find((one) => one.id === id);
+                    return run && { run, angles: TOWER_ANGLES };
+                  }),
+                ),
             });
             numbers = counts;
             // The numbers get their places first, so the names of the blocks stay off them.
@@ -124,17 +151,27 @@ export function mountEdgeTower(element: HTMLElement, input: EdgeTowerInput): Sce
           home: () => "side",
           keys: { s: "side", t: "above" },
           record: towerRecord,
-          reveal(name, { model }) {
-            for (const run of model.runs) {
-              const edge = run.edges.find((one) => towerRecord(one) === name);
-              if (edge === undefined) continue;
-              // The camera goes to the side of the window. A window of an open tower looks to the front.
-              return runView(run, open.has(run.id) ? TOWER_ANGLES : { polar: TOWER_ANGLES.polar, azimuth: (edge.window.from + edge.window.to) / 2 });
-            }
-            return undefined;
-          },
+          reveal: (name) =>
+            runView(() => {
+              for (const run of made?.result.model.runs ?? []) {
+                const edge = run.edges.find((one) => towerRecord(one) === name);
+                // The camera goes to the side of the window. A window of an open tower looks to the front.
+                if (edge !== undefined) return { run, angles: open.has(run.id) ? TOWER_ANGLES : { polar: TOWER_ANGLES.polar, azimuth: (edge.window.from + edge.window.to) / 2 } };
+              }
+              return undefined;
+            }),
         });
-        return live;
+        live = stage;
+        return (
+          stage && {
+            ...stage,
+            dispose() {
+              // A press or new data after this time must not use the old picture.
+              live = towers = numbers = undefined;
+              stage.dispose();
+            },
+          }
+        );
       },
       still: ({ props, ...look }) => edgeTowerStill({ ...look, props: { ...props, open: [...open] } }),
     },

@@ -19999,6 +19999,7 @@ interface TowerNumber {
 interface TowerNumbersContent extends StageContent<never> {
   readonly element: HTMLElement;
   refresh(): void;
+  focused(): string | undefined;
   boxes(): readonly Rect[];
 }
 
@@ -20008,6 +20009,7 @@ interface TowerNumbersOptions {
   readonly isOpen: (run: string) => boolean;
   readonly onPress: (run: string) => void;
   readonly onSeek?: ((run: string) => void) | undefined;
+  readonly focused?: string | undefined;
 }
 
 ### build/three.d.ts#TowerTheme

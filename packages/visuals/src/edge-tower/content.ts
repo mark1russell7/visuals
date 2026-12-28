@@ -65,7 +65,7 @@ function beam(from: Point3, to: Point3, thick: number, matrix: Matrix4): Matrix4
  * This function makes the content of a stage for the towers of a graph. It has three objects:
  * the glass of all the windows, the round parts of the towers, and the blocks with the lines. So the count of the draw calls does not grow with the data.
  *
- * - A pick gives the edge of a window.
+ * - A pick gives the edge of a window. A frame, a roof, a foundation or a block in front of the window stops the pick.
  * - `setOpen` opens a tower: its windows move to a flat place, each on the line of its own edge. The same function closes it again.
  * - A person who asks for less motion sees the new state immediately.
  */
@@ -162,6 +162,7 @@ export function towerContent(scene: TowerScene, options: TowerContentOptions = {
     rounds.instanceMatrix.needsUpdate = true;
     // A pick makes the space of the glass again.
     glass.boundingSphere = null;
+    rounds.boundingSphere = null;
   };
   runs.forEach((_, at) => putRun(at));
   panes.forEach((_, at) => putPane(at));
@@ -185,6 +186,8 @@ export function towerContent(scene: TowerScene, options: TowerContentOptions = {
       const pane = panes[owner[hit.faceIndex]!]!;
       // The ray goes through a closed tower only between two windows. The glass on the far side is then behind the frame.
       if (states[pane.run]!.now < 0.5 && hit.face !== null && hit.face !== undefined && hit.face.normal.dot(ray.ray.direction) > 0) return undefined;
+      const frame = ray.intersectObject(rounds)[0];
+      if (frame !== undefined && frame.distance < hit.distance) return undefined;
       const covered = places.some(({ x, z, width, depth, height }) => {
         block.min.set(x - width / 2, 0, z - depth / 2);
         block.max.set(x + width / 2, height, z + depth / 2);

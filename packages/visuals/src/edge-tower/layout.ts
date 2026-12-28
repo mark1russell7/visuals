@@ -40,16 +40,24 @@ export function towerSceneOf(data: TowerData): { readonly scene: TowerScene | un
     },
     { router: "avoid", spacing: SPACING, measure: (node) => sizeOf(node.id) },
   );
-  const errors = result.issues.filter(({ severity }) => severity === "error");
-  if (errors.length > 0) return { scene: undefined, faults: [...faults, ...errors.map((issue): TowerFault => ({ code: "layout", part: issue.node ?? issue.edge ?? "", message: issue.message }))] };
+  // The layout has ids of its own, so each fault names the places of the data.
+  const nameOf = (id: string | undefined): string => {
+    const at = Number(id?.slice(1));
+    const run = runs[at];
+    if (id?.startsWith("p") === true) return `The place ${places[at]?.label ?? ""}: `;
+    return id === undefined || run === undefined ? "" : `The run between ${places[run.from]!.label} and ${places[run.to]!.label}: `;
+  };
+  const issues = result.issues.map((issue): TowerFault => ({ code: "layout", part: issue.node?.startsWith("p") === true ? "nodes" : "edges", message: `${nameOf(issue.node ?? issue.edge)}${issue.message}` }));
+  if (result.issues.some(({ severity }) => severity === "error")) return { scene: undefined, faults: [...faults, ...issues] };
 
   const boxes = new Map(result.nodes.map(({ id, x, y, width, height }): [string, FloorBox] => [id, { x: x + width / 2, z: y + height / 2, width, depth: height }]));
   const paths = new Map(result.edges.map(({ id, points }): [string, readonly Point3[]] => [id, points.map(({ x, y }) => ({ x, y: 0, z: y }))]));
+  const lost = runs.flatMap((_, at): readonly TowerFault[] => (paths.has(`b${String(at)}`) && paths.has(`a${String(at)}`) ? [] : [{ code: "layout", part: "edges", message: `${nameOf(`r${String(at)}`)}The layout gives no route to a place, so the picture has no line there.` }]));
   return {
     scene: {
       places: places.map((place, at): PlacedPlace => ({ ...place, ...boxes.get(`p${String(at)}`)!, height: PLACE_SIZE.height })),
       runs: runs.map((run, at) => ({ ...run, ...boxes.get(`r${String(at)}`)!, before: paths.get(`b${String(at)}`) ?? [], after: paths.get(`a${String(at)}`) ?? [] })),
     },
-    faults,
+    faults: [...faults, ...issues, ...lost],
   };
 }

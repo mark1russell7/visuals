@@ -79,6 +79,22 @@ describe("the towers on a stage", () => {
     content.dispose();
   });
 
+  it("give no edge to a tap on the frame of a tower that hides a different tower", () => {
+    const { places, runs } = bundle(20);
+    const front = runs[0]!;
+    const floors = [...new Set(front.tower.windows.map(({ bottom }) => bottom))].sort((a, b) => a - b);
+    const top = Math.max(...front.tower.windows.filter(({ bottom }) => bottom === floors[0]).map((window) => window.top));
+    const between = (top + floors[1]!) / 2;
+    // The windows of the tower at the back are higher, so one of them is behind the frame between two floors of the front tower.
+    const up = between - (floors[0]! + top) / 2;
+    const back: PlacedRun = { ...front, id: "back", z: front.z - 200, edges: front.edges.map((edge) => ({ ...edge, id: `back ${String(edge.id)}`, window: { ...edge.window, bottom: edge.window.bottom + up, top: edge.window.top + up } })) };
+    const ray = new Raycaster(new Vector3(front.x + 2, between, front.z + 90), new Vector3(0, 0, -1));
+    expect(towerContent({ places, runs: [back] }).pick(ray)?.record).toMatch(/^back /);
+    expect(towerContent({ places, runs: [front, back] }).pick(ray)).toBeUndefined();
+    // The open tower has no frame, so the way to the back is free.
+    expect(towerContent({ places, runs: [front, back] }, { open: new Set([RUN]) }).pick(ray)?.record).toMatch(/^back /);
+  });
+
   it("open and close in a time, and show the line of each edge only while the tower is not closed", () => {
     const scene = bundle(20);
     const content = towerContent(scene);

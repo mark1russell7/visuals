@@ -1,9 +1,18 @@
 import { seedOf } from "@mark1russell7/rigor-generators";
 import fc from "fast-check";
-import { describe, expect, it } from "vitest";
+import type { layout } from "ireko";
+import { describe, expect, it, vi } from "vitest";
 import { TOWER_PLACE_LIMIT, towerSceneOf } from "./layout.ts";
 import { edgeText, runsOf, runText, towerTable, towerText, type FloorBox, type TowerData, type TowerEdge, type TowerNode, type TowerScene } from "./runs.ts";
 import { TOWER_LIMIT } from "./tower.ts";
+
+type LayoutResult = ReturnType<typeof layout>;
+/** A change of the result of the layout engine. The tests of its issues use it, because no small graph gives them. */
+const engine = vi.hoisted((): { change: ((result: LayoutResult) => LayoutResult) | undefined } => ({ change: undefined }));
+vi.mock("ireko", async (original) => {
+  const real = await original<{ layout: typeof layout }>();
+  return { ...real, layout: (...input: Parameters<typeof layout>) => (engine.change ?? ((result: LayoutResult) => result))(real.layout(...input)) };
+});
 
 const nodes: readonly TowerNode[] = [
   { id: "cart", label: "Cart", group: "Web" },
@@ -121,6 +130,26 @@ describe("the places of the towers", () => {
       expect(after.at(-1)?.x).toBeCloseTo(places[to]!.x - places[to]!.width / 2);
       expect(before.at(-1)!.x).toBeLessThan(x);
     }
+  });
+
+  it("name the run whose line the layout does not give, and give each note of the layout as a fault", () => {
+    const data = { nodes, edges };
+    expect(towerSceneOf(data).faults).toEqual([]);
+    engine.change = (result) => ({ ...result, edges: result.edges.filter(({ id }) => id !== "a1"), issues: [{ code: "test", severity: "warning", edge: "b0", message: "The route is long." }] as unknown as LayoutResult["issues"] });
+    const { scene, faults } = towerSceneOf(data);
+    engine.change = undefined;
+    expect(scene?.runs).toHaveLength(2);
+    expect(faults).toEqual([
+      { code: "layout", part: "edges", message: "The run between Web and Server: The route is long." },
+      { code: "layout", part: "edges", message: "The run between Server and Mail: The layout gives no route to a place, so the picture has no line there." },
+    ]);
+  });
+
+  it("give no picture for an error of the layout, and name the place", () => {
+    engine.change = (result) => ({ ...result, issues: [{ code: "test", severity: "error", node: "p1", message: "The box has no size." }] as unknown as LayoutResult["issues"] });
+    const { scene, faults } = towerSceneOf({ nodes, edges });
+    engine.change = undefined;
+    expect([scene, faults]).toEqual([undefined, [{ code: "layout", part: "nodes", message: "The place Server: The box has no size." }]]);
   });
 
   it("give one fault and no picture for too many places", () => {

@@ -162,6 +162,13 @@ describe("the home page", () => {
     expect(page).toContain("With less motion on your system, the player moves from beat to beat with no pulse.");
   });
 
+  it("shows many edges between two groups as towers in the graph section, and tells how to open them", () => {
+    expect(entry).toContain('startTowers(byId("graph-towers"));');
+    const section = page.slice(page.indexOf('class="plate plate-graph"'), page.indexOf('class="plate plate-line"'));
+    expect(section).toContain('id="graph-towers"');
+    expect(section).toContain("Press its number to see the single edges, and press it again to join them.");
+  });
+
   it("has the graph with beats, its switch, and the text for a person who asks for less motion", () => {
     const ids = [...entry.matchAll(/byId(?:<[^>]+>)?\("(beats[^"]*)"\)/g)].map((match) => match[1]);
     expect(ids).toEqual(["beats", "beats-views", "beats-toggle", "beats-text"]);

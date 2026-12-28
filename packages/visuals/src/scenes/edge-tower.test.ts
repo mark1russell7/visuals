@@ -135,6 +135,59 @@ describe("the scene of the towers", () => {
     expect(page.listeners.list).toEqual([]);
   });
 
+  it("keeps the focus of the number over new data, and keeps the motion when the host gives the open run back", () => {
+    const { scene, number, page, events } = show(20);
+    number().focus();
+    number().dispatchEvent(new Event("click"));
+    page.frame(3);
+    const before = number();
+    expect(events).toEqual([["split", { run: RUN, open: true, edges: 20 }]]);
+    // A host that keeps the state gives the same rows with the new list.
+    scene.update(bundle(20), { label: "The calls", open: [RUN] });
+    page.frame(1);
+    expect([number() === before, page.waits]).toEqual([true, 1]);
+    page.frame(120);
+    expect(page.waits).toBe(0);
+    scene.update(bundle(21), { label: "The calls", open: [RUN] });
+    // The values are true or false, because the text of a fake page is very long.
+    expect([number() === before, (page.document as { readonly activeElement?: unknown }).activeElement === number()]).toEqual([false, true]);
+    scene.destroy();
+  });
+
+  it("follows the tower of the selected record to its place in new data", () => {
+    const more = (rows: ReturnType<typeof bundle>) => ({ nodes: [{ id: "first", label: "First", group: "First" }, ...rows.nodes], edges: [...rows.edges, ...Array.from({ length: 40 }, (_, at) => ({ id: `f${String(at)}`, label: "", source: "first", target: "cart" }))] });
+    const { scene, walk, page } = show(20);
+    walk(1);
+    const old = made.camera;
+    scene.update(more(bundle(20)), { label: "The calls" });
+    page.frame(3);
+    const moved = made.camera;
+    scene.destroy();
+    // A scene that starts with the new data and goes to the same record gives the same camera.
+    const other = show(20, { rows: more(bundle(20)) });
+    const at = Array.from({ length: 60 }, (_, index) => index + 1).find((step) => {
+      other.range.value = String(step);
+      other.range.dispatchEvent(new Event("input"));
+      return other.range.getAttribute("aria-valuetext")?.startsWith("Call 1:") === true;
+    })!;
+    other.walk(at);
+    expect(moved).toEqual(made.camera);
+    expect(moved).not.toEqual(old);
+    other.scene.destroy();
+  });
+
+  it("goes back to all the towers when new data has no such record", () => {
+    const { scene, walk, page } = show(20);
+    const all = made.camera;
+    walk(1);
+    expect(made.camera).not.toEqual(all);
+    const rows = bundle(20);
+    scene.update({ ...rows, nodes: rows.nodes.map((node) => ({ ...node, group: `New ${node.group}` })), edges: rows.edges.map((edge) => ({ ...edge, id: `new ${String(edge.id)}` })) }, { label: "The calls" });
+    page.frame(3);
+    expect(made.camera).toEqual(all);
+    scene.destroy();
+  });
+
   it("leaves out a run with 201 edges and tells why", async () => {
     const { scene, logs, page } = show(201);
     await Promise.resolve();
