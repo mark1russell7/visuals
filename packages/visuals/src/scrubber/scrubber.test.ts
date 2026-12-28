@@ -2,11 +2,12 @@ import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FakeElement, fakeHost } from "../../test/fake-page.ts";
 import { replayOf, replayPlay, type Replay } from "../replay.ts";
-import { STILL_STEP, createScrubber } from "./scrubber.ts";
+import { AWAY_STEP, STILL_STEP, createScrubber } from "./scrubber.ts";
 import { SCRUBBER_STYLE, adoptScrubberStyle } from "./style.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 /** A host with the parts of a page that a scrubber uses, and with a clock that the test moves. */
@@ -51,6 +52,56 @@ describe("a scrubber for a person who asks for less motion", () => {
     vi.stubGlobal("matchMedia", () => ({ matches: true }));
     expect(STILL_STEP).toBe(1000);
     expect(play()).toEqual({ first: false, changes: [10, 20] });
+  });
+});
+
+/** This function plays a scrubber that is off the screen for 2 seconds, and it gives the time of the clock and of the replay at each change. */
+function playAway(): number[][] {
+  vi.useFakeTimers();
+  const { host } = scrubberPage();
+  const page = host.ownerDocument as unknown as { defaultView: object };
+  const start = performance.now();
+  Object.assign(page.defaultView, {
+    performance: { now: () => performance.now() - start },
+    setTimeout: (step: () => void, wait: number) => setTimeout(step, wait),
+    clearTimeout: (id: ReturnType<typeof setTimeout>) => clearTimeout(id),
+  });
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      readonly #tell: (entries: readonly { readonly isIntersecting: boolean }[]) => void;
+      constructor(tell: (entries: readonly { readonly isIntersecting: boolean }[]) => void) {
+        this.#tell = tell;
+      }
+      observe(): void {
+        this.#tell([{ isIntersecting: false }]);
+      }
+      disconnect(): void {}
+    },
+  );
+  const changes: number[][] = [];
+  const scrubber = createScrubber(host as unknown as HTMLElement, {
+    label: "Time",
+    replay: replayOf({ from: 0, to: 100 }, 0),
+    format: String,
+    onChange: (replay: Replay) => changes.push([performance.now() - start, replay.at]),
+    duration: 10_000,
+  });
+  scrubber.setReplay(replayPlay(scrubber.replay()));
+  vi.advanceTimersByTime(2000);
+  scrubber.dispose();
+  return changes;
+}
+
+describe("a scrubber off the screen", () => {
+  it("goes in small steps, and in a few large steps for a person who asks for less motion", () => {
+    expect(AWAY_STEP).toBe(250);
+    expect(playAway()).toEqual([250, 500, 750, 1000, 1250, 1500, 1750, 2000].map((now) => [now, now / 100]));
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    expect(playAway()).toEqual([
+      [1000, 10],
+      [2000, 20],
+    ]);
   });
 });
 

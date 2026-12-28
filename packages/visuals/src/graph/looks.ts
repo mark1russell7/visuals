@@ -314,7 +314,7 @@ export interface PlainLookOptions {
   /** The sign at the target of each route. The default is no sign. */
   readonly end?: RouteEnd | undefined;
   /**
-   * With \`true\`, the name of a box with no child stays a text that a person can read at each zoom. The box becomes larger around it.
+   * With `true`, the name of a box with no child stays a text that a person can read at each zoom. The box becomes larger around it.
    * Use it for a small graph, for example of tasks. Two such names do not overlap, so a crowded far view shows some of them.
    * The default is a row of bars for a name that is too small to read.
    */
@@ -328,7 +328,7 @@ export interface PlainLookOptions {
  * - A box with children has the colors of a container, and its label has the muted color.
  * - The label of a route has a line of the color `paper` around its letters.
  * - A text that is too small to read is a row of bars. A text that is smaller than a bar has no paint.
- * - With \`keepNames\`, the name of a box with no child stays a text too, and the box becomes larger around it.
+ * - With `keepNames`, the name of a box with no child stays a text too, and the box becomes larger around it.
  * - The name of a box with children stays a text in a far view, while the box is `SMALLEST_NAMED_BOX` wide or more on the screen.
  *   The name of such a box with a highlight stays a text at each size.
  */

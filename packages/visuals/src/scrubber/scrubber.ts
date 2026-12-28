@@ -76,6 +76,7 @@ export const STILL_STEP = 1000;
 /**
  * The time between two steps of a replay while its control is off the screen, in milliseconds.
  * The control then makes no picture, and its time continues for the parts of the page that follow it.
+ * For a person who asks for less motion, the time between two steps is `STILL_STEP` off the screen too.
  */
 export const AWAY_STEP = 250;
 
@@ -108,7 +109,8 @@ const STEP_BOTTOM = 26;
  * The arrow keys go from one change to the next change. The key Space starts and stops the replay.
  * The control knows nothing about the picture: `onChange` gets each new state.
  *
- * For a person who asks for less motion, a replay does not start by itself. A replay that the person starts goes in steps of `STILL_STEP`.
+ * For a person who asks for less motion, a replay does not start by itself. A replay that the person starts goes in steps of `STILL_STEP`,
+ * on the screen and off the screen.
  */
 export function createScrubber(container: HTMLElement, options: ScrubberOptions): Scrubber {
   const page = container.ownerDocument;
@@ -275,7 +277,7 @@ export function createScrubber(container: HTMLElement, options: ScrubberOptions)
       frame = 0;
     }
     if (waits && timer === 0) {
-      timer = view.setTimeout(stepAway, AWAY_STEP);
+      timer = view.setTimeout(stepAway, lessMotion() ? STILL_STEP : AWAY_STEP);
     } else if (!waits && timer !== 0) {
       view.clearTimeout(timer);
       timer = 0;

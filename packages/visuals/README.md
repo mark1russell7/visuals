@@ -122,7 +122,7 @@ const stage = createStage(document.body, {
 - The stage makes a picture only after a change. A page with no motion uses no processor time.
 - The stage makes no picture while its container is off the screen, also for a content that continues to move.
 - A new size of the container keeps the view, until a person moves the camera.
-- The stage makes no move for a person who asks for less motion.
+- The stage makes no move for a person who asks for less motion. It follows a change of this choice while the page is open.
 
 ### The budget of a picture
 
@@ -638,6 +638,7 @@ const scrubber = createScrubber(document.body, {
 - `setReplay`, `setTimes` and `setLabels` change the control from the page, for example after new data.
 - The control writes no inline style and no inline script, so it works under a strict content security policy.
 - For a person who asks for less motion, a replay does not start by itself. A replay then goes in steps of `STILL_STEP`, one second.
+  Off the screen, the steps have the same time, so a picture that follows the control does not change more often.
 
 The style sheet is plain CSS. A bundler takes it from the import. A page with no bundler links to the file of the package.
 A page that cannot load the file uses `adoptScrubberStyle(document)`. The entry then gives its own style sheet to the document.
