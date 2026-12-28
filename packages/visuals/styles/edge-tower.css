@@ -1,0 +1,95 @@
+/*
+ * The style sheet of the numbers of the towers of @mark1russell7/visuals.
+ *
+ * The layer of the numbers fills its container, above the picture of the stage. Give the container `position: relative`.
+ * A number takes its font from the page. A page changes a color with these custom properties, on the layer or on an element around it:
+ *
+ *   --tower-ink    the number and its border
+ *   --tower-paper  the color behind the number
+ *   --tower-focus  the outline of the number that has the keyboard
+ *
+ * The number of an open tower has the attribute `aria-expanded="true"`, and it shows the two colors in the opposite sequence.
+ */
+.visuals-towers {
+  --_ink: var(--tower-ink, CanvasText);
+  --_paper: var(--tower-paper, Canvas);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  contain: layout paint;
+  /* The numbers are above the names of the blocks, because a person presses them. */
+  z-index: 1;
+  /* The pointer goes through the layer to the picture, but not through a number. */
+  pointer-events: none;
+  direction: ltr;
+}
+
+.visuals-tower {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  min-width: 2.25rem;
+  min-height: 1.75rem;
+  margin: 0;
+  padding: 0 0.625rem;
+  border: 1.5px solid var(--_ink);
+  border-radius: 999px;
+  background: var(--_paper);
+  color: var(--_ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+/* The sign tells what a press does: the plus opens the tower, and the minus closes it. */
+.visuals-tower::after {
+  content: "+";
+  margin-inline-start: 0.375rem;
+}
+
+.visuals-tower[aria-expanded="true"]::after {
+  content: "\2212";
+}
+
+.visuals-tower:hover,
+.visuals-tower[aria-expanded="true"] {
+  background: var(--_ink);
+  color: var(--_paper);
+}
+
+.visuals-tower:focus-visible {
+  outline: 2px solid var(--tower-focus, Highlight);
+  outline-offset: 2px;
+}
+
+/* The keyboard reaches a number that is out of the picture, and the camera then goes to its tower. */
+.visuals-tower-off {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* A touch screen needs a larger target. The number keeps its size, so it does not hide the towers of a small picture. */
+@media (pointer: coarse) {
+  .visuals-tower {
+    min-width: 2.75rem;
+  }
+
+  .visuals-tower::before {
+    content: "";
+    position: absolute;
+    inset: -0.5rem 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .visuals-tower {
+    border-color: ButtonBorder;
+  }
+}

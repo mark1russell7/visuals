@@ -31,7 +31,8 @@ export const colorsSheetOutputSchema: z.ZodType<ColorsSheetOutput> = z
   .object({ colors: z.array(z.object({ value: z.string(), light: z.string(), dark: z.string() }).strict()), missing: z.array(z.object({ value: z.string(), scheme: z.enum(["light", "dark"]) }).strict()) })
   .strict();
 
-const hexSchema = z.string().regex(/^#(?:[\da-f]{3}|[\da-f]{6})$/i);
+/** The schema of a hexadecimal color with 3 or 6 digits. */
+export const hexSchema: z.ZodType<string> = z.string().regex(/^#(?:[\da-f]{3}|[\da-f]{6})$/i);
 
 /** The input of `colors.mix`: two hexadecimal colors, the part of the second color from 0 to 1, and the strength of the light. */
 export interface ColorsMixInput {

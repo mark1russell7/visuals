@@ -31,6 +31,8 @@ The package has the entries and the five style sheets of this list:
 - The entry `/slabs` has a board of slabs as data, its probe, its views and its still picture as SVG. It does not need `three`.
 - The entry `/terrain` has a terrain of values as data: its check, its texts, its table and its still picture as SVG. It does not need `three`.
 - The entry `/work-graph` has the tasks of a graph as blocks on a floor. It has their places, their texts, their table and their still picture as SVG. It does not need `three`.
+- The entry `/edge-tower` has the edges between two places as a tower with one window for each edge. It has the places of the windows, the texts, the table and the still picture as SVG. It does not need `three`.
+- The file `/edge-tower.css` is the style sheet of the numbers of the towers.
 - The entry `/orbits` has the marks that move around a ball, and a title that rolls. It also needs `three`.
 - The entry `/gltf` gives a scene as a file of glTF 2.0, for a different 3D program. It also needs `three`.
 - The entry `/colors` gives the colors of a style sheet as plain values, and mixes two colors. It needs no browser, and it does not need `three`.
@@ -71,7 +73,7 @@ These records have one shape of rows each:
 npm install @mark1russell7/visuals three
 ```
 
-Install `three` only for the entries that need it. These entries do not need it: `.`, `/marks`, `/capacity`, `/lens`, `/zoom`, `/tour`, `/scrubber`, `/graph`, `/graph/canvas`, `/graph/rhythm`, `/slabs`, `/terrain`, `/work-graph`, `/colors`, `/dom` and `/charts`.
+Install `three` only for the entries that need it. These entries do not need it: `.`, `/marks`, `/capacity`, `/lens`, `/zoom`, `/tour`, `/scrubber`, `/graph`, `/graph/canvas`, `/graph/rhythm`, `/slabs`, `/terrain`, `/work-graph`, `/edge-tower`, `/colors`, `/dom` and `/charts`.
 
 ## A stage
 
@@ -447,6 +449,7 @@ stage?.refresh();
 - A label tries its sides in this sequence: right, left, above, below. The field `sides` gives a different sequence.
 - Use the side `center` for the name of an area: the middle of the text is then on the point.
 - `clear` is the radius of the mark at the point. The text stays off the mark, at the gap from it.
+- `taken` gives the rectangles that no text covers, for example the buttons above the canvas.
 - `visible` tells if the camera sees a point. For a globe, `inSight` removes each name on the far side of the Earth.
 - The places are a function of the picture. While the picture does not move, a highlight moves no text.
 - The pointer goes through the layer to the picture. A screen reader ignores the layer, so give the names in the page too.
@@ -1272,6 +1275,42 @@ else {
 - `workText` gives one line for each task, and `workTable` gives one row. The task that the most tasks wait for is first.
 - The scene `scene.work-graph` takes the shape `graph` of splay. The key `t` shows the graph from above, and `s` shows it from the side.
 - The procedure `charts.workGraph` of `@procedures/visuals` gives the texts, the table and the still.
+
+## A tower of edges
+
+Many edges between the same two places are hard to see as single lines. This mark draws them as one glass tower with one window for each edge. A number above the tower shows the count.
+
+```ts
+import { mountEdgeTower } from "@mark1russell7/visuals/scenes/edge-tower";
+
+const rows = {
+  // The nodes with one group are at one place. A node with no group has a place of its own.
+  nodes: [{ id: "web", group: "Site" }, { id: "api", group: "Site" }, { id: "db", label: "Database" }],
+  edges: [
+    { id: "read", label: "Read", source: "web", target: "db", color: "#1f5fa8" },
+    { id: "write", label: "Write", source: "api", target: "db" },
+  ],
+};
+const mounted = mountEdgeTower(box, {
+  rows,
+  props: { label: "The calls between the parts" },
+  emit: (name: string, value: unknown) => console.log(name, value),
+});
+```
+
+- A press on the number opens the tower into its single edges. A second press joins them again.
+- A press on a window selects its edge. The scene shows its name and its two ends, and the event `pick` has the id of the edge.
+- The slider of the scene goes over each window with the arrow keys. A screen reader says the edge and its two ends.
+- The number is a button with the state open or closed, so the keyboard also opens a tower.
+- The direction of an edge does not change its run. The windows have the sequence of the ids, so the sequence of the input does not change the picture.
+- A tower has `TOWER_LIMIT` edges (200) or fewer. A larger run gives a fault, and the other runs keep their towers.
+- A graph has `TOWER_PLACE_LIMIT` places and runs together (400) or fewer. For a larger graph, the scene shows its faults.
+- An edge between two nodes of one place has no tower, and it gives a fault.
+- All the towers of a scene have three draw calls, for each count of edges. A test holds this number.
+- `drawTowers` gives the still for a page with no WebGL 2. `towerText` gives one line for each edge, and `towerTable` gives one row.
+- The scene loads its own style sheet. For your own stage, `/three` has `towerContent`. The entry `/edge-tower` has `towerSceneOf`, the function that gives its input.
+- Each open and each close has the span `visuals.tower.toggle` and the count `visuals.tower.toggles`.
+- The procedure `charts.edgeTower` of `@procedures/visuals` gives the runs, the texts, the table and the still.
 
 ## Two scenes in one stage
 
@@ -2962,6 +3001,7 @@ A record tells which data the component takes, which props it has, which events 
 | `scene.slabs` | `/scenes/slabs`, `mountSlabs` | `scene-slabs` | A board of slabs. |
 | `scene.terrain` | `/scenes/terrain`, `mountTerrain` | `scene-terrain` | A ridge of values for each row, against the limit of the row. |
 | `scene.work-graph` | `/scenes/work-graph`, `mountWorkGraph` | `graph` | The tasks of a graph. A higher block has more tasks that wait for it. |
+| `scene.edge-tower` | `/scenes/edge-tower`, `mountEdgeTower` | `scene-towers` | The edges between two places as one tower that opens. |
 | `scene.capacity` | `/scenes/capacity`, `mountCapacity` | `scene-capacity` | A capacity and its work. |
 | `scene.lens` | `/scenes/lens`, `mountLens` | `scene-lens` | The levels of each host as planes, at one time of a fault. |
 | `scene.lens-lanes` | `/scenes/lens-lanes`, `mountLensLanes` | `scene-lens` | The lanes of the same fault, with a cursor. Its event `time` gives the time to `scene.lens`. |

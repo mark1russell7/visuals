@@ -31,6 +31,7 @@ export const LOADERS: Readonly<Record<string, () => Promise<object>>> = {
   "./charts/timeline": () => import("@mark1russell7/visuals/charts/timeline"),
   "./charts/waves": () => import("@mark1russell7/visuals/charts/waves"),
   "./scenes/capacity": () => import("@mark1russell7/visuals/scenes/capacity"),
+  "./scenes/edge-tower": () => import("@mark1russell7/visuals/scenes/edge-tower"),
   "./scenes/floor": () => import("@mark1russell7/visuals/scenes/floor"),
   "./scenes/globe": () => import("@mark1russell7/visuals/scenes/globe"),
   "./scenes/globe-still": () => import("@mark1russell7/visuals/scenes/globe-still"),
