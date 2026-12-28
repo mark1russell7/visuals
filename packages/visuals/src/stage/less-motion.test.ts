@@ -4,7 +4,7 @@ import { MOVE_TIME } from "../motion.ts";
 import { createStage, type Stage, type StageContent } from "./stage.ts";
 
 /** The controls that the stage made, so a test reads their damping and gives them a drag. */
-const made = vi.hoisted((): { enableDamping?: boolean; drag: number }[] => []);
+const made = vi.hoisted((): { enableDamping?: boolean; drag: number; dispatchEvent: (event: Event) => boolean }[] => []);
 
 // Node has no WebGL and no page, so the renderer and the controls are stand-ins. The stage and its loop are the true code.
 vi.mock("three", async (load) => ({
@@ -21,13 +21,14 @@ vi.mock("three", async (load) => ({
 vi.mock("three/addons/controls/OrbitControls.js", async () => {
   const { Vector3 } = await vi.importActual<typeof import("three")>("three");
   return {
-    OrbitControls: class {
+    OrbitControls: class extends EventTarget {
       readonly target = new Vector3();
       enableDamping?: boolean;
       /** The turn that a drag gave and that the camera did not make yet, in meters. */
       drag = 0;
       readonly object: { readonly position: { x: number } };
       constructor(object: { readonly position: { x: number } }) {
+        super();
         this.object = object;
         made.push(this);
       }
@@ -38,7 +39,6 @@ vi.mock("three/addons/controls/OrbitControls.js", async () => {
         this.object.position.x += turn;
         return turn !== 0;
       };
-      addEventListener(): void {}
       dispose(): void {}
     },
   };
@@ -122,6 +122,16 @@ describe("a stage for a person who asks for less motion", () => {
     ask(false);
     frame(64);
     expect(controls.enableDamping).toBe(true);
+    stage.dispose();
+  });
+
+  it("follows a change at the start of a drag, when the stage makes no picture", () => {
+    const { stage, ask } = openStage(false);
+    const controls = made[0]!;
+    ask(true);
+    expect(controls.enableDamping).toBe(true);
+    controls.dispatchEvent(new Event("start"));
+    expect(controls.enableDamping).toBe(false);
     stage.dispose();
   });
 

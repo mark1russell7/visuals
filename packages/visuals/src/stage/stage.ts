@@ -558,6 +558,8 @@ export function createStage<P, T extends StageTheme = StageTheme>(container: HTM
   controls.addEventListener("start", () => {
     moved = true;
     move = undefined;
+    // The first turn of a drag comes before the next picture.
+    followMotion();
     canvas.style.cursor = "grabbing";
     invalidate();
   });
