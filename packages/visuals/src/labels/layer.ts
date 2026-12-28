@@ -1,4 +1,4 @@
-import type { Point, Point3 } from "@mark1russell7/layout-contract";
+import type { Point, Point3, Rect } from "@mark1russell7/layout-contract";
 import type { StageExtent } from "../extent.ts";
 import type { Highlight } from "../highlight.ts";
 import { screenPoint } from "../screen.ts";
@@ -37,6 +37,11 @@ export interface LabelsOptions {
   readonly gap?: number | undefined;
   /** The smallest distance between a text and an edge of the picture, in CSS pixels. The default is 0. */
   readonly edge?: number | undefined;
+  /**
+   * This function gives the rectangles of the picture that no text covers, in CSS pixels, for example the boxes of the buttons above the canvas.
+   * The layer uses it for each change of its places. In a stack, put the content of the buttons before the layer.
+   */
+  readonly taken?: (() => readonly Rect[]) | undefined;
 }
 
 /**
@@ -156,7 +161,7 @@ export function createLabels(container: HTMLElement, options: LabelsOptions): La
       clear: part.label.clear,
       sides: fresh ? part.label.sides : sidesOf(part),
     }));
-    const places = placeLabels(anchors, { width, height, gap: options.gap, edge: options.edge });
+    const places = placeLabels(anchors, { width, height, gap: options.gap, edge: options.edge, taken: options.taken?.() });
     const placed = new Set<Part>();
     live.forEach((part, at) => {
       placed.add(part);

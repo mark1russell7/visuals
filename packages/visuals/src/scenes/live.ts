@@ -61,8 +61,16 @@ export interface StageScene<M, P extends SceneProps, V, T extends StageTheme> {
   chosen?(record: string | undefined, setView: (view: StageView | string) => void): void;
 }
 
+/** A live picture on a stage. */
+export interface StageLive<M, P extends SceneProps> extends SceneLive<M, P> {
+  /** This function paints the content again and asks for a picture. Use it after a change of the content that a person made out of the canvas. */
+  refresh(): void;
+  /** This function moves the camera to a view. */
+  setView(view: StageView): void;
+}
+
 /** This function opens a stage for a scene. It gives `undefined` for a browser with no WebGL 2. */
-export function openStage<M, P extends SceneProps, V, T extends StageTheme>(box: HTMLElement, look: () => SceneLook<M, P>, pick: (record: string | undefined) => void, scene: StageScene<M, P, V, T>): SceneLive<M, P> | undefined {
+export function openStage<M, P extends SceneProps, V, T extends StageTheme>(box: HTMLElement, look: () => SceneLook<M, P>, pick: (record: string | undefined) => void, scene: StageScene<M, P, V, T>): StageLive<M, P> | undefined {
   adoptStyle(box.getRootNode() as Document | ShadowRoot, LABELS_STYLE);
   const first = look();
   const content = scene.content(first, box);
@@ -115,6 +123,8 @@ export function openStage<M, P extends SceneProps, V, T extends StageTheme>(box:
       if (view !== undefined) stage.setView(view);
       scene.chosen?.(record, (next) => stage.setView(next));
     },
+    refresh: () => stage.refresh(),
+    setView: (view) => stage.setView(view),
     dispose: () => stage.dispose(),
   };
 }

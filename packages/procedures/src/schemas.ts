@@ -7,6 +7,7 @@ import type { ChartReference } from "@mark1russell7/visuals/charts/core";
 import type { Dag, DagFault, DagFinish, DagRun, DagSpread } from "@mark1russell7/visuals/charts/dag";
 import { TERRAIN_FAULT_CODES, type TerrainColors, type TerrainData, type TerrainFault, type TerrainRidge, type TerrainStill, type TerrainTable, type TerrainView } from "@mark1russell7/visuals/terrain";
 import { GRAPH_FAULT_CODES, type GraphData, type GraphDirection, type GraphFault, type GraphKey, type WorkGraphColors, type WorkGraphStill, type WorkGraphView, type WorkTable } from "@mark1russell7/visuals/work-graph";
+import { TOWER_FAULT_CODES, type TowerColors, type TowerData, type TowerFault, type TowerStill, type TowerTable } from "@mark1russell7/visuals/edge-tower";
 import { WAVES_FAULT_CODES, WAVE_LEVELS, type WaveBox, type WavePicture, type Waves, type WavesFault, type WavesTable } from "@mark1russell7/visuals/charts/waves";
 import { DOTS_FAULT_CODES, type Dots, type DotsAxisOptions, type DotsFault, type DotsPicture, type DotsTable } from "@mark1russell7/visuals/charts/dots";
 import { FAN_FAULT_CODES, type Fan, type FanFault, type FanPicture, type FanTable } from "@mark1russell7/visuals/charts/fan";
@@ -23,6 +24,7 @@ import { FIT_TONES, type FitChip } from "@mark1russell7/visuals/charts/chips";
 import { LEVELS } from "@mark1russell7/visuals/marks";
 import * as z from "zod";
 import { colorSchema } from "./capacity-schemas.ts";
+import { hexSchema } from "./colors-schemas.ts";
 
 /** The input of `charts.table`: the id of a shape and its data, and optionally the sort and the filter of the rows. */
 export interface TableInput extends ShapeTableOrder {
@@ -1050,4 +1052,74 @@ export const workGraphOutputSchema: z.ZodType<WorkGraphOutput> = z.object({
   tasks: z.array(z.object({ id: taskKey, label: z.string(), needs: z.number(), waiting: z.array(taskKey) })),
   picture: z.object({ svg: z.string(), viewBox: z.tuple([z.number(), z.number(), z.number(), z.number()]) }).nullable(),
   faults: z.array(z.object({ code: z.enum(GRAPH_FAULT_CODES), part: z.string(), message: z.string() })),
+});
+
+/** The input of `charts.edgeTower`: the nodes and the edges of a graph, and optionally the open runs and the colors of the picture. */
+export interface EdgeTowerInput {
+  /** The nodes with their groups, and the edges with their two ends. The edges between two groups are one run. */
+  readonly data: TowerData;
+  /** The ids of the open runs in the picture. With no ids, each tower is closed. */
+  readonly open?: readonly string[] | undefined;
+  /** The colors of the picture as hexadecimal colors. With no colors, the output has no picture. */
+  readonly colors?: TowerColors | undefined;
+}
+
+/** The largest number of the edges of all the towers in one call. */
+export const EDGE_TOWER_MAX_EDGES = 2000;
+
+/** The schema of the input of `charts.edgeTower`. A repeated id or an edge with no node gives a fault in the output, not a refusal. */
+export const edgeTowerInputSchema: z.ZodType<EdgeTowerInput> = z
+  .object({
+    data: z
+      .object({
+        nodes: z.array(z.object({ id: taskKey, label: z.string().nullish(), group: z.string().nullish() }).strict()).max(EDGE_TOWER_MAX_EDGES),
+        edges: z.array(z.object({ id: taskKey, source: taskKey, target: taskKey, label: z.string().nullish(), color: z.string().nullish() }).strict()).max(EDGE_TOWER_MAX_EDGES),
+      })
+      .strict(),
+    open: z.array(z.string()).max(EDGE_TOWER_MAX_EDGES).optional(),
+    colors: z.object({ glass: hexSchema, frame: hexSchema, place: hexSchema, run: hexSchema, text: hexSchema }).strict().optional(),
+  })
+  .strict();
+
+/** An edge of a run in the output of `charts.edgeTower`. */
+export interface EdgeTowerEdge {
+  readonly id: GraphKey;
+  readonly label: string;
+  /** The names of the two ends of the edge. */
+  readonly source: string;
+  readonly target: string;
+  /** The floor of the window. The floor 0 is at the top. */
+  readonly floor: number;
+  /** The place of the window on its floor. The window 0 is at the front. */
+  readonly column: number;
+}
+
+/** A run in the output of `charts.edgeTower`: the edges between two places. */
+export interface EdgeTowerRun {
+  readonly id: string;
+  /** The names of the two places. */
+  readonly from: string;
+  readonly to: string;
+  /** The edges in the sequence of the windows. */
+  readonly edges: readonly EdgeTowerEdge[];
+}
+
+/** The output of `charts.edgeTower`. The table has one row for each edge. An edge with a fault is not in the output, and the other edges are. */
+export interface EdgeTowerOutput extends TowerTable {
+  /** The value of `towerText`: one line for each run and one line for each edge. */
+  readonly text: string;
+  readonly runs: readonly EdgeTowerRun[];
+  /** The value of `drawTowers`: the picture as SVG and its box, or `null` with no colors. */
+  readonly picture: TowerStill | null;
+  readonly faults: readonly TowerFault[];
+}
+
+/** The schema of the output of `charts.edgeTower`. */
+export const edgeTowerOutputSchema: z.ZodType<EdgeTowerOutput> = z.object({
+  text: z.string(),
+  head: z.array(z.string()),
+  rows: z.array(z.array(z.string())),
+  runs: z.array(z.object({ id: z.string(), from: z.string(), to: z.string(), edges: z.array(z.object({ id: taskKey, label: z.string(), source: z.string(), target: z.string(), floor: z.number(), column: z.number() })) })),
+  picture: z.object({ svg: z.string(), viewBox: z.tuple([z.number(), z.number(), z.number(), z.number()]) }).nullable(),
+  faults: z.array(z.object({ code: z.enum(TOWER_FAULT_CODES), part: z.string(), message: z.string() })),
 });
