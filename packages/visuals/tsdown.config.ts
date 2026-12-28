@@ -150,7 +150,8 @@ const BUNDLE_BUDGET = 116_400;
 const SCENE_BUDGETS: ReadonlyMap<string, number> = new Map([
   // Measured: 125,226 bytes on 2026-12-22, with the two records of a lens. 125,226 × 1.1 = 137,749.
   // Measured: 139,524 bytes on 2026-12-24. 139,524 × 1.1 = 153,476. It has the records of the forms and of the rhythms, and the part of each entry with no record.
-  ["catalog", 153_500],
+  // Measured: 158,268 bytes on 2026-12-28. 158,268 × 1.1 = 174,095. It has the records of the waves, the terrain, the work graph and the towers of edges.
+  ["catalog", 174_100],
   // Measured: 69,215 bytes on 2026-12-22, with the flat form of the tokens. 69,215 × 1.1 = 76,136.
   ["capacity", 76_200],
   // Measured: 40,936 bytes on 2026-12-22, with no doc comments. 40,936 × 1.1 = 45,030.
@@ -209,6 +210,10 @@ const SCENE_BUDGETS: ReadonlyMap<string, number> = new Map([
   ["scenes/work-graph", 301_500],
   // Measured: 159,307 bytes on 2026-12-25, with no doc comments. 159,307 × 1.1 = 175,238. Most of it is the layout engine of the graph chart.
   ["work-graph", 175_300],
+  // Measured: 279,936 bytes on 2026-12-28, with no doc comments. 279,936 × 1.1 = 307,930. It draws with three.js, and it has the layout engine of the graph chart.
+  ["scenes/edge-tower", 308_000],
+  // Measured: 133,931 bytes on 2026-12-28, with no doc comments. 133,931 × 1.1 = 147,325. Most of it is the layout engine of the graph chart.
+  ["edge-tower", 147_400],
   // Measured: 22,673 bytes on 2026-12-22, with no doc comments and with the tick stepper. 22,673 × 1.1 = 24,940.
   ["tour", 25_000],
   // Measured: 38,019 bytes on 2026-12-25, with no doc comments. 38,019 × 1.1 = 41,821. The layer uses the model of the waves and the places of the labels.
@@ -378,6 +383,7 @@ export default defineConfig([
       "src/slabs.ts",
       "src/terrain.ts",
       "src/work-graph.ts",
+      "src/edge-tower.ts",
       "src/orbits.ts",
       "src/charts.ts",
       "src/charts/bars.ts",
@@ -422,6 +428,7 @@ export default defineConfig([
       "src/scenes/stage.ts",
       "src/scenes/terrain.ts",
       "src/scenes/work-graph.ts",
+      "src/scenes/edge-tower.ts",
     ],
     hooks: {
       "build:done": ({ chunks }) => {

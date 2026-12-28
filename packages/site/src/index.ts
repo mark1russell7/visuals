@@ -13,6 +13,7 @@ import { startLens } from "./lens-demo.ts";
 import { startLine } from "./line-demo.ts";
 import { startLinked } from "./linked-demo.ts";
 import { startTimeline } from "./timeline-demo.ts";
+import { startTowers } from "./tower-demo.ts";
 import { startQueue } from "./queue-demo.ts";
 import { startRhythm } from "./rhythm-demo.ts";
 import { startRanges } from "./ranges-demo.ts";
@@ -111,6 +112,8 @@ startGraph({
   read: byId("graph-read"),
   table: byId("graph-table"),
 });
+
+startTowers(byId("graph-towers"));
 
 startLine({
   picture: byId("line"),

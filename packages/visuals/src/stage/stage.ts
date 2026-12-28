@@ -358,6 +358,20 @@ export function createStage<P, T extends StageTheme = StageTheme>(container: HTM
     controls.enableDamping = true;
     put(now);
   };
+  /**
+   * This function gives the controls the choice of the person for less motion. The person can change it while the page is open.
+   * With less motion, a move between two views goes to its end, and the turn after a drag stops where it is.
+   */
+  const followMotion = (): void => {
+    const damped = !lessMotion();
+    if (!damped && move !== undefined) {
+      put(move.to);
+      move = undefined;
+    }
+    if (controls.enableDamping === damped) return;
+    stopDrift();
+    controls.enableDamping = damped;
+  };
   const goTo = (next: string | StageView, animate: boolean): void => {
     const found = viewFunction(next);
     if (found === undefined) return;
@@ -426,6 +440,7 @@ export function createStage<P, T extends StageTheme = StageTheme>(container: HTM
 
   /** This function makes one picture. It gives true while the camera or the content continues to change. */
   function draw(now: number, seconds: number): boolean {
+    followMotion();
     let active = stepMove(now);
     setSpeed();
     active = controls.update() || active;
@@ -543,6 +558,8 @@ export function createStage<P, T extends StageTheme = StageTheme>(container: HTM
   controls.addEventListener("start", () => {
     moved = true;
     move = undefined;
+    // The first turn of a drag comes before the next picture.
+    followMotion();
     canvas.style.cursor = "grabbing";
     invalidate();
   });

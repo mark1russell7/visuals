@@ -4,6 +4,7 @@ import { dagFinishOf, dagSpread } from "@mark1russell7/visuals/charts/dag";
 import { checkFan, fanPicture, fanReadout, fanTable, fanText, type Fan } from "@mark1russell7/visuals/charts/fan";
 import { checkLanes, laneCapacity, laneOver, laneStack, lanesHeads, lanesOfSpans, lanesPicture, lanesTable, lanesText, type Lanes } from "@mark1russell7/visuals/charts/lanes";
 import { checkTerrain, drawTerrain, terrainOf, terrainTable, terrainText, type TerrainData } from "@mark1russell7/visuals/terrain";
+import { drawTowers, towerSceneOf, towerTable, towerText, type TowerData } from "@mark1russell7/visuals/edge-tower";
 import { drawWorkGraph, workGraphOf, workTable, workText, type GraphData } from "@mark1russell7/visuals/work-graph";
 import { checkWaves, wavePicture, wavesOrder, wavesSpan, wavesTable, wavesText, type Waves } from "@mark1russell7/visuals/charts/waves";
 import { checkDots, dotsFormat, dotsPicture, dotsStill, dotsTable, dotsText, type Dots } from "@mark1russell7/visuals/charts/dots";
@@ -20,7 +21,7 @@ import { createRegistry, invokePath, outputValue } from "@procedures/client";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { CASES } from "../test/support.ts";
-import { chartsModule, chartsProcedures, FLOW_MAX_LINKS, TERRAIN_MAX_CELLS, type DotsOutput, type FanOutput, type HeatOutput, type LanesOutput, type QueueOutput, type RhythmOutput, type TerrainOutput, type WavesOutput, type WindowOutput, type WorkGraphOutput, type WorkLanesOutput, WORK_GRAPH_MAX_EDGES } from "./index.ts";
+import { chartsModule, chartsProcedures, EDGE_TOWER_MAX_EDGES, type EdgeTowerOutput, FLOW_MAX_LINKS, TERRAIN_MAX_CELLS, type DotsOutput, type FanOutput, type HeatOutput, type LanesOutput, type QueueOutput, type RhythmOutput, type TerrainOutput, type WavesOutput, type WindowOutput, type WorkGraphOutput, type WorkLanesOutput, WORK_GRAPH_MAX_EDGES } from "./index.ts";
 
 const registry = createRegistry(chartsModule);
 /** This function calls a procedure with the JSON form of an input, as a call over a wire does. */
@@ -142,8 +143,8 @@ const heatDataArb: fc.Arbitrary<HeatData> = fc
   .map((cells) => ({ cells }));
 
 describe("the procedures of the charts", () => {
-  it("are charts.dag, charts.dagSpread, charts.dots, charts.fan, charts.fit, charts.flow, charts.heat, charts.held, charts.lanes, charts.line, charts.queue, charts.rhythm, charts.rollout, charts.table, charts.terrain, charts.waves, charts.window, charts.workGraph and charts.workLanes, each with no effect", () => {
-    expect(chartsProcedures.map((procedure) => procedure.path.join("."))).toEqual(["charts.dag", "charts.dagSpread", "charts.dots", "charts.fan", "charts.fit", "charts.flow", "charts.heat", "charts.held", "charts.lanes", "charts.line", "charts.queue", "charts.rhythm", "charts.rollout", "charts.table", "charts.terrain", "charts.waves", "charts.window", "charts.workGraph", "charts.workLanes"]);
+  it("are charts.dag, charts.dagSpread, charts.dots, charts.edgeTower, charts.fan, charts.fit, charts.flow, charts.heat, charts.held, charts.lanes, charts.line, charts.queue, charts.rhythm, charts.rollout, charts.table, charts.terrain, charts.waves, charts.window, charts.workGraph and charts.workLanes, each with no effect", () => {
+    expect(chartsProcedures.map((procedure) => procedure.path.join("."))).toEqual(["charts.dag", "charts.dagSpread", "charts.dots", "charts.edgeTower", "charts.fan", "charts.fit", "charts.flow", "charts.heat", "charts.held", "charts.lanes", "charts.line", "charts.queue", "charts.rhythm", "charts.rollout", "charts.table", "charts.terrain", "charts.waves", "charts.window", "charts.workGraph", "charts.workLanes"]);
   });
 
   it("charts.flow gives the model of flowModel, or no model and its faults", async () => {
@@ -539,6 +540,51 @@ describe("the procedures of the charts", () => {
     await expect(call("terrain", { ...input, colors: { ...input.colors, plate: "red}</style><script>" } })).rejects.toThrow();
     const cells = Array.from({ length: TERRAIN_MAX_CELLS + 1 }, () => ({ row: "a", column: 0, value: 1 }));
     await expect(call("terrain", { terrain: { rows: [], columns: [], cells } })).rejects.toThrow();
+  });
+
+  it("charts.edgeTower gives the text, the table, the windows and the still of the functions of the towers, and keeps the good edges next to a fault", async () => {
+    let good = 0;
+    let wrong = 0;
+    const colors = { glass: "#1f5fa8", frame: "#345", place: "#ddeeff", run: "#888", text: "#111" };
+    const end = fc.integer({ min: 0, max: 5 });
+    const graphs = fc
+      .record({ clean: fc.boolean(), groups: fc.array(fc.constantFrom("North", "South", null), { minLength: 1, maxLength: 6 }), edges: fc.array(fc.record({ id: fc.integer({ min: 0, max: 30 }), source: end, target: end }), { minLength: 1, maxLength: 9 }) })
+      .map(({ clean, groups, edges }): TowerData => ({
+        nodes: (clean ? ["North", "North", "North", "South", null, null] : groups).map((group, id) => ({ id, group, label: `Part ${String(id)}` })),
+        // The edges of a clean graph go from the first three nodes to the last three nodes, in the two directions.
+        edges: clean ? edges.map(({ source, target }, id) => (source > target ? { id, source: source % 3, target: 3 + (target % 3) } : { id, source: 3 + (source % 3), target: target % 3 })) : edges,
+      }));
+    await fc.assert(
+      fc.asyncProperty(graphs, fc.constantFrom(undefined, colors), fc.boolean(), async (data, paint, opened) => {
+        const { scene, faults } = towerSceneOf(data);
+        const open = opened ? scene!.runs.map(({ id }) => id) : undefined;
+        const result = (await call("edgeTower", { data, open, colors: paint })) as EdgeTowerOutput;
+        const windows = scene!.runs.flatMap((run) => run.edges.map(({ id, window }) => ({ run: run.id, id, floor: window.floor, column: window.column })));
+        if (windows.length > 0 && faults.length > 0) wrong += 1;
+        if (windows.length > 0 && faults.length === 0) good += 1;
+        expect(result.runs.flatMap((run) => run.edges.map(({ id, floor, column }) => ({ run: run.id, id, floor, column })))).toEqual(windows);
+        expect(asJson({ ...result, runs: undefined })).toEqual(asJson({ text: towerText(scene!), ...towerTable(scene!), picture: paint === undefined ? null : drawTowers(scene!, paint, new Set(open)), faults }));
+      }),
+      { seed: seedOf("procedures/charts.edgeTower"), numRuns: 100 },
+    );
+    expect(Math.min(good, wrong)).toBeGreaterThan(10);
+  });
+
+  it("charts.edgeTower names the two ends of each edge, and refuses a color that is not safe and too many edges", async () => {
+    const { input } = CASES.find((each) => each.name === "edgeTower")! as { input: { data: TowerData; colors: object } };
+    const { runs, faults } = (await call("edgeTower", input)) as EdgeTowerOutput;
+    expect(runs.map(({ id, from, to }) => ({ id, from, to }))).toEqual([{ id: "Store~c", from: "Store", to: "c" }]);
+    expect(runs[0]!.edges.map(({ id, source, target }) => [id, source, target])).toEqual([["e1", "Private name 7f3c", "c"], ["e2", "c", "b"]]);
+    expect(faults.map(({ code, part }) => [code, part])).toEqual([["inside", "edges[2]"]]);
+    await expect(call("edgeTower", { ...input, colors: { ...input.colors, glass: "red}</style><script>" } })).rejects.toThrow();
+    const edges = Array.from({ length: EDGE_TOWER_MAX_EDGES + 1 }, (_, id) => ({ id, source: "a", target: "c" }));
+    await expect(call("edgeTower", { data: { ...input.data, edges } })).rejects.toThrow();
+  });
+
+  it("charts.edgeTower gives only the faults for a graph with too many places", async () => {
+    const nodes = Array.from({ length: 401 }, (_, id) => ({ id }));
+    const result = (await call("edgeTower", { data: { nodes, edges: [] } })) as EdgeTowerOutput;
+    expect(result).toEqual({ text: "", head: [], rows: [], runs: [], picture: null, faults: [expect.objectContaining({ code: "limit", part: "nodes" })] });
   });
 
   it("charts.workGraph gives the text, the table, the waiting tasks and the still of the functions of the work graph, or only the faults", async () => {

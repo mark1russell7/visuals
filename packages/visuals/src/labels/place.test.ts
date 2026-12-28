@@ -51,6 +51,14 @@ describe("placeLabels", () => {
     expect(placeLabels([label(30, 296)], { width: 60, height: 300 })[0]?.side).toBe("above");
   });
 
+  it("keeps each text off the rectangles that are taken", () => {
+    const at = label(100, 100);
+    const right = { x: 110, y: 90, w: 40, h: 20 };
+    expect(placeLabels([at], { ...FRAME, taken: [] })[0]?.side).toBe("right");
+    expect(placeLabels([at], { ...FRAME, taken: [right] })[0]?.side).toBe("left");
+    expect(placeLabels([at], { ...FRAME, taken: [right, { x: 0, y: 0, w: 400, h: 300 }] })).toEqual([undefined]);
+  });
+
   it("keeps the space of the edge", () => {
     const at = label(330, 100);
     expect(placeLabels([at], FRAME)[0]?.side).toBe("right");
