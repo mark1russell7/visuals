@@ -833,6 +833,11 @@ button {
   margin-top: 0;
 }
 
+/* The towers of the graph section. The box keeps its height while the view loads, so the page does not move. */
+.graph-towers {
+  min-height: 21rem;
+}
+
 /* The graph with beats: a flat stage, so its box has a height. */
 .beats {
   width: 100%;

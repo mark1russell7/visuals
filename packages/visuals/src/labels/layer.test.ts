@@ -188,6 +188,17 @@ describe("createLabels", () => {
     expect(sides(layer)).toEqual(["left"]);
   });
 
+  it("keeps each text off the rectangles of the option taken, also when they change", () => {
+    let right = { x: 405, y: 190, w: 80, h: 20 };
+    const { content, layer } = start([city], { taken: () => [right] });
+    measure();
+    content.step?.(frameAt());
+    expect(sides(layer)).toEqual(["left"]);
+    right = { x: 0, y: 0, w: 800, h: 400 };
+    content.step?.(frameAt());
+    expect(sides(layer)).toEqual(["off"]);
+  });
+
   it("keeps the label of the higher rank when two texts have one place", () => {
     const { content, layer } = start([
       { record: "town", at: origin, text: "A town", sides: ["right"] },

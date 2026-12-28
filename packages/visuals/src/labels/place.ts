@@ -41,6 +41,8 @@ export interface LabelFrame {
   readonly gap?: number | undefined;
   /** The smallest distance between a text and an edge of the picture. The default is 0. */
   readonly edge?: number | undefined;
+  /** The rectangles that no text covers, for example the buttons above the picture. The default is no rectangle. */
+  readonly taken?: readonly Rect[] | undefined;
 }
 
 /** The place of the text of a label: its side, and its rectangle in the picture. */
@@ -75,7 +77,7 @@ function markOf(label: LabelAnchor): Rect | undefined {
  * The result has one value for each label, in the sequence of the labels.
  *
  * - The first label has the first choice. Thus give the labels from the most important to the least important.
- * - A label tries its sides in sequence. It takes the first side on which its text is in the picture and on no other text and on no mark.
+ * - A label tries its sides in sequence. It takes the first side on which its text is in the picture and on no other text and on no mark. No text is on a rectangle of `taken`.
  * - A label with no free side is not in the picture. A label that comes later does not move a label that has a place.
  * - A label with an anchor out of the picture, or with a text of no size, is not in the picture. Its mark continues to keep the texts away.
  *
@@ -85,7 +87,7 @@ export function placeLabels(labels: readonly LabelAnchor[], frame: LabelFrame): 
   const gap = frame.gap ?? LABEL_GAP;
   const edge = frame.edge ?? 0;
   const marks = labels.map(markOf);
-  const texts: Rect[] = [];
+  const texts: Rect[] = [...(frame.taken ?? [])];
   return labels.map((label, index) => {
     if (!(label.width > 0 && label.height > 0)) return undefined;
     if (!(label.x >= 0 && label.x <= frame.width && label.y >= 0 && label.y <= frame.height)) return undefined;

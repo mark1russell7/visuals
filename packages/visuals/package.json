@@ -46,6 +46,7 @@
     "./scrubber.css": "./styles/scrubber.css",
     "./labels": "./src/labels.ts",
     "./labels.css": "./styles/labels.css",
+    "./edge-tower.css": "./styles/edge-tower.css",
     "./floor": "./src/floor.ts",
     "./floor.css": "./styles/floor.css",
     "./gltf": "./src/gltf.ts",
@@ -55,6 +56,7 @@
     "./slabs": "./src/slabs.ts",
     "./terrain": "./src/terrain.ts",
     "./work-graph": "./src/work-graph.ts",
+    "./edge-tower": "./src/edge-tower.ts",
     "./orbits": "./src/orbits.ts",
     "./charts": "./src/charts.ts",
     "./charts/bars": "./src/charts/bars.ts",
@@ -109,6 +111,7 @@
     "./scenes/stage": "./src/scenes/stage.ts",
     "./scenes/terrain": "./src/scenes/terrain.ts",
     "./scenes/work-graph": "./src/scenes/work-graph.ts",
+    "./scenes/edge-tower": "./src/scenes/edge-tower.ts",
     "./package.json": "./package.json"
   },
   "files": [
@@ -151,7 +154,7 @@
     "@mark1russell7/rigor-generators": "^0.2.9",
     "@mark1russell7/rigor-testkit": "^0.2.16",
     "@mark1russell7/splay": "^0.2.8",
-    "@mark1russell7/text": "^0.0.51",
+    "@mark1russell7/text": "^0.0.52",
     "@opentelemetry/api-logs": "^0.223.0",
     "@opentelemetry/context-async-hooks": "^3.2.0",
     "@opentelemetry/sdk-logs": "^3.2.0",
@@ -227,6 +230,7 @@
         "default": "./build/labels.js"
       },
       "./labels.css": "./styles/labels.css",
+      "./edge-tower.css": "./styles/edge-tower.css",
       "./floor": {
         "types": "./build/floor.d.ts",
         "import": "./build/floor.js",
@@ -267,6 +271,11 @@
         "types": "./build/work-graph.d.ts",
         "import": "./build/work-graph.js",
         "default": "./build/work-graph.js"
+      },
+      "./edge-tower": {
+        "types": "./build/edge-tower.d.ts",
+        "import": "./build/edge-tower.js",
+        "default": "./build/edge-tower.js"
       },
       "./orbits": {
         "types": "./build/orbits.d.ts",
@@ -525,6 +534,11 @@
         "types": "./build/scenes/work-graph.d.ts",
         "import": "./build/scenes/work-graph.js",
         "default": "./build/scenes/work-graph.js"
+      },
+      "./scenes/edge-tower": {
+        "types": "./build/scenes/edge-tower.d.ts",
+        "import": "./build/scenes/edge-tower.js",
+        "default": "./build/scenes/edge-tower.js"
       },
       "./package.json": "./package.json"
     }

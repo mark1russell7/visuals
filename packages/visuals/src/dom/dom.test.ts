@@ -1,7 +1,7 @@
 import { seedOf } from "@mark1russell7/rigor-generators";
 import fc from "fast-check";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { append, attrText, COMPONENT_ATTRIBUTE, el, h, mounted, PRESS_MEASURE, pressReady, s, setAttrs, SVG_NS, SVG_TAGS, THEME_KEY, themeButton, treeNode, watchTheme, whenNear, type DomTree, type Kid } from "../dom.ts";
+import { append, attrText, COMPONENT_ATTRIBUTE, el, h, isDarkPage, mounted, PRESS_MEASURE, pressReady, s, setAttrs, SVG_NS, SVG_TAGS, THEME_KEY, themeButton, treeNode, watchTheme, whenNear, type DomTree, type Kid } from "../dom.ts";
 
 /** An element with the members that the builder uses. */
 class FakeNode extends EventTarget {
@@ -215,6 +215,22 @@ describe("the start near the screen", () => {
     const start = vi.fn();
     whenNear(part, start);
     expect(start).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("isDarkPage", () => {
+  /** This function gives the document of a frame with its own theme and its own system. */
+  const frame = (theme: string | undefined, systemDark: boolean): Document =>
+    ({ documentElement: { dataset: theme === undefined ? {} : { theme } }, defaultView: { matchMedia: () => ({ matches: systemDark }) } }) as unknown as Document;
+
+  it.each([true, false])("reads the page that it gets, and not the page of the code (dark: %s)", (dark) => {
+    root.dataset = { theme: dark ? "light" : "dark" };
+    vi.stubGlobal("matchMedia", () => ({ matches: !dark }));
+    expect(isDarkPage()).toBe(!dark);
+    expect(isDarkPage(frame(dark ? "dark" : "light", !dark))).toBe(dark);
+    expect(isDarkPage(frame(undefined, dark))).toBe(dark);
+    // A document with no window uses the system of the code.
+    expect(isDarkPage({ documentElement: { dataset: {} }, defaultView: null } as unknown as Document)).toBe(!dark);
   });
 });
 

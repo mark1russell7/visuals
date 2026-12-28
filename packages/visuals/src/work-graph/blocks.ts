@@ -1,4 +1,5 @@
 /** The records of a work graph: each task as a block on a floor, with a height for the tasks that wait for it. This module has no layout and no three.js. */
+import { countOf } from "@mark1russell7/text/english";
 import type { Point3 } from "@mark1russell7/layout-contract";
 import type { GraphKey } from "../charts/graph-model.ts";
 
@@ -57,12 +58,10 @@ export interface WorkGraph {
   readonly routes: readonly WorkRoute[];
 }
 
-const count = (amount: number, one: string, many: string): string => `${amount.toLocaleString("en-US")} ${amount === 1 ? one : many}`;
-
 /** This function gives the facts of a task as text: its state, the tasks that wait for it and the tasks that it needs. */
 export function blockText({ state, waiting, needs }: Pick<WorkBlock, "state" | "waiting" | "needs">): string {
   const waits = waiting.length === 0 ? "no task waits for it" : waiting.length === 1 ? "1 task waits for it" : `${waiting.length.toLocaleString("en-US")} tasks wait for it`;
-  return `${state === "" ? "" : `${state}, `}${waits}, and it needs ${needs === 0 ? "no task" : count(needs, "task", "tasks")}`;
+  return `${state === "" ? "" : `${state}, `}${waits}, and it needs ${needs === 0 ? "no task" : countOf(needs, "task")}`;
 }
 
 /** This function gives the blocks with the largest count of waiting tasks first. Two blocks with one count keep the sequence of the data. */
@@ -70,7 +69,7 @@ const byWaits = (blocks: readonly WorkBlock[]): readonly WorkBlock[] => [...bloc
 
 /** This function gives a work graph as text: its counts, and one line for each task. The task that the most tasks wait for is first. */
 export function workText({ blocks, routes }: WorkGraph): string {
-  return [`${count(blocks.length, "task", "tasks")} and ${count(routes.length, "link", "links")}.`, ...byWaits(blocks).map((block) => `${block.label}: ${blockText(block)}.`)].join("\n");
+  return [`${countOf(blocks.length, "task")} and ${countOf(routes.length, "link")}.`, ...byWaits(blocks).map((block) => `${block.label}: ${blockText(block)}.`)].join("\n");
 }
 
 /** The table of a work graph: the names of its columns, and one row of texts for each task. */

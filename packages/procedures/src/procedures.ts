@@ -1,5 +1,7 @@
 /**
- * The procedures of the charts: `charts.table`, `charts.line`, `charts.lanes`, `charts.workLanes`, `charts.fan`, `charts.queue`, `charts.rhythm`, `charts.heat`, `charts.rollout`, `charts.dag`, `charts.dagSpread`, `charts.dots`, `charts.flow`, `charts.held`, `charts.fit`, `charts.terrain`, `charts.waves`, `charts.window` and `charts.workGraph`. Each procedure gives the value of the plain function of `@mark1russell7/visuals`.
+ * The procedures of the charts: `charts.table`, `charts.line`, `charts.lanes`, `charts.workLanes`, `charts.fan`, `charts.queue`, `charts.rhythm`, `charts.heat`, `charts.rollout`, `charts.dag`, `charts.dagSpread` and `charts.dots`.
+ * They are also `charts.edgeTower`, `charts.flow`, `charts.held`, `charts.fit`, `charts.terrain`, `charts.waves`, `charts.window` and `charts.workGraph`.
+ * Each procedure gives the value of the plain function of `@mark1russell7/visuals`.
  * A procedure has no effect, and the telemetry is in the wrapper only.
  */
 import { checkDag, criticalPath, dagFinishOf, dagKnee, dagSpread } from "@mark1russell7/visuals/charts/dag";
@@ -15,12 +17,13 @@ import { checkLine, lineSet, lineTable } from "@mark1russell7/visuals/charts/lin
 import { shapeTableRows, tableOf, type ShapeTable } from "@mark1russell7/visuals/charts/table";
 import { rowsInWindow, shapeTimes } from "@mark1russell7/visuals/charts/timeline";
 import { checkTerrain, drawTerrain, terrainOf, terrainTable, terrainText } from "@mark1russell7/visuals/terrain";
+import { drawTowers, towerSceneOf, towerTable, towerText } from "@mark1russell7/visuals/edge-tower";
 import { checkWaves, wavePicture, wavesOrder, wavesSpan, wavesTable, wavesText } from "@mark1russell7/visuals/charts/waves";
 import { drawWorkGraph, workGraphOf, workTable, workText } from "@mark1russell7/visuals/work-graph";
 import { heldPicture, heldScale } from "@mark1russell7/visuals/charts/held";
 import { fitChipOf, type FitChip, type FitTone } from "@mark1russell7/visuals/charts/chips";
 import { createProcedure, PURE_EFFECTS, type AnyProcedure } from "@procedures/client/browser";
-import { workGraphInputSchema, workGraphOutputSchema, type WorkGraphInput, type WorkGraphOutput, terrainInputSchema, terrainOutputSchema, type TerrainInput, type TerrainOutput, wavesInputSchema, wavesOutputSchema, type WavesInput, type WavesOutput, rhythmInputSchema, rhythmOutputSchema, type RhythmInput, type RhythmOutput, dotsInputSchema, dotsOutputSchema, type DotsInput, type DotsOutput, fanInputSchema, fanOutputSchema, queueInputSchema, queueOutputSchema, type FanInput, type FanOutput, type QueueInput, type QueueOutput, fitInputSchema, fitOutputSchema, heldInputSchema, heldOutputSchema, type FitFault, type FitInput, type FitOutput, type HeldInput, type HeldOutput, flowInputSchema, flowOutputSchema, type FlowInput, type FlowOutput, dagInputSchema, dagOutputSchema, dagSpreadInputSchema, dagSpreadOutputSchema, type DagSpreadInput, type DagSpreadOutput, heatInputSchema, heatOutputSchema, type HeatInput, type HeatOutput, lanesInputSchema, lanesOutputSchema, type LanesInput, type LanesOutput, lineInputSchema, lineOutputSchema, rolloutInputSchema, rolloutOutputSchema, tableInputSchema, tableOutputSchema, type DagInput, type DagOutput, type LineInput, type LineOutput, type RolloutInput, type RolloutOutput, type TableInput, windowInputSchema, windowOutputSchema, type WindowInput, type WindowOutput, workLanesInputSchema, workLanesOutputSchema, type WorkLanesInput, type WorkLanesOutput } from "./schemas.ts";
+import { edgeTowerInputSchema, edgeTowerOutputSchema, type EdgeTowerInput, type EdgeTowerOutput, workGraphInputSchema, workGraphOutputSchema, type WorkGraphInput, type WorkGraphOutput, terrainInputSchema, terrainOutputSchema, type TerrainInput, type TerrainOutput, wavesInputSchema, wavesOutputSchema, type WavesInput, type WavesOutput, rhythmInputSchema, rhythmOutputSchema, type RhythmInput, type RhythmOutput, dotsInputSchema, dotsOutputSchema, type DotsInput, type DotsOutput, fanInputSchema, fanOutputSchema, queueInputSchema, queueOutputSchema, type FanInput, type FanOutput, type QueueInput, type QueueOutput, fitInputSchema, fitOutputSchema, heldInputSchema, heldOutputSchema, type FitFault, type FitInput, type FitOutput, type HeldInput, type HeldOutput, flowInputSchema, flowOutputSchema, type FlowInput, type FlowOutput, dagInputSchema, dagOutputSchema, dagSpreadInputSchema, dagSpreadOutputSchema, type DagSpreadInput, type DagSpreadOutput, heatInputSchema, heatOutputSchema, type HeatInput, type HeatOutput, lanesInputSchema, lanesOutputSchema, type LanesInput, type LanesOutput, lineInputSchema, lineOutputSchema, rolloutInputSchema, rolloutOutputSchema, tableInputSchema, tableOutputSchema, type DagInput, type DagOutput, type LineInput, type LineOutput, type RolloutInput, type RolloutOutput, type TableInput, windowInputSchema, windowOutputSchema, type WindowInput, type WindowOutput, workLanesInputSchema, workLanesOutputSchema, type WorkLanesInput, type WorkLanesOutput } from "./schemas.ts";
 import { observed } from "./telemetry.ts";
 
 /** This function gives the count of the rows of each part of a table. */
@@ -558,5 +561,37 @@ export const chartsWorkGraph: AnyProcedure = createProcedure()
   )
   .build();
 
+/** This function gives the output of `charts.edgeTower`. An edge with a fault gives its fault, and the other edges keep their towers. */
+function edgeTowerOutput({ data, open, colors }: EdgeTowerInput): EdgeTowerOutput {
+  const { scene, faults } = towerSceneOf(data);
+  if (scene === undefined) return { text: "", head: [], rows: [], runs: [], picture: null, faults };
+  const runs = scene.runs.map(({ id, from, to, edges }) => ({
+    id,
+    from: scene.places[from]!.label,
+    to: scene.places[to]!.label,
+    edges: edges.map((edge) => ({ id: edge.id, label: edge.label, source: edge.source, target: edge.target, floor: edge.window.floor, column: edge.window.column })),
+  }));
+  return { text: towerText(scene), ...towerTable(scene), runs, picture: colors === undefined ? null : drawTowers(scene, colors, new Set(open)), faults };
+}
+
+/** The procedure `charts.edgeTower`: the edges between the same two places as one run, with one window for each edge. A set of colors gives the picture as SVG. */
+export const chartsEdgeTower: AnyProcedure = createProcedure()
+  .path(["charts", "edgeTower"])
+  .input(edgeTowerInputSchema)
+  .output(edgeTowerOutputSchema)
+  .meta({ description: "Give the edges between the same two places of a graph as one tower with one window for each edge: the runs with the floor and the place of each window, a text and a table with the two ends of each edge, the picture as SVG for a set of colors, and the faults", output: "json", effects: PURE_EFFECTS })
+  .handler(
+    async (input: EdgeTowerInput): Promise<EdgeTowerOutput> =>
+      observed(
+        {
+          path: ["charts", "edgeTower"],
+          input: { "visuals.charts.points": input.data.nodes.length + input.data.edges.length },
+          output: (result: EdgeTowerOutput) => ({ "visuals.charts.rows": result.rows.length, "visuals.charts.faults": result.faults.length }),
+        },
+        () => edgeTowerOutput(input),
+      ),
+  )
+  .build();
+
 /** The procedures of the package, in the order of their paths. */
-export const chartsProcedures: readonly AnyProcedure[] = [chartsDag, chartsDagSpread, chartsDots, chartsFan, chartsFit, chartsFlow, chartsHeat, chartsHeld, chartsLanes, chartsLine, chartsQueue, chartsRhythm, chartsRollout, chartsTable, chartsTerrain, chartsWaves, chartsWindow, chartsWorkGraph, chartsWorkLanes];
+export const chartsProcedures: readonly AnyProcedure[] = [chartsDag, chartsDagSpread, chartsDots, chartsEdgeTower, chartsFan, chartsFit, chartsFlow, chartsHeat, chartsHeld, chartsLanes, chartsLine, chartsQueue, chartsRhythm, chartsRollout, chartsTable, chartsTerrain, chartsWaves, chartsWindow, chartsWorkGraph, chartsWorkLanes];

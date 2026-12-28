@@ -7,7 +7,7 @@ const DAY = 86_400_000;
 
 /** One case for each procedure: a good input, the counts that its span has, and an input that the procedure refuses. */
 export interface ChartsCase {
-  readonly name: "table" | "line" | "lanes" | "workLanes" | "fan" | "queue" | "rhythm" | "heat" | "rollout" | "dag" | "dagSpread" | "dots" | "flow" | "held" | "fit" | "terrain" | "waves" | "window" | "workGraph";
+  readonly name: "table" | "line" | "lanes" | "workLanes" | "fan" | "queue" | "rhythm" | "heat" | "rollout" | "dag" | "dagSpread" | "dots" | "edgeTower" | "flow" | "held" | "fit" | "terrain" | "waves" | "window" | "workGraph";
   readonly input: object;
   readonly counts: Readonly<Record<string, number>>;
   readonly refused: object;
@@ -65,6 +65,16 @@ export const CASES: readonly ChartsCase[] = [
       colors: { block: "#123", route: "#456", text: "#fff" },
     },
     counts: { "visuals.charts.points": 5, "visuals.charts.rows": 3, "visuals.charts.faults": 0 },
+    refused: { data: { nodes: [{ id: {} }], edges: [] } },
+  },
+  {
+    name: "edgeTower",
+    input: {
+      data: { nodes: [{ id: "a", label: PRIVATE_TEXT, group: "Store" }, { id: "b", group: "Store" }, { id: "c" }], edges: [{ id: "e2", source: "c", target: "b" }, { id: "e1", source: "a", target: "c", color: "#123" }, { id: "e3", source: "a", target: "b" }] },
+      open: ["Store~c"],
+      colors: { glass: "#123", frame: "#456", place: "#789", run: "#abc", text: "#ffffff" },
+    },
+    counts: { "visuals.charts.points": 6, "visuals.charts.rows": 2, "visuals.charts.faults": 1 },
     refused: { data: { nodes: [{ id: {} }], edges: [] } },
   },
   {

@@ -22,10 +22,13 @@ export interface ThemeButtonOptions {
   readonly onChange?: ((theme: PageTheme) => void) | undefined;
 }
 
-/** This function tells if the page is dark. The choice of the reader on the root of the document wins, then the setting of the system. */
-export function isDarkPage(): boolean {
-  const { theme } = document.documentElement.dataset;
-  return theme === "dark" || (!theme && matchMedia("(prefers-color-scheme: dark)").matches);
+/**
+ * This function tells if a page is dark. The choice of the reader on the root of the document wins, then the setting of the system.
+ * With no `page`, it reads the document of the code. Give the document of a frame to read the theme of the frame.
+ */
+export function isDarkPage(page: Document = document): boolean {
+  const { theme } = page.documentElement.dataset;
+  return theme === "dark" || (!theme && (page.defaultView ?? globalThis).matchMedia("(prefers-color-scheme: dark)").matches);
 }
 
 /**

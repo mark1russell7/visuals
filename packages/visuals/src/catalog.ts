@@ -3,6 +3,7 @@
 export * from "./charts/catalog.ts";
 export { ENTRY_PARTS, ENTRY_SCENES } from "./entry-list.ts";
 export { CAPACITY_SCENE_RECORD } from "./scenes/capacity-record.ts";
+export { EDGE_TOWER_SCENE_RECORD } from "./scenes/edge-tower-record.ts";
 export { FLOOR_SCENE_RECORD } from "./scenes/floor-record.ts";
 export { GLOBE_SCENE_RECORD } from "./scenes/globe-record.ts";
 export { GLOBE_STILL_SCENE_RECORD } from "./scenes/globe-still-record.ts";

@@ -6,6 +6,7 @@ import * as catalog from "../catalog.ts";
 import { chartTelemetry } from "../charts/otel.ts";
 import { CHART_METRICS } from "../charts/telemetry.ts";
 import * as capacity from "./capacity.ts";
+import * as edgeTower from "./edge-tower.ts";
 import * as floor from "./floor.ts";
 import * as globeStill from "./globe-still.ts";
 import * as globe from "./globe.ts";
@@ -50,6 +51,7 @@ const records = [
   catalog.SLABS_SCENE_RECORD,
   catalog.TERRAIN_SCENE_RECORD,
   catalog.WORK_GRAPH_SCENE_RECORD,
+  catalog.EDGE_TOWER_SCENE_RECORD,
   catalog.CAPACITY_SCENE_RECORD,
   catalog.LENS_SCENE_RECORD,
   catalog.GRAPH_SCENE_RECORD,
@@ -57,7 +59,7 @@ const records = [
 ];
 type Record = (typeof records)[number];
 
-const modules = { capacity, floor, globe, "globe-still": globeStill, graph, lens, orbits, scrubber, slabs, stage, terrain, "work-graph": workGraph } as unknown as { readonly [name: string]: { readonly [name: string]: Mount } };
+const modules = { capacity, "edge-tower": edgeTower, floor, globe, "globe-still": globeStill, graph, lens, orbits, scrubber, slabs, stage, terrain, "work-graph": workGraph } as unknown as { readonly [name: string]: { readonly [name: string]: Mount } };
 const mountOf = ({ module: { href, export: name } }: Record): Mount => modules[href.split("/").pop()!.replace(/\.js$/, "")]![name]!;
 
 afterEach(() => {
