@@ -5,6 +5,7 @@ export {
   type Stage,
   type StageCamera,
   type StageContent,
+  type StageFlight,
   type StageFrame,
   type StageLights,
   type StageOptions,

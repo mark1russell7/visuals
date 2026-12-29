@@ -15,7 +15,7 @@ export {
 } from "./extent.ts";
 export { KEY_PART, KEY_TURN, KEY_ZOOM, keyAction, type KeyAction, type KeyOptions } from "./keys.ts";
 export { CLICK_DISTANCE, NO_HIGHLIGHTS, isClick, highlightOf, type Highlight, type Highlights } from "./highlight.ts";
-export { approach, easeInOut, moveAt, type Move, type MoveStep } from "./motion.ts";
+export { approach, easeInOut, moveAt, type Move, type MovePath, type MoveStep } from "./motion.ts";
 export {
   REPLAY_DURATION,
   REPLAY_PAGE,

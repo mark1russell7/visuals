@@ -3,7 +3,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { nearDepth, stageLimits, surfaceOf, type StageExtent, type StageLimits, type StageView, type ViewFrame } from "../extent.ts";
 import { keyAction } from "../keys.ts";
 import { isClick, highlightOf, NO_HIGHLIGHTS, type Highlight, type Highlights } from "../highlight.ts";
-import { lessMotion, moveAt, MOVE_TIME, type Move } from "../motion.ts";
+import { lessMotion, moveAt, MOVE_TIME, type Move, type MovePath } from "../motion.ts";
 import type { StageTheme } from "../theme.ts";
 import { cameraPosition, clampPlace, FIELD_OF_VIEW, speedAt, turnAcross, viewOf, type Place } from "../view.ts";
 import { frameBudget, STAGE_BUDGET, type StageBudget } from "./frame-budget.ts";
@@ -137,6 +137,21 @@ export interface StageOptions<P, T extends StageTheme = StageTheme> {
   readonly onSelect?: ((pick: P | undefined) => void) | undefined;
 }
 
+/** A flight of the camera of a stage to a view. */
+export interface StageFlight {
+  /** The time of the flight, in milliseconds. The default is the time of a move between two views. */
+  readonly time?: number | undefined;
+  /** The way of the camera. The default is the way of a move between two views. */
+  readonly path?: MovePath | undefined;
+  /**
+   * The stage starts this function at the end of the flight, before the picture of the last place. It can start `setContent`.
+   * A new size of the container during the flight puts the camera at the end of the flight.
+   */
+  readonly onEnd?: (() => void) | undefined;
+  /** The stage starts this function when a drag, a key or a different view ends the flight early. Then it does not start `onEnd`. */
+  readonly onStop?: (() => void) | undefined;
+}
+
 /** A stage in a page: one canvas with a camera that a person moves, and one content. */
 export interface Stage<P, T extends StageTheme = StageTheme> {
   /** The canvas of the stage. It is in the container. */
@@ -150,6 +165,8 @@ export interface Stage<P, T extends StageTheme = StageTheme> {
   setTheme(theme: T): void;
   /** This function moves the camera to a view: a name of the options, or a view function. `animate` has the default true. */
   setView(view: string | StageView, animate?: boolean): void;
+  /** This function moves the camera to a view on a way of its own. For a person who asks for less motion, the camera is there immediately. */
+  flyTo(view: StageView, flight?: StageFlight): void;
   /** This function gives the place of the camera. */
   place(): Place;
   /** This function highlights records by their names, as the pointer does. An empty list removes the highlights. */
@@ -253,7 +270,7 @@ export function createStage<P, T extends StageTheme = StageTheme>(container: HTM
 
   let highlights: Highlights = NO_HIGHLIGHTS;
   let view: string | StageView = options.home;
-  let move: Move | undefined;
+  let move: (Move & Pick<StageFlight, "onEnd" | "onStop">) | undefined;
   /** This value is true after a person moved the view. Then a new size of the container does not move the camera. */
   let moved = false;
   /** This value is true until the content had a step with no time. */
@@ -358,32 +375,41 @@ export function createStage<P, T extends StageTheme = StageTheme>(container: HTM
     controls.enableDamping = true;
     put(now);
   };
+  /** This function puts the camera at the end of a move, and then tells the owner of the move. */
+  const endMove = ({ to, onEnd }: NonNullable<typeof move>): void => {
+    put(to);
+    move = undefined;
+    onEnd?.();
+  };
+  /** This function ends a move where the camera is, and then tells the owner of the move. */
+  const dropMove = (): void => {
+    const dropped = move;
+    move = undefined;
+    dropped?.onStop?.();
+  };
   /**
    * This function gives the controls the choice of the person for less motion. The person can change it while the page is open.
    * With less motion, a move between two views goes to its end, and the turn after a drag stops where it is.
    */
   const followMotion = (): void => {
     const damped = !lessMotion();
-    if (!damped && move !== undefined) {
-      put(move.to);
-      move = undefined;
-    }
+    if (!damped && move !== undefined) endMove(move);
     if (controls.enableDamping === damped) return;
     stopDrift();
     controls.enableDamping = damped;
   };
-  const goTo = (next: string | StageView, animate: boolean): void => {
+  const goTo = (next: string | StageView, animate: boolean, { time = MOVE_TIME, path, onEnd, onStop }: StageFlight = {}): void => {
     const found = viewFunction(next);
     if (found === undefined) return;
+    dropMove();
     view = next;
     moved = false;
     stopDrift();
     const to = found(viewFrame());
     if (animate && !lessMotion()) {
-      move = { from: placeNow(), to, start: performance.now(), duration: MOVE_TIME };
+      move = { from: placeNow(), to, start: performance.now(), duration: time, path, onEnd, onStop };
     } else {
-      move = undefined;
-      put(to);
+      endMove({ from: to, to, start: 0, duration: 0, onEnd });
     }
     invalidate();
   };
@@ -408,8 +434,8 @@ export function createStage<P, T extends StageTheme = StageTheme>(container: HTM
   const stepMove = (now: number): boolean => {
     if (move === undefined) return false;
     const step = moveAt(move, now, surfaceOf(content.extent));
-    put(step.place);
-    if (step.done) move = undefined;
+    if (step.done) endMove(move);
+    else put(step.place);
     return true;
   };
 
@@ -538,7 +564,7 @@ export function createStage<P, T extends StageTheme = StageTheme>(container: HTM
         return;
       }
       moved = true;
-      move = undefined;
+      dropMove();
       stopDrift();
       put(action.place);
       invalidate();
@@ -557,7 +583,7 @@ export function createStage<P, T extends StageTheme = StageTheme>(container: HTM
 
   controls.addEventListener("start", () => {
     moved = true;
-    move = undefined;
+    dropMove();
     // The first turn of a drag comes before the next picture.
     followMotion();
     canvas.style.cursor = "grabbing";
@@ -577,7 +603,11 @@ export function createStage<P, T extends StageTheme = StageTheme>(container: HTM
   const observer = new ResizeObserver(() => {
     if (disposed || !setSize()) return;
     setLimits();
-    if (!moved) goTo(view, false);
+    if (!moved) {
+      const onEnd = move?.onEnd;
+      move = undefined;
+      goTo(view, false, { onEnd });
+    }
     invalidate();
   });
 
@@ -615,6 +645,9 @@ export function createStage<P, T extends StageTheme = StageTheme>(container: HTM
     },
     setView(next: string | StageView, animate: boolean = true): void {
       goTo(next, animate);
+    },
+    flyTo(next: StageView, flight?: StageFlight): void {
+      goTo(next, true, flight);
     },
     place: placeNow,
     highlight(records: readonly string[]): void {
