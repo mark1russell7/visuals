@@ -15,6 +15,8 @@ The package has the entries and the five style sheets of this list:
 - The entry `/lens-stage` has a content that draws the same levels as planes on a stage. It also needs `three`.
 - The entry `/zoom` has boxes in boxes that open at a zoom, as plain data and as a flat picture. It does not need `three`.
 - The entry `/zoom-stage` has a content that opens the same boxes when the camera comes near. It also needs `three`.
+- The entry `/bubble` has the clear balls that hold a scene of their own, and the way into them, as plain data. It does not need `three`.
+- The entry `/bubble-stage` has a stage with these bubbles. A person flies into a bubble and back. It also needs `three`.
 - The entry `/tour` has a guided tour of a picture: a card with a text for each stop, and its buttons. It does not need `three`.
 - The file `/tour.css` is the style sheet of the tour. A page loads it after `/charts.css`.
 - The file `/lens.css` is the style sheet of the timeline. A page loads it after `/charts.css`.
@@ -73,7 +75,7 @@ These records have one shape of rows each:
 npm install @mark1russell7/visuals three
 ```
 
-Install `three` only for the entries that need it. These entries do not need it: `.`, `/marks`, `/capacity`, `/lens`, `/zoom`, `/tour`, `/scrubber`, `/graph`, `/graph/canvas`, `/graph/rhythm`, `/slabs`, `/terrain`, `/work-graph`, `/edge-tower`, `/colors`, `/dom` and `/charts`.
+Install `three` only for the entries that need it. These entries do not need it: `.`, `/marks`, `/bubble`, `/capacity`, `/lens`, `/zoom`, `/tour`, `/scrubber`, `/graph`, `/graph/canvas`, `/graph/rhythm`, `/slabs`, `/terrain`, `/work-graph`, `/edge-tower`, `/colors`, `/dom` and `/charts`.
 
 ## A stage
 
@@ -803,6 +805,31 @@ stage?.refresh();
 - `createArcs` draws each link as an arc at all times. An arc is pale at its start and strong at its end. The option `style` gives a `solid`, `dashed` or `dotted` line.
 - The content draws the marks in the space of the stage. `transformMarks` moves the marks of a different space into it.
 
+### Nodes and edges as cubes
+
+`createCubes` draws each node as a cube, and each edge as a row of small cubes. The marks are the marks of `createMarkers`, so a page changes the form and keeps its data.
+
+```ts
+import { createLabels } from "@mark1russell7/visuals/labels";
+import { createCubes } from "@mark1russell7/visuals/markers";
+import type { Mark } from "@mark1russell7/visuals/marks";
+import { stackContents } from "@mark1russell7/visuals/three";
+
+const box = document.querySelector<HTMLElement>("#graph")!;
+const marks: readonly Mark[] = [
+  { type: "point", record: "a", kind: "node", level: "ok", label: "Orders", frame: { at: { x: 0, y: 0, z: 0 }, out: { x: 0, y: 1, z: 0 } } },
+  { type: "point", record: "b", kind: "node", level: "near", label: "Payment", frame: { at: { x: 4, y: 0, z: 0 }, out: { x: 0, y: 1, z: 0 } } },
+  { type: "link", record: "a-b", kind: "edge", level: "ok", label: "Orders to Payment", from: { record: "a", at: { x: 0, y: 0.25, z: 0 } }, to: { record: "b", at: { x: 4, y: 0.25, z: 0 } } },
+];
+const cubes = createCubes(marks, { size: 0.5 });
+const names = createLabels(box, { labels: cubes.forms.map(({ mark, anchor }) => ({ record: mark.record, at: anchor, text: mark.label })) });
+const content = stackContents([cubes, names]);
+```
+
+- A pick gives the same mark as `createMarkers`. The space between the cubes of an edge belongs to the edge.
+- The sides of a node have the sign of its level, so the color is not the only signal.
+- `cubeForms` of `/marks` gives the same cubes as plain data, with no three.js.
+
 ## The marks of a capacity
 
 The entry `/capacity` has five marks for a computer and its work, or for a different thing with a capacity. Each mark is plain data with a record name, a kind, a level and a label, as each mark of the entry `/marks`.
@@ -1111,6 +1138,60 @@ const nest = createZoomNest([computer], options); // the same boxes for a stage
 - A pick has the way to the box in `path`. `zoomPath` gives the boxes of the same way, for a line of names that goes back out.
 - `openBoxes` has the rule with no picture, and `createZoomLevels` has the rule with its time.
 - For names on a stage, put `createLabels` after the nest in `stackContents`. Then `onOpen` tells which names to show.
+
+### A scene in a bubble
+
+A bubble is a ball of clear glass with a flat floor, and it holds a live scene of its own. A person flies into it, and a scene in a bubble can have more bubbles.
+
+```ts
+import { fitView } from "@mark1russell7/visuals";
+import { bubbleAbove, type BubbleSource } from "@mark1russell7/visuals/bubble";
+import { createBubbleStage, type BubbleScene, type BubbleTheme } from "@mark1russell7/visuals/bubble-stage";
+import { createCubes, type CubesTheme } from "@mark1russell7/visuals/markers";
+import type { Mark, PointMark } from "@mark1russell7/visuals/marks";
+
+type Theme = BubbleTheme & CubesTheme;
+const node = (record: string, x: number): PointMark => ({ type: "point", record, kind: "part", level: "ok", label: record, frame: { at: { x, y: 0, z: 0 }, out: { x: 0, y: 1, z: 0 } } });
+const documents: Record<string, readonly Mark[]> = { shop: [node("page", 0), node("orders", 4)], orders: [node("take", 0), node("pack", 2), node("send", 4)] };
+const watches = new Set<() => void>();
+const graph: BubbleSource<BubbleScene<Mark, Theme>> = {
+  scene(id) {
+    const marks = documents[id];
+    if (marks === undefined) return undefined;
+    const bubbles = id === "shop" ? [{ record: "in-orders", label: "The orders", center: bubbleAbove({ x: 4, y: 0.5, z: 0 }, 1), radius: 1, content: { kind: "graph", id: "orders" } }] : [];
+    return { content: createCubes(marks, { size: 0.5 }), bubbles, home: fitView({ polar: 1.1, azimuth: 0.4 }) };
+  },
+  watch(_id, changed) {
+    watches.add(changed);
+    return () => watches.delete(changed);
+  },
+};
+
+const theme: Theme = { sky: "#ffffff", ground: "#808080", levels: { unknown: "#6b7280", ok: "#1f5fa8", near: "#d9662f", over: "#c62f2f" }, halo: "#ffffff", accent: "#1c1c1a", bubble: { glass: "#1f5fbf", floor: "#e6e3da", accent: "#1c1c1a" } };
+const bubbles = createBubbleStage<Mark, Theme>(document.querySelector<HTMLElement>("#shop")!, {
+  sources: { graph },
+  root: { kind: "graph", id: "shop" },
+  rootLabel: "The shop",
+  nav: document.querySelector<HTMLElement>("#trail")!,
+  theme,
+  label: "The parts of a shop",
+  onSelect: (mark, trail) => console.log(mark?.record, trail),
+});
+bubbles?.open("in-orders"); // fly in, as a tap on the glass does
+documents["orders"] = [...documents["orders"]!, node("pay", 6)];
+for (const changed of watches) changed(); // the bubble shows the new document
+```
+
+- The content of a bubble is a reference: a kind and an id. The page gives one source for each kind, for example a graph or a 3D object, so a document can store the reference.
+- A source gives a new scene for each call after a change. Each bubble needs a scene with a content of its own, also when two bubbles have the same reference.
+- A tap on the glass or `Enter` flies in. `Escape` or a name of the line in `nav` flies back. A tap on a record gives the same value to `onSelect` at each level.
+- A person who asks for less motion gets no flight.
+- A bubble has its live content when its diameter is 140 pixels or more. Below 120 pixels it has a picture of the content. `thresholds` changes the two sizes, and `most` changes the count of the live bubbles.
+- A picture with a short side below 480 pixels has smaller sizes.
+- `openBubble`, `backBubble`, `trailText` and `readTrail` of `/bubble` are the way as data, for example for the address of a page. Back after open gives the start again.
+- A bubble with no scene shows its glass and its floor, and `onFault` gets the cause.
+- The names of `createLabels` lie on the page, so show only the names of the open scene. `onTrail` tells which scene is open.
+- With `telemetry`, each flight gives a span and a point of `visuals.bubble.flights`. Each fault gives a point of `visuals.bubble.faults` and a log record.
 
 ### A guided tour of a picture
 
