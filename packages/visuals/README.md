@@ -981,6 +981,7 @@ const { svg, line } = drawPartChip(part, "switch", colors, { x: 40, y: 16, width
 
 - `svg` is a group for the SVG of the page. `line` is its text for a screen reader.
 - `PART_GLYPHS` has the 14 glyphs, for example `core`, `ring`, `queue`, `port` and `cable`.
+- The line of the box is full for a part that is on. It has long dashes for a part that waits, and dots for a part that is off.
 - A long name gets shorter in the box, and the title has the full name.
 
 ## The lenses of a system

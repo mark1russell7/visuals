@@ -1,9 +1,9 @@
 import { escapeAttribute, escapeHtml } from "@mark1russell7/text";
 import { cssColor } from "@mark1russell7/text/css";
-import type { PartMark } from "../marks/part.ts";
+import type { PartMark, PartState } from "../marks/part.ts";
 import { estimateWidth, shorterText } from "../text-fit.ts";
+import { PART_WORDS, type PartWords } from "./part.ts";
 import { coordinate, signOf, type CapacityColors } from "./picture.ts";
-import { CAPACITY_WORDS } from "./words.ts";
 
 /** The name of a glyph. */
 export type PartGlyph = "program" | "core" | "memory" | "bus" | "ring" | "queue" | "hook" | "table" | "socket" | "device" | "chip" | "port" | "cable" | "switch";
@@ -27,7 +27,7 @@ export const PART_GLYPHS: Readonly<Record<PartGlyph, string>> = {
 };
 
 /** The part of a {@link PartMark} that its small form shows. */
-export type PartChipMark = Pick<PartMark, "record" | "level" | "label">;
+export type PartChipMark = Pick<PartMark, "record" | "level" | "label" | "state">;
 
 /** The colors of the small form of a part: a color for each level, and the color of the line, the glyph and the name. */
 export type PartChipColors = Pick<CapacityColors, "levels" | "accent">;
@@ -38,17 +38,19 @@ export interface PartChipOptions {
   readonly x?: number | undefined;
   /** The top of the box. The default is 0. */
   readonly y?: number | undefined;
-  /** The width of the box. The default is 96. */
+  /** The width of the box. The default is 96, and the smallest width is 48. */
   readonly width?: number | undefined;
-  /** The height of the box. The default is 48. */
+  /** The height of the box. The default is 48, and the smallest height is 44. */
   readonly height?: number | undefined;
+  /** The words that replace the English words. */
+  readonly words?: Partial<Pick<PartWords, "levels" | "states">> | undefined;
 }
 
 /** The small form of a part as SVG. */
 export interface PartChip {
   /** A group `<g>` for the drawing of a page. It has no `<svg>` around it. */
   readonly svg: string;
-  /** One line with the label and the level, for a screen reader. */
+  /** One line with the label, the state and the level, for a screen reader. */
   readonly line: string;
 }
 
@@ -56,26 +58,34 @@ export interface PartChip {
 const SIDE = 8;
 const GLYPH_TOP = 6;
 const SIGN = { side: 10, top: 11, radius: 4 };
+/** The smallest box that has space for the glyph, the sign and the name. */
+const LEAST = { width: 48, height: 44 };
+/** The dashes of the line of the box for each state. A part that is on has a full line. */
+const DASHES: Readonly<Record<PartState, string>> = { on: "", waits: ' stroke-dasharray="8 4"', off: ' stroke-dasharray="1.5 4"' };
 
 /**
  * This function draws the small form of a part: a box with a glyph, the sign of its level and its name. Use it for the nodes of a diagram.
  * A page puts the group in its own SVG, and joins its lines to the box.
  *
  * - The sign has the shape of its level, so the level is not only a color. The title tells it in words.
+ * - The line around a part that waits has long dashes, and the line around a part that is off has dots. The title tells the state too.
  * - A name that does not fit in the box gets shorter. The title has the full name.
  * - The function throws a `RangeError` for a color that is not safe.
  */
 export function drawPartChip(part: PartChipMark, glyph: PartGlyph, colors: PartChipColors, options: PartChipOptions = {}): PartChip {
-  const { x = 0, y = 0, width = 96, height = 48 } = options;
+  const { x = 0, y = 0 } = options;
+  const width = Math.max(options.width ?? 96, LEAST.width);
+  const height = Math.max(options.height ?? 48, LEAST.height);
+  const words = { ...PART_WORDS, ...options.words };
   const accent = cssColor(colors.accent);
-  const line = `${part.label}: ${CAPACITY_WORDS.levels[part.level]}`;
+  const line = `${part.label}: ${words.states[part.state]}. ${words.levels[part.level]}.`;
   const name = shorterText(part.label, width - 2 * SIDE, estimateWidth);
   const svg = [
-    `<g data-record="${escapeAttribute(part.record)}" data-level="${part.level}"><title>${escapeHtml(line)}</title>`,
-    `<rect x="${coordinate(x)}" y="${coordinate(y)}" width="${coordinate(width)}" height="${coordinate(height)}" rx="4" fill="none" stroke="${accent}" pointer-events="all"/>`,
+    `<g data-record="${escapeAttribute(part.record)}" data-level="${part.level}" data-state="${part.state}"><title>${escapeHtml(line)}</title>`,
+    `<rect x="${coordinate(x)}" y="${coordinate(y)}" width="${coordinate(width)}" height="${coordinate(height)}" rx="4" fill="none" stroke="${accent}"${DASHES[part.state]} pointer-events="all"/>`,
     `<path data-glyph="${glyph}" d="${PART_GLYPHS[glyph]}" transform="translate(${coordinate(x + SIDE)} ${coordinate(y + GLYPH_TOP)})" fill="none" stroke="${accent}" stroke-width="1.5"/>`,
     signOf(part.level, x + width - SIGN.side, y + SIGN.top, SIGN.radius, cssColor(colors.levels[part.level])),
-    `<text x="${coordinate(x + SIDE)}" y="${coordinate(y + height - SIDE)}" fill="${accent}">${escapeHtml(name)}</text></g>`,
+    `<text x="${coordinate(x + SIDE)}" y="${coordinate(y + height - SIDE)}" fill="${accent}" font-family="system-ui, sans-serif" font-size="13">${escapeHtml(name)}</text></g>`,
   ].join("");
   return { svg, line };
 }

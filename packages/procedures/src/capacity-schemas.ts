@@ -1,6 +1,6 @@
 /** The schemas of the procedures of the capacity marks. Each schema has the type of the plain function of `@mark1russell7/visuals`. */
 import { CAPACITY_FAULT_CODES, CAPACITY_STATES, PART_GLYPHS, type CapacityColors, type CapacityFault, type CapacityMark, type CapacityPicture, type CapacityText, type PartChip, type PartChipColors, type PartChipMark, type PartGlyph } from "@mark1russell7/visuals/capacity";
-import { LEVELS } from "@mark1russell7/visuals/marks";
+import { LEVELS, PART_STATES } from "@mark1russell7/visuals/marks";
 import * as z from "zod";
 
 /** The largest number of the marks in one call of `capacity.check` or `capacity.text`. */
@@ -138,7 +138,7 @@ export interface CapacityPartChipInput {
 /** The schema of the input of `capacity.partChip`. */
 export const capacityPartChipInputSchema: z.ZodType<CapacityPartChipInput> = z
   .object({
-    parts: z.array(z.object({ record: z.string(), level: z.enum(LEVELS), label: z.string(), glyph: z.enum(Object.keys(PART_GLYPHS) as [PartGlyph, ...PartGlyph[]]) }).strict()).max(CAPACITY_MAX_PICTURES),
+    parts: z.array(z.object({ record: z.string(), level: z.enum(LEVELS), label: z.string(), state: z.enum(PART_STATES), glyph: z.enum(Object.keys(PART_GLYPHS) as [PartGlyph, ...PartGlyph[]]) }).strict()).max(CAPACITY_MAX_PICTURES),
     colors: z.object({ levels: z.object({ unknown: colorSchema, ok: colorSchema, near: colorSchema, over: colorSchema }).strict(), accent: colorSchema }).strict(),
     width: z.number().positive().optional(),
     height: z.number().positive().optional(),

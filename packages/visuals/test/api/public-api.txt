@@ -4346,7 +4346,7 @@ interface PartChip {
 type PartChipColors = Pick<CapacityColors, "levels" | "accent">;
 
 ### ./capacity#PartChipMark
-type PartChipMark = Pick<PartMark, "record" | "level" | "label">;
+type PartChipMark = Pick<PartMark, "record" | "level" | "label" | "state">;
 
 ### ./capacity#PartChipOptions
 interface PartChipOptions {
@@ -4354,6 +4354,7 @@ interface PartChipOptions {
   readonly y?: number | undefined;
   readonly width?: number | undefined;
   readonly height?: number | undefined;
+  readonly words?: Partial<Pick<PartWords, "levels" | "states">> | undefined;
 }
 
 ### ./capacity#PartGlyph

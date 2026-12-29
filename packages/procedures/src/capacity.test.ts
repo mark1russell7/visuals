@@ -63,7 +63,7 @@ describe("the procedures of the capacity marks", () => {
   });
 
   it("give the small form of each part, and refuse a glyph that is not known or a color that is not safe", async () => {
-    const parts = LEVELS.map((level, index) => ({ record: String(index), level, label: `Part <${String(index)}>`, glyph: "ring" as const }));
+    const parts = LEVELS.map((level, index) => ({ record: String(index), level, label: `Part <${String(index)}>`, state: "on" as const, glyph: "ring" as const }));
     const chipColors = { levels: colors.levels, accent: colors.accent };
     expect(await call("partChip", { parts, colors: chipColors, width: 80 })).toEqual(asJson({ chips: parts.map(({ glyph, ...part }) => ({ record: part.record, ...drawPartChip(part, glyph, chipColors, { width: 80 }) })) }));
     for (const wrong of [{ parts: [{ ...parts[0], glyph: "cloud" }], colors: chipColors }, { parts, colors: { ...chipColors, accent: '"><script>' } }, { parts, colors: chipColors, width: 0 }]) {
@@ -71,12 +71,19 @@ describe("the procedures of the capacity marks", () => {
     }
   });
 
-  it("give one span with counts and no text of a part: capacity.partChip", async () => {
-    await call("partChip", { parts: [{ record: SECRET, level: "ok", label: SECRET, glyph: "ring" }], colors: { levels: colors.levels, accent: colors.accent } });
+  it("give one span, the metrics and one log record, with counts and no text of a part: capacity.partChip", async () => {
+    await call("partChip", { parts: [{ record: SECRET, level: "ok", label: SECRET, state: "off", glyph: "ring" }], colors: { levels: colors.levels, accent: colors.accent } });
+    const attributes = { "visuals.charts.procedure": "capacity.partChip", "visuals.capacity.parts": 1, "visuals.capacity.chips": 1 };
     const own = (await capture.spans()).filter((span) => span.instrumentationScope.name === CHARTS_SCOPE);
-    expect(own.map((span) => [span.name, span.attributes])).toEqual([["capacity.partChip model", { "visuals.charts.procedure": "capacity.partChip", "visuals.capacity.parts": 1, "visuals.capacity.chips": 1 }]]);
+    expect(own.map((span) => [span.name, span.attributes])).toEqual([["capacity.partChip model", attributes]]);
     const records = (await capture.logRecords()).filter((record) => record.instrumentationScope.name === CHARTS_SCOPE);
-    expect(JSON.stringify(records.map(({ body, attributes }) => ({ body, attributes })))).not.toContain(SECRET);
+    expect(records.map((record) => [record.body, record.attributes])).toEqual([["capacity.partChip is complete", attributes]]);
+    expect(records[0]?.spanContext?.traceId).toBe(own[0]?.spanContext().traceId);
+    const points = await capture.metricPoints();
+    for (const metric of Object.values(CHARTS_METRICS)) {
+      expect(points.filter((point) => point.name === metric).map((point) => point.attributes)).toEqual([{ "visuals.charts.procedure": "capacity.partChip" }]);
+    }
+    expect(JSON.stringify([own.map(({ name, attributes: all, events }) => ({ name, all, events })), records.map(({ body, attributes: all }) => ({ body, all })), points])).not.toContain(SECRET);
   });
 
   const dial = (label: string, value = 0.5): CapacityMark => ({ type: "dial", record: "load", kind: "load", level: "ok", label, frame: frameAt(0), across: EAST, radius: 1, value });
