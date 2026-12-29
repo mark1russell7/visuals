@@ -10125,7 +10125,7 @@ interface ShapeTableField {
 }
 
 ### ./charts#ShapeTableKind
-type ShapeTableKind = "number" | "text" | "key" | "time" | "point" | "link" | "value";
+type ShapeTableKind = "number" | "text" | "key" | "time" | "point" | "link" | "json" | "value";
 
 ### ./charts#ShapeTableLook
 interface ShapeTableLook {
@@ -12289,7 +12289,7 @@ interface ShapeTableField {
 }
 
 ### ./charts/bundle#ShapeTableKind
-type ShapeTableKind = "number" | "text" | "key" | "time" | "point" | "link" | "value";
+type ShapeTableKind = "number" | "text" | "key" | "time" | "point" | "link" | "json" | "value";
 
 ### ./charts/bundle#ShapeTableLook
 interface ShapeTableLook {
