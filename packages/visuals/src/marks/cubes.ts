@@ -1,4 +1,4 @@
-import { addPoints3, boundsOf3, scalePoint3, subtractPoints3, type Point3 } from "@mark1russell7/layout-contract";
+import { addPoints3, boundsOf3, dot3, scalePoint3, subtractPoints3, type Point3 } from "@mark1russell7/layout-contract";
 import { axesAlong, unitVector } from "./axes.ts";
 import type { LinkMark, Mark, PointMark, RunMark } from "./mark.ts";
 import { pathPart, pathStarts, pointBetween3 } from "./path.ts";
@@ -45,11 +45,21 @@ function cubeAt(center: Point3, side: number, up: Point3, direction: Point3): Cu
   return { center, side, up: top, along };
 }
 
-/** This function gives the cubes of a row along a path. The space between them is equal, and the row has a minimum of one cube. */
-export function cubesAlong(path: readonly Point3[], side: number, options: Pick<CubeOptions, "gap" | "most"> & { readonly up?: Point3 | undefined } = {}): readonly Cube[] {
+/** This function gives the surface of a segment from the surfaces of its two ends: the one nearer to a right angle with the segment. For equal angles, it is the surface of the nearer end. */
+function upOf(from: Point3, to: Point3, part: number, direction: Point3): Point3 {
+  const [first, last] = [from, to].map((up) => Math.abs(dot3(unitVector(up) ?? UP, unitVector(direction) ?? UP))) as [number, number];
+  return Math.abs(first - last) > 1e-9 ? (first < last ? from : to) : part < 0.5 ? from : to;
+}
+
+/**
+ * This function gives the cubes of a row along a path. The space between them is equal, and the row has a minimum of one cube.
+ * `ups` gives the vector out of the surface at each point of the path. Its last vector is also for the points after it.
+ */
+export function cubesAlong(path: readonly Point3[], side: number, options: Pick<CubeOptions, "gap" | "most"> & { readonly ups?: readonly Point3[] | undefined } = {}): readonly Cube[] {
   const [first] = path;
   if (first === undefined || !(side > 0)) return [];
-  const { gap = 1, most = CUBES_MOST, up = UP } = options;
+  const { gap = 1, most = CUBES_MOST, ups = [] } = options;
+  const upAt = (point: number): Point3 => ups[Math.min(point, ups.length - 1)] ?? UP;
   const starts = pathStarts(path);
   const length = starts[starts.length - 1]!;
   const count = Math.max(Math.min(Math.floor(length / (side * (1 + Math.max(gap, 0)))), Math.floor(most)), 1);
@@ -57,7 +67,8 @@ export function cubesAlong(path: readonly Point3[], side: number, options: Pick<
     const { segment, part } = pathPart(starts, ((at + 0.5) * length) / count);
     const from = path[segment]!;
     const to = path[segment + 1] ?? from;
-    return cubeAt(pointBetween3(from, to, part), side, up, subtractPoints3(to, from));
+    const direction = subtractPoints3(to, from);
+    return cubeAt(pointBetween3(from, to, part), side, upOf(upAt(segment), upAt(segment + 1), part, direction), direction);
   });
 }
 
@@ -84,8 +95,8 @@ export function cubeForms(marks: readonly Mark[], options: CubeOptions = {}): re
     const out = unitVector(mark.frame.out) ?? UP;
     nodes.set(mark.record, cubeAt(addPoints3(mark.frame.at, scalePoint3(out, side / 2)), side, out, { x: 1, y: 0, z: 0 }));
   }
-  const row = (mark: RunMark | LinkMark, path: readonly Point3[], side: number, up: Point3 | undefined): readonly CubeForm[] => {
-    const cubes = cubesAlong(path, side, { ...options, up });
+  const row = (mark: RunMark | LinkMark, path: readonly Point3[], side: number, ups: readonly Point3[]): readonly CubeForm[] => {
+    const cubes = cubesAlong(path, side, { ...options, ups });
     const middle = cubes[Math.floor(cubes.length / 2)];
     return middle === undefined ? [] : [{ mark, cubes, anchor: addPoints3(middle.center, scalePoint3(middle.up, middle.side)) }];
   };
@@ -96,7 +107,7 @@ export function cubeForms(marks: readonly Mark[], options: CubeOptions = {}): re
     }
     if (mark.type === "run") {
       const side = mark.width > 0 ? mark.width : edge;
-      return row(mark, mark.path.map(({ at, out }) => addPoints3(at, scalePoint3(out, side / 2))), side, mark.path[0]?.out);
+      return row(mark, mark.path.map(({ at, out }) => addPoints3(at, scalePoint3(out, side / 2))), side, mark.path.map(({ out }) => out));
     }
     if (mark.type !== "link") return [];
     const [from, to] = [nodes.get(mark.from.record), nodes.get(mark.to.record)];
@@ -106,6 +117,6 @@ export function cubeForms(marks: readonly Mark[], options: CubeOptions = {}): re
     // The row starts and ends at the sides of the two cubes. Two cubes that touch have one cube of the edge between them.
     const [near, far] = [(from?.side ?? 0) / 2, length - (to?.side ?? 0) / 2];
     const at = (distance: number): Point3 => pointBetween3(start, end, length > 0 ? distance / length : 0);
-    return row(mark, far > near ? [at(near), at(far)] : [at((near + far) / 2)], edge, from?.up);
+    return row(mark, far > near ? [at(near), at(far)] : [at((near + far) / 2)], edge, from === undefined ? [] : [from.up]);
   });
 }

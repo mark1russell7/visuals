@@ -1,5 +1,5 @@
 import { BufferAttribute, BufferGeometry, Frustum, HemisphereLight, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, Raycaster, Scene as World, Sphere, Vector3, type Light, type WebGLRenderer } from "three";
-import type { Point3 } from "@mark1russell7/layout-contract";
+import { box3Center, boundsOf3, type Point3 } from "@mark1russell7/layout-contract";
 import { fitView, reachOf, surfaceOf, type StageExtent, type StageView } from "../extent.ts";
 import type { Highlight } from "../highlight.ts";
 import type { StageContent, StageFrame, StagePick } from "../stage/stage.ts";
@@ -105,11 +105,7 @@ export function bubbleExtent(extent: StageExtent, bubbles: readonly SceneBubble[
   const whole = { ...extent, corners };
   // A camera stays out of the ball of a globe, so a bubble does not change that limit.
   if (surfaceOf(extent) > 0) return whole;
-  const middle = (axis: "x" | "y" | "z"): number => {
-    const [low, high] = corners.reduce(([least, most], corner) => [Math.min(least, corner[axis]), Math.max(most, corner[axis])], [Infinity, -Infinity]);
-    return (low + high) / 2;
-  };
-  const center = { x: middle("x"), y: middle("y"), z: middle("z") };
+  const center = box3Center(boundsOf3(corners)!);
   const usual = extent.minDistance ?? reachOf({ ...whole, center }) * 0.12;
   return { ...whole, center, minDistance: Math.min(usual, ...bubbles.map(({ radius }) => radius)) };
 }
@@ -239,15 +235,20 @@ function ownedContent<P, T extends BubbleTheme>(scene: BubbleScene<P, T>, option
     part.space = bubbleSpace(content.extent, part.bubble);
     part.pictured = false;
   };
-  /** This function starts the watch of the document of a bubble, one time. */
+  /** This function starts the watch of the document of a bubble, one time. A source that cannot watch gives a fault, and the bubble keeps its scene. */
   const watch = (part: Part<P, T>): void => {
     const ref = part.bubble.content;
-    if (part.stop === undefined && Object.hasOwn(sources, ref.kind)) part.stop = sources[ref.kind]?.watch?.(ref.id, () => options.onChange?.(ref));
+    if (part.stop !== undefined || !Object.hasOwn(sources, ref.kind)) return;
+    try {
+      part.stop = sources[ref.kind]?.watch?.(ref.id, () => options.onChange?.(ref));
+    } catch (error) {
+      options.onFault?.({ code: "failed", message: `The source ${JSON.stringify(ref.kind)} cannot watch the scene ${JSON.stringify(ref.id)}.`, error }, part.bubble);
+    }
   };
   /** This function gets the scene of a bubble from its source. It keeps the content if the source gives the same scene. */
   const load = (part: Part<P, T>): void => {
     const ref = part.bubble.content;
-    guard(part, () => watch(part));
+    watch(part);
     const { scene: found, fault } = findScene(sources, ref);
     if (fault !== undefined) {
       fail(part, fault);

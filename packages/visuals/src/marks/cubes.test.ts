@@ -32,7 +32,7 @@ describe("cubesAlong", () => {
   it("gives each cube two axes with the length 1 and a right angle, for each direction of the path and of the surface", () => {
     fc.assert(
       fc.property(pointArb, pointArb, pointArb, (from, to, up) => {
-        for (const cube of cubesAlong([from, to], 1, { up })) {
+        for (const cube of cubesAlong([from, to], 1, { ups: [up] })) {
           expect([Math.hypot(cube.up.x, cube.up.y, cube.up.z), Math.hypot(cube.along.x, cube.along.y, cube.along.z)]).toEqual([expect.closeTo(1, 6), expect.closeTo(1, 6)]);
           expect(Math.abs(dot3(cube.up, cube.along))).toBeLessThan(1e-6);
         }
@@ -62,6 +62,19 @@ describe("cubeForms", () => {
       expect(center.x).toBeLessThan(8);
     }
     expect(cubeForms([node("a", 0, 2), node("b", 1, 2), link(node("a", 0, 2), node("b", 1, 2))]).at(-1)!.cubes).toHaveLength(1);
+  });
+
+  it("gives each cube of a run the surface below it, also after a corner", () => {
+    // A cable goes 1 on the floor, and then 5 up a wall.
+    const [floor, wall] = [{ x: 0, y: 1, z: 0 }, { x: 0, y: 0, z: 1 }];
+    const path = [{ at: { x: 0, y: 0, z: 1 }, out: floor }, { at: { x: 0, y: 0, z: 0 }, out: floor }, { at: { x: 0, y: 5, z: 0 }, out: wall }];
+    const [form] = cubeForms([{ type: "run", record: "r", kind: "cable", level: "ok", label: "a cable", width: 0.2, path }]);
+    const ups = form!.cubes.map(({ center, up }) => [center.y > 0.1 + 1e-6, up] as const);
+    expect(ups.filter(([up]) => up).length).toBeGreaterThan(5);
+    for (const [onWall, up] of ups) expect(up).toEqual(onWall ? wall : floor);
+    // The label is out from the wall.
+    const middle = form!.cubes[Math.floor(form!.cubes.length / 2)]!;
+    expect(form!.anchor.z).toBeCloseTo(middle.center.z + 0.2, 9);
   });
 
   it("keeps each mark as it is, in its sequence, and has no form for a field or a meter", () => {

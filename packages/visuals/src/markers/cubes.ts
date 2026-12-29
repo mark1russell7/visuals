@@ -1,5 +1,5 @@
 import { BackSide, BoxGeometry, BufferAttribute, BufferGeometry, Color, DoubleSide, InstancedMesh, Matrix4, MeshBasicMaterial, MeshStandardMaterial, Path, Shape, ShapeGeometry, Vector2, Vector3, type Object3D } from "three";
-import type { Point3 } from "@mark1russell7/layout-contract";
+import { box3Center, box3Corners, boundsOf3, type Point3 } from "@mark1russell7/layout-contract";
 import type { Highlight } from "../highlight.ts";
 import { cubeForms, type Cube, type CubeForm, type CubeOptions } from "../marks/cubes.ts";
 import { LEVELS, SHAPE_OUTLINES, levelShape, shapeRing, type Level, type LevelShape } from "../marks/levels.ts";
@@ -84,15 +84,9 @@ export function createCubes(marks: readonly Mark[], options: CubeOptions = {}): 
     mesh.visible = mesh.count > 0;
   }
 
-  const [low, high] = [new Vector3(Infinity, Infinity, Infinity), new Vector3(-Infinity, -Infinity, -Infinity)];
-  for (const { cube } of cubes) {
-    const { center, side } = cube;
-    low.min(new Vector3(center.x - side / 2, center.y - side / 2, center.z - side / 2));
-    high.max(new Vector3(center.x + side / 2, center.y + side / 2, center.z + side / 2));
-  }
-  const some = cubes.length > 0;
-  const corners: readonly Point3[] = some ? [0, 1, 2, 3, 4, 5, 6, 7].map((at) => ({ x: at & 1 ? high.x : low.x, y: at & 2 ? high.y : low.y, z: at & 4 ? high.z : low.z })) : [];
-  const center: Point3 = some ? { x: (low.x + high.x) / 2, y: (low.y + high.y) / 2, z: (low.z + high.z) / 2 } : { x: 0, y: 0, z: 0 };
+  const bounds = boundsOf3(cubes.flatMap(({ cube: { center: { x, y, z }, side } }) => [-side / 2, side / 2].map((way) => ({ x: x + way, y: y + way, z: z + way }))));
+  const corners: readonly Point3[] = bounds === undefined ? [] : box3Corners(bounds);
+  const center: Point3 = bounds === undefined ? { x: 0, y: 0, z: 0 } : box3Center(bounds);
 
   const matrix = new Matrix4();
   const [along, up, side] = [new Vector3(), new Vector3(), new Vector3()];

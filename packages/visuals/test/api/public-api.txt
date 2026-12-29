@@ -19799,7 +19799,7 @@ export declare function cubeForms(marks: readonly Mark[], options?: CubeOptions)
 
 ### ./marks#cubesAlong
 export declare function cubesAlong(path: readonly Point3[], side: number, options?: Pick<CubeOptions, "gap" | "most"> & {
-  readonly up?: Point3 | undefined;
+  readonly ups?: readonly Point3[] | undefined;
 }): readonly Cube[];
 
 ### ./marks#fieldCellCenter

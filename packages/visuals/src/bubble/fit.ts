@@ -1,4 +1,4 @@
-import type { Point3 } from "@mark1russell7/layout-contract";
+import { box3Center, box3Corners, boundsOf3, type Point3 } from "@mark1russell7/layout-contract";
 import type { StageExtent } from "../extent.ts";
 import { cameraPosition, turnBetween, type Place } from "../view.ts";
 
@@ -27,20 +27,8 @@ export interface BubbleSpace {
 
 /** This function gives the points that an extent fills: the corners of the box of its corners, and six points of its ball. */
 function pointsOf({ corners, center, surface = 0 }: StageExtent): readonly Point3[] {
-  const points: Point3[] = [];
-  if (corners.length > 0) {
-    const low = { x: Infinity, y: Infinity, z: Infinity };
-    const high = { x: -Infinity, y: -Infinity, z: -Infinity };
-    for (const { x, y, z } of corners) {
-      low.x = Math.min(low.x, x);
-      low.y = Math.min(low.y, y);
-      low.z = Math.min(low.z, z);
-      high.x = Math.max(high.x, x);
-      high.y = Math.max(high.y, y);
-      high.z = Math.max(high.z, z);
-    }
-    for (const x of [low.x, high.x]) for (const y of [low.y, high.y]) for (const z of [low.z, high.z]) points.push({ x, y, z });
-  }
+  const box = boundsOf3(corners);
+  const points: Point3[] = box === undefined ? [] : [...box3Corners(box)];
   if (surface > 0) for (const way of [-surface, surface]) points.push({ ...center, x: center.x + way }, { ...center, y: center.y + way }, { ...center, z: center.z + way });
   return points;
 }
@@ -51,12 +39,8 @@ function pointsOf({ corners, center, surface = 0 }: StageExtent): readonly Point
  */
 export function bubbleSpace(extent: StageExtent, ball: { readonly center: Point3; readonly radius: number }): BubbleSpace {
   const points = pointsOf(extent);
-  const span = (axis: "x" | "y" | "z"): readonly [low: number, high: number] =>
-    points.length === 0 ? [extent.center[axis], extent.center[axis]] : [Math.min(...points.map((point) => point[axis])), Math.max(...points.map((point) => point[axis]))];
-  const [left, right] = span("x");
-  const [floor] = span("y");
-  const [back, front] = span("z");
-  const middle = { x: (left + right) / 2, z: (back + front) / 2 };
+  const box = boundsOf3(points) ?? { ...extent.center, w: 0, h: 0, d: 0 };
+  const [middle, floor] = [box3Center(box), box.y];
   // For a ball with the radius 1: each point goes out from the middle of the floor until it touches the ball that the content fills.
   let scale = Infinity;
   for (const point of points) {

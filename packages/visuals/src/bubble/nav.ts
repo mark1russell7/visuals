@@ -41,9 +41,14 @@ export function createTrailNav(document: Document, label: string, go: (trail: Bu
     made.addEventListener("click", () => go(to));
     return made;
   };
+  let shown = "";
   return {
     element,
     write({ names, trail, bubbles }): void {
+      // A change of a document with the same bubbles keeps each button, so a person does not lose the focus or a click.
+      const next = JSON.stringify([names, trail, bubbles.map(({ record, label: name }) => [record, name])]);
+      if (next === shown) return;
+      shown = next;
       const had = element.contains(document.activeElement);
       levels.replaceChildren(
         ...names.map((name, at) => {

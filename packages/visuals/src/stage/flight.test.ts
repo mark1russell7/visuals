@@ -53,11 +53,28 @@ describe("a flight of a stage", () => {
     stage.dispose();
   });
 
-  it("tells of a key, a wheel or a new view that ends it early, and not of its end", () => {
+  it("is at its end after a new size of the container, for example of a phone that a person turns", () => {
+    const { page, log, stage, fly } = open();
+    fly("one");
+    page.frame(3);
+    page.resize(320);
+    expect(log).toEqual(["one end"]);
+    expect(stage.place().polar).toBeCloseTo(TOP.polar);
+    page.frame(20);
+    expect(log).toEqual(["one end"]);
+    stage.dispose();
+  });
+
+  it("tells of a key, a drag or a new view that ends it early, and not of its end", () => {
     const { page, log, stage, fly } = open();
     fly("key");
     page.frame(3);
     send(stage.canvas, "keydown", { key: "ArrowLeft" });
+    page.frame(20);
+    fly("drag");
+    page.frame(3);
+    send(stage.canvas, "pointerdown", { buttons: 1 });
+    send(stage.canvas, "pointerup");
     page.frame(20);
     fly("view");
     stage.setView("home", false);
@@ -65,7 +82,7 @@ describe("a flight of a stage", () => {
     fly("other");
     fly("last");
     page.frame(20);
-    expect(log).toEqual(["key stop", "view stop", "other stop", "last end"]);
+    expect(log).toEqual(["key stop", "drag stop", "view stop", "other stop", "last end"]);
     stage.dispose();
   });
 

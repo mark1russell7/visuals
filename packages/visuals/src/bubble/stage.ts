@@ -32,7 +32,7 @@ export interface BubbleStageOptions<P, T extends BubbleTheme = BubbleTheme> exte
   readonly onHover?: ((pick: P | undefined, trail: BubbleTrail) => void) | undefined;
   /** The stage starts this function when a person selects a record, or no record. It has the arguments of `onHover`. A bubble does not start it. */
   readonly onSelect?: ((pick: P | undefined, trail: BubbleTrail) => void) | undefined;
-  /** The stage starts this function after a flight, with the new open bubbles. */
+  /** The stage starts this function with the new open bubbles when it shows a different scene. This is the end of a flight in, or the start of a flight back. */
   readonly onTrail?: ((trail: BubbleTrail) => void) | undefined;
   /** The stage starts this function for a bubble that has no scene. For a fault of the first scene after a change, `bubble` is `undefined`, and the picture keeps the last scene. */
   readonly onFault?: ((fault: BubbleFault, bubble: SceneBubble | undefined) => void) | undefined;

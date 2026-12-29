@@ -417,6 +417,44 @@ describe("the other parts of the stage", () => {
     expect(docs.watches).toBe(0);
   });
 
+  it("shows each change of the scene around a bubble that its source cannot watch", async () => {
+    class NoWatch extends Docs {
+      override watch(id: string, changed: () => void): () => void {
+        if (id === "orders") throw new Error("no connection");
+        return super.watch(id, changed);
+      }
+    }
+    const { bubbles, page, docs, faults } = open(new NoWatch(DOCS));
+    bubbles.stage.setView(() => ({ target: ORDERS.center, polar: 1.1, azimuth: 0.4, distance: 6 }), false);
+    page.frame(3);
+    expect(faults).toContain("orders: failed");
+    const { draws } = docs.of("orders");
+    docs.set("plan", { ...DOCS["plan"]!, names: ["a", "b", "c", "d"] });
+    await Promise.resolve();
+    page.frame(2);
+    expect(Object.keys(docs.of("plan").highlights)).toEqual(["a", "b", "c", "d"]);
+    // The scene in the bubble stays.
+    expect([docs.of("orders").made, docs.of("orders").draws > draws]).toEqual([1, true]);
+    bubbles.dispose();
+  });
+
+  it("keeps the buttons of the line for a change with the same bubbles, so a person keeps the focus", async () => {
+    const page = openPage();
+    const box = (page.document as { createElement(tag: string): { all(name: string): { children: unknown[] }[]; readonly textContent: string } }).createElement("div");
+    const docs = new Docs(DOCS);
+    const bubbles = createBubbleStage<BallPick>(page.host as unknown as HTMLElement, { sources: { graph: docs }, root: { kind: "graph", id: "plan" }, rootLabel: "The plan", theme: THEME, label: "A plan", nav: box as unknown as HTMLElement })!;
+    const rows = (): unknown[] => box.all("bubble-list")[0]!.children;
+    const [before] = rows();
+    docs.set("plan", { ...DOCS["plan"]!, names: ["a"] });
+    await Promise.resolve();
+    expect(docs.of("plan").made).toBe(2);
+    expect(rows()[0]).toBe(before);
+    docs.set("plan", { names: ["a"], bubbles: [{ ...ORDERS, label: "New orders" }] });
+    await Promise.resolve();
+    expect(box.textContent).toBe("The planNew orders");
+    bubbles.dispose();
+  });
+
   it("records a flight as stopped when its next bubble goes away on the way", async () => {
     const { bubbles, page, docs } = open(undefined, { telemetry: stageTelemetry("test") });
     expect(bubbles.go(["orders", "check"])).toBe(true);
