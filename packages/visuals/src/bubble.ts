@@ -1,5 +1,5 @@
 // The entry `@mark1russell7/visuals/bubble`: a clear ball that holds a scene of its own, as plain data. It imports no three.js.
-export { BUBBLE_FILL, BUBBLE_FLOOR, FLIGHT_TIME, bubbleSpace, flightPlace, innerPlace, innerPoint, outerPlace, outerPoint, type BubbleSpace } from "./bubble/fit.ts";
+export { BUBBLE_FILL, BUBBLE_FLOOR, FLIGHT_TIME, bubbleSpace, flightPlace, innerPoint, outerPlace, outerPoint, type BubbleSpace } from "./bubble/fit.ts";
 export { BUBBLE_LEAST, BUBBLE_MOST, BUBBLE_THRESHOLDS, bubbleSize, liveBubbles, type LiveLimits } from "./bubble/level.ts";
 export {
   BUBBLE_FAULT_CODES,

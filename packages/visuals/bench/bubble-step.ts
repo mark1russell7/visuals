@@ -1,6 +1,6 @@
 /**
  * The speed gate of the bubbles (refer to `bubble-step-gate.ts`). A timed run on a shared computer tells nothing, so it is for a job of CI.
- * The patch `notes/bubble-speed.patch` adds that job. Before the workflow has the patch, no job starts this gate.
+ * The patch `notes/bubble-ci.patch` adds that job. Before the workflow has the patch, no job starts this gate.
  *
  * Usage: `node packages/visuals/bench/bubble-step.ts --base <commit> --dir <new folder> [--rounds 8]`
  */

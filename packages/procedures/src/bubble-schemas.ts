@@ -2,8 +2,11 @@
 import { readTrail, type BubbleFaultCode, type BubbleRef } from "@mark1russell7/visuals/bubble";
 import * as z from "zod";
 
-/** The largest number of the scenes, of the bubbles of one scene and of the levels of a trail in one call. */
+/** The largest number of the scenes and of the bubbles of one scene in one call. */
 export const BUBBLE_MAX = 10_000;
+
+/** The largest number of the levels of a path in one call. The output has the path of each open level, so a longer path gives too much text. */
+export const TRAIL_MAX = 100;
 
 const refSchema: z.ZodType<BubbleRef> = z.object({ kind: z.string(), id: z.string() }).strict();
 
@@ -38,7 +41,7 @@ export const bubbleTrailInputSchema: z.ZodType<BubbleTrailInput> = z
     scenes: z.array(z.object({ kind: z.string(), id: z.string(), bubbles: z.array(z.object({ record: z.string(), label: z.string(), content: refSchema }).strict()).max(BUBBLE_MAX).optional() }).strict()).max(BUBBLE_MAX),
     path: z
       .string()
-      .refine((text) => (readTrail(text)?.length ?? Infinity) <= BUBBLE_MAX, { message: "The path is not the text of a trail" })
+      .refine((text) => (readTrail(text)?.length ?? Infinity) <= TRAIL_MAX, { message: `The path is not the text of a trail with ${String(TRAIL_MAX)} levels or fewer` })
       .optional(),
     back: z.number().int().nonnegative().optional(),
     open: z.string().optional(),

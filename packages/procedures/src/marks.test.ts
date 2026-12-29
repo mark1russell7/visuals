@@ -3,7 +3,7 @@ import { captureTelemetry } from "@mark1russell7/rigor-testkit/otel";
 import { cubeForms, type LinkMark, type PointMark } from "@mark1russell7/visuals/marks";
 import { Client, createRegistry, LocalTransport, pathToMethod } from "@procedures/client";
 import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
-import { chartsModule, CHARTS_METRICS, CHARTS_SCOPE, type MarksCubesOutput } from "./index.ts";
+import { chartsModule, CHARTS_METRICS, CHARTS_SCOPE, CUBES_MAX, type MarksCubesOutput } from "./index.ts";
 
 const SECRET = "Private name 7f3c";
 const capture = captureTelemetry();
@@ -32,6 +32,14 @@ it("gives the cubes of cubeForms, with the record and the label of each mark", a
 
 it.each([{}, { marks: [{ type: "meter" }] }, { marks: [], size: 0 }, { marks: [], most: 0 }])("refuses an input of a wrong form", async (input) => {
   await expect(call(input)).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
+});
+
+it("refuses edges that can have more cubes than one call gives, and takes the same edges with a smaller limit", async () => {
+  const marks = Array.from({ length: 60 }, (_none, at) => ({ ...link("a", "b"), record: `edge-${String(at)}` }));
+  const most = Math.ceil(CUBES_MAX / marks.length) + 1;
+  await expect(call({ marks, edge: 0.00001, most })).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
+  const { forms } = await call({ marks, edge: 0.00001, most: 10 });
+  expect(forms.reduce((count, { cubes }) => count + cubes.length, 0)).toBe(600);
 });
 
 it("gives one span, the metrics and one log record, with counts and no name", async () => {

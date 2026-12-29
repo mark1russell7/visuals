@@ -3,7 +3,7 @@ import { seedOf } from "@mark1russell7/rigor-generators";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { cameraPosition, type Place } from "../view.ts";
-import { BUBBLE_FILL, BUBBLE_FLOOR, bubbleSpace, flightPlace, innerPlace, innerPoint, outerPlace, outerPoint } from "./fit.ts";
+import { BUBBLE_FILL, BUBBLE_FLOOR, bubbleSpace, flightPlace, innerPoint, outerPlace, outerPoint, sameEye } from "./fit.ts";
 import { bubbleAbove, bubbleAlong } from "./model.ts";
 
 const RUNS = { seed: seedOf("bubble/fit"), numRuns: 300 } as const;
@@ -13,6 +13,19 @@ const cornersArb = fc.array(pointArb, { minLength: 2, maxLength: 12 }).filter((p
 const ballArb = fc.record({ center: pointArb, radius: number(0.1, 50) });
 const placeArb: fc.Arbitrary<Place> = fc.record({ target: pointArb, polar: number(0.01, 3), azimuth: number(-3, 3), distance: number(0.01, 500) });
 const near = (a: Point3, b: Point3, size = 1): void => expect(distance3(a, b)).toBeLessThan(1e-6 * Math.max(size, 1));
+
+describe("sameEye", () => {
+  it("keeps the camera and its angles at each distance to the target", () => {
+    fc.assert(
+      fc.property(placeArb, number(0.01, 500), (place, distance) => {
+        const next = sameEye(place, distance);
+        expect([next.distance, next.polar, next.azimuth]).toEqual([distance, place.polar, place.azimuth]);
+        near(cameraPosition(next.target, next, next.distance), cameraPosition(place.target, place, place.distance), 1e3);
+      }),
+      RUNS,
+    );
+  });
+});
 
 describe("bubbleSpace", () => {
   it("puts each point of the content in the glass and not below the floor", () => {
@@ -45,13 +58,11 @@ describe("bubbleSpace", () => {
     expect(bubbleSpace({ corners: [], center: { x: 1, y: 1, z: 1 } }, { center: { x: 0, y: 0, z: 0 }, radius: 3 })).toMatchObject({ scale: 3, radius: 1, floor: 1 });
   });
 
-  it("reads back each point and each place, and has the camera at the same point in the two spaces", () => {
+  it("reads back each point, and has the camera at the same point in the two spaces", () => {
     fc.assert(
       fc.property(cornersArb, ballArb, placeArb, (corners, ball, place) => {
         const space = bubbleSpace({ corners, center: corners[0]! }, ball);
         near(innerPoint(space, outerPoint(space, place.target)), place.target, 1e3);
-        const back = innerPlace(space, outerPlace(space, place));
-        expect(back.distance).toBeCloseTo(place.distance, 6);
         const eye = cameraPosition(place.target, place, place.distance);
         const outer = outerPlace(space, place);
         near(outerPoint(space, eye), cameraPosition(outer.target, outer, outer.distance), 1e3);

@@ -1,6 +1,9 @@
-import { addPoints3, scalePoint3, type Point3 } from "@mark1russell7/layout-contract";
+import { addPoints3, dot3, scalePoint3, subtractPoints3, type Point3 } from "@mark1russell7/layout-contract";
 import type { LinkMark, Mark, PointMark, RunMark } from "./mark.ts";
 import { pathPart, pathStarts, pointBetween3 } from "./path.ts";
+
+/** The largest count of the cubes of one edge when the options give none. */
+export const CUBES_MOST = 48;
 
 /** The options of the cube form of marks. */
 export interface CubeOptions {
@@ -10,7 +13,7 @@ export interface CubeOptions {
   readonly edge?: number | undefined;
   /** The space between two cubes of an edge, as a part of their side. The default is 1. */
   readonly gap?: number | undefined;
-  /** The largest count of the cubes of one edge. A longer edge has more space between its cubes. The default is 48. */
+  /** The largest count of the cubes of one edge. A longer edge has more space between its cubes. The default is `CUBES_MOST`. */
   readonly most?: number | undefined;
 }
 
@@ -34,15 +37,13 @@ export interface CubeForm {
 }
 
 const UP: Point3 = { x: 0, y: 1, z: 0 };
-const less = (a: Point3, b: Point3): Point3 => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
-const dot = (a: Point3, b: Point3): number => a.x * b.x + a.y * b.y + a.z * b.z;
 /** This function gives a vector with the length 1, or `undefined` for a vector with no direction. */
 function unit(vector: Point3): Point3 | undefined {
   const length = Math.hypot(vector.x, vector.y, vector.z);
   return length > 1e-12 && Number.isFinite(length) ? scalePoint3(vector, 1 / length) : undefined;
 }
 /** This function gives the part of a vector that has a right angle to a unit vector, with the length 1. */
-const across = (vector: Point3, to: Point3): Point3 | undefined => unit(less(vector, scalePoint3(to, dot(vector, to))));
+const across = (vector: Point3, to: Point3): Point3 | undefined => unit(subtractPoints3(vector, scalePoint3(to, dot3(vector, to))));
 
 /** This function gives a cube with a direction. A direction that is the same as `up` gives a different axis. */
 function cubeAt(center: Point3, side: number, up: Point3, direction: Point3): Cube {
@@ -55,7 +56,7 @@ function cubeAt(center: Point3, side: number, up: Point3, direction: Point3): Cu
 export function cubesAlong(path: readonly Point3[], side: number, options: Pick<CubeOptions, "gap" | "most"> & { readonly up?: Point3 | undefined } = {}): readonly Cube[] {
   const [first] = path;
   if (first === undefined || !(side > 0)) return [];
-  const { gap = 1, most = 48, up = UP } = options;
+  const { gap = 1, most = CUBES_MOST, up = UP } = options;
   const starts = pathStarts(path);
   const length = starts[starts.length - 1]!;
   const count = Math.max(Math.min(Math.floor(length / (side * (1 + Math.max(gap, 0)))), Math.floor(most)), 1);
@@ -63,7 +64,7 @@ export function cubesAlong(path: readonly Point3[], side: number, options: Pick<
     const { segment, part } = pathPart(starts, ((at + 0.5) * length) / count);
     const from = path[segment]!;
     const to = path[segment + 1] ?? from;
-    return cubeAt(pointBetween3(from, to, part), side, up, less(to, from));
+    return cubeAt(pointBetween3(from, to, part), side, up, subtractPoints3(to, from));
   });
 }
 
@@ -116,7 +117,7 @@ export function cubeForms(marks: readonly Mark[], options: CubeOptions = {}): re
     if (mark.type !== "link") return [];
     const [from, to] = [nodes.get(mark.from.record), nodes.get(mark.to.record)];
     const [start, end] = [from?.center ?? mark.from.at, to?.center ?? mark.to.at];
-    const way = less(end, start);
+    const way = subtractPoints3(end, start);
     const length = Math.hypot(way.x, way.y, way.z);
     // The row starts and ends at the sides of the two cubes. Two cubes that touch have one cube of the edge between them.
     const [near, far] = [(from?.side ?? 0) / 2, length - (to?.side ?? 0) / 2];

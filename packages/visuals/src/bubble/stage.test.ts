@@ -9,6 +9,7 @@ import { FLIGHT_TIME, bubbleSpace, outerPoint } from "./fit.ts";
 import { createBubbleStage, type BubbleStage, type BubbleStageOptions } from "./stage.ts";
 import { BUBBLE_FAULT_MESSAGE, BUBBLE_METRICS, BUBBLE_SPAN } from "./telemetry.ts";
 import type { BubbleTrail } from "./trail.ts";
+import { bubbleAlong } from "./model.ts";
 
 const capture = captureTelemetry();
 let unregister: () => void = () => undefined;
@@ -217,6 +218,81 @@ describe("the flight", () => {
     expect(bubbles.trail()).toEqual(["object"]);
     expect(bubbles.go(["nothing"])).toBe(false);
     expect(bubbles.trail()).toEqual(["object"]);
+    bubbles.dispose();
+  });
+
+  it("goes back to the place in each scene when the stage starts in a bubble", () => {
+    const { bubbles, page } = open(undefined, { trail: ["orders"] });
+    const { canvas } = bubbles.stage;
+    bubbles.stage.setView(() => ({ target: { x: 2, y: 1, z: 0 }, polar: 1.2, azimuth: 0.3, distance: 9 }), false);
+    page.frame(3);
+    const start = bubbles.stage.place();
+    bubbles.open("check");
+    page.frame(FLIGHT_FRAMES);
+    expect(bubbles.trail()).toEqual(["orders", "check"]);
+    send(canvas, "keydown", { key: "Escape" });
+    page.frame(FLIGHT_FRAMES);
+    expect(bubbles.stage.place().distance).toBeCloseTo(start.distance, 6);
+    // The person was never in the plan, so the way back ends at its first view.
+    send(canvas, "keydown", { key: "Escape" });
+    page.frame(FLIGHT_FRAMES);
+    expect(bubbles.trail()).toEqual([]);
+    const [end, home] = [bubbles.stage.place(), open().bubbles.stage.place()];
+    expect([end.distance, end.target.x, end.target.y]).toEqual([home.distance, home.target.x, home.target.y].map((value) => expect.closeTo(value, 6)));
+    bubbles.dispose();
+  });
+
+  it("stays at the place in the scene around a bubble whose scene fails during the flight", () => {
+    const check = { names: ["read"], broken: false };
+    const { bubbles, page, faults } = open(new Docs({ ...DOCS, check }), { trail: ["orders"] });
+    const start = bubbles.stage.place();
+    bubbles.open("check");
+    page.frame(12);
+    check.broken = true;
+    page.frame(FLIGHT_FRAMES);
+    expect([bubbles.trail(), faults]).toEqual([["orders"], ["check: failed"]]);
+    expect(bubbles.stage.place().distance).toBeCloseTo(start.distance, 6);
+    bubbles.dispose();
+  });
+
+  it("shows all of a document that gets larger after the flight", async () => {
+    const wide: Doc = { names: ["pay", "ship", "return", "refund", "close", "file", "store", "send"] };
+    const { bubbles, page, docs } = open();
+    bubbles.open("orders");
+    page.frame(FLIGHT_FRAMES);
+    docs.set("orders", wide);
+    await Promise.resolve();
+    page.frame(2);
+    const seen = bubbles.stage.place();
+    const wanted = open(new Docs({ ...DOCS, orders: wide }), { trail: ["orders"] }).bubbles.stage.place();
+    expect(seen.distance).toBeCloseTo(wanted.distance, 6);
+    expect(seen.target.x).toBeCloseTo(wanted.target.x, 6);
+    bubbles.dispose();
+  });
+
+  it("starts the flight back at the same picture for a person who is very near a record", () => {
+    const { bubbles, page, docs } = open(undefined, { trail: ["orders"] });
+    bubbles.stage.setView(() => ({ target: { x: 2, y: 0.5, z: 0 }, polar: 1.2, azimuth: 0.2, distance: 0.01 }), false);
+    page.frame(3);
+    const place = bubbles.stage.place();
+    const point = new Vector3(2.1, 0.55, 0);
+    const before = point.clone().project(docs.of("orders").camera!);
+    bubbles.back();
+    // The first picture of the flight is one step on the way.
+    page.frame();
+    const after = point.clone().project(docs.of("orders").camera!);
+    expect(place.distance).toBeLessThan(3);
+    expect(Math.hypot(after.x - before.x, after.y - before.y)).toBeLessThan(0.05);
+    bubbles.dispose();
+  });
+
+  it("opens a bubble on an edge with a tap on its glass", () => {
+    const edge = [{ x: 0, y: 2, z: 0 }, { x: 6, y: 2, z: 0 }];
+    const docs = new Docs({ plan: { names: ["a", "b", "c", "d"], bubbles: [{ ...ballOf("step", 0, 1), center: bubbleAlong(edge)! }] }, step: { names: ["x"] } });
+    const { bubbles, page } = open(docs);
+    tap(bubbles.stage.canvas, pixelOf(docs.of("plan").camera!, { x: 3, y: 2.9, z: 0 }));
+    page.frame(FLIGHT_FRAMES);
+    expect(bubbles.trail()).toEqual(["step"]);
     bubbles.dispose();
   });
 

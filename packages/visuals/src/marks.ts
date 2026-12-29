@@ -1,7 +1,7 @@
 // The entry `@mark1russell7/visuals/marks`: the marks that a viewer draws, as plain data. It imports no three.js.
 export { ARC_SHAPES, ARC_STYLES, arcBeams, arcPoints, type ArcBeam, type ArcOptions, type ArcShape, type ArcStyle } from "./marks/arcs.ts";
 export { DIRECTION_TOLERANCE, MARK_FAULT_CODES, checkMarks, type MarkFault, type MarkFaultCode } from "./marks/check.ts";
-export { cubeForms, cubesAlong, type Cube, type CubeForm, type CubeOptions } from "./marks/cubes.ts";
+export { CUBES_MOST, cubeForms, cubesAlong, type Cube, type CubeForm, type CubeOptions } from "./marks/cubes.ts";
 export { LEVELS, LEVEL_SHAPES, SHAPE_OUTLINES, levelRank, levelShape, shapeRing, type Level, type LevelShape, type ShapeOutline } from "./marks/levels.ts";
 export {
   MARK_TYPES,

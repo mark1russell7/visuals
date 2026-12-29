@@ -5,7 +5,7 @@ import { backBubble, readTrail, trailText } from "@mark1russell7/visuals/bubble"
 import { Client, createRegistry, LocalTransport, pathToMethod } from "@procedures/client";
 import fc from "fast-check";
 import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
-import { chartsModule, CHARTS_METRICS, CHARTS_SCOPE, type BubbleTrailOutput } from "./index.ts";
+import { chartsModule, CHARTS_METRICS, CHARTS_SCOPE, TRAIL_MAX, type BubbleTrailOutput } from "./index.ts";
 
 const SECRET = "Private name 7f3c";
 const capture = captureTelemetry();
@@ -58,6 +58,12 @@ it("stays at the last scene that is there, and tells the fault", async () => {
   expect(await call({ root, scenes, open: "lost" })).toMatchObject({ path: "", scene: root, fault: { code: "no-scene" } });
   expect(await call({ root, scenes, path: "/orders/none/check" })).toMatchObject({ path: "/orders", scene: ref("orders"), fault: { code: "unknown-bubble" } });
   expect(await call({ root: ref("x", "film"), scenes })).toMatchObject({ path: "", bubbles: [], fault: { code: "unknown-kind" } });
+});
+
+it("takes a path with the largest number of levels, and refuses one level more", async () => {
+  const pathOf = (levels: number): string => trailText(Array.from({ length: levels }, (_none, at) => ["orders", "check", "plan"][at % 3]!));
+  expect((await call({ root, scenes, path: pathOf(TRAIL_MAX) })).open).toHaveLength(TRAIL_MAX);
+  await expect(call({ root, scenes, path: pathOf(TRAIL_MAX + 1) })).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
 });
 
 it.each([{ root }, { root, scenes, path: "orders" }, { root, scenes, path: "/a%20b" }, { root, scenes, back: -1 }, { root, scenes: [{ kind: "graph" }] }])("refuses an input of a wrong form", async (input) => {

@@ -3,7 +3,7 @@ import { createStage, type Stage, type StageContent, type StageOptions } from ".
 import { stackContents } from "../stage/stack.ts";
 import type { Place } from "../view.ts";
 import { BUBBLE_HOME, createBubbles, type BubbleContent, type BubblePick, type BubbleScene, type BubbleTheme } from "./content.ts";
-import { FLIGHT_TIME, flightPlace, outerPlace, type BubbleSpace } from "./fit.ts";
+import { FLIGHT_TIME, flightPlace, outerPlace, sameEye, type BubbleSpace } from "./fit.ts";
 import { createGlass } from "./glass.ts";
 import type { LiveLimits } from "./level.ts";
 import { findScene, type Bubble, type BubbleFault, type BubbleRef, type BubbleSources } from "./model.ts";
@@ -133,8 +133,8 @@ export function createBubbleStage<P, T extends BubbleTheme = BubbleTheme>(contai
   let levels: readonly Level<P, T>[] = [{ record: "", label: rootLabel, content: root, space: undefined }];
   let disposed = false;
   let hovered: BubblePick<P> | undefined;
-  /** The place of the camera in each scene before the flight into its bubble, from the first scene. */
-  let places: readonly Place[] = [];
+  /** The place of the camera in each scene before the flight into its bubble, from the first scene. A scene that opened with no flight has none. */
+  let places: readonly (Place | undefined)[] = [];
   /** The trail at the end of the flight that goes on. */
   let goal: { readonly trail: BubbleTrail; readonly end: (end: BubbleEnd, depth: number) => void } | undefined;
 
@@ -215,13 +215,14 @@ export function createBubbleStage<P, T extends BubbleTheme = BubbleTheme>(contai
   const flyIn = (next: Level<P, T>, onStop: () => void): void => {
     const depth = levels.length;
     const space = next.space!;
-    places = [...places.slice(0, levels.length - 1), stage.place()];
+    places = [...levels.slice(1).map((_level, at) => places[at]), stage.place()];
     const home = homeOf(next);
     // Before the end of the flight, the view is a place in the scene around the bubble. After it, the view is the same place in the scene in the bubble.
     stage.flyTo(
       (frame) => {
-        const place = home({ ...frame, extent: next.content.extent });
-        return levels.length === depth ? outerPlace(space, place) : place;
+        if (levels.length === depth) return outerPlace(space, home({ ...frame, extent: next.content.extent }));
+        // The document can change after the flight, so the view uses the scene that is open.
+        return homeOf(here())({ ...frame, extent: here().content.extent });
       },
       {
         time: FLIGHT_TIME,
@@ -247,6 +248,9 @@ export function createBubbleStage<P, T extends BubbleTheme = BubbleTheme>(contai
     const back = places[levels.length - 2];
     show(levels.slice(0, -1));
     stage.setView(() => start, false);
+    // The limits of the scene around the bubble can hold the camera farther away. A target that is farther gives the same picture.
+    const { distance } = stage.place();
+    if (distance > start.distance) stage.setView(() => sameEye(start, distance), false);
     stage.flyTo(back === undefined ? homeOf(here()) : () => back, { time: FLIGHT_TIME, path: flightPlace, onEnd: arrive, onStop });
   };
   /** This function starts the next flight on the way to a trail. It gives false if a bubble on the way has no scene any more. */

@@ -1,6 +1,6 @@
 import type { Point3 } from "@mark1russell7/layout-contract";
 import type { StageExtent } from "../extent.ts";
-import { turnBetween, type Place } from "../view.ts";
+import { cameraPosition, turnBetween, type Place } from "../view.ts";
 
 /** The height of the floor of a bubble below its center, as a part of the radius. */
 export const BUBBLE_FLOOR = 0.45;
@@ -83,9 +83,12 @@ export function outerPlace(space: BubbleSpace, place: Place): Place {
   return { ...place, target: outerPoint(space, place.target), distance: place.distance * space.scale };
 }
 
-/** This function gives the place of a camera of the outer scene as a place in the inner scene. */
-export function innerPlace(space: BubbleSpace, place: Place): Place {
-  return { ...place, target: innerPoint(space, place.target), distance: place.distance / space.scale };
+/** This function gives the place of the same camera with a different distance to its target. The target moves along the sight line, so the picture stays the same. */
+export function sameEye(place: Place, distance: number): Place {
+  const eye = cameraPosition(place.target, place, place.distance);
+  const part = place.distance > 0 ? 1 - distance / place.distance : 0;
+  const { x, y, z } = place.target;
+  return { ...place, target: { x: x + (eye.x - x) * part, y: y + (eye.y - y) * part, z: z + (eye.z - z) * part }, distance };
 }
 
 /** The time of the flight into a bubble and of the flight back, in milliseconds. */

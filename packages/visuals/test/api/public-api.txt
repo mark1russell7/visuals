@@ -208,6 +208,7 @@ type ArcBeam: ./marks#ArcBeam
 type ArcOptions: ./marks#ArcOptions
 type ArcShape: ./marks#ArcShape
 type ArcStyle: ./marks#ArcStyle
+CUBES_MOST: ./marks#CUBES_MOST
 type Cube: ./marks#Cube
 type CubeForm: ./marks#CubeForm
 type CubeOptions: ./marks#CubeOptions
@@ -322,7 +323,6 @@ bubbleSize: ./bubble#bubbleSize
 bubbleSpace: ./bubble#bubbleSpace
 findScene: ./bubble#findScene
 flightPlace: ./bubble#flightPlace
-innerPlace: ./bubble#innerPlace
 innerPoint: ./bubble#innerPoint
 liveBubbles: ./bubble#liveBubbles
 openBubble: ./bubble#openBubble
@@ -3924,9 +3924,6 @@ export declare function findScene<S>(sources: BubbleSources<S>, ref: BubbleRef):
 
 ### ./bubble#flightPlace
 export declare function flightPlace(from: Place, to: Place, part: number): Place;
-
-### ./bubble#innerPlace
-export declare function innerPlace(space: BubbleSpace, place: Place): Place;
 
 ### ./bubble#innerPoint
 export declare function innerPoint({ scale, inner, outer }: BubbleSpace, point: Point3): Point3;
@@ -19536,6 +19533,9 @@ export interface ArcShape {
 
 ### ./marks#ArcStyle
 export type ArcStyle = (typeof ARC_STYLES)[number];
+
+### ./marks#CUBES_MOST
+export declare const CUBES_MOST = 48;
 
 ### ./marks#Cube
 export interface Cube {

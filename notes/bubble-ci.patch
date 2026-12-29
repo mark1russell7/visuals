@@ -103,3 +103,59 @@ index 03f8ca6..dc6f8dc 100644
          run: |
            echo "$NEEDS" | jq -r 'to_entries[] | "\(.key) \(.value.result)"' > results
            cat results
+diff --git a/.github/workflows/mutation.yml b/.github/workflows/mutation.yml
+index 8c0a5e1..938e21c 100644
+--- a/.github/workflows/mutation.yml
++++ b/.github/workflows/mutation.yml
+@@ -16,8 +16,8 @@ concurrency:
+   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+ 
+ env:
+-  # The plan job and one job for each of the 7 parts of the charts, then the gate job.
+-  STATED_JOBS: 9
++  # The plan job and one job for each of the 10 parts of the lane, then the gate job.
++  STATED_JOBS: 12
+   STATED_JOB_MINUTES: 360
+   STATED_REASON: one runner for each part of the charts of visuals
+ 
+diff --git a/mutation.json b/mutation.json
+index 5c0890a..1d3aa3f 100644
+--- a/mutation.json
++++ b/mutation.json
+@@ -8,6 +8,11 @@
+         "src/graph/rhythm-*.ts",
+         "src/colors/**/*.ts",
+         "src/dom/**/*.ts",
++        "src/bubble/fit.ts",
++        "src/bubble/level.ts",
++        "src/bubble/model.ts",
++        "src/bubble/trail.ts",
++        "src/marks/cubes.ts",
+         "!src/colors/**/*.test.ts",
+         "!src/dom/**/*.test.ts",
+         "!src/charts/**/*.test.ts",
+@@ -46,6 +51,7 @@
+         "scheduler": ["src/charts/dag-*.ts", "src/charts/lenses-*.ts", "src/charts/rollout-*.ts", "src/charts/stepper-*.ts"],
+         "graph": ["src/charts/graph-*.ts", "src/graph/rhythm-*.ts"],
+         "page": ["src/colors/*.ts", "src/dom/*.ts"],
++        "bubbles": ["src/bubble/fit.ts", "src/bubble/level.ts", "src/bubble/model.ts", "src/bubble/trail.ts", "src/marks/cubes.ts"],
+         "shared": [
+           "src/charts/axis.ts",
+           "src/charts/axis-title.ts",
+diff --git a/packages/visuals/vitest.mutation.config.ts b/packages/visuals/vitest.mutation.config.ts
+index f4e11cb..399a4eb 100644
+--- a/packages/visuals/vitest.mutation.config.ts
++++ b/packages/visuals/vitest.mutation.config.ts
+@@ -1,10 +1,10 @@
+ import { defineConfig } from "vitest/config";
+ 
+-// The Vitest config of the mutation lane (mutation.json at the root of the repository). It starts the tests of the charts, of the beats of a graph, of the colors of a sheet and of the elements of a page, because the lane mutates only them.
++// The Vitest config of the mutation lane (mutation.json at the root of the repository). It starts the tests of the charts, of the beats of a graph, of the colors of a sheet, of the elements of a page and of the maths of the bubbles and the cubes, because the lane mutates only them.
+ // The contract test of the catalog is also here: it mounts each chart from its record. It also mounts the scenes, which import their style sheets as text.
+ export default defineConfig({
+   test: {
+-    include: ["src/charts/**/*.test.ts", "src/graph/rhythm-*.test.ts", "src/colors/**/*.test.ts", "src/dom/**/*.test.ts", "src/catalog.test.ts"],
++    include: ["src/charts/**/*.test.ts", "src/graph/rhythm-*.test.ts", "src/colors/**/*.test.ts", "src/dom/**/*.test.ts", "src/bubble/{fit,level,trail}.test.ts", "src/marks/cubes.test.ts", "src/catalog.test.ts"],
+     css: { include: [/styles\/(scrubber|labels|floor|scenes)\.css/] },
+   },
+ });
