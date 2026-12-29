@@ -40,6 +40,8 @@
     "./globe-still": "./src/globe-still.ts",
     "./marks": "./src/marks.ts",
     "./markers": "./src/markers.ts",
+    "./bubble": "./src/bubble.ts",
+    "./bubble-stage": "./src/bubble-stage.ts",
     "./capacity": "./src/capacity.ts",
     "./capacity-stage": "./src/capacity-stage.ts",
     "./scrubber": "./src/scrubber.ts",
@@ -207,6 +209,16 @@
         "types": "./build/markers.d.ts",
         "import": "./build/markers.js",
         "default": "./build/markers.js"
+      },
+      "./bubble": {
+        "types": "./build/bubble.d.ts",
+        "import": "./build/bubble.js",
+        "default": "./build/bubble.js"
+      },
+      "./bubble-stage": {
+        "types": "./build/bubble-stage.d.ts",
+        "import": "./build/bubble-stage.js",
+        "default": "./build/bubble-stage.js"
       },
       "./capacity": {
         "types": "./build/capacity.d.ts",

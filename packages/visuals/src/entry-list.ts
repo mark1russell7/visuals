@@ -27,6 +27,8 @@ export const ENTRY_PARTS: Readonly<Record<string, string>> = {
   "./capacity": "the data and the maths of scene.capacity",
   "./zoom": "the levels of a nest and their flat picture: a page gives it the boxes as functions and objects, which no row has",
   "./zoom-stage": "the same levels on a stage of the page",
+  "./bubble": "the way into a bubble and back as data: a page gives it the sources of its scenes, which no row has",
+  "./bubble-stage": "clear balls on a stage, each with a live scene: a page gives it the sources of its scenes, which no row has",
   "./waves-stage": "the live signals of the marks of a stage: a layer that a page puts on top of its own stage. The same signals in a page are chart.waves",
   "./tour": "the stops of a tour: a page gives it a function that moves the picture of the page, which no row has",
   "./graph/canvas": "the camera and the gestures of a canvas: a page gives it its own elements, which no row has",

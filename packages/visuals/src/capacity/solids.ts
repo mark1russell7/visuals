@@ -1,5 +1,6 @@
-import { addPoints3, cross3, distance3, dot3, length3, scalePoint3, subtractPoints3, type Point3 } from "@mark1russell7/layout-contract";
+import { addPoints3, cross3, distance3, scalePoint3, subtractPoints3, type Point3 } from "@mark1russell7/layout-contract";
 import { fitView, type StageExtent, type StageView } from "../extent.ts";
+import { axesAlong } from "../marks/axes.ts";
 import type { PointMark } from "../marks/mark.ts";
 import type { ViewAngles } from "../view.ts";
 import { facePoint, faceUp, type BeltMark, type BlockMark, type CapacityMark, type CapacityState, type DialMark, type SlotsMark } from "./mark.ts";
@@ -57,25 +58,6 @@ const DIAL_THICK = 0.06;
 const BELT = { thick: 0.08, item: 0.62 } as const;
 /** The side of a pulse and the length of an arrow, as parts of the width of a beam. */
 const BEAM = { pulse: 2.2, arrow: 3 } as const;
-
-/** This function gives a unit vector in the direction of a vector, or `undefined` for a vector with no length. */
-function unit(vector: Point3): Point3 | undefined {
-  const length = length3(vector);
-  return length > 1e-9 ? scalePoint3(vector, 1 / length) : undefined;
-}
-
-/**
- * This function gives the axes of a solid along a direction: the direction, the side and the direction out.
- * The direction out is as near to `out` as possible. A direction parallel to `out` gets a different direction out.
- */
-export function axesAlong(along: Point3, out: Point3): readonly [Point3, Point3, Point3] {
-  const x = unit(along) ?? { x: 1, y: 0, z: 0 };
-  for (const hint of [out, { x: 0, y: 1, z: 0 }, { x: 1, y: 0, z: 0 }]) {
-    const z = unit(subtractPoints3(hint, scalePoint3(x, dot3(hint, x))));
-    if (z !== undefined) return [x, cross3(z, x), z];
-  }
-  return [x, { x: 0, y: 1, z: 0 }, { x: 0, y: 0, z: 1 }];
-}
 
 /** This function gives the axes of the face of a mark: to the right, up and out. */
 const faceAxes = (mark: BlockMark | SlotsMark | DialMark): readonly [Point3, Point3, Point3] => [mark.across, faceUp(mark), mark.frame.out];

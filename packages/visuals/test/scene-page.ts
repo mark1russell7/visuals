@@ -180,6 +180,7 @@ export class ScenePage {
   readonly host: SceneElement;
   /** The active observers of the size and of the screen. */
   readonly observers: Set<object> = new Set();
+  readonly #sizes = new Map<object, () => void>();
   scheme: "light" | "dark" = "light";
   now = 0;
   #frames = new Map<number, (now: number) => void>();
@@ -200,11 +201,17 @@ export class ScenePage {
     };
     const cancelAnimationFrame = (id: number): void => void page.#frames.delete(id);
     class ResizeObserver {
+      readonly report: () => void;
+      constructor(report: () => void) {
+        this.report = report;
+      }
       observe(): void {
         page.observers.add(this);
+        page.#sizes.set(this, this.report);
       }
       disconnect(): void {
         page.observers.delete(this);
+        page.#sizes.delete(this);
       }
       unobserve(): void {
         page.observers.delete(this);
@@ -291,6 +298,11 @@ export class ScenePage {
   /** This function puts each watched element on the screen or off the screen. */
   screen(on: boolean): void {
     for (const { report } of [...this.#screens.values()]) report([{ isIntersecting: on }]);
+  }
+  /** This function gives the host a new width, and tells each observer of the size. */
+  resize(width: number): void {
+    this.host.clientWidth = width;
+    for (const report of [...this.#sizes.values()]) report();
   }
   /** The first element with a class below the host. */
   find(name: string): SceneElement {

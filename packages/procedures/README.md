@@ -24,6 +24,7 @@ The data of the charts of `@mark1russell7/visuals` as procedures of `@procedures
 | `charts.window` | `{ shape, data, window, times? }` | The data with only the rows in the window of time, the count of these rows, the count of all rows, and the faults. | `rowsInWindow` of `/charts/timeline` |
 | `charts.workGraph` | `{ data, direction?, colors?, view? }` | The tasks that wait for each task of a graph, a text, a table with the most wanted task first, the picture as SVG and the faults. | `workGraphOf`, `workText`, `workTable` and `drawWorkGraph` of `/work-graph` |
 | `charts.edgeTower` | `{ data, open?, colors? }` | The edges between two places as one run, with the floor and the place of the window of each edge, a text, a table with the two ends of each edge, the picture as SVG and the faults. | `towerSceneOf`, `towerText`, `towerTable` and `drawTowers` of `/edge-tower` |
+| `bubble.trail` | `{ root, scenes, path?, back?, open? }` | The path after a step into a bubble or back, the open scene, the open bubbles, the bubbles that can open next, and the fault or `null`. | `readTrail`, `openBubble`, `backBubble`, `resolveTrail` and `trailText` of `/bubble` |
 | `camera.move` | `{ view?, steps, limits?, most? }` | The view of a camera after a list of moves, zooms and pinches, its CSS transform, and the count of the steps that changed it. | `panView`, `zoomView`, `pinchView` and `viewTransform` of `/graph` |
 | `capacity.check` | `{ marks }` | The faults of a list of capacity marks, each with its mark and its part. | `checkCapacity` of `/capacity` |
 | `capacity.text` | `{ marks, time? }` | The level, the values and one line of text of each mark, and the faults. | `capacityText` of `/capacity` |
@@ -33,6 +34,7 @@ The data of the charts of `@mark1russell7/visuals` as procedures of `@procedures
 | `graph.rhythm` | `{ boxes, routes, beats, loop? }` | The exact times of the beats of each box, the times that the two ends of each route share, one text and the faults. | `pictureRhythms`, `pictureRhythmText` and `checkPictureRhythms` of `/graph/rhythm` |
 | `lens.coverage` | `{ catalog, lenses }` | The count of the parts with a lens for each level, each part with no lens, and the faults of the catalog. | `lensCoverage` of `/lens` |
 | `lens.states` | `{ lanes, time }` | The state, the level and the text of each lane of a story at a time. | `laneAt` and `laneText` of `/lens` |
+| `marks.cubes` | `{ marks, size?, edge?, gap?, most? }` | The cube of each node, the row of cubes of each edge, and the place of each label. | `cubeForms` of `/marks` |
 | `tokens.check` | `{ tokens }` | The faults of a list of tokens that move along links. | `checkTokens` of `/marks` |
 | `tokens.place` | `{ tokens, time }` | The place and one line of text of each token at a time, and the faults. | `tokenPlace` of `/marks` and `tokenLine` of `/capacity` |
 | `tour.check` | `{ stops }` | The faults of the stops of a guided tour, each with its part. | `checkTour` of `/tour` |
@@ -72,7 +74,7 @@ const table = outputValue(await invokePath(path, { shape: "graph", data }, { reg
 
 ## Telemetry
 
-- Each call gets the span `charts.<name> model`, `camera.<name> model`, `capacity.<name> model`, `colors.<name> model`, `graph.<name> model`, `lens.<name> model`, `tokens.<name> model`, `tour.<name> model` or `zoom.<name> model`, inside the span of the call. It has the counts of the input and of the output.
+- Each call gets the span `charts.<name> model`, `bubble.<name> model`, `camera.<name> model`, `capacity.<name> model`, `colors.<name> model`, `graph.<name> model`, `lens.<name> model`, `marks.<name> model`, `tokens.<name> model`, `tour.<name> model` or `zoom.<name> model`, inside the span of the call. It has the counts of the input and of the output.
 - Each call gets a point of `visuals.charts.calls` and of `visuals.charts.call.duration`, in seconds. A failed call has the attribute `error.type`.
 - Each call gets a log record of otel-ts in the trace of the span.
 - No signal has a text of the data of a chart.

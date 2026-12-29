@@ -7,11 +7,15 @@
  * The procedure `graph.rhythm` does the same for the beats of a graph.
  * The procedures `tokens.check` and `tokens.place` do the same for the tokens that move along links.
  * The procedures `lens.coverage` and `lens.states` do the same for the lenses of a system.
+ * The procedure `bubble.trail` does the same for the way into a bubble and back.
+ * The procedure `marks.cubes` does the same for the cube form of nodes and edges.
  * The procedure `zoom.boxes` does the same for boxes that open at a zoom.
  * The procedure `tour.check` does the same for the stops of a guided tour.
  * The import registers nothing: a host gives `chartsModule` to its registry.
  */
 export { chartsModule, registerChartsProcedures } from "./module.ts";
+export { bubbleProcedures, bubbleTrail } from "./bubble.ts";
+export { BUBBLE_MAX, TRAIL_MAX, type BubbleEntry, type BubblePlace, type BubbleSceneEntry, type BubbleTrailInput, type BubbleTrailOutput } from "./bubble-schemas.ts";
 export { cameraMove, cameraProcedures } from "./camera.ts";
 export { CAMERA_MAX_STEPS, type CameraMoveInput, type CameraMoveOutput, type CameraPoint, type CameraStep } from "./camera-schemas.ts";
 export { capacityCheck, capacityPicture, capacityProcedures, capacityTexts } from "./capacity.ts";
@@ -36,6 +40,8 @@ export { graphProcedures, graphRhythm } from "./graph.ts";
 export { GRAPH_MAX, type GraphRhythmInput, type GraphRhythmOutput } from "./graph-schemas.ts";
 export { lensCoverageProcedure, lensProcedures, lensStates } from "./lens.ts";
 export { LENS_MAX, type LensCoverageInput, type LensState, type LensStatesInput, type LensStatesOutput } from "./lens-schemas.ts";
+export { marksCubes, marksProcedures } from "./marks.ts";
+export { CUBES_MAX, MARKS_MAX, type CubeMark, type MarkCubes, type MarksCubesInput, type MarksCubesOutput } from "./marks-schemas.ts";
 export { tokensCheck, tokensPlace, tokensProcedures } from "./tokens.ts";
 export { TOKENS_MAX, type TokensCheckInput, type TokensCheckOutput, type TokensPlaceInput, type TokensPlaceOutput, type TokenState } from "./tokens-schemas.ts";
 export { CHARTS_METRICS, CHARTS_SCOPE, PROCEDURE_ATTRIBUTE } from "./telemetry.ts";
