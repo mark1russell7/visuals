@@ -9,7 +9,7 @@ import { bubbleExtent, createBubbles, type BubbleContent, type BubblePick } from
 import { bubbleSpace } from "./fit.ts";
 import { GLASS_MARGIN } from "./glass.ts";
 import { BUBBLE_MOST, BUBBLE_THRESHOLDS } from "./level.ts";
-import type { Bubble } from "./model.ts";
+import type { SceneBubble } from "./model.ts";
 import { setPictureCamera } from "./pictures.ts";
 
 afterEach(() => {
@@ -33,7 +33,7 @@ interface Opened {
   readonly look: (size: number) => void;
 }
 
-function open(bubbles: readonly Bubble[] = [BALL], more: ConstructorParameters<typeof Docs>[0] = {}, width?: number): Opened {
+function open(bubbles: readonly SceneBubble[] = [BALL], more: ConstructorParameters<typeof Docs>[0] = {}, width?: number): Opened {
   const page = openPage(undefined, width);
   const docs = new Docs({ plan: { names: ["a"], bubbles }, orders: { names: ["pay", "ship"] }, ...more });
   const content = createBubbles(docs.scene("plan")!, { sources: { graph: docs } });
@@ -119,7 +119,7 @@ describe("the change between the live content and its picture", () => {
 
   it("has a limit for the count of live bubbles, and each scene and picture is there after some pictures", () => {
     const count = BUBBLE_MOST + 6;
-    const bubbles = Array.from({ length: count }, (_none, at): Bubble => ({ ...ballOf(`b${at}`, 0, 1, `d${at}`), center: { x: ((at % 7) - 3) * 0.4, y: 3 + (Math.floor(at / 7) - 0.5) * 0.4, z: 0 } }));
+    const bubbles = Array.from({ length: count }, (_none, at): SceneBubble => ({ ...ballOf(`b${at}`, 0, 1, `d${at}`), center: { x: ((at % 7) - 3) * 0.4, y: 3 + (Math.floor(at / 7) - 0.5) * 0.4, z: 0 } }));
     const { docs, look, stage, page } = open(bubbles, Object.fromEntries(bubbles.map((_bubble, at) => [`d${at}`, { names: ["x"] }])));
     look(200);
     page.frame(20);

@@ -107,6 +107,7 @@ type BudgetChange: ./three#BudgetChange
 type ComparedContent: ./three#ComparedContent
 type ComparedSide: ./three#ComparedSide
 FIELD_OF_VIEW: .#FIELD_OF_VIEW
+type FlyingStage: ./three#FlyingStage
 type FrameBudget: ./three#FrameBudget
 GHOST: ./three#GHOST
 LONG_FRAME: ./three#LONG_FRAME
@@ -302,7 +303,6 @@ BUBBLE_FLOOR: ./bubble#BUBBLE_FLOOR
 BUBBLE_LEAST: ./bubble#BUBBLE_LEAST
 BUBBLE_MOST: ./bubble#BUBBLE_MOST
 BUBBLE_THRESHOLDS: ./bubble#BUBBLE_THRESHOLDS
-type Bubble: ./bubble#Bubble
 type BubbleFault: ./bubble#BubbleFault
 type BubbleFaultCode: ./bubble#BubbleFaultCode
 type BubbleFound: ./bubble#BubbleFound
@@ -315,6 +315,7 @@ FLIGHT_TIME: ./bubble#FLIGHT_TIME
 type LiveLimits: ./bubble#LiveLimits
 NO_TRAIL: ./bubble#NO_TRAIL
 type ResolvedTrail: ./bubble#ResolvedTrail
+type SceneBubble: ./bubble#SceneBubble
 type TrailStep: ./bubble#TrailStep
 backBubble: ./bubble#backBubble
 bubbleAbove: ./bubble#bubbleAbove
@@ -3821,15 +3822,6 @@ export declare const BUBBLE_MOST = 8;
 ### ./bubble#BUBBLE_THRESHOLDS
 export declare const BUBBLE_THRESHOLDS: ZoomThresholds;
 
-### ./bubble#Bubble
-export interface Bubble {
-  readonly record: string;
-  readonly label: string;
-  readonly center: Point3;
-  readonly radius: number;
-  readonly content: BubbleRef;
-}
-
 ### ./bubble#BubbleFault
 export interface BubbleFault {
   readonly code: BubbleFaultCode;
@@ -3895,9 +3887,18 @@ export interface ResolvedTrail<S> {
   readonly fault?: BubbleFault | undefined;
 }
 
+### ./bubble#SceneBubble
+export interface SceneBubble {
+  readonly record: string;
+  readonly label: string;
+  readonly center: Point3;
+  readonly radius: number;
+  readonly content: BubbleRef;
+}
+
 ### ./bubble#TrailStep
 export interface TrailStep<S> {
-  readonly bubble: Bubble;
+  readonly bubble: SceneBubble;
   readonly scene: S;
 }
 
@@ -3944,7 +3945,7 @@ export declare function outerPoint({ scale, inner, outer }: BubbleSpace, point: 
 export declare function readTrail(text: string): BubbleTrail | undefined;
 
 ### ./bubble#resolveTrail
-export declare function resolveTrail<S>(root: S, trail: BubbleTrail, sources: BubbleSources<S>, bubblesOf: (scene: S) => readonly Bubble[]): ResolvedTrail<S>;
+export declare function resolveTrail<S>(root: S, trail: BubbleTrail, sources: BubbleSources<S>, bubblesOf: (scene: S) => readonly SceneBubble[]): ResolvedTrail<S>;
 
 ### ./bubble#sameTrail
 export declare function sameTrail(a: BubbleTrail, b: BubbleTrail): boolean;
@@ -3995,7 +3996,7 @@ interface BubbleContent<P, T extends BubbleTheme = BubbleTheme> extends StageCon
 ### ./bubble-stage#BubbleContentOptions
 interface BubbleContentOptions<P, T extends BubbleTheme = BubbleTheme> extends LiveLimits {
   readonly sources: BubbleSources<BubbleScene<P, T>>;
-  readonly onFault?: ((fault: BubbleFault, bubble: Bubble) => void) | undefined;
+  readonly onFault?: ((fault: BubbleFault, bubble: SceneBubble) => void) | undefined;
   readonly onChange?: ((ref: BubbleRef) => void) | undefined;
 }
 
@@ -4006,20 +4007,20 @@ type BubblePick<P> = {
   readonly trail: BubbleTrail;
 } | {
   readonly type: "bubble";
-  readonly bubble: Bubble;
+  readonly bubble: SceneBubble;
   readonly trail: BubbleTrail;
 };
 
 ### ./bubble-stage#BubbleScene
 interface BubbleScene<P, T extends BubbleTheme = BubbleTheme> {
   readonly content: StageContent<P, T>;
-  readonly bubbles?: readonly Bubble[] | undefined;
+  readonly bubbles?: readonly SceneBubble[] | undefined;
   readonly home?: StageView | undefined;
 }
 
 ### ./bubble-stage#BubbleStage
 interface BubbleStage<P, T extends BubbleTheme = BubbleTheme> {
-  readonly stage: Omit<Stage<BubblePick<P>, T>, "setContent" | "dispose">;
+  readonly stage: Omit<FlyingStage<BubblePick<P>, T>, "setContent" | "dispose">;
   trail(): BubbleTrail;
   open(record: string): boolean;
   back(levels?: number): void;
@@ -4039,7 +4040,7 @@ interface BubbleStageOptions<P, T extends BubbleTheme = BubbleTheme> extends Omi
   readonly onHover?: ((pick: P | undefined, trail: BubbleTrail) => void) | undefined;
   readonly onSelect?: ((pick: P | undefined, trail: BubbleTrail) => void) | undefined;
   readonly onTrail?: ((trail: BubbleTrail) => void) | undefined;
-  readonly onFault?: ((fault: BubbleFault, bubble: Bubble | undefined) => void) | undefined;
+  readonly onFault?: ((fault: BubbleFault, bubble: SceneBubble | undefined) => void) | undefined;
 }
 
 ### ./bubble-stage#BubbleTheme
@@ -4054,7 +4055,7 @@ interface InnerScene<P, T extends BubbleTheme = BubbleTheme> {
 }
 
 ### ./bubble-stage#bubbleExtent
-export declare function bubbleExtent(extent: StageExtent, bubbles: readonly Bubble[]): StageExtent;
+export declare function bubbleExtent(extent: StageExtent, bubbles: readonly SceneBubble[]): StageExtent;
 
 ### ./bubble-stage#createBubbleStage
 export declare function createBubbleStage<P, T extends BubbleTheme = BubbleTheme>(container: HTMLElement, options: BubbleStageOptions<P, T>): BubbleStage<P, T> | undefined;
@@ -20538,6 +20539,11 @@ interface ComparedContent<P, T extends StageTheme = StageTheme> extends StageCon
 ### ./three#ComparedSide
 type ComparedSide = "before" | "after" | "both";
 
+### ./three#FlyingStage
+export interface FlyingStage<P, T extends StageTheme = StageTheme> extends Stage<P, T> {
+  flyTo(view: StageView, flight?: StageFlight): void;
+}
+
 ### ./three#FrameBudget
 export interface FrameBudget {
   ratio(): number;
@@ -20616,7 +20622,6 @@ export interface Stage<P, T extends StageTheme = StageTheme> {
   setContent(content: StageContent<P, T>): void;
   setTheme(theme: T): void;
   setView(view: string | StageView, animate?: boolean): void;
-  flyTo(view: StageView, flight?: StageFlight): void;
   place(): Place;
   highlight(records: readonly string[]): void;
   select(record: string | undefined): void;
@@ -20796,7 +20801,7 @@ interface WorkGraphTheme extends StageTheme, WorkGraphColors {
 export declare function compareContents<P, T extends StageTheme = StageTheme>(before: StageContent<P, T>, after: StageContent<P, T>, first?: ComparedSide): ComparedContent<P, T>;
 
 ### ./three#createStage
-export declare function createStage<P, T extends StageTheme = StageTheme>(container: HTMLElement, options: StageOptions<P, T>): Stage<P, T> | undefined;
+export declare function createStage<P, T extends StageTheme = StageTheme>(container: HTMLElement, options: StageOptions<P, T>): FlyingStage<P, T> | undefined;
 
 ### ./three#createTowerNumbers
 export declare function createTowerNumbers(container: HTMLElement, options: TowerNumbersOptions): TowerNumbersContent;

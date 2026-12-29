@@ -1,6 +1,6 @@
 /** The sample of the bubble demo: the parts of a small shop, the tasks of one order and a parcel. Each value is made up. */
 import type { GraphData } from "@mark1russell7/visuals/work-graph";
-import { bubbleAbove, type Bubble, type BubbleRef } from "@mark1russell7/visuals/bubble";
+import { bubbleAbove, type SceneBubble, type BubbleRef } from "@mark1russell7/visuals/bubble";
 import type { Level, LinkMark, PointMark } from "@mark1russell7/visuals/marks";
 
 /** The first scene of the demo, and the two scenes in its bubbles. */
@@ -26,13 +26,13 @@ function link(from: string, to: string): LinkMark {
 export const SHOP_MARKS: readonly (PointMark | LinkMark)[] = [...PARTS, link("page", "orders"), link("orders", "pay"), link("orders", "stock"), link("pay", "delivery"), link("stock", "delivery")];
 
 /** This function gives a bubble above the cube of a part. */
-function above(record: string, label: string, radius: number, content: BubbleRef): Bubble {
+function above(record: string, label: string, radius: number, content: BubbleRef): SceneBubble {
   const { x, z } = PARTS.find((one) => one.record === record)!.frame.at;
   return { record: `in-${record}`, label, center: bubbleAbove({ x, y: CUBE_SIDE, z }, radius), radius, content };
 }
 
 /** The bubbles of the shop: a graph above the orders, and an object above the stock. */
-export const SHOP_BUBBLES: readonly Bubble[] = [above("orders", "One order", 2.2, ORDER), above("stock", "A parcel", 1.3, PARCEL)];
+export const SHOP_BUBBLES: readonly SceneBubble[] = [above("orders", "One order", 2.2, ORDER), above("stock", "A parcel", 1.3, PARCEL)];
 
 /** The task that a person adds to the order while the page shows it. */
 export const CARD_TASK = "Write a gift card";

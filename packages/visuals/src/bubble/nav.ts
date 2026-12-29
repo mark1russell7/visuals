@@ -1,4 +1,4 @@
-import type { Bubble } from "./model.ts";
+import type { SceneBubble } from "./model.ts";
 import type { BubbleTrail } from "./trail.ts";
 
 /** What the line of a trail shows. */
@@ -7,7 +7,7 @@ export interface TrailLine {
   readonly names: readonly string[];
   readonly trail: BubbleTrail;
   /** The bubbles of the open scene. */
-  readonly bubbles: readonly Bubble[];
+  readonly bubbles: readonly SceneBubble[];
 }
 
 /** The line of the open bubbles, with a button for each level and a button for each bubble of the open scene. */

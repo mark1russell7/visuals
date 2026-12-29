@@ -11,7 +11,7 @@
  *   it is the time of the code of the stage, of the bubbles and of three.js.
  */
 import { gateOf, limitVerdict, type GateCaseOutcome, type PairedTime } from "@mark1russell7/rigor-bench";
-import type { Bubble } from "../src/bubble/model.ts";
+import type { SceneBubble } from "../src/bubble/model.ts";
 import type { Mark } from "../src/marks/mark.ts";
 import { STAGE_BUDGET } from "../src/stage/frame-budget.ts";
 import { AA_PAIR, DRAW_LIMIT, FLIP_ARM, HEAD_ARM, drawRead, type DrawRead } from "./bars-draw-gate.ts";
@@ -37,7 +37,7 @@ const GAP = 2;
 
 /** The data of a case: the bubbles of the first scene, and the marks in each bubble. */
 export interface BubbleCase {
-  readonly bubbles: readonly Bubble[];
+  readonly bubbles: readonly SceneBubble[];
   readonly marks: readonly Mark[];
 }
 
@@ -59,9 +59,9 @@ export function bubbleCase(id: string): BubbleCase {
   const found = CASES[id];
   if (found === undefined) throw new RangeError(`${id} is not a case of the gate. The cases are ${BUBBLE_CASES.join(", ")}.`);
   const side = Math.ceil(Math.sqrt(found.bubbles));
-  const bubbles = Array.from({ length: found.bubbles }, (_, at): Bubble => {
+  const bubbles = Array.from({ length: found.bubbles }, (_, at): SceneBubble => {
     const name = `bubble-${String(at)}`;
-    return { record: name, label: `Bubble ${String(at)}`, center: { x: (at % side) * GAP, y: 1, z: Math.floor(at / side) * GAP }, radius: 0.8, content: { kind: "graph", id: name } };
+    return { record: name, label: `The bubble ${String(at)}`, center: { x: (at % side) * GAP, y: 1, z: Math.floor(at / side) * GAP }, radius: 0.8, content: { kind: "graph", id: name } };
   });
   return { bubbles, marks: graphMarks(found.marks) };
 }

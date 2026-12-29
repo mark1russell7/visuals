@@ -10,7 +10,7 @@ export interface BubbleRef {
 }
 
 /** A clear ball in a scene that holds a scene of its own. A bubble is plain data. */
-export interface Bubble {
+export interface SceneBubble {
   /** The name of the bubble. Each bubble of one scene has its own name. */
   readonly record: string;
   /** One line of text: the name of the bubble for a person and for a screen reader. */

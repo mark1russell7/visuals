@@ -8,7 +8,7 @@ import { zoomFactor } from "../zoom/levels.ts";
 import { bubbleSpace, innerPoint, type BubbleSpace } from "./fit.ts";
 import { CONTENT_ORDER, GLASS_MARGIN, createGlass, type BubbleColors, type GlassBall } from "./glass.ts";
 import { BUBBLE_LEAST, BUBBLE_THRESHOLDS, bubbleSize, liveBubbles, type LiveLimits } from "./level.ts";
-import { findScene, type Bubble, type BubbleFault, type BubbleRef, type BubbleSources } from "./model.ts";
+import { findScene, type SceneBubble, type BubbleFault, type BubbleRef, type BubbleSources } from "./model.ts";
 import { createPictures, setPictureCamera } from "./pictures.ts";
 import { readTrail, trailText, type BubbleTrail } from "./trail.ts";
 
@@ -22,7 +22,7 @@ export interface BubbleScene<P, T extends BubbleTheme = BubbleTheme> {
   /** The content of the scene. Each scene has a content of its own, and the owner of the scene disposes it. */
   readonly content: StageContent<P, T>;
   /** The bubbles of the scene. A bubble can hold a scene that has bubbles. */
-  readonly bubbles?: readonly Bubble[] | undefined;
+  readonly bubbles?: readonly SceneBubble[] | undefined;
   /** The view that a person gets after the flight into the scene. The default is `BUBBLE_HOME`. */
   readonly home?: StageView | undefined;
 }
@@ -41,7 +41,7 @@ export type BubblePick<P> =
     }
   | {
       readonly type: "bubble";
-      readonly bubble: Bubble;
+      readonly bubble: SceneBubble;
       /** The names of the bubbles around this bubble, from the outside to the inside. */
       readonly trail: BubbleTrail;
     };
@@ -51,7 +51,7 @@ export interface BubbleContentOptions<P, T extends BubbleTheme = BubbleTheme> ex
   /** The source of the scenes of each kind. */
   readonly sources: BubbleSources<BubbleScene<P, T>>;
   /** The content starts this function one time for each bubble that has no scene. The bubble then shows its glass and its floor. */
-  readonly onFault?: ((fault: BubbleFault, bubble: Bubble) => void) | undefined;
+  readonly onFault?: ((fault: BubbleFault, bubble: SceneBubble) => void) | undefined;
   /** The content starts this function when a source tells of a change. Give the reference to `refresh`, and then refresh the stage. */
   readonly onChange?: ((ref: BubbleRef) => void) | undefined;
 }
@@ -99,7 +99,7 @@ const BALL_POINTS: readonly Point3[] = [-1, 1].flatMap((way) => [
  * This function gives the extent of a scene with its bubbles. Its center is the middle of the records and the bubbles, so a view shows them in the middle.
  * A camera can come so near that the smallest bubble fills the picture.
  */
-export function bubbleExtent(extent: StageExtent, bubbles: readonly Bubble[]): StageExtent {
+export function bubbleExtent(extent: StageExtent, bubbles: readonly SceneBubble[]): StageExtent {
   if (bubbles.length === 0) return extent;
   const corners = [...extent.corners, ...bubbles.flatMap(({ center, radius }) => BALL_POINTS.map(({ x, y, z }) => ({ x: center.x + x * radius, y: center.y + y * radius, z: center.z + z * radius })))];
   const whole = { ...extent, corners };
@@ -116,7 +116,7 @@ export function bubbleExtent(extent: StageExtent, bubbles: readonly Bubble[]): S
 
 /** One bubble of a scene, with its state. */
 interface Part<P, T extends BubbleTheme> {
-  readonly bubble: Bubble;
+  readonly bubble: SceneBubble;
   readonly index: number;
   readonly sphere: Sphere;
   content: OwnedContent<P, T> | undefined;
@@ -144,7 +144,7 @@ interface OwnedContent<P, T extends BubbleTheme> extends BubbleContent<P, T> {
   /** This function takes the scenes of an older content for the bubbles that hold the same reference. */
   adopt(from: OwnedContent<P, T>): void;
   /** This function gives the scene of a bubble away. */
-  give(bubble: Bubble): OwnedContent<P, T> | undefined;
+  give(bubble: SceneBubble): OwnedContent<P, T> | undefined;
   /** This function tells if a bubble waits for its scene or for its picture. */
   waits(): boolean;
 }

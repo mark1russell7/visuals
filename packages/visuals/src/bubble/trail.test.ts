@@ -1,7 +1,7 @@
 import { seedOf } from "@mark1russell7/rigor-generators";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { findScene, type Bubble, type BubbleSources } from "./model.ts";
+import { findScene, type SceneBubble, type BubbleSources } from "./model.ts";
 import { NO_TRAIL, backBubble, openBubble, readTrail, resolveTrail, sameTrail, trailText, type BubbleTrail } from "./trail.ts";
 
 const RUNS = { seed: seedOf("bubble/trail"), numRuns: 500 } as const;
@@ -57,9 +57,9 @@ describe("the trail", () => {
 
 interface Scene {
   readonly name: string;
-  readonly bubbles: readonly Bubble[];
+  readonly bubbles: readonly SceneBubble[];
 }
-const bubble = (record: string, kind: string, id: string): Bubble => ({ record, label: record, center: { x: 0, y: 0, z: 0 }, radius: 1, content: { kind, id } });
+const bubble = (record: string, kind: string, id: string): SceneBubble => ({ record, label: record, center: { x: 0, y: 0, z: 0 }, radius: 1, content: { kind, id } });
 const SCENES: Readonly<Record<string, Scene>> = {
   orders: { name: "orders", bubbles: [bubble("check", "graph", "check"), bubble("lost", "graph", "none")] },
   check: { name: "check", bubbles: [bubble("again", "graph", "orders"), bubble("odd", "toString", "x"), bubble("bad", "broken", "x")] },

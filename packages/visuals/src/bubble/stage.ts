@@ -1,12 +1,12 @@
 import type { StageView } from "../extent.ts";
-import { createStage, type Stage, type StageContent, type StageOptions } from "../stage/stage.ts";
+import { createStage, type FlyingStage, type StageContent, type StageOptions } from "../stage/stage.ts";
 import { stackContents } from "../stage/stack.ts";
 import type { Place } from "../view.ts";
 import { BUBBLE_HOME, createBubbles, type BubbleContent, type BubblePick, type BubbleScene, type BubbleTheme } from "./content.ts";
 import { FLIGHT_TIME, flightPlace, outerPlace, sameEye, type BubbleSpace } from "./fit.ts";
 import { createGlass } from "./glass.ts";
 import type { LiveLimits } from "./level.ts";
-import { findScene, type Bubble, type BubbleFault, type BubbleRef, type BubbleSources } from "./model.ts";
+import { findScene, type SceneBubble, type BubbleFault, type BubbleRef, type BubbleSources } from "./model.ts";
 import { createTrailNav } from "./nav.ts";
 import { watchBubbles, type BubbleEnd, type BubbleWay } from "./telemetry.ts";
 import { NO_TRAIL, backBubble, openBubble, sameTrail, type BubbleTrail } from "./trail.ts";
@@ -35,13 +35,13 @@ export interface BubbleStageOptions<P, T extends BubbleTheme = BubbleTheme> exte
   /** The stage starts this function after a flight, with the new open bubbles. */
   readonly onTrail?: ((trail: BubbleTrail) => void) | undefined;
   /** The stage starts this function for a bubble that has no scene. For a fault of the first scene after a change, `bubble` is `undefined`, and the picture keeps the last scene. */
-  readonly onFault?: ((fault: BubbleFault, bubble: Bubble | undefined) => void) | undefined;
+  readonly onFault?: ((fault: BubbleFault, bubble: SceneBubble | undefined) => void) | undefined;
 }
 
 /** A stage with a scene, and with bubbles that a person can fly into. */
 export interface BubbleStage<P, T extends BubbleTheme = BubbleTheme> {
   /** The stage with its camera, its theme and its highlights. Do not give it a content. */
-  readonly stage: Omit<Stage<BubblePick<P>, T>, "setContent" | "dispose">;
+  readonly stage: Omit<FlyingStage<BubblePick<P>, T>, "setContent" | "dispose">;
   /** This function gives the open bubbles, from the outside to the inside. */
   trail(): BubbleTrail;
   /** This function flies into a bubble of the open scene. It gives false for a bubble that has no scene. */
@@ -113,7 +113,7 @@ function keptContent<P, T extends BubbleTheme>(content: BubbleContent<P, T>): St
 export function createBubbleStage<P, T extends BubbleTheme = BubbleTheme>(container: HTMLElement, options: BubbleStageOptions<P, T>): BubbleStage<P, T> | undefined {
   const { sources, root: rootRef, rootLabel, trail: firstTrail = NO_TRAIL, views = {}, nav: navBox, onHover, onSelect, onTrail, onFault, thresholds, most, ...rest } = options;
   const watch = watchBubbles(options.telemetry);
-  const tell = (fault: BubbleFault, bubble?: Bubble): void => {
+  const tell = (fault: BubbleFault, bubble?: SceneBubble): void => {
     watch.fault(fault);
     onFault?.(fault, bubble);
   };

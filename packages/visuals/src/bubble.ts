@@ -6,7 +6,7 @@ export {
   bubbleAbove,
   bubbleAlong,
   findScene,
-  type Bubble,
+  type SceneBubble,
   type BubbleFault,
   type BubbleFaultCode,
   type BubbleFound,

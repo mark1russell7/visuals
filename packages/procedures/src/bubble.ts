@@ -2,13 +2,13 @@
  * The procedure of the bubbles: `bubble.trail`. It gives the values of the plain functions of `@mark1russell7/visuals/bubble`.
  * A procedure has no effect, and the telemetry is in the wrapper only.
  */
-import { NO_TRAIL, backBubble, findScene, openBubble, readTrail, resolveTrail, trailText, type Bubble, type BubbleSource } from "@mark1russell7/visuals/bubble";
+import { NO_TRAIL, backBubble, findScene, openBubble, readTrail, resolveTrail, trailText, type SceneBubble, type BubbleSource } from "@mark1russell7/visuals/bubble";
 import { createProcedure, PURE_EFFECTS, type AnyProcedure } from "@procedures/client/browser";
 import { bubbleTrailInputSchema, bubbleTrailOutputSchema, type BubbleSceneEntry, type BubbleTrailInput, type BubbleTrailOutput } from "./bubble-schemas.ts";
 import { observed } from "./telemetry.ts";
 
 /** A trail does not depend on the place of a bubble, so the scenes of the input have none. */
-const bubblesOf = ({ bubbles = [] }: BubbleSceneEntry): readonly Bubble[] => bubbles.map((bubble) => ({ ...bubble, center: { x: 0, y: 0, z: 0 }, radius: 1 }));
+const bubblesOf = ({ bubbles = [] }: BubbleSceneEntry): readonly SceneBubble[] => bubbles.map((bubble) => ({ ...bubble, center: { x: 0, y: 0, z: 0 }, radius: 1 }));
 
 /** This function gives the source of each kind of the scenes. */
 function sourcesOf(scenes: readonly BubbleSceneEntry[]): Readonly<Record<string, BubbleSource<BubbleSceneEntry>>> {

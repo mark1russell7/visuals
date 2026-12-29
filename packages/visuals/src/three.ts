@@ -2,6 +2,7 @@ export {
   FIELD_OF_VIEW,
   STAGE_LIGHTS,
   createStage,
+  type FlyingStage,
   type Stage,
   type StageCamera,
   type StageContent,

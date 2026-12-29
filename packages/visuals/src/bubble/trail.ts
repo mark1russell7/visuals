@@ -1,4 +1,4 @@
-import { findScene, type Bubble, type BubbleFault, type BubbleSources } from "./model.ts";
+import { findScene, type SceneBubble, type BubbleFault, type BubbleSources } from "./model.ts";
 
 /**
  * The way from the first scene to the open scene: the name of each open bubble, from the outside to the inside.
@@ -43,7 +43,7 @@ export function readTrail(text: string): BubbleTrail | undefined {
 
 /** One open bubble of a trail, with the scene in it. */
 export interface TrailStep<S> {
-  readonly bubble: Bubble;
+  readonly bubble: SceneBubble;
   readonly scene: S;
 }
 
@@ -61,7 +61,7 @@ export interface ResolvedTrail<S> {
  * This function finds the scenes of a trail, from the first scene inward. `bubblesOf` gives the bubbles of a scene.
  * A step with no bubble or no scene ends the trail there. Thus an old path of an address leads to the nearest scene that remains.
  */
-export function resolveTrail<S>(root: S, trail: BubbleTrail, sources: BubbleSources<S>, bubblesOf: (scene: S) => readonly Bubble[]): ResolvedTrail<S> {
+export function resolveTrail<S>(root: S, trail: BubbleTrail, sources: BubbleSources<S>, bubblesOf: (scene: S) => readonly SceneBubble[]): ResolvedTrail<S> {
   const steps: TrailStep<S>[] = [];
   let scene = root;
   for (const record of trail) {

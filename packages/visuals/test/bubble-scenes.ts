@@ -2,7 +2,7 @@
 import { Mesh, MeshBasicMaterial, SphereGeometry, Vector3, type Camera } from "three";
 import { vi } from "vitest";
 import type { BubbleScene, BubbleTheme } from "../src/bubble/content.ts";
-import type { Bubble, BubbleSource } from "../src/bubble/model.ts";
+import type { SceneBubble, BubbleSource } from "../src/bubble/model.ts";
 import type { Highlight } from "../src/highlight.ts";
 import type { StageContent } from "../src/stage/stage.ts";
 import { ScenePage } from "./scene-page.ts";
@@ -12,7 +12,7 @@ export const THEME: BubbleTheme = { sky: "#ffffff", ground: "#808080", bubble: {
 /** A document: the names of its balls in a row on the x axis, 2 units apart, and its bubbles. */
 export interface Doc {
   readonly names: readonly string[];
-  readonly bubbles?: readonly Bubble[];
+  readonly bubbles?: readonly SceneBubble[];
   /** With `true`, the content throws in its next step. */
   readonly broken?: boolean;
 }
@@ -119,7 +119,7 @@ export class Docs implements BubbleSource<BubbleScene<BallPick>> {
 }
 
 /** This function gives a bubble with the name and the document of a word. */
-export function ballOf(record: string, x: number, radius: number, id: string = record, kind: string = "graph"): Bubble {
+export function ballOf(record: string, x: number, radius: number, id: string = record, kind: string = "graph"): SceneBubble {
   return { record, label: `The ${record}`, center: { x, y: 3, z: 0 }, radius, content: { kind, id } };
 }
 

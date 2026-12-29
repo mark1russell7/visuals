@@ -165,8 +165,6 @@ export interface Stage<P, T extends StageTheme = StageTheme> {
   setTheme(theme: T): void;
   /** This function moves the camera to a view: a name of the options, or a view function. `animate` has the default true. */
   setView(view: string | StageView, animate?: boolean): void;
-  /** This function moves the camera to a view on a way of its own. For a person who asks for less motion, the camera is there immediately. */
-  flyTo(view: StageView, flight?: StageFlight): void;
   /** This function gives the place of the camera. */
   place(): Place;
   /** This function highlights records by their names, as the pointer does. An empty list removes the highlights. */
@@ -177,6 +175,12 @@ export interface Stage<P, T extends StageTheme = StageTheme> {
   refresh(): void;
   /** This function removes the canvas and releases the WebGL context with its memory of the graphics card. It disposes the content. */
   dispose(): void;
+}
+
+/** A stage whose camera can also fly to a view. `createStage` gives it. */
+export interface FlyingStage<P, T extends StageTheme = StageTheme> extends Stage<P, T> {
+  /** This function moves the camera to a view on a way of its own. For a person who asks for less motion, the camera is there immediately. */
+  flyTo(view: StageView, flight?: StageFlight): void;
 }
 
 /** The default lights: a strong light from above and below, and a light from the front left. */
@@ -230,7 +234,7 @@ function sameLimits(a: CameraLimits, b: CameraLimits): boolean {
  * The function gives `undefined` when the browser has no WebGL 2. It does not throw, and it writes no error to the console.
  * The page then shows a different picture of the same data.
  */
-export function createStage<P, T extends StageTheme = StageTheme>(container: HTMLElement, options: StageOptions<P, T>): Stage<P, T> | undefined {
+export function createStage<P, T extends StageTheme = StageTheme>(container: HTMLElement, options: StageOptions<P, T>): FlyingStage<P, T> | undefined {
   const canvas = container.ownerDocument.createElement("canvas");
   const context = canvas.getContext("webgl2", { alpha: true, antialias: true, depth: true, stencil: false, premultipliedAlpha: true, powerPreference: "default" });
   if (context === null) return undefined;

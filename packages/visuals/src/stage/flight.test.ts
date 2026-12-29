@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { openPage, send } from "../../test/bubble-scenes.ts";
 import { moveAt } from "../motion.ts";
 import { placeBetween, type Place } from "../view.ts";
-import { createStage, type Stage } from "./stage.ts";
+import { createStage, type FlyingStage } from "./stage.ts";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -36,7 +36,7 @@ describe("a flight of a stage", () => {
       label: "A test stage",
       views: { home: () => HOME },
       home: "home",
-    }) as Stage<unknown>;
+    }) as FlyingStage<unknown>;
     page.frame(2);
     const fly = (name: string): void => stage.flyTo(() => TOP, { time: 160, onEnd: () => log.push(`${name} end`), onStop: () => log.push(`${name} stop`) });
     return { page, log, stage, fly };
