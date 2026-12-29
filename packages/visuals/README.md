@@ -2273,7 +2273,7 @@ waves.setSignals(new Map([["machine-2", [load(97)]]]));
 
 ## Line chart
 
-The fifth chart of the entry `/charts` is the line chart: values over time. It has one, two or three series.
+The fifth chart of the entry `/charts` is the line chart: values over time. It has one to eight series with a color (`LINE_SERIES_LIMIT`).
 A series can have a band around its line, for example the range of a forecast. Two series can have a difference curve in a plot of its own below the lines.
 
 ```ts
@@ -2325,7 +2325,12 @@ chart.setData({ points: data.points.slice(0, 2) }, { difference: undefined });
 ```
 
 - The points are rows of the shape `time-series` of `@mark1russell7/splay`, with two more fields: `lo` and `hi`. They are the ends of the band.
-- The points can be in any sequence. Each series has one point or no point at one time.
+- The points can be in any sequence. The points of a series at one time stay in the sequence of the data.
+- Two points of a series at one time are, for example, the level of a tank before and after it gets water. The line goes up or down at that time, and each point has a dot.
+- Each such point is a stop of the slider and a row of the table. A pointer chooses the point that is nearest to its height.
+- The option `stepped` gives the names of the series with steps, or `true` for each series. The value of a point then holds until the next point, for example a price or a limit.
+- The option `titles` gives a title for each axis, with its unit: `{ x: "Hour (UTC)", y: "Latency (ms)" }`. The table has the titles as its heads.
+- The eight default colors are the properties `--chart-series-1` to `--chart-series-8`. A test measures each pair in light and in dark, for normal vision and for the three common color vision deficiencies.
 - The option `series` gives the sequence of the names. A line keeps its color when a filter hides a different line.
 - `lineModel` gives the picture as plain data, with no browser: the axes, the ticks, the paths, the bands and the difference curve.
 - `checkLine` gives the faults of the data, for example a band that does not hold its value. The chart shows the first fault as a text, and it draws no line.
@@ -2394,7 +2399,7 @@ createLine(document.body, {
 
 ## Bar chart
 
-The sixth chart of the entry `/charts` is the bar chart: one value for each name. It has one, two or three series.
+The sixth chart of the entry `/charts` is the bar chart: one value for each name. It has one to eight series (`BARS_SERIES_LIMIT`).
 The bars of one name are side by side, or one on top of the other with the option `stacked`.
 
 ```ts
@@ -2421,7 +2426,9 @@ barsSet(data, { limit: 2 }).categories.map((category) => category.names); // => 
 const model = barsModel(data, { size: { width: 640, height: 300 }, whole: true });
 model.bars.length; // => 5
 model.direction; // => "up"
-barsModel(data, { size: { width: 360, height: 300 } }).direction; // => "flat"
+barsModel(data, { size: { width: 360, height: 300 } }).direction; // => "up"
+// The names do not fit below the columns of this picture.
+barsModel(data, { size: { width: 120, height: 300 } }).direction; // => "flat"
 
 const chart = createBars(document.body, {
   label: "Jobs of each step",
@@ -2449,6 +2456,7 @@ chart.setData({ items: data.items.slice(0, 3) });
 - The axis always has the value 0, so the length of a bar is in proportion to its value. A value below 0 has its bar on the other side of the zero.
 - The chart shows 12 names or fewer. More names give one last bar, `Other`, with the sum of the names that have the smallest values. The option `limit` changes the count.
 - The bars are in the sequence of the data. With the option `sort: "value"`, the largest value is first.
+- The option `titles` gives a title for each axis: `x` for the names and `y` for the values. The titles stay at their quantity when the bars are flat. The table has them as its heads.
 - The bars go up when they fit. They are flat when a name does not fit below its bar.
 - A chart that is narrower than 480 pixels also has flat bars when a column has less than 8 pixels (`BARS_LEAST`). The option `direction` sets one direction.
 - Flat bars have one row for each bar, so the picture has the height of its rows. Bars that go up have the height `--chart-height`.
@@ -3039,6 +3047,7 @@ globe.destroy();
 ```
 
 - `ENTRY_PARTS` tells for each entry with no picture of its own what it is. `ENTRY_SCENES` names the record that shows an entry of a scene.
+- The [page of the options](https://mark1russell7.github.io/visuals/charts/) has an example for each option of the line chart and of the bar chart.
 - The [catalog page](https://mark1russell7.github.io/visuals/catalog/) shows each record live, with the code that makes it. It counts the entries with an example.
 - Give `SCENE_SHAPES` to the catalog together with the shapes of splay. Splay does not know the shapes of the scenes.
 - `module.href` starts with `/shared/visuals/`. A host that serves the files of `build/` at a different address changes it.
@@ -3157,6 +3166,7 @@ The default colors of the series follow the property `color-scheme` of the page.
 | `--chart-series-1` | The color of the bands and of the middle line of a fan, of the first group of lanes and of a queue, of the bars of range cards, of the beats of the rhythms, and of the first series of a line chart and of a bar chart. | A blue |
 | `--chart-series-2` | The color of the first line on top of a fan, of the second group of lanes and of a queue, of the beats that rhythms share, and of the second series of a line chart and of a bar chart. | An orange |
 | `--chart-series-3` | The color of the second line on top of a fan, of the third group of lanes and of a queue, and of the third series of a line chart and of a bar chart. | A green |
+| `--chart-series-4` to `--chart-series-8` | The colors of the fourth to the eighth series of a line chart and of a bar chart. | Five more colors that each person tells apart |
 | `--chart-heat-low` | The lightest color of the scale of a heat map. | A pale blue |
 | `--chart-heat-high` | The strongest color of the scale of a heat map. The other colors mix the two colors. | A dark blue, and a pale blue on a dark surface |
 | `--chart-alert` | The color of the hatch of lanes, where the bars hold more than the capacity, of the bar of an aged item of a queue, and of a reference line with `alert: true`. | A red |

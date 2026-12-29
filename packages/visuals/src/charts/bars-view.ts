@@ -1,5 +1,6 @@
 import type { Rect } from "@mark1russell7/layout-contract";
-import { KEY_LINE, axisTitle, chartElements, followChoice, followSize, setAttribute as set, showTitle } from "./dom.ts";
+import { axisTitle, showTitle } from "./axis-title.ts";
+import { KEY_LINE, chartElements, followChoice, followSize, setAttribute as set } from "./dom.ts";
 import { omissionLog, type ChartLogger } from "./log.ts";
 import { referenceMark } from "./parts.ts";
 import { linesAcross, pixel as fmt, type ChartSize } from "./frame.ts";

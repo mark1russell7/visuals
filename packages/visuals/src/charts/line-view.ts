@@ -1,6 +1,7 @@
 import type { Rect } from "@mark1russell7/layout-contract";
 import { axisPart, type AxisRule, type ChartAxis } from "./axis.ts";
-import { KEY_LINE, TICK_GAP, axisTitle, chartElements, followChoice, followSize, leftFor, setAttribute as set, showTitle, thinTexts, type ChartElements } from "./dom.ts";
+import { axisTitle, showTitle } from "./axis-title.ts";
+import { KEY_LINE, TICK_GAP, chartElements, followChoice, followSize, leftFor, setAttribute as set, thinTexts, type ChartElements } from "./dom.ts";
 import { linesAcross, nearestAt, pixel as fmt, type ChartTick } from "./frame.ts";
 import { LINE_INSET, LINE_WORDS, checkLine, lineFormat, lineNames, lineOmissions, linePicture, lineReadout, lineSet, lineText, lineTimeAt, turnOf, type LineChoice, type LineData, type LineFault, type LineFormat, type LineModel, type LineNames, type LinePictureOptions, type LinePoint, type LineReadout, type LineSet, type LineWords } from "./line-model.ts";
 import { omissionLog, type ChartLogger } from "./log.ts";

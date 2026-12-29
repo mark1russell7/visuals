@@ -2,7 +2,6 @@ import { checkRelations, equivariant, permutationInvariant, withinTolerance, typ
 import { uniformDouble } from "@mark1russell7/rigor-testkit/arbitrary";
 import type { Rect } from "@mark1russell7/layout-contract";
 import { seedOf } from "@mark1russell7/rigor-generators";
-import { seedOf } from "@mark1russell7/rigor-generators";
 import { checkShape, shapeById } from "@mark1russell7/splay/shapes";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
