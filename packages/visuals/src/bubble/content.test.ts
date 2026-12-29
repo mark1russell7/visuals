@@ -174,6 +174,8 @@ describe("bubbleExtent", () => {
     const extent = bubbleExtent({ center: { x: 0, y: 0, z: 0 }, corners: [{ x: -5, y: 0, z: -5 }, { x: 5, y: 0, z: 5 }] }, [ballOf("a", 9, 1), ballOf("b", 0, 0.25)]);
     expect(Math.max(...extent.corners.map(({ x }) => x))).toBe(10);
     expect(extent.minDistance).toBe(0.25);
+    // The box of the records and the bubbles is from -5 to 10 on the x axis, and from 0 to 4 on the y axis.
+    expect(extent.center).toEqual({ x: 2.5, y: 2, z: 0 });
     const plain = { center: { x: 0, y: 0, z: 0 }, corners: [] };
     expect(bubbleExtent(plain, [])).toBe(plain);
   });

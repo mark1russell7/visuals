@@ -184,7 +184,7 @@ export function createBubbleStage<P, T extends BubbleTheme = BubbleTheme>(contai
   if (nav !== undefined) navBox!.append(nav.element);
   const writeNav = (): void => nav?.write({ names: levels.map(({ label }) => label), trail: trailNow(), bubbles: here().content.scene.bubbles ?? [] });
 
-  /** This function shows the scene of some levels. The camera goes to the view that the stage has now. */
+  /** This function shows the scene of some levels. The camera goes to the current view of the stage. */
   const show = (next: readonly Level<P, T>[]): void => {
     const [from, to] = [trailNow(), next.slice(1).map(({ record }) => record)];
     levels = next;

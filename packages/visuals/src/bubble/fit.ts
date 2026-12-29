@@ -9,7 +9,7 @@ export const BUBBLE_FLOOR = 0.45;
 export const BUBBLE_FILL = 0.92;
 
 /**
- * The way from the space of the scene in a bubble to the space of the scene around it: one scale and one move, with no turn.
+ * The way from the space of the scene in a bubble to the space of the scene around it. It has one scale and one move, and no turn.
  * The point `inner` of the scene in the bubble is at the point `outer`, the center of the ball.
  */
 export interface BubbleSpace {

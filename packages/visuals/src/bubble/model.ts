@@ -24,7 +24,7 @@ export interface Bubble {
 
 /** The source of the scenes of one kind. The host gives it. `S` is the type of a scene. */
 export interface BubbleSource<S> {
-  /** This function gives the scene of an id as it is now, or `undefined` for an id that the source does not have. */
+  /** This function gives the scene of an id with its last change, or `undefined` for an id that the source does not have. */
   scene(id: string): S | undefined;
   /**
    * This function starts `changed` after each change of the document of an id. The result stops the watch.

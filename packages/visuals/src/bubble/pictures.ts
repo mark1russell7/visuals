@@ -7,7 +7,7 @@ import { GLASS_MARGIN } from "./glass.ts";
 const TILE = 256;
 const SHEET = 2048;
 
-/** The camera that takes the picture of a bubble: it is at the eye of a person, and the outline of the ball fills its picture. */
+/** This function puts the camera of the picture of a bubble at the eye of a person. The outline of the ball fills the picture. */
 export function setPictureCamera(camera: PerspectiveCamera, space: BubbleSpace, eye: Point3): void {
   const from = innerPoint(space, eye);
   const away = Math.hypot(from.x - space.inner.x, from.y - space.inner.y, from.z - space.inner.z);

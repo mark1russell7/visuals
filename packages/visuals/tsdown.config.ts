@@ -172,10 +172,10 @@ const SCENE_BUDGETS: ReadonlyMap<string, number> = new Map([
   ["lens", 57_400],
   // Measured: 100,135 bytes on 2026-12-22, with no doc comments. 100,135 × 1.1 = 110,149.
   ["lens-stage", 110_200],
-  // Measured: 53,450 bytes on 2026-12-22, with the tokens on a stage. 53,450 × 1.1 = 58,795.
-  ["markers", 58_800],
-  // Measured: 22,437 bytes on 2026-12-22, with the record of the tokens and its maths. 22,437 × 1.1 = 24,681.
-  ["marks", 24_700],
+  // Measured: 63,789 bytes on 2026-12-29, with the cubes on a stage. 63,789 × 1.1 = 70,168.
+  ["markers", 70_200],
+  // Measured: 25,983 bytes on 2026-12-29, with the cube form of a node and of an edge. 25,983 × 1.1 = 28,581.
+  ["marks", 28_600],
   // Measured: 191,580 bytes on 2026-12-21, with no doc comments. 191,580 × 1.1 = 210,738.
   // The measure is 201,641 bytes on 2026-12-23, with only the shape of the scene. The budget stays, because 201,641 × 1.1 is more than the budget.
   ["scenes/capacity", 210_800],
@@ -225,6 +225,10 @@ const SCENE_BUDGETS: ReadonlyMap<string, number> = new Map([
   ["zoom", 30_700],
   // Measured: 62,392 bytes on 2026-12-22, with no doc comments. 62,392 × 1.1 = 68,631.
   ["zoom-stage", 68_700],
+  // Measured: 12,509 bytes on 2026-12-29, with no doc comments. 12,509 × 1.1 = 13,760.
+  ["bubble", 13_800],
+  // Measured: 81,626 bytes on 2026-12-29, with the code of the stage. 81,626 × 1.1 = 89,789.
+  ["bubble-stage", 89_800],
 ]);
 
 /** The entries outside the views that a page with no bundler loads from a CDN. They import no package. */
@@ -375,6 +379,8 @@ export default defineConfig([
       "src/tour.ts",
       "src/zoom.ts",
       "src/zoom-stage.ts",
+      "src/bubble.ts",
+      "src/bubble-stage.ts",
       "src/waves-stage.ts",
       "src/scrubber.ts",
       "src/labels.ts",

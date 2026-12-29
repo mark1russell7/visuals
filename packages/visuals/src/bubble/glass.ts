@@ -30,6 +30,7 @@ const EDGE: readonly [number, number, number] = [0.5, 0.8, 1];
 
 // Each ball is one square that touches the outline of the ball in the picture. A fragment calculates the angle between the glass and the sight line.
 // The square has the same place for each distance as the picture of a far bubble, so the picture is in the glass with no error of the perspective.
+// The square is behind the front of the ball. So each fragment has the depth of the front of the glass, and the floor and the content are behind it.
 const GLASS_VERTEX = `
 attribute vec4 ball;
 attribute vec4 tint;
@@ -70,6 +71,7 @@ void main() {
 
 const GLASS_FRAGMENT = `
 uniform sampler2D pictures;
+uniform mat4 projectionMatrix;
 varying vec2 vPlace;
 varying vec2 vPicture;
 varying vec4 vTint;
@@ -86,6 +88,8 @@ void main() {
   float along = dot(sight, vCenter);
   float half2 = max(vBall.y * vBall.y - (vBall.x * vBall.x - along * along), 0.0);
   float facing = sqrt(half2) / vBall.y;
+  vec4 front = projectionMatrix * vec4(sight * max(along - sqrt(half2), 0.0), 1.0);
+  gl_FragDepth = front.w > 0.0 ? clamp(front.z / front.w * 0.5 + 0.5, 0.0, 1.0) : 0.0;
   float edge = pow(1.0 - facing, 3.0);
   // One small light on the glass, at the top left. It shows that the ball is glass, and it hides no content.
   vec3 out3 = (sight * (along - sqrt(half2)) - vCenter) / vBall.y;

@@ -95,15 +95,23 @@ const BALL_POINTS: readonly Point3[] = [-1, 1].flatMap((way) => [
   ...[-1, 1].flatMap((up) => [-1, 1].map((front) => ({ x: way / Math.sqrt(3), y: up / Math.sqrt(3), z: front / Math.sqrt(3) }))),
 ]);
 
-/** This function gives the extent of a scene with its bubbles. A camera can come so near that the smallest bubble fills the picture. */
+/**
+ * This function gives the extent of a scene with its bubbles. Its center is the middle of the records and the bubbles, so a view shows them in the middle.
+ * A camera can come so near that the smallest bubble fills the picture.
+ */
 export function bubbleExtent(extent: StageExtent, bubbles: readonly Bubble[]): StageExtent {
   if (bubbles.length === 0) return extent;
   const corners = [...extent.corners, ...bubbles.flatMap(({ center, radius }) => BALL_POINTS.map(({ x, y, z }) => ({ x: center.x + x * radius, y: center.y + y * radius, z: center.z + z * radius })))];
   const whole = { ...extent, corners };
   // A camera stays out of the ball of a globe, so a bubble does not change that limit.
   if (surfaceOf(extent) > 0) return whole;
-  const usual = extent.minDistance ?? reachOf(whole) * 0.12;
-  return { ...whole, minDistance: Math.min(usual, ...bubbles.map(({ radius }) => radius)) };
+  const middle = (axis: "x" | "y" | "z"): number => {
+    const [low, high] = corners.reduce(([least, most], corner) => [Math.min(least, corner[axis]), Math.max(most, corner[axis])], [Infinity, -Infinity]);
+    return (low + high) / 2;
+  };
+  const center = { x: middle("x"), y: middle("y"), z: middle("z") };
+  const usual = extent.minDistance ?? reachOf({ ...whole, center }) * 0.12;
+  return { ...whole, center, minDistance: Math.min(usual, ...bubbles.map(({ radius }) => radius)) };
 }
 
 /** One bubble of a scene, with its state. */
@@ -121,7 +129,7 @@ interface Part<P, T extends BubbleTheme> {
   readonly camera: PerspectiveCamera;
   /** This value is true if the last picture had the live content. */
   drawn: boolean;
-  /** This value is true if the texture has a picture of the content as it is now. */
+  /** This value is true if the texture has a picture of the content with its last change. */
   pictured: boolean;
   /** This value is true if bubbles in the picture in the texture wait for their own scenes and pictures. */
   partial: boolean;
@@ -269,7 +277,7 @@ function ownedContent<P, T extends BubbleTheme>(scene: BubbleScene<P, T>, option
     const ratio = away / part.away;
     return ratio > NEARER || ratio < 1 / NEARER || toBall.divideScalar(away).dot(part.sight) < Math.cos(TURN);
   };
-  /** This function moves the camera of a part to the place of the camera of the stage, in the space of the scene in the bubble. */
+  /** This function moves the camera of a part to the place of the camera of the stage. The place is in the space of the scene in the bubble. */
   const follow = ({ space, camera }: Part<P, T>, { camera: from }: StageFrame): void => {
     const at = innerPoint(space!, eye);
     camera.position.set(at.x, at.y, at.z);
