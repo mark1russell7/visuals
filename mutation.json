@@ -48,6 +48,7 @@
         "page": ["src/colors/*.ts", "src/dom/*.ts"],
         "shared": [
           "src/charts/axis.ts",
+          "src/charts/axis-title.ts",
           "src/charts/log-axis.ts",
           "src/charts/dom.ts",
           "src/charts/forms-*.ts",
