@@ -1,12 +1,14 @@
 import { checkRelations, equivariant, permutationInvariant, withinTolerance, type Relation } from "@mark1russell7/rigor-testkit/metamorphic";
 import { uniformDouble } from "@mark1russell7/rigor-testkit/arbitrary";
 import type { Rect } from "@mark1russell7/layout-contract";
+import { seedOf } from "@mark1russell7/rigor-generators";
 import { checkShape, shapeById } from "@mark1russell7/splay/shapes";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   BARS_FAULT_CODES,
   BARS_LIMIT,
+  BARS_LEAST,
   BARS_NARROW,
   BARS_SERIES_LIMIT,
   barAt,
@@ -68,7 +70,7 @@ const NAME = fc.oneof(
   fc.string({ minLength: 1, maxLength: 12, unit: fc.constantFrom("漢", "字", "W", "i", " ", "é") }),
 ).filter((name) => name.trim() !== "");
 
-/** The data of a test: one to three series, where each name has a value in some of the series. */
+/** The data of a test: one to eight series, where each name has a value in some of the series. */
 const DATA: fc.Arbitrary<BarsData> = fc
   .tuple(fc.constantFrom(...VALUES), fc.integer({ min: 1, max: BARS_SERIES_LIMIT }))
   .chain(([value, count]) => fc.uniqueArray(fc.record({ name: NAME, values: fc.array(fc.option(value, { nil: undefined, freq: 4 }), { minLength: count, maxLength: count }) }), { selector: (row) => row.name, maxLength: 30 }))
@@ -99,7 +101,7 @@ describe("checkBars", () => {
     expect(faultsOf([{ name: " ", value: 1 }])).toEqual([["name", "items[0].name"]]);
     expect(faultsOf([{ name: "a", value: 1 }, { name: "a", value: 2 }])).toEqual([["name", "items[1].name"]]);
     expect(faultsOf([{ name: "a", value: 1, series: "" }])).toEqual([["series", "items[0].series"]]);
-    expect(faultsOf(["1", "2", "3", "4"].map((series) => ({ name: "a", value: 1, series })))).toEqual([["series", "items"]]);
+    expect(faultsOf(Array.from({ length: BARS_SERIES_LIMIT + 1 }, (_, at) => ({ name: "a", value: 1, series: String(at) })))).toEqual([["series", "items"]]);
   });
 
   it("gives one name one time in each series", () => {
@@ -272,18 +274,55 @@ describe("barsModel", () => {
     expect(model.bars.map((bar) => bar.last)).toEqual([true, true, true]);
   });
 
-  it("has flat bars on a narrow chart, with the height of its rows", () => {
+  it("keeps its columns on a narrow chart when they fit", () => {
+    const phone = barsModel(ONE, { size: { ...PHONE, height: 320 } });
+    expect(phone.direction).toBe("up");
+    expect(phone.names.map((label) => label.text)).toEqual(["Build", "Test", "Lint", "Docs"]);
+    expect(phone.bars.every((bar) => bar.box.w >= BARS_LEAST)).toBe(true);
+    // Twelve short names fit on a phone. Names that are longer than their column do not.
+    const months = (names: readonly string[]): BarsData => ({ items: names.map((name, at) => ({ name, value: at + 1 })) });
+    const short = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    expect(barsModel(months(short), { size: { width: 390, height: 320 } }).direction).toBe("up");
+    expect(barsModel(months(short.map((name) => `${name} 2026`)), { size: { width: 390, height: 320 } }).direction).toBe("flat");
+  });
+
+  it("has rows on a narrow chart when a column is below its smallest width", () => {
+    const groups = (count: number): BarsData => ({ items: ["a", "b", "c", "d"].flatMap((name) => Array.from({ length: count }, (_, at) => ({ name, value: at + 1, series: `S${String(at)}` }))) });
+    const direction = (count: number, more: Partial<BarsModelOptions> = {}) => barsModel(groups(count), { size: PHONE, ...more }).direction;
+    expect([1, 4, 8].map((count) => direction(count))).toEqual(["up", "up", "flat"]);
+    // One stack has the width of one bar. A wide chart and the option keep the thin bars.
+    expect([direction(8, { stacked: true }), direction(8, { size: { width: BARS_NARROW, height: 320 } }), direction(8, { direction: "up" })]).toEqual(["up", "up", "up"]);
+  });
+
+  it("has no thin column and no short name on a narrow chart, for each data", () => {
+    const data = fc.tuple(fc.integer({ min: 1, max: 12 }), fc.integer({ min: 1, max: 8 }), fc.integer({ min: 1, max: 12 }));
+    fc.assert(
+      fc.property(data, fc.integer({ min: 200, max: BARS_NARROW - 1 }), fc.boolean(), ([categories, series, letters], width, stacked) => {
+        const items = Array.from({ length: categories * series }, (_, at) => ({ name: `${"n".repeat(letters)}${String(at % categories)}`, value: at + 1, series: `S${String(Math.floor(at / categories))}` }));
+        const model = barsModel({ items }, { size: { width, height: 320 }, stacked });
+        if (model.direction === "flat") return;
+        for (const bar of model.bars) expect(bar.box.w).toBeGreaterThanOrEqual(BARS_LEAST);
+        for (const name of model.names) expect(name.text).not.toContain("…");
+      }),
+      { seed: seedOf("bars/narrow"), numRuns: 300 },
+    );
+  });
+
+  it("draws 0, 1 and 10,000 names on a narrow chart with no error", () => {
+    const many = (count: number): BarsData => ({ items: Array.from({ length: count }, (_, at) => ({ name: `Name ${String(at)}`, value: at })) });
+    expect([0, 1, 10_000].map((count) => barsModel(many(count), { size: PHONE }).bars.length)).toEqual([0, 1, BARS_LIMIT]);
+    expect(barsModel(many(1), { size: PHONE }).direction).toBe("up");
+  });
+
+  it("has flat bars with the height of its rows", () => {
     const wide = barsModel(ONE, { size: SIZE });
     expect(wide.direction).toBe("up");
     expect(wide.size).toEqual(SIZE);
-    const phone = barsModel(ONE, { size: PHONE });
+    const phone = barsModel(ONE, { size: PHONE, direction: "flat" });
     expect(phone.direction).toBe("flat");
     expect(phone.size.width).toBe(PHONE.width);
-    expect(phone.size.height).toBe(barsModel(ONE, { size: { ...PHONE, height: 900 } }).size.height);
-    expect(barsModel(ONE, { size: { ...SIZE, width: BARS_NARROW } }).direction).toBe("up");
-    expect(barsModel(ONE, { size: { ...SIZE, width: BARS_NARROW - 1 } }).direction).toBe("flat");
-    expect(barsModel(ONE, { size: PHONE, direction: "up" }).direction).toBe("up");
-    const more = barsModel({ items: [...ONE.items, { name: "Pack", value: 1 }] }, { size: PHONE });
+    expect(phone.size.height).toBe(barsModel(ONE, { size: { ...PHONE, height: 900 }, direction: "flat" }).size.height);
+    const more = barsModel({ items: [...ONE.items, { name: "Pack", value: 1 }] }, { size: PHONE, direction: "flat" });
     expect(more.size.height).toBeGreaterThan(phone.size.height);
   });
 

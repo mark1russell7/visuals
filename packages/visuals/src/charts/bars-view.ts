@@ -1,8 +1,10 @@
 import type { Rect } from "@mark1russell7/layout-contract";
+import { axisTitle, showTitle } from "./axis-title.ts";
 import { KEY_LINE, chartElements, followChoice, followSize, setAttribute as set } from "./dom.ts";
 import { omissionLog, type ChartLogger } from "./log.ts";
 import { referenceMark } from "./parts.ts";
 import { linesAcross, pixel as fmt, type ChartSize } from "./frame.ts";
+import { renderTelemetry, type ChartRenderFacts, type ChartTelemetry } from "./telemetry.ts";
 import { PICK_KEYS, followPicks, markSelected, pickKeys, selectedPart, selectedText, type ChartSelection } from "./selection.ts";
 import {
   BARS_WORDS,
@@ -32,12 +34,12 @@ import {
 
 /**
  * The parts of the look of a bar chart that change with its data.
- * They are the form, the choice of the categories, the reference lines, the marked bar, the notes and the texts.
+ * They are the form, the choice of the categories, the reference lines, the marked bar, the notes, the texts and the titles of the axes.
  */
 export interface BarsLook extends BarsForm, BarsChoice {
   /** The name of the chart for a person who does not see it. A look with no name keeps the name of the chart. */
   readonly label?: string | undefined;
-  /** The direction of the bars. With `auto`, the bars are flat on a narrow chart, and where a name does not fit below its bar. The default is `auto`. */
+  /** The direction of the bars. With `auto`, the bars go up when they fit: each name fits below its bar, and no column of a narrow chart is too thin. The default is `auto`. */
   readonly direction?: BarsDirection | "auto" | undefined;
   /** The texts of the numbers: the ticks, the values and the text for a screen reader. */
   readonly format?: BarsFormat | undefined;
@@ -76,6 +78,11 @@ export interface BarsOptions extends BarsLook {
    * With no logger, the warnings go to otel-ts in Node, and nowhere in a browser.
    */
   readonly logger?: ChartLogger | undefined;
+  /**
+   * The tracer and the meter of the page. Each render gets a span and a point of the metrics of the render. `chartTelemetry` of `./charts/otel` gives them.
+   * With no telemetry, a render records nothing.
+   */
+  readonly telemetry?: ChartTelemetry | undefined;
 }
 
 /** The keys that select the chosen bar, in the form of the attribute `aria-keyshortcuts`. */
@@ -121,7 +128,7 @@ const linesDown = (plot: Rect, xs: readonly number[]): string => xs.map((x) => `
 /**
  * This function makes the view of a bar chart in a container of a page. The style sheet `@mark1russell7/visuals/charts.css` draws it.
  *
- * The picture has the width of its container, and it draws again when the width changes. The bars are flat on a narrow chart.
+ * The picture has the width of its container, and it draws again when the width changes. The bars are flat on a chart that has no space for its columns.
  * A pointer chooses the bar at its place, and the readout shows the name and the value of that bar.
  * The chart has an `input` of the type `range` with one stop for each bar. The arrow keys and a screen reader go through the bars.
  * The view writes no inline style and no inline script.
@@ -171,7 +178,8 @@ export function createBars(container: HTMLElement, options: BarsOptions): BarsVi
   const readout = make("p", "visuals-bars-readout");
   // The slider has the same values as its text. A screen reader says them one time.
   readout.setAttribute("aria-hidden", "true");
-  element.append(legend, plot, summary, readout);
+  const above = axisTitle(make), below = axisTitle(make);
+  element.append(legend, above, plot, below, summary, readout);
 
   /** The text that measures the texts of the chart. It is not visible. */
   const probe = shape("text", "visuals-chart-tick visuals-bars-probe");
@@ -186,6 +194,9 @@ export function createBars(container: HTMLElement, options: BarsOptions): BarsVi
 
   /** The state of the data: data with a fault and data with no item have no picture. */
   const state = (): "ready" | "empty" | "fault" => (faults.length > 0 ? "fault" : stops.length === 0 ? "empty" : "ready");
+  /** This function records each render with a span and the metrics of the render. The marks are the bars that the chart draws. */
+  const render = renderTelemetry("bars", options.telemetry);
+  const facts = (): ChartRenderFacts => ({ state: state(), marks: state() === "ready" ? stops.length : 0 });
 
   /** This function shows the parts of the chart that do not change with its size. They are the name, the legend, the slider, the message and the text. */
   function drawFrame(): void {
@@ -269,6 +280,12 @@ export function createBars(container: HTMLElement, options: BarsOptions): BarsVi
   /** This function draws the picture for the size of the plot. A plot with no size has no picture. */
   function draw(): void {
     const width = plot.clientWidth;
+    /** This function shows the title of the axis at the left above the plot, and the title of the axis at the bottom below it. */
+    const showTitles = (flat: boolean): void => {
+      const titles = state() === "ready" ? look.titles : undefined;
+      showTitle(above, flat ? "x" : "y", titles);
+      showTitle(below, flat ? "y" : "x", titles);
+    };
     model = undefined;
     marks = [];
     if (state() === "ready" && width > 0) {
@@ -278,6 +295,7 @@ export function createBars(container: HTMLElement, options: BarsOptions): BarsVi
       const direction = barsDirection(bars, width, now);
       // Flat bars have the height of their rows. Bars that go up have the height that the style sheet gives, so the attribute comes before the read of the height.
       set(element, "data-direction", direction);
+      showTitles(direction === "flat");
       const size: ChartSize = { width, height: plot.clientHeight };
       model = barsPicture(bars, size, { ...now, direction });
       paint(model);
@@ -286,6 +304,7 @@ export function createBars(container: HTMLElement, options: BarsOptions): BarsVi
       element.removeAttribute("data-direction");
       svg.replaceChildren();
       set(svg, "height", "0");
+      showTitles(false);
     }
     show();
   }
@@ -386,11 +405,23 @@ export function createBars(container: HTMLElement, options: BarsOptions): BarsVi
 
   range.value = "0";
   container.append(element);
-  drawFrame();
-  draw();
+  render("create", () => {
+    drawFrame();
+    draw();
+    return facts();
+  });
 
   // The picture has the width of its container. A new width gives new ticks, and the texts keep their size.
-  let unfollow: (() => void) | undefined = followSize(plot, () => model?.size, draw);
+  let unfollow: (() => void) | undefined = followSize(
+    plot,
+    () => model?.size,
+    () => {
+      render("size", () => {
+        draw();
+        return facts();
+      });
+    },
+  );
 
   return {
     element,
@@ -408,9 +439,12 @@ export function createBars(container: HTMLElement, options: BarsOptions): BarsVi
       records = recordsOf();
       const index = indexOf(here);
       chosen = kept && state() === "ready" ? index : undefined;
-      drawFrame();
-      range.value = String(index ?? 0);
-      draw();
+      render("data", () => {
+        drawFrame();
+        range.value = String(index ?? 0);
+        draw();
+        return facts();
+      });
     },
     bar: () => pickOf(chosen),
     setBar(bar): void {

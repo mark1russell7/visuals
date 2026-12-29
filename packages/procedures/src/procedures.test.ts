@@ -12,7 +12,7 @@ import { checkQueue, queuePicture, queueTable, queueText, type Queue } from "@ma
 import { checkRhythms, rhythmBeats, rhythmPicture, rhythmText, type Rhythms } from "@mark1russell7/visuals/charts/rhythm";
 import { flowModel, type FlowData } from "@mark1russell7/visuals/charts/flow";
 import { checkHeat, heatModel, type HeatData } from "@mark1russell7/visuals/charts/heat";
-import { checkLine, lineSet, lineTable, type LineData, type LinePoint } from "@mark1russell7/visuals/charts/line";
+import { LINE_SERIES_LIMIT, checkLine, lineSet, lineTable, type LineData, type LinePoint } from "@mark1russell7/visuals/charts/line";
 import { SHAPE_TABLES, shapeTableRows, tableOf } from "@mark1russell7/visuals/charts/table";
 import { rowsInWindow, shapeTimes } from "@mark1russell7/visuals/charts/timeline";
 import { heldPicture, heldScale, type HeldBar } from "@mark1russell7/visuals/charts/held";
@@ -688,6 +688,16 @@ describe("the procedures of the charts", () => {
     const data = { points: [{ time: 0, value: 1, series: "Actual" }] };
     const result = (await call("line", { data, series: ["Plan", "Actual"] })) as { readonly head: readonly string[] };
     expect(result.head).toEqual(["Time", "Plan", "Actual"]);
+  });
+
+  it("charts.line gives each option of the line chart to the table and to the faults", async () => {
+    const point = (time: number, value: number, series: string): LinePoint => ({ time, value, series });
+    const data: LineData = { points: [point(0, 10, "Limit"), point(1, 4, "Load"), point(2, 20, "Limit"), point(3, 6, "Load")] };
+    const choice = { stepped: ["Limit"], titles: { x: "Hour (UTC)", y: "Load (req/s)" }, difference: ["Limit", "Load"] as const };
+    expect(await call("line", { data, ...choice })).toEqual(asJson({ ...lineTable(lineSet(data, choice)), faults: [] }));
+    const many: LineData = { points: Array.from({ length: LINE_SERIES_LIMIT + 1 }, (_, at) => point(at, at, `S${String(at)}`)) };
+    const codes = async (input: object): Promise<unknown> => ((await call("line", { data: many, ...input })) as { readonly faults: readonly { readonly code: string }[] }).faults.map((fault) => fault.code);
+    expect([await codes({}), await codes({ muted: ["S0"] })]).toEqual([["series"], []]);
   });
 
   it("charts.table gives the rows of shapeTableRows for a sort and a filter", async () => {

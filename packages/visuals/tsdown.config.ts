@@ -29,6 +29,7 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // The measure was 46,742 bytes on 2026-12-19, with the shared selection.
   // The measure is 47,271 bytes at the end of 2026-12-19. The budget stays at 43,328 × 1.1, because the entry fits.
   // Measured: 48,035 bytes on 2026-12-22, with no doc comments. 48,035 × 1.1 = 52,839. A press now gives the focus with no focus ring until the first key.
+  // The measure is 52,483 bytes on 2026-12-29, with the titles of the axes and the telemetry. The budget stays at 48,035 × 1.1, because the entry fits.
   ["charts/bars", 52_900],
   // Measured: 7,543 bytes on 2026-12-19, with no doc comments. 7,543 × 1.1 = 8,297. The fit chip: a sign of the shape of its tone and its word.
   // Measured: 18,286 bytes on 2026-12-21, with no doc comments. 18,286 × 1.1 = 20,115. The view now has `mountChips` for the catalog of splay, with the read of the rows and a span and the metrics of each render.
@@ -87,7 +88,8 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   // The measure was 50,258 bytes on 2026-12-19, with a span and the metrics of each render.
   // The measure is 50,977 bytes at the end of 2026-12-19. The budget stays, because the entry fits.
   // Measured: 51,550 bytes on 2026-12-21, with no doc comments. 51,550 × 1.1 = 56,705. A page now gives the sequence of the series, so a filter keeps their colors.
-  ["charts/line", 56_800],
+  // Measured: 57,954 bytes on 2026-12-29, with no doc comments. 57,954 × 1.1 = 63,749. The view now has lines with steps, titles of the axes and two points of a series at one time.
+  ["charts/line", 63_800],
   // Measured: 14,397 bytes on 2026-12-22, with no doc comments. 14,397 × 1.1 = 15,837. The marks that only some line charts need: areas, named times and names of the lines.
   ["charts/line-layers", 15_900],
   // Measured: 39,718 bytes on 2026-12-21, with no doc comments. 39,718 × 1.1 = 43,690. The view now has `mountQueue` for the catalog of splay, with the read of the rows, the log records and a span and the metrics of each render.
@@ -117,7 +119,8 @@ const VIEW_BUDGETS: ReadonlyMap<string, number> = new Map([
   ["charts/table", 44_800],
   // Measured: 70,655 bytes on 2026-12-21, with no doc comments. 70,655 × 1.1 = 77,721. The picture uses the models of the line chart and of the lanes,
   // so a page that also shows these charts loads the larger part of the code one time only.
-  ["charts/timeline", 77_800],
+  // Measured: 78,671 bytes on 2026-12-29, with no doc comments. 78,671 × 1.1 = 86,538. The model of the lines now has steps and two points of a series at one time.
+  ["charts/timeline", 86_600],
   // Measured: 48,662 bytes on 2026-12-25, with no doc comments. 48,662 × 1.1 = 53,529. The waves of live signals: their model, their view and `mountWaves`.
   ["charts/waves", 53_600],
 ]);

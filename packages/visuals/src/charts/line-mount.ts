@@ -1,5 +1,5 @@
 import type { LineData, LinePair, LinePoint } from "./line-model.ts";
-import type { AxisLimits, ChartReference } from "./parts.ts";
+import type { AxisLimits, AxisTitles, ChartReference } from "./parts.ts";
 import { createLine, type LineLook } from "./line-view.ts";
 import type { ChartLogger } from "./log.ts";
 import type { ChartSelection } from "./selection.ts";
@@ -23,8 +23,12 @@ export interface LineProps {
   readonly series?: readonly string[] | undefined;
   /** The names of the series with a dashed line. */
   readonly dashed?: readonly string[] | undefined;
-  /** The names of the series with a thin gray line and no color. A chart has three series with a color or fewer, and any count of muted series. */
+  /** The names of the series with a thin gray line and no color. A chart has eight series with a color or fewer, and any count of muted series. */
   readonly muted?: readonly string[] | undefined;
+  /** The names of the series with steps, or `true` for each series. The value of a point holds until the next point. */
+  readonly stepped?: boolean | readonly string[] | undefined;
+  /** The titles of the axes, with their units. The title `x` is for the times, and the title `y` is for the values. */
+  readonly titles?: AxisTitles | undefined;
   /** The start and the end of the axis of the time, in milliseconds. A limit does not cut a point. */
   readonly times?: AxisLimits | undefined;
   /** The start and the end of the axis of the values. A limit does not cut a value. */
@@ -67,6 +71,8 @@ const lookOf = (props: LineProps | null | undefined): LineLook & { readonly labe
   series: props?.series,
   dashed: props?.dashed,
   muted: props?.muted,
+  stepped: props?.stepped,
+  titles: props?.titles,
   times: props?.times,
   values: props?.values,
 });

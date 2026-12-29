@@ -60,7 +60,7 @@ const VALUES: readonly fc.Arbitrary<number>[] = [
   fc.integer({ min: 0, max: 50 }).map((more) => 1_234_567_890_123 + more),
 ];
 
-/** Data with no fault: one to three series of one kind of value. Each point of a series has its own time, and some points have a band. */
+/** Data with no fault: one to eight series of one kind of value. Each point of a series has its own time, and some points have a band. */
 const anyData: fc.Arbitrary<LineData> = fc
   .constantFrom(...VALUES)
   .chain((value) =>
@@ -275,11 +275,11 @@ describe("checkLine", () => {
     expect(faultsOf([at({ value: Number.NaN })])).toEqual([["number", "points[0].value"]]);
     expect(faultsOf([at({ lo: 0, hi: Infinity })])).toEqual([["number", "points[0].hi"]]);
     expect(faultsOf([at({ time: 9e15 }), at({ time: Number.NaN })])).toEqual([["time", "points[0].time"], ["time", "points[1].time"]]);
-    expect(faultsOf([at({}), at({})])).toEqual([["time", "points[1].time"]]);
+    expect(faultsOf([at({}), at({})])).toEqual([]);
     expect(faultsOf([at({ lo: 0 })])).toEqual([["band", "points[0]"]]);
     expect(faultsOf([at({ lo: 2, hi: 3 }), at({ time: 1, lo: 3, hi: 0 })])).toEqual([["band", "points[0]"], ["band", "points[1]"]]);
     expect(faultsOf([at({ series: " " })])).toEqual([["series", "points[0].series"]]);
-    expect(faultsOf(["a", "b", "c", "d"].map((series) => at({ series })))).toEqual([["series", "points"]]);
+    expect(faultsOf(Array.from({ length: LINE_SERIES_LIMIT + 1 }, (_, index) => at({ series: String(index) })))).toEqual([["series", "points"]]);
     expect(faultsOf([at({ series: "a" })], ["a", "b"])).toEqual([["difference", "difference"]]);
     expect(faultsOf([at({ series: "a" })], ["a", "a"])).toEqual([["difference", "difference"]]);
     expect(LINE_FAULT_CODES).toEqual(["number", "time", "band", "series", "difference"]);
@@ -352,7 +352,9 @@ describe("a fixed sequence of the series", () => {
 
   it("puts a series that the list does not have after the list, and gives a fault for more series than colors", () => {
     expect(lineSet({ points: [point("New", 0)] }, { series: ["Plan"] }).series.map(({ name }) => name)).toEqual(["Plan", "New"]);
-    expect(checkLine({ points: [point("New", 0)] }, { series }).map((fault) => fault.code)).toEqual(["series"]);
+    const full = [...series, ...Array.from({ length: LINE_SERIES_LIMIT - series.length }, (_, at) => String(at))];
+    expect(checkLine({ points: [point("Plan", 0)] }, { series: full })).toEqual([]);
+    expect(checkLine({ points: [point("New", 0)] }, { series: full }).map((fault) => fault.code)).toEqual(["series"]);
   });
 
   it("has no difference curve, and no fault, when one series of the difference has no points", () => {

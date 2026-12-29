@@ -124,7 +124,7 @@ export function createTimeline(container: HTMLElement, options: TimelineOptions)
   const state = (): "ready" | "empty" | "fault" => (data.faults.length > 0 ? "fault" : data.all === undefined ? "empty" : "ready");
   /** This function records each render with a span and the metrics of the render. The marks are the times of the data. */
   const render = renderTelemetry("timeline", options.telemetry);
-  const facts = (): ChartRenderFacts => ({ state: state(), marks: data.lines.times.length });
+  const facts = (): ChartRenderFacts => ({ state: state(), marks: new Set(data.lines.times).size });
 
   /** This function shows the window: its place in the picture, the sliders, the readout and the button. */
   function showWindow(): void {

@@ -5,7 +5,7 @@
  */
 export const BARS_RECORD = {
   id: "chart.bars",
-  version: "1.2.0",
+  version: "1.3.0",
   kind: "chart",
   places: ["page"],
   title: "Bar chart",
@@ -23,7 +23,7 @@ export const BARS_RECORD = {
       stacked: { type: "boolean", description: "With true, the bars of one name are one on top of the other." },
       limit: { type: "integer", minimum: 2, description: "The largest count of names with a bar. One last bar has the sum of the other names. The default is 12." },
       sort: { enum: ["data", "value"], description: "The sequence of the names: the sequence of the data, or the largest value first." },
-      direction: { enum: ["auto", "up", "flat"], description: "The direction of the bars. With auto, the bars are flat on a narrow chart, and where a name does not fit." },
+      direction: { enum: ["auto", "up", "flat"], description: "The direction of the bars. With auto, the bars go up when each column and its name fit. If not, they are flat." },
       whole: { type: "boolean", description: "With true, each tick of the values is a whole number." },
       references: {
         type: "array",
@@ -47,6 +47,12 @@ export const BARS_RECORD = {
         additionalProperties: false,
         properties: { min: { type: "number" }, max: { type: "number" } },
         description: "The start and the end of the axis of the values. A limit makes the axis longer, and it does not cut a bar.",
+      },
+      titles: {
+        type: "object",
+        additionalProperties: false,
+        properties: { x: { type: "string", description: "The title of the axis of the names." }, y: { type: "string", description: "The title of the axis of the values." } },
+        description: "The titles of the axes, with their units, for example Latency (ms). The table has them as its heads.",
       },
     },
   },

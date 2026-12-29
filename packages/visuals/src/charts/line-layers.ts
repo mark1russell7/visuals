@@ -72,7 +72,7 @@ export function timeMarks(marks: readonly LineTimeMark[], options: TimeMarksOpti
         return [line, label];
       });
     },
-    notes: (set, index) => drawn.flatMap(({ time, name }): LineLayerNote[] => (nearestAt(set.times, time) === index ? [{ name: options.label ?? "Event", value: `${name} (${write(time)})` }] : [])),
+    notes: (set, index) => drawn.flatMap(({ time, name }): LineLayerNote[] => (set.times[nearestAt(set.times, time) ?? -1] === set.times[index] ? [{ name: options.label ?? "Event", value: `${name} (${write(time)})` }] : [])),
     omissions: () => markOmissions(marks),
   };
 }

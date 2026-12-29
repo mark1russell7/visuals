@@ -63,6 +63,12 @@
   min-height: 9rem;
 }
 
+/* The box of a narrow example. Its width is `NARROW_WIDTH` of the page of the options. */
+.catalog-narrow {
+  width: 100%;
+  max-width: 336px;
+}
+
 .catalog-example[data-state="live"] {
   min-height: 0;
 }

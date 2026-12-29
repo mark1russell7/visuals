@@ -2,7 +2,8 @@ import type { BarItem, BarsData, BarsDirection } from "./bars-model.ts";
 import { createBars, type BarsLook, type BarsPick } from "./bars-view.ts";
 import type { ChartLogger } from "./log.ts";
 import type { ChartSelection } from "./selection.ts";
-import type { AxisLimits, ChartReference } from "./parts.ts";
+import type { AxisLimits, AxisTitles, ChartReference } from "./parts.ts";
+import type { ChartTelemetry } from "./telemetry.ts";
 
 /** The props of the bar chart in a page document. Each prop is optional, and `BARS_RECORD` has their JSON Schema. */
 export interface BarsProps {
@@ -14,7 +15,7 @@ export interface BarsProps {
   readonly limit?: number | undefined;
   /** The sequence of the categories: the sequence of the data, or the largest value first. */
   readonly sort?: "data" | "value" | undefined;
-  /** The direction of the bars. With `auto`, the bars are flat on a narrow chart, and where a name does not fit. */
+  /** The direction of the bars. With `auto`, the bars go up when each column and its name fit. */
   readonly direction?: BarsDirection | "auto" | undefined;
   /** With `true`, each tick of the values is a whole number. */
   readonly whole?: boolean | undefined;
@@ -26,6 +27,8 @@ export interface BarsProps {
   readonly notes?: Readonly<Record<string, string>> | undefined;
   /** The start and the end of the axis of the values. A limit does not cut a bar. */
   readonly values?: AxisLimits | undefined;
+  /** The titles of the axes, with their units. The title `x` is for the names, and the title `y` is for the values. */
+  readonly titles?: AxisTitles | undefined;
 }
 
 /** The payload of the event `pick` of a bar chart: the names and the series of the chosen bar. The names are `null` when a person leaves the chart. */
@@ -61,6 +64,8 @@ export interface BarsMountInput {
   readonly logger?: ChartLogger | undefined;
   /** The selection that the chart shares with other viewers of the page. */
   readonly selection?: ChartSelection<BarItem> | undefined;
+  /** The tracer and the meter of the page, for a span and the metrics of each render. With no telemetry, a render records nothing. */
+  readonly telemetry?: ChartTelemetry | undefined;
 }
 
 /** A bar chart that a host of components put in its page. */
@@ -86,6 +91,7 @@ const lookOf = (props: BarsProps | null | undefined): BarsLook & { readonly labe
   marked: props?.marked,
   notes: props?.notes,
   values: props?.values,
+  titles: props?.titles,
 });
 
 /**
@@ -99,6 +105,7 @@ export function mountBars(element: HTMLElement, input: BarsMountInput): BarsMoun
     data: input.rows ?? NO_DATA,
     logger: input.logger,
     selection: input.selection,
+    telemetry: input.telemetry,
     onBar: (bar: BarsPick | undefined) => {
       emit?.("pick", bar ?? NO_BAR);
     },

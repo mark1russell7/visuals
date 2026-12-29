@@ -22,6 +22,17 @@ export interface ChartReference {
 /** This function gives the attributes of the mark of a reference line: its path `d`, and its look for the style sheet. */
 export const referenceMark = (d: string, line?: Pick<ChartReference, "alert" | "tone">): Readonly<Record<string, string>> => ({ d, ...(line?.alert && { "data-alert": "" }), ...(line?.tone && { "data-tone": line.tone }) });
 
+/** The titles of the two axes of a chart. A title has the quantity and its unit, for example "Latency (ms)". */
+export interface AxisTitles {
+  /** The title of the axis of the times of a line chart, or of the names of a bar chart. */
+  readonly x?: string | undefined;
+  /** The title of the axis of the values. */
+  readonly y?: string | undefined;
+}
+
+/** This function gives the title of an axis, or `undefined` for an axis with no title or with an empty title. */
+export const titleOf = (titles: AxisTitles | undefined, axis: keyof AxisTitles): string | undefined => titles?.[axis]?.trim() || undefined;
+
 /** The limits of an axis. A limit makes the axis longer. It does not cut a value of the data from the plot. */
 export interface AxisLimits {
   /** The start of the axis. A start above the lowest value is not used. */

@@ -1,6 +1,7 @@
 import { h } from "@mark1russell7/site-pages/chrome";
 import { barsTable, createBars, type BarsPick } from "@mark1russell7/visuals/charts/bars";
 import { BARS_SAMPLES, type BarsSample } from "./bars-sample.ts";
+import { valuesTable, type ValuesTable } from "./values-table.ts";
 
 /** The elements of the page that the demo of the bar chart uses. */
 export interface BarsElements {
@@ -17,22 +18,16 @@ export interface BarsElements {
 }
 
 /** The table of a sample in the page, with the bar of each row. */
-interface SampleTable {
-  readonly table: HTMLTableElement;
-  readonly rows: readonly HTMLTableRowElement[];
+interface SampleTable extends ValuesTable {
   /** The first bar of the name of each row. */
   readonly bars: readonly BarsPick[];
 }
 
-/** This function makes the table of a sample: one row for each name, also for the names of the last bar. The first cell of a row is its head. */
+/** This function makes the table of a sample: one row for each name, also for the names of the last bar. */
 function tableOf(sample: BarsSample): SampleTable {
-  const { head, rows } = barsTable(sample.data, sample.format);
-  const cells = (row: readonly string[]): readonly HTMLElement[] => row.map((text, at) => (at === 0 ? h("th", { scope: "row" }, text) : h("td", {}, text)));
-  const lines = rows.map((row) => h("tr", {}, cells(row)));
-  const names = head.map((name) => h("th", { scope: "col" }, name));
-  const table = h("table", {}, h("caption", {}, sample.title), h("thead", {}, h("tr", {}, names)), h("tbody", {}, lines));
-  const bars = rows.map(([name = ""]) => ({ names: [name], series: sample.data.items.find((item) => item.name === name)?.series ?? null }));
-  return { table, rows: lines, bars };
+  const texts = barsTable(sample.data, sample.format);
+  const bars = texts.rows.map(([name = ""]) => ({ names: [name], series: sample.data.items.find((item) => item.name === name)?.series ?? null }));
+  return { ...valuesTable(texts, sample.title), bars };
 }
 
 /**

@@ -869,7 +869,9 @@ startTitle: ./orbits#startTitle
 type AxisLimits: ./charts#AxisLimits
 type AxisRule: ./charts#AxisRule
 type AxisScale: ./charts#AxisScale
+type AxisTitles: ./charts#AxisTitles
 BARS_FAULT_CODES: ./charts#BARS_FAULT_CODES
+BARS_LEAST: ./charts#BARS_LEAST
 BARS_LIMIT: ./charts#BARS_LIMIT
 BARS_NARROW: ./charts#BARS_NARROW
 BARS_SERIES_LIMIT: ./charts#BARS_SERIES_LIMIT
@@ -1662,6 +1664,7 @@ timelineSet: ./charts#timelineSet
 timelineTexts: ./charts#timelineTexts
 timelineTime: ./charts#timelineTime
 timelineX: ./charts#timelineX
+titleOf: ./charts#titleOf
 usedLimits: ./charts#usedLimits
 valueText: ./charts#valueText
 waveAt: ./charts#waveAt
@@ -1683,7 +1686,9 @@ worstLevel: ./charts#worstLevel
 ## ./charts/bars (build/charts/bars.d.ts): names
 
 type AxisLimits: ./charts#AxisLimits
+type AxisTitles: ./charts#AxisTitles
 BARS_FAULT_CODES: ./charts#BARS_FAULT_CODES
+BARS_LEAST: ./charts#BARS_LEAST
 BARS_LIMIT: ./charts#BARS_LIMIT
 BARS_NARROW: ./charts#BARS_NARROW
 BARS_SERIES_LIMIT: ./charts#BARS_SERIES_LIMIT
@@ -1719,11 +1724,24 @@ type BarsView: ./charts#BarsView
 type BarsWords: ./charts#BarsWords
 CHART_LOGGER: ./charts#CHART_LOGGER
 CHART_LOG_ATTRIBUTES: ./charts#CHART_LOG_ATTRIBUTES
+CHART_METRICS: ./charts#CHART_METRICS
 CHART_OMISSION_MESSAGE: ./charts#CHART_OMISSION_MESSAGE
+CHART_RENDER_ATTRIBUTES: ./charts#CHART_RENDER_ATTRIBUTES
+CHART_RENDER_SPAN: ./charts#CHART_RENDER_SPAN
+CHART_SCOPE: ./charts#CHART_SCOPE
+type ChartAttributes: ./charts#ChartAttributes
+type ChartCounter: ./charts#ChartCounter
+type ChartHistogram: ./charts#ChartHistogram
 type ChartLogger: ./charts#ChartLogger
+type ChartMeter: ./charts#ChartMeter
+type ChartMetricOptions: ./charts#ChartMetricOptions
 type ChartOmission: ./charts#ChartOmission
 type ChartReference: ./charts#ChartReference
+type ChartRenderCause: ./charts#ChartRenderCause
 type ChartSelection: ./charts#ChartSelection
+type ChartSpan: ./charts#ChartSpan
+type ChartTelemetry: ./charts#ChartTelemetry
+type ChartTracer: ./charts#ChartTracer
 type ReferenceTone: ./charts#ReferenceTone
 SELECTION_WORDS: ./charts#SELECTION_WORDS
 type Selection: ./charts#Selection
@@ -1749,7 +1767,9 @@ mountBars: ./charts#mountBars
 type AxisLimits: ./charts/bundle#AxisLimits
 type AxisRule: ./charts/bundle#AxisRule
 type AxisScale: ./charts/bundle#AxisScale
+type AxisTitles: ./charts/bundle#AxisTitles
 BARS_FAULT_CODES: ./charts/bundle#BARS_FAULT_CODES
+BARS_LEAST: ./charts/bundle#BARS_LEAST
 BARS_LIMIT: ./charts/bundle#BARS_LIMIT
 BARS_NARROW: ./charts/bundle#BARS_NARROW
 BARS_SERIES_LIMIT: ./charts/bundle#BARS_SERIES_LIMIT
@@ -1943,6 +1963,7 @@ tightAxis: ./charts/bundle#tightAxis
 timeAxis: ./charts/bundle#timeAxis
 timeTexts: ./charts/bundle#timeTexts
 timeTicks: ./charts/bundle#timeTicks
+titleOf: ./charts/bundle#titleOf
 usedLimits: ./charts/bundle#usedLimits
 valueText: ./charts/bundle#valueText
 
@@ -1991,6 +2012,7 @@ mountChips: ./charts#mountChips
 type AxisLimits: ./charts#AxisLimits
 type AxisRule: ./charts#AxisRule
 type AxisScale: ./charts#AxisScale
+type AxisTitles: ./charts#AxisTitles
 CHART_LOGGER: ./charts#CHART_LOGGER
 CHART_LOG_ATTRIBUTES: ./charts#CHART_LOG_ATTRIBUTES
 CHART_METRICS: ./charts#CHART_METRICS
@@ -2038,6 +2060,7 @@ referenceOmissions: ./charts#referenceOmissions
 renderTelemetry: ./charts#renderTelemetry
 tickStep: ./charts#tickStep
 tightAxis: ./charts#tightAxis
+titleOf: ./charts#titleOf
 usedLimits: ./charts#usedLimits
 valueText: ./charts#valueText
 
@@ -2461,6 +2484,7 @@ mountLensBar: ./charts#mountLensBar
 ## ./charts/line (build/charts/line.d.ts): names
 
 type AxisLimits: ./charts#AxisLimits
+type AxisTitles: ./charts#AxisTitles
 CHART_LOGGER: ./charts#CHART_LOGGER
 CHART_LOG_ATTRIBUTES: ./charts#CHART_LOG_ATTRIBUTES
 CHART_METRICS: ./charts#CHART_METRICS
@@ -6954,8 +6978,17 @@ export interface AxisRule {
 ### ./charts#AxisScale
 export type AxisScale = "linear" | "log";
 
+### ./charts#AxisTitles
+export interface AxisTitles {
+  readonly x?: string | undefined;
+  readonly y?: string | undefined;
+}
+
 ### ./charts#BARS_FAULT_CODES
 export declare const BARS_FAULT_CODES: readonly ["number", "name", "series"];
+
+### ./charts#BARS_LEAST
+export declare const BARS_LEAST = 8;
 
 ### ./charts#BARS_LIMIT
 export declare const BARS_LIMIT = 12;
@@ -6964,7 +6997,7 @@ export declare const BARS_LIMIT = 12;
 export declare const BARS_NARROW = 480;
 
 ### ./charts#BARS_SERIES_LIMIT
-export declare const BARS_SERIES_LIMIT = 3;
+export declare const BARS_SERIES_LIMIT = 8;
 
 ### ./charts#BARS_WORDS
 export declare const BARS_WORDS: BarsWords;
@@ -7011,6 +7044,7 @@ interface BarsChoice {
   readonly references?: readonly ChartReference[] | undefined;
   readonly marked?: string | undefined;
   readonly notes?: Readonly<Record<string, string>> | undefined;
+  readonly titles?: AxisTitles | undefined;
 }
 
 ### ./charts#BarsData
@@ -7095,6 +7129,7 @@ interface BarsMountInput {
   readonly emit?: ((...event: BarsEvent) => void) | undefined;
   readonly logger?: ChartLogger | undefined;
   readonly selection?: ChartSelection<BarItem> | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
 }
 
 ### ./charts#BarsOptions
@@ -7106,6 +7141,7 @@ interface BarsOptions extends BarsLook {
   readonly onSelect?: ((bar: BarsPick) => void) | undefined;
   readonly selection?: ChartSelection<BarItem> | undefined;
   readonly logger?: ChartLogger | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
 }
 
 ### ./charts#BarsPick
@@ -7140,6 +7176,7 @@ interface BarsProps {
   readonly marked?: string | undefined;
   readonly notes?: Readonly<Record<string, string>> | undefined;
   readonly values?: AxisLimits | undefined;
+  readonly titles?: AxisTitles | undefined;
 }
 
 ### ./charts#BarsReferenceMark
@@ -8668,7 +8705,7 @@ export declare const LINE_FAULT_CODES: readonly ["number", "time", "band", "seri
 export declare const LINE_INSET: ChartInset;
 
 ### ./charts#LINE_SERIES_LIMIT
-export declare const LINE_SERIES_LIMIT = 3;
+export declare const LINE_SERIES_LIMIT = 8;
 
 ### ./charts#LINE_WORDS
 export declare const LINE_WORDS: LineWords;
@@ -8969,6 +9006,8 @@ export interface LineBand {
 export interface LineChoice extends LineDifferenceChoice {
   readonly series?: readonly string[] | undefined;
   readonly muted?: readonly string[] | undefined;
+  readonly stepped?: boolean | readonly string[] | undefined;
+  readonly titles?: AxisTitles | undefined;
   readonly references?: readonly ChartReference[] | undefined;
 }
 
@@ -9067,6 +9106,7 @@ export interface LineLook extends AxisRule, LineChoice, Pick<LinePictureOptions,
 export interface LineMark {
   readonly places: readonly Point[];
   readonly path: string;
+  readonly together: readonly Point[];
   readonly edges: readonly LineEdge[];
   readonly band: string;
   readonly dashed: boolean;
@@ -9162,6 +9202,8 @@ interface LineProps {
   readonly series?: readonly string[] | undefined;
   readonly dashed?: readonly string[] | undefined;
   readonly muted?: readonly string[] | undefined;
+  readonly stepped?: boolean | readonly string[] | undefined;
+  readonly titles?: AxisTitles | undefined;
   readonly times?: AxisLimits | undefined;
   readonly values?: AxisLimits | undefined;
 }
@@ -9190,6 +9232,7 @@ export interface LineReferenceMark {
 export interface LineSeries {
   readonly name: string;
   readonly knots: readonly LineKnot[];
+  readonly stepped?: boolean | undefined;
 }
 
 ### ./charts#LineSet
@@ -9198,6 +9241,7 @@ export interface LineSet {
   readonly times: readonly number[];
   readonly difference: LineDifference | undefined;
   readonly references: readonly ChartReference[];
+  readonly titles?: AxisTitles | undefined;
 }
 
 ### ./charts#LineShown
@@ -11087,7 +11131,7 @@ export declare function lanesText(lanes: Lanes, format?: LanesFormat, words?: La
 export declare function lensesOfOptions(rows: LensRows | null | undefined): Lens[];
 
 ### ./charts#lineAt
-export declare function lineAt(series: LineSeries, time: number): LineKnot | undefined;
+export declare function lineAt(series: LineSeries, time: number, turn?: number): LineKnot | undefined;
 
 ### ./charts#lineFormat
 export declare function lineFormat(set: LineSet, format?: LineFormat): LineTexts;
@@ -11117,7 +11161,7 @@ export declare function lineTable(set: LineSet, format?: LineFormat, words?: Lin
 export declare function lineText(set: LineSet, readout: LineReadout, format?: LineFormat, words?: LineWords): string;
 
 ### ./charts#lineTimeAt
-export declare function lineTimeAt(model: LineModel, x: number): number | undefined;
+export declare function lineTimeAt(model: LineModel, x: number, y?: number): number | undefined;
 
 ### ./charts#lineValue
 export declare function lineValue(points: readonly Point[], x: number): number | undefined;
@@ -11405,6 +11449,9 @@ export declare function timelineTime(picture: TimelinePicture, x: number): numbe
 ### ./charts#timelineX
 export declare const timelineX: (picture: TimelinePicture, time: number) => number;
 
+### ./charts#titleOf
+export declare const titleOf: (titles: AxisTitles | undefined, axis: keyof AxisTitles) => string | undefined;
+
 ### ./charts#usedLimits
 export declare function usedLimits(limits: AxisLimits | undefined, low: number, high: number, part: string, floor?: number): UsedLimits;
 
@@ -11471,8 +11518,17 @@ interface AxisRule {
 ### ./charts/bundle#AxisScale
 type AxisScale = "linear" | "log";
 
+### ./charts/bundle#AxisTitles
+interface AxisTitles {
+  readonly x?: string | undefined;
+  readonly y?: string | undefined;
+}
+
 ### ./charts/bundle#BARS_FAULT_CODES
 export declare const BARS_FAULT_CODES: readonly ["number", "name", "series"];
+
+### ./charts/bundle#BARS_LEAST
+export declare const BARS_LEAST = 8;
 
 ### ./charts/bundle#BARS_LIMIT
 export declare const BARS_LIMIT = 12;
@@ -11481,7 +11537,7 @@ export declare const BARS_LIMIT = 12;
 export declare const BARS_NARROW = 480;
 
 ### ./charts/bundle#BARS_SERIES_LIMIT
-export declare const BARS_SERIES_LIMIT = 3;
+export declare const BARS_SERIES_LIMIT = 8;
 
 ### ./charts/bundle#BARS_WORDS
 export declare const BARS_WORDS: BarsWords;
@@ -11528,6 +11584,7 @@ interface BarsChoice {
   readonly references?: readonly ChartReference[] | undefined;
   readonly marked?: string | undefined;
   readonly notes?: Readonly<Record<string, string>> | undefined;
+  readonly titles?: AxisTitles | undefined;
 }
 
 ### ./charts/bundle#BarsData
@@ -11612,6 +11669,7 @@ interface BarsMountInput {
   readonly emit?: ((...event: BarsEvent) => void) | undefined;
   readonly logger?: ChartLogger | undefined;
   readonly selection?: ChartSelection<BarItem> | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
 }
 
 ### ./charts/bundle#BarsOptions
@@ -11623,6 +11681,7 @@ interface BarsOptions extends BarsLook {
   readonly onSelect?: ((bar: BarsPick) => void) | undefined;
   readonly selection?: ChartSelection<BarItem> | undefined;
   readonly logger?: ChartLogger | undefined;
+  readonly telemetry?: ChartTelemetry | undefined;
 }
 
 ### ./charts/bundle#BarsPick
@@ -11657,6 +11716,7 @@ interface BarsProps {
   readonly marked?: string | undefined;
   readonly notes?: Readonly<Record<string, string>> | undefined;
   readonly values?: AxisLimits | undefined;
+  readonly titles?: AxisTitles | undefined;
 }
 
 ### ./charts/bundle#BarsReferenceMark
@@ -11905,7 +11965,7 @@ export declare const LINE_FAULT_CODES: readonly ["number", "time", "band", "seri
 export declare const LINE_INSET: ChartInset;
 
 ### ./charts/bundle#LINE_SERIES_LIMIT
-export declare const LINE_SERIES_LIMIT = 3;
+export declare const LINE_SERIES_LIMIT = 8;
 
 ### ./charts/bundle#LINE_WORDS
 export declare const LINE_WORDS: LineWords;
@@ -11920,6 +11980,8 @@ interface LineBand {
 interface LineChoice extends LineDifferenceChoice {
   readonly series?: readonly string[] | undefined;
   readonly muted?: readonly string[] | undefined;
+  readonly stepped?: boolean | readonly string[] | undefined;
+  readonly titles?: AxisTitles | undefined;
   readonly references?: readonly ChartReference[] | undefined;
 }
 
@@ -12018,6 +12080,7 @@ interface LineLook extends AxisRule, LineChoice, Pick<LinePictureOptions, "dashe
 interface LineMark {
   readonly places: readonly Point[];
   readonly path: string;
+  readonly together: readonly Point[];
   readonly edges: readonly LineEdge[];
   readonly band: string;
   readonly dashed: boolean;
@@ -12113,6 +12176,8 @@ interface LineProps {
   readonly series?: readonly string[] | undefined;
   readonly dashed?: readonly string[] | undefined;
   readonly muted?: readonly string[] | undefined;
+  readonly stepped?: boolean | readonly string[] | undefined;
+  readonly titles?: AxisTitles | undefined;
   readonly times?: AxisLimits | undefined;
   readonly values?: AxisLimits | undefined;
 }
@@ -12141,6 +12206,7 @@ interface LineReferenceMark {
 interface LineSeries {
   readonly name: string;
   readonly knots: readonly LineKnot[];
+  readonly stepped?: boolean | undefined;
 }
 
 ### ./charts/bundle#LineSet
@@ -12149,6 +12215,7 @@ interface LineSet {
   readonly times: readonly number[];
   readonly difference: LineDifference | undefined;
   readonly references: readonly ChartReference[];
+  readonly titles?: AxisTitles | undefined;
 }
 
 ### ./charts/bundle#LineShown
@@ -12479,7 +12546,7 @@ export declare function fixedAxis(axis: ChartAxis, min?: number, max?: number): 
 export declare const isShapeLink: (cell: ShapeCell) => cell is ShapeLink;
 
 ### ./charts/bundle#lineAt
-export declare function lineAt(series: LineSeries, time: number): LineKnot | undefined;
+export declare function lineAt(series: LineSeries, time: number, turn?: number): LineKnot | undefined;
 
 ### ./charts/bundle#lineFormat
 export declare function lineFormat(set: LineSet, format?: LineFormat): LineTexts;
@@ -12509,7 +12576,7 @@ export declare function lineTable(set: LineSet, format?: LineFormat, words?: Lin
 export declare function lineText(set: LineSet, readout: LineReadout, format?: LineFormat, words?: LineWords): string;
 
 ### ./charts/bundle#lineTimeAt
-export declare function lineTimeAt(model: LineModel, x: number): number | undefined;
+export declare function lineTimeAt(model: LineModel, x: number, y?: number): number | undefined;
 
 ### ./charts/bundle#logOmissions
 export declare function logOmissions(kind: string, label: string, omissions: readonly ChartOmission[], logger?: ChartLogger, message?: string): Promise<void>;
@@ -12571,6 +12638,9 @@ export declare function timeTexts(times: readonly number[]): (time: number) => s
 ### ./charts/bundle#timeTicks
 export declare function timeTicks(unit: TimeUnit): (time: number) => string;
 
+### ./charts/bundle#titleOf
+export declare const titleOf: (titles: AxisTitles | undefined, axis: keyof AxisTitles) => string | undefined;
+
 ### ./charts/bundle#usedLimits
 export declare function usedLimits(limits: AxisLimits | undefined, low: number, high: number, part: string, floor?: number): UsedLimits;
 
@@ -12580,7 +12650,7 @@ export declare function valueText(axis: ChartAxis, value: number): string;
 ### ./charts/catalog#BARS_RECORD
 export declare const BARS_RECORD: {
   readonly id: "chart.bars";
-  readonly version: "1.2.0";
+  readonly version: "1.3.0";
   readonly kind: "chart";
   readonly places: readonly ["page"];
   readonly title: "Bar chart";
@@ -12617,7 +12687,7 @@ export declare const BARS_RECORD: {
       };
       readonly direction: {
         readonly enum: readonly ["auto", "up", "flat"];
-        readonly description: "The direction of the bars. With auto, the bars are flat on a narrow chart, and where a name does not fit.";
+        readonly description: "The direction of the bars. With auto, the bars go up when each column and its name fit. If not, they are flat.";
       };
       readonly whole: {
         readonly type: "boolean";
@@ -12673,6 +12743,21 @@ export declare const BARS_RECORD: {
           };
         };
         readonly description: "The start and the end of the axis of the values. A limit makes the axis longer, and it does not cut a bar.";
+      };
+      readonly titles: {
+        readonly type: "object";
+        readonly additionalProperties: false;
+        readonly properties: {
+          readonly x: {
+            readonly type: "string";
+            readonly description: "The title of the axis of the names.";
+          };
+          readonly y: {
+            readonly type: "string";
+            readonly description: "The title of the axis of the values.";
+          };
+        };
+        readonly description: "The titles of the axes, with their units, for example Latency (ms). The table has them as its heads.";
       };
     };
   };
@@ -14780,11 +14865,11 @@ export declare const LENSES_RECORD: {
 ### ./charts/catalog#LINE_RECORD
 export declare const LINE_RECORD: {
   readonly id: "chart.line";
-  readonly version: "1.3.0";
+  readonly version: "1.4.0";
   readonly kind: "chart";
   readonly places: readonly ["page"];
   readonly title: "Line chart";
-  readonly hint: "Values over time: one to three lines with a color, more lines in gray, the band around a line, the difference of two lines, and dashed reference lines.";
+  readonly hint: "Values over time: one to eight lines with a color, more lines in gray, lines with steps, the band around a line, the difference of two lines, dashed reference lines, and the titles of the axes.";
   readonly icon: readonly ["M4 4v16h16", "M7 15l4-5 4 3 5-7"];
   readonly layer: "chart";
   readonly order: 10;
@@ -14856,7 +14941,7 @@ export declare const LINE_RECORD: {
           readonly type: "string";
           readonly minLength: 1;
         };
-        readonly maxItems: 3;
+        readonly maxItems: 8;
         readonly uniqueItems: true;
         readonly description: "The names of the series, in the sequence of their colors. A series keeps its color when a filter removes a different series.";
       };
@@ -14876,7 +14961,35 @@ export declare const LINE_RECORD: {
           readonly minLength: 1;
         };
         readonly uniqueItems: true;
-        readonly description: "The names of the series with a thin gray line. A chart has three series with a color or fewer, and any count of muted series.";
+        readonly description: "The names of the series with a thin gray line. A chart has eight series with a color or fewer, and any count of muted series.";
+      };
+      readonly stepped: {
+        readonly anyOf: readonly [{
+          readonly type: "boolean";
+        }, {
+          readonly type: "array";
+          readonly items: {
+            readonly type: "string";
+            readonly minLength: 1;
+          };
+          readonly uniqueItems: true;
+        }];
+        readonly description: "The names of the series with steps, or true for each series. The value of a point holds until the next point, for example a price.";
+      };
+      readonly titles: {
+        readonly type: "object";
+        readonly additionalProperties: false;
+        readonly properties: {
+          readonly x: {
+            readonly type: "string";
+            readonly description: "The title of the axis of the times.";
+          };
+          readonly y: {
+            readonly type: "string";
+            readonly description: "The title of the axis of the values.";
+          };
+        };
+        readonly description: "The titles of the axes, with their units, for example Latency (ms). The table has them as its heads.";
       };
       readonly times: {
         readonly type: "object";
@@ -15029,6 +15142,38 @@ export declare const LINE_RECORD: {
       };
     }, {
       readonly props: {
+        readonly stepped: true;
+        readonly titles: {
+          readonly x: "Time (UTC)";
+          readonly y: "Price (USD)";
+        };
+      };
+      readonly rows: {
+        readonly points: readonly [{
+          readonly time: 0;
+          readonly value: 10;
+        }, {
+          readonly time: 60000;
+          readonly value: 12;
+        }];
+      };
+    }, {
+      readonly props: {
+        readonly stepped: readonly ["Price"];
+      };
+      readonly rows: {
+        readonly points: readonly [{
+          readonly time: 0;
+          readonly value: 10;
+          readonly series: "Price";
+        }, {
+          readonly time: 60000;
+          readonly value: 12;
+          readonly series: "Price";
+        }];
+      };
+    }, {
+      readonly props: {
         readonly references: readonly [{
           readonly name: "Slow";
           readonly value: 3;
@@ -15079,6 +15224,19 @@ export declare const LINE_RECORD: {
         }];
       };
       readonly field: "/props/colour";
+    }, {
+      readonly props: {
+        readonly titles: {
+          readonly y: 5;
+        };
+      };
+      readonly rows: {
+        readonly points: readonly [{
+          readonly time: "2026-12-01";
+          readonly value: 1;
+        }];
+      };
+      readonly field: "/props/titles/y";
     }, {
       readonly props: {
         readonly references: readonly [{

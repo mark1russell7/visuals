@@ -931,7 +931,7 @@ if (lineSlider !== null) {
 click(lineSample("plan"));
 check("the first sample of the line chart comes back", await until(() => lineRows().length === 14 && lineParts() === "Plan, Real" && text(LINE_READOUT) === ""), [lineRows().length, lineParts()]);
 
-// The bar chart: the chart of the entry `charts/bars`. Its slider has one stop for each bar, and the bars are flat on a phone.
+// The bar chart: the chart of the entry `charts/bars`. Its slider has one stop for each bar, and the bars are flat when the columns do not fit.
 $("#bars")?.scrollIntoView();
 const BARS = "#bars .visuals-bars";
 const BARS_PICTURE = "#bars .visuals-bars-picture";
@@ -957,7 +957,7 @@ check("the bar chart has one bar for each value of the sample", barsParts("mark"
 check("the legend names each series of the bars", $$("#bars .visuals-chart-entry").map((part) => part.textContent).join(", ") === "Linux, Windows, macOS", $$("#bars .visuals-chart-entry").map((part) => part.textContent));
 check("the bar chart has the name of its sample", text("#bars-title") !== "" && $(BARS)?.getAttribute("aria-label") === text("#bars-title"), [text("#bars-title"), $(BARS)?.getAttribute("aria-label")]);
 check("the first sample of the bar chart is on", pressed(barsSample("groups")) === "true" && pressed(barsSample("stacks")) === "false", [pressed(barsSample("groups")), pressed(barsSample("stacks"))]);
-check("the bars are flat on a narrow chart", barsFlat() === (($("#bars .visuals-bars-plot")?.clientWidth ?? 0) < 480), [$(BARS)?.getAttribute("data-direction"), $("#bars .visuals-bars-plot")?.clientWidth]);
+check("the bars of the first sample stay columns at each width, because the columns fit", !barsFlat(), [$(BARS)?.getAttribute("data-direction"), $("#bars .visuals-bars-plot")?.clientWidth]);
 {
   // The longest bar is the largest value: the jobs of the step Test on Linux.
   const sizes = barsParts("mark").map((bar) => (barsFlat() ? bar.getBoundingClientRect().width : bar.getBoundingClientRect().height));
@@ -979,6 +979,28 @@ check("the slider tells the bar to a screen reader", barsSlider?.getAttribute("a
 check("the picture shows the chosen bar with a border", barsParts("mark").findIndex((bar) => bar.hasAttribute("data-on")) === 4 && $("#bars .visuals-bars-ring")?.hasAttribute("data-on") === true, barsParts("mark").map((bar) => bar.hasAttribute("data-on")));
 barsSlider?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
 check("the key Escape leaves the bar", await until(() => text(BARS_READOUT) === "" && $("#bars .visuals-bars-ring")?.hasAttribute("data-on") === false), text(BARS_READOUT));
+
+// The page of the options: this probe runs on the home page only, so it opens that page in a frame of the same width.
+{
+  const frame = document.createElement("iframe");
+  frame.src = new URL("./charts/", location.href).href;
+  frame.title = "The options of the charts";
+  frame.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;border:0;z-index:9";
+  document.body.append(frame);
+  const example = (id: string, part: string): Element | null => frame.contentDocument?.querySelector(`#${id} ${part}`) ?? null;
+  const drawn = (): readonly (string | null)[] => [...(frame.contentDocument?.querySelectorAll("#options-examples .visuals-chart") ?? [])].map((chart) => chart.getAttribute("data-state"));
+  check("the page of the options draws each of its eight charts", await until(() => drawn().length === 8 && drawn().every((state) => state === "ready"), 8000), drawn());
+  const direction = (id: string): string | null | undefined => example(id, ".visuals-bars")?.getAttribute("data-direction");
+  check("a narrow chart keeps its columns when they fit, and has flat rows when they do not", direction("narrow-columns") === "up" && direction("narrow-rows") === "flat", [direction("narrow-columns"), direction("narrow-rows")]);
+  const titles = [...(frame.contentDocument?.querySelectorAll("#axis-titles .visuals-chart-title") ?? [])].map((title) => title.textContent);
+  check("a chart shows the titles of its axes", titles.join(" | ") === "Air temperature (°C) | Hour of the day (UTC)", titles);
+  const counts = (): string => example("telemetry", '[role="status"]')?.textContent ?? "";
+  const spans = (): number => Number(/Spans: (\d+)/.exec(counts())?.[1]);
+  const before = spans();
+  example("telemetry", "button")?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  check("new data gives one more span of the bar chart", before > 0 && spans() === before + 1 && counts().includes("Bars of the last render: 10."), [before, counts()]);
+  frame.remove();
+}
 
 const barsPlot = $("#bars .visuals-bars-plot");
 const testBar = barsParts("mark")[3]?.getBoundingClientRect();

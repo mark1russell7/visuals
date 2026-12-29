@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>The options of the charts of visuals</title>
+<meta name="description" content="Each option of the line chart and of the bar chart of @mark1russell7/visuals, with a live example and its table.">
+<script>
+  // The theme before the first paint: the choice of the visitor, else the theme of the system.
+  try { const t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}
+</script>
+<link rel="stylesheet" href="../src/style.css">
+<link rel="stylesheet" href="../src/catalog.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../">visuals</a>
+  <nav aria-label="Site">
+    <a href="../catalog/">Catalog</a>
+    <a href="../releases/">Releases</a>
+    <a href="../status/">Status</a>
+    <a href="https://github.com/mark1russell7/visuals">GitHub</a>
+    <button id="theme" class="theme" type="button" aria-label="Change the theme"><span aria-hidden="true">◐</span></button>
+  </nav>
+</header>
+
+<main>
+  <h1>The options of the charts</h1>
+  <p class="lead">One live example for each option of the line chart and of the bar chart, with the table of its values.</p>
+  <noscript><p class="note">The examples need JavaScript.</p></noscript>
+  <div id="options-examples" class="catalog-examples"></div>
+  <p class="note">Sample data. Each value of the charts is made up.</p>
+</main>
+<script type="module" src="../src/options.ts"></script>
+</body>
+</html>
