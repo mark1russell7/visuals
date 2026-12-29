@@ -1162,6 +1162,35 @@ $("#graph-towers")?.scrollIntoView();
   check("the slider reads the two ends of an edge", /^Call \d+: from \w+ to \w+$/.test(range?.getAttribute("aria-valuetext") ?? ""), range?.getAttribute("aria-valuetext"));
 }
 
+// The bubbles, of the entry `bubble-stage`: a tap and the key Enter fly in, Escape flies back, and a change of a document shows at once.
+$("#bubble")?.scrollIntoView({ block: "center", behavior: "instant" });
+{
+  const trail = (): string | undefined => $("#bubble")?.dataset["trail"];
+  const here = (): string => text("#bubble-trail [aria-current]");
+  const named = (name: string): boolean => $$("#bubble .visuals-label").some((label) => label.textContent === name);
+  const canvas = (): HTMLElement | null => $("#bubble canvas");
+  const at = (x: number, y: number): ScreenPoint => {
+    const box = canvas()!.getBoundingClientRect();
+    return { x: box.left + box.width * x, y: box.top + box.height * y };
+  };
+  const key = (name: string): boolean => canvas()!.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true }));
+  check("the shop has two bubbles, each with a button", await until(() => trail() === "" && $$("#bubble-trail .bubble-list button").length === 2, 8000), text("#bubble-trail"));
+  await frames(20);
+  await mouse.move(at(0.303, 0.444));
+  check("a record in a bubble gives its own name to the page", await until(() => text("#bubble-readout").startsWith("Take the order: ")), text("#bubble-readout"));
+  await mouse.click(at(0.38, 0.3));
+  check("a tap on the glass flies into the bubble", await until(() => trail() === "/in-orders" && here() === "One order", 4000), trail());
+  $("#bubble-card button")?.click();
+  check("a change of the document shows in the bubble in one second", await until(() => named("Write a gift card"), 1000), $$("#bubble .visuals-label").map((label) => label.textContent));
+  await mouse.move({ x: 0, y: 0 });
+  key("Enter");
+  check("Enter flies into the bubble in the bubble", await until(() => trail() === "/in-orders/in-pack", 4000), trail());
+  key("Escape");
+  check("Escape flies back by one level", await until(() => trail() === "/in-orders", 4000), trail());
+  ($$("#bubble-trail button")[0] as HTMLButtonElement | undefined)?.click();
+  check("the first name of the line goes back to the shop", await until(() => trail() === "" && here() === "The shop", 4000), trail());
+}
+
 // The beats of a graph, of the entry `graph/rhythm`: the layer on a flat stage, its switch and its pulse.
 $("#beats")?.scrollIntoView();
 {

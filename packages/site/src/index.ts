@@ -2,6 +2,7 @@ import { byId, copyText, setupTheme } from "@mark1russell7/site-pages/chrome";
 import { startBars } from "./bars-demo.ts";
 import { startBeats } from "./beats-demo.ts";
 import { startBookings } from "./bookings-demo.ts";
+import { startBubbles } from "./bubble-demo.ts";
 import { startCapacity } from "./capacity-demo.ts";
 import { startDemo } from "./demo.ts";
 import { startFan } from "./fan-demo.ts";
@@ -68,6 +69,14 @@ startZoom({
   stops: byId("zoom-stops"),
   readout: byId("zoom-readout"),
   hint: byId("zoom-hint"),
+});
+
+startBubbles({
+  picture: byId("bubble"),
+  trail: byId("bubble-trail"),
+  card: byId("bubble-card"),
+  readout: byId("bubble-readout"),
+  hint: byId("bubble-hint"),
 });
 
 startLens({
