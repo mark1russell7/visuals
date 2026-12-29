@@ -34,8 +34,8 @@ export interface BubbleStageOptions<P, T extends BubbleTheme = BubbleTheme> exte
   readonly onSelect?: ((pick: P | undefined, trail: BubbleTrail) => void) | undefined;
   /** The stage starts this function after a flight, with the new open bubbles. */
   readonly onTrail?: ((trail: BubbleTrail) => void) | undefined;
-  /** The stage starts this function for a bubble that has no scene. */
-  readonly onFault?: ((fault: BubbleFault, bubble: Bubble) => void) | undefined;
+  /** The stage starts this function for a bubble that has no scene. For a fault of the first scene after a change, `bubble` is `undefined`, and the picture keeps the last scene. */
+  readonly onFault?: ((fault: BubbleFault, bubble: Bubble | undefined) => void) | undefined;
 }
 
 /** A stage with a scene, and with bubbles that a person can fly into. */
@@ -113,14 +113,15 @@ function keptContent<P, T extends BubbleTheme>(content: BubbleContent<P, T>): St
 export function createBubbleStage<P, T extends BubbleTheme = BubbleTheme>(container: HTMLElement, options: BubbleStageOptions<P, T>): BubbleStage<P, T> | undefined {
   const { sources, root: rootRef, rootLabel, trail: firstTrail = NO_TRAIL, views = {}, nav: navBox, onHover, onSelect, onTrail, onFault, thresholds, most, ...rest } = options;
   const watch = watchBubbles(options.telemetry);
+  const tell = (fault: BubbleFault, bubble?: Bubble): void => {
+    watch.fault(fault);
+    onFault?.(fault, bubble);
+  };
   const contentOptions = {
     sources,
     thresholds,
     most,
-    onFault: (fault: BubbleFault, bubble: Bubble): void => {
-      watch.fault(fault);
-      onFault?.(fault, bubble);
-    },
+    onFault: tell,
     onChange: (ref: BubbleRef): void => changed(ref),
   };
   const first = findScene(sources, rootRef);
@@ -208,7 +209,8 @@ export function createBubbleStage<P, T extends BubbleTheme = BubbleTheme>(contai
     if (at === undefined) return;
     if (changes.length > 0) flush();
     // A flight through many levels goes on to its next level.
-    if (sameTrail(trailNow(), at.trail) || !step(at)) at.end("arrived", levels.length - 1);
+    if (sameTrail(trailNow(), at.trail)) at.end("arrived", levels.length - 1);
+    else if (!step(at)) at.end("stopped", levels.length - 1);
   };
 
   /** This function flies from the open scene into the next bubble of a trail. */
@@ -269,9 +271,11 @@ export function createBubbleStage<P, T extends BubbleTheme = BubbleTheme>(contai
   };
 
   function go(trail: BubbleTrail): boolean {
+    // After the end of the stage, a scene must not load again.
+    if (disposed) return false;
     const now = trailNow();
     const found = levelsOf(trail);
-    if (found === undefined || disposed) return false;
+    if (found === undefined) return false;
     const flies = goal !== undefined;
     stop();
     if (sameTrail(now, trail)) {
@@ -347,7 +351,7 @@ export function createBubbleStage<P, T extends BubbleTheme = BubbleTheme>(contai
     if (ref === undefined || (ref.kind === rootRef.kind && ref.id === rootRef.id)) {
       const found = findScene(sources, rootRef);
       // The page keeps the last scene when the source has none now.
-      if (found.fault !== undefined) watch.fault(found.fault);
+      if (found.fault !== undefined) tell(found.fault);
       else if (found.scene !== root.scene) {
         const before = root;
         root = createBubbles(found.scene, contentOptions, before);
@@ -356,7 +360,13 @@ export function createBubbleStage<P, T extends BubbleTheme = BubbleTheme>(contai
     }
     root.refresh(ref);
   }
-  const stopRoot = sources[rootRef.kind]?.watch?.(rootRef.id, () => changed(rootRef));
+  let stopRoot: (() => void) | undefined;
+  try {
+    stopRoot = sources[rootRef.kind]?.watch?.(rootRef.id, () => changed(rootRef));
+  } catch (error) {
+    // The first scene is there, so the stage goes on without its changes.
+    tell({ code: "failed", message: `The source ${JSON.stringify(rootRef.kind)} cannot watch the scene ${JSON.stringify(rootRef.id)}.`, error });
+  }
 
   writeNav();
   const { setContent: _setContent, dispose: disposeStage, ...open } = stage;

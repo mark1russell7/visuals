@@ -431,7 +431,7 @@ function ownedContent<P, T extends BubbleTheme>(scene: BubbleScene<P, T>, option
       for (const part of missing.slice(0, MAKES)) load(part);
       waiting = missing.length > MAKES;
 
-      const factor = zoomFactor(height);
+      const factor = zoomFactor(height * Math.min(camera.aspect, 1));
       live = liveBubbles(sizes, live, { thresholds: { open: thresholds.open * factor, close: thresholds.close * factor }, most });
       const ready = seen.filter(({ content }) => content !== undefined);
       const far = ready.filter((part) => !live.has(part.bubble.record));

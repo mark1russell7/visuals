@@ -63,6 +63,9 @@ it("stays at the last scene that is there, and tells the fault", async () => {
 it("takes a path with the largest number of levels, and refuses one level more", async () => {
   const pathOf = (levels: number): string => trailText(Array.from({ length: levels }, (_none, at) => ["orders", "check", "plan"][at % 3]!));
   expect((await call({ root, scenes, path: pathOf(TRAIL_MAX) })).open).toHaveLength(TRAIL_MAX);
+  // The path of each output is good for the next call.
+  await expect(call({ root, scenes, path: pathOf(TRAIL_MAX), open: "x" })).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
+  expect((await call({ root, scenes, path: pathOf(TRAIL_MAX), back: 1, open: "orders" })).open.length).toBeLessThanOrEqual(TRAIL_MAX);
   await expect(call({ root, scenes, path: pathOf(TRAIL_MAX + 1) })).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
 });
 

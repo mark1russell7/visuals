@@ -1190,6 +1190,7 @@ for (const changed of watches) changed(); // the bubble shows the new document
 - A picture with a short side below 480 pixels has smaller sizes.
 - `openBubble`, `backBubble`, `trailText` and `readTrail` of `/bubble` are the way as data, for example for the address of a page. Back after open gives the start again.
 - A bubble with no scene shows its glass and its floor, and `onFault` gets the cause.
+- The first scene stays in the picture when its source has none after a change. Then `onFault` gets the cause with no bubble.
 - The names of `createLabels` lie on the page, so show only the names of the open scene. `onTrail` tells which scene is open.
 - With `telemetry`, each flight gives a span and a point of `visuals.bubble.flights`. Each fault gives a point of `visuals.bubble.faults` and a log record.
 

@@ -1,4 +1,5 @@
-import { addPoints3, dot3, scalePoint3, subtractPoints3, type Point3 } from "@mark1russell7/layout-contract";
+import { addPoints3, boundsOf3, scalePoint3, subtractPoints3, type Point3 } from "@mark1russell7/layout-contract";
+import { axesAlong, unitVector } from "./axes.ts";
 import type { LinkMark, Mark, PointMark, RunMark } from "./mark.ts";
 import { pathPart, pathStarts, pointBetween3 } from "./path.ts";
 
@@ -37,18 +38,10 @@ export interface CubeForm {
 }
 
 const UP: Point3 = { x: 0, y: 1, z: 0 };
-/** This function gives a vector with the length 1, or `undefined` for a vector with no direction. */
-function unit(vector: Point3): Point3 | undefined {
-  const length = Math.hypot(vector.x, vector.y, vector.z);
-  return length > 1e-12 && Number.isFinite(length) ? scalePoint3(vector, 1 / length) : undefined;
-}
-/** This function gives the part of a vector that has a right angle to a unit vector, with the length 1. */
-const across = (vector: Point3, to: Point3): Point3 | undefined => unit(subtractPoints3(vector, scalePoint3(to, dot3(vector, to))));
 
 /** This function gives a cube with a direction. A direction that is the same as `up` gives a different axis. */
 function cubeAt(center: Point3, side: number, up: Point3, direction: Point3): Cube {
-  const top = unit(up) ?? UP;
-  const along = across(direction, top) ?? across({ x: 1, y: 0, z: 0 }, top) ?? across({ x: 0, y: 0, z: 1 }, top)!;
+  const [top, , along] = axesAlong(unitVector(up) ?? UP, unitVector(direction) ?? up);
   return { center, side, up: top, along };
 }
 
@@ -70,17 +63,8 @@ export function cubesAlong(path: readonly Point3[], side: number, options: Pick<
 
 /** This function gives the largest side of the box around the points of the marks. */
 function spanOf(marks: readonly Mark[]): number {
-  const [low, high]: [number[], number[]] = [[Infinity, Infinity, Infinity], [-Infinity, -Infinity, -Infinity]];
-  for (const mark of marks) {
-    const points = mark.type === "point" ? [mark.frame.at] : mark.type === "run" ? mark.path.map(({ at }) => at) : mark.type === "link" ? [mark.from.at, mark.to.at] : [];
-    for (const { x, y, z } of points) {
-      [x, y, z].forEach((value, axis) => {
-        low[axis] = Math.min(low[axis]!, value);
-        high[axis] = Math.max(high[axis]!, value);
-      });
-    }
-  }
-  return Math.max(...high.map((value, axis) => value - low[axis]!), 0);
+  const box = boundsOf3(marks.flatMap((mark) => (mark.type === "point" ? [mark.frame.at] : mark.type === "run" ? mark.path.map(({ at }) => at) : mark.type === "link" ? [mark.from.at, mark.to.at] : [])));
+  return box === undefined ? 0 : Math.max(box.w, box.h, box.d);
 }
 
 /**
@@ -97,7 +81,7 @@ export function cubeForms(marks: readonly Mark[], options: CubeOptions = {}): re
   for (const mark of marks) {
     if (mark.type !== "point") continue;
     const side = mark.size !== undefined && mark.size > 0 ? mark.size : size;
-    const out = unit(mark.frame.out) ?? UP;
+    const out = unitVector(mark.frame.out) ?? UP;
     nodes.set(mark.record, cubeAt(addPoints3(mark.frame.at, scalePoint3(out, side / 2)), side, out, { x: 1, y: 0, z: 0 }));
   }
   const row = (mark: RunMark | LinkMark, path: readonly Point3[], side: number, up: Point3 | undefined): readonly CubeForm[] => {

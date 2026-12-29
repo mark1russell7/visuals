@@ -46,7 +46,8 @@ export const bubbleTrailInputSchema: z.ZodType<BubbleTrailInput> = z
     back: z.number().int().nonnegative().optional(),
     open: z.string().optional(),
   })
-  .strict();
+  .strict()
+  .refine(({ path = "", back = 0, open }) => open === undefined || Math.max((readTrail(path)?.length ?? 0) - back, 0) < TRAIL_MAX, { message: `The trail has more than ${String(TRAIL_MAX)} levels after the step` });
 
 /** One bubble with the path that opens it. */
 export interface BubblePlace {

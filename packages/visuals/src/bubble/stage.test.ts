@@ -61,7 +61,7 @@ function open(docs: Docs = new Docs(DOCS), options: Partial<BubbleStageOptions<B
     onSelect: (pick, trail) => selects.push([pick, trail]),
     onHover: (pick, trail) => hovers.push([pick, trail]),
     onTrail: (trail) => trails.push(trail),
-    onFault: ({ code }, { record }) => faults.push(`${record}: ${code}`),
+    onFault: ({ code }, bubble) => faults.push(`${bubble?.record ?? "the first scene"}: ${code}`),
     ...options,
   });
   if (bubbles === undefined) throw new Error("the fake page has no stage");
@@ -382,7 +382,51 @@ describe("the other parts of the stage", () => {
     bubbles.dispose();
     bubbles.dispose();
     expect([docs.of("plan").disposed, docs.of("orders").disposed, docs.watches, objects.watches, page.released.length]).toEqual([1, 1, 0, 0, 1]);
-    expect(bubbles.go(["orders"])).toBe(false);
+    // A stage that ended asks for no scene, so no scene and no watch stays.
+    const asked = docs.asked.length;
+    expect([bubbles.go(["orders", "check"]), bubbles.open("orders")]).toEqual([false, false]);
+    expect([docs.asked.length, docs.watches]).toEqual([asked, 0]);
+  });
+
+  it("keeps the first scene and tells the page when its source has none after a change", async () => {
+    const { bubbles, page, docs, faults } = open();
+    const { made, draws } = docs.of("plan");
+    docs.set("plan", undefined);
+    await Promise.resolve();
+    bubbles.stage.setView(() => ({ target: ORDERS.center, polar: 1.1, azimuth: 0.4, distance: 7 }), false);
+    page.frame(2);
+    expect(faults).toEqual(["the first scene: no-scene"]);
+    expect(docs.of("plan").made).toBe(made);
+    expect(docs.of("plan").draws).toBeGreaterThan(draws);
+    bubbles.dispose();
+  });
+
+  it("is there also when the source cannot watch the first scene, and tells the page", () => {
+    class NoWatch extends Docs {
+      override watch(id: string, changed: () => void): () => void {
+        if (id === "plan") throw new Error("no connection");
+        return super.watch(id, changed);
+      }
+    }
+    const { bubbles, page, docs, faults } = open(new NoWatch(DOCS));
+    expect(faults).toEqual(["the first scene: failed"]);
+    expect(bubbles.open("orders")).toBe(true);
+    page.frame(FLIGHT_FRAMES);
+    expect(bubbles.trail()).toEqual(["orders"]);
+    bubbles.dispose();
+    expect(docs.watches).toBe(0);
+  });
+
+  it("records a flight as stopped when its next bubble goes away on the way", async () => {
+    const { bubbles, page, docs } = open(undefined, { telemetry: stageTelemetry("test") });
+    expect(bubbles.go(["orders", "check"])).toBe(true);
+    page.frame(4);
+    docs.set("orders", { names: ["pay"] });
+    page.frame(2 * FLIGHT_FRAMES);
+    expect(bubbles.trail()).toEqual(["orders"]);
+    bubbles.dispose();
+    const spans = (await capture.spans()).filter(({ name }) => name === BUBBLE_SPAN);
+    expect(spans.map(({ attributes }) => [attributes["visuals.bubble.end"], attributes["visuals.bubble.depth"]])).toEqual([["stopped", 1]]);
   });
 
   it("records one span and one count for each flight, and one count and one error record for each fault", async () => {

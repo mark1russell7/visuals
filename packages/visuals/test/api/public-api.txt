@@ -4039,7 +4039,7 @@ interface BubbleStageOptions<P, T extends BubbleTheme = BubbleTheme> extends Omi
   readonly onHover?: ((pick: P | undefined, trail: BubbleTrail) => void) | undefined;
   readonly onSelect?: ((pick: P | undefined, trail: BubbleTrail) => void) | undefined;
   readonly onTrail?: ((trail: BubbleTrail) => void) | undefined;
-  readonly onFault?: ((fault: BubbleFault, bubble: Bubble) => void) | undefined;
+  readonly onFault?: ((fault: BubbleFault, bubble: Bubble | undefined) => void) | undefined;
 }
 
 ### ./bubble-stage#BubbleTheme

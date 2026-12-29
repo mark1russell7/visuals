@@ -33,8 +33,8 @@ interface Opened {
   readonly look: (size: number) => void;
 }
 
-function open(bubbles: readonly Bubble[] = [BALL], more: ConstructorParameters<typeof Docs>[0] = {}): Opened {
-  const page = openPage();
+function open(bubbles: readonly Bubble[] = [BALL], more: ConstructorParameters<typeof Docs>[0] = {}, width?: number): Opened {
+  const page = openPage(undefined, width);
   const docs = new Docs({ plan: { names: ["a"], bubbles }, orders: { names: ["pay", "ship"] }, ...more });
   const content = createBubbles(docs.scene("plan")!, { sources: { graph: docs } });
   const at = (distance: number) => ({ target: BALL.center, polar: Math.PI / 2, azimuth: 0, distance });
@@ -61,6 +61,20 @@ describe("the change between the live content and its picture", () => {
       seen.push(isLive(docs));
     }
     expect(seen).toEqual([false, false, false, true, true, true, false, false]);
+    stage.dispose();
+  });
+
+  it("uses the short side of the picture, so a tall and narrow picture has smaller sizes", () => {
+    // The picture of 120 by 320 pixels has the sizes of a side of 120 pixels.
+    const width = 120;
+    const least = BUBBLE_THRESHOLDS.open * zoomFactor(width);
+    expect(least + 4).toBeLessThan(LARGE);
+    const { docs, look, stage } = open(undefined, {}, width);
+    const live = (): boolean => (docs.of("orders").camera as PerspectiveCamera).aspect === width / HEIGHT;
+    look(least - 4);
+    expect(live()).toBe(false);
+    look(least + 4);
+    expect(live()).toBe(true);
     stage.dispose();
   });
 
