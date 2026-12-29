@@ -395,9 +395,15 @@ type NestNode: ./capacity#NestNode
 type NestOptions: ./capacity#NestOptions
 type NestParents: ./capacity#NestParents
 type NestPlace: ./capacity#NestPlace
+PART_GLYPHS: ./capacity#PART_GLYPHS
 PART_WORDS: ./capacity#PART_WORDS
 PULSE_RATE_MOST: ./capacity#PULSE_RATE_MOST
 PULSE_TIME: ./capacity#PULSE_TIME
+type PartChip: ./capacity#PartChip
+type PartChipColors: ./capacity#PartChipColors
+type PartChipMark: ./capacity#PartChipMark
+type PartChipOptions: ./capacity#PartChipOptions
+type PartGlyph: ./capacity#PartGlyph
 type PartPicture: ./capacity#PartPicture
 type PartPictureOptions: ./capacity#PartPictureOptions
 type PartWords: ./capacity#PartWords
@@ -428,6 +434,7 @@ deepestNested: ./capacity#deepestNested
 dialAngle: ./capacity#dialAngle
 drawCapacity: ./capacity#drawCapacity
 drawPart: ./capacity#drawPart
+drawPartChip: ./capacity#drawPartChip
 drawTokens: ./capacity#drawTokens
 flatNest: ./capacity#flatNest
 lanePaths: ./capacity#lanePaths
@@ -4317,6 +4324,9 @@ export interface NestPlace extends FloorRect {
   readonly h: number;
 }
 
+### ./capacity#PART_GLYPHS
+export declare const PART_GLYPHS: Readonly<Record<PartGlyph, string>>;
+
 ### ./capacity#PART_WORDS
 export declare const PART_WORDS: PartWords;
 
@@ -4325,6 +4335,29 @@ export declare const PULSE_RATE_MOST = 8;
 
 ### ./capacity#PULSE_TIME
 export declare const PULSE_TIME = 1.5;
+
+### ./capacity#PartChip
+interface PartChip {
+  readonly svg: string;
+  readonly line: string;
+}
+
+### ./capacity#PartChipColors
+type PartChipColors = Pick<CapacityColors, "levels" | "accent">;
+
+### ./capacity#PartChipMark
+type PartChipMark = Pick<PartMark, "record" | "level" | "label">;
+
+### ./capacity#PartChipOptions
+interface PartChipOptions {
+  readonly x?: number | undefined;
+  readonly y?: number | undefined;
+  readonly width?: number | undefined;
+  readonly height?: number | undefined;
+}
+
+### ./capacity#PartGlyph
+type PartGlyph = "program" | "core" | "memory" | "bus" | "ring" | "queue" | "hook" | "table" | "socket" | "device" | "chip" | "port" | "cable" | "switch";
 
 ### ./capacity#PartPicture
 interface PartPicture {
@@ -4458,6 +4491,9 @@ export declare function drawCapacity(mark: CapacityMark, colors: CapacityColors,
 
 ### ./capacity#drawPart
 export declare function drawPart(part: PartMark, colors: CapacityColors, options?: PartPictureOptions): PartPicture;
+
+### ./capacity#drawPartChip
+export declare function drawPartChip(part: PartChipMark, glyph: PartGlyph, colors: PartChipColors, options?: PartChipOptions): PartChip;
 
 ### ./capacity#drawTokens
 export declare function drawTokens(tokens: readonly TokenMark[], time: number, { colors, to, radius, words }: TokensPictureOptions): string;

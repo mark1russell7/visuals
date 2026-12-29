@@ -2,7 +2,7 @@
  * The data of the charts of `@mark1russell7/visuals` as procedures.
  * They are `charts.table`, `charts.line`, `charts.lanes`, `charts.workLanes`, `charts.fan`, `charts.queue`, `charts.rhythm`, `charts.heat`, `charts.rollout`, `charts.dag`, `charts.dagSpread`, `charts.dots`, `charts.edgeTower`, `charts.flow`, `charts.held`, `charts.fit`, `charts.terrain`, `charts.waves`, `charts.window` and `charts.workGraph`. Each call has a span, metrics and a log record.
  * The procedure `camera.move` does the same for the camera of a flat picture.
- * The procedures `capacity.check`, `capacity.picture` and `capacity.text` do the same for the capacity marks.
+ * The procedures `capacity.check`, `capacity.partChip`, `capacity.picture` and `capacity.text` do the same for the capacity marks.
  * The procedures `colors.sheet` and `colors.mix` do the same for the colors of a page.
  * The procedure `graph.rhythm` does the same for the beats of a graph.
  * The procedures `tokens.check` and `tokens.place` do the same for the tokens that move along links.
@@ -18,7 +18,7 @@ export { bubbleProcedures, bubbleTrail } from "./bubble.ts";
 export { BUBBLE_MAX, TRAIL_MAX, type BubbleEntry, type BubblePlace, type BubbleSceneEntry, type BubbleTrailInput, type BubbleTrailOutput } from "./bubble-schemas.ts";
 export { cameraMove, cameraProcedures } from "./camera.ts";
 export { CAMERA_MAX_STEPS, type CameraMoveInput, type CameraMoveOutput, type CameraPoint, type CameraStep } from "./camera-schemas.ts";
-export { capacityCheck, capacityPicture, capacityProcedures, capacityTexts } from "./capacity.ts";
+export { capacityCheck, capacityPartChip, capacityPicture, capacityProcedures, capacityTexts } from "./capacity.ts";
 export {
   CAPACITY_MAX_MARKS,
   CAPACITY_MAX_PICTURES,
@@ -26,6 +26,9 @@ export {
   type CapacityCheckOutput,
   type CapacityMarkPicture,
   type CapacityMarkText,
+  type CapacityPartChipInput,
+  type CapacityPartChipOutput,
+  type CapacityPartChipPart,
   type CapacityPictureInput,
   type CapacityPictureOutput,
   type CapacityTextInput,

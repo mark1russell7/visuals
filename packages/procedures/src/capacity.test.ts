@@ -1,7 +1,7 @@
 /** The tests of the capacity procedures: the values of the plain functions, the refusals, the telemetry and the context of a call. */
 import { seedOf } from "@mark1russell7/rigor-generators";
 import { captureTelemetry } from "@mark1russell7/rigor-testkit/otel";
-import { capacityText, checkCapacity, drawCapacity, slotStates, type CapacityColors, type CapacityMark } from "@mark1russell7/visuals/capacity";
+import { capacityText, checkCapacity, drawCapacity, drawPartChip, slotStates, type CapacityColors, type CapacityMark } from "@mark1russell7/visuals/capacity";
 import { LEVELS } from "@mark1russell7/visuals/marks";
 import { context, trace } from "@opentelemetry/api";
 import { AsyncLocalStorageContextManager } from "@opentelemetry/context-async-hooks";
@@ -60,6 +60,23 @@ describe("the procedures of the capacity marks", () => {
       }),
       { seed: seedOf("procedures/capacity"), numRuns: 200 },
     );
+  });
+
+  it("give the small form of each part, and refuse a glyph that is not known or a color that is not safe", async () => {
+    const parts = LEVELS.map((level, index) => ({ record: String(index), level, label: `Part <${String(index)}>`, glyph: "ring" as const }));
+    const chipColors = { levels: colors.levels, accent: colors.accent };
+    expect(await call("partChip", { parts, colors: chipColors, width: 80 })).toEqual(asJson({ chips: parts.map(({ glyph, ...part }) => ({ record: part.record, ...drawPartChip(part, glyph, chipColors, { width: 80 }) })) }));
+    for (const wrong of [{ parts: [{ ...parts[0], glyph: "cloud" }], colors: chipColors }, { parts, colors: { ...chipColors, accent: '"><script>' } }, { parts, colors: chipColors, width: 0 }]) {
+      await expect(call("partChip", wrong)).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
+    }
+  });
+
+  it("give one span with counts and no text of a part: capacity.partChip", async () => {
+    await call("partChip", { parts: [{ record: SECRET, level: "ok", label: SECRET, glyph: "ring" }], colors: { levels: colors.levels, accent: colors.accent } });
+    const own = (await capture.spans()).filter((span) => span.instrumentationScope.name === CHARTS_SCOPE);
+    expect(own.map((span) => [span.name, span.attributes])).toEqual([["capacity.partChip model", { "visuals.charts.procedure": "capacity.partChip", "visuals.capacity.parts": 1, "visuals.capacity.chips": 1 }]]);
+    const records = (await capture.logRecords()).filter((record) => record.instrumentationScope.name === CHARTS_SCOPE);
+    expect(JSON.stringify(records.map(({ body, attributes }) => ({ body, attributes })))).not.toContain(SECRET);
   });
 
   const dial = (label: string, value = 0.5): CapacityMark => ({ type: "dial", record: "load", kind: "load", level: "ok", label, frame: frameAt(0), across: EAST, radius: 1, value });

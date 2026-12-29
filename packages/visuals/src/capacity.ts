@@ -56,6 +56,7 @@ export {
   type NestPlace,
 } from "./capacity/nest.ts";
 export { PART_WORDS, drawPart, partBlock, type PartPicture, type PartPictureOptions, type PartWords } from "./capacity/part.ts";
+export { PART_GLYPHS, drawPartChip, type PartChip, type PartChipColors, type PartChipMark, type PartChipOptions, type PartGlyph } from "./capacity/part-chip.ts";
 export { drawCapacity, type CapacityColors, type CapacityPicture, type CapacityPictureOptions } from "./capacity/picture.ts";
 export { capacityAnchor, capacityExtent, capacityHull, capacitySigns, capacitySolids, capacityView, type Solid, type SolidOptions, type SolidRole } from "./capacity/solids.ts";
 export { TOKEN_WORDS, drawTokens, tokenLine, type TokensPictureOptions, type TokenWords } from "./capacity/tokens.ts";

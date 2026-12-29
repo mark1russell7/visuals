@@ -971,6 +971,18 @@ const solid = [createCapacity([partBlock(part)]), createMarkers(partPorts(part))
 - A part that is on is solid. A part that waits has a hatch in the plan and is thin in space. A part that is off has only its line, or a clear box.
 - `portFrame` gives the end of a beam or of a link. A beam between two ports shows the traffic with moving pulses.
 
+A diagram with many nodes has no space for a plan. `drawPartChip` draws the small form of the same record: a box with a glyph, the name and the sign of the level.
+
+```ts
+import { drawPartChip } from "@mark1russell7/visuals/capacity";
+
+const { svg, line } = drawPartChip(part, "switch", colors, { x: 40, y: 16, width: 96, height: 48 });
+```
+
+- `svg` is a group for the SVG of the page. `line` is its text for a screen reader.
+- `PART_GLYPHS` has the 14 glyphs, for example `core`, `ring`, `queue`, `port` and `cable`.
+- A long name gets shorter in the box, and the title has the full name.
+
 ## The lenses of a system
 
 A lens is one visual of a part of a system. It has named knobs, a pure model and its lanes. A lane tells when one level of the system finds a fault. A level can also recover from it, or get no sign of it.
