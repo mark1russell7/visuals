@@ -29,8 +29,11 @@ export const BARS_SERIES_LIMIT = 8;
 /** The default count of the categories that a bar chart shows, with the category of the other names. */
 export const BARS_LIMIT = 12;
 
-/** The width of a chart, in CSS pixels, below which the bars are flat. */
+/** The width of a chart, in CSS pixels, below which a column has at least the width `BARS_LEAST`. */
 export const BARS_NARROW = 480;
+
+/** The smallest width of one column of a narrow chart, in CSS pixels. A chart with less space for a column has flat bars. */
+export const BARS_LEAST = 8;
 
 /**
  * These are the codes of the faults of a bar chart:
@@ -358,7 +361,7 @@ export type BarsDirection = "up" | "flat";
 
 /** The options of the picture of a bar chart, with no size. */
 export interface BarsPictureOptions extends BarsForm {
-  /** The direction of the bars. With `auto`, the bars are flat on a narrow chart, and where a name does not fit below its bar. The default is `auto`. */
+  /** The direction of the bars. With `auto`, the bars go up when they fit: each name fits below its bar, and no column of a narrow chart is too thin. The default is `auto`. */
   readonly direction?: BarsDirection | "auto" | undefined;
   readonly format?: BarsFormat | undefined;
   readonly words?: BarsWords | undefined;
@@ -468,6 +471,18 @@ const VALUE_GAP = 4;
 /** The largest part of the width of a chart that the names of flat bars use. */
 const NAME_PART = 0.4;
 
+/** The space of one bar that goes up, with its gap, and the width of the bar. `slot` is the space of one category, and `lanes` is the count of its bars next to each other. */
+function columnOf(slot: number, lanes: number): { readonly pitch: number; readonly thick: number } {
+  const pitch = Math.min(BAR_MOST + BAR_GAP, (slot * GROUP_PART) / lanes);
+  return { pitch, thick: thickOf(pitch) };
+}
+
+/** This function gives the width of a bar from its space. */
+const thickOf = (pitch: number): number => Math.max(0, pitch - Math.min(BAR_GAP, pitch / 4));
+
+/** The bars of one category that are next to each other. */
+const lanesOf = (set: BarsSet, options: BarsForm): number => (options.stacked === true ? 1 : Math.max(1, set.series.length));
+
 /** This function gives the measure of a picture. A browser gives the width 0 for a picture that is not in view. */
 const measureOf =
   (options: BarsPictureOptions): ((text: string) => number) =>
@@ -491,16 +506,17 @@ const widest = (texts: readonly string[], measure: (text: string) => number): nu
 
 /**
  * This function gives the direction of the bars for a chart of a width.
- * With `auto`, a chart below `BARS_NARROW` has flat bars. A wider chart has flat bars when a name does not fit below its bar.
+ * With `auto`, a chart has flat bars when a name does not fit below its bar.
+ * A chart below `BARS_NARROW` also has flat bars when a column has less than the width `BARS_LEAST`.
  */
 export function barsDirection(set: BarsSet, width: number, options: BarsPictureOptions = {}): BarsDirection {
   if (options.direction !== undefined && options.direction !== "auto") return options.direction;
-  if (width < BARS_NARROW) return "flat";
   const measure = measureOf(options);
   const axis = axisOf(set, options);
   const write = options.format?.value ?? ((value: number): string => axisText(axis, value));
   const slot = (width - widest(axis.ticks.map(write), measure) - TICK_GAP) / Math.max(1, set.categories.length);
-  return widest(set.categories.map((category) => barsName(category, options.words)), measure) + TEXT_GAP <= slot ? "up" : "flat";
+  const thin = width < BARS_NARROW && columnOf(slot, lanesOf(set, options)).thick < BARS_LEAST;
+  return !thin && widest(set.categories.map((category) => barsName(category, options.words)), measure) + TEXT_GAP <= slot ? "up" : "flat";
 }
 
 /**
@@ -515,8 +531,7 @@ export function barsPicture(set: BarsSet, size: ChartSize, options: BarsPictureO
   const stacked = options.stacked === true;
   const count = set.categories.length;
   const names = set.categories.map((category) => barsName(category, options.words));
-  /** The bars of one category that are next to each other. */
-  const lanes = stacked ? 1 : Math.max(1, set.series.length);
+  const lanes = lanesOf(set, options);
   const said = barsFormat(set, options.format);
 
   /** The texts at the ends of the bars: one for each bar, or one for each stack. */
@@ -552,8 +567,7 @@ export function barsPicture(set: BarsSet, size: ChartSize, options: BarsPictureO
   /** The length of the axis of the values, and the space of one category on the other axis. */
   const length = flat ? plot.w : plot.h;
   const slot = flat ? row : count === 0 ? 0 : plot.w / count;
-  const pitch = flat ? ROW : Math.min(BAR_MOST + BAR_GAP, (slot * GROUP_PART) / lanes);
-  const thick = Math.max(0, pitch - Math.min(BAR_GAP, pitch / 4));
+  const { pitch, thick } = flat ? { pitch: ROW, thick: thickOf(ROW) } : columnOf(slot, lanes);
   const zero = flat ? plot.x + axisPart(axis, 0) * length : plot.y + (1 - axisPart(axis, 0)) * length;
   // A length comes from its value only, and not from the two places of its ends. Thus a larger value never has a shorter bar.
   const lengthOf = (value: number): number => (Math.abs(value) / (axis.max - axis.min)) * length;

@@ -15,7 +15,7 @@ export interface BarsProps {
   readonly limit?: number | undefined;
   /** The sequence of the categories: the sequence of the data, or the largest value first. */
   readonly sort?: "data" | "value" | undefined;
-  /** The direction of the bars. With `auto`, the bars are flat on a narrow chart, and where a name does not fit. */
+  /** The direction of the bars. With `auto`, the bars go up when each column and its name fit. */
   readonly direction?: BarsDirection | "auto" | undefined;
   /** With `true`, each tick of the values is a whole number. */
   readonly whole?: boolean | undefined;

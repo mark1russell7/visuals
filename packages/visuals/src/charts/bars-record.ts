@@ -23,7 +23,7 @@ export const BARS_RECORD = {
       stacked: { type: "boolean", description: "With true, the bars of one name are one on top of the other." },
       limit: { type: "integer", minimum: 2, description: "The largest count of names with a bar. One last bar has the sum of the other names. The default is 12." },
       sort: { enum: ["data", "value"], description: "The sequence of the names: the sequence of the data, or the largest value first." },
-      direction: { enum: ["auto", "up", "flat"], description: "The direction of the bars. With auto, the bars are flat on a narrow chart, and where a name does not fit." },
+      direction: { enum: ["auto", "up", "flat"], description: "The direction of the bars. With auto, the bars go up when each column and its name fit. If not, they are flat." },
       whole: { type: "boolean", description: "With true, each tick of the values is a whole number." },
       references: {
         type: "array",

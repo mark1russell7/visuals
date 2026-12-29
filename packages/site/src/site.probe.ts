@@ -931,7 +931,7 @@ if (lineSlider !== null) {
 click(lineSample("plan"));
 check("the first sample of the line chart comes back", await until(() => lineRows().length === 14 && lineParts() === "Plan, Real" && text(LINE_READOUT) === ""), [lineRows().length, lineParts()]);
 
-// The bar chart: the chart of the entry `charts/bars`. Its slider has one stop for each bar, and the bars are flat on a phone.
+// The bar chart: the chart of the entry `charts/bars`. Its slider has one stop for each bar, and the bars are flat when the columns do not fit.
 $("#bars")?.scrollIntoView();
 const BARS = "#bars .visuals-bars";
 const BARS_PICTURE = "#bars .visuals-bars-picture";
@@ -957,7 +957,7 @@ check("the bar chart has one bar for each value of the sample", barsParts("mark"
 check("the legend names each series of the bars", $$("#bars .visuals-chart-entry").map((part) => part.textContent).join(", ") === "Linux, Windows, macOS", $$("#bars .visuals-chart-entry").map((part) => part.textContent));
 check("the bar chart has the name of its sample", text("#bars-title") !== "" && $(BARS)?.getAttribute("aria-label") === text("#bars-title"), [text("#bars-title"), $(BARS)?.getAttribute("aria-label")]);
 check("the first sample of the bar chart is on", pressed(barsSample("groups")) === "true" && pressed(barsSample("stacks")) === "false", [pressed(barsSample("groups")), pressed(barsSample("stacks"))]);
-check("the bars are flat on a narrow chart", barsFlat() === (($("#bars .visuals-bars-plot")?.clientWidth ?? 0) < 480), [$(BARS)?.getAttribute("data-direction"), $("#bars .visuals-bars-plot")?.clientWidth]);
+check("the bars of the first sample stay columns at each width, because the columns fit", !barsFlat(), [$(BARS)?.getAttribute("data-direction"), $("#bars .visuals-bars-plot")?.clientWidth]);
 {
   // The longest bar is the largest value: the jobs of the step Test on Linux.
   const sizes = barsParts("mark").map((bar) => (barsFlat() ? bar.getBoundingClientRect().width : bar.getBoundingClientRect().height));

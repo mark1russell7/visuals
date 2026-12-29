@@ -48,8 +48,14 @@ describe("mountBars", () => {
     expect(entries.map((entry) => entry.all("visuals-bars-mark")[0]?.getAttribute("data-series"))).toEqual(["1", "2"]);
   });
 
-  it("has flat bars with the height of their rows on a narrow screen", () => {
+  it("keeps the columns on a narrow screen when they fit", () => {
     const { one } = mounted({}, ONE, BARS_NARROW - 100);
+    expect(one("visuals-bars").getAttribute("data-direction")).toBe("up");
+    expect(one("visuals-bars-picture").getAttribute("height")).toBe("320");
+  });
+
+  it("has flat bars with the height of their rows on a narrow screen when a name does not fit", () => {
+    const { one } = mounted({}, { items: [...ONE.items, { name: "Check the links of the pages", value: 3 }] }, BARS_NARROW - 100);
     expect(one("visuals-bars").getAttribute("data-direction")).toBe("flat");
     // The plot of the fake page is 320 pixels high.
     expect(Number(one("visuals-bars-picture").getAttribute("height"))).toBeLessThan(200);

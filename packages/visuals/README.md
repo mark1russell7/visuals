@@ -2449,7 +2449,8 @@ chart.setData({ items: data.items.slice(0, 3) });
 - The axis always has the value 0, so the length of a bar is in proportion to its value. A value below 0 has its bar on the other side of the zero.
 - The chart shows 12 names or fewer. More names give one last bar, `Other`, with the sum of the names that have the smallest values. The option `limit` changes the count.
 - The bars are in the sequence of the data. With the option `sort: "value"`, the largest value is first.
-- The bars are flat on a chart that is narrower than 480 pixels, and where a name does not fit below its bar. The option `direction` sets one direction.
+- The bars go up when they fit. They are flat when a name does not fit below its bar.
+- A chart that is narrower than 480 pixels also has flat bars when a column has less than 8 pixels (`BARS_LEAST`). The option `direction` sets one direction.
 - Flat bars have one row for each bar, so the picture has the height of its rows. Bars that go up have the height `--chart-height`.
 - No two texts overlap. A name that is too long for its space ends with `…`, and the readout shows the full name. The values show only when each of them has space.
 - `checkBars` gives the faults of the data, for example one name two times in a series. The chart shows the first fault as a text, and it draws no bar.

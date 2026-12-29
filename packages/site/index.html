@@ -328,7 +328,7 @@
   <section class="plate plate-bars" aria-label="A live bar chart">
     <div class="title">
       <h2>Values by name</h2>
-      <p class="lead">A flat chart shows one value for each name, as a bar. The bars are in groups or in stacks, and they are flat on a narrow page.</p>
+      <p class="lead">A flat chart shows one value for each name, as a bar. The bars are in groups or in stacks, and they are flat when the columns do not fit.</p>
     </div>
 
     <div class="chart">
@@ -913,7 +913,7 @@ chart.setData(next);</code></pre>
       <li>The items have the form of the shape <code>categories</code> of <code>@mark1russell7/splay</code>, with the name of a series as an option.</li>
       <li>The axis always has the value 0, so the length of a bar is in proportion to its value.</li>
       <li>The chart shows 12 names or fewer. One last bar has the sum of the other names. The option <code>limit</code> changes the count.</li>
-      <li>The bars are flat on a narrow page, and where a name does not fit below its bar.</li>
+      <li>The bars go up when they fit. They are flat where a name does not fit below its bar, or where a column is too thin.</li>
     </ul>
 
     <h2>Link the viewers of one page</h2>

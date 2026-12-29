@@ -1,6 +1,7 @@
 // The entry `./charts/bars`: the bar chart, and no other chart. A page that shows only a bar chart loads this entry.
 export {
   BARS_FAULT_CODES,
+  BARS_LEAST,
   BARS_LIMIT,
   BARS_NARROW,
   BARS_SERIES_LIMIT,

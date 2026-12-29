@@ -38,7 +38,7 @@ import {
 export interface BarsLook extends BarsForm, BarsChoice {
   /** The name of the chart for a person who does not see it. A look with no name keeps the name of the chart. */
   readonly label?: string | undefined;
-  /** The direction of the bars. With `auto`, the bars are flat on a narrow chart, and where a name does not fit below its bar. The default is `auto`. */
+  /** The direction of the bars. With `auto`, the bars go up when they fit: each name fits below its bar, and no column of a narrow chart is too thin. The default is `auto`. */
   readonly direction?: BarsDirection | "auto" | undefined;
   /** The texts of the numbers: the ticks, the values and the text for a screen reader. */
   readonly format?: BarsFormat | undefined;
@@ -127,7 +127,7 @@ const linesDown = (plot: Rect, xs: readonly number[]): string => xs.map((x) => `
 /**
  * This function makes the view of a bar chart in a container of a page. The style sheet `@mark1russell7/visuals/charts.css` draws it.
  *
- * The picture has the width of its container, and it draws again when the width changes. The bars are flat on a narrow chart.
+ * The picture has the width of its container, and it draws again when the width changes. The bars are flat on a chart that has no space for its columns.
  * A pointer chooses the bar at its place, and the readout shows the name and the value of that bar.
  * The chart has an `input` of the type `range` with one stop for each bar. The arrow keys and a screen reader go through the bars.
  * The view writes no inline style and no inline script.
