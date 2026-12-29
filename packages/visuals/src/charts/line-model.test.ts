@@ -275,7 +275,7 @@ describe("checkLine", () => {
     expect(faultsOf([at({ value: Number.NaN })])).toEqual([["number", "points[0].value"]]);
     expect(faultsOf([at({ lo: 0, hi: Infinity })])).toEqual([["number", "points[0].hi"]]);
     expect(faultsOf([at({ time: 9e15 }), at({ time: Number.NaN })])).toEqual([["time", "points[0].time"], ["time", "points[1].time"]]);
-    expect(faultsOf([at({}), at({})])).toEqual([["time", "points[1].time"]]);
+    expect(faultsOf([at({}), at({})])).toEqual([]);
     expect(faultsOf([at({ lo: 0 })])).toEqual([["band", "points[0]"]]);
     expect(faultsOf([at({ lo: 2, hi: 3 }), at({ time: 1, lo: 3, hi: 0 })])).toEqual([["band", "points[0]"], ["band", "points[1]"]]);
     expect(faultsOf([at({ series: " " })])).toEqual([["series", "points[0].series"]]);

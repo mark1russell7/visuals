@@ -383,6 +383,7 @@
  */
 .visuals-line-band,
 .visuals-line-line,
+.visuals-line-points,
 .visuals-line-dot,
 .visuals-line-area {
   --_mark: var(--_series-1);
@@ -390,6 +391,7 @@
 
 .visuals-line-band[data-series="2"],
 .visuals-line-line[data-series="2"],
+.visuals-line-points[data-series="2"],
 .visuals-line-dot[data-series="2"],
 .visuals-line-area[data-series="2"] {
   --_mark: var(--_series-2);
@@ -397,6 +399,7 @@
 
 .visuals-line-band[data-series="3"],
 .visuals-line-line[data-series="3"],
+.visuals-line-points[data-series="3"],
 .visuals-line-dot[data-series="3"],
 .visuals-line-area[data-series="3"] {
   --_mark: var(--_series-3);
@@ -410,6 +413,7 @@
 /* A muted series has no color of its own. Its line is thin and behind the lines with a color. */
 .visuals-line-band[data-series="muted"],
 .visuals-line-line[data-series="muted"],
+.visuals-line-points[data-series="muted"],
 .visuals-line-dot[data-series="muted"],
 .visuals-line-area[data-series="muted"] {
   --_mark: color-mix(in srgb, var(--_quiet) 65%, var(--_surface));
@@ -447,6 +451,14 @@
 /* A dashed series, for example a plan. The dashes are longer than the dashes of a reference line. */
 .visuals-line-line[data-dash] {
   stroke-dasharray: 7 6;
+}
+
+/* The dots of the points that share their time. Each dot is a part of the path with no length and with round ends. */
+.visuals-line-points {
+  fill: none;
+  stroke: var(--_mark);
+  stroke-width: 7px;
+  stroke-linecap: round;
 }
 
 /* The name of the difference curve, above its plot. */
@@ -536,6 +548,7 @@
 
 /* With a selection, the lines have less color, and each point with a selected record has a dot. A point with only some selected records has an empty dot. */
 .visuals-line-picture[data-selection] .visuals-line-line,
+.visuals-line-picture[data-selection] .visuals-line-points,
 .visuals-line-picture[data-selection] .visuals-line-band {
   opacity: 0.35;
 }
@@ -588,23 +601,23 @@
 }
 
 /* The series 4 to 8 of a line chart and of a bar chart. */
-:is(.visuals-line-band, .visuals-line-line, .visuals-line-dot, .visuals-line-area, .visuals-bars-mark)[data-series="4"] {
+:is(.visuals-line-band, .visuals-line-line, .visuals-line-points, .visuals-line-dot, .visuals-line-area, .visuals-bars-mark)[data-series="4"] {
   --_mark: var(--_series-4);
 }
 
-:is(.visuals-line-band, .visuals-line-line, .visuals-line-dot, .visuals-line-area, .visuals-bars-mark)[data-series="5"] {
+:is(.visuals-line-band, .visuals-line-line, .visuals-line-points, .visuals-line-dot, .visuals-line-area, .visuals-bars-mark)[data-series="5"] {
   --_mark: var(--_series-5);
 }
 
-:is(.visuals-line-band, .visuals-line-line, .visuals-line-dot, .visuals-line-area, .visuals-bars-mark)[data-series="6"] {
+:is(.visuals-line-band, .visuals-line-line, .visuals-line-points, .visuals-line-dot, .visuals-line-area, .visuals-bars-mark)[data-series="6"] {
   --_mark: var(--_series-6);
 }
 
-:is(.visuals-line-band, .visuals-line-line, .visuals-line-dot, .visuals-line-area, .visuals-bars-mark)[data-series="7"] {
+:is(.visuals-line-band, .visuals-line-line, .visuals-line-points, .visuals-line-dot, .visuals-line-area, .visuals-bars-mark)[data-series="7"] {
   --_mark: var(--_series-7);
 }
 
-:is(.visuals-line-band, .visuals-line-line, .visuals-line-dot, .visuals-line-area, .visuals-bars-mark)[data-series="8"] {
+:is(.visuals-line-band, .visuals-line-line, .visuals-line-points, .visuals-line-dot, .visuals-line-area, .visuals-bars-mark)[data-series="8"] {
   --_mark: var(--_series-8);
 }
 

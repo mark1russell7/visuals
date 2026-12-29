@@ -36,7 +36,7 @@ export const LINE_SERIES_LIMIT = 8;
  * These are the codes of the faults of a line chart:
  *
  * - `number`: a value is not a finite number.
- * - `time`: a time is not a time of a date, or a series has two points at one time.
+ * - `time`: a time is not a time of a date. Two points of a series at one time are not a fault.
  * - `band`: a point has one end of a band only, or its band does not hold its value.
  * - `series`: the name of a series is empty, or the data has more than `LINE_SERIES_LIMIT` series that are not muted.
  * - `difference`: the difference does not name two different series of the data.
@@ -88,7 +88,10 @@ export interface LineDifference {
 export interface LineSet {
   /** The series: first the names of the choice, and then the sequence of their first points in the data. The muted series come after each series with a color. A series keeps its color when a page adds a series after it. */
   readonly series: readonly LineSeries[];
-  /** Each time that a series has, in increasing order and one time only. */
+  /**
+   * The stops of the chart: each time that a series has, in increasing order. A time with one point of each series is one stop.
+   * With more points of a series at one time, that time is here one time for each of these points.
+   */
   readonly times: readonly number[];
   readonly difference: LineDifference | undefined;
   /** The reference lines that the chart draws, in the sequence of the choice. A reference line is not a series, so `LINE_SERIES_LIMIT` does not count it. */
@@ -142,7 +145,7 @@ export function checkLine(data: LineData, choice: LineChoice = {}): readonly Lin
   const fault = (code: LineFaultCode, part: string, message: string): void => {
     faults.push({ code, part, message });
   };
-  const seen = new Map<string, Set<number>>();
+  const seen = new Set<string>();
   data.points.forEach((point, at) => {
     const part = `points[${String(at)}]`;
     const finite = (name: string, value: number): boolean => {
@@ -153,11 +156,8 @@ export function checkLine(data: LineData, choice: LineChoice = {}): readonly Lin
     const { time, value, lo, hi } = point;
     const name = point.series ?? "";
     if (!absent(point.series) && name.trim() === "") fault("series", `${part}.series`, `${part}.series is empty`);
-    const times = seen.get(name) ?? new Set();
-    seen.set(name, times);
+    seen.add(name);
     if (!(Math.abs(time) <= TIME_LIMIT)) fault("time", `${part}.time`, `${part}.time is not a time of a date: ${String(time)}`);
-    else if (times.has(time)) fault("time", `${part}.time`, `${part} has the time of a point before it in its series: ${new Date(time).toISOString()}`);
-    times.add(time);
     const number = finite("value", value);
     if (absent(lo) && absent(hi)) return;
     if (absent(lo) || absent(hi)) {
@@ -167,7 +167,7 @@ export function checkLine(data: LineData, choice: LineChoice = {}): readonly Lin
     const ends = finite("lo", lo) && finite("hi", hi);
     if (number && ends && !(lo <= value && value <= hi)) fault("band", part, `the band of ${part} does not hold its value: ${String(value)} is not from ${String(lo)} to ${String(hi)}`);
   });
-  const known = new Set([...(choice.series ?? []), ...seen.keys()]);
+  const known = new Set([...(choice.series ?? []), ...seen]);
   const colored = [...known].filter((name) => !choice.muted?.includes(name)).length;
   if (colored > LINE_SERIES_LIMIT) fault("series", "points", `the data has ${String(colored)} series, and a line chart has ${String(LINE_SERIES_LIMIT)} series or fewer`);
   const pair = choice.difference;
@@ -179,12 +179,12 @@ export function checkLine(data: LineData, choice: LineChoice = {}): readonly Lin
   return faults;
 }
 
-/** This function gives the index of the first point that is not before a time. */
-function firstAt(knots: readonly LineKnot[], time: number): number {
+/** This function gives the index of the first point that is not before a time. With `past`, it gives the index of the first point after the time. */
+function firstAt(knots: readonly LineKnot[], time: number, past = false): number {
   let low = 0, high = knots.length;
   while (low < high) {
-    const middle = (low + high) >> 1;
-    if (knots[middle]!.time < time) low = middle + 1;
+    const middle = (low + high) >> 1, at = knots[middle]!.time;
+    if (at < time || (past && at === time)) low = middle + 1;
     else high = middle;
   }
   return low;
@@ -193,12 +193,14 @@ function firstAt(knots: readonly LineKnot[], time: number): number {
 /**
  * This function gives the point of a line at a time. Between two points, the line and the ends of its band are straight. A line with steps has the value and the band of the point before the time.
  * Before the first point and after the last point, the line has no value. Between a point with a band and a point with no band, a straight line has no band.
+ * With more points at the time, `turn` is the index of one of them, from 0. A line with fewer points at the time gives its last point there.
  */
-export function lineAt(series: LineSeries, time: number): LineKnot | undefined {
+export function lineAt(series: LineSeries, time: number, turn = 0): LineKnot | undefined {
   const knots = series.knots;
   const low = firstAt(knots, time);
   const after = knots[low];
-  if (after === undefined || after.time === time) return after;
+  if (after === undefined) return undefined;
+  if (after.time === time) return turn === 0 ? after : knots[Math.min(low + turn, firstAt(knots, time, true) - 1)];
   const before = knots[low - 1];
   if (before === undefined) return undefined;
   if (series.stepped === true) return { ...before, time };
@@ -214,6 +216,39 @@ export function lineAt(series: LineSeries, time: number): LineKnot | undefined {
 /** This function gives numbers in increasing order, each number one time. */
 const increasing = (numbers: Iterable<number>): readonly number[] => [...new Set(numbers)].sort((a, b) => a - b);
 
+/** One stop of a chart: a time, and the index of the stop between the stops at that time. */
+interface LineStop {
+  readonly time: number;
+  readonly turn: number;
+}
+
+/** This function gives the stops of some series, in increasing order of the time. A time has as many stops as the series with the most points at that time. */
+function stopsOf(series: readonly LineSeries[]): readonly LineStop[] {
+  const most = new Map<number, number>();
+  for (const { knots } of series) {
+    let count = 0;
+    knots.forEach(({ time }, at) => {
+      count = time === knots[at - 1]?.time ? count + 1 : 1;
+      if (count > (most.get(time) ?? 0)) most.set(time, count);
+    });
+  }
+  return increasing(most.keys()).flatMap((time) => Array.from({ length: most.get(time)! }, (_, turn) => ({ time, turn })));
+}
+
+/** This function gives the index of a stop between the stops at its time, from 0. */
+export function turnOf(times: readonly number[], index: number): number {
+  let first = index;
+  while (first > 0 && times[first - 1] === times[index]) first -= 1;
+  return index - first;
+}
+
+/** This function gives the difference of two series at each of their stops, where the two have a value. */
+const differencesOf = (first: LineSeries, second: LineSeries): readonly (LineStop & { readonly value: number })[] =>
+  stopsOf([first, second]).flatMap(({ time, turn }) => {
+    const a = lineAt(first, time, turn), b = lineAt(second, time, turn);
+    return a === undefined || b === undefined ? [] : [{ time, turn, value: a.value - b.value }];
+  });
+
 /**
  * This function gives the difference of two series. Its points are at each time of the two series, from the later start to the earlier end.
  * The two lines are straight between these times, so the difference curve is straight there too. A step of a line gives two points at one time: before the step and after it.
@@ -222,10 +257,8 @@ function differenceOf(names: LinePair, first: LineSeries, second: LineSeries): L
   const points: { time: number; value: number }[] = [];
   /** The value of a line immediately before a time. Only a line with steps has a different value there. */
   const held = (series: LineSeries, time: number): number => ((series.stepped === true ? series.knots[firstAt(series.knots, time) - 1] : undefined) ?? lineAt(series, time))?.value ?? 0;
-  for (const time of increasing([...first.knots, ...second.knots].map((knot) => knot.time))) {
-    const a = lineAt(first, time), b = lineAt(second, time);
-    if (a === undefined || b === undefined) continue;
-    const value = a.value - b.value, before = held(first, time) - held(second, time);
+  for (const { time, turn, value } of differencesOf(first, second)) {
+    const before = turn > 0 ? value : held(first, time) - held(second, time);
     if (points.length > 0 && before !== value) points.push({ time, value: before });
     points.push({ time, value });
   }
@@ -251,7 +284,7 @@ export function lineSet(data: LineData, choice: LineChoice = {}): LineSet {
   const [first, second] = (choice.difference ?? []).map((name) => series.find((item) => item.name === name));
   return {
     series,
-    times: increasing(data.points.map((point) => point.time)),
+    times: stopsOf(series).map((stop) => stop.time),
     difference: choice.difference !== undefined && first !== undefined && second !== undefined ? differenceOf(choice.difference, first, second) : undefined,
     references: drawnReferences(choice.references),
     ...(choice.titles && { titles: choice.titles }),
@@ -365,7 +398,7 @@ export function lineFormat(set: LineSet, format: LineFormat = {}): LineTexts {
 
 /** The values of a line chart at one time. */
 export interface LineReadout {
-  /** The index of the time in `times` of the set. */
+  /** The index of the stop in `times` of the set. */
   readonly index: number;
   readonly time: number;
   /** The point of the line of each series at the time. A line that does not reach the time has no point. */
@@ -374,11 +407,12 @@ export interface LineReadout {
   readonly difference: number | undefined;
 }
 
-/** This function gives the values of a line chart at the time `index`, or `undefined` for an index with no time. */
+/** This function gives the values of a line chart at the stop `index` of `times`, or `undefined` for an index with no stop. */
 export function lineReadout(set: LineSet, index: number): LineReadout | undefined {
   const time = set.times[index];
   if (time === undefined) return undefined;
-  const values = set.series.map((series) => lineAt(series, time));
+  const turn = turnOf(set.times, index);
+  const values = set.series.map((series) => lineAt(series, time, turn));
   // The curve also has a value at the time of a third series.
   const [first, second] = (set.difference?.names ?? []).map((name) => values[set.series.findIndex((series) => series.name === name)]);
   return { index, time, values, difference: first && second && first.value - second.value };
@@ -402,14 +436,14 @@ export function lineText(set: LineSet, readout: LineReadout, format: LineFormat 
   return `${parts.join(". ")}.`;
 }
 
-/** The table of a line chart: the head of each column, and one row of texts for each time. */
+/** The table of a line chart: the head of each column, and one row of texts for each stop. */
 export interface LineTable {
   readonly head: readonly string[];
   readonly rows: readonly (readonly string[])[];
 }
 
 /**
- * This function gives the table of a line chart, with one row for each time. A page shows it as the table view of the chart.
+ * This function gives the table of a line chart, with one row for each time. Two points of a series at one time have a row each. A page shows it as the table view of the chart.
  * A row has the value and the band of each series, the difference, and the value of each reference line. A series with no point at a time has an empty text in that row.
  * The table has each series of the data, also when the data has more series than a picture can have.
  * The title of the times is the first head. The title of the values is before the name of each series.
@@ -420,22 +454,36 @@ export function lineTable(set: LineSet, format: LineFormat = {}, words: LineWord
   const title = titleOf(set.titles, "y");
   /** This function gives the head of a column of values. The column of the points with no name has the title alone. */
   const headOf = (name = "", own = true): string => (title === undefined || !own ? name : words.item(title, name));
-  const columns: { readonly head: string; readonly cells: ReadonlyMap<number, string> }[] = [];
+  /** The texts of each column by their time. A time with more points has more texts. */
+  const columns: { readonly head: string; readonly cells: ReadonlyMap<number, readonly string[]> }[] = [];
+  const column = <Item extends { readonly time: number }>(head: string, items: readonly Item[], write: (item: Item) => string): void => {
+    const cells = new Map<number, string[]>();
+    for (const item of items) {
+      const texts = cells.get(item.time);
+      if (texts === undefined) cells.set(item.time, [write(item)]);
+      else texts.push(write(item));
+    }
+    columns.push({ head, cells });
+  };
   set.series.forEach((series, at) => {
     const own = series.name !== "";
-    columns.push({ head: headOf(names.series[at], own), cells: new Map(series.knots.map((knot) => [knot.time, text.y(knot.value)])) });
+    column(headOf(names.series[at], own), series.knots, (knot) => text.y(knot.value));
     const band = names.bands[at];
-    if (band !== undefined) {
-      columns.push({ head: headOf(band, own), cells: new Map(series.knots.map((knot) => [knot.time, knot.band === undefined ? "" : words.span(text.y(knot.band.from), text.y(knot.band.to))])) });
-    }
+    if (band !== undefined) column(headOf(band, own), series.knots, (knot) => (knot.band === undefined ? "" : words.span(text.y(knot.band.from), text.y(knot.band.to))));
   });
-  if (set.difference !== undefined) columns.push({ head: headOf(names.difference), cells: new Map(set.difference.points.map((point) => [point.time, text.difference(point.value)])) });
+  const [first, second] = (set.difference?.names ?? []).map((name) => set.series.find((series) => series.name === name));
+  if (first !== undefined && second !== undefined) column(headOf(names.difference), differencesOf(first, second), (point) => text.difference(point.value));
+  const stops = set.times.map((time) => ({ time }));
   set.references.forEach((line, at) => {
-    columns.push({ head: headOf(names.references[at]), cells: new Map(set.times.map((time) => [time, text.y(line.value)])) });
+    column(headOf(names.references[at]), stops, () => text.y(line.value));
   });
+  let turn = 0;
   return {
-    head: [titleOf(set.titles, "x") ?? words.time, ...columns.map((column) => column.head)],
-    rows: set.times.map((time) => [text.x(time), ...columns.map((column) => column.cells.get(time) ?? "")]),
+    head: [titleOf(set.titles, "x") ?? words.time, ...columns.map((item) => item.head)],
+    rows: set.times.map((time, index) => {
+      turn = time === set.times[index - 1] ? turn + 1 : 0;
+      return [text.x(time), ...columns.map(({ cells }) => cells.get(time)?.[turn] ?? "")];
+    }),
   };
 }
 
@@ -482,6 +530,8 @@ export interface LineMark {
   readonly places: readonly Point[];
   /** The path of the line. */
   readonly path: string;
+  /** The places of the points that share their time with a different point of the series. The picture always shows them as dots. */
+  readonly together: readonly Point[];
   /** The place of the band at each point with a band. */
   readonly edges: readonly LineEdge[];
   /** The closed path of the band. A band has one part for each run of points with a band. A series with no band has an empty path. */
@@ -534,7 +584,7 @@ export interface LineModel {
   readonly lines: readonly LineMark[];
   /** The plot of the difference curve. Two series with no time together have no such plot. */
   readonly difference: LineDifferencePlot | undefined;
-  /** The `x` of each time of the set. */
+  /** The `x` of each stop in `times` of the set. */
   readonly times: readonly number[];
   /** The `y` of the value 0, when the axis of the values has values below 0 and above 0. */
   readonly zero: number | undefined;
@@ -578,7 +628,8 @@ function markOf(series: LineSeries, plot: Rect, place: (point: Point) => Point, 
     const wide = edgesOfRun.length > 1 ? edgesOfRun : [-ALONE, ALONE].map((move) => ({ ...only, x: Math.min(plot.x + plot.w, Math.max(plot.x, only.x + move)) }));
     return `${pathOf([...wide.map((edge) => ({ x: edge.x, y: edge.top })), ...wide.map((edge) => ({ x: edge.x, y: edge.bottom })).reverse()])}Z`;
   };
-  return { places, path: pathOf(turns), edges, band: runs.map(closed).join(""), dashed };
+  const together = places.filter((_, at) => [at - 1, at + 1].some((near) => series.knots[near]?.time === series.knots[at]?.time));
+  return { places, path: pathOf(turns), together, edges, band: runs.map(closed).join(""), dashed };
 }
 
 /** The space between a reference line and its name, in CSS pixels. */
@@ -706,7 +757,21 @@ export function lineModel(data: LineData, options: LineModelOptions): LineModel 
   return linePicture(lineSet(data, options), options.size, options);
 }
 
-/** This function gives the index of the time that is nearest to an `x` of the picture, or `undefined` for a chart with no data. */
-export function lineTimeAt(model: LineModel, x: number): number | undefined {
-  return nearestAt(model.times, x);
+/**
+ * This function gives the index of the stop that is nearest to an `x` of the picture, or `undefined` for a chart with no data.
+ * With more stops at that time, it gives the stop of the point that is nearest to the height `y`. With no `y`, it gives the first of them.
+ */
+export function lineTimeAt(model: LineModel, x: number, y?: number): number | undefined {
+  const first = nearestAt(model.times, x);
+  if (first === undefined || y === undefined || model.times[first + 1] !== model.times[first]) return first;
+  let nearest = first, distance = Infinity;
+  for (const { together } of model.lines) {
+    together
+      .filter((place) => place.x === model.times[first])
+      .forEach((place, turn) => {
+        const far = Math.abs(place.y - y);
+        if (far < distance) [nearest, distance] = [first + turn, far];
+      });
+  }
+  return nearest;
 }
