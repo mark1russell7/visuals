@@ -28,6 +28,7 @@ The data of the charts of `@mark1russell7/visuals` as procedures of `@procedures
 | `camera.move` | `{ view?, steps, limits?, most? }` | The view of a camera after a list of moves, zooms and pinches, its CSS transform, and the count of the steps that changed it. | `panView`, `zoomView`, `pinchView` and `viewTransform` of `/graph` |
 | `capacity.check` | `{ marks }` | The faults of a list of capacity marks, each with its mark and its part. | `checkCapacity` of `/capacity` |
 | `capacity.text` | `{ marks, time? }` | The level, the values and one line of text of each mark, and the faults. | `capacityText` of `/capacity` |
+| `capacity.partChip` | `{ parts, colors, width?, height? }` | The small form of each part as an SVG group: a box, a glyph, the name and the sign of the level. | `drawPartChip` of `/capacity` |
 | `capacity.picture` | `{ marks, colors, time?, width?, widest? }` | The flat picture of each mark as SVG with its text, and the faults. | `drawCapacity` of `/capacity` |
 | `colors.sheet` | `{ css, values, names? }` | The light color and the dark color of each value of a style sheet, and each value that the sheet does not have. | `sheetReader` of `/colors` |
 | `colors.mix` | `{ from, to, part, strength? }` | The mix of two hexadecimal colors in linear light. | `mixed` of `/colors` |

@@ -1,18 +1,22 @@
 /**
- * The procedures of the capacity marks: `capacity.check`, `capacity.picture` and `capacity.text`. Each procedure gives the values of the plain function of `@mark1russell7/visuals/capacity`.
+ * The procedures of the capacity marks: `capacity.check`, `capacity.partChip`, `capacity.picture` and `capacity.text`. Each procedure gives the values of the plain function of `@mark1russell7/visuals/capacity`.
  * A procedure has no effect, and the telemetry is in the wrapper only.
  */
-import { capacityText, checkCapacity, drawCapacity, type CapacityFault, type CapacityMark } from "@mark1russell7/visuals/capacity";
+import { capacityText, checkCapacity, drawCapacity, drawPartChip, type CapacityFault, type CapacityMark } from "@mark1russell7/visuals/capacity";
 import { createProcedure, PURE_EFFECTS, type AnyProcedure } from "@procedures/client/browser";
 import {
   capacityCheckInputSchema,
   capacityCheckOutputSchema,
+  capacityPartChipInputSchema,
+  capacityPartChipOutputSchema,
   capacityPictureInputSchema,
   capacityPictureOutputSchema,
   capacityTextInputSchema,
   capacityTextOutputSchema,
   type CapacityCheckInput,
   type CapacityCheckOutput,
+  type CapacityPartChipInput,
+  type CapacityPartChipOutput,
   type CapacityPictureInput,
   type CapacityPictureOutput,
   type CapacityTextInput,
@@ -91,5 +95,24 @@ export const capacityPicture: AnyProcedure = createProcedure()
   )
   .build();
 
+/** The procedure `capacity.partChip`: the small form of each part as an SVG group, with `drawPartChip`. */
+export const capacityPartChip: AnyProcedure = createProcedure()
+  .path(["capacity", "partChip"])
+  .input(capacityPartChipInputSchema)
+  .output(capacityPartChipOutputSchema)
+  .meta({ description: "Give the small form of each part of a system as an SVG group: a box with a glyph, the name and the sign of the level, in the colors of the caller", output: "json", effects: PURE_EFFECTS })
+  .handler(
+    async (input: CapacityPartChipInput): Promise<CapacityPartChipOutput> =>
+      observed(
+        {
+          path: ["capacity", "partChip"],
+          input: { "visuals.capacity.parts": input.parts.length },
+          output: (result: CapacityPartChipOutput) => ({ "visuals.capacity.chips": result.chips.length }),
+        },
+        () => ({ chips: input.parts.map(({ glyph, ...part }) => ({ record: part.record, ...drawPartChip(part, glyph, input.colors, { width: input.width, height: input.height }) })) }),
+      ),
+  )
+  .build();
+
 /** The procedures of the capacity marks, in the order of their paths. */
-export const capacityProcedures: readonly AnyProcedure[] = [capacityCheck, capacityPicture, capacityTexts];
+export const capacityProcedures: readonly AnyProcedure[] = [capacityCheck, capacityPartChip, capacityPicture, capacityTexts];

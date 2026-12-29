@@ -1,6 +1,6 @@
 /** The schemas of the procedures of the capacity marks. Each schema has the type of the plain function of `@mark1russell7/visuals`. */
-import { CAPACITY_FAULT_CODES, CAPACITY_STATES, type CapacityColors, type CapacityFault, type CapacityMark, type CapacityPicture, type CapacityText } from "@mark1russell7/visuals/capacity";
-import { LEVELS } from "@mark1russell7/visuals/marks";
+import { CAPACITY_FAULT_CODES, CAPACITY_STATES, PART_GLYPHS, type CapacityColors, type CapacityFault, type CapacityMark, type CapacityPicture, type CapacityText, type PartChip, type PartChipColors, type PartChipMark, type PartGlyph } from "@mark1russell7/visuals/capacity";
+import { LEVELS, PART_STATES } from "@mark1russell7/visuals/marks";
 import * as z from "zod";
 
 /** The largest number of the marks in one call of `capacity.check` or `capacity.text`. */
@@ -119,3 +119,36 @@ export const capacityPictureOutputSchema: z.ZodType<CapacityPictureOutput> = z.o
   pictures: z.array(z.object({ index: z.number(), record: z.string(), svg: z.string(), viewBox: z.tuple([z.number(), z.number(), z.number(), z.number()]), text: z.object(textFields) })),
   faults,
 });
+
+/** One part of the input of `capacity.partChip`, with its glyph. */
+export interface CapacityPartChipPart extends PartChipMark {
+  readonly glyph: PartGlyph;
+}
+
+/** The input of `capacity.partChip`: the parts, the colors, and the size of each box. */
+export interface CapacityPartChipInput {
+  readonly parts: readonly CapacityPartChipPart[];
+  readonly colors: PartChipColors;
+  /** The width of each box. The default is the default of `drawPartChip`. */
+  readonly width?: number | undefined;
+  /** The height of each box. The default is the default of `drawPartChip`. */
+  readonly height?: number | undefined;
+}
+
+/** The schema of the input of `capacity.partChip`. */
+export const capacityPartChipInputSchema: z.ZodType<CapacityPartChipInput> = z
+  .object({
+    parts: z.array(z.object({ record: z.string(), level: z.enum(LEVELS), label: z.string(), state: z.enum(PART_STATES), glyph: z.enum(Object.keys(PART_GLYPHS) as [PartGlyph, ...PartGlyph[]]) }).strict()).max(CAPACITY_MAX_PICTURES),
+    colors: z.object({ levels: z.object({ unknown: colorSchema, ok: colorSchema, near: colorSchema, over: colorSchema }).strict(), accent: colorSchema }).strict(),
+    width: z.number().positive().optional(),
+    height: z.number().positive().optional(),
+  })
+  .strict();
+
+/** The output of `capacity.partChip`: the value of `drawPartChip` for each part, with the record name of the part. */
+export interface CapacityPartChipOutput {
+  readonly chips: readonly (PartChip & { readonly record: string })[];
+}
+
+/** The schema of the output of `capacity.partChip`. */
+export const capacityPartChipOutputSchema: z.ZodType<CapacityPartChipOutput> = z.object({ chips: z.array(z.object({ record: z.string(), svg: z.string(), line: z.string() })) });
