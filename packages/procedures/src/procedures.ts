@@ -70,7 +70,7 @@ export const chartsLine: AnyProcedure = createProcedure()
           output: (result: LineOutput) => ({ "visuals.charts.rows": result.rows.length, "visuals.charts.faults": result.faults.length }),
         },
         () => {
-          const choice = { difference: input.difference, references: input.references, series: input.series };
+          const { data: _data, ...choice } = input;
           return { ...lineTable(lineSet(input.data, choice)), faults: checkLine(input.data, choice) };
         },
       ),

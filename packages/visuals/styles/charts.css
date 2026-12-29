@@ -12,6 +12,7 @@
  *   --chart-series-1  the first series: the bins of the spread of a task graph, the boxes of a graph and the edges of its chosen node, the bands and the middle line of a fan, the bands from the first column of a flow, the first line of a line chart, the first group of lanes and of a queue, the bars of range cards, the dots and the bands of a dot plot, the beats of the rhythms, and the first series of a bar chart
  *   --chart-series-2  the second series: the first line of a fan, the bands from the second column of a flow, the second line of a line chart, the second group of lanes and of a queue, the beats that rhythms share, and the second series of a bar chart
  *   --chart-series-3  the third series: the second line of a fan, the bands from the third column of a flow, the third line of a line chart, the third group of lanes and of a queue, and the third series of a bar chart
+ *   --chart-series-4  the fourth series of a line chart and of a bar chart. The properties --chart-series-5, --chart-series-6, --chart-series-7 and --chart-series-8 are for the series after it
  *   --chart-heat-low  the lightest color of the scale of a heat map. The other colors mix it with --chart-heat-high
  *   --chart-heat-high the strongest color of the scale of a heat map. Each step of the scale has a different lightness
  *   --chart-graph-height  the largest height of the picture of a graph or a tree. A larger picture becomes smaller to fit
@@ -28,6 +29,7 @@
  *
  * The default colors of the series are for a white surface and for a surface that is almost black.
  * They follow the property color-scheme of the page. A page with a different surface gives its own colors.
+ * Each two of them stay different for normal vision, protanopia, deuteranopia and tritanopia. The test series-colors.test.ts computes the distances.
  */
 .visuals-chart {
   --_ink: var(--chart-ink, currentColor);
@@ -37,7 +39,12 @@
   --_focus: var(--chart-focus, Highlight);
   --_series-1: var(--chart-series-1, light-dark(#257de0, #338ced));
   --_series-2: var(--chart-series-2, light-dark(#f47230, #e76624));
-  --_series-3: var(--chart-series-3, light-dark(#00b894, #00a888));
+  --_series-3: var(--chart-series-3, light-dark(#00b894, #00c49e));
+  --_series-4: var(--chart-series-4, light-dark(#53258a, #7750b0));
+  --_series-5: var(--chart-series-5, light-dark(#6f6702, #faeb22));
+  --_series-6: var(--chart-series-6, light-dark(#b33d9a, #a96e99));
+  --_series-7: var(--chart-series-7, light-dark(#6d2d04, #a84803));
+  --_series-8: var(--chart-series-8, light-dark(#1f1bf5, #b7ccfe));
   --_alert: var(--chart-alert, #dc3c3d);
   --_good: var(--chart-good, #0aac23);
   --_warning: var(--chart-warning, #fbb315);
@@ -94,6 +101,19 @@
   fill: var(--_quiet);
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
+}
+
+/* The title of an axis, with its unit. The title above the plot is at the start of the chart, and the title below the plot is at its middle. */
+.visuals-chart-title {
+  margin: 0 0 0.25rem;
+  color: var(--_quiet);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+[class$="-plot"] + .visuals-chart-title {
+  margin: 0.25rem 0 0;
+  text-align: center;
 }
 
 /* A steps axis goes from the left to the right in each language. A finger moves the page up and down, and the chart gets its move to the side. */
@@ -565,6 +585,27 @@
 
 .visuals-bars-mark[data-series="3"] {
   --_mark: var(--_series-3);
+}
+
+/* The series 4 to 8 of a line chart and of a bar chart. */
+:is(.visuals-line-band, .visuals-line-line, .visuals-line-dot, .visuals-line-area, .visuals-bars-mark)[data-series="4"] {
+  --_mark: var(--_series-4);
+}
+
+:is(.visuals-line-band, .visuals-line-line, .visuals-line-dot, .visuals-line-area, .visuals-bars-mark)[data-series="5"] {
+  --_mark: var(--_series-5);
+}
+
+:is(.visuals-line-band, .visuals-line-line, .visuals-line-dot, .visuals-line-area, .visuals-bars-mark)[data-series="6"] {
+  --_mark: var(--_series-6);
+}
+
+:is(.visuals-line-band, .visuals-line-line, .visuals-line-dot, .visuals-line-area, .visuals-bars-mark)[data-series="7"] {
+  --_mark: var(--_series-7);
+}
+
+:is(.visuals-line-band, .visuals-line-line, .visuals-line-dot, .visuals-line-area, .visuals-bars-mark)[data-series="8"] {
+  --_mark: var(--_series-8);
 }
 
 /* The line between two bars of one stack. */
@@ -2335,6 +2376,11 @@
     --_series-1: CanvasText;
     --_series-2: CanvasText;
     --_series-3: CanvasText;
+    --_series-4: CanvasText;
+    --_series-5: CanvasText;
+    --_series-6: CanvasText;
+    --_series-7: CanvasText;
+    --_series-8: CanvasText;
     --_alert: CanvasText;
     --_good: CanvasText;
     --_warning: CanvasText;
@@ -2503,6 +2549,37 @@
     stroke-dasharray: 3 2;
   }
 
+  /* The series 4 to 8 have a gray bar or an empty bar, each with a different border. */
+  .visuals-bars-mark[data-series="4"] {
+    fill: GrayText;
+  }
+
+  .visuals-bars-mark[data-series="5"] {
+    fill: GrayText;
+    stroke: CanvasText;
+    stroke-width: 1.5px;
+  }
+
+  .visuals-bars-mark[data-series="6"] {
+    fill: Canvas;
+    stroke: CanvasText;
+    stroke-width: 3px;
+  }
+
+  .visuals-bars-mark[data-series="7"] {
+    fill: Canvas;
+    stroke: CanvasText;
+    stroke-width: 1.5px;
+    stroke-dasharray: 1 3;
+  }
+
+  .visuals-bars-mark[data-series="8"] {
+    fill: GrayText;
+    stroke: CanvasText;
+    stroke-width: 1.5px;
+    stroke-dasharray: 3 2;
+  }
+
   .visuals-bars-ring {
     stroke: Highlight;
   }
@@ -2582,6 +2659,26 @@
   .visuals-fan-line[data-series="3"],
   .visuals-line-line[data-series="3"] {
     stroke-dasharray: 1 4;
+  }
+
+  .visuals-line-line[data-series="4"] {
+    stroke-dasharray: 14 5;
+  }
+
+  .visuals-line-line[data-series="5"] {
+    stroke-dasharray: 9 5 1 5;
+  }
+
+  .visuals-line-line[data-series="6"] {
+    stroke-dasharray: 3 5;
+  }
+
+  .visuals-line-line[data-series="7"] {
+    stroke-dasharray: 14 5 4 5;
+  }
+
+  .visuals-line-line[data-series="8"] {
+    stroke-dasharray: 9 5 1 5 1 5;
   }
 }
 

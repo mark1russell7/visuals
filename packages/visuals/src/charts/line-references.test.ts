@@ -89,12 +89,11 @@ describe("two series with a target line and a limit line", () => {
 
 describe("reference lines are not series", () => {
   it("do not count toward LINE_SERIES_LIMIT", () => {
-    const three: LineData = { points: ["A", "B", "C"].flatMap((series, at) => [{ series, time: START, value: at }, { series, time: START + DAY, value: at + 1 }]) };
+    const full: LineData = { points: Array.from({ length: LINE_SERIES_LIMIT }, (_, at) => String(at)).flatMap((series, at) => [{ series, time: START, value: at }, { series, time: START + DAY, value: at + 1 }]) };
     const choice = { references: [{ name: "Target", value: 2 }, { name: "Limit", value: 5 }] };
-    expect(LINE_SERIES_LIMIT).toBe(3);
-    expect(checkLine(three, choice)).toEqual([]);
-    const model = lineModel(three, { size: SIZE, ...choice });
-    expect(model.lines).toHaveLength(3);
+    expect(checkLine(full, choice)).toEqual([]);
+    const model = lineModel(full, { size: SIZE, ...choice });
+    expect(model.lines).toHaveLength(LINE_SERIES_LIMIT);
     expect(model.references).toHaveLength(2);
   });
 

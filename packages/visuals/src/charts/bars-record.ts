@@ -5,7 +5,7 @@
  */
 export const BARS_RECORD = {
   id: "chart.bars",
-  version: "1.2.0",
+  version: "1.3.0",
   kind: "chart",
   places: ["page"],
   title: "Bar chart",
@@ -47,6 +47,12 @@ export const BARS_RECORD = {
         additionalProperties: false,
         properties: { min: { type: "number" }, max: { type: "number" } },
         description: "The start and the end of the axis of the values. A limit makes the axis longer, and it does not cut a bar.",
+      },
+      titles: {
+        type: "object",
+        additionalProperties: false,
+        properties: { x: { type: "string", description: "The title of the axis of the names." }, y: { type: "string", description: "The title of the axis of the values." } },
+        description: "The titles of the axes, with their units, for example Latency (ms). The table has them as its heads.",
       },
     },
   },

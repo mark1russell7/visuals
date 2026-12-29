@@ -68,7 +68,7 @@ const NAME = fc.oneof(
   fc.string({ minLength: 1, maxLength: 12, unit: fc.constantFrom("漢", "字", "W", "i", " ", "é") }),
 ).filter((name) => name.trim() !== "");
 
-/** The data of a test: one to three series, where each name has a value in some of the series. */
+/** The data of a test: one to eight series, where each name has a value in some of the series. */
 const DATA: fc.Arbitrary<BarsData> = fc
   .tuple(fc.constantFrom(...VALUES), fc.integer({ min: 1, max: BARS_SERIES_LIMIT }))
   .chain(([value, count]) => fc.uniqueArray(fc.record({ name: NAME, values: fc.array(fc.option(value, { nil: undefined, freq: 4 }), { minLength: count, maxLength: count }) }), { selector: (row) => row.name, maxLength: 30 }))
@@ -99,7 +99,7 @@ describe("checkBars", () => {
     expect(faultsOf([{ name: " ", value: 1 }])).toEqual([["name", "items[0].name"]]);
     expect(faultsOf([{ name: "a", value: 1 }, { name: "a", value: 2 }])).toEqual([["name", "items[1].name"]]);
     expect(faultsOf([{ name: "a", value: 1, series: "" }])).toEqual([["series", "items[0].series"]]);
-    expect(faultsOf(["1", "2", "3", "4"].map((series) => ({ name: "a", value: 1, series })))).toEqual([["series", "items"]]);
+    expect(faultsOf(Array.from({ length: BARS_SERIES_LIMIT + 1 }, (_, at) => ({ name: "a", value: 1, series: String(at) })))).toEqual([["series", "items"]]);
   });
 
   it("gives one name one time in each series", () => {

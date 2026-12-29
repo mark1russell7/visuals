@@ -1,6 +1,6 @@
 import type { Rect } from "@mark1russell7/layout-contract";
 import { axisPart, type AxisRule, type ChartAxis } from "./axis.ts";
-import { KEY_LINE, TICK_GAP, chartElements, followChoice, followSize, leftFor, setAttribute as set, thinTexts, type ChartElements } from "./dom.ts";
+import { KEY_LINE, TICK_GAP, axisTitle, chartElements, followChoice, followSize, leftFor, setAttribute as set, showTitle, thinTexts, type ChartElements } from "./dom.ts";
 import { linesAcross, nearestAt, pixel as fmt, type ChartTick } from "./frame.ts";
 import { LINE_INSET, LINE_WORDS, checkLine, lineFormat, lineNames, lineOmissions, linePicture, lineReadout, lineSet, lineText, lineTimeAt, type LineChoice, type LineData, type LineFault, type LineFormat, type LineModel, type LineNames, type LinePictureOptions, type LinePoint, type LineReadout, type LineSet, type LineWords } from "./line-model.ts";
 import { omissionLog, type ChartLogger } from "./log.ts";
@@ -49,7 +49,8 @@ export type LineShown = (readout: LineReadout, pointed: number | undefined) => r
 
 /**
  * The parts of the look of a line chart that change with its data.
- * They are the difference curve, the reference lines, the dashed series, the muted series, the layers, the texts and the axes.
+ * They are the difference curve, the reference lines, the layers, the texts, the axes and their titles.
+ * They are also the lists of the dashed series, of the muted series and of the series with steps.
  * The rules of the axis of the values are `floor` and `whole`: a count has the floor 0 and whole ticks.
  */
 export interface LineLook extends AxisRule, LineChoice, Pick<LinePictureOptions, "dashed" | "times" | "values"> {
@@ -196,7 +197,8 @@ export function createLine(container: HTMLElement, options: LineOptions): LineVi
   const readout = make("p", "visuals-line-readout");
   // The slider has the same values as its text. A screen reader says them one time.
   readout.setAttribute("aria-hidden", "true");
-  element.append(legend, plot, readout);
+  const valueTitle = axisTitle(make), timeTitle = axisTitle(make);
+  element.append(legend, valueTitle, plot, timeTitle, readout);
 
   /** The state of the data: data with a fault and data with no point have no picture. */
   const state = (): "ready" | "empty" | "fault" => (faults.length > 0 ? "fault" : lines.times.length === 0 ? "empty" : "ready");
@@ -215,6 +217,8 @@ export function createLine(container: HTMLElement, options: LineOptions): LineVi
     set(element, "data-state", now);
     set(element, "aria-label", look.label ?? "");
     set(range, "aria-label", look.label ?? "");
+    showTitle(valueTitle, "y", now === "ready" ? look.titles : undefined);
+    showTitle(timeTitle, "x", now === "ready" ? look.titles : undefined);
     // The plot of the difference gives the picture more height.
     element.toggleAttribute("data-difference", now === "ready" && lines.difference !== undefined && lines.difference.points.length > 0);
     // One line with no band and no reference line needs no legend: the name of the chart tells what it is.

@@ -2,7 +2,7 @@ import type { Point, Rect } from "@mark1russell7/layout-contract";
 import { axisPart, axisText, fixedAxis, niceAxis, valueText, type ChartAxis } from "./axis.ts";
 import { TEXT_GAP, TICK_GAP } from "./dom.ts";
 import { X_TICK_SPACE, Y_TICK_SPACE, linesAcross, pixel, stepCount, ticksAcross, ticksUp, type ChartSize, type ChartTick } from "./frame.ts";
-import { drawnReferences, referenceOmissions, usedLimits, type AxisLimits, type ChartOmission, type ChartReference, type ReferenceTone } from "./parts.ts";
+import { drawnReferences, referenceOmissions, titleOf, usedLimits, type AxisLimits, type AxisTitles, type ChartOmission, type ChartReference, type ReferenceTone } from "./parts.ts";
 import { estimateWidth, shorterText } from "../text-fit.ts";
 import { CHART_WORDS, type ChartWords } from "./words.ts";
 
@@ -22,9 +22,9 @@ export interface BarsData {
 
 /**
  * The largest count of the series of a bar chart.
- * Three colors stay different for each person, also for a person who does not see each color.
+ * The eight default colors stay different for each person, also for a person with a color vision deficiency.
  */
-export const BARS_SERIES_LIMIT = 3;
+export const BARS_SERIES_LIMIT = 8;
 
 /** The default count of the categories that a bar chart shows, with the category of the other names. */
 export const BARS_LIMIT = 12;
@@ -130,6 +130,8 @@ export interface BarsChoice {
   readonly marked?: string | undefined;
   /** A note for each name, for example the reason for a large value. The readout, the table and the text for a screen reader show it. */
   readonly notes?: Readonly<Record<string, string>> | undefined;
+  /** The titles of the axes, with their units: `x` for the names and `y` for the values. The view shows them at the plot, and the table has them as its heads. The default is no title. */
+  readonly titles?: AxisTitles | undefined;
 }
 
 /**
@@ -336,14 +338,17 @@ export interface BarsTable {
  * This function gives the table of a bar chart, with one row for each name. A page shows it as the table view of the chart.
  * The table has each name of the data, also when the chart puts some names in one bar.
  * With a note or a marked name in `choice`, the table has a last column with the notes and the mark.
+ * The title of the names is the first head. The title of the values is before the name of each series.
  */
 export function barsTable(data: BarsData, format: BarsFormat = {}, words: BarsWords = BARS_WORDS, choice: BarsChoice = {}): BarsTable {
   const set = barsSet(data, { ...choice, limit: Infinity });
   const text = barsFormat(set, format);
   const notes = set.categories.map((category, index) => [set.marked === index ? words.marked : "", category.note ?? ""].filter((part) => part !== "").join(". "));
   const noted = notes.some((note) => note !== "");
+  const title = titleOf(choice.titles, "y");
+  const headOf = (name: string): string => (title === undefined ? seriesName(name, words) : name === "" ? title : words.item(title, name));
   return {
-    head: [words.name, ...set.series.map((name) => seriesName(name, words)), ...(noted ? [words.note] : [])],
+    head: [titleOf(choice.titles, "x") ?? words.name, ...set.series.map(headOf), ...(noted ? [words.note] : [])],
     rows: set.categories.map((category, index) => [barsName(category, words), ...category.cells.map((cell) => (cell === undefined ? "" : text(cell.value))), ...(noted ? [notes[index] ?? ""] : [])]),
   };
 }

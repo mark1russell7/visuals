@@ -2,7 +2,7 @@
  * The schemas of the inputs and the outputs of the procedures. Each schema has the type of the plain function of `@mark1russell7/visuals`.
  * Thus a field of the plain function with a different type is an error of the compiler.
  */
-import type { LineData, LineFault, LineTable } from "@mark1russell7/visuals/charts/line";
+import type { AxisTitles, LineData, LineFault, LineTable } from "@mark1russell7/visuals/charts/line";
 import type { ChartReference } from "@mark1russell7/visuals/charts/core";
 import type { Dag, DagFault, DagFinish, DagRun, DagSpread } from "@mark1russell7/visuals/charts/dag";
 import { TERRAIN_FAULT_CODES, type TerrainColors, type TerrainData, type TerrainFault, type TerrainRidge, type TerrainStill, type TerrainTable, type TerrainView } from "@mark1russell7/visuals/terrain";
@@ -78,6 +78,10 @@ export interface LineInput {
   readonly series?: readonly string[] | undefined;
   /** The names of the series with no color of their own. They do not count toward the limit of the series. */
   readonly muted?: readonly string[] | undefined;
+  /** The names of the series with steps, or `true` for each series. The value of a point holds until the next point. */
+  readonly stepped?: boolean | readonly string[] | undefined;
+  /** The titles of the axes, with their units. They are the heads of the table. */
+  readonly titles?: AxisTitles | undefined;
 }
 
 const pointSchema = z.object({
@@ -96,6 +100,8 @@ export const lineInputSchema: z.ZodType<LineInput> = z
     references: z.array(z.object({ name: z.string(), value: z.number(), alert: z.boolean().optional(), tone: z.enum(["good", "warning", "serious", "critical"]).optional() })).optional(),
     series: z.array(z.string()).optional(),
     muted: z.array(z.string()).optional(),
+    stepped: z.union([z.boolean(), z.array(z.string())]).optional(),
+    titles: z.object({ x: z.string().optional(), y: z.string().optional() }).strict().optional(),
   })
   .strict();
 

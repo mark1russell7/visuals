@@ -2,7 +2,7 @@ import type { BarItem, BarsData, BarsDirection } from "./bars-model.ts";
 import { createBars, type BarsLook, type BarsPick } from "./bars-view.ts";
 import type { ChartLogger } from "./log.ts";
 import type { ChartSelection } from "./selection.ts";
-import type { AxisLimits, ChartReference } from "./parts.ts";
+import type { AxisLimits, AxisTitles, ChartReference } from "./parts.ts";
 
 /** The props of the bar chart in a page document. Each prop is optional, and `BARS_RECORD` has their JSON Schema. */
 export interface BarsProps {
@@ -26,6 +26,8 @@ export interface BarsProps {
   readonly notes?: Readonly<Record<string, string>> | undefined;
   /** The start and the end of the axis of the values. A limit does not cut a bar. */
   readonly values?: AxisLimits | undefined;
+  /** The titles of the axes, with their units. The title `x` is for the names, and the title `y` is for the values. */
+  readonly titles?: AxisTitles | undefined;
 }
 
 /** The payload of the event `pick` of a bar chart: the names and the series of the chosen bar. The names are `null` when a person leaves the chart. */
@@ -86,6 +88,7 @@ const lookOf = (props: BarsProps | null | undefined): BarsLook & { readonly labe
   marked: props?.marked,
   notes: props?.notes,
   values: props?.values,
+  titles: props?.titles,
 });
 
 /**

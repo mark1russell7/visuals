@@ -1,5 +1,5 @@
 import type { Rect } from "@mark1russell7/layout-contract";
-import { KEY_LINE, chartElements, followChoice, followSize, setAttribute as set } from "./dom.ts";
+import { KEY_LINE, axisTitle, chartElements, followChoice, followSize, setAttribute as set, showTitle } from "./dom.ts";
 import { omissionLog, type ChartLogger } from "./log.ts";
 import { referenceMark } from "./parts.ts";
 import { linesAcross, pixel as fmt, type ChartSize } from "./frame.ts";
@@ -32,7 +32,7 @@ import {
 
 /**
  * The parts of the look of a bar chart that change with its data.
- * They are the form, the choice of the categories, the reference lines, the marked bar, the notes and the texts.
+ * They are the form, the choice of the categories, the reference lines, the marked bar, the notes, the texts and the titles of the axes.
  */
 export interface BarsLook extends BarsForm, BarsChoice {
   /** The name of the chart for a person who does not see it. A look with no name keeps the name of the chart. */
@@ -171,7 +171,8 @@ export function createBars(container: HTMLElement, options: BarsOptions): BarsVi
   const readout = make("p", "visuals-bars-readout");
   // The slider has the same values as its text. A screen reader says them one time.
   readout.setAttribute("aria-hidden", "true");
-  element.append(legend, plot, summary, readout);
+  const above = axisTitle(make), below = axisTitle(make);
+  element.append(legend, above, plot, below, summary, readout);
 
   /** The text that measures the texts of the chart. It is not visible. */
   const probe = shape("text", "visuals-chart-tick visuals-bars-probe");
@@ -269,6 +270,12 @@ export function createBars(container: HTMLElement, options: BarsOptions): BarsVi
   /** This function draws the picture for the size of the plot. A plot with no size has no picture. */
   function draw(): void {
     const width = plot.clientWidth;
+    /** This function shows the title of the axis at the left above the plot, and the title of the axis at the bottom below it. */
+    const showTitles = (flat: boolean): void => {
+      const titles = state() === "ready" ? look.titles : undefined;
+      showTitle(above, flat ? "x" : "y", titles);
+      showTitle(below, flat ? "y" : "x", titles);
+    };
     model = undefined;
     marks = [];
     if (state() === "ready" && width > 0) {
@@ -278,6 +285,7 @@ export function createBars(container: HTMLElement, options: BarsOptions): BarsVi
       const direction = barsDirection(bars, width, now);
       // Flat bars have the height of their rows. Bars that go up have the height that the style sheet gives, so the attribute comes before the read of the height.
       set(element, "data-direction", direction);
+      showTitles(direction === "flat");
       const size: ChartSize = { width, height: plot.clientHeight };
       model = barsPicture(bars, size, { ...now, direction });
       paint(model);
@@ -286,6 +294,7 @@ export function createBars(container: HTMLElement, options: BarsOptions): BarsVi
       element.removeAttribute("data-direction");
       svg.replaceChildren();
       set(svg, "height", "0");
+      showTitles(false);
     }
     show();
   }
