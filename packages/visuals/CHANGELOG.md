@@ -1,5 +1,11 @@
 # @mark1russell7/visuals
 
+## 0.8.2
+
+### Patch Changes
+
+- 8db80ab: The new function `drawPartChip` of `/capacity` draws the small form of a part for a diagram with many nodes: a box with a glyph, the name, the state and the sign of the level. `PART_GLYPHS` has the 14 glyphs.
+
 ## 0.8.1
 
 ### Patch Changes
