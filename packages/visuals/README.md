@@ -2677,6 +2677,7 @@ view.setData({ ...data, edges: [] });
 - `mountForms` takes `cell`, `content` and `narrow` for its table.
 - `SHAPE_TABLES` has the table of each shape. `shapeTableGaps` compares it with a registry of shapes, and it names each shape that has no table.
 - A column of the kind `link` shows a link in each cell. In the shape `table`, a field with records `{ href, text }` gives such a column.
+- A column of the kind `json` shows a switch as its value, and a record or a list as its JSON text.
 - A link has an `http:` or `https:` address, or a path or a fragment of the same site. Each other address stays as a text, with no link.
 - A link to an other site opens in a new tab, with no access to the page. `shapeLinkOf` and `shapeLinkHref` read a link with the same rules.
 

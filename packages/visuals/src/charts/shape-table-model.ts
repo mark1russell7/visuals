@@ -13,8 +13,9 @@ export { shapeLinkHref } from "./links.ts";
 /**
  * The kind of the values of a column. The kind `value` is for a column of records with any fields: its values have more than one kind.
  * The kind `link` is for a column of addresses: each cell is a link with its text.
+ * The kind `json` is for a column of records, lists or switches: a cell has the JSON text of a record or a list.
  */
-export type ShapeTableKind = "number" | "text" | "key" | "time" | "point" | "link" | "value";
+export type ShapeTableKind = "number" | "text" | "key" | "time" | "point" | "link" | "json" | "value";
 
 /** A column of the table of a shape, before the function reads the data. */
 export interface ShapeTableField {
@@ -151,6 +152,63 @@ export const SHAPE_TABLES: Readonly<Record<string, ShapeTableSpec>> = {
     { ...part("recommended", "Recommended choice", column("option", "Choice", "key")), optional: true },
   ),
   text: spec("Text", part("text", "Text", column("text", "Text", "text"))),
+  board: spec(
+    "Board",
+    part("layers", "Layers", column("id", "Id", "key"), column("name", "Name", "text"), maybe("hidden", "Hidden", "json"), maybe("locked", "Locked", "json")),
+    part(
+      "shapes",
+      "Shapes",
+      column("id", "Id", "key"),
+      column("layer", "Layer", "key"),
+      column("kind", "Kind", "text"),
+      maybe("rect", "Rectangle", "json"),
+      maybe("at", "Corner", "json"),
+      maybe("from", "From", "json"),
+      maybe("to", "To", "json"),
+      maybe("text", "Text", "json"),
+      maybe("outline", "Outline", "text"),
+      maybe("color", "Color", "text"),
+      maybe("size", "Size", "text"),
+      maybe("head", "Head", "text"),
+      maybe("file", "File", "json"),
+      maybe("block", "Block", "text"),
+      maybe("link", "Link", "text"),
+    ),
+  ),
+  room: spec(
+    "Room",
+    part(
+      "scenes",
+      "Rooms",
+      column("schema", "Format", "text"),
+      maybe("name", "Name", "text"),
+      maybe("room", "Room", "json"),
+      maybe("objects", "Objects", "json"),
+      maybe("layers", "Layers", "json"),
+      maybe("unit", "Unit", "text"),
+      maybe("height", "Height", "number"),
+      maybe("wallThickness", "Wall thickness", "number"),
+      maybe("walls", "Walls", "json"),
+      maybe("openings", "Openings", "json"),
+      maybe("floors", "Floors", "json"),
+    ),
+  ),
+  "geo-map": spec(
+    "Map",
+    part(
+      "layers",
+      "Layers",
+      column("id", "Id", "key"),
+      column("features", "Features", "json"),
+      column("style", "Style", "json"),
+      column("source", "Source", "json"),
+      maybe("legend", "Legend", "text"),
+      maybe("filter", "Filter", "json"),
+      maybe("label", "Label", "json"),
+      maybe("simplifyMm", "Largest error (mm)", "number"),
+    ),
+  ),
+  page: spec("Page", part("pages", "Page", column("title", "Title", "text"), maybe("address", "Address", "text"), maybe("text", "Text", "text"))),
 };
 
 /** The part of a shape of a registry that the tables use. A `Shape` of `@mark1russell7/splay/shapes` has this form. */

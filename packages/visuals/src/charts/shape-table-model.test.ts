@@ -13,6 +13,7 @@ const VALUES: Readonly<Record<ShapeTableKind, fc.Arbitrary<unknown>>> = {
   time: fc.oneof(fc.integer({ min: 0, max: 4e12 }), fc.date({ noInvalidDate: true, min: new Date(0), max: new Date(4e12) }).map((date) => date.toISOString())),
   point: fc.record({ lat: fc.double({ min: -90, max: 90, noNaN: true }), lon: fc.double({ min: -180, max: 180, noNaN: true }) }),
   link: fc.record({ href: fc.webUrl(), text: fc.string({ minLength: 1 }) }),
+  json: fc.oneof(fc.boolean(), fc.string(), fc.record({ x: fc.integer(), y: fc.integer() }), fc.array(fc.integer(), { maxLength: 3 })),
   value: fc.oneof(fc.string(), fc.integer(), fc.boolean(), fc.constant(null)),
 };
 
@@ -65,6 +66,13 @@ describe("tableOf", () => {
     const table = tableOf("graph", { nodes: [{ id: "web", label: "Web app" }, { id: 2 }], edges: [{ source: "web", target: 2 }] });
     expect(table.parts.map((part) => part.title)).toEqual(["Nodes", "Edges"]);
     expect(table.parts.map((part) => part.rows)).toEqual([[["web", "Web app"], [2, null]], [["web", 2]]]);
+  });
+
+  it("gives the JSON text of a record in a column of the kind json, and keeps a switch", () => {
+    const table = tableOf("board", { layers: [{ id: "a", name: "Base", locked: true }], shapes: [{ id: 1, layer: "a", kind: "box", rect: { x: 0, y: 1, w: 2, h: 3 } }] });
+    expect(table.faults).toEqual([]);
+    expect(table.parts.map((part) => part.rows)).toEqual([[["a", "Base", true]], [[1, "a", "box", '{"x":0,"y":1,"w":2,"h":3}']]]);
+    expect(table.parts.map((part) => part.columns.at(-1)?.kind)).toEqual(["json", "json"]);
   });
 
   it("has no column for an optional field that no row has, and keeps each required column of an empty part", () => {

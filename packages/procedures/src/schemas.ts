@@ -42,7 +42,7 @@ export const tableInputSchema: z.ZodType<TableInput> = z
 const cellSchema: z.ZodType<ShapeCell> = z.union([z.string(), z.number(), z.boolean(), z.object({ lat: z.number(), lon: z.number() }), z.object({ href: z.string(), text: z.string() }), z.null()]);
 
 /** Each kind of a column of a table. A kind of `ShapeTableKind` that this record does not have is an error of the compiler, so the output schema keeps each kind. */
-const TABLE_KINDS: Readonly<Record<ShapeTableKind, true>> = { number: true, text: true, key: true, time: true, point: true, link: true, value: true };
+const TABLE_KINDS: Readonly<Record<ShapeTableKind, true>> = { number: true, text: true, key: true, time: true, point: true, link: true, json: true, value: true };
 
 const columnSchema: z.ZodType<ShapeTableColumn> = z.object({
   field: z.string(),
