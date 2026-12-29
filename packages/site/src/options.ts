@@ -2,15 +2,14 @@ import { byId, h, setupTheme } from "@mark1russell7/site-pages/chrome";
 import { barsTable, createBars, type ChartTelemetry } from "@mark1russell7/visuals/charts/bars";
 import { createLine, lineSet, lineTable } from "@mark1russell7/visuals/charts/line";
 import { OPTION_SAMPLES, type BarsOption, type LineOption } from "./options-sample.ts";
+import { valuesTable } from "./values-table.ts";
 
 setupTheme(byId<HTMLButtonElement>("theme"), "theme");
 
-/** This function makes the table of an example. The first cell of a row is its head. */
+/** This function makes the table of an example, in a box that scrolls to the side. */
 function tableOf(sample: LineOption | BarsOption): HTMLElement {
-  const { head, rows } = sample.kind === "line" ? lineTable(lineSet(sample.data, sample.choice), sample.choice.format) : barsTable(sample.data, sample.choice.format, undefined, sample.choice);
-  const cells = (row: readonly string[]): readonly HTMLElement[] => row.map((text, at) => (at === 0 ? h("th", { scope: "row" }, text) : h("td", {}, text)));
-  const names = head.map((name) => h("th", { scope: "col" }, name));
-  const table = h("table", {}, h("caption", {}, sample.label), h("thead", {}, h("tr", {}, names)), h("tbody", {}, rows.map((row) => h("tr", {}, cells(row)))));
+  const texts = sample.kind === "line" ? lineTable(lineSet(sample.data, sample.choice), sample.choice.format) : barsTable(sample.data, sample.choice.format, undefined, sample.choice);
+  const { table } = valuesTable(texts, sample.label);
   const box = h("div", { class: "line-table scroll-cue", role: "region", "aria-label": `The values of the example: ${sample.title}`, tabindex: "0" }, table);
   return h("details", { class: "line-data" }, h("summary", {}, "The values as a table"), box);
 }

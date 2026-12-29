@@ -980,6 +980,28 @@ check("the picture shows the chosen bar with a border", barsParts("mark").findIn
 barsSlider?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
 check("the key Escape leaves the bar", await until(() => text(BARS_READOUT) === "" && $("#bars .visuals-bars-ring")?.hasAttribute("data-on") === false), text(BARS_READOUT));
 
+// The page of the options: this probe runs on the home page only, so it opens that page in a frame of the same width.
+{
+  const frame = document.createElement("iframe");
+  frame.src = new URL("./charts/", location.href).href;
+  frame.title = "The options of the charts";
+  frame.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;border:0;z-index:9";
+  document.body.append(frame);
+  const example = (id: string, part: string): Element | null => frame.contentDocument?.querySelector(`#${id} ${part}`) ?? null;
+  const drawn = (): readonly (string | null)[] => [...(frame.contentDocument?.querySelectorAll("#options-examples .visuals-chart") ?? [])].map((chart) => chart.getAttribute("data-state"));
+  check("the page of the options draws each of its eight charts", await until(() => drawn().length === 8 && drawn().every((state) => state === "ready"), 8000), drawn());
+  const direction = (id: string): string | null | undefined => example(id, ".visuals-bars")?.getAttribute("data-direction");
+  check("a narrow chart keeps its columns when they fit, and has flat rows when they do not", direction("narrow-columns") === "up" && direction("narrow-rows") === "flat", [direction("narrow-columns"), direction("narrow-rows")]);
+  const titles = [...(frame.contentDocument?.querySelectorAll("#axis-titles .visuals-chart-title") ?? [])].map((title) => title.textContent);
+  check("a chart shows the titles of its axes", titles.join(" | ") === "Air temperature (°C) | Hour of the day (UTC)", titles);
+  const counts = (): string => example("telemetry", '[role="status"]')?.textContent ?? "";
+  const spans = (): number => Number(/Spans: (\d+)/.exec(counts())?.[1]);
+  const before = spans();
+  example("telemetry", "button")?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  check("new data gives one more span of the bar chart", before > 0 && spans() === before + 1 && counts().includes("Bars of the last render: 10."), [before, counts()]);
+  frame.remove();
+}
+
 const barsPlot = $("#bars .visuals-bars-plot");
 const testBar = barsParts("mark")[3]?.getBoundingClientRect();
 if (barsPlot !== null && testBar !== undefined) {

@@ -301,8 +301,7 @@ describe("barsModel", () => {
         const items = Array.from({ length: categories * series }, (_, at) => ({ name: `${"n".repeat(letters)}${String(at % categories)}`, value: at + 1, series: `S${String(Math.floor(at / categories))}` }));
         const model = barsModel({ items }, { size: { width, height: 320 }, stacked });
         if (model.direction === "flat") return;
-        // The tick texts of the picture can be a digit wider than the texts of the estimate.
-        for (const bar of model.bars) expect(bar.box.w).toBeGreaterThanOrEqual(BARS_LEAST - 1);
+        for (const bar of model.bars) expect(bar.box.w).toBeGreaterThanOrEqual(BARS_LEAST);
         for (const name of model.names) expect(name.text).not.toContain("…");
       }),
       { seed: seedOf("bars/narrow"), numRuns: 300 },

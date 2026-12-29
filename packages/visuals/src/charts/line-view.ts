@@ -166,9 +166,9 @@ export function createLine(container: HTMLElement, options: LineOptions): LineVi
     // Each series goes through the stops of a time from the first one.
     const first = new Map<number, number>();
     lines.times.forEach((time, at) => void (first.has(time) || first.set(time, at)));
-    const series = new Map(lines.series.map(({ name }, at) => [name, { index: at, next: new Map(first) }]));
+    const series = new Map(lines.series.map(({ name }, at) => [name, { index: at, next: new Map<number, number>() }]));
     return data.points.map((point, index) => {
-      const line = series.get(point.series ?? "")!, at = line.next.get(point.time) ?? 0;
+      const line = series.get(point.series ?? "")!, at = line.next.get(point.time) ?? first.get(point.time) ?? 0;
       line.next.set(point.time, at + 1);
       return { at, series: line.index, value: point.value, keys: selection.keys(point, index) };
     });

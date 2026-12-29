@@ -465,6 +465,9 @@ const ROW = 18;
 /** The space between the rows of two categories of flat bars, in CSS pixels. */
 const ROW_GAP = 10;
 
+/** The space at the left and at the right of the plot of bars that go up, in CSS pixels. */
+const PLOT_EDGE = 2;
+
 /** The space between a bar and its value, in CSS pixels. */
 const VALUE_GAP = 4;
 
@@ -514,8 +517,10 @@ export function barsDirection(set: BarsSet, width: number, options: BarsPictureO
   const measure = measureOf(options);
   const axis = axisOf(set, options);
   const write = options.format?.value ?? ((value: number): string => axisText(axis, value));
-  const slot = (width - widest(axis.ticks.map(write), measure) - TICK_GAP) / Math.max(1, set.categories.length);
-  const thin = width < BARS_NARROW && columnOf(slot, lanesOf(set, options)).thick < BARS_LEAST;
+  const texts = widest(axis.ticks.map(write), measure), count = Math.max(1, set.categories.length);
+  const slot = (width - texts - TICK_GAP) / count;
+  // The plot of a picture has a whole pixel for its texts, and a space of PLOT_EDGE at each side.
+  const thin = width < BARS_NARROW && columnOf((width - Math.ceil(texts) - TICK_GAP - 2 * PLOT_EDGE) / count, lanesOf(set, options)).thick < BARS_LEAST;
   return !thin && widest(set.categories.map((category) => barsName(category, options.words)), measure) + TEXT_GAP <= slot ? "up" : "flat";
 }
 
@@ -560,8 +565,8 @@ export function barsPicture(set: BarsSet, size: ChartSize, options: BarsPictureO
     const top = LINE + VALUE_GAP, foot = LINE + TICK_GAP + (below > 0 ? LINE + VALUE_GAP : 0);
     const h = Math.max(0, size.height - top - foot);
     axis = axisFor(h, Y_TICK_SPACE);
-    const left = Math.ceil(widest(axis.ticks.map((value) => options.format?.value?.(value) ?? axisText(axis, value)), measure)) + TICK_GAP + 2;
-    plot = { x: left, y: top, w: Math.max(0, size.width - left - 2), h };
+    const left = Math.ceil(widest(axis.ticks.map((value) => options.format?.value?.(value) ?? axisText(axis, value)), measure)) + TICK_GAP + PLOT_EDGE;
+    plot = { x: left, y: top, w: Math.max(0, size.width - left - PLOT_EDGE), h };
   }
 
   /** The length of the axis of the values, and the space of one category on the other axis. */

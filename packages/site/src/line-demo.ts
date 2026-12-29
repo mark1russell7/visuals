@@ -1,6 +1,7 @@
 import { h } from "@mark1russell7/site-pages/chrome";
 import { createLine, lineSet, lineTable } from "@mark1russell7/visuals/charts/line";
 import { LINE_SAMPLES, type LineSample } from "./line-sample.ts";
+import { valuesTable, type ValuesTable } from "./values-table.ts";
 
 /** The elements of the page that the demo of the line chart uses. */
 export interface LineElements {
@@ -17,21 +18,14 @@ export interface LineElements {
 }
 
 /** The table of a sample in the page, with the time of each row. */
-interface SampleTable {
-  readonly table: HTMLTableElement;
-  readonly rows: readonly HTMLTableRowElement[];
+interface SampleTable extends ValuesTable {
   readonly times: readonly number[];
 }
 
-/** This function makes the table of a sample: one row for each time. The first cell of a row is its head. */
+/** This function makes the table of a sample: one row for each time. */
 function tableOf(sample: LineSample): SampleTable {
   const set = lineSet(sample.data, sample);
-  const { head, rows } = lineTable(set, sample.format);
-  const cells = (row: readonly string[]): readonly HTMLElement[] => row.map((text, at) => (at === 0 ? h("th", { scope: "row" }, text) : h("td", {}, text)));
-  const lines = rows.map((row) => h("tr", {}, cells(row)));
-  const names = head.map((name) => h("th", { scope: "col" }, name));
-  const table = h("table", {}, h("caption", {}, sample.title), h("thead", {}, h("tr", {}, names)), h("tbody", {}, lines));
-  return { table, rows: lines, times: set.times };
+  return { ...valuesTable(lineTable(set, sample.format), sample.title), times: set.times };
 }
 
 /**
