@@ -3057,7 +3057,7 @@ The logger gets one record at the level `error`, and the span of the render has 
 
 ## The telemetry of a render
 
-Five views record each render with a span and two metrics. They are the line chart, the lanes, the heat map, the flow chart and the table of a shape. The page gives them its tracer and its meter.
+Some views record each render with a span and two metrics. They are, for example, the line chart, the bar chart, the lanes, the heat map, the flow chart and the table of a shape. The page gives them its tracer and its meter.
 
 ```ts
 import { init } from "@mark1russell7/otel-ts";
@@ -3077,8 +3077,8 @@ createLine(document.body, { label: "Open items", data: { points: [{ time: 0, val
 - A render that throws has the status `ERROR`, the event `exception` and the attribute `error.type` on its span and its points.
 - No signal has the name of the chart or a text of its data.
 - An error of the tracer or the meter of the page does not stop the chart. With no telemetry, a render records nothing.
-- `mountLine`, `mountLanes`, `mountHeat` and `mountFlow` take the same input `telemetry`. The table of a lanes chart that cannot draw gets it too.
-- The marks of the lanes are the bars that the chart draws. Data with a fault has no bar.
+- `mountLine`, `mountBars`, `mountLanes`, `mountHeat` and `mountFlow` take the same input `telemetry`. The table of a lanes chart that cannot draw gets it too.
+- The marks of the lanes and of the bar chart are the bars that the chart draws. Data with a fault has no bar.
 - `CHART_METRICS`, `CHART_RENDER_SPAN` and `CHART_RENDER_ATTRIBUTES` give the names.
 - The mounts of the scenes use the same span and the same metrics. The kind is the id of the record, for example `scene.globe`.
 - A scene has two more causes: `theme` and `context`. The cause `context` is the loss or the return of the WebGL context.

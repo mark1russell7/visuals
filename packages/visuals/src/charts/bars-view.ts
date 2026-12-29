@@ -3,6 +3,7 @@ import { KEY_LINE, axisTitle, chartElements, followChoice, followSize, setAttrib
 import { omissionLog, type ChartLogger } from "./log.ts";
 import { referenceMark } from "./parts.ts";
 import { linesAcross, pixel as fmt, type ChartSize } from "./frame.ts";
+import { renderTelemetry, type ChartRenderFacts, type ChartTelemetry } from "./telemetry.ts";
 import { PICK_KEYS, followPicks, markSelected, pickKeys, selectedPart, selectedText, type ChartSelection } from "./selection.ts";
 import {
   BARS_WORDS,
@@ -76,6 +77,11 @@ export interface BarsOptions extends BarsLook {
    * With no logger, the warnings go to otel-ts in Node, and nowhere in a browser.
    */
   readonly logger?: ChartLogger | undefined;
+  /**
+   * The tracer and the meter of the page. Each render gets a span and a point of the metrics of the render. `chartTelemetry` of `./charts/otel` gives them.
+   * With no telemetry, a render records nothing.
+   */
+  readonly telemetry?: ChartTelemetry | undefined;
 }
 
 /** The keys that select the chosen bar, in the form of the attribute `aria-keyshortcuts`. */
@@ -187,6 +193,9 @@ export function createBars(container: HTMLElement, options: BarsOptions): BarsVi
 
   /** The state of the data: data with a fault and data with no item have no picture. */
   const state = (): "ready" | "empty" | "fault" => (faults.length > 0 ? "fault" : stops.length === 0 ? "empty" : "ready");
+  /** This function records each render with a span and the metrics of the render. The marks are the bars that the chart draws. */
+  const render = renderTelemetry("bars", options.telemetry);
+  const facts = (): ChartRenderFacts => ({ state: state(), marks: state() === "ready" ? stops.length : 0 });
 
   /** This function shows the parts of the chart that do not change with its size. They are the name, the legend, the slider, the message and the text. */
   function drawFrame(): void {
@@ -395,11 +404,23 @@ export function createBars(container: HTMLElement, options: BarsOptions): BarsVi
 
   range.value = "0";
   container.append(element);
-  drawFrame();
-  draw();
+  render("create", () => {
+    drawFrame();
+    draw();
+    return facts();
+  });
 
   // The picture has the width of its container. A new width gives new ticks, and the texts keep their size.
-  let unfollow: (() => void) | undefined = followSize(plot, () => model?.size, draw);
+  let unfollow: (() => void) | undefined = followSize(
+    plot,
+    () => model?.size,
+    () => {
+      render("size", () => {
+        draw();
+        return facts();
+      });
+    },
+  );
 
   return {
     element,
@@ -417,9 +438,12 @@ export function createBars(container: HTMLElement, options: BarsOptions): BarsVi
       records = recordsOf();
       const index = indexOf(here);
       chosen = kept && state() === "ready" ? index : undefined;
-      drawFrame();
-      range.value = String(index ?? 0);
-      draw();
+      render("data", () => {
+        drawFrame();
+        range.value = String(index ?? 0);
+        draw();
+        return facts();
+      });
     },
     bar: () => pickOf(chosen),
     setBar(bar): void {

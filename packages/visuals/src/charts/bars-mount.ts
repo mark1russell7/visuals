@@ -3,6 +3,7 @@ import { createBars, type BarsLook, type BarsPick } from "./bars-view.ts";
 import type { ChartLogger } from "./log.ts";
 import type { ChartSelection } from "./selection.ts";
 import type { AxisLimits, AxisTitles, ChartReference } from "./parts.ts";
+import type { ChartTelemetry } from "./telemetry.ts";
 
 /** The props of the bar chart in a page document. Each prop is optional, and `BARS_RECORD` has their JSON Schema. */
 export interface BarsProps {
@@ -63,6 +64,8 @@ export interface BarsMountInput {
   readonly logger?: ChartLogger | undefined;
   /** The selection that the chart shares with other viewers of the page. */
   readonly selection?: ChartSelection<BarItem> | undefined;
+  /** The tracer and the meter of the page, for a span and the metrics of each render. With no telemetry, a render records nothing. */
+  readonly telemetry?: ChartTelemetry | undefined;
 }
 
 /** A bar chart that a host of components put in its page. */
@@ -102,6 +105,7 @@ export function mountBars(element: HTMLElement, input: BarsMountInput): BarsMoun
     data: input.rows ?? NO_DATA,
     logger: input.logger,
     selection: input.selection,
+    telemetry: input.telemetry,
     onBar: (bar: BarsPick | undefined) => {
       emit?.("pick", bar ?? NO_BAR);
     },
