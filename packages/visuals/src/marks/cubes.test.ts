@@ -1,5 +1,5 @@
 import { seedOf } from "@mark1russell7/rigor-generators";
-import type { Point3 } from "@mark1russell7/layout-contract";
+import { distance3, dot3 } from "@mark1russell7/layout-contract";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { cubeForms, cubesAlong } from "./cubes.ts";
@@ -8,8 +8,6 @@ import type { LinkMark, Mark, PointMark, RunMark } from "./mark.ts";
 const RUNS = { seed: seedOf("marks/cubes"), numRuns: 300 } as const;
 const number = fc.double({ min: -50, max: 50, noNaN: true });
 const pointArb = fc.record({ x: number, y: number, z: number });
-const apart = (a: Point3, b: Point3): number => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
-const dot = (a: Point3, b: Point3): number => a.x * b.x + a.y * b.y + a.z * b.z;
 
 const node = (record: string, x: number, size?: number): PointMark => ({ type: "point", record, kind: "node", level: "ok", label: record, frame: { at: { x, y: 0, z: 0 }, out: { x: 0, y: 1, z: 0 } }, size });
 const link = (from: PointMark, to: PointMark): LinkMark => ({ type: "link", record: `${from.record}-${to.record}`, kind: "edge", level: "near", label: "an edge", from: { record: from.record, at: from.frame.at }, to: { record: to.record, at: to.frame.at } });
@@ -21,7 +19,7 @@ describe("cubesAlong", () => {
         const cubes = cubesAlong([from, to], side, { most });
         expect(cubes.length).toBeGreaterThanOrEqual(1);
         expect(cubes.length).toBeLessThanOrEqual(most);
-        const steps = cubes.slice(1).map((cube, at) => apart(cube.center, cubes[at]!.center));
+        const steps = cubes.slice(1).map((cube, at) => distance3(cube.center, cubes[at]!.center));
         for (const step of steps) {
           expect(step).toBeCloseTo(steps[0]!, 6);
           expect(step).toBeGreaterThan(side);
@@ -36,7 +34,7 @@ describe("cubesAlong", () => {
       fc.property(pointArb, pointArb, pointArb, (from, to, up) => {
         for (const cube of cubesAlong([from, to], 1, { up })) {
           expect([Math.hypot(cube.up.x, cube.up.y, cube.up.z), Math.hypot(cube.along.x, cube.along.y, cube.along.z)]).toEqual([expect.closeTo(1, 6), expect.closeTo(1, 6)]);
-          expect(Math.abs(dot(cube.up, cube.along))).toBeLessThan(1e-6);
+          expect(Math.abs(dot3(cube.up, cube.along))).toBeLessThan(1e-6);
         }
       }),
       { ...RUNS, examples: [[{ x: 0, y: 0, z: 0 }, { x: 0, y: 9, z: 0 }, { x: 0, y: 1, z: 0 }], [{ x: 0, y: 0, z: 0 }, { x: 9, y: 0, z: 0 }, { x: 1, y: 0, z: 0 }]] },
