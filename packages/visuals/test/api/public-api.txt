@@ -3320,22 +3320,22 @@ mountEdgeTower: ./scenes/edge-tower#mountEdgeTower
 ## Declarations
 
 ### .#CLICK_DISTANCE
-declare const CLICK_DISTANCE = 4;
+export declare const CLICK_DISTANCE = 4;
 
 ### .#DARK_TUBE_COLORS
-declare const DARK_TUBE_COLORS: Readonly<Record<TubeHue, TubeColor>>;
+export declare const DARK_TUBE_COLORS: Readonly<Record<TubeHue, TubeColor>>;
 
 ### .#FIELD_OF_VIEW
-declare const FIELD_OF_VIEW = 32;
+export declare const FIELD_OF_VIEW = 32;
 
 ### .#FIT_MARGIN
-declare const FIT_MARGIN = 1.06;
+export declare const FIT_MARGIN = 1.06;
 
 ### .#Highlight
-type Highlight = 0 | 1 | 2;
+export type Highlight = 0 | 1 | 2;
 
 ### .#Highlights
-interface Highlights {
+export interface Highlights {
   readonly hovered: string | undefined;
   readonly selected: string | undefined;
   readonly highlighted: ReadonlySet<string>;
@@ -3368,10 +3368,10 @@ interface KeyOptions {
 }
 
 ### .#LIGHT_TUBE_COLORS
-declare const LIGHT_TUBE_COLORS: Readonly<Record<TubeHue, TubeColor>>;
+export declare const LIGHT_TUBE_COLORS: Readonly<Record<TubeHue, TubeColor>>;
 
 ### .#Lifetime
-interface Lifetime {
+export interface Lifetime {
   readonly from: number;
   readonly to?: number | undefined;
 }
@@ -3391,16 +3391,16 @@ interface MoveStep {
 }
 
 ### .#NO_HIGHLIGHTS
-declare const NO_HIGHLIGHTS: Highlights;
+export declare const NO_HIGHLIGHTS: Highlights;
 
 ### .#Place
-interface Place extends ViewAngles {
+export interface Place extends ViewAngles {
   readonly target: Point3;
   readonly distance: number;
 }
 
 ### .#PlaceLimits
-interface PlaceLimits {
+export interface PlaceLimits {
   readonly minPolar: number;
   readonly maxPolar: number;
   readonly minDistance: number;
@@ -3408,19 +3408,19 @@ interface PlaceLimits {
 }
 
 ### .#REPLAY_DURATION
-declare const REPLAY_DURATION = 2e4;
+export declare const REPLAY_DURATION = 2e4;
 
 ### .#REPLAY_PAGE
-declare const REPLAY_PAGE = .1;
+export declare const REPLAY_PAGE = .1;
 
 ### .#REPLAY_SPEEDS
-declare const REPLAY_SPEEDS: readonly number[];
+export declare const REPLAY_SPEEDS: readonly number[];
 
 ### .#REPLAY_STEP
-declare const REPLAY_STEP = .01;
+export declare const REPLAY_STEP = .01;
 
 ### .#Replay
-interface Replay {
+export interface Replay {
   readonly span: TimeSpan;
   readonly at: number;
   readonly playing: boolean;
@@ -3457,7 +3457,7 @@ interface ScreenCircle {
 }
 
 ### .#StageExtent
-interface StageExtent {
+export interface StageExtent {
   readonly corners: readonly Point3[];
   readonly center: Point3;
   readonly surface?: number | undefined;
@@ -3466,79 +3466,79 @@ interface StageExtent {
 }
 
 ### .#StageLimits
-interface StageLimits extends PlaceLimits {
+export interface StageLimits extends PlaceLimits {
   readonly near: number;
   readonly far: number;
 }
 
 ### .#StageTheme
-interface StageTheme {
+export interface StageTheme {
   readonly sky: string;
   readonly ground: string;
 }
 
 ### .#StageView
-type StageView = (frame: ViewFrame) => Place;
+export type StageView = (frame: ViewFrame) => Place;
 
 ### .#TUBE_CURRENT
-declare const TUBE_CURRENT: {
+export declare const TUBE_CURRENT: {
   readonly dash: 2;
   readonly gap: 26;
   readonly seconds: 1.1;
 };
 
 ### .#TUBE_STRENGTH
-declare const TUBE_STRENGTH = .6;
+export declare const TUBE_STRENGTH = .6;
 
 ### .#TimeSpan
-interface TimeSpan {
+export interface TimeSpan {
   readonly from: number;
   readonly to: number;
 }
 
 ### .#TubeColor
-interface TubeColor {
+export interface TubeColor {
   readonly line: string;
   readonly title: string;
 }
 
 ### .#TubeHue
-type TubeHue = "cyan" | "pink" | "amber";
+export type TubeHue = "cyan" | "pink" | "amber";
 
 ### .#TubeLayer
-interface TubeLayer {
+export interface TubeLayer {
   readonly scale: number;
   readonly opacity: number;
 }
 
 ### .#TubeStroke
-interface TubeStroke {
+export interface TubeStroke {
   readonly color: string;
   readonly width: number;
   readonly opacity: number;
 }
 
 ### .#TubeStrokeOptions
-interface TubeStrokeOptions {
+export interface TubeStrokeOptions {
   readonly core?: string | undefined;
   readonly halos?: number | undefined;
 }
 
 ### .#ViewAngles
-interface ViewAngles {
+export interface ViewAngles {
   readonly polar: number;
   readonly azimuth: number;
 }
 
 ### .#ViewAxes
-interface ViewAxes {
+export interface ViewAxes {
   readonly back: Point3;
   readonly right: Point3;
   readonly up: Point3;
 }
 
 ### .#ViewFrame
-interface ViewFrame {
+export interface ViewFrame {
   readonly extent: StageExtent;
   readonly fieldOfView: number;
   readonly aspect: number;
@@ -3548,55 +3548,55 @@ interface ViewFrame {
 export declare function approach(value: number, goal: number, seconds: number, time: number, snap?: number): number;
 
 ### .#ballView
-declare function ballView(points: readonly Point3[], margin?: number): StageView;
+export declare function ballView(points: readonly Point3[], margin?: number): StageView;
 
 ### .#cameraPosition
-declare function cameraPosition(target: Point3, view: ViewAngles, distance: number): Point3;
+export declare function cameraPosition(target: Point3, view: ViewAngles, distance: number): Point3;
 
 ### .#capDistance
-declare function capDistance(radius: number, angle: number, fov: number, aspect: number): number;
+export declare function capDistance(radius: number, angle: number, fov: number, aspect: number): number;
 
 ### .#capView
-declare function capView(angles: ViewAngles, angle: number, margin?: number): StageView;
+export declare function capView(angles: ViewAngles, angle: number, margin?: number): StageView;
 
 ### .#changeAfter
-declare function changeAfter(times: readonly number[], at: number): number | undefined;
+export declare function changeAfter(times: readonly number[], at: number): number | undefined;
 
 ### .#changeBefore
-declare function changeBefore(times: readonly number[], at: number): number | undefined;
+export declare function changeBefore(times: readonly number[], at: number): number | undefined;
 
 ### .#changeIndex
-declare function changeIndex(times: readonly number[], at: number): number;
+export declare function changeIndex(times: readonly number[], at: number): number;
 
 ### .#changeTimes
-declare function changeTimes(lives: Iterable<Lifetime>): readonly number[];
+export declare function changeTimes(lives: Iterable<Lifetime>): readonly number[];
 
 ### .#circleAround
 export declare function circleAround(points: readonly Point[], pad?: number): ScreenCircle | undefined;
 
 ### .#clampPlace
-declare function clampPlace(place: Place, limits: PlaceLimits): Place;
+export declare function clampPlace(place: Place, limits: PlaceLimits): Place;
 
 ### .#compareScenes
 export declare function compareScenes<T>(before: readonly T[], after: readonly T[], reader: SceneReader<T>): readonly SceneDifference<T>[];
 
 ### .#currentOffset
-declare function currentOffset(seconds: number): number;
+export declare function currentOffset(seconds: number): number;
 
 ### .#easeInOut
 export declare function easeInOut(part: number): number;
 
 ### .#fitDistance
-declare function fitDistance(points: readonly Point3[], target: Point3, view: ViewAngles, fov: number, aspect: number): number;
+export declare function fitDistance(points: readonly Point3[], target: Point3, view: ViewAngles, fov: number, aspect: number): number;
 
 ### .#fitView
-declare function fitView(angles: ViewAngles, margin?: number): StageView;
+export declare function fitView(angles: ViewAngles, margin?: number): StageView;
 
 ### .#highlightOf
-declare function highlightOf(highlights: Highlights, record: string): Highlight;
+export declare function highlightOf(highlights: Highlights, record: string): Highlight;
 
 ### .#isClick
-declare function isClick(down: {
+export declare function isClick(down: {
   readonly x: number;
   readonly y: number;
 }, up: {
@@ -3605,7 +3605,7 @@ declare function isClick(down: {
 }, limit?: number): boolean;
 
 ### .#isLive
-declare function isLive(life: Lifetime, at: number): boolean;
+export declare function isLive(life: Lifetime, at: number): boolean;
 
 ### .#keyAction
 export declare function keyAction(key: string, now: Place, options: KeyOptions): KeyAction | undefined;
@@ -3614,58 +3614,58 @@ export declare function keyAction(key: string, now: Place, options: KeyOptions):
 export declare function moveAt(move: Move, now: number, surface?: number): MoveStep;
 
 ### .#nearDepth
-declare function nearDepth(limits: StageLimits, extent: StageExtent, distance: number): number;
+export declare function nearDepth(limits: StageLimits, extent: StageExtent, distance: number): number;
 
 ### .#placeBetween
-declare function placeBetween(from: Place, to: Place, part: number, surface?: number): Place;
+export declare function placeBetween(from: Place, to: Place, part: number, surface?: number): Place;
 
 ### .#reachOf
-declare function reachOf(extent: StageExtent): number;
+export declare function reachOf(extent: StageExtent): number;
 
 ### .#replayAdvance
-declare function replayAdvance(replay: Replay, elapsed: number, duration?: number): Replay;
+export declare function replayAdvance(replay: Replay, elapsed: number, duration?: number): Replay;
 
 ### .#replayKey
-declare function replayKey(key: string, replay: Replay, times?: readonly number[]): Replay | undefined;
+export declare function replayKey(key: string, replay: Replay, times?: readonly number[]): Replay | undefined;
 
 ### .#replayNextSpeed
-declare function replayNextSpeed(replay: Replay, speeds?: readonly number[]): Replay;
+export declare function replayNextSpeed(replay: Replay, speeds?: readonly number[]): Replay;
 
 ### .#replayOf
-declare function replayOf(span: TimeSpan, at?: number): Replay;
+export declare function replayOf(span: TimeSpan, at?: number): Replay;
 
 ### .#replayPause
-declare function replayPause(replay: Replay): Replay;
+export declare function replayPause(replay: Replay): Replay;
 
 ### .#replayPlay
-declare function replayPlay(replay: Replay): Replay;
+export declare function replayPlay(replay: Replay): Replay;
 
 ### .#replaySeek
-declare function replaySeek(replay: Replay, at: number): Replay;
+export declare function replaySeek(replay: Replay, at: number): Replay;
 
 ### .#replaySpan
-declare function replaySpan(replay: Replay, span: TimeSpan): Replay;
+export declare function replaySpan(replay: Replay, span: TimeSpan): Replay;
 
 ### .#replayToggle
-declare function replayToggle(replay: Replay): Replay;
+export declare function replayToggle(replay: Replay): Replay;
 
 ### .#screenPoint
 export declare function screenPoint(point: Point3, view: ArrayLike<number>, projection: ArrayLike<number>, width: number, height: number): Point | undefined;
 
 ### .#spanOfTimes
-declare function spanOfTimes(times: readonly number[]): TimeSpan | undefined;
+export declare function spanOfTimes(times: readonly number[]): TimeSpan | undefined;
 
 ### .#spanPart
-declare function spanPart(span: TimeSpan, at: number): number;
+export declare function spanPart(span: TimeSpan, at: number): number;
 
 ### .#spanTime
-declare function spanTime(span: TimeSpan, part: number): number;
+export declare function spanTime(span: TimeSpan, part: number): number;
 
 ### .#speedAt
-declare function speedAt(distance: number, surface: number): number;
+export declare function speedAt(distance: number, surface: number): number;
 
 ### .#stageLimits
-declare function stageLimits(frame: ViewFrame, views: readonly StageView[], polar: {
+export declare function stageLimits(frame: ViewFrame, views: readonly StageView[], polar: {
   readonly min: number;
   readonly max: number;
 }): StageLimits;
@@ -3674,42 +3674,42 @@ declare function stageLimits(frame: ViewFrame, views: readonly StageView[], pola
 export declare function stageSupported(page?: Document | undefined): boolean;
 
 ### .#surfaceOf
-declare function surfaceOf(extent: StageExtent): number;
+export declare function surfaceOf(extent: StageExtent): number;
 
 ### .#titleStrokes
-declare function titleStrokes(color: string, height: number, strength: number): readonly TubeStroke[];
+export declare function titleStrokes(color: string, height: number, strength: number): readonly TubeStroke[];
 
 ### .#tubeCore
-declare function tubeCore(strength: number): TubeLayer | undefined;
+export declare function tubeCore(strength: number): TubeLayer | undefined;
 
 ### .#tubeHalo
-declare function tubeHalo(strength: number, most?: number): readonly TubeLayer[];
+export declare function tubeHalo(strength: number, most?: number): readonly TubeLayer[];
 
 ### .#tubeStrength
-declare function tubeStrength(strength: number): number;
+export declare function tubeStrength(strength: number): number;
 
 ### .#tubeStrokes
-declare function tubeStrokes(color: string, width: number, strength: number, options?: TubeStrokeOptions): readonly TubeStroke[];
+export declare function tubeStrokes(color: string, width: number, strength: number, options?: TubeStrokeOptions): readonly TubeStroke[];
 
 ### .#turnAcross
-declare function turnAcross(distance: number, surface: number, fieldOfView: number): number;
+export declare function turnAcross(distance: number, surface: number, fieldOfView: number): number;
 
 ### .#turnBetween
-declare function turnBetween(from: number, to: number): number;
+export declare function turnBetween(from: number, to: number): number;
 
 ### .#viewAxes
-declare function viewAxes(view: ViewAngles): ViewAxes;
+export declare function viewAxes(view: ViewAngles): ViewAxes;
 
 ### .#viewOf
-declare function viewOf(camera: Point3, target: Point3): ViewAngles & {
+export declare function viewOf(camera: Point3, target: Point3): ViewAngles & {
   readonly distance: number;
 };
 
 ### ./capacity#BLOCK_GAP
-declare const BLOCK_GAP = 2;
+export declare const BLOCK_GAP = 2;
 
 ### ./capacity#BeamMark
-interface BeamMark extends MarkBase {
+export interface BeamMark extends MarkBase {
   readonly type: "beam";
   readonly from: LinkEnd;
   readonly to: LinkEnd;
@@ -3718,20 +3718,20 @@ interface BeamMark extends MarkBase {
 }
 
 ### ./capacity#BeltCounts
-interface BeltCounts {
+export interface BeltCounts {
   readonly later: number;
   readonly on: number;
   readonly gone: number;
 }
 
 ### ./capacity#BeltItem
-interface BeltItem {
+export interface BeltItem {
   readonly id: string;
   readonly enter: number;
 }
 
 ### ./capacity#BeltMark
-interface BeltMark extends MarkBase {
+export interface BeltMark extends MarkBase {
   readonly type: "belt";
   readonly path: readonly Frame[];
   readonly width: number;
@@ -3740,7 +3740,7 @@ interface BeltMark extends MarkBase {
 }
 
 ### ./capacity#BeltPlace
-interface BeltPlace {
+export interface BeltPlace {
   readonly item: BeltItem;
   readonly distance: number;
   readonly at: Point3;
@@ -3748,14 +3748,14 @@ interface BeltPlace {
 }
 
 ### ./capacity#BeltTrack
-interface BeltTrack {
+export interface BeltTrack {
   readonly path: readonly Frame[];
   readonly starts: readonly number[];
   readonly length: number;
 }
 
 ### ./capacity#BlockFill
-interface BlockFill {
+export interface BlockFill {
   readonly used: number;
   readonly held: number;
   readonly free: number;
@@ -3764,7 +3764,7 @@ interface BlockFill {
 }
 
 ### ./capacity#BlockMark
-interface BlockMark extends MarkBase {
+export interface BlockMark extends MarkBase {
   readonly type: "block";
   readonly frame: Frame;
   readonly across: Point3;
@@ -3778,7 +3778,7 @@ interface BlockMark extends MarkBase {
 }
 
 ### ./capacity#BlockPart
-interface BlockPart {
+export interface BlockPart {
   readonly state: CapacityState;
   readonly amount: number;
   readonly from: number;
@@ -3789,16 +3789,16 @@ interface BlockPart {
 export declare const CAPACITY_FAULT_CODES: readonly ["type", "level", "name", "label", "number", "direction", "angle", "size", "grid", "value", "order", "path"];
 
 ### ./capacity#CAPACITY_STATES
-declare const CAPACITY_STATES: readonly ["used", "held", "free"];
+export declare const CAPACITY_STATES: readonly ["used", "held", "free"];
 
 ### ./capacity#CAPACITY_TYPES
-declare const CAPACITY_TYPES: readonly ["block", "slots", "dial", "belt", "beam"];
+export declare const CAPACITY_TYPES: readonly ["block", "slots", "dial", "belt", "beam"];
 
 ### ./capacity#CAPACITY_WORDS
-declare const CAPACITY_WORDS: CapacityWords;
+export declare const CAPACITY_WORDS: CapacityWords;
 
 ### ./capacity#CapacityColors
-interface CapacityColors {
+export interface CapacityColors {
   readonly levels: Readonly<Record<Level, string>>;
   readonly held: string;
   readonly free: string;
@@ -3819,42 +3819,42 @@ interface CapacityFault {
 type CapacityFaultCode = (typeof CAPACITY_FAULT_CODES)[number];
 
 ### ./capacity#CapacityMark
-type CapacityMark = BlockMark | SlotsMark | DialMark | BeltMark | BeamMark;
+export type CapacityMark = BlockMark | SlotsMark | DialMark | BeltMark | BeamMark;
 
 ### ./capacity#CapacityPicture
-interface CapacityPicture {
+export interface CapacityPicture {
   readonly svg: string;
   readonly viewBox: readonly [number, number, number, number];
   readonly text: CapacityText;
 }
 
 ### ./capacity#CapacityPictureOptions
-interface CapacityPictureOptions extends CapacityTextOptions {
+export interface CapacityPictureOptions extends CapacityTextOptions {
   readonly width?: number | undefined;
   readonly widest?: number | undefined;
 }
 
 ### ./capacity#CapacityState
-type CapacityState = (typeof CAPACITY_STATES)[number];
+export type CapacityState = (typeof CAPACITY_STATES)[number];
 
 ### ./capacity#CapacityText
-interface CapacityText {
+export interface CapacityText {
   readonly level: string;
   readonly state: string;
   readonly line: string;
 }
 
 ### ./capacity#CapacityTextOptions
-interface CapacityTextOptions {
+export interface CapacityTextOptions {
   readonly time?: number | undefined;
   readonly words?: Partial<CapacityWords> | undefined;
 }
 
 ### ./capacity#CapacityType
-type CapacityType = (typeof CAPACITY_TYPES)[number];
+export type CapacityType = (typeof CAPACITY_TYPES)[number];
 
 ### ./capacity#CapacityWords
-interface CapacityWords {
+export interface CapacityWords {
   readonly levels: Readonly<Record<Level, string>>;
   readonly block: (fill: BlockFill, unit: string) => string;
   readonly slots: (counts: Readonly<Record<CapacityState, number>>) => string;
@@ -3864,13 +3864,13 @@ interface CapacityWords {
 }
 
 ### ./capacity#DIAL_START
-declare const DIAL_START: number;
+export declare const DIAL_START: number;
 
 ### ./capacity#DIAL_SWEEP
-declare const DIAL_SWEEP: number;
+export declare const DIAL_SWEEP: number;
 
 ### ./capacity#DialMark
-interface DialMark extends MarkBase {
+export interface DialMark extends MarkBase {
   readonly type: "dial";
   readonly frame: Frame;
   readonly across: Point3;
@@ -3880,7 +3880,7 @@ interface DialMark extends MarkBase {
 }
 
 ### ./capacity#FloorRect
-interface FloorRect {
+export interface FloorRect {
   readonly x: number;
   readonly z: number;
   readonly w: number;
@@ -3921,7 +3921,7 @@ interface LanesOptions {
 }
 
 ### ./capacity#NestBox
-interface NestBox extends FloorRect {
+export interface NestBox extends FloorRect {
   readonly record: string;
   readonly parent: string | undefined;
   readonly depth: number;
@@ -3931,10 +3931,10 @@ interface NestBox extends FloorRect {
 }
 
 ### ./capacity#NestMarkParts
-type NestMarkParts = Pick<MarkBase, "kind" | "level" | "label"> & Partial<Pick<BlockMark, "capacity" | "used" | "held" | "unit">>;
+export type NestMarkParts = Pick<MarkBase, "kind" | "level" | "label"> & Partial<Pick<BlockMark, "capacity" | "used" | "held" | "unit">>;
 
 ### ./capacity#NestNode
-interface NestNode {
+export interface NestNode {
   readonly record: string;
   readonly size: number | null;
   readonly part?: number | undefined;
@@ -3942,7 +3942,7 @@ interface NestNode {
 }
 
 ### ./capacity#NestOptions
-interface NestOptions {
+export interface NestOptions {
   readonly margin?: number | undefined;
   readonly gap?: number | undefined;
   readonly leastSize?: number | undefined;
@@ -3951,10 +3951,10 @@ interface NestOptions {
 }
 
 ### ./capacity#NestParents
-type NestParents = ReadonlyMap<string, string | undefined>;
+export type NestParents = ReadonlyMap<string, string | undefined>;
 
 ### ./capacity#NestPlace
-interface NestPlace extends FloorRect {
+export interface NestPlace extends FloorRect {
   readonly y?: number | undefined;
   readonly h: number;
 }
@@ -3963,10 +3963,10 @@ interface NestPlace extends FloorRect {
 export declare const PART_WORDS: PartWords;
 
 ### ./capacity#PULSE_RATE_MOST
-declare const PULSE_RATE_MOST = 8;
+export declare const PULSE_RATE_MOST = 8;
 
 ### ./capacity#PULSE_TIME
-declare const PULSE_TIME = 1.5;
+export declare const PULSE_TIME = 1.5;
 
 ### ./capacity#PartPicture
 interface PartPicture {
@@ -3994,7 +3994,7 @@ interface PartWords {
 }
 
 ### ./capacity#SlotsMark
-interface SlotsMark extends MarkBase {
+export interface SlotsMark extends MarkBase {
   readonly type: "slots";
   readonly frame: Frame;
   readonly across: Point3;
@@ -4004,7 +4004,7 @@ interface SlotsMark extends MarkBase {
 }
 
 ### ./capacity#Solid
-interface Solid {
+export interface Solid {
   readonly role: SolidRole;
   readonly center: Point3;
   readonly axes: readonly [Point3, Point3, Point3];
@@ -4012,13 +4012,13 @@ interface Solid {
 }
 
 ### ./capacity#SolidOptions
-interface SolidOptions {
+export interface SolidOptions {
   readonly time?: number | undefined;
   readonly gap?: number | undefined;
 }
 
 ### ./capacity#SolidRole
-type SolidRole = CapacityState | "track" | "fill" | "needle" | "limit" | "item" | "beam" | "arrow" | "pulse" | "hull";
+export type SolidRole = CapacityState | "track" | "fill" | "needle" | "limit" | "item" | "beam" | "arrow" | "pulse" | "hull";
 
 ### ./capacity#TOKEN_WORDS
 export declare const TOKEN_WORDS: TokenWords;
@@ -4040,63 +4040,63 @@ interface TokensPictureOptions {
 }
 
 ### ./capacity#beamPulses
-declare function beamPulses(mark: BeamMark, time: number): readonly number[];
+export declare function beamPulses(mark: BeamMark, time: number): readonly number[];
 
 ### ./capacity#beltCounts
-declare function beltCounts(mark: BeltMark, time: number, track?: BeltTrack): BeltCounts;
+export declare function beltCounts(mark: BeltMark, time: number, track?: BeltTrack): BeltCounts;
 
 ### ./capacity#beltGate
 export declare function beltGate(belt: Pick<BeltMark, "path" | "width">, parts: GateParts): BlockMark | undefined;
 
 ### ./capacity#beltLeave
-declare function beltLeave(mark: BeltMark, item: BeltItem, track?: BeltTrack): number;
+export declare function beltLeave(mark: BeltMark, item: BeltItem, track?: BeltTrack): number;
 
 ### ./capacity#beltPlaces
-declare function beltPlaces(mark: BeltMark, time: number, track?: BeltTrack): readonly BeltPlace[];
+export declare function beltPlaces(mark: BeltMark, time: number, track?: BeltTrack): readonly BeltPlace[];
 
 ### ./capacity#beltTrack
-declare function beltTrack(mark: BeltMark): BeltTrack;
+export declare function beltTrack(mark: BeltMark): BeltTrack;
 
 ### ./capacity#blockFill
-declare function blockFill(mark: BlockMark): BlockFill;
+export declare function blockFill(mark: BlockMark): BlockFill;
 
 ### ./capacity#blockParts
-declare function blockParts(mark: BlockMark, gap?: number): readonly BlockPart[];
+export declare function blockParts(mark: BlockMark, gap?: number): readonly BlockPart[];
 
 ### ./capacity#capacityAnchor
-declare function capacityAnchor(mark: CapacityMark): Point3;
+export declare function capacityAnchor(mark: CapacityMark): Point3;
 
 ### ./capacity#capacityExtent
-declare function capacityExtent(marks: readonly CapacityMark[]): StageExtent;
+export declare function capacityExtent(marks: readonly CapacityMark[]): StageExtent;
 
 ### ./capacity#capacityHull
-declare function capacityHull(mark: CapacityMark): readonly Solid[];
+export declare function capacityHull(mark: CapacityMark): readonly Solid[];
 
 ### ./capacity#capacitySigns
-declare function capacitySigns(marks: readonly CapacityMark[]): readonly PointMark[];
+export declare function capacitySigns(marks: readonly CapacityMark[]): readonly PointMark[];
 
 ### ./capacity#capacitySolids
-declare function capacitySolids(mark: CapacityMark, options?: SolidOptions): readonly Solid[];
+export declare function capacitySolids(mark: CapacityMark, options?: SolidOptions): readonly Solid[];
 
 ### ./capacity#capacityText
-declare function capacityText(mark: CapacityMark, options?: CapacityTextOptions): CapacityText;
+export declare function capacityText(mark: CapacityMark, options?: CapacityTextOptions): CapacityText;
 
 ### ./capacity#capacityView
-declare function capacityView(marks: readonly CapacityMark[], angles: ViewAngles, margin?: number): StageView;
+export declare function capacityView(marks: readonly CapacityMark[], angles: ViewAngles, margin?: number): StageView;
 
 ### ./capacity#checkCapacity
 export declare function checkCapacity(marks: readonly CapacityMark[]): readonly CapacityFault[];
 
 ### ./capacity#deepestNested
-declare function deepestNested<P extends {
+export declare function deepestNested<P extends {
   readonly record: string;
 }>(hits: readonly (P | undefined)[], parents: NestParents): P | undefined;
 
 ### ./capacity#dialAngle
-declare function dialAngle(value: number): number;
+export declare function dialAngle(value: number): number;
 
 ### ./capacity#drawCapacity
-declare function drawCapacity(mark: CapacityMark, colors: CapacityColors, options?: CapacityPictureOptions): CapacityPicture;
+export declare function drawCapacity(mark: CapacityMark, colors: CapacityColors, options?: CapacityPictureOptions): CapacityPicture;
 
 ### ./capacity#drawPart
 export declare function drawPart(part: PartMark, colors: CapacityColors, options?: PartPictureOptions): PartPicture;
@@ -4105,40 +4105,40 @@ export declare function drawPart(part: PartMark, colors: CapacityColors, options
 export declare function drawTokens(tokens: readonly TokenMark[], time: number, { colors, to, radius, words }: TokensPictureOptions): string;
 
 ### ./capacity#flatNest
-declare function flatNest(boxes: readonly NestBox[]): readonly NestBox[];
+export declare function flatNest(boxes: readonly NestBox[]): readonly NestBox[];
 
 ### ./capacity#lanePaths
 export declare function lanePaths(lanes: readonly LaneInput[], options: LanesOptions): readonly LanePath[];
 
 ### ./capacity#nestBox
-declare function nestBox(node: NestNode, place: NestPlace, options?: NestOptions): NestBox;
+export declare function nestBox(node: NestNode, place: NestPlace, options?: NestOptions): NestBox;
 
 ### ./capacity#nestLevels
-declare function nestLevels(records: readonly string[], parents: NestParents): readonly (readonly string[])[];
+export declare function nestLevels(records: readonly string[], parents: NestParents): readonly (readonly string[])[];
 
 ### ./capacity#nestMark
-declare function nestMark(box: NestBox, { capacity, used, held, unit, ...base }: NestMarkParts): BlockMark;
+export declare function nestMark(box: NestBox, { capacity, used, held, unit, ...base }: NestMarkParts): BlockMark;
 
 ### ./capacity#nestParents
-declare function nestParents(boxes: readonly NestBox[]): NestParents;
+export declare function nestParents(boxes: readonly NestBox[]): NestParents;
 
 ### ./capacity#partBlock
 export declare function partBlock({ record, kind, level, label, frame, across, width, depth, height, state }: PartMark): BlockMark;
 
 ### ./capacity#sliceRect
-declare function sliceRect(rect: FloorRect, weights: readonly number[], total?: number, gap?: number): readonly FloorRect[];
+export declare function sliceRect(rect: FloorRect, weights: readonly number[], total?: number, gap?: number): readonly FloorRect[];
 
 ### ./capacity#slotCenter
-declare function slotCenter(mark: SlotsMark, index: number): Point3;
+export declare function slotCenter(mark: SlotsMark, index: number): Point3;
 
 ### ./capacity#slotCounts
-declare function slotCounts(mark: SlotsMark): Readonly<Record<CapacityState, number>>;
+export declare function slotCounts(mark: SlotsMark): Readonly<Record<CapacityState, number>>;
 
 ### ./capacity#slotRows
-declare function slotRows(mark: SlotsMark): number;
+export declare function slotRows(mark: SlotsMark): number;
 
 ### ./capacity#slotStates
-declare function slotStates(counts: {
+export declare function slotStates(counts: {
   readonly total: number;
   readonly used: number;
   readonly held?: number | undefined;
@@ -4151,27 +4151,27 @@ export declare function spreadValues(wanted: readonly number[], step: number): r
 export declare function tokenLine(token: TokenMark, time: number, words?: Partial<TokenWords>): string;
 
 ### ./capacity#transformCapacity
-declare function transformCapacity(marks: readonly CapacityMark[], transform: Transform3): readonly CapacityMark[];
+export declare function transformCapacity(marks: readonly CapacityMark[], transform: Transform3): readonly CapacityMark[];
 
 ### ./capacity-stage#CapacityContent
-interface CapacityContent extends StageContent<CapacityMark, CapacityTheme> {
+export interface CapacityContent extends StageContent<CapacityMark, CapacityTheme> {
   setMarks(marks: readonly CapacityMark[]): void;
   setTime(seconds: number): void;
   show(test: (mark: CapacityMark) => boolean): void;
 }
 
 ### ./capacity-stage#CapacityOptions
-interface CapacityOptions {
+export interface CapacityOptions {
   readonly clock?: (() => number) | undefined;
 }
 
 ### ./capacity-stage#CapacityTheme
-interface CapacityTheme extends StageTheme, CapacityColors {
+export interface CapacityTheme extends StageTheme, CapacityColors {
   readonly glow?: readonly TubeLayer[] | undefined;
 }
 
 ### ./capacity-stage#createCapacity
-declare function createCapacity(marks: readonly CapacityMark[], options?: CapacityOptions): CapacityContent;
+export declare function createCapacity(marks: readonly CapacityMark[], options?: CapacityOptions): CapacityContent;
 
 ### ./capacity-stage#createNest
 export declare function createNest(marks: readonly CapacityMark[], parents: NestParents, options?: CapacityOptions): StageContent<CapacityMark, CapacityTheme>;
@@ -6940,19 +6940,19 @@ export declare const WORK_GRAPH_SCENE_RECORD: {
 export declare function checkScene(shape: string, rows: unknown): readonly SceneFault[];
 
 ### ./charts#AxisLimits
-interface AxisLimits {
+export interface AxisLimits {
   readonly min?: number | undefined;
   readonly max?: number | undefined;
 }
 
 ### ./charts#AxisRule
-interface AxisRule {
+export interface AxisRule {
   readonly floor?: number | undefined;
   readonly whole?: boolean | undefined;
 }
 
 ### ./charts#AxisScale
-type AxisScale = "linear" | "log";
+export type AxisScale = "linear" | "log";
 
 ### ./charts#BARS_FAULT_CODES
 export declare const BARS_FAULT_CODES: readonly ["number", "name", "series"];
@@ -7196,13 +7196,13 @@ interface BarsWords extends ChartWords {
 }
 
 ### ./charts#CHART_FAULT_MESSAGE
-declare const CHART_FAULT_MESSAGE = "The chart has no picture of its data.";
+export declare const CHART_FAULT_MESSAGE = "The chart has no picture of its data.";
 
 ### ./charts#CHART_LOGGER
-declare const CHART_LOGGER = "@mark1russell7/visuals/charts";
+export declare const CHART_LOGGER = "@mark1russell7/visuals/charts";
 
 ### ./charts#CHART_LOG_ATTRIBUTES
-declare const CHART_LOG_ATTRIBUTES: {
+export declare const CHART_LOG_ATTRIBUTES: {
   readonly kind: "visuals.chart.kind";
   readonly label: "visuals.chart.label";
   readonly part: "visuals.chart.part";
@@ -7210,16 +7210,16 @@ declare const CHART_LOG_ATTRIBUTES: {
 };
 
 ### ./charts#CHART_METRICS
-declare const CHART_METRICS: {
+export declare const CHART_METRICS: {
   readonly renders: "visuals.chart.renders";
   readonly duration: "visuals.chart.render.duration";
 };
 
 ### ./charts#CHART_OMISSION_MESSAGE
-declare const CHART_OMISSION_MESSAGE = "The chart does not draw a part of its options.";
+export declare const CHART_OMISSION_MESSAGE = "The chart does not draw a part of its options.";
 
 ### ./charts#CHART_RENDER_ATTRIBUTES
-declare const CHART_RENDER_ATTRIBUTES: {
+export declare const CHART_RENDER_ATTRIBUTES: {
   readonly kind: "visuals.chart.kind";
   readonly cause: "visuals.chart.cause";
   readonly state: "visuals.chart.state";
@@ -7228,19 +7228,19 @@ declare const CHART_RENDER_ATTRIBUTES: {
 };
 
 ### ./charts#CHART_RENDER_SPAN
-declare const CHART_RENDER_SPAN = "visuals.chart.render";
+export declare const CHART_RENDER_SPAN = "visuals.chart.render";
 
 ### ./charts#CHART_SCOPE
-declare const CHART_SCOPE = "@mark1russell7/visuals/charts";
+export declare const CHART_SCOPE = "@mark1russell7/visuals/charts";
 
 ### ./charts#CHART_WORDS
-declare const CHART_WORDS: ChartWords;
+export declare const CHART_WORDS: ChartWords;
 
 ### ./charts#ChartAttributes
-type ChartAttributes = Readonly<Record<string, string | number>>;
+export type ChartAttributes = Readonly<Record<string, string | number>>;
 
 ### ./charts#ChartAxis
-interface ChartAxis {
+export interface ChartAxis {
   readonly min: number;
   readonly max: number;
   readonly step: number;
@@ -7249,7 +7249,7 @@ interface ChartAxis {
 }
 
 ### ./charts#ChartCounter
-interface ChartCounter {
+export interface ChartCounter {
   add(value: number, attributes?: ChartAttributes): void;
 }
 
@@ -7292,12 +7292,12 @@ interface ChartFormsOptions<Rows, Props, Input extends ChartFormsInput<Rows, Pro
 }
 
 ### ./charts#ChartHistogram
-interface ChartHistogram {
+export interface ChartHistogram {
   record(value: number, attributes?: ChartAttributes): void;
 }
 
 ### ./charts#ChartInset
-interface ChartInset {
+export interface ChartInset {
   readonly top: number;
   readonly right: number;
   readonly bottom: number;
@@ -7305,18 +7305,18 @@ interface ChartInset {
 }
 
 ### ./charts#ChartLogger
-interface ChartLogger {
+export interface ChartLogger {
   warn(message: string, attributes: Readonly<Record<string, string>>): void;
 }
 
 ### ./charts#ChartMeter
-interface ChartMeter {
+export interface ChartMeter {
   createCounter(name: string, options?: ChartMetricOptions): ChartCounter;
   createHistogram(name: string, options?: ChartMetricOptions): ChartHistogram;
 }
 
 ### ./charts#ChartMetricOptions
-interface ChartMetricOptions {
+export interface ChartMetricOptions {
   readonly unit?: string;
   readonly description?: string;
   readonly advice?: {
@@ -7325,13 +7325,13 @@ interface ChartMetricOptions {
 }
 
 ### ./charts#ChartMount
-interface ChartMount<Rows, Props> {
+export interface ChartMount<Rows, Props> {
   update(rows: Rows | null | undefined, props?: Props | null): void;
   destroy(): void;
 }
 
 ### ./charts#ChartMountInput
-interface ChartMountInput<Props, Rows, Emit = (event: never, payload: never) => void> {
+export interface ChartMountInput<Props, Rows, Emit = (event: never, payload: never) => void> {
   readonly props?: Props | null | undefined;
   readonly rows?: Rows | null | undefined;
   readonly emit?: Emit | undefined;
@@ -7341,13 +7341,13 @@ interface ChartMountInput<Props, Rows, Emit = (event: never, payload: never) => 
 }
 
 ### ./charts#ChartOmission
-interface ChartOmission {
+export interface ChartOmission {
   readonly part: string;
   readonly message: string;
 }
 
 ### ./charts#ChartReference
-interface ChartReference {
+export interface ChartReference {
   readonly name: string;
   readonly value: number;
   readonly alert?: boolean | undefined;
@@ -7355,32 +7355,32 @@ interface ChartReference {
 }
 
 ### ./charts#ChartRender
-type ChartRender = (cause: ChartRenderCause, run: () => ChartRenderFacts) => void;
+export type ChartRender = (cause: ChartRenderCause, run: () => ChartRenderFacts) => void;
 
 ### ./charts#ChartRenderCause
-type ChartRenderCause = "create" | "data" | "size" | "order" | "theme" | "context";
+export type ChartRenderCause = "create" | "data" | "size" | "order" | "theme" | "context";
 
 ### ./charts#ChartRenderFacts
-interface ChartRenderFacts {
+export interface ChartRenderFacts {
   readonly state: string;
   readonly marks: number;
 }
 
 ### ./charts#ChartSelection
-interface ChartSelection<Row> {
+export interface ChartSelection<Row> {
   readonly model: Selection;
   readonly keys: (row: Row, index: number) => readonly string[];
   readonly words?: Partial<SelectionWords> | undefined;
 }
 
 ### ./charts#ChartSize
-interface ChartSize {
+export interface ChartSize {
   readonly width: number;
   readonly height: number;
 }
 
 ### ./charts#ChartSpan
-interface ChartSpan {
+export interface ChartSpan {
   setAttributes(attributes: ChartAttributes): unknown;
   setStatus(status: {
     readonly code: number;
@@ -7391,16 +7391,16 @@ interface ChartSpan {
 }
 
 ### ./charts#ChartTelemetry
-interface ChartTelemetry {
+export interface ChartTelemetry {
   readonly tracer?: ChartTracer | undefined;
   readonly meter?: ChartMeter | undefined;
 }
 
 ### ./charts#ChartTheme
-type ChartTheme = "light" | "dark";
+export type ChartTheme = "light" | "dark";
 
 ### ./charts#ChartTick
-interface ChartTick {
+export interface ChartTick {
   readonly value: number;
   readonly at: number;
   readonly text: string;
@@ -7408,14 +7408,14 @@ interface ChartTick {
 }
 
 ### ./charts#ChartTracer
-interface ChartTracer {
+export interface ChartTracer {
   startSpan(name: string, options?: {
     readonly attributes?: ChartAttributes;
   }): ChartSpan;
 }
 
 ### ./charts#ChartWords
-interface ChartWords {
+export interface ChartWords {
   readonly span: (from: string, to: string) => string;
   readonly item: (name: string, value: string) => string;
   readonly empty: string;
@@ -7820,10 +7820,10 @@ export declare const FAN_LINE_LIMIT = 2;
 export declare const FAN_WORDS: FanWords;
 
 ### ./charts#FIT_SIGNS
-declare const FIT_SIGNS: Readonly<Record<FitTone, string>>;
+export declare const FIT_SIGNS: Readonly<Record<FitTone, string>>;
 
 ### ./charts#FIT_TONES
-declare const FIT_TONES: readonly ["good", "warning", "serious", "critical", "unknown"];
+export declare const FIT_TONES: readonly ["good", "warning", "serious", "critical", "unknown"];
 
 ### ./charts#FLOW_FAULT_CODES
 export declare const FLOW_FAULT_CODES: readonly ["number", "amount", "name", "cycle"];
@@ -8008,19 +8008,19 @@ interface FanWords {
 }
 
 ### ./charts#FitChip
-interface FitChip {
+export interface FitChip {
   readonly word: string;
   readonly tone: FitTone;
 }
 
 ### ./charts#FitChipOptions
-interface FitChipOptions {
+export interface FitChipOptions {
   readonly chip: FitChip;
   readonly logger?: ChartLogger | undefined;
 }
 
 ### ./charts#FitChipView
-interface FitChipView {
+export interface FitChipView {
   readonly element: HTMLElement;
   chip(): FitChip;
   setChip(chip: FitChip): void;
@@ -8028,7 +8028,7 @@ interface FitChipView {
 }
 
 ### ./charts#FitTone
-type FitTone = (typeof FIT_TONES)[number];
+export type FitTone = (typeof FIT_TONES)[number];
 
 ### ./charts#FlowBand
 interface FlowBand {
@@ -8165,28 +8165,28 @@ interface FormsWords {
 }
 
 ### ./charts#GRAPH_END_TOLERANCE
-declare const GRAPH_END_TOLERANCE = .5;
+export declare const GRAPH_END_TOLERANCE = .5;
 
 ### ./charts#GRAPH_FONT_SIZE
-declare const GRAPH_FONT_SIZE = 13;
+export declare const GRAPH_FONT_SIZE = 13;
 
 ### ./charts#GRAPH_INSET
-declare const GRAPH_INSET = 8;
+export declare const GRAPH_INSET = 8;
 
 ### ./charts#GRAPH_PICTURE_FAULT_CODES
-declare const GRAPH_PICTURE_FAULT_CODES: readonly ["box", "overlap", "end"];
+export declare const GRAPH_PICTURE_FAULT_CODES: readonly ["box", "overlap", "end"];
 
 ### ./charts#GRAPH_SIGN_SPACE
-declare const GRAPH_SIGN_SPACE = 18;
+export declare const GRAPH_SIGN_SPACE = 18;
 
 ### ./charts#GRAPH_TEXT_LIMIT
-declare const GRAPH_TEXT_LIMIT = 32;
+export declare const GRAPH_TEXT_LIMIT = 32;
 
 ### ./charts#GRAPH_WORDS
 export declare const GRAPH_WORDS: GraphWords;
 
 ### ./charts#GraphEdgePicture
-interface GraphEdgePicture {
+export interface GraphEdgePicture {
   readonly index: number;
   readonly source: number;
   readonly target: number;
@@ -8194,17 +8194,17 @@ interface GraphEdgePicture {
 }
 
 ### ./charts#GraphEdgeRow
-interface GraphEdgeRow {
+export interface GraphEdgeRow {
   readonly source: GraphKey;
   readonly target: GraphKey;
   readonly weight?: number | null | undefined;
 }
 
 ### ./charts#GraphFaultCode
-type GraphFaultCode = (typeof GRAPH_FAULT_CODES)[number];
+export type GraphFaultCode = (typeof GRAPH_FAULT_CODES)[number];
 
 ### ./charts#GraphInput
-type GraphInput = {
+export type GraphInput = {
   readonly shape: "graph";
   readonly data: GraphData;
 } | {
@@ -8236,7 +8236,7 @@ interface GraphMountInput<Rows> {
 }
 
 ### ./charts#GraphNodePicture
-interface GraphNodePicture {
+export interface GraphNodePicture {
   readonly index: number;
   readonly key: string;
   readonly label: string;
@@ -8246,13 +8246,13 @@ interface GraphNodePicture {
 }
 
 ### ./charts#GraphNodeRow
-interface GraphNodeRow extends GraphNodeState {
+export interface GraphNodeRow extends GraphNodeState {
   readonly id: GraphKey;
   readonly label?: string | null | undefined;
 }
 
 ### ./charts#GraphNodeState
-interface GraphNodeState {
+export interface GraphNodeState {
   readonly state?: string | null | undefined;
   readonly tone?: FitTone | null | undefined;
 }
@@ -8275,7 +8275,7 @@ interface GraphPicked {
 }
 
 ### ./charts#GraphPicture
-interface GraphPicture {
+export interface GraphPicture {
   readonly shape: GraphShape;
   readonly nodes: readonly GraphNodePicture[];
   readonly edges: readonly GraphEdgePicture[];
@@ -8285,16 +8285,16 @@ interface GraphPicture {
 }
 
 ### ./charts#GraphPictureFault
-interface GraphPictureFault {
+export interface GraphPictureFault {
   readonly code: GraphPictureFaultCode;
   readonly message: string;
 }
 
 ### ./charts#GraphPictureFaultCode
-type GraphPictureFaultCode = (typeof GRAPH_PICTURE_FAULT_CODES)[number];
+export type GraphPictureFaultCode = (typeof GRAPH_PICTURE_FAULT_CODES)[number];
 
 ### ./charts#GraphPoint
-interface GraphPoint {
+export interface GraphPoint {
   readonly x: number;
   readonly y: number;
 }
@@ -8309,7 +8309,7 @@ interface GraphProps {
 type GraphRow = GraphInput["data"]["nodes"][number];
 
 ### ./charts#GraphShape
-type GraphShape = "graph" | "tree";
+export type GraphShape = "graph" | "tree";
 
 ### ./charts#GraphView
 interface GraphView {
@@ -8641,40 +8641,40 @@ interface HeldWords {
 }
 
 ### ./charts#LANES_FAULT_CODES
-declare const LANES_FAULT_CODES: readonly ["number", "order", "size", "name", "group"];
+export declare const LANES_FAULT_CODES: readonly ["number", "order", "size", "name", "group"];
 
 ### ./charts#LANES_GAP
-declare const LANES_GAP = 36;
+export declare const LANES_GAP = 36;
 
 ### ./charts#LANES_GROUP_LIMIT
-declare const LANES_GROUP_LIMIT = 9;
+export declare const LANES_GROUP_LIMIT = 9;
 
 ### ./charts#LANES_INSET
-declare const LANES_INSET: ChartInset;
+export declare const LANES_INSET: ChartInset;
 
 ### ./charts#LANES_MOUNT_LIMIT
 export declare const LANES_MOUNT_LIMIT = 24;
 
 ### ./charts#LANES_NO_SERIES
-declare const LANES_NO_SERIES = "No series";
+export declare const LANES_NO_SERIES = "No series";
 
 ### ./charts#LANES_WORDS
-declare const LANES_WORDS: LanesWords;
+export declare const LANES_WORDS: LanesWords;
 
 ### ./charts#LINE_FAULT_CODES
-declare const LINE_FAULT_CODES: readonly ["number", "time", "band", "series", "difference"];
+export declare const LINE_FAULT_CODES: readonly ["number", "time", "band", "series", "difference"];
 
 ### ./charts#LINE_INSET
-declare const LINE_INSET: ChartInset;
+export declare const LINE_INSET: ChartInset;
 
 ### ./charts#LINE_SERIES_LIMIT
-declare const LINE_SERIES_LIMIT = 3;
+export declare const LINE_SERIES_LIMIT = 3;
 
 ### ./charts#LINE_WORDS
-declare const LINE_WORDS: LineWords;
+export declare const LINE_WORDS: LineWords;
 
 ### ./charts#Lane
-interface Lane {
+export interface Lane {
   readonly name: string;
   readonly capacity?: number | undefined;
   readonly capacitySteps?: readonly LaneCapacityStep[] | undefined;
@@ -8682,7 +8682,7 @@ interface Lane {
 }
 
 ### ./charts#LaneBar
-interface LaneBar {
+export interface LaneBar {
   readonly id?: string | undefined;
   readonly name: string;
   readonly start: number;
@@ -8694,7 +8694,7 @@ interface LaneBar {
 }
 
 ### ./charts#LaneBarPicture
-interface LaneBarPicture {
+export interface LaneBarPicture {
   readonly index: number;
   readonly lane: number;
   readonly state: LaneBarState | undefined;
@@ -8705,10 +8705,10 @@ interface LaneBarPicture {
 }
 
 ### ./charts#LaneBarState
-type LaneBarState = "done" | "running" | "planned";
+export type LaneBarState = "done" | "running" | "planned";
 
 ### ./charts#LaneBarTexts
-interface LaneBarTexts {
+export interface LaneBarTexts {
   readonly lane: string;
   readonly name: string;
   readonly group: string | undefined;
@@ -8720,19 +8720,19 @@ interface LaneBarTexts {
 }
 
 ### ./charts#LaneCapacityStep
-interface LaneCapacityStep {
+export interface LaneCapacityStep {
   readonly time: number;
   readonly capacity: number;
 }
 
 ### ./charts#LaneMarker
-interface LaneMarker {
+export interface LaneMarker {
   readonly name: string;
   readonly time: number;
 }
 
 ### ./charts#LanePicture
-interface LanePicture {
+export interface LanePicture {
   readonly plot: Rect;
   readonly y: ChartAxis;
   readonly yTicks: readonly ChartTick[];
@@ -8742,13 +8742,13 @@ interface LanePicture {
 }
 
 ### ./charts#LaneSpan
-interface LaneSpan {
+export interface LaneSpan {
   readonly from: number;
   readonly to: number;
 }
 
 ### ./charts#Lanes
-interface Lanes {
+export interface Lanes {
   readonly lanes: readonly Lane[];
   readonly groups?: readonly string[] | undefined;
   readonly now?: number | undefined;
@@ -8760,20 +8760,20 @@ interface Lanes {
 }
 
 ### ./charts#LanesBases
-type LanesBases = ReadonlyMap<string, ReadonlyMap<string, number>>;
+export type LanesBases = ReadonlyMap<string, ReadonlyMap<string, number>>;
 
 ### ./charts#LanesFault
-interface LanesFault {
+export interface LanesFault {
   readonly code: LanesFaultCode;
   readonly part: string;
   readonly message: string;
 }
 
 ### ./charts#LanesFaultCode
-type LanesFaultCode = (typeof LANES_FAULT_CODES)[number];
+export type LanesFaultCode = (typeof LANES_FAULT_CODES)[number];
 
 ### ./charts#LanesFormat
-interface LanesFormat {
+export interface LanesFormat {
   readonly x?: ((time: number) => string) | undefined;
   readonly y?: ((size: number, lane: number) => string) | undefined;
 }
@@ -8818,7 +8818,7 @@ interface LanesPicked {
 }
 
 ### ./charts#LanesPicture
-interface LanesPicture {
+export interface LanesPicture {
   readonly size: ChartSize;
   readonly x: ChartAxis;
   readonly xTicks: readonly ChartTick[];
@@ -8829,7 +8829,7 @@ interface LanesPicture {
 }
 
 ### ./charts#LanesPictureOptions
-interface LanesPictureOptions {
+export interface LanesPictureOptions {
   readonly inset?: Partial<ChartInset> | undefined;
   readonly format?: LanesFormat | undefined;
   readonly bases?: LanesBases | undefined;
@@ -8841,13 +8841,13 @@ interface LanesProps extends SpanLanesOptions {
 }
 
 ### ./charts#LanesTable
-interface LanesTable {
+export interface LanesTable {
   readonly head: readonly string[];
   readonly rows: readonly (readonly string[])[];
 }
 
 ### ./charts#LanesTexts
-interface LanesTexts {
+export interface LanesTexts {
   readonly x: (time: number) => string;
   readonly y: (size: number, lane: number) => string;
 }
@@ -8864,7 +8864,7 @@ interface LanesView {
 }
 
 ### ./charts#LanesWords
-interface LanesWords {
+export interface LanesWords {
   readonly done: string;
   readonly running: string;
   readonly planned: string;
@@ -8960,25 +8960,25 @@ interface LensRows {
 }
 
 ### ./charts#LineBand
-interface LineBand {
+export interface LineBand {
   readonly from: number;
   readonly to: number;
 }
 
 ### ./charts#LineChoice
-interface LineChoice extends LineDifferenceChoice {
+export interface LineChoice extends LineDifferenceChoice {
   readonly series?: readonly string[] | undefined;
   readonly muted?: readonly string[] | undefined;
   readonly references?: readonly ChartReference[] | undefined;
 }
 
 ### ./charts#LineData
-interface LineData {
+export interface LineData {
   readonly points: readonly LinePoint[];
 }
 
 ### ./charts#LineDifference
-interface LineDifference {
+export interface LineDifference {
   readonly names: LinePair;
   readonly points: readonly {
     readonly time: number;
@@ -8987,12 +8987,12 @@ interface LineDifference {
 }
 
 ### ./charts#LineDifferenceChoice
-interface LineDifferenceChoice {
+export interface LineDifferenceChoice {
   readonly difference?: LinePair | undefined;
 }
 
 ### ./charts#LineDifferencePlot
-interface LineDifferencePlot {
+export interface LineDifferencePlot {
   readonly plot: Rect;
   readonly y: ChartAxis;
   readonly yTicks: readonly ChartTick[];
@@ -9002,37 +9002,37 @@ interface LineDifferencePlot {
 }
 
 ### ./charts#LineEdge
-interface LineEdge {
+export interface LineEdge {
   readonly x: number;
   readonly top: number;
   readonly bottom: number;
 }
 
 ### ./charts#LineFault
-interface LineFault {
+export interface LineFault {
   readonly code: LineFaultCode;
   readonly part: string;
   readonly message: string;
 }
 
 ### ./charts#LineFaultCode
-type LineFaultCode = (typeof LINE_FAULT_CODES)[number];
+export type LineFaultCode = (typeof LINE_FAULT_CODES)[number];
 
 ### ./charts#LineFormat
-interface LineFormat {
+export interface LineFormat {
   readonly x?: ((time: number) => string) | undefined;
   readonly y?: ((value: number) => string) | undefined;
 }
 
 ### ./charts#LineKnot
-interface LineKnot {
+export interface LineKnot {
   readonly time: number;
   readonly value: number;
   readonly band: LineBand | undefined;
 }
 
 ### ./charts#LineLayer
-interface LineLayer {
+export interface LineLayer {
   readonly below?: ((input: LineLayerInput) => readonly SVGElement[]) | undefined;
   readonly above?: ((input: LineLayerInput) => readonly SVGElement[]) | undefined;
   readonly notes?: ((set: LineSet, index: number) => readonly LineLayerNote[]) | undefined;
@@ -9040,7 +9040,7 @@ interface LineLayer {
 }
 
 ### ./charts#LineLayerInput
-interface LineLayerInput {
+export interface LineLayerInput {
   readonly model: LineModel;
   readonly set: LineSet;
   readonly names: LineNames;
@@ -9049,13 +9049,13 @@ interface LineLayerInput {
 }
 
 ### ./charts#LineLayerNote
-interface LineLayerNote {
+export interface LineLayerNote {
   readonly name: string;
   readonly value: string;
 }
 
 ### ./charts#LineLook
-interface LineLook extends AxisRule, LineChoice, Pick<LinePictureOptions, "dashed" | "times" | "values"> {
+export interface LineLook extends AxisRule, LineChoice, Pick<LinePictureOptions, "dashed" | "times" | "values"> {
   readonly label?: string | undefined;
   readonly format?: LineFormat | undefined;
   readonly zero?: boolean | undefined;
@@ -9064,7 +9064,7 @@ interface LineLook extends AxisRule, LineChoice, Pick<LinePictureOptions, "dashe
 }
 
 ### ./charts#LineMark
-interface LineMark {
+export interface LineMark {
   readonly places: readonly Point[];
   readonly path: string;
   readonly edges: readonly LineEdge[];
@@ -9073,7 +9073,7 @@ interface LineMark {
 }
 
 ### ./charts#LineModel
-interface LineModel {
+export interface LineModel {
   readonly size: ChartSize;
   readonly plot: Rect;
   readonly x: TimeAxis;
@@ -9088,7 +9088,7 @@ interface LineModel {
 }
 
 ### ./charts#LineModelOptions
-interface LineModelOptions extends LinePictureOptions, LineChoice {
+export interface LineModelOptions extends LinePictureOptions, LineChoice {
   readonly size: ChartSize;
 }
 
@@ -9111,7 +9111,7 @@ interface LineMountInput {
 }
 
 ### ./charts#LineNames
-interface LineNames {
+export interface LineNames {
   readonly series: readonly string[];
   readonly bands: readonly (string | undefined)[];
   readonly difference: string | undefined;
@@ -9119,7 +9119,7 @@ interface LineNames {
 }
 
 ### ./charts#LineOptions
-interface LineOptions extends LineLook {
+export interface LineOptions extends LineLook {
   readonly label: string;
   readonly data: LineData;
   readonly words?: Partial<LineWords> | undefined;
@@ -9130,10 +9130,10 @@ interface LineOptions extends LineLook {
 }
 
 ### ./charts#LinePair
-type LinePair = readonly [string, string];
+export type LinePair = readonly [string, string];
 
 ### ./charts#LinePictureOptions
-interface LinePictureOptions extends AxisRule {
+export interface LinePictureOptions extends AxisRule {
   readonly inset?: Partial<ChartInset> | undefined;
   readonly format?: LineFormat | undefined;
   readonly zero?: boolean | undefined;
@@ -9143,7 +9143,7 @@ interface LinePictureOptions extends AxisRule {
 }
 
 ### ./charts#LinePoint
-interface LinePoint {
+export interface LinePoint {
   readonly time: number;
   readonly value: number;
   readonly series?: string | null | undefined;
@@ -9167,7 +9167,7 @@ interface LineProps {
 }
 
 ### ./charts#LineReadout
-interface LineReadout {
+export interface LineReadout {
   readonly index: number;
   readonly time: number;
   readonly values: readonly (LineKnot | undefined)[];
@@ -9175,7 +9175,7 @@ interface LineReadout {
 }
 
 ### ./charts#LineReferenceMark
-interface LineReferenceMark {
+export interface LineReferenceMark {
   readonly index: number;
   readonly name: string;
   readonly value: number;
@@ -9187,13 +9187,13 @@ interface LineReferenceMark {
 }
 
 ### ./charts#LineSeries
-interface LineSeries {
+export interface LineSeries {
   readonly name: string;
   readonly knots: readonly LineKnot[];
 }
 
 ### ./charts#LineSet
-interface LineSet {
+export interface LineSet {
   readonly series: readonly LineSeries[];
   readonly times: readonly number[];
   readonly difference: LineDifference | undefined;
@@ -9201,16 +9201,16 @@ interface LineSet {
 }
 
 ### ./charts#LineShown
-type LineShown = (readout: LineReadout, pointed: number | undefined) => readonly number[];
+export type LineShown = (readout: LineReadout, pointed: number | undefined) => readonly number[];
 
 ### ./charts#LineTable
-interface LineTable {
+export interface LineTable {
   readonly head: readonly string[];
   readonly rows: readonly (readonly string[])[];
 }
 
 ### ./charts#LineTexts
-interface LineTexts {
+export interface LineTexts {
   readonly x: (time: number) => string;
   readonly y: (value: number) => string;
   readonly difference: (value: number) => string;
@@ -9223,7 +9223,7 @@ export interface LineTimeMark {
 }
 
 ### ./charts#LineView
-interface LineView {
+export interface LineView {
   readonly element: HTMLElement;
   data(): LineData;
   faults(): readonly LineFault[];
@@ -9234,7 +9234,7 @@ interface LineView {
 }
 
 ### ./charts#LineWords
-interface LineWords extends ChartWords {
+export interface LineWords extends ChartWords {
   readonly value: string;
   readonly time: string;
   readonly band: (name: string) => string;
@@ -9472,20 +9472,20 @@ export declare const RANGE_MEASURES: {
 export declare const RANGE_WORDS: RangeWords;
 
 ### ./charts#RHYTHM_FAULT_CODES
-declare const RHYTHM_FAULT_CODES: readonly ["count", "name", "beats", "loop"];
+export declare const RHYTHM_FAULT_CODES: readonly ["count", "name", "beats", "loop"];
 
 ### ./charts#RHYTHM_LIMITS
-declare const RHYTHM_LIMITS: {
+export declare const RHYTHM_LIMITS: {
   readonly parts: number;
   readonly beats: number;
   readonly span: number;
 };
 
 ### ./charts#RHYTHM_LOOP
-declare const RHYTHM_LOOP: RhythmWindow;
+export declare const RHYTHM_LOOP: RhythmWindow;
 
 ### ./charts#RHYTHM_SIZES
-declare const RHYTHM_SIZES: {
+export declare const RHYTHM_SIZES: {
   readonly lane: 64;
   readonly line: 34;
   readonly beat: 6;
@@ -9494,7 +9494,7 @@ declare const RHYTHM_SIZES: {
 };
 
 ### ./charts#RHYTHM_WORDS
-declare const RHYTHM_WORDS: RhythmWords;
+export declare const RHYTHM_WORDS: RhythmWords;
 
 ### ./charts#ROLLOUT_BINS
 export declare const ROLLOUT_BINS = 36;
@@ -9693,16 +9693,16 @@ interface RangesRows {
 }
 
 ### ./charts#ReferenceTone
-type ReferenceTone = "good" | "warning" | "serious" | "critical";
+export type ReferenceTone = "good" | "warning" | "serious" | "critical";
 
 ### ./charts#Rhythm
-interface Rhythm {
+export interface Rhythm {
   readonly name: string;
   readonly beats: number;
 }
 
 ### ./charts#RhythmBeat
-interface RhythmBeat extends RhythmTime {
+export interface RhythmBeat extends RhythmTime {
   readonly parts: readonly number[];
 }
 
@@ -9713,22 +9713,22 @@ type RhythmEvent = [event: "pick", payload: RhythmPicked] | [event: "beat", payl
 }];
 
 ### ./charts#RhythmFault
-interface RhythmFault extends ChartOmission {
+export interface RhythmFault extends ChartOmission {
   readonly code: RhythmFaultCode;
 }
 
 ### ./charts#RhythmFaultCode
-type RhythmFaultCode = (typeof RHYTHM_FAULT_CODES)[number];
+export type RhythmFaultCode = (typeof RHYTHM_FAULT_CODES)[number];
 
 ### ./charts#RhythmGap
-interface RhythmGap extends RhythmTime {
+export interface RhythmGap extends RhythmTime {
   readonly part: number;
   readonly beat: number;
   readonly side: "same" | "before" | "after";
 }
 
 ### ./charts#RhythmLane
-interface RhythmLane {
+export interface RhythmLane {
   readonly part: number;
   readonly top: number;
   readonly y: number;
@@ -9742,7 +9742,7 @@ interface RhythmLook {
 }
 
 ### ./charts#RhythmMark
-interface RhythmMark extends RhythmTime {
+export interface RhythmMark extends RhythmTime {
   readonly part: number;
   readonly beat: number;
   readonly inside: string;
@@ -9774,7 +9774,7 @@ interface RhythmPicked {
 }
 
 ### ./charts#RhythmPicture
-interface RhythmPicture {
+export interface RhythmPicture {
   readonly width: number;
   readonly height: number;
   readonly plot: Rect;
@@ -9788,7 +9788,7 @@ interface RhythmPicture {
 }
 
 ### ./charts#RhythmPlace
-interface RhythmPlace {
+export interface RhythmPlace {
   readonly mark: RhythmMark;
   readonly x: number;
   readonly label?: string | undefined;
@@ -9812,7 +9812,7 @@ interface RhythmRows {
 }
 
 ### ./charts#RhythmTexts
-interface RhythmTexts {
+export interface RhythmTexts {
   readonly rhythm: string;
   readonly mark: string;
   readonly time: string;
@@ -9835,13 +9835,13 @@ interface RhythmView {
 }
 
 ### ./charts#RhythmWindow
-interface RhythmWindow {
+export interface RhythmWindow {
   readonly from: number;
   readonly to: number;
 }
 
 ### ./charts#RhythmWords
-interface RhythmWords extends ChartWords {
+export interface RhythmWords extends ChartWords {
   readonly beat: string;
   readonly shared: string;
   readonly subdivision: string;
@@ -9864,7 +9864,7 @@ interface RhythmWords extends ChartWords {
 }
 
 ### ./charts#Rhythms
-interface Rhythms {
+export interface Rhythms {
   readonly parts: readonly Rhythm[];
   readonly loop?: number | undefined;
 }
@@ -10017,16 +10017,16 @@ interface RowTimes {
 }
 
 ### ./charts#SELECTION_WORDS
-declare const SELECTION_WORDS: SelectionWords;
+export declare const SELECTION_WORDS: SelectionWords;
 
 ### ./charts#SHAPE_TABLES
-declare const SHAPE_TABLES: Readonly<Record<string, ShapeTableSpec>>;
+export declare const SHAPE_TABLES: Readonly<Record<string, ShapeTableSpec>>;
 
 ### ./charts#SHAPE_TABLE_FAULT_CODES
-declare const SHAPE_TABLE_FAULT_CODES: readonly ["shape", "data", "part", "row"];
+export declare const SHAPE_TABLE_FAULT_CODES: readonly ["shape", "data", "part", "row"];
 
 ### ./charts#SHAPE_TABLE_WORDS
-declare const SHAPE_TABLE_WORDS: ShapeTableWords;
+export declare const SHAPE_TABLE_WORDS: ShapeTableWords;
 
 ### ./charts#SHAPE_TIMES
 export declare const SHAPE_TIMES: Readonly<Record<string, RowTimes>>;
@@ -10038,7 +10038,7 @@ export declare const STEPPER_INTERVAL = 1e3;
 export declare const STEPPER_WORDS: StepperWords;
 
 ### ./charts#Selection
-interface Selection {
+export interface Selection {
   keys(): ReadonlySet<string>;
   has(key: string): boolean;
   set(keys: Iterable<string>): void;
@@ -10048,28 +10048,28 @@ interface Selection {
 }
 
 ### ./charts#SelectionWords
-interface SelectionWords {
+export interface SelectionWords {
   readonly all: string;
   readonly some: string;
 }
 
 ### ./charts#ShapeCell
-type ShapeCell = string | number | boolean | ShapePoint | ShapeLink | null;
+export type ShapeCell = string | number | boolean | ShapePoint | ShapeLink | null;
 
 ### ./charts#ShapeLink
-interface ShapeLink {
+export interface ShapeLink {
   readonly href: string;
   readonly text: string;
 }
 
 ### ./charts#ShapePoint
-interface ShapePoint {
+export interface ShapePoint {
   readonly lat: number;
   readonly lon: number;
 }
 
 ### ./charts#ShapeRecord
-interface ShapeRecord {
+export interface ShapeRecord {
   readonly id: string;
   readonly parts: readonly {
     readonly name: string;
@@ -10083,7 +10083,7 @@ interface ShapeRecord {
 }
 
 ### ./charts#ShapeTable
-interface ShapeTable {
+export interface ShapeTable {
   readonly shape: string;
   readonly title: string;
   readonly parts: readonly ShapeTablePart[];
@@ -10091,7 +10091,7 @@ interface ShapeTable {
 }
 
 ### ./charts#ShapeTableCell
-interface ShapeTableCell {
+export interface ShapeTableCell {
   readonly value: ShapeCell;
   readonly column: ShapeTableColumn;
   readonly row: ShapeTableRow;
@@ -10099,24 +10099,24 @@ interface ShapeTableCell {
 }
 
 ### ./charts#ShapeTableColumn
-interface ShapeTableColumn {
+export interface ShapeTableColumn {
   readonly field: string;
   readonly name: string;
   readonly kind: ShapeTableKind;
 }
 
 ### ./charts#ShapeTableFault
-interface ShapeTableFault {
+export interface ShapeTableFault {
   readonly code: ShapeTableFaultCode;
   readonly part: string;
   readonly message: string;
 }
 
 ### ./charts#ShapeTableFaultCode
-type ShapeTableFaultCode = (typeof SHAPE_TABLE_FAULT_CODES)[number];
+export type ShapeTableFaultCode = (typeof SHAPE_TABLE_FAULT_CODES)[number];
 
 ### ./charts#ShapeTableField
-interface ShapeTableField {
+export interface ShapeTableField {
   readonly field: string;
   readonly name: string;
   readonly kind: ShapeTableKind;
@@ -10125,19 +10125,19 @@ interface ShapeTableField {
 }
 
 ### ./charts#ShapeTableKind
-type ShapeTableKind = "number" | "text" | "key" | "time" | "point" | "link" | "json" | "value";
+export type ShapeTableKind = "number" | "text" | "key" | "time" | "point" | "link" | "json" | "value";
 
 ### ./charts#ShapeTableLook
-interface ShapeTableLook {
+export interface ShapeTableLook {
   readonly shape?: string | undefined;
   readonly label?: string | undefined;
 }
 
 ### ./charts#ShapeTableNarrow
-type ShapeTableNarrow = "scroll" | "cards";
+export type ShapeTableNarrow = "scroll" | "cards";
 
 ### ./charts#ShapeTableOptions
-interface ShapeTableOptions {
+export interface ShapeTableOptions {
   readonly shape: string;
   readonly data: unknown;
   readonly label: string;
@@ -10153,13 +10153,13 @@ interface ShapeTableOptions {
 }
 
 ### ./charts#ShapeTableOrder
-interface ShapeTableOrder {
+export interface ShapeTableOrder {
   readonly sort?: ShapeTableSort | undefined;
   readonly filter?: string | undefined;
 }
 
 ### ./charts#ShapeTablePart
-interface ShapeTablePart {
+export interface ShapeTablePart {
   readonly name: string;
   readonly title: string;
   readonly columns: readonly ShapeTableColumn[];
@@ -10167,7 +10167,7 @@ interface ShapeTablePart {
 }
 
 ### ./charts#ShapeTablePartSpec
-interface ShapeTablePartSpec {
+export interface ShapeTablePartSpec {
   readonly name: string;
   readonly title: string;
   readonly optional?: boolean;
@@ -10175,25 +10175,25 @@ interface ShapeTablePartSpec {
 }
 
 ### ./charts#ShapeTableRow
-interface ShapeTableRow {
+export interface ShapeTableRow {
   readonly part: string;
   readonly cells: readonly ShapeCell[];
 }
 
 ### ./charts#ShapeTableSort
-interface ShapeTableSort {
+export interface ShapeTableSort {
   readonly field: string;
   readonly descending?: boolean | undefined;
 }
 
 ### ./charts#ShapeTableSpec
-interface ShapeTableSpec {
+export interface ShapeTableSpec {
   readonly title: string;
   readonly parts: readonly ShapeTablePartSpec[];
 }
 
 ### ./charts#ShapeTableView
-interface ShapeTableView {
+export interface ShapeTableView {
   readonly element: HTMLElement;
   table(): ShapeTable;
   setData(data: unknown, look?: ShapeTableLook): void;
@@ -10201,7 +10201,7 @@ interface ShapeTableView {
 }
 
 ### ./charts#ShapeTableWords
-interface ShapeTableWords {
+export interface ShapeTableWords {
   readonly item: (name: string, title: string) => string;
   readonly empty: string;
   readonly fault: (message: string) => string;
@@ -10210,13 +10210,13 @@ interface ShapeTableWords {
 }
 
 ### ./charts#SpanLanes
-interface SpanLanes {
+export interface SpanLanes {
   readonly lanes: Lanes;
   readonly rows: readonly number[];
 }
 
 ### ./charts#SpanLanesOptions
-interface SpanLanesOptions {
+export interface SpanLanesOptions {
   readonly now?: number | undefined;
   readonly from?: number | undefined;
   readonly to?: number | undefined;
@@ -10224,7 +10224,7 @@ interface SpanLanesOptions {
 }
 
 ### ./charts#SpanRow
-interface SpanRow {
+export interface SpanRow {
   readonly lane: string;
   readonly start: number;
   readonly end: number;
@@ -10233,7 +10233,7 @@ interface SpanRow {
 }
 
 ### ./charts#SpanRows
-interface SpanRows {
+export interface SpanRows {
   readonly spans: readonly SpanRow[];
 }
 
@@ -10316,16 +10316,16 @@ export declare const TIMELINE_STEPS = 96;
 export declare const TIMELINE_WORDS: TimelineWords;
 
 ### ./charts#TIME_LIMIT
-declare const TIME_LIMIT = 864e13;
+export declare const TIME_LIMIT = 864e13;
 
 ### ./charts#TableMount
-type TableMount = ChartMount<TableRows, TableProps>;
+export type TableMount = ChartMount<TableRows, TableProps>;
 
 ### ./charts#TableMountInput
-type TableMountInput = ChartMountInput<TableProps, TableRows>;
+export type TableMountInput = ChartMountInput<TableProps, TableRows>;
 
 ### ./charts#TableProps
-interface TableProps {
+export interface TableProps {
   readonly label?: string | undefined;
   readonly sortable?: boolean | undefined;
   readonly filterable?: boolean | undefined;
@@ -10333,7 +10333,7 @@ interface TableProps {
 }
 
 ### ./charts#TableRows
-interface TableRows {
+export interface TableRows {
   readonly rows: readonly Readonly<Record<string, unknown>>[];
 }
 
@@ -10351,7 +10351,7 @@ interface TickProcess<S> {
 }
 
 ### ./charts#TimeAxis
-interface TimeAxis extends ChartAxis {
+export interface TimeAxis extends ChartAxis {
   readonly unit: TimeUnit;
 }
 
@@ -10368,7 +10368,7 @@ interface TimeRange {
 }
 
 ### ./charts#TimeUnit
-type TimeUnit = "ms" | "second" | "minute" | "hour" | "day" | "month" | "year";
+export type TimeUnit = "ms" | "second" | "minute" | "hour" | "day" | "month" | "year";
 
 ### ./charts#TimeWindow
 interface TimeWindow {
@@ -10464,12 +10464,12 @@ interface TimelineWords {
 }
 
 ### ./charts#TreeData
-interface TreeData {
+export interface TreeData {
   readonly nodes: readonly TreeNodeRow[];
 }
 
 ### ./charts#TreeNodeRow
-interface TreeNodeRow extends GraphNodeState {
+export interface TreeNodeRow extends GraphNodeState {
   readonly id: GraphKey;
   readonly parent?: GraphKey | null | undefined;
   readonly label?: string | null | undefined;
@@ -10477,51 +10477,51 @@ interface TreeNodeRow extends GraphNodeState {
 }
 
 ### ./charts#UsedLimits
-interface UsedLimits {
+export interface UsedLimits {
   readonly min: number | undefined;
   readonly max: number | undefined;
   readonly omissions: readonly ChartOmission[];
 }
 
 ### ./charts#WAVES_FAULT_CODES
-declare const WAVES_FAULT_CODES: readonly ["name", "number", "order", "limit"];
+export declare const WAVES_FAULT_CODES: readonly ["name", "number", "order", "limit"];
 
 ### ./charts#WAVES_WORDS
-declare const WAVES_WORDS: WavesWords;
+export declare const WAVES_WORDS: WavesWords;
 
 ### ./charts#WAVE_DOT
 export declare const WAVE_DOT = 2.5;
 
 ### ./charts#WAVE_LEVELS
-declare const WAVE_LEVELS: readonly ["unknown", "ok", "near", "over"];
+export declare const WAVE_LEVELS: readonly ["unknown", "ok", "near", "over"];
 
 ### ./charts#WaveBand
-interface WaveBand {
+export interface WaveBand {
   readonly y: number;
   readonly height: number;
 }
 
 ### ./charts#WaveBox
-interface WaveBox {
+export interface WaveBox {
   readonly width: number;
   readonly height: number;
   readonly pad?: number | undefined;
 }
 
 ### ./charts#WaveFormat
-type WaveFormat = (value: number, signal: Pick<WaveSignal, "unit">) => string;
+export type WaveFormat = (value: number, signal: Pick<WaveSignal, "unit">) => string;
 
 ### ./charts#WaveLevel
-type WaveLevel = (typeof WAVE_LEVELS)[number];
+export type WaveLevel = (typeof WAVE_LEVELS)[number];
 
 ### ./charts#WaveLimit
-interface WaveLimit {
+export interface WaveLimit {
   readonly near: number;
   readonly over: number;
 }
 
 ### ./charts#WavePicture
-interface WavePicture {
+export interface WavePicture {
   readonly edge: string;
   readonly area: string;
   readonly bands: {
@@ -10535,13 +10535,13 @@ interface WavePicture {
 }
 
 ### ./charts#WavePoint
-interface WavePoint {
+export interface WavePoint {
   readonly time: number;
   readonly value: number;
 }
 
 ### ./charts#WaveSignal
-interface WaveSignal {
+export interface WaveSignal {
   readonly name: string;
   readonly unit?: string | undefined;
   readonly points: readonly WavePoint[];
@@ -10551,13 +10551,13 @@ interface WaveSignal {
 }
 
 ### ./charts#WaveSpan
-interface WaveSpan {
+export interface WaveSpan {
   readonly from: number;
   readonly to: number;
 }
 
 ### ./charts#WaveTexts
-interface WaveTexts {
+export interface WaveTexts {
   readonly name: string;
   readonly last: string | undefined;
   readonly level: WaveLevel;
@@ -10575,20 +10575,20 @@ interface WaveTreeOptions extends WaveBox {
 }
 
 ### ./charts#Waves
-interface Waves {
+export interface Waves {
   readonly signals: readonly WaveSignal[];
   readonly span?: WaveSpan | undefined;
 }
 
 ### ./charts#WavesFault
-interface WavesFault {
+export interface WavesFault {
   readonly code: WavesFaultCode;
   readonly part: string;
   readonly message: string;
 }
 
 ### ./charts#WavesFaultCode
-type WavesFaultCode = (typeof WAVES_FAULT_CODES)[number];
+export type WavesFaultCode = (typeof WAVES_FAULT_CODES)[number];
 
 ### ./charts#WavesLook
 interface WavesLook {
@@ -10646,7 +10646,7 @@ interface WavesSignalProps {
 }
 
 ### ./charts#WavesTable
-interface WavesTable {
+export interface WavesTable {
   readonly head: readonly string[];
   readonly rows: readonly (readonly string[])[];
 }
@@ -10663,7 +10663,7 @@ interface WavesView {
 }
 
 ### ./charts#WavesWords
-interface WavesWords extends ChartWords {
+export interface WavesWords extends ChartWords {
   readonly level: Readonly<Record<WaveLevel, string>>;
   readonly free: string;
   readonly limit: string;
@@ -10693,10 +10693,10 @@ interface WindowBound<Data> {
 export declare function areaUnder(names?: readonly string[]): LineLayer;
 
 ### ./charts#axisPart
-declare function axisPart(axis: ChartAxis, value: number): number;
+export declare function axisPart(axis: ChartAxis, value: number): number;
 
 ### ./charts#axisText
-declare function axisText(axis: ChartAxis, value: number): string;
+export declare function axisText(axis: ChartAxis, value: number): string;
 
 ### ./charts#barAt
 export declare function barAt(model: BarsModel, place: Point): number | undefined;
@@ -10752,7 +10752,7 @@ export declare function checkFan(fan: Fan): readonly FanFault[];
 export declare function checkFlow(data: FlowData): readonly FlowFault[];
 
 ### ./charts#checkGraph
-declare function checkGraph(input: GraphInput): readonly GraphFault[];
+export declare function checkGraph(input: GraphInput): readonly GraphFault[];
 
 ### ./charts#checkHeat
 export declare function checkHeat(data: HeatData): readonly HeatFault[];
@@ -10761,13 +10761,13 @@ export declare function checkHeat(data: HeatData): readonly HeatFault[];
 export declare function checkHeld(bar: HeldBar): readonly HeldFault[];
 
 ### ./charts#checkLanes
-declare function checkLanes(lanes: Lanes): readonly LanesFault[];
+export declare function checkLanes(lanes: Lanes): readonly LanesFault[];
 
 ### ./charts#checkLenses
 export declare function checkLenses(lenses: readonly Lens[]): readonly LensFault[];
 
 ### ./charts#checkLine
-declare function checkLine(data: LineData, choice?: LineChoice): readonly LineFault[];
+export declare function checkLine(data: LineData, choice?: LineChoice): readonly LineFault[];
 
 ### ./charts#checkQueue
 export declare function checkQueue(queue: Queue): readonly QueueFault[];
@@ -10776,13 +10776,13 @@ export declare function checkQueue(queue: Queue): readonly QueueFault[];
 export declare function checkRanges(data: RangeCards): readonly RangeFault[];
 
 ### ./charts#checkRhythms
-declare function checkRhythms({ parts, loop }: Rhythms): readonly RhythmFault[];
+export declare function checkRhythms({ parts, loop }: Rhythms): readonly RhythmFault[];
 
 ### ./charts#checkRollout
 export declare function checkRollout(rollout: Rollout, weight: number): readonly RolloutFault[];
 
 ### ./charts#checkWaves
-declare function checkWaves(data: Waves): readonly WavesFault[];
+export declare function checkWaves(data: Waves): readonly WavesFault[];
 
 ### ./charts#choiceKey
 export declare function choiceKey(key: string, at: number, count: number): number | undefined;
@@ -10803,7 +10803,7 @@ export declare function createDots(container: HTMLElement, options: DotsOptions)
 export declare function createFan(container: HTMLElement, options: FanOptions): FanView;
 
 ### ./charts#createFitChip
-declare function createFitChip(container: HTMLElement, options: FitChipOptions): FitChipView;
+export declare function createFitChip(container: HTMLElement, options: FitChipOptions): FitChipView;
 
 ### ./charts#createFlow
 export declare function createFlow(container: HTMLElement, options: FlowViewOptions): FlowView;
@@ -10824,7 +10824,7 @@ export declare function createLanes(container: HTMLElement, options: LanesOption
 export declare function createLensBar(container: HTMLElement, options: LensBarOptions): LensBarView;
 
 ### ./charts#createLine
-declare function createLine(container: HTMLElement, options: LineOptions): LineView;
+export declare function createLine(container: HTMLElement, options: LineOptions): LineView;
 
 ### ./charts#createQueue
 export declare function createQueue(container: HTMLElement, options: QueueOptions): QueueView;
@@ -10839,10 +10839,10 @@ export declare function createRhythm(container: HTMLElement, options: RhythmOpti
 export declare function createRollout(container: HTMLElement, options: RolloutOptions): RolloutView;
 
 ### ./charts#createSelection
-declare function createSelection(keys?: Iterable<string>): Selection;
+export declare function createSelection(keys?: Iterable<string>): Selection;
 
 ### ./charts#createShapeTable
-declare function createShapeTable(container: HTMLElement, options: ShapeTableOptions): ShapeTableView;
+export declare function createShapeTable(container: HTMLElement, options: ShapeTableOptions): ShapeTableView;
 
 ### ./charts#createStepper
 export declare function createStepper<S>(container: HTMLElement, options: StepperOptions<S>): StepperView<S>;
@@ -10916,7 +10916,7 @@ export declare function dotsTable(data: Dots, format?: DotsFormat, words?: DotsW
 export declare function dotsText(data: Dots, format?: DotsFormat, words?: DotsWords): string;
 
 ### ./charts#drawnReferences
-declare function drawnReferences(references: readonly ChartReference[] | undefined): readonly ChartReference[];
+export declare function drawnReferences(references: readonly ChartReference[] | undefined): readonly ChartReference[];
 
 ### ./charts#fanBands
 export declare function fanBands(fan: Fan): readonly FanBandLevels[];
@@ -10952,13 +10952,13 @@ export declare function fanTable(fan: Fan, format?: FanFormat, words?: FanWords)
 export declare function fanText(fan: Fan, readout: FanReadout, format?: FanFormat, words?: FanWords): string;
 
 ### ./charts#fitChipOf
-declare function fitChipOf(chip: FitChip): {
+export declare function fitChipOf(chip: FitChip): {
   readonly chip: FitChip;
   readonly faults: readonly ChartOmission[];
 };
 
 ### ./charts#fixedAxis
-declare function fixedAxis(axis: ChartAxis, min?: number, max?: number): ChartAxis;
+export declare function fixedAxis(axis: ChartAxis, min?: number, max?: number): ChartAxis;
 
 ### ./charts#flowBandAt
 export declare function flowBandAt(model: FlowModel, point: Point): number | undefined;
@@ -10985,13 +10985,13 @@ export declare function flowNodeAt(model: FlowModel, point: Point): number | und
 export declare function flowText(model: FlowModel, format: (amount: number) => string, words?: FlowWords): string;
 
 ### ./charts#graphPicture
-declare function graphPicture(input: GraphInput, options?: GraphLayoutOptions): {
+export declare function graphPicture(input: GraphInput, options?: GraphLayoutOptions): {
   readonly picture: GraphPicture | undefined;
   readonly faults: readonly GraphFault[];
 };
 
 ### ./charts#graphPictureFaults
-declare function graphPictureFaults(picture: GraphPicture, nodes: number): readonly GraphPictureFault[];
+export declare function graphPictureFaults(picture: GraphPicture, nodes: number): readonly GraphPictureFault[];
 
 ### ./charts#heatAt
 export declare function heatAt(model: HeatModel, place: Point): number | undefined;
@@ -11036,88 +11036,88 @@ export declare const heldValueText: HeldFormat;
 export declare const highestFirst: LineShown;
 
 ### ./charts#isShapeLink
-declare const isShapeLink: (cell: ShapeCell) => cell is ShapeLink;
+export declare const isShapeLink: (cell: ShapeCell) => cell is ShapeLink;
 
 ### ./charts#laneBarState
-declare function laneBarState(bar: LaneBar, now: number | undefined): LaneBarState | undefined;
+export declare function laneBarState(bar: LaneBar, now: number | undefined): LaneBarState | undefined;
 
 ### ./charts#laneBarText
-declare function laneBarText(bar: LaneBarTexts, words?: LanesWords): string;
+export declare function laneBarText(bar: LaneBarTexts, words?: LanesWords): string;
 
 ### ./charts#laneCapacity
-declare function laneCapacity(lane: Lane, time: number): number | undefined;
+export declare function laneCapacity(lane: Lane, time: number): number | undefined;
 
 ### ./charts#laneLoad
-declare function laneLoad(bars: readonly LaneBar[], time: number): number;
+export declare function laneLoad(bars: readonly LaneBar[], time: number): number;
 
 ### ./charts#laneOver
-declare function laneOver(lane: Lane): readonly LaneSpan[];
+export declare function laneOver(lane: Lane): readonly LaneSpan[];
 
 ### ./charts#laneStack
-declare function laneStack(bars: readonly LaneBar[], held?: ReadonlyMap<string, number>): readonly number[];
+export declare function laneStack(bars: readonly LaneBar[], held?: ReadonlyMap<string, number>): readonly number[];
 
 ### ./charts#lanesBarAt
-declare function lanesBarAt(picture: LanesPicture, point: Point): number | undefined;
+export declare function lanesBarAt(picture: LanesPicture, point: Point): number | undefined;
 
 ### ./charts#lanesBars
-declare function lanesBars(lanes: Lanes, format?: LanesFormat, words?: LanesWords): readonly LaneBarTexts[];
+export declare function lanesBars(lanes: Lanes, format?: LanesFormat, words?: LanesWords): readonly LaneBarTexts[];
 
 ### ./charts#lanesBases
-declare function lanesBases(lanes: Lanes, before?: LanesBases): LanesBases;
+export declare function lanesBases(lanes: Lanes, before?: LanesBases): LanesBases;
 
 ### ./charts#lanesFormat
-declare function lanesFormat(lanes: Lanes, format?: LanesFormat): LanesTexts;
+export declare function lanesFormat(lanes: Lanes, format?: LanesFormat): LanesTexts;
 
 ### ./charts#lanesHeads
-declare function lanesHeads(lanes: Lanes, format?: LanesFormat, words?: LanesWords): readonly string[];
+export declare function lanesHeads(lanes: Lanes, format?: LanesFormat, words?: LanesWords): readonly string[];
 
 ### ./charts#lanesOfSpans
-declare function lanesOfSpans(data: SpanRows, options?: SpanLanesOptions): SpanLanes;
+export declare function lanesOfSpans(data: SpanRows, options?: SpanLanesOptions): SpanLanes;
 
 ### ./charts#lanesPicture
-declare function lanesPicture(lanes: Lanes, size: ChartSize, options?: LanesPictureOptions): LanesPicture;
+export declare function lanesPicture(lanes: Lanes, size: ChartSize, options?: LanesPictureOptions): LanesPicture;
 
 ### ./charts#lanesTable
-declare function lanesTable(lanes: Lanes, format?: LanesFormat, words?: LanesWords): LanesTable;
+export declare function lanesTable(lanes: Lanes, format?: LanesFormat, words?: LanesWords): LanesTable;
 
 ### ./charts#lanesText
-declare function lanesText(lanes: Lanes, format?: LanesFormat, words?: LanesWords): string;
+export declare function lanesText(lanes: Lanes, format?: LanesFormat, words?: LanesWords): string;
 
 ### ./charts#lensesOfOptions
 export declare function lensesOfOptions(rows: LensRows | null | undefined): Lens[];
 
 ### ./charts#lineAt
-declare function lineAt(series: LineSeries, time: number): LineKnot | undefined;
+export declare function lineAt(series: LineSeries, time: number): LineKnot | undefined;
 
 ### ./charts#lineFormat
-declare function lineFormat(set: LineSet, format?: LineFormat): LineTexts;
+export declare function lineFormat(set: LineSet, format?: LineFormat): LineTexts;
 
 ### ./charts#lineModel
-declare function lineModel(data: LineData, options: LineModelOptions): LineModel;
+export declare function lineModel(data: LineData, options: LineModelOptions): LineModel;
 
 ### ./charts#lineNames
-declare function lineNames(set: LineSet, words?: LineWords): LineNames;
+export declare function lineNames(set: LineSet, words?: LineWords): LineNames;
 
 ### ./charts#lineOmissions
-declare function lineOmissions(set: LineSet, options?: LinePictureOptions & LineChoice): readonly ChartOmission[];
+export declare function lineOmissions(set: LineSet, options?: LinePictureOptions & LineChoice): readonly ChartOmission[];
 
 ### ./charts#linePicture
-declare function linePicture(set: LineSet, size: ChartSize, options?: LinePictureOptions): LineModel;
+export declare function linePicture(set: LineSet, size: ChartSize, options?: LinePictureOptions): LineModel;
 
 ### ./charts#lineReadout
-declare function lineReadout(set: LineSet, index: number): LineReadout | undefined;
+export declare function lineReadout(set: LineSet, index: number): LineReadout | undefined;
 
 ### ./charts#lineSet
-declare function lineSet(data: LineData, choice?: LineChoice): LineSet;
+export declare function lineSet(data: LineData, choice?: LineChoice): LineSet;
 
 ### ./charts#lineTable
-declare function lineTable(set: LineSet, format?: LineFormat, words?: LineWords): LineTable;
+export declare function lineTable(set: LineSet, format?: LineFormat, words?: LineWords): LineTable;
 
 ### ./charts#lineText
-declare function lineText(set: LineSet, readout: LineReadout, format?: LineFormat, words?: LineWords): string;
+export declare function lineText(set: LineSet, readout: LineReadout, format?: LineFormat, words?: LineWords): string;
 
 ### ./charts#lineTimeAt
-declare function lineTimeAt(model: LineModel, x: number): number | undefined;
+export declare function lineTimeAt(model: LineModel, x: number): number | undefined;
 
 ### ./charts#lineValue
 export declare function lineValue(points: readonly Point[], x: number): number | undefined;
@@ -11126,7 +11126,7 @@ export declare function lineValue(points: readonly Point[], x: number): number |
 export declare function logAxis(low: number, high: number, count?: number, rule?: LogAxisRule): ChartAxis;
 
 ### ./charts#logOmissions
-declare function logOmissions(kind: string, label: string, omissions: readonly ChartOmission[], logger?: ChartLogger, message?: string): Promise<void>;
+export declare function logOmissions(kind: string, label: string, omissions: readonly ChartOmission[], logger?: ChartLogger, message?: string): Promise<void>;
 
 ### ./charts#lowestFirst
 export declare const lowestFirst: LineShown;
@@ -11186,7 +11186,7 @@ export declare function mountRollout(element: HTMLElement, input: RolloutMountIn
 export declare function mountStepper(element: HTMLElement, input: StepperMountInput): StepperMount;
 
 ### ./charts#mountTable
-declare function mountTable(element: HTMLElement, input: TableMountInput): TableMount;
+export declare function mountTable(element: HTMLElement, input: TableMountInput): TableMount;
 
 ### ./charts#mountTimeline
 export declare function mountTimeline(element: HTMLElement, input: TimelineMountInput): TimelineMount;
@@ -11204,16 +11204,16 @@ export declare function moveWindow(set: TimelineSet, grip: TimelineGrip, before:
 export declare const nearestLine: LineShown;
 
 ### ./charts#nextShapeTableSort
-declare function nextShapeTableSort(sort: ShapeTableSort | undefined, field: string): ShapeTableSort | undefined;
+export declare function nextShapeTableSort(sort: ShapeTableSort | undefined, field: string): ShapeTableSort | undefined;
 
 ### ./charts#niceAxis
-declare function niceAxis(low: number, high: number, count?: number, rule?: AxisRule): ChartAxis;
+export declare function niceAxis(low: number, high: number, count?: number, rule?: AxisRule): ChartAxis;
 
 ### ./charts#noLine
 export declare const noLine: LineShown;
 
 ### ./charts#plotOf
-declare function plotOf(size: ChartSize, inset: ChartInset): Rect;
+export declare function plotOf(size: ChartSize, inset: ChartInset): Rect;
 
 ### ./charts#queueAges
 export declare function queueAges(queue: Queue): readonly QueueAge[];
@@ -11280,40 +11280,40 @@ export declare function rangeText(data: RangeCards, format?: RangeFormat, words?
 export declare function rangeValuesText(range: RangeValueTexts | undefined, words?: RangeWords): string;
 
 ### ./charts#referenceOmissions
-declare function referenceOmissions(references: readonly ChartReference[] | undefined): readonly ChartOmission[];
+export declare function referenceOmissions(references: readonly ChartReference[] | undefined): readonly ChartOmission[];
 
 ### ./charts#renderTelemetry
-declare function renderTelemetry(kind: string, telemetry: ChartTelemetry | undefined): ChartRender;
+export declare function renderTelemetry(kind: string, telemetry: ChartTelemetry | undefined): ChartRender;
 
 ### ./charts#rhythmBeats
-declare function rhythmBeats(data: Rhythms): readonly RhythmBeat[];
+export declare function rhythmBeats(data: Rhythms): readonly RhythmBeat[];
 
 ### ./charts#rhythmGaps
-declare function rhythmGaps(data: Rhythms, mark: Pick<RhythmMark, "part" | "beat" | "inside">): readonly RhythmGap[];
+export declare function rhythmGaps(data: Rhythms, mark: Pick<RhythmMark, "part" | "beat" | "inside">): readonly RhythmGap[];
 
 ### ./charts#rhythmLevel
-declare function rhythmLevel(beats: number, { from, to }: RhythmWindow, width: number): number;
+export declare function rhythmLevel(beats: number, { from, to }: RhythmWindow, width: number): number;
 
 ### ./charts#rhythmMarks
-declare function rhythmMarks(data: Rhythms, part: number, level?: number, { from, to }?: RhythmWindow): readonly RhythmMark[];
+export declare function rhythmMarks(data: Rhythms, part: number, level?: number, { from, to }?: RhythmWindow): readonly RhythmMark[];
 
 ### ./charts#rhythmPassed
-declare function rhythmPassed(beats: readonly RhythmBeat[], from: number, to: number): readonly RhythmBeat[];
+export declare function rhythmPassed(beats: readonly RhythmBeat[], from: number, to: number): readonly RhythmBeat[];
 
 ### ./charts#rhythmPicture
-declare function rhythmPicture(data: Rhythms, width: number, window?: RhythmWindow): RhythmPicture;
+export declare function rhythmPicture(data: Rhythms, width: number, window?: RhythmWindow): RhythmPicture;
 
 ### ./charts#rhythmText
-declare function rhythmText(data: Rhythms, words?: RhythmWords): string;
+export declare function rhythmText(data: Rhythms, words?: RhythmWords): string;
 
 ### ./charts#rhythmTexts
-declare function rhythmTexts(data: Rhythms, mark: RhythmMark, words?: RhythmWords): RhythmTexts;
+export declare function rhythmTexts(data: Rhythms, mark: RhythmMark, words?: RhythmWords): RhythmTexts;
 
 ### ./charts#rhythmWindow
-declare function rhythmWindow(middle: number, span: number): RhythmWindow;
+export declare function rhythmWindow(middle: number, span: number): RhythmWindow;
 
 ### ./charts#rhythmX
-declare const rhythmX: ({ plot, window: { from, to } }: Pick<RhythmPicture, "plot" | "window">, at: number) => number;
+export declare const rhythmX: ({ plot, window: { from, to } }: Pick<RhythmPicture, "plot" | "window">, at: number) => number;
 
 ### ./charts#rolloutCosts
 export declare function rolloutCosts(policy: RolloutPolicy, weight: number): number[];
@@ -11334,31 +11334,31 @@ export declare function rowsInWindow<Data>(data: Data, range: TimeRange | undefi
 export declare function seriesNames(names?: readonly string[]): LineLayer;
 
 ### ./charts#shapeCellText
-declare function shapeCellText(cell: ShapeCell, column: ShapeTableColumn): string;
+export declare function shapeCellText(cell: ShapeCell, column: ShapeTableColumn): string;
 
 ### ./charts#shapeLinkHref
-declare function shapeLinkHref(value: unknown): string | undefined;
+export declare function shapeLinkHref(value: unknown): string | undefined;
 
 ### ./charts#shapeLinkOf
-declare function shapeLinkOf(value: unknown): ShapeLink | undefined;
+export declare function shapeLinkOf(value: unknown): ShapeLink | undefined;
 
 ### ./charts#shapeTableGaps
-declare function shapeTableGaps(shapes: readonly ShapeRecord[]): readonly string[];
+export declare function shapeTableGaps(shapes: readonly ShapeRecord[]): readonly string[];
 
 ### ./charts#shapeTableRows
-declare function shapeTableRows(part: ShapeTablePart, order?: ShapeTableOrder, text?: (cell: ShapeCell, column: ShapeTableColumn) => string): readonly number[];
+export declare function shapeTableRows(part: ShapeTablePart, order?: ShapeTableOrder, text?: (cell: ShapeCell, column: ShapeTableColumn) => string): readonly number[];
 
 ### ./charts#shapeTimes
 export declare const shapeTimes: (shape: string) => RowTimes | undefined;
 
 ### ./charts#signalLevel
-declare const signalLevel: (signal: Pick<WaveSignal, "points" | "limit">) => WaveLevel;
+export declare const signalLevel: (signal: Pick<WaveSignal, "points" | "limit">) => WaveLevel;
 
 ### ./charts#spanCounts
 export declare function spanCounts(data: SpanRows): LineData;
 
 ### ./charts#tableOf
-declare function tableOf(shape: string, data: unknown, known?: ShapeTableSpec | undefined): ShapeTable;
+export declare function tableOf(shape: string, data: unknown, known?: ShapeTableSpec | undefined): ShapeTable;
 
 ### ./charts#tickBack
 export declare function tickBack<S>(process: TickProcess<S>, place: TickPlace<S>): TickPlace<S>;
@@ -11370,22 +11370,22 @@ export declare function tickForward<S>(process: TickProcess<S>, place: TickPlace
 export declare function tickStart<S>(process: TickProcess<S>): TickPlace<S>;
 
 ### ./charts#tickStep
-declare function tickStep(span: number, count: number): number;
+export declare function tickStep(span: number, count: number): number;
 
 ### ./charts#tightAxis
-declare function tightAxis(low: number, high: number, count?: number): ChartAxis;
+export declare function tightAxis(low: number, high: number, count?: number): ChartAxis;
 
 ### ./charts#timeAxis
-declare function timeAxis(low: number, high: number, count?: number): TimeAxis;
+export declare function timeAxis(low: number, high: number, count?: number): TimeAxis;
 
 ### ./charts#timeMarks
 export declare function timeMarks(marks: readonly LineTimeMark[], options?: TimeMarksOptions): LineLayer;
 
 ### ./charts#timeTexts
-declare function timeTexts(times: readonly number[]): (time: number) => string;
+export declare function timeTexts(times: readonly number[]): (time: number) => string;
 
 ### ./charts#timeTicks
-declare function timeTicks(unit: TimeUnit): (time: number) => string;
+export declare function timeTicks(unit: TimeUnit): (time: number) => string;
 
 ### ./charts#timelineGrip
 export declare function timelineGrip(picture: TimelinePicture, range: TimeRange | undefined, x: number, reach: number): TimelineGrip;
@@ -11406,55 +11406,55 @@ export declare function timelineTime(picture: TimelinePicture, x: number): numbe
 export declare const timelineX: (picture: TimelinePicture, time: number) => number;
 
 ### ./charts#usedLimits
-declare function usedLimits(limits: AxisLimits | undefined, low: number, high: number, part: string, floor?: number): UsedLimits;
+export declare function usedLimits(limits: AxisLimits | undefined, low: number, high: number, part: string, floor?: number): UsedLimits;
 
 ### ./charts#valueText
-declare function valueText(axis: ChartAxis, value: number): string;
+export declare function valueText(axis: ChartAxis, value: number): string;
 
 ### ./charts#waveAt
-declare function waveAt(points: readonly WavePoint[], time: number): number | undefined;
+export declare function waveAt(points: readonly WavePoint[], time: number): number | undefined;
 
 ### ./charts#waveLevel
-declare function waveLevel(value: number | undefined, limit: WaveLimit | undefined): WaveLevel;
+export declare function waveLevel(value: number | undefined, limit: WaveLimit | undefined): WaveLevel;
 
 ### ./charts#waveParts
 export declare function waveParts(picture: WavePicture, { width, pad }: Pick<WaveBox, "width" | "pad">): readonly DomTree[];
 
 ### ./charts#wavePicture
-declare function wavePicture(signal: Pick<WaveSignal, "points" | "limit" | "zero" | "top">, box: WaveBox, span?: WaveSpan): WavePicture;
+export declare function wavePicture(signal: Pick<WaveSignal, "points" | "limit" | "zero" | "top">, box: WaveBox, span?: WaveSpan): WavePicture;
 
 ### ./charts#waveText
-declare function waveText(texts: WaveTexts, words?: WavesWords): string;
+export declare function waveText(texts: WaveTexts, words?: WavesWords): string;
 
 ### ./charts#waveTree
 export declare function waveTree(signal: WaveSignal, options: WaveTreeOptions): DomTree;
 
 ### ./charts#waveValueText
-declare const waveValueText: WaveFormat;
+export declare const waveValueText: WaveFormat;
 
 ### ./charts#wavesOrder
-declare function wavesOrder(signals: readonly Pick<WaveSignal, "points" | "limit">[]): readonly number[];
+export declare function wavesOrder(signals: readonly Pick<WaveSignal, "points" | "limit">[]): readonly number[];
 
 ### ./charts#wavesSpan
-declare function wavesSpan(data: Waves): WaveSpan;
+export declare function wavesSpan(data: Waves): WaveSpan;
 
 ### ./charts#wavesTable
-declare function wavesTable(data: Waves, format?: WaveFormat, words?: WavesWords): WavesTable;
+export declare function wavesTable(data: Waves, format?: WaveFormat, words?: WavesWords): WavesTable;
 
 ### ./charts#wavesText
-declare function wavesText(data: Waves, format?: WaveFormat, words?: WavesWords): string;
+export declare function wavesText(data: Waves, format?: WaveFormat, words?: WavesWords): string;
 
 ### ./charts#wavesTexts
-declare function wavesTexts(data: Waves, format?: WaveFormat, words?: WavesWords): readonly WaveTexts[];
+export declare function wavesTexts(data: Waves, format?: WaveFormat, words?: WavesWords): readonly WaveTexts[];
 
 ### ./charts#wavesTimeText
-declare const wavesTimeText: (data: Waves) => ((time: number) => string);
+export declare const wavesTimeText: (data: Waves) => ((time: number) => string);
 
 ### ./charts#wavesTimes
-declare function wavesTimes(data: Waves): readonly number[];
+export declare function wavesTimes(data: Waves): readonly number[];
 
 ### ./charts#worstLevel
-declare const worstLevel: (levels: Iterable<WaveLevel>) => WaveLevel;
+export declare const worstLevel: (levels: Iterable<WaveLevel>) => WaveLevel;
 
 ### ./charts/bundle#AxisLimits
 interface AxisLimits {
@@ -16757,7 +16757,7 @@ export declare const GRAPH_ROUTES_NAME = "visuals-graph-corners";
 export declare function graphRoutes(): GraphRouter;
 
 ### ./charts/otel#STAGE_SCOPE
-declare const STAGE_SCOPE = "@mark1russell7/visuals/stage";
+export declare const STAGE_SCOPE = "@mark1russell7/visuals/stage";
 
 ### ./charts/otel#chartTelemetry
 export declare function chartTelemetry(): ChartTelemetry;
@@ -16793,20 +16793,20 @@ export declare function sheetReader(css: string, scheme: Scheme, names?: Readonl
 export declare function sheetTokens(css: string, selector: string): ReadonlyMap<string, string>;
 
 ### ./dom#Attrs
-type Attrs = Readonly<Record<string, unknown>> | null | undefined;
+export type Attrs = Readonly<Record<string, unknown>> | null | undefined;
 
 ### ./dom#COMPONENT_ATTRIBUTE
-declare const COMPONENT_ATTRIBUTE = "data-component";
+export declare const COMPONENT_ATTRIBUTE = "data-component";
 
 ### ./dom#DomTree
-interface DomTree {
+export interface DomTree {
   readonly tag: string;
   readonly attrs: Readonly<Record<string, string>>;
   readonly kids: readonly (DomTree | string)[];
 }
 
 ### ./dom#Kid
-type Kid = Node | string | number | null | undefined | false | readonly Kid[];
+export type Kid = Node | string | number | null | undefined | false | readonly Kid[];
 
 ### ./dom#PRESS_MEASURE
 export declare const PRESS_MEASURE = "page.press.wait";
@@ -16815,10 +16815,10 @@ export declare const PRESS_MEASURE = "page.press.wait";
 type PageTheme = "light" | "dark";
 
 ### ./dom#SVG_NS
-declare const SVG_NS = "http://www.w3.org/2000/svg";
+export declare const SVG_NS = "http://www.w3.org/2000/svg";
 
 ### ./dom#SVG_TAGS
-declare const SVG_TAGS: ReadonlySet<string>;
+export declare const SVG_TAGS: ReadonlySet<string>;
 
 ### ./dom#THEME_KEY
 export declare const THEME_KEY = "theme";
@@ -16832,31 +16832,31 @@ interface ThemeButtonOptions {
 }
 
 ### ./dom#append
-declare function append(node: ParentNode, kids: readonly Kid[]): void;
+export declare function append(node: ParentNode, kids: readonly Kid[]): void;
 
 ### ./dom#attrText
-declare function attrText(name: string, value: unknown): string | null;
+export declare function attrText(name: string, value: unknown): string | null;
 
 ### ./dom#el
-declare function el(tag: string, attrs?: Attrs, ...kids: Kid[]): Element;
+export declare function el(tag: string, attrs?: Attrs, ...kids: Kid[]): Element;
 
 ### ./dom#h
-declare function h(tag: string, attrs?: Attrs, ...kids: Kid[]): HTMLElement;
+export declare function h(tag: string, attrs?: Attrs, ...kids: Kid[]): HTMLElement;
 
 ### ./dom#isDarkPage
 export declare function isDarkPage(page?: Document): boolean;
 
 ### ./dom#mounted
-declare function mounted<E extends Element | null>(id: string, root: E): E;
+export declare function mounted<E extends Element | null>(id: string, root: E): E;
 
 ### ./dom#pressReady
 export declare function pressReady(button: HTMLElement): boolean;
 
 ### ./dom#s
-declare function s(tag: string, attrs?: Attrs, ...kids: Kid[]): SVGElement;
+export declare function s(tag: string, attrs?: Attrs, ...kids: Kid[]): SVGElement;
 
 ### ./dom#setAttrs
-declare function setAttrs(node: Element, attrs: Attrs): void;
+export declare function setAttrs(node: Element, attrs: Attrs): void;
 
 ### ./dom#themeButton
 export declare function themeButton(options?: ThemeButtonOptions): HTMLElement;
@@ -16865,7 +16865,7 @@ export declare function themeButton(options?: ThemeButtonOptions): HTMLElement;
 export declare function treeMarkup(tree: DomTree | string, inPicture?: boolean): string;
 
 ### ./dom#treeNode
-declare function treeNode(tree: DomTree | string, tagOf?: (tag: string) => string, inPicture?: boolean): Node;
+export declare function treeNode(tree: DomTree | string, tagOf?: (tag: string) => string, inPicture?: boolean): Node;
 
 ### ./dom#watchTheme
 export declare function watchTheme(page: Document, run: () => void): () => void;
@@ -16874,7 +16874,7 @@ export declare function watchTheme(page: Document, run: () => void): () => void;
 export declare function whenNear(element: Element, start: () => void, signal?: AbortSignal): void;
 
 ### ./edge-tower#EdgeRun
-interface EdgeRun {
+export interface EdgeRun {
   readonly id: string;
   readonly from: number;
   readonly to: number;
@@ -16883,7 +16883,7 @@ interface EdgeRun {
 }
 
 ### ./edge-tower#EdgeTower
-interface EdgeTower {
+export interface EdgeTower {
   readonly radius: number;
   readonly height: number;
   readonly floors: number;
@@ -16893,7 +16893,7 @@ interface EdgeTower {
 }
 
 ### ./edge-tower#FloorBox
-interface FloorBox {
+export interface FloorBox {
   readonly x: number;
   readonly z: number;
   readonly width: number;
@@ -16901,18 +16901,18 @@ interface FloorBox {
 }
 
 ### ./edge-tower#PlacedPlace
-interface PlacedPlace extends TowerPlace, FloorBox {
+export interface PlacedPlace extends TowerPlace, FloorBox {
   readonly height: number;
 }
 
 ### ./edge-tower#PlacedRun
-interface PlacedRun extends EdgeRun, FloorBox {
+export interface PlacedRun extends EdgeRun, FloorBox {
   readonly before: readonly Point3[];
   readonly after: readonly Point3[];
 }
 
 ### ./edge-tower#RunEdge
-interface RunEdge {
+export interface RunEdge {
   readonly index: number;
   readonly id: GraphKey;
   readonly label: string;
@@ -16924,19 +16924,19 @@ interface RunEdge {
 }
 
 ### ./edge-tower#TOWER_ANGLES
-declare const TOWER_ANGLES: ViewAngles;
+export declare const TOWER_ANGLES: ViewAngles;
 
 ### ./edge-tower#TOWER_FAULT_CODES
-declare const TOWER_FAULT_CODES: readonly ["duplicate", "end", "color", "inside", "limit", "layout"];
+export declare const TOWER_FAULT_CODES: readonly ["duplicate", "end", "color", "inside", "limit", "layout"];
 
 ### ./edge-tower#TOWER_LIMIT
-declare const TOWER_LIMIT = 200;
+export declare const TOWER_LIMIT = 200;
 
 ### ./edge-tower#TOWER_PLACE_LIMIT
 export declare const TOWER_PLACE_LIMIT = 400;
 
 ### ./edge-tower#TowerColors
-interface TowerColors {
+export interface TowerColors {
   readonly glass: string;
   readonly frame: string;
   readonly place: string;
@@ -16945,13 +16945,13 @@ interface TowerColors {
 }
 
 ### ./edge-tower#TowerData
-interface TowerData {
+export interface TowerData {
   readonly nodes: readonly TowerNode[];
   readonly edges: readonly TowerEdge[];
 }
 
 ### ./edge-tower#TowerEdge
-interface TowerEdge {
+export interface TowerEdge {
   readonly id: GraphKey;
   readonly source: GraphKey;
   readonly target: GraphKey;
@@ -16960,53 +16960,53 @@ interface TowerEdge {
 }
 
 ### ./edge-tower#TowerFault
-interface TowerFault {
+export interface TowerFault {
   readonly code: (typeof TOWER_FAULT_CODES)[number];
   readonly part: string;
   readonly message: string;
 }
 
 ### ./edge-tower#TowerNode
-interface TowerNode {
+export interface TowerNode {
   readonly id: GraphKey;
   readonly label?: string | null | undefined;
   readonly group?: string | null | undefined;
 }
 
 ### ./edge-tower#TowerPane
-interface TowerPane {
+export interface TowerPane {
   readonly x: number;
   readonly z: number;
   readonly width: number;
 }
 
 ### ./edge-tower#TowerPlace
-interface TowerPlace {
+export interface TowerPlace {
   readonly id: string;
   readonly label: string;
   readonly nodes: number;
 }
 
 ### ./edge-tower#TowerScene
-interface TowerScene {
+export interface TowerScene {
   readonly places: readonly PlacedPlace[];
   readonly runs: readonly PlacedRun[];
 }
 
 ### ./edge-tower#TowerStill
-interface TowerStill {
+export interface TowerStill {
   readonly svg: string;
   readonly viewBox: readonly [number, number, number, number];
 }
 
 ### ./edge-tower#TowerTable
-interface TowerTable {
+export interface TowerTable {
   readonly head: readonly string[];
   readonly rows: readonly (readonly string[])[];
 }
 
 ### ./edge-tower#TowerWindow
-interface TowerWindow {
+export interface TowerWindow {
   readonly id: GraphKey;
   readonly floor: number;
   readonly column: number;
@@ -17018,21 +17018,21 @@ interface TowerWindow {
 }
 
 ### ./edge-tower#compareKeys
-declare function compareKeys(a: GraphKey, b: GraphKey): number;
+export declare function compareKeys(a: GraphKey, b: GraphKey): number;
 
 ### ./edge-tower#drawTowers
-declare function drawTowers(scene: TowerScene, colors: TowerColors, open?: ReadonlySet<string>): TowerStill;
+export declare function drawTowers(scene: TowerScene, colors: TowerColors, open?: ReadonlySet<string>): TowerStill;
 
 ### ./edge-tower#edgeText
-declare const edgeText: ({ label, source, target }: Pick<RunEdge, "label" | "source" | "target">) => string;
+export declare const edgeText: ({ label, source, target }: Pick<RunEdge, "label" | "source" | "target">) => string;
 
 ### ./edge-tower#runText
-declare const runText: (scene: {
+export declare const runText: (scene: {
   readonly places: readonly TowerPlace[];
 }, { edges, from, to }: Pick<EdgeRun, "edges" | "from" | "to">) => string;
 
 ### ./edge-tower#towerOf
-declare function towerOf(ids: readonly GraphKey[]): EdgeTower;
+export declare function towerOf(ids: readonly GraphKey[]): EdgeTower;
 
 ### ./edge-tower#towerSceneOf
 export declare function towerSceneOf(data: TowerData): {
@@ -17041,13 +17041,13 @@ export declare function towerSceneOf(data: TowerData): {
 };
 
 ### ./edge-tower#towerTable
-declare const towerTable: (scene: {
+export declare const towerTable: (scene: {
   readonly places: readonly TowerPlace[];
   readonly runs: readonly EdgeRun[];
 }) => TowerTable;
 
 ### ./edge-tower#towerText
-declare function towerText(scene: {
+export declare function towerText(scene: {
   readonly places: readonly TowerPlace[];
   readonly runs: readonly EdgeRun[];
 }): string;
@@ -17244,13 +17244,13 @@ export declare function placeFloorPanel(mark: Rect, size: {
 }, options?: FloorPlaceOptions): FloorPlace;
 
 ### ./globe#GLOBE_POLAR
-declare const GLOBE_POLAR: {
+export declare const GLOBE_POLAR: {
   readonly min: number;
   readonly max: number;
 };
 
 ### ./globe#GlobeArea
-interface GlobeArea<P> {
+export interface GlobeArea<P> {
   readonly record: string;
   readonly region: Region;
   readonly kind: string;
@@ -17265,7 +17265,7 @@ interface GlobeContent<P> extends StageContent<P, GlobeTheme> {
 }
 
 ### ./globe#GlobeOptions
-interface GlobeOptions<P> {
+export interface GlobeOptions<P> {
   readonly areas?: readonly GlobeArea<P>[] | undefined;
   readonly points?: readonly GlobePoint<P>[] | undefined;
   readonly radius?: number | undefined;
@@ -17280,7 +17280,7 @@ interface GlobeOptions<P> {
 }
 
 ### ./globe#GlobePoint
-interface GlobePoint<P> {
+export interface GlobePoint<P> {
   readonly record: string;
   readonly place: LatLon;
   readonly kind: string;
@@ -17290,7 +17290,7 @@ interface GlobePoint<P> {
 }
 
 ### ./globe#GlobeStyle
-interface GlobeStyle {
+export interface GlobeStyle {
   readonly fill?: string | undefined;
   readonly opacity?: number | undefined;
   readonly line?: string | undefined;
@@ -17298,7 +17298,7 @@ interface GlobeStyle {
 }
 
 ### ./globe#GlobeTheme
-interface GlobeTheme extends StageTheme {
+export interface GlobeTheme extends StageTheme {
   readonly ball: string;
   readonly grid: string;
   readonly shade: string;
@@ -17321,31 +17321,31 @@ interface RegionSurface {
 export declare function createGlobe<P>(options?: GlobeOptions<P>): GlobeContent<P>;
 
 ### ./globe#globeAngles
-declare function globeAngles(place: LatLon): ViewAngles;
+export declare function globeAngles(place: LatLon): ViewAngles;
 
 ### ./globe#globeExtent
-declare function globeExtent(radius?: number, nearest?: number): StageExtent;
+export declare function globeExtent(radius?: number, nearest?: number): StageExtent;
 
 ### ./globe#globePlace
-declare function globePlace(point: Point3): LatLon | undefined;
+export declare function globePlace(point: Point3): LatLon | undefined;
 
 ### ./globe#globePoint
-declare function globePoint(place: LatLon, radius?: number): Point3;
+export declare function globePoint(place: LatLon, radius?: number): Point3;
 
 ### ./globe#globeView
-declare function globeView(place: LatLon, degrees?: number, margin?: number): StageView;
+export declare function globeView(place: LatLon, degrees?: number, margin?: number): StageView;
 
 ### ./globe#gridLines
 export declare function gridLines(spacing: number, step: number): Float64Array[];
 
 ### ./globe#inSight
-declare function inSight(point: Point3, eye: Point3, radius: number): boolean;
+export declare function inSight(point: Point3, eye: Point3, radius: number): boolean;
 
 ### ./globe#pointRadius
 export declare function pointRadius(size: number): number;
 
 ### ./globe#rayBall
-declare function rayBall(origin: Point3, direction: Point3, radius: number): Point3 | undefined;
+export declare function rayBall(origin: Point3, direction: Point3, radius: number): Point3 | undefined;
 
 ### ./globe#regionEdges
 export declare function regionEdges(region: Region, step: number): Float64Array[];
@@ -17354,7 +17354,7 @@ export declare function regionEdges(region: Region, step: number): Float64Array[
 export declare function regionSurface(region: Region, step: number, maxCorners?: number): RegionSurface;
 
 ### ./globe#regionView
-declare function regionView(regions: readonly Region[], margin?: number): StageView;
+export declare function regionView(regions: readonly Region[], margin?: number): StageView;
 
 ### ./globe#surfaceSag
 export declare function surfaceSag(step: number): number;
@@ -17431,10 +17431,10 @@ export declare function gltfObjects(objects: readonly Object3D[], name?: string)
 export declare function sceneGltf(objects: readonly Object3D[], options?: GltfOptions): Promise<GltfFile>;
 
 ### ./graph#ARROW_SPREAD
-declare const ARROW_SPREAD = .45;
+export declare const ARROW_SPREAD = .45;
 
 ### ./graph#AimFrame
-interface AimFrame {
+export interface AimFrame {
   readonly bounds: Rect;
   readonly area: Rect;
   readonly view: PictureView;
@@ -17442,15 +17442,15 @@ interface AimFrame {
 }
 
 ### ./graph#AimRectsOptions
-interface AimRectsOptions extends FrameOptions {
+export interface AimRectsOptions extends FrameOptions {
   readonly cover?: readonly Rect[] | undefined;
 }
 
 ### ./graph#BAR_HEIGHT
-declare const BAR_HEIGHT = .42;
+export declare const BAR_HEIGHT = .42;
 
 ### ./graph#BoxImage
-interface BoxImage {
+export interface BoxImage {
   readonly src: string;
   readonly x: number;
   readonly y: number;
@@ -17464,7 +17464,7 @@ interface BoxImage {
 }
 
 ### ./graph#BoxLook
-interface BoxLook {
+export interface BoxLook {
   readonly fill?: string | undefined;
   readonly stroke?: string | undefined;
   readonly width?: number | undefined;
@@ -17477,7 +17477,7 @@ interface BoxLook {
 }
 
 ### ./graph#BoxMark
-interface BoxMark {
+export interface BoxMark {
   readonly shape: "dot" | "ring";
   readonly x: number;
   readonly y: number;
@@ -17487,44 +17487,44 @@ interface BoxMark {
 }
 
 ### ./graph#BoxRing
-interface BoxRing {
+export interface BoxRing {
   readonly color: string;
   readonly width: number;
   readonly gap: number;
 }
 
 ### ./graph#CAMERA_ATTRIBUTES
-declare const CAMERA_ATTRIBUTES: {
+export declare const CAMERA_ATTRIBUTES: {
   readonly gesture: "visuals.camera.gesture";
   readonly end: "visuals.camera.drag.end";
   readonly error: "error.type";
 };
 
 ### ./graph#CAMERA_METRICS
-declare const CAMERA_METRICS: {
+export declare const CAMERA_METRICS: {
   readonly steps: "visuals.camera.steps";
   readonly drags: "visuals.camera.drags";
 };
 
 ### ./graph#CAMERA_SCOPE
-declare const CAMERA_SCOPE = "@mark1russell7/visuals/graph";
+export declare const CAMERA_SCOPE = "@mark1russell7/visuals/graph";
 
 ### ./graph#COVER_GAIN
-declare const COVER_GAIN = .01;
+export declare const COVER_GAIN = .01;
 
 ### ./graph#CURRENT_STEP
 export declare const CURRENT_STEP = 50;
 
 ### ./graph#CameraGesture
-type CameraGesture = "pan" | "zoom" | "pinch" | "drag" | "scroll" | "reset";
+export type CameraGesture = "pan" | "zoom" | "pinch" | "drag" | "scroll" | "reset";
 
 ### ./graph#CameraTelemetry
-interface CameraTelemetry {
+export interface CameraTelemetry {
   readonly meter?: ChartMeter | undefined;
 }
 
 ### ./graph#CanvasNavigationOptions
-interface CanvasNavigationOptions {
+export interface CanvasNavigationOptions {
   readonly view: () => PictureView;
   readonly setView: (view: PictureView) => void;
   readonly limits?: ZoomLimits | undefined;
@@ -17539,13 +17539,13 @@ interface CanvasNavigationOptions {
 }
 
 ### ./graph#DARK_PICTURE_THEME
-declare const DARK_PICTURE_THEME: PictureTheme;
+export declare const DARK_PICTURE_THEME: PictureTheme;
 
 ### ./graph#DOUBLE_CLICK_ZOOM
-declare const DOUBLE_CLICK_ZOOM = 2;
+export declare const DOUBLE_CLICK_ZOOM = 2;
 
 ### ./graph#DragElementOptions
-interface DragElementOptions {
+export interface DragElementOptions {
   readonly drags: PictureDrags;
   readonly frame?: (() => DragFrame) | undefined;
   readonly onStart: () => void;
@@ -17555,45 +17555,45 @@ interface DragElementOptions {
 }
 
 ### ./graph#DragEnd
-type DragEnd = "release" | "cancel" | "removed" | "fault";
+export type DragEnd = "release" | "cancel" | "removed" | "fault";
 
 ### ./graph#DragFrame
-type DragFrame = "picture" | "screen";
+export type DragFrame = "picture" | "screen";
 
 ### ./graph#FIT_PADDING
-declare const FIT_PADDING = 24;
+export declare const FIT_PADDING = 24;
 
 ### ./graph#FOCUS_FADE
 export declare const FOCUS_FADE = .08;
 
 ### ./graph#FOCUS_OPACITY
-declare const FOCUS_OPACITY: Readonly<Record<FocusLevel, number>>;
+export declare const FOCUS_OPACITY: Readonly<Record<FocusLevel, number>>;
 
 ### ./graph#FREE_LABELS
-declare const FREE_LABELS = "labels";
+export declare const FREE_LABELS = "labels";
 
 ### ./graph#FitOptions
-interface FitOptions {
+export interface FitOptions {
   readonly padding?: number | undefined;
   readonly most?: number | undefined;
   readonly limits?: ZoomLimits | undefined;
 }
 
 ### ./graph#FocusLevel
-type FocusLevel = "all" | "in" | "beside" | "out";
+export type FocusLevel = "all" | "in" | "beside" | "out";
 
 ### ./graph#FocusOptions
-interface FocusOptions {
+export interface FocusOptions {
   readonly routes?: ((route: PictureRoute) => boolean) | undefined;
 }
 
 ### ./graph#FrameOptions
-interface FrameOptions extends FitOptions {
+export interface FrameOptions extends FitOptions {
   readonly least: number;
 }
 
 ### ./graph#HALO_WIDTH
-declare const HALO_WIDTH = .25;
+export declare const HALO_WIDTH = .25;
 
 ### ./graph#ImageSource
 type ImageSource = (src: string) => ReadyImage | undefined;
@@ -17616,7 +17616,7 @@ interface ImageStoreOptions {
 }
 
 ### ./graph#Insets
-interface Insets {
+export interface Insets {
   readonly top: number;
   readonly right: number;
   readonly bottom: number;
@@ -17624,22 +17624,22 @@ interface Insets {
 }
 
 ### ./graph#KEEP_IN_VIEW
-declare const KEEP_IN_VIEW = 64;
+export declare const KEEP_IN_VIEW = 64;
 
 ### ./graph#KEPT_GAP
-declare const KEPT_GAP = 4;
+export declare const KEPT_GAP = 4;
 
 ### ./graph#LIGHT_PICTURE_THEME
-declare const LIGHT_PICTURE_THEME: PictureTheme;
+export declare const LIGHT_PICTURE_THEME: PictureTheme;
 
 ### ./graph#LabelGlow
-interface LabelGlow {
+export interface LabelGlow {
   readonly color: string;
   readonly strength: number;
 }
 
 ### ./graph#LabelLeader
-interface LabelLeader {
+export interface LabelLeader {
   readonly color: string;
   readonly width?: number | undefined;
   readonly reach?: number | undefined;
@@ -17648,7 +17648,7 @@ interface LabelLeader {
 }
 
 ### ./graph#LabelLook
-interface LabelLook {
+export interface LabelLook {
   readonly color: string;
   readonly opacity?: number | undefined;
   readonly halo?: string | undefined;
@@ -17675,16 +17675,16 @@ interface LayoutPictureContent<T> extends PictureContent<PictureRecord, T> {
 export declare const MOST_IMAGES = 64;
 
 ### ./graph#MOST_KEPT_LINE
-declare const MOST_KEPT_LINE = 32;
+export declare const MOST_KEPT_LINE = 32;
 
 ### ./graph#NO_POINTERS
 export declare const NO_POINTERS: Pointers;
 
 ### ./graph#PICK_SLACK
-declare const PICK_SLACK = 5;
+export declare const PICK_SLACK = 5;
 
 ### ./graph#PaintImage
-interface PaintImage {
+export interface PaintImage {
   readonly src: string;
   readonly fit: "contain" | "cover";
   readonly alignX: number;
@@ -17692,7 +17692,7 @@ interface PaintImage {
 }
 
 ### ./graph#PaintOutline
-type PaintOutline = {
+export type PaintOutline = {
   readonly kind: "rect";
   readonly x: number;
   readonly y: number;
@@ -17714,7 +17714,7 @@ type PaintOutline = {
 };
 
 ### ./graph#PaintOutlined
-interface PaintOutlined {
+export interface PaintOutlined {
   readonly type: "shape";
   readonly outline: PaintOutline;
   readonly fill?: string | undefined;
@@ -17728,10 +17728,10 @@ interface PaintOutlined {
 }
 
 ### ./graph#PaintShape
-type PaintShape = PaintOutlined | PaintText;
+export type PaintShape = PaintOutlined | PaintText;
 
 ### ./graph#PaintState
-interface PaintState {
+export interface PaintState {
   readonly zoom: number;
   readonly highlight: (record: string) => Highlight;
   readonly focus?: PictureFocus | undefined;
@@ -17744,7 +17744,7 @@ interface PaintState {
 }
 
 ### ./graph#PaintText
-interface PaintText {
+export interface PaintText {
   readonly type: "text";
   readonly text: string;
   readonly x: number;
@@ -17762,7 +17762,7 @@ interface PaintText {
 }
 
 ### ./graph#PickAt
-interface PickAt {
+export interface PickAt {
   readonly point: Point;
   readonly screen: Point;
   readonly view: PictureView;
@@ -17776,10 +17776,10 @@ interface PickOptions {
 }
 
 ### ./graph#PictureAim
-type PictureAim = (frame: AimFrame) => PictureView;
+export type PictureAim = (frame: AimFrame) => PictureView;
 
 ### ./graph#PictureContent
-interface PictureContent<P, T> {
+export interface PictureContent<P, T> {
   readonly bounds: Rect;
   has(record: string): boolean;
   pick(at: PickAt): PicturePick<P> | undefined;
@@ -17796,14 +17796,14 @@ interface PictureContentOptions<T> {
 }
 
 ### ./graph#PictureDrag
-interface PictureDrag {
+export interface PictureDrag {
   readonly pointer: number;
   readonly frame: DragFrame;
   readonly start: Point;
 }
 
 ### ./graph#PictureDrags
-interface PictureDrags {
+export interface PictureDrags {
   start(pointer: number, at: Point, frame?: DragFrame): PictureDrag | undefined;
   delta(drag: PictureDrag, at: Point): Point;
   end(drag: PictureDrag): void;
@@ -17812,13 +17812,13 @@ interface PictureDrags {
 }
 
 ### ./graph#PictureFocus
-interface PictureFocus {
+export interface PictureFocus {
   readonly boxes: ReadonlySet<string>;
   readonly routes: ReadonlySet<string>;
 }
 
 ### ./graph#PictureFrame
-interface PictureFrame {
+export interface PictureFrame {
   readonly view: PictureView;
   readonly width: number;
   readonly height: number;
@@ -17831,7 +17831,7 @@ interface PictureFrame {
 }
 
 ### ./graph#PictureIndex
-interface PictureIndex {
+export interface PictureIndex {
   readonly picture: LayoutPicture;
   readonly boxes: ReadonlyMap<string, PictureBox>;
   readonly routes: ReadonlyMap<string, PictureRoute>;
@@ -17859,14 +17859,14 @@ interface PictureKeyOptions {
 }
 
 ### ./graph#PictureLooks
-interface PictureLooks<T> {
+export interface PictureLooks<T> {
   box(box: PictureBox, state: RecordState, theme: T): BoxLook | undefined;
   route(route: PictureRoute, state: RecordState, theme: T): RouteLook | undefined;
   label(label: PictureLabel, state: RecordState, theme: T, of: PictureRecord | undefined): LabelLook | undefined;
 }
 
 ### ./graph#PictureMove
-interface PictureMove {
+export interface PictureMove {
   readonly from: PictureView;
   readonly to: PictureView;
   readonly start: number;
@@ -17874,19 +17874,19 @@ interface PictureMove {
 }
 
 ### ./graph#PictureMoveStep
-interface PictureMoveStep {
+export interface PictureMoveStep {
   readonly view: PictureView;
   readonly done: boolean;
 }
 
 ### ./graph#PicturePick
-interface PicturePick<P> {
+export interface PicturePick<P> {
   readonly record: string;
   readonly value: P;
 }
 
 ### ./graph#PictureRecord
-type PictureRecord = {
+export type PictureRecord = {
   readonly type: "box";
   readonly id: string;
   readonly box: PictureBox;
@@ -17897,7 +17897,7 @@ type PictureRecord = {
 };
 
 ### ./graph#PictureStage
-interface PictureStage<P, T> {
+export interface PictureStage<P, T> {
   readonly canvas: HTMLCanvasElement;
   setContent(content: PictureContent<P, T>): void;
   setTheme(theme: T): void;
@@ -17914,7 +17914,7 @@ interface PictureStage<P, T> {
 }
 
 ### ./graph#PictureStageOptions
-interface PictureStageOptions<P, T> {
+export interface PictureStageOptions<P, T> {
   readonly content: PictureContent<P, T>;
   readonly theme: T;
   readonly label: string;
@@ -17931,7 +17931,7 @@ interface PictureStageOptions<P, T> {
 }
 
 ### ./graph#PictureTheme
-interface PictureTheme {
+export interface PictureTheme {
   readonly box: string;
   readonly boxLine: string;
   readonly container: string;
@@ -17944,14 +17944,14 @@ interface PictureTheme {
 }
 
 ### ./graph#PictureView
-interface PictureView {
+export interface PictureView {
   readonly x: number;
   readonly y: number;
   readonly k: number;
 }
 
 ### ./graph#PlainLookOptions
-interface PlainLookOptions {
+export interface PlainLookOptions {
   readonly radius?: number | undefined;
   readonly end?: RouteEnd | undefined;
   readonly keepNames?: boolean | undefined;
@@ -17964,7 +17964,7 @@ interface PointerMoveResult {
 }
 
 ### ./graph#PointerPair
-type PointerPair = readonly [Point, Point];
+export type PointerPair = readonly [Point, Point];
 
 ### ./graph#PointerUpResult
 interface PointerUpResult {
@@ -17988,7 +17988,7 @@ interface ReadyImage {
 }
 
 ### ./graph#RecordState
-interface RecordState {
+export interface RecordState {
   readonly highlight: Highlight;
   readonly focus: FocusLevel;
   readonly zoom: number;
@@ -17996,30 +17996,30 @@ interface RecordState {
 }
 
 ### ./graph#RevealOptions
-interface RevealOptions extends FrameOptions {
+export interface RevealOptions extends FrameOptions {
   readonly margin?: number | undefined;
 }
 
 ### ./graph#RouteCurrent
-interface RouteCurrent {
+export interface RouteCurrent {
   readonly color: string;
   readonly width: number;
 }
 
 ### ./graph#RouteEnd
-interface RouteEnd {
+export interface RouteEnd {
   readonly shape: "arrow" | "dot";
   readonly size: number;
 }
 
 ### ./graph#RouteLine
-interface RouteLine {
+export interface RouteLine {
   readonly bounds: Rect;
   readonly points: readonly Point[];
 }
 
 ### ./graph#RouteLook
-interface RouteLook {
+export interface RouteLook {
   readonly stroke: string;
   readonly width?: number | undefined;
   readonly dash?: readonly number[] | undefined;
@@ -18031,26 +18031,26 @@ interface RouteLook {
 }
 
 ### ./graph#RouteTube
-interface RouteTube {
+export interface RouteTube {
   readonly strength: number;
   readonly core?: string | undefined;
   readonly halos?: number | undefined;
 }
 
 ### ./graph#SMALLEST_AREA
-declare const SMALLEST_AREA = 80;
+export declare const SMALLEST_AREA = 80;
 
 ### ./graph#SMALLEST_BAR_LINE
-declare const SMALLEST_BAR_LINE = 2.5;
+export declare const SMALLEST_BAR_LINE = 2.5;
 
 ### ./graph#SMALLEST_GLOW_LINE
-declare const SMALLEST_GLOW_LINE = 16;
+export declare const SMALLEST_GLOW_LINE = 16;
 
 ### ./graph#SMALLEST_NAMED_BOX
-declare const SMALLEST_NAMED_BOX = 48;
+export declare const SMALLEST_NAMED_BOX = 48;
 
 ### ./graph#SMALLEST_TEXT_LINE
-declare const SMALLEST_TEXT_LINE = 11;
+export declare const SMALLEST_TEXT_LINE = 11;
 
 ### ./graph#SetPictureOptions
 interface SetPictureOptions {
@@ -18061,61 +18061,61 @@ interface SetPictureOptions {
 export declare const TOUCH_CLICK_DISTANCE = 10;
 
 ### ./graph#TOUCH_PICK_SLACK
-declare const TOUCH_PICK_SLACK = 12;
+export declare const TOUCH_PICK_SLACK = 12;
 
 ### ./graph#UNIT_VIEW
-declare const UNIT_VIEW: PictureView;
+export declare const UNIT_VIEW: PictureView;
 
 ### ./graph#VIEW_MARGIN
-declare const VIEW_MARGIN = 24;
+export declare const VIEW_MARGIN = 24;
 
 ### ./graph#WHEEL_LINE
-declare const WHEEL_LINE = 16;
+export declare const WHEEL_LINE = 16;
 
 ### ./graph#WHEEL_PINCH
-declare const WHEEL_PINCH = 10;
+export declare const WHEEL_PINCH = 10;
 
 ### ./graph#WHEEL_SPEED
-declare const WHEEL_SPEED = .0015;
+export declare const WHEEL_SPEED = .0015;
 
 ### ./graph#ZOOM_LIMITS
-declare const ZOOM_LIMITS: ZoomLimits;
+export declare const ZOOM_LIMITS: ZoomLimits;
 
 ### ./graph#ZoomLimits
-interface ZoomLimits {
+export interface ZoomLimits {
   readonly min: number;
   readonly max: number;
 }
 
 ### ./graph#aimAll
-declare function aimAll(options?: FitOptions): PictureAim;
+export declare function aimAll(options?: FitOptions): PictureAim;
 
 ### ./graph#aimLive
-declare function aimLive(make: () => PictureAim | undefined): PictureAim;
+export declare function aimLive(make: () => PictureAim | undefined): PictureAim;
 
 ### ./graph#aimRects
-declare function aimRects(rects: readonly Rect[], options: AimRectsOptions): PictureAim;
+export declare function aimRects(rects: readonly Rect[], options: AimRectsOptions): PictureAim;
 
 ### ./graph#aimReveal
-declare function aimReveal(rects: readonly Rect[], options: RevealOptions): PictureAim;
+export declare function aimReveal(rects: readonly Rect[], options: RevealOptions): PictureAim;
 
 ### ./graph#boxDistance
 export declare function boxDistance(box: PictureBox, point: Point): number;
 
 ### ./graph#boxFocus
-declare function boxFocus(focus: PictureFocus | undefined, box: PictureBox): FocusLevel;
+export declare function boxFocus(focus: PictureFocus | undefined, box: PictureBox): FocusLevel;
 
 ### ./graph#boxState
-declare function boxState(index: PictureIndex, box: PictureBox, state: PaintState): RecordState;
+export declare function boxState(index: PictureIndex, box: PictureBox, state: PaintState): RecordState;
 
 ### ./graph#clampZoom
-declare function clampZoom(k: number, limits?: ZoomLimits): number;
+export declare function clampZoom(k: number, limits?: ZoomLimits): number;
 
 ### ./graph#coverArea
-declare function coverArea(view: PictureView, keep: Rect, rects: readonly Rect[], area: Rect, margin?: number): PictureView;
+export declare function coverArea(view: PictureView, keep: Rect, rects: readonly Rect[], area: Rect, margin?: number): PictureView;
 
 ### ./graph#createDrags
-declare function createDrags(view: () => PictureView): PictureDrags;
+export declare function createDrags(view: () => PictureView): PictureDrags;
 
 ### ./graph#createImageStore
 export declare function createImageStore(options?: ImageStoreOptions): ImageStore;
@@ -18124,25 +18124,25 @@ export declare function createImageStore(options?: ImageStoreOptions): ImageStor
 export declare function createPictureContent<T>(picture: LayoutPicture, options: PictureContentOptions<T>): LayoutPictureContent<T>;
 
 ### ./graph#createPictureStage
-declare function createPictureStage<P, T>(container: HTMLElement, options: PictureStageOptions<P, T>): PictureStage<P, T> | undefined;
+export declare function createPictureStage<P, T>(container: HTMLElement, options: PictureStageOptions<P, T>): PictureStage<P, T> | undefined;
 
 ### ./graph#dragElement
-declare function dragElement(element: HTMLElement, options: DragElementOptions): () => void;
+export declare function dragElement(element: HTMLElement, options: DragElementOptions): () => void;
 
 ### ./graph#drawShapes
 export declare function drawShapes(context: CanvasRenderingContext2D, shapes: readonly PaintShape[], view: PictureView, images?: ImageSource): void;
 
 ### ./graph#fitRect
-declare function fitRect(rect: Rect, area: Rect, options?: FitOptions): PictureView;
+export declare function fitRect(rect: Rect, area: Rect, options?: FitOptions): PictureView;
 
 ### ./graph#focusOf
-declare function focusOf(index: PictureIndex, seeds: Iterable<string>, options?: FocusOptions): PictureFocus | undefined;
+export declare function focusOf(index: PictureIndex, seeds: Iterable<string>, options?: FocusOptions): PictureFocus | undefined;
 
 ### ./graph#frameRects
-declare function frameRects(rects: readonly Rect[], area: Rect, options: FrameOptions): PictureView | undefined;
+export declare function frameRects(rects: readonly Rect[], area: Rect, options: FrameOptions): PictureView | undefined;
 
 ### ./graph#freeArea
-declare function freeArea(size: {
+export declare function freeArea(size: {
   readonly width: number;
   readonly height: number;
 }, insets?: Partial<Insets>): Rect;
@@ -18151,25 +18151,25 @@ declare function freeArea(size: {
 export declare function imageRect(area: Rect, width: number, height: number, image: Pick<PaintImage, "fit" | "alignX" | "alignY">): Rect;
 
 ### ./graph#indexPicture
-declare function indexPicture(picture: LayoutPicture): PictureIndex;
+export declare function indexPicture(picture: LayoutPicture): PictureIndex;
 
 ### ./graph#keepRect
-declare function keepRect(view: PictureView, rect: Rect, area: Rect, least?: number): PictureView;
+export declare function keepRect(view: PictureView, rect: Rect, area: Rect, least?: number): PictureView;
 
 ### ./graph#loadImage
 export declare function loadImage(src: string): Promise<ReadyImage>;
 
 ### ./graph#lookUnit
-declare function lookUnit(zoom: number): number;
+export declare function lookUnit(zoom: number): number;
 
 ### ./graph#navigateCanvas
-declare function navigateCanvas(options: CanvasNavigationOptions): () => void;
+export declare function navigateCanvas(options: CanvasNavigationOptions): () => void;
 
 ### ./graph#paintPicture
-declare function paintPicture<T>(index: PictureIndex, looks: PictureLooks<T>, theme: T, state: PaintState): PaintShape[];
+export declare function paintPicture<T>(index: PictureIndex, looks: PictureLooks<T>, theme: T, state: PaintState): PaintShape[];
 
 ### ./graph#panView
-declare function panView(view: PictureView, dx: number, dy: number, most?: number): PictureView;
+export declare function panView(view: PictureView, dx: number, dy: number, most?: number): PictureView;
 
 ### ./graph#pickRecord
 export declare function pickRecord(index: PictureIndex, point: Point, options?: PickOptions): PictureRecord | undefined;
@@ -18178,13 +18178,13 @@ export declare function pickRecord(index: PictureIndex, point: Point, options?: 
 export declare function pictureKeyAction(key: string, now: PictureView, area: Rect, options: PictureKeyOptions): PictureKeyAction | undefined;
 
 ### ./graph#pictureMoveAt
-declare function pictureMoveAt(move: PictureMove, now: number): PictureMoveStep;
+export declare function pictureMoveAt(move: PictureMove, now: number): PictureMoveStep;
 
 ### ./graph#pinchView
-declare function pinchView(view: PictureView, before: PointerPair, after: PointerPair, limits?: ZoomLimits, most?: number): PictureView;
+export declare function pinchView(view: PictureView, before: PointerPair, after: PointerPair, limits?: ZoomLimits, most?: number): PictureView;
 
 ### ./graph#plainLooks
-declare function plainLooks(options?: PlainLookOptions): PictureLooks<PictureTheme>;
+export declare function plainLooks(options?: PlainLookOptions): PictureLooks<PictureTheme>;
 
 ### ./graph#pointerCancel
 export declare function pointerCancel(pointers: Pointers, id: number): Pointers;
@@ -18199,52 +18199,52 @@ export declare function pointerMove(pointers: Pointers, id: number, at: Point, v
 export declare function pointerUp(pointers: Pointers, id: number, at: Point, limit?: number): PointerUpResult;
 
 ### ./graph#recordKey
-declare function recordKey(type: PictureRecord["type"], id: string): string;
+export declare function recordKey(type: PictureRecord["type"], id: string): string;
 
 ### ./graph#rectToScreen
-declare function rectToScreen(view: PictureView, rect: Rect): Rect;
+export declare function rectToScreen(view: PictureView, rect: Rect): Rect;
 
 ### ./graph#revealRects
-declare function revealRects(view: PictureView, rects: readonly Rect[], area: Rect, options: RevealOptions): PictureView;
+export declare function revealRects(view: PictureView, rects: readonly Rect[], area: Rect, options: RevealOptions): PictureView;
 
 ### ./graph#routeFocus
-declare function routeFocus(focus: PictureFocus | undefined, route: PictureRoute): FocusLevel;
+export declare function routeFocus(focus: PictureFocus | undefined, route: PictureRoute): FocusLevel;
 
 ### ./graph#routeLine
-declare function routeLine(route: PictureRoute): RouteLine | undefined;
+export declare function routeLine(route: PictureRoute): RouteLine | undefined;
 
 ### ./graph#routeState
-declare function routeState(route: PictureRoute, state: PaintState): RecordState;
+export declare function routeState(route: PictureRoute, state: PaintState): RecordState;
 
 ### ./graph#showsRect
-declare function showsRect(view: PictureView, rect: Rect, area: Rect, margin?: number): boolean;
+export declare function showsRect(view: PictureView, rect: Rect, area: Rect, margin?: number): boolean;
 
 ### ./graph#stackPictureContents
 export declare function stackPictureContents<P, T>(contents: readonly [PictureContent<P, T>, ...PictureContent<P, T>[]]): PictureContent<P, T>;
 
 ### ./graph#toPicture
-declare function toPicture(view: PictureView, screen: Point): Point;
+export declare function toPicture(view: PictureView, screen: Point): Point;
 
 ### ./graph#toScreen
-declare function toScreen(view: PictureView, point: Point): Point;
+export declare function toScreen(view: PictureView, point: Point): Point;
 
 ### ./graph#viewAt
-declare function viewAt(point: Point, at: Point, k: number): PictureView;
+export declare function viewAt(point: Point, at: Point, k: number): PictureView;
 
 ### ./graph#viewBetween
-declare function viewBetween(from: PictureView, to: PictureView, part: number): PictureView;
+export declare function viewBetween(from: PictureView, to: PictureView, part: number): PictureView;
 
 ### ./graph#viewTransform
-declare function viewTransform(view: PictureView): string;
+export declare function viewTransform(view: PictureView): string;
 
 ### ./graph#wheelFactor
-declare function wheelFactor(deltaY: number, deltaMode?: number, pinch?: boolean): number;
+export declare function wheelFactor(deltaY: number, deltaMode?: number, pinch?: boolean): number;
 
 ### ./graph#zoomLimitsFor
-declare function zoomLimitsFor(bounds: Rect, area: Rect, limits?: ZoomLimits, padding?: number): ZoomLimits;
+export declare function zoomLimitsFor(bounds: Rect, area: Rect, limits?: ZoomLimits, padding?: number): ZoomLimits;
 
 ### ./graph#zoomView
-declare function zoomView(view: PictureView, at: Point, factor: number, limits?: ZoomLimits): PictureView;
+export declare function zoomView(view: PictureView, at: Point, factor: number, limits?: ZoomLimits): PictureView;
 
 ### ./graph/rhythm#BoxRhythm
 interface BoxRhythm {
@@ -18277,10 +18277,10 @@ export declare const RHYTHM_LANE: {
 };
 
 ### ./graph/rhythm#RHYTHM_PLAY_TIME
-declare const RHYTHM_PLAY_TIME = 4;
+export declare const RHYTHM_PLAY_TIME = 4;
 
 ### ./graph/rhythm#RHYTHM_PULSE
-declare const RHYTHM_PULSE = 180;
+export declare const RHYTHM_PULSE = 180;
 
 ### ./graph/rhythm#RhythmGraph
 interface RhythmGraph {
@@ -18329,7 +18329,7 @@ interface RhythmPaintState {
 type RhythmRoute = Pick<PictureRoute, "id" | "source" | "target">;
 
 ### ./graph/rhythm#RhythmTime
-interface RhythmTime {
+export interface RhythmTime {
   readonly exact: string;
   readonly at: number;
   readonly seconds?: string | undefined;
@@ -18370,25 +18370,25 @@ export declare function rhythmShapes(index: PictureIndex, rhythms: PictureRhythm
 };
 
 ### ./labels#LABEL_GAP
-declare const LABEL_GAP = 4;
+export declare const LABEL_GAP = 4;
 
 ### ./labels#LABEL_SIDES
-declare const LABEL_SIDES: readonly LabelSide[];
+export declare const LABEL_SIDES: readonly LabelSide[];
 
 ### ./labels#LEADER_GAP
-declare const LEADER_GAP = 6;
+export declare const LEADER_GAP = 6;
 
 ### ./labels#LEADER_REACH
-declare const LEADER_REACH = 96;
+export declare const LEADER_REACH = 96;
 
 ### ./labels#LEADER_SIDES
-declare const LEADER_SIDES: readonly LeaderSide[];
+export declare const LEADER_SIDES: readonly LeaderSide[];
 
 ### ./labels#LEADER_TRIES
-declare const LEADER_TRIES = 64;
+export declare const LEADER_TRIES = 64;
 
 ### ./labels#LabelAnchor
-interface LabelAnchor {
+export interface LabelAnchor {
   readonly x: number;
   readonly y: number;
   readonly width: number;
@@ -18398,7 +18398,7 @@ interface LabelAnchor {
 }
 
 ### ./labels#LabelFrame
-interface LabelFrame {
+export interface LabelFrame {
   readonly width: number;
   readonly height: number;
   readonly gap?: number | undefined;
@@ -18407,13 +18407,13 @@ interface LabelFrame {
 }
 
 ### ./labels#LabelPlace
-interface LabelPlace {
+export interface LabelPlace {
   readonly side: LabelSide;
   readonly box: Rect;
 }
 
 ### ./labels#LabelSide
-type LabelSide = "right" | "left" | "above" | "below" | "center";
+export type LabelSide = "right" | "left" | "above" | "below" | "center";
 
 ### ./labels#LabelsContent
 interface LabelsContent extends StageContent<never> {
@@ -18431,7 +18431,7 @@ interface LabelsOptions {
 }
 
 ### ./labels#LeaderOptions
-interface LeaderOptions {
+export interface LeaderOptions {
   readonly gap?: number | undefined;
   readonly reach?: number | undefined;
   readonly step?: number | undefined;
@@ -18440,14 +18440,14 @@ interface LeaderOptions {
 }
 
 ### ./labels#LeaderPlace
-interface LeaderPlace {
+export interface LeaderPlace {
   readonly side: LeaderSide;
   readonly box: Rect;
   readonly line: readonly [Point, Point];
 }
 
 ### ./labels#LeaderSide
-type LeaderSide = Exclude<LabelSide, "center">;
+export type LeaderSide = Exclude<LabelSide, "center">;
 
 ### ./labels#StageLabel
 interface StageLabel {
@@ -18474,37 +18474,37 @@ export declare function createLabels(container: HTMLElement, options: LabelsOpti
 export declare function glowTitles(layer: Pick<LabelsContent, "element">, glow: TitlesGlow | undefined): void;
 
 ### ./labels#labelBox
-declare function labelBox(label: LabelAnchor, side: LabelSide, gap?: number): Rect;
+export declare function labelBox(label: LabelAnchor, side: LabelSide, gap?: number): Rect;
 
 ### ./labels#leaderLine
-declare function leaderLine(box: Rect, label: Rect): [Point, Point];
+export declare function leaderLine(box: Rect, label: Rect): [Point, Point];
 
 ### ./labels#leaderPlaces
-declare function leaderPlaces(box: Rect, size: {
+export declare function leaderPlaces(box: Rect, size: {
   readonly width: number;
   readonly height: number;
 }, options?: LeaderOptions): LeaderPlace[];
 
 ### ./labels#placeLabels
-declare function placeLabels(labels: readonly LabelAnchor[], frame: LabelFrame): (LabelPlace | undefined)[];
+export declare function placeLabels(labels: readonly LabelAnchor[], frame: LabelFrame): (LabelPlace | undefined)[];
 
 ### ./labels#placeLeader
-declare function placeLeader(box: Rect, size: {
+export declare function placeLeader(box: Rect, size: {
   readonly width: number;
   readonly height: number;
 }, free: (place: LeaderPlace) => boolean, options?: LeaderOptions): LeaderPlace | undefined;
 
 ### ./lens#Band
-interface Band {
+export interface Band {
   readonly low: Quantity;
   readonly high: Quantity;
 }
 
 ### ./lens#EMPTY_PLANE
-declare const EMPTY_PLANE = "empty";
+export declare const EMPTY_PLANE = "empty";
 
 ### ./lens#Exit
-type Exit = {
+export type Exit = {
   readonly kind: "pass";
   readonly at: Band;
   readonly label: string;
@@ -18515,20 +18515,20 @@ type Exit = {
 };
 
 ### ./lens#Fact
-interface Fact {
+export interface Fact {
   readonly label: string;
   readonly value: string;
   readonly source?: FactSource | undefined;
 }
 
 ### ./lens#FactSource
-type FactSource = "model" | "diagnosis";
+export type FactSource = "model" | "diagnosis";
 
 ### ./lens#LANE_LEVELS
 export declare const LANE_LEVELS: Readonly<Record<LaneState, Level>>;
 
 ### ./lens#LANE_PLANE
-declare const LANE_PLANE = "lane";
+export declare const LANE_PLANE = "lane";
 
 ### ./lens#LANE_STATES
 export declare const LANE_STATES: readonly ["waits", "maybe", "knows", "recovered", "silent", "blind"];
@@ -18537,7 +18537,7 @@ export declare const LANE_STATES: readonly ["waits", "maybe", "knows", "recovere
 export declare const LENS_WORDS: LensWords;
 
 ### ./lens#Lane
-interface Lane<Id extends string = string> {
+export interface Lane<Id extends string = string> {
   readonly id: Id;
   readonly verdict: Verdict;
   readonly band: Band | null;
@@ -18556,17 +18556,17 @@ interface LaneAt {
 }
 
 ### ./lens#LaneEvent
-interface LaneEvent {
+export interface LaneEvent {
   readonly t: Quantity;
   readonly label: string;
   readonly kind: LaneEventKind;
 }
 
 ### ./lens#LaneEventKind
-type LaneEventKind = "send" | "fire" | "probe" | "detect" | "recover";
+export type LaneEventKind = "send" | "fire" | "probe" | "detect" | "recover";
 
 ### ./lens#LaneNames
-interface LaneNames {
+export interface LaneNames {
   readonly title: string;
   readonly label: string;
   readonly short: string;
@@ -18577,7 +18577,7 @@ interface LaneNames {
 type LaneState = (typeof LANE_STATES)[number];
 
 ### ./lens#Lens
-interface Lens<S, Id extends string = string> {
+export interface Lens<S, Id extends string = string> {
   readonly id: Id;
   readonly names: LaneNames;
   readonly knobs: ReadonlyArray<keyof S & string>;
@@ -18585,7 +18585,7 @@ interface Lens<S, Id extends string = string> {
 }
 
 ### ./lens#LensAxis
-interface LensAxis {
+export interface LensAxis {
   readonly place: (time: number) => number;
   readonly time: (place: number) => number;
   readonly end: number;
@@ -18593,36 +18593,36 @@ interface LensAxis {
 }
 
 ### ./lens#LensAxisOptions
-interface LensAxisOptions {
+export interface LensAxisOptions {
   readonly scale?: LensScale | undefined;
   readonly fault?: LensFault | null | undefined;
   readonly least?: Quantity | undefined;
 }
 
 ### ./lens#LensCatalog
-interface LensCatalog {
+export interface LensCatalog {
   readonly levels: readonly LensLevel[];
   readonly parts: readonly LensPart[];
 }
 
 ### ./lens#LensCatalogFault
-interface LensCatalogFault {
+export interface LensCatalogFault {
   readonly code: LensCatalogFaultCode;
   readonly part: string;
   readonly message: string;
 }
 
 ### ./lens#LensCatalogFaultCode
-type LensCatalogFaultCode = "twice" | "unknown";
+export type LensCatalogFaultCode = "twice" | "unknown";
 
 ### ./lens#LensCount
-interface LensCount {
+export interface LensCount {
   readonly shown: number;
   readonly parts: number;
 }
 
 ### ./lens#LensCoverage
-interface LensCoverage extends LensCount {
+export interface LensCoverage extends LensCount {
   readonly levels: readonly (LensLevel & LensCount & {
     readonly gaps: readonly LensLevel[];
   })[];
@@ -18631,19 +18631,19 @@ interface LensCoverage extends LensCount {
 }
 
 ### ./lens#LensFault
-interface LensFault {
+export interface LensFault {
   readonly label: string;
   readonly start?: Quantity | undefined;
   readonly end: Quantity | null;
 }
 
 ### ./lens#LensHost
-interface LensHost extends LensLevel {
+export interface LensHost extends LensLevel {
   readonly levels?: readonly string[] | undefined;
 }
 
 ### ./lens#LensLabel
-interface LensLabel {
+export interface LensLabel {
   readonly record: string;
   readonly at: Point3;
   readonly text: string;
@@ -18691,19 +18691,19 @@ interface LensLanesWords extends Partial<LensWords> {
 }
 
 ### ./lens#LensLevel
-interface LensLevel {
+export interface LensLevel {
   readonly id: string;
   readonly label: string;
 }
 
 ### ./lens#LensPart
-interface LensPart extends LensLevel {
+export interface LensPart extends LensLevel {
   readonly level: string;
   readonly lenses: readonly string[];
 }
 
 ### ./lens#LensPlane
-interface LensPlane extends LensSpot {
+export interface LensPlane extends LensSpot {
   readonly record: string;
   readonly label: string;
   readonly center: Point3;
@@ -18711,23 +18711,23 @@ interface LensPlane extends LensSpot {
 }
 
 ### ./lens#LensScale
-type LensScale = "log" | "linear";
+export type LensScale = "log" | "linear";
 
 ### ./lens#LensSources
-interface LensSources {
+export interface LensSources {
   readonly bands: number;
   readonly measured: number;
   readonly diagnosis: number;
 }
 
 ### ./lens#LensSpot
-interface LensSpot {
+export interface LensSpot {
   readonly host: string;
   readonly level: string;
 }
 
 ### ./lens#LensStack
-interface LensStack {
+export interface LensStack {
   readonly hosts: readonly LensHost[];
   readonly levels: readonly LensLevel[];
   readonly lanes: Readonly<Record<string, LensSpot>>;
@@ -18735,22 +18735,22 @@ interface LensStack {
 }
 
 ### ./lens#LensStackFault
-interface LensStackFault {
+export interface LensStackFault {
   readonly code: LensStackFaultCode;
   readonly part: string;
   readonly message: string;
 }
 
 ### ./lens#LensStackFaultCode
-type LensStackFaultCode = "twice" | "unknown";
+export type LensStackFaultCode = "twice" | "unknown";
 
 ### ./lens#LensStackOptions
-interface LensStackOptions extends LensStackSize {
+export interface LensStackOptions extends LensStackSize {
   readonly place?: ((time: number) => number) | undefined;
 }
 
 ### ./lens#LensStackSize
-interface LensStackSize {
+export interface LensStackSize {
   readonly width?: number | undefined;
   readonly depth?: number | undefined;
   readonly thick?: number | undefined;
@@ -18759,7 +18759,7 @@ interface LensStackSize {
 }
 
 ### ./lens#LensStage
-interface LensStage<S, Id extends string = string> {
+export interface LensStage<S, Id extends string = string> {
   readonly id: string;
   readonly title: string;
   readonly short: string;
@@ -18768,12 +18768,12 @@ interface LensStage<S, Id extends string = string> {
 }
 
 ### ./lens#LensStop
-interface LensStop extends LensSpot {
+export interface LensStop extends LensSpot {
   readonly at: Quantity;
 }
 
 ### ./lens#LensWire
-interface LensWire {
+export interface LensWire {
   readonly id: string;
   readonly label: string;
   readonly from: LensSpot;
@@ -18792,7 +18792,7 @@ interface LensWords {
 }
 
 ### ./lens#Measured
-interface Measured {
+export interface Measured {
   readonly cell: string;
   readonly measured: string;
   readonly computed: string;
@@ -18801,7 +18801,7 @@ interface Measured {
 }
 
 ### ./lens#StagedLenses
-interface StagedLenses<S, Id extends string = string> {
+export interface StagedLenses<S, Id extends string = string> {
   readonly stage: LensStage<S, Id>;
   readonly start: Band | null;
   readonly own: ReadonlyArray<Lane<Id>>;
@@ -18810,25 +18810,25 @@ interface StagedLenses<S, Id extends string = string> {
 }
 
 ### ./lens#Verdict
-type Verdict = "detects" | "recovers" | "silent" | "blind";
+export type Verdict = "detects" | "recovers" | "silent" | "blind";
 
 ### ./lens#bandOf
-declare function bandOf(low: Quantity, high?: Quantity): Band;
+export declare function bandOf(low: Quantity, high?: Quantity): Band;
 
 ### ./lens#checkLensStack
-declare function checkLensStack(stack: LensStack): readonly LensStackFault[];
+export declare function checkLensStack(stack: LensStack): readonly LensStackFault[];
 
 ### ./lens#controlsOf
-declare function controlsOf<S>(lenses: ReadonlyArray<Lens<S>>): ReadonlyMap<string, ReadonlyArray<keyof S & string>>;
+export declare function controlsOf<S>(lenses: ReadonlyArray<Lens<S>>): ReadonlyMap<string, ReadonlyArray<keyof S & string>>;
 
 ### ./lens#createLensLanes
 export declare function createLensLanes(container: HTMLElement, options: LensLanesOptions): LensLanesView;
 
 ### ./lens#faultAt
-declare function faultAt(fault: LensFault, time: number): boolean;
+export declare function faultAt(fault: LensFault, time: number): boolean;
 
 ### ./lens#finite
-declare function finite(extent: Extent | Unknown | undefined): extent is Quantity;
+export declare function finite(extent: Extent | Unknown | undefined): extent is Quantity;
 
 ### ./lens#laneAt
 export declare function laneAt(lane: Lane, time: number, place?: (time: number) => number): LaneAt;
@@ -18840,37 +18840,37 @@ export declare function laneLine(lane: Lane, names: Pick<LaneNames, "title">, ti
 export declare function laneText(lane: Lane, time: number, words?: Partial<LensWords>): string;
 
 ### ./lens#laneTimes
-declare function laneTimes(lanes: readonly Lane[]): readonly number[];
+export declare function laneTimes(lanes: readonly Lane[]): readonly number[];
 
 ### ./lens#lanesOf
-declare function lanesOf<S, Id extends string>(lenses: ReadonlyArray<Lens<S, Id>>, settings: S): Array<Lane<Id>>;
+export declare function lanesOf<S, Id extends string>(lenses: ReadonlyArray<Lens<S, Id>>, settings: S): Array<Lane<Id>>;
 
 ### ./lens#lensAxis
-declare function lensAxis(lanes: readonly Lane[], { scale, fault, least }?: LensAxisOptions): LensAxis;
+export declare function lensAxis(lanes: readonly Lane[], { scale, fault, least }?: LensAxisOptions): LensAxis;
 
 ### ./lens#lensBlocks
-declare function lensBlocks(stack: LensStack, lanes: readonly Lane[], time: number, options?: LensStackOptions): readonly BlockMark[];
+export declare function lensBlocks(stack: LensStack, lanes: readonly Lane[], time: number, options?: LensStackOptions): readonly BlockMark[];
 
 ### ./lens#lensCoverage
-declare function lensCoverage(catalog: LensCatalog, lenses: readonly string[]): LensCoverage;
+export declare function lensCoverage(catalog: LensCatalog, lenses: readonly string[]): LensCoverage;
 
 ### ./lens#lensCuts
-declare function lensCuts(stack: LensStack, fault: LensFault, size?: LensStackSize): readonly PointMark[];
+export declare function lensCuts(stack: LensStack, fault: LensFault, size?: LensStackSize): readonly PointMark[];
 
 ### ./lens#lensLabels
-declare function lensLabels(stack: LensStack, size?: LensStackSize): readonly LensLabel[];
+export declare function lensLabels(stack: LensStack, size?: LensStackSize): readonly LensLabel[];
 
 ### ./lens#lensPlanes
-declare function lensPlanes(stack: LensStack, size?: LensStackSize): readonly LensPlane[];
+export declare function lensPlanes(stack: LensStack, size?: LensStackSize): readonly LensPlane[];
 
 ### ./lens#lensSigns
-declare function lensSigns(stack: LensStack, lanes: readonly Lane[], size?: LensStackSize): readonly PointMark[];
+export declare function lensSigns(stack: LensStack, lanes: readonly Lane[], size?: LensStackSize): readonly PointMark[];
 
 ### ./lens#lensSources
-declare function lensSources(lanes: readonly Lane[]): LensSources;
+export declare function lensSources(lanes: readonly Lane[]): LensSources;
 
 ### ./lens#lensToken
-declare function lensToken(stack: LensStack, { record, label, level, stops, lost }: {
+export declare function lensToken(stack: LensStack, { record, label, level, stops, lost }: {
   readonly record: string;
   readonly label: string;
   readonly level?: TokenMark["level"] | undefined;
@@ -18879,37 +18879,37 @@ declare function lensToken(stack: LensStack, { record, label, level, stops, lost
 }, size?: LensStackSize): TokenMark;
 
 ### ./lens#lensWires
-declare function lensWires(stack: LensStack, size?: LensStackSize): readonly LinkMark[];
+export declare function lensWires(stack: LensStack, size?: LensStackSize): readonly LinkMark[];
 
 ### ./lens#memo
-declare function memo<S extends object, R>(model: (settings: S) => R): (settings: S) => R;
+export declare function memo<S extends object, R>(model: (settings: S) => R): (settings: S) => R;
 
 ### ./lens#say
-declare function say(extent: Extent | Unknown | undefined): string;
+export declare function say(extent: Extent | Unknown | undefined): string;
 
 ### ./lens#sayBand
-declare function sayBand(band: Band): string;
+export declare function sayBand(band: Band): string;
 
 ### ./lens#secondsOf
-declare const secondsOf: (time: Quantity) => number;
+export declare const secondsOf: (time: Quantity) => number;
 
 ### ./lens#sequence
-declare function sequence<S, Id extends string>(stages: ReadonlyArray<LensStage<S, Id>>, settings: S): Array<StagedLenses<S, Id>>;
+export declare function sequence<S, Id extends string>(stages: ReadonlyArray<LensStage<S, Id>>, settings: S): Array<StagedLenses<S, Id>>;
 
 ### ./lens#shiftBand
-declare function shiftBand(band: Band, by: Band): Band;
+export declare function shiftBand(band: Band, by: Band): Band;
 
 ### ./lens#shiftExit
-declare function shiftExit(exit: Exit, by: Band): Exit;
+export declare function shiftExit(exit: Exit, by: Band): Exit;
 
 ### ./lens#shiftLane
-declare function shiftLane<Id extends string>(lane: Lane<Id>, by: Band): Lane<Id>;
+export declare function shiftLane<Id extends string>(lane: Lane<Id>, by: Band): Lane<Id>;
 
 ### ./lens#spotRecord
-declare const spotRecord: ({ host, level }: LensSpot) => string;
+export declare const spotRecord: ({ host, level }: LensSpot) => string;
 
 ### ./lens#withDiagnosis
-declare function withDiagnosis<Id extends string>(lane: Lane<Id>, facts: readonly Pick<Fact, "label" | "value">[]): Lane<Id>;
+export declare function withDiagnosis<Id extends string>(lane: Lane<Id>, facts: readonly Pick<Fact, "label" | "value">[]): Lane<Id>;
 
 ### ./lens-stage#LensStackContent
 interface LensStackContent extends StageContent<LensStackPick, LensStackTheme> {
@@ -18932,30 +18932,30 @@ interface LensStageOptions extends LensStackOptions {
 export declare function createLensStack(stack: LensStack, lanes: readonly Lane[], options?: LensStageOptions): LensStackContent;
 
 ### ./markers#ArcsContent
-interface ArcsContent extends StageContent<LinkMark, ArcsTheme> {
+export interface ArcsContent extends StageContent<LinkMark, ArcsTheme> {
   show(test: (link: LinkMark) => boolean): void;
 }
 
 ### ./markers#ArcsContentOptions
-interface ArcsContentOptions extends ArcOptions {
+export interface ArcsContentOptions extends ArcOptions {
   readonly width?: number | undefined;
   readonly style?: ((link: LinkMark) => ArcStyle) | undefined;
 }
 
 ### ./markers#ArcsTheme
-interface ArcsTheme extends StageTheme {
+export interface ArcsTheme extends StageTheme {
   readonly levels: Readonly<Record<Level, string>>;
   readonly accent: string;
   readonly kinds?: Readonly<Record<string, string>> | undefined;
 }
 
 ### ./markers#MarkersContent
-interface MarkersContent extends StageContent<Mark, MarkersTheme> {
+export interface MarkersContent extends StageContent<Mark, MarkersTheme> {
   show(test: (mark: Mark) => boolean): void;
 }
 
 ### ./markers#MarkersOptions
-interface MarkersOptions {
+export interface MarkersOptions {
   readonly signRadius?: number | undefined;
   readonly linkWidth?: number | undefined;
   readonly linkDash?: readonly [dash: number, gap: number] | undefined;
@@ -18963,7 +18963,7 @@ interface MarkersOptions {
 }
 
 ### ./markers#MarkersTheme
-interface MarkersTheme extends StageTheme {
+export interface MarkersTheme extends StageTheme {
   readonly levels: Readonly<Record<Level, string>>;
   readonly halo: string;
   readonly accent: string;
@@ -18972,7 +18972,7 @@ interface MarkersTheme extends StageTheme {
 }
 
 ### ./markers#SIGN_RADIUS
-declare const SIGN_RADIUS = 7;
+export declare const SIGN_RADIUS = 7;
 
 ### ./markers#TokensContent
 interface TokensContent extends StageContent<TokenMark, TokensTheme> {
@@ -18991,52 +18991,52 @@ interface TokensOptions {
 type TokensTheme = ArcsTheme;
 
 ### ./markers#createArcs
-declare function createArcs(links: readonly LinkMark[], options?: ArcsContentOptions): ArcsContent;
+export declare function createArcs(links: readonly LinkMark[], options?: ArcsContentOptions): ArcsContent;
 
 ### ./markers#createMarkers
-declare function createMarkers(marks: readonly Mark[], options?: MarkersOptions): MarkersContent;
+export declare function createMarkers(marks: readonly Mark[], options?: MarkersOptions): MarkersContent;
 
 ### ./markers#createTokens
 export declare function createTokens(tokens: readonly TokenMark[], options?: TokensOptions): TokensContent;
 
 ### ./markers#signReach
-declare function signReach(level: Level, radius?: number): number;
+export declare function signReach(level: Level, radius?: number): number;
 
 ### ./marks#ARC_SHAPES
-declare const ARC_SHAPES: Readonly<Record<ArcStyle, ArcShape>>;
+export declare const ARC_SHAPES: Readonly<Record<ArcStyle, ArcShape>>;
 
 ### ./marks#ARC_STYLES
-declare const ARC_STYLES: readonly ["solid", "dashed", "dotted"];
+export declare const ARC_STYLES: readonly ["solid", "dashed", "dotted"];
 
 ### ./marks#ArcBeam
-interface ArcBeam {
+export interface ArcBeam {
   readonly from: Point3;
   readonly to: Point3;
   readonly part: number;
 }
 
 ### ./marks#ArcOptions
-interface ArcOptions {
+export interface ArcOptions {
   readonly steps?: number | undefined;
   readonly rise?: number | undefined;
   readonly mostRise?: number | undefined;
 }
 
 ### ./marks#ArcShape
-interface ArcShape {
+export interface ArcShape {
   readonly beams: number;
   readonly fill: number;
   readonly lift: number;
 }
 
 ### ./marks#ArcStyle
-type ArcStyle = (typeof ARC_STYLES)[number];
+export type ArcStyle = (typeof ARC_STYLES)[number];
 
 ### ./marks#DIRECTION_TOLERANCE
-declare const DIRECTION_TOLERANCE = 1e-6;
+export declare const DIRECTION_TOLERANCE = 1e-6;
 
 ### ./marks#FieldMark
-interface FieldMark extends MarkBase {
+export interface FieldMark extends MarkBase {
   readonly type: "field";
   readonly frame: Frame;
   readonly across: Point3;
@@ -19048,38 +19048,38 @@ interface FieldMark extends MarkBase {
 }
 
 ### ./marks#FieldScale
-interface FieldScale {
+export interface FieldScale {
   readonly min: number;
   readonly max: number;
   readonly unit: string;
 }
 
 ### ./marks#Frame
-interface Frame {
+export interface Frame {
   readonly at: Point3;
   readonly out: Point3;
 }
 
 ### ./marks#LEVELS
-declare const LEVELS: readonly ["unknown", "ok", "near", "over"];
+export declare const LEVELS: readonly ["unknown", "ok", "near", "over"];
 
 ### ./marks#LEVEL_SHAPES
-declare const LEVEL_SHAPES: readonly ["ring", "disc", "triangle", "square"];
+export declare const LEVEL_SHAPES: readonly ["ring", "disc", "triangle", "square"];
 
 ### ./marks#Level
-type Level = (typeof LEVELS)[number];
+export type Level = (typeof LEVELS)[number];
 
 ### ./marks#LevelShape
-type LevelShape = (typeof LEVEL_SHAPES)[number];
+export type LevelShape = (typeof LEVEL_SHAPES)[number];
 
 ### ./marks#LinkEnd
-interface LinkEnd {
+export interface LinkEnd {
   readonly record: string;
   readonly at: Point3;
 }
 
 ### ./marks#LinkMark
-interface LinkMark extends MarkBase {
+export interface LinkMark extends MarkBase {
   readonly type: "link";
   readonly from: LinkEnd;
   readonly to: LinkEnd;
@@ -19089,13 +19089,13 @@ interface LinkMark extends MarkBase {
 export declare const MARK_FAULT_CODES: readonly ["type", "level", "name", "label", "number", "direction", "angle", "size", "grid", "values", "scale", "path"];
 
 ### ./marks#MARK_TYPES
-declare const MARK_TYPES: readonly ["point", "run", "link", "field", "meter"];
+export declare const MARK_TYPES: readonly ["point", "run", "link", "field", "meter"];
 
 ### ./marks#Mark
-type Mark = PointMark | RunMark | LinkMark | FieldMark | MeterMark;
+export type Mark = PointMark | RunMark | LinkMark | FieldMark | MeterMark;
 
 ### ./marks#MarkBase
-interface MarkBase {
+export interface MarkBase {
   readonly record: string;
   readonly kind: string;
   readonly level: Level;
@@ -19115,10 +19115,10 @@ interface MarkFault {
 type MarkFaultCode = (typeof MARK_FAULT_CODES)[number];
 
 ### ./marks#MarkType
-type MarkType = (typeof MARK_TYPES)[number];
+export type MarkType = (typeof MARK_TYPES)[number];
 
 ### ./marks#MeterMark
-interface MeterMark extends MarkBase {
+export interface MeterMark extends MarkBase {
   readonly type: "meter";
   readonly value: number;
   readonly limit?: number | undefined;
@@ -19126,13 +19126,13 @@ interface MeterMark extends MarkBase {
 }
 
 ### ./marks#PART_SIDES
-declare const PART_SIDES: readonly ["left", "right", "front", "back"];
+export declare const PART_SIDES: readonly ["left", "right", "front", "back"];
 
 ### ./marks#PART_STATES
-declare const PART_STATES: readonly ["on", "waits", "off"];
+export declare const PART_STATES: readonly ["on", "waits", "off"];
 
 ### ./marks#PartFault
-interface PartFault {
+export interface PartFault {
   readonly code: PartFaultCode;
   readonly index: number;
   readonly record: string;
@@ -19141,10 +19141,10 @@ interface PartFault {
 }
 
 ### ./marks#PartFaultCode
-type PartFaultCode = Exclude<ProbeCode, "grid"> | "state" | "side" | "place" | "port";
+export type PartFaultCode = Exclude<ProbeCode, "grid"> | "state" | "side" | "place" | "port";
 
 ### ./marks#PartMark
-interface PartMark extends MarkBase {
+export interface PartMark extends MarkBase {
   readonly type: "part";
   readonly frame: Frame;
   readonly across: Point3;
@@ -19156,7 +19156,7 @@ interface PartMark extends MarkBase {
 }
 
 ### ./marks#PartPort
-interface PartPort {
+export interface PartPort {
   readonly id: string;
   readonly side: PartSide;
   readonly at: number;
@@ -19165,30 +19165,30 @@ interface PartPort {
 }
 
 ### ./marks#PartSide
-type PartSide = (typeof PART_SIDES)[number];
+export type PartSide = (typeof PART_SIDES)[number];
 
 ### ./marks#PartState
-type PartState = (typeof PART_STATES)[number];
+export type PartState = (typeof PART_STATES)[number];
 
 ### ./marks#PointMark
-interface PointMark extends MarkBase {
+export interface PointMark extends MarkBase {
   readonly type: "point";
   readonly frame: Frame;
   readonly size?: number | undefined;
 }
 
 ### ./marks#RunMark
-interface RunMark extends MarkBase {
+export interface RunMark extends MarkBase {
   readonly type: "run";
   readonly path: readonly Frame[];
   readonly width: number;
 }
 
 ### ./marks#SHAPE_OUTLINES
-declare const SHAPE_OUTLINES: Readonly<Record<LevelShape, ShapeOutline>>;
+export declare const SHAPE_OUTLINES: Readonly<Record<LevelShape, ShapeOutline>>;
 
 ### ./marks#ShapeOutline
-interface ShapeOutline {
+export interface ShapeOutline {
   readonly radius: number;
   readonly sides: number;
   readonly start: number;
@@ -19196,7 +19196,7 @@ interface ShapeOutline {
 }
 
 ### ./marks#TokenFault
-interface TokenFault {
+export interface TokenFault {
   readonly code: TokenFaultCode;
   readonly index: number;
   readonly record: string;
@@ -19205,10 +19205,10 @@ interface TokenFault {
 }
 
 ### ./marks#TokenFaultCode
-type TokenFaultCode = Exclude<ProbeCode, "grid" | "size" | "direction" | "angle"> | "path" | "order";
+export type TokenFaultCode = Exclude<ProbeCode, "grid" | "size" | "direction" | "angle"> | "path" | "order";
 
 ### ./marks#TokenHop
-interface TokenHop {
+export interface TokenHop {
   readonly link: string;
   readonly points: readonly Point3[];
   readonly leave: number;
@@ -19216,23 +19216,23 @@ interface TokenHop {
 }
 
 ### ./marks#TokenLink
-type TokenLink = Pick<TokenHop, "link" | "points">;
+export type TokenLink = Pick<TokenHop, "link" | "points">;
 
 ### ./marks#TokenLinkOptions
-interface TokenLinkOptions {
+export interface TokenLinkOptions {
   readonly back?: boolean | undefined;
   readonly arc?: ArcStyle | undefined;
   readonly arcs?: ArcOptions | undefined;
 }
 
 ### ./marks#TokenMark
-interface TokenMark extends MarkBase {
+export interface TokenMark extends MarkBase {
   readonly type: "token";
   readonly hops: readonly TokenHop[];
 }
 
 ### ./marks#TokenPlace
-interface TokenPlace {
+export interface TokenPlace {
   readonly at: Point3;
   readonly ahead: Point3;
   readonly hop: number;
@@ -19242,7 +19242,7 @@ interface TokenPlace {
 }
 
 ### ./marks#TokenTiming
-type TokenTiming = {
+export type TokenTiming = {
   readonly start: number;
   readonly speed: number;
   readonly wait?: number | undefined;
@@ -19251,70 +19251,70 @@ type TokenTiming = {
 };
 
 ### ./marks#arcBeams
-declare function arcBeams(link: Pick<LinkMark, "from" | "to">, style?: ArcStyle, options?: ArcOptions): readonly ArcBeam[];
+export declare function arcBeams(link: Pick<LinkMark, "from" | "to">, style?: ArcStyle, options?: ArcOptions): readonly ArcBeam[];
 
 ### ./marks#arcPoints
-declare function arcPoints(from: Point3, to: Point3, options?: ArcOptions, lift?: number): readonly Point3[];
+export declare function arcPoints(from: Point3, to: Point3, options?: ArcOptions, lift?: number): readonly Point3[];
 
 ### ./marks#checkMarks
 export declare function checkMarks(marks: readonly Mark[]): readonly MarkFault[];
 
 ### ./marks#checkParts
-declare function checkParts(parts: readonly PartMark[]): readonly PartFault[];
+export declare function checkParts(parts: readonly PartMark[]): readonly PartFault[];
 
 ### ./marks#checkTokens
-declare function checkTokens(tokens: readonly TokenMark[]): readonly TokenFault[];
+export declare function checkTokens(tokens: readonly TokenMark[]): readonly TokenFault[];
 
 ### ./marks#fieldCellCenter
-declare function fieldCellCenter(field: FieldMark, column: number, row: number): Point3;
+export declare function fieldCellCenter(field: FieldMark, column: number, row: number): Point3;
 
 ### ./marks#fieldRowStep
-declare function fieldRowStep(field: FieldMark): Point3;
+export declare function fieldRowStep(field: FieldMark): Point3;
 
 ### ./marks#fieldValue
-declare function fieldValue(field: FieldMark, column: number, row: number): number | null;
+export declare function fieldValue(field: FieldMark, column: number, row: number): number | null;
 
 ### ./marks#levelRank
-declare function levelRank(level: Level): number;
+export declare function levelRank(level: Level): number;
 
 ### ./marks#levelShape
-declare function levelShape(level: Level | undefined): LevelShape;
+export declare function levelShape(level: Level | undefined): LevelShape;
 
 ### ./marks#partPorts
-declare function partPorts(part: PartMark): readonly PointMark[];
+export declare function partPorts(part: PartMark): readonly PointMark[];
 
 ### ./marks#portFrame
-declare function portFrame(part: PartMark, port: Pick<PartPort, "side" | "at">): Frame;
+export declare function portFrame(part: PartMark, port: Pick<PartPort, "side" | "at">): Frame;
 
 ### ./marks#portPlan
-declare function portPlan(part: Pick<PartMark, "width" | "depth">, port: Pick<PartPort, "side" | "at">): {
+export declare function portPlan(part: Pick<PartMark, "width" | "depth">, port: Pick<PartPort, "side" | "at">): {
   readonly x: number;
   readonly y: number;
 };
 
 ### ./marks#portRecord
-declare function portRecord(part: Pick<PartMark, "record">, port: Pick<PartPort, "id">): string;
+export declare function portRecord(part: Pick<PartMark, "record">, port: Pick<PartPort, "id">): string;
 
 ### ./marks#shapeRing
-declare function shapeRing(shape: LevelShape, radius?: number): Ring;
+export declare function shapeRing(shape: LevelShape, radius?: number): Ring;
 
 ### ./marks#tokenHops
-declare function tokenHops(links: readonly TokenLink[], timing: TokenTiming): readonly TokenHop[];
+export declare function tokenHops(links: readonly TokenLink[], timing: TokenTiming): readonly TokenHop[];
 
 ### ./marks#tokenLink
-declare function tokenLink(link: LinkMark, { back, arc, arcs }?: TokenLinkOptions): TokenLink;
+export declare function tokenLink(link: LinkMark, { back, arc, arcs }?: TokenLinkOptions): TokenLink;
 
 ### ./marks#tokenPlace
-declare function tokenPlace(token: Pick<TokenMark, "hops">, time: number): TokenPlace | undefined;
+export declare function tokenPlace(token: Pick<TokenMark, "hops">, time: number): TokenPlace | undefined;
 
 ### ./marks#tokenSpan
-declare function tokenSpan(tokens: readonly Pick<TokenMark, "hops">[]): TimeSpan | undefined;
+export declare function tokenSpan(tokens: readonly Pick<TokenMark, "hops">[]): TimeSpan | undefined;
 
 ### ./marks#tokenTimes
-declare function tokenTimes(tokens: readonly Pick<TokenMark, "hops">[]): readonly number[];
+export declare function tokenTimes(tokens: readonly Pick<TokenMark, "hops">[]): readonly number[];
 
 ### ./marks#transformMarks
-declare function transformMarks(marks: readonly Mark[], transform: Transform3): readonly Mark[];
+export declare function transformMarks(marks: readonly Mark[], transform: Transform3): readonly Mark[];
 
 ### ./orbits#CometContent
 interface CometContent extends StageContent<never, OrbitTheme> {
@@ -19441,33 +19441,33 @@ interface CapacitySceneProps extends SceneProps {
 }
 
 ### ./scenes/capacity#SceneLogger
-interface SceneLogger extends ChartLogger {
+export interface SceneLogger extends ChartLogger {
   error?(message: string, attributes: Readonly<Record<string, string>>): void;
 }
 
 ### ./scenes/capacity#SceneMount
-interface SceneMount<P extends SceneProps = SceneProps> extends ChartMount<unknown, P> {
+export interface SceneMount<P extends SceneProps = SceneProps> extends ChartMount<unknown, P> {
   update(rows: unknown, props?: P | null, theme?: SceneTheme): void;
 }
 
 ### ./scenes/capacity#SceneMountInput
-interface SceneMountInput<P extends SceneProps = SceneProps, E = (event: "pick", payload: ScenePicked) => void> extends Omit<ChartMountInput<P, unknown, E>, "theme" | "logger"> {
+export interface SceneMountInput<P extends SceneProps = SceneProps, E = (event: "pick", payload: ScenePicked) => void> extends Omit<ChartMountInput<P, unknown, E>, "theme" | "logger"> {
   readonly theme?: SceneTheme | undefined;
   readonly logger?: SceneLogger | undefined;
 }
 
 ### ./scenes/capacity#ScenePicked
-interface ScenePicked {
+export interface ScenePicked {
   readonly id: string | number | null;
 }
 
 ### ./scenes/capacity#SceneProps
-interface SceneProps {
+export interface SceneProps {
   readonly label?: string | undefined;
 }
 
 ### ./scenes/capacity#SceneTheme
-type SceneTheme = SceneScheme | {
+export type SceneTheme = SceneScheme | {
   readonly scheme?: SceneScheme | undefined;
 };
 
@@ -19508,7 +19508,7 @@ export interface FloorSceneProps extends SceneProps {
 export declare function mountFloor(element: HTMLElement, input: SceneMountInput<FloorSceneProps>): SceneMount<FloorSceneProps>;
 
 ### ./scenes/globe#GlobeSceneProps
-interface GlobeSceneProps extends SceneProps {
+export interface GlobeSceneProps extends SceneProps {
   readonly center?: LatLon | undefined;
   readonly names?: boolean | undefined;
 }
@@ -19700,14 +19700,14 @@ export declare function tickPath(places: readonly number[], top: number, bottom:
 export declare function tickPlaces(span: TimeSpan, times: readonly number[]): readonly number[];
 
 ### ./slabs#FaceColors
-interface FaceColors {
+export interface FaceColors {
   readonly top: string;
   readonly south: string;
   readonly side: string;
 }
 
 ### ./slabs#Footprint
-interface Footprint {
+export interface Footprint {
   readonly x: number;
   readonly z: number;
   readonly w: number;
@@ -19715,7 +19715,7 @@ interface Footprint {
 }
 
 ### ./slabs#PlacedStack
-interface PlacedStack<B extends SlabBox = SlabBox, I = unknown> {
+export interface PlacedStack<B extends SlabBox = SlabBox, I = unknown> {
   readonly box: B;
   readonly items: readonly I[];
   readonly footprint: Footprint;
@@ -19725,20 +19725,20 @@ interface PlacedStack<B extends SlabBox = SlabBox, I = unknown> {
 }
 
 ### ./slabs#SLAB_ANGLES
-declare const SLAB_ANGLES: {
+export declare const SLAB_ANGLES: {
   readonly wide: ViewAngles;
   readonly tall: ViewAngles;
   readonly flat: ViewAngles;
 };
 
 ### ./slabs#SLAB_MARGIN
-declare const SLAB_MARGIN = 1.02;
+export declare const SLAB_MARGIN = 1.02;
 
 ### ./slabs#SLAB_METRICS
-declare const SLAB_METRICS: SlabMetrics;
+export declare const SLAB_METRICS: SlabMetrics;
 
 ### ./slabs#SlabBoard
-interface SlabBoard<B extends SlabBox = SlabBox, I = unknown> {
+export interface SlabBoard<B extends SlabBox = SlabBox, I = unknown> {
   readonly bounds: {
     readonly width: number;
     readonly height: number;
@@ -19748,7 +19748,7 @@ interface SlabBoard<B extends SlabBox = SlabBox, I = unknown> {
 }
 
 ### ./slabs#SlabBox
-interface SlabBox {
+export interface SlabBox {
   readonly id: string;
   readonly depth: number;
   readonly x: number;
@@ -19758,7 +19758,7 @@ interface SlabBox {
 }
 
 ### ./slabs#SlabMetrics
-interface SlabMetrics {
+export interface SlabMetrics {
   readonly level: number;
   readonly step: number;
   readonly gap: number;
@@ -19766,14 +19766,14 @@ interface SlabMetrics {
 }
 
 ### ./slabs#StackOverlap
-interface StackOverlap {
+export interface StackOverlap {
   readonly spot: string;
   readonly count: number;
   readonly child: string;
 }
 
 ### ./slabs#StackPlace
-interface StackPlace {
+export interface StackPlace {
   readonly dx: number;
   readonly dz: number;
   readonly w: number;
@@ -19781,7 +19781,7 @@ interface StackPlace {
 }
 
 ### ./slabs#Still
-interface Still {
+export interface Still {
   readonly svg: string;
   readonly viewBox: readonly [number, number, number, number];
   readonly stacks: number;
@@ -19789,7 +19789,7 @@ interface Still {
 }
 
 ### ./slabs#StillColors
-interface StillColors {
+export interface StillColors {
   readonly levels: readonly [FaceColors, ...FaceColors[]];
   readonly stack: FaceColors;
   readonly line: StillStroke;
@@ -19797,7 +19797,7 @@ interface StillColors {
 }
 
 ### ./slabs#StillOptions
-interface StillOptions<B extends SlabBox> {
+export interface StillOptions<B extends SlabBox> {
   readonly metrics?: SlabMetrics;
   readonly toneOf?: (box: B) => number;
   readonly motion?: boolean;
@@ -19805,52 +19805,52 @@ interface StillOptions<B extends SlabBox> {
 }
 
 ### ./slabs#StillStroke
-interface StillStroke {
+export interface StillStroke {
   readonly color: string;
   readonly opacity: number;
 }
 
 ### ./slabs#drawStill
-declare function drawStill<B extends SlabBox>(board: SlabBoard<B>, angles: ViewAngles, colors: StillColors, options?: StillOptions<B>): Still;
+export declare function drawStill<B extends SlabBox>(board: SlabBoard<B>, angles: ViewAngles, colors: StillColors, options?: StillOptions<B>): Still;
 
 ### ./slabs#drawnCorners
-declare function drawnCorners(board: SlabBoard, metrics?: SlabMetrics): Point3[];
+export declare function drawnCorners(board: SlabBoard, metrics?: SlabMetrics): Point3[];
 
 ### ./slabs#itemsUnder
-declare function itemsUnder<B extends SlabBox, I>(board: SlabBoard<B, I>, box: B, labelOf?: (box: B) => string): I[];
+export declare function itemsUnder<B extends SlabBox, I>(board: SlabBoard<B, I>, box: B, labelOf?: (box: B) => string): I[];
 
 ### ./slabs#placedStacks
-declare function placedStacks<B extends SlabBox, I>(board: SlabBoard<B, I>, metrics?: SlabMetrics): PlacedStack<B, I>[];
+export declare function placedStacks<B extends SlabBox, I>(board: SlabBoard<B, I>, metrics?: SlabMetrics): PlacedStack<B, I>[];
 
 ### ./slabs#slabViews
-declare function slabViews(tall: boolean, margin?: number): {
+export declare function slabViews(tall: boolean, margin?: number): {
   readonly tilt: StageView;
   readonly flat: StageView;
 };
 
 ### ./slabs#stackBase
-declare function stackBase(board: SlabBoard, metrics?: SlabMetrics): number;
+export declare function stackBase(board: SlabBoard, metrics?: SlabMetrics): number;
 
 ### ./slabs#stackFootprint
-declare function stackFootprint(box: SlabBox, metrics?: SlabMetrics): Footprint;
+export declare function stackFootprint(box: SlabBox, metrics?: SlabMetrics): Footprint;
 
 ### ./slabs#stackOrder
-declare function stackOrder<B extends SlabBox>(board: SlabBoard<B>, labelOf?: (box: B) => string): string[];
+export declare function stackOrder<B extends SlabBox>(board: SlabBoard<B>, labelOf?: (box: B) => string): string[];
 
 ### ./slabs#stackOverlaps
-declare function stackOverlaps(board: SlabBoard, metrics?: SlabMetrics): StackOverlap[];
+export declare function stackOverlaps(board: SlabBoard, metrics?: SlabMetrics): StackOverlap[];
 
 ### ./slabs#stillStyle
-declare function stillStyle(colors: StillColors, motion?: boolean): string;
+export declare function stillStyle(colors: StillColors, motion?: boolean): string;
 
 ### ./terrain#TERRAIN_FAULT_CODES
-declare const TERRAIN_FAULT_CODES: readonly ["name", "id", "ref", "pair", "number"];
+export declare const TERRAIN_FAULT_CODES: readonly ["name", "id", "ref", "pair", "number"];
 
 ### ./terrain#TERRAIN_NEAR
-declare const TERRAIN_NEAR = .9;
+export declare const TERRAIN_NEAR = .9;
 
 ### ./terrain#TERRAIN_SIZE
-declare const TERRAIN_SIZE: {
+export declare const TERRAIN_SIZE: {
   readonly width: number;
   readonly depth: number;
   readonly pitch: number;
@@ -19860,10 +19860,10 @@ declare const TERRAIN_SIZE: {
 };
 
 ### ./terrain#TERRAIN_STEPS
-declare const TERRAIN_STEPS = 5;
+export declare const TERRAIN_STEPS = 5;
 
 ### ./terrain#Terrain
-interface Terrain {
+export interface Terrain {
   readonly width: number;
   readonly depth: number;
   readonly top: number;
@@ -19874,7 +19874,7 @@ interface Terrain {
 }
 
 ### ./terrain#TerrainBlock
-interface TerrainBlock {
+export interface TerrainBlock {
   readonly ridge: number;
   readonly column: number;
   readonly value: number;
@@ -19886,14 +19886,14 @@ interface TerrainBlock {
 }
 
 ### ./terrain#TerrainCell
-interface TerrainCell {
+export interface TerrainCell {
   readonly row: TerrainKey;
   readonly column: TerrainKey;
   readonly value: number;
 }
 
 ### ./terrain#TerrainColors
-interface TerrainColors {
+export interface TerrainColors {
   readonly steps: readonly [string, ...string[]];
   readonly near: string;
   readonly over: string;
@@ -19902,13 +19902,13 @@ interface TerrainColors {
 }
 
 ### ./terrain#TerrainColumn
-interface TerrainColumn {
+export interface TerrainColumn {
   readonly id: TerrainKey;
   readonly label: string;
 }
 
 ### ./terrain#TerrainData
-interface TerrainData {
+export interface TerrainData {
   readonly rows: readonly TerrainRow[];
   readonly columns: readonly TerrainColumn[];
   readonly cells: readonly TerrainCell[];
@@ -19916,20 +19916,20 @@ interface TerrainData {
 }
 
 ### ./terrain#TerrainFault
-interface TerrainFault {
+export interface TerrainFault {
   readonly code: TerrainFaultCode;
   readonly part: string;
   readonly message: string;
 }
 
 ### ./terrain#TerrainFaultCode
-type TerrainFaultCode = (typeof TERRAIN_FAULT_CODES)[number];
+export type TerrainFaultCode = (typeof TERRAIN_FAULT_CODES)[number];
 
 ### ./terrain#TerrainKey
-type TerrainKey = string | number;
+export type TerrainKey = string | number;
 
 ### ./terrain#TerrainRidge
-interface TerrainRidge {
+export interface TerrainRidge {
   readonly id: TerrainKey;
   readonly label: string;
   readonly z: number;
@@ -19948,50 +19948,50 @@ interface TerrainRidge {
 }
 
 ### ./terrain#TerrainRow
-interface TerrainRow {
+export interface TerrainRow {
   readonly id: TerrainKey;
   readonly label: string;
   readonly limit?: number | undefined;
 }
 
 ### ./terrain#TerrainStill
-interface TerrainStill {
+export interface TerrainStill {
   readonly svg: string;
   readonly viewBox: readonly [number, number, number, number];
 }
 
 ### ./terrain#TerrainTable
-interface TerrainTable {
+export interface TerrainTable {
   readonly head: readonly string[];
   readonly rows: readonly (readonly string[])[];
 }
 
 ### ./terrain#TerrainView
-type TerrainView = "tilt" | "flat";
+export type TerrainView = "tilt" | "flat";
 
 ### ./terrain#checkTerrain
-declare function checkTerrain(data: TerrainData): readonly TerrainFault[];
+export declare function checkTerrain(data: TerrainData): readonly TerrainFault[];
 
 ### ./terrain#drawTerrain
-declare function drawTerrain(terrain: Terrain, colors: TerrainColors, view?: TerrainView): TerrainStill;
+export declare function drawTerrain(terrain: Terrain, colors: TerrainColors, view?: TerrainView): TerrainStill;
 
 ### ./terrain#ridgeText
-declare function ridgeText({ peak, limit, values, over, level }: TerrainRidge, unit?: string): string;
+export declare function ridgeText({ peak, limit, values, over, level }: TerrainRidge, unit?: string): string;
 
 ### ./terrain#terrainCorners
-declare function terrainCorners(terrain: Terrain): readonly Point3[];
+export declare function terrainCorners(terrain: Terrain): readonly Point3[];
 
 ### ./terrain#terrainOf
-declare function terrainOf(data: TerrainData): Terrain;
+export declare function terrainOf(data: TerrainData): Terrain;
 
 ### ./terrain#terrainTable
-declare function terrainTable(terrain: Terrain): TerrainTable;
+export declare function terrainTable(terrain: Terrain): TerrainTable;
 
 ### ./terrain#terrainText
-declare const terrainText: (terrain: Terrain) => string;
+export declare const terrainText: (terrain: Terrain) => string;
 
 ### ./three#BudgetChange
-type BudgetChange = "lower" | "higher" | "held";
+export type BudgetChange = "lower" | "higher" | "held";
 
 ### ./three#ComparedContent
 interface ComparedContent<P, T extends StageTheme = StageTheme> extends StageContent<P, T> {
@@ -20003,7 +20003,7 @@ interface ComparedContent<P, T extends StageTheme = StageTheme> extends StageCon
 type ComparedSide = "before" | "after" | "both";
 
 ### ./three#FrameBudget
-interface FrameBudget {
+export interface FrameBudget {
   ratio(): number;
   motion(milliseconds: number): BudgetChange | undefined;
   pause(): void;
@@ -20014,20 +20014,20 @@ interface FrameBudget {
 export declare const GHOST = .25;
 
 ### ./three#LONG_FRAME
-declare const LONG_FRAME = .05;
+export declare const LONG_FRAME = .05;
 
 ### ./three#STACK_PICK_RADIUS
 export declare const STACK_PICK_RADIUS = 22;
 
 ### ./three#STAGE_ATTRIBUTES
-declare const STAGE_ATTRIBUTES: {
+export declare const STAGE_ATTRIBUTES: {
   readonly kind: "visuals.stage.kind";
   readonly error: "error.type";
   readonly change: "visuals.stage.quality.change";
 };
 
 ### ./three#STAGE_BUDGET
-declare const STAGE_BUDGET: {
+export declare const STAGE_BUDGET: {
   readonly frame: 24;
   readonly lowest: 0.75;
   readonly steps: readonly [1, 0.75, 0.5];
@@ -20038,10 +20038,10 @@ declare const STAGE_BUDGET: {
 };
 
 ### ./three#STAGE_LIGHTS
-declare const STAGE_LIGHTS: StageLights;
+export declare const STAGE_LIGHTS: StageLights;
 
 ### ./three#STAGE_METRICS
-declare const STAGE_METRICS: {
+export declare const STAGE_METRICS: {
   readonly frame: "visuals.stage.frame.duration";
   readonly long: "visuals.stage.long_frames";
   readonly faults: "visuals.stage.faults";
@@ -20049,7 +20049,7 @@ declare const STAGE_METRICS: {
 };
 
 ### ./three#STAGE_START_SPAN
-declare const STAGE_START_SPAN = "visuals.stage.start";
+export declare const STAGE_START_SPAN = "visuals.stage.start";
 
 ### ./three#SlabContentOptions
 interface SlabContentOptions<B extends SlabBox> {
@@ -20075,7 +20075,7 @@ interface SlabTheme extends StageTheme {
 }
 
 ### ./three#Stage
-interface Stage<P, T extends StageTheme = StageTheme> {
+export interface Stage<P, T extends StageTheme = StageTheme> {
   readonly canvas: HTMLCanvasElement;
   setContent(content: StageContent<P, T>): void;
   setTheme(theme: T): void;
@@ -20088,19 +20088,19 @@ interface Stage<P, T extends StageTheme = StageTheme> {
 }
 
 ### ./three#StageBudget
-interface StageBudget {
+export interface StageBudget {
   readonly frame?: number | undefined;
   readonly lowest?: number | undefined;
 }
 
 ### ./three#StageCamera
-interface StageCamera {
+export interface StageCamera {
   readonly polar?: StagePolar | undefined;
   readonly pan?: boolean | undefined;
 }
 
 ### ./three#StageContent
-interface StageContent<P, T extends StageTheme = StageTheme> {
+export interface StageContent<P, T extends StageTheme = StageTheme> {
   readonly objects: readonly Object3D[];
   readonly extent: StageExtent;
   readonly camera?: StageCamera | undefined;
@@ -20112,7 +20112,7 @@ interface StageContent<P, T extends StageTheme = StageTheme> {
 }
 
 ### ./three#StageFrame
-interface StageFrame {
+export interface StageFrame {
   readonly camera: PerspectiveCamera;
   readonly seconds: number;
   readonly settle: boolean;
@@ -20121,7 +20121,7 @@ interface StageFrame {
 }
 
 ### ./three#StageLights
-interface StageLights {
+export interface StageLights {
   readonly sky: number;
   readonly sun: number;
   readonly from: {
@@ -20132,12 +20132,12 @@ interface StageLights {
 }
 
 ### ./three#StageLogger
-interface StageLogger {
+export interface StageLogger {
   error(message: string, error: unknown, attributes: Readonly<Record<string, string>>): unknown;
 }
 
 ### ./three#StageOptions
-interface StageOptions<P, T extends StageTheme = StageTheme> {
+export interface StageOptions<P, T extends StageTheme = StageTheme> {
   readonly content: StageContent<P, T>;
   readonly theme: T;
   readonly label: string;
@@ -20155,20 +20155,20 @@ interface StageOptions<P, T extends StageTheme = StageTheme> {
 }
 
 ### ./three#StagePick
-interface StagePick<P> {
+export interface StagePick<P> {
   readonly record: string;
   readonly value: P;
   readonly distance?: number | undefined;
 }
 
 ### ./three#StagePolar
-interface StagePolar {
+export interface StagePolar {
   readonly min?: number | undefined;
   readonly max?: number | undefined;
 }
 
 ### ./three#StageTelemetry
-interface StageTelemetry extends ChartTelemetry {
+export interface StageTelemetry extends ChartTelemetry {
   readonly kind?: string | undefined;
   readonly logger?: StageLogger | undefined;
 }
@@ -20251,13 +20251,13 @@ interface WorkGraphTheme extends StageTheme, WorkGraphColors {
 export declare function compareContents<P, T extends StageTheme = StageTheme>(before: StageContent<P, T>, after: StageContent<P, T>, first?: ComparedSide): ComparedContent<P, T>;
 
 ### ./three#createStage
-declare function createStage<P, T extends StageTheme = StageTheme>(container: HTMLElement, options: StageOptions<P, T>): Stage<P, T> | undefined;
+export declare function createStage<P, T extends StageTheme = StageTheme>(container: HTMLElement, options: StageOptions<P, T>): Stage<P, T> | undefined;
 
 ### ./three#createTowerNumbers
 export declare function createTowerNumbers(container: HTMLElement, options: TowerNumbersOptions): TowerNumbersContent;
 
 ### ./three#frameBudget
-declare function frameBudget(full: number, { frame, lowest }?: StageBudget): FrameBudget;
+export declare function frameBudget(full: number, { frame, lowest }?: StageBudget): FrameBudget;
 
 ### ./three#numberPoint
 export declare const numberPoint: ({ x, z, tower }: PlacedRun) => Point3;
@@ -20396,44 +20396,44 @@ export declare const WAVES_STAGE: {
 export declare function createStageWaves(container: HTMLElement, options: StageWavesOptions): StageWavesContent;
 
 ### ./work-graph#FloorPoint
-interface FloorPoint {
+export interface FloorPoint {
   readonly x: number;
   readonly z: number;
 }
 
 ### ./work-graph#GRAPH_FAULT_CODES
-declare const GRAPH_FAULT_CODES: readonly ["data", "id", "duplicate", "end", "parent", "cycle", "limit", "layout"];
+export declare const GRAPH_FAULT_CODES: readonly ["data", "id", "duplicate", "end", "parent", "cycle", "limit", "layout"];
 
 ### ./work-graph#GRAPH_NODE_LIMIT
-declare const GRAPH_NODE_LIMIT = 400;
+export declare const GRAPH_NODE_LIMIT = 400;
 
 ### ./work-graph#GraphData
-interface GraphData {
+export interface GraphData {
   readonly nodes: readonly GraphNodeRow[];
   readonly edges: readonly GraphEdgeRow[];
 }
 
 ### ./work-graph#GraphDirection
-type GraphDirection = "down" | "right";
+export type GraphDirection = "down" | "right";
 
 ### ./work-graph#GraphFault
-interface GraphFault {
+export interface GraphFault {
   readonly code: GraphFaultCode;
   readonly part: string;
   readonly message: string;
 }
 
 ### ./work-graph#GraphKey
-type GraphKey = string | number;
+export type GraphKey = string | number;
 
 ### ./work-graph#GraphLayoutOptions
-interface GraphLayoutOptions {
+export interface GraphLayoutOptions {
   readonly router?: GraphRouter | undefined;
   readonly direction?: GraphDirection | undefined;
 }
 
 ### ./work-graph#WORK_SIZE
-declare const WORK_SIZE: {
+export declare const WORK_SIZE: {
   readonly low: number;
   readonly high: number;
   readonly route: number;
@@ -20441,7 +20441,7 @@ declare const WORK_SIZE: {
 };
 
 ### ./work-graph#WorkBlock
-interface WorkBlock {
+export interface WorkBlock {
   readonly index: number;
   readonly id: GraphKey;
   readonly label: string;
@@ -20456,7 +20456,7 @@ interface WorkBlock {
 }
 
 ### ./work-graph#WorkGraph
-interface WorkGraph {
+export interface WorkGraph {
   readonly width: number;
   readonly depth: number;
   readonly blocks: readonly WorkBlock[];
@@ -20464,23 +20464,23 @@ interface WorkGraph {
 }
 
 ### ./work-graph#WorkGraphColors
-interface WorkGraphColors {
+export interface WorkGraphColors {
   readonly block: string;
   readonly route: string;
   readonly text: string;
 }
 
 ### ./work-graph#WorkGraphStill
-interface WorkGraphStill {
+export interface WorkGraphStill {
   readonly svg: string;
   readonly viewBox: readonly [number, number, number, number];
 }
 
 ### ./work-graph#WorkGraphView
-type WorkGraphView = "tilt" | "flat";
+export type WorkGraphView = "tilt" | "flat";
 
 ### ./work-graph#WorkRoute
-interface WorkRoute {
+export interface WorkRoute {
   readonly index: number;
   readonly source: number;
   readonly target: number;
@@ -20488,22 +20488,22 @@ interface WorkRoute {
 }
 
 ### ./work-graph#WorkTable
-interface WorkTable {
+export interface WorkTable {
   readonly head: readonly string[];
   readonly rows: readonly (readonly string[])[];
 }
 
 ### ./work-graph#blockText
-declare function blockText({ state, waiting, needs }: Pick<WorkBlock, "state" | "waiting" | "needs">): string;
+export declare function blockText({ state, waiting, needs }: Pick<WorkBlock, "state" | "waiting" | "needs">): string;
 
 ### ./work-graph#drawWorkGraph
-declare function drawWorkGraph(graph: WorkGraph, colors: WorkGraphColors, view?: WorkGraphView): WorkGraphStill;
+export declare function drawWorkGraph(graph: WorkGraph, colors: WorkGraphColors, view?: WorkGraphView): WorkGraphStill;
 
 ### ./work-graph#routeShapes
-declare function routeShapes(points: readonly FloorPoint[]): readonly (readonly FloorPoint[])[];
+export declare function routeShapes(points: readonly FloorPoint[]): readonly (readonly FloorPoint[])[];
 
 ### ./work-graph#workCorners
-declare function workCorners({ width, depth, blocks }: WorkGraph): readonly Point3[];
+export declare function workCorners({ width, depth, blocks }: WorkGraph): readonly Point3[];
 
 ### ./work-graph#workGraphOf
 export declare function workGraphOf(data: GraphData, { direction, router }?: GraphLayoutOptions): {
@@ -20512,58 +20512,58 @@ export declare function workGraphOf(data: GraphData, { direction, router }?: Gra
 };
 
 ### ./work-graph#workTable
-declare const workTable: ({ blocks }: WorkGraph) => WorkTable;
+export declare const workTable: ({ blocks }: WorkGraph) => WorkTable;
 
 ### ./work-graph#workText
-declare function workText({ blocks, routes }: WorkGraph): string;
+export declare function workText({ blocks, routes }: WorkGraph): string;
 
 ### ./zoom#ZOOM_THRESHOLDS
-declare const ZOOM_THRESHOLDS: ZoomThresholds;
+export declare const ZOOM_THRESHOLDS: ZoomThresholds;
 
 ### ./zoom#ZOOM_TIME
-declare const ZOOM_TIME = .32;
+export declare const ZOOM_TIME = .32;
 
 ### ./zoom#ZoomColors
-interface ZoomColors extends Pick<CapacityColors, "levels" | "accent"> {
+export interface ZoomColors extends Pick<CapacityColors, "levels" | "accent"> {
   readonly ink: string;
   readonly surface: string;
 }
 
 ### ./zoom#ZoomItem
-interface ZoomItem {
+export interface ZoomItem {
   readonly label: string;
   readonly text?: string | undefined;
   readonly level?: Level | undefined;
 }
 
 ### ./zoom#ZoomLevels
-interface ZoomLevels<B> {
+export interface ZoomLevels<B> {
   step(sizeOf: (box: B) => number, seconds: number, settle?: boolean): ZoomStep;
   parts(): readonly ZoomPart<B>[];
   open(): ReadonlySet<string>;
 }
 
 ### ./zoom#ZoomLevelsOptions
-interface ZoomLevelsOptions {
+export interface ZoomLevelsOptions {
   readonly thresholds?: ZoomThresholds | undefined;
   readonly time?: number | undefined;
   readonly open?: Iterable<string> | undefined;
 }
 
 ### ./zoom#ZoomNode
-interface ZoomNode<B> {
+export interface ZoomNode<B> {
   readonly record: string;
   readonly children: readonly B[];
 }
 
 ### ./zoom#ZoomOptions
-interface ZoomOptions extends ZoomLevelsOptions {
+export interface ZoomOptions extends ZoomLevelsOptions {
   readonly item: (record: string) => ZoomItem;
   readonly onOpen?: ((open: ReadonlySet<string>) => void) | undefined;
 }
 
 ### ./zoom#ZoomPaint
-interface ZoomPaint {
+export interface ZoomPaint {
   readonly view: PictureView;
   readonly width: number;
   readonly height: number;
@@ -20574,68 +20574,68 @@ interface ZoomPaint {
 }
 
 ### ./zoom#ZoomPart
-interface ZoomPart<B> {
+export interface ZoomPart<B> {
   readonly box: B;
   readonly show: number;
   readonly open: number;
 }
 
 ### ./zoom#ZoomPick
-interface ZoomPick {
+export interface ZoomPick {
   readonly record: string;
   readonly label: string;
   readonly path: readonly string[];
 }
 
 ### ./zoom#ZoomStep
-interface ZoomStep {
+export interface ZoomStep {
   readonly turned: boolean;
   readonly changed: boolean;
   readonly active: boolean;
 }
 
 ### ./zoom#ZoomThresholds
-interface ZoomThresholds {
+export interface ZoomThresholds {
   readonly open: number;
   readonly close: number;
 }
 
 ### ./zoom#createZoomLevels
-declare function createZoomLevels<B extends ZoomNode<B>>(roots: readonly B[], options?: ZoomLevelsOptions): ZoomLevels<B>;
+export declare function createZoomLevels<B extends ZoomNode<B>>(roots: readonly B[], options?: ZoomLevelsOptions): ZoomLevels<B>;
 
 ### ./zoom#createZoomPicture
-declare function createZoomPicture(roots: readonly NestBox[], options: ZoomOptions): PictureContent<ZoomPick, ZoomColors>;
+export declare function createZoomPicture(roots: readonly NestBox[], options: ZoomOptions): PictureContent<ZoomPick, ZoomColors>;
 
 ### ./zoom#openBoxes
-declare function openBoxes<B extends ZoomNode<B>>(roots: readonly B[], sizeOf: (box: B) => number, was?: ReadonlySet<string>, thresholds?: ZoomThresholds): ReadonlySet<string>;
+export declare function openBoxes<B extends ZoomNode<B>>(roots: readonly B[], sizeOf: (box: B) => number, was?: ReadonlySet<string>, thresholds?: ZoomThresholds): ReadonlySet<string>;
 
 ### ./zoom#pictureSize
-declare function pictureSize(box: Pick<NestBox, "w" | "d">, frame: {
+export declare function pictureSize(box: Pick<NestBox, "w" | "d">, frame: {
   readonly view: Pick<PictureView, "k">;
   readonly width: number;
   readonly height: number;
 }, thresholds?: ZoomThresholds): number;
 
 ### ./zoom#zoomFactor
-declare function zoomFactor(side: number): number;
+export declare function zoomFactor(side: number): number;
 
 ### ./zoom#zoomParts
-declare function zoomParts<B extends ZoomNode<B>>(roots: readonly B[], shareOf: (record: string) => number): readonly ZoomPart<B>[];
+export declare function zoomParts<B extends ZoomNode<B>>(roots: readonly B[], shareOf: (record: string) => number): readonly ZoomPart<B>[];
 
 ### ./zoom#zoomPath
-declare function zoomPath<B extends ZoomNode<B>>(roots: readonly B[], record: string): readonly B[];
+export declare function zoomPath<B extends ZoomNode<B>>(roots: readonly B[], record: string): readonly B[];
 
 ### ./zoom#zoomPick
-declare function zoomPick(roots: readonly NestBox[], record: string, item: ZoomOptions["item"]): ZoomPick;
+export declare function zoomPick(roots: readonly NestBox[], record: string, item: ZoomOptions["item"]): ZoomPick;
 
 ### ./zoom#zoomRect
-declare function zoomRect(box: Pick<NestBox, "x" | "z" | "w" | "d">): Rect;
+export declare function zoomRect(box: Pick<NestBox, "x" | "z" | "w" | "d">): Rect;
 
 ### ./zoom#zoomShapes
-declare function zoomShapes(parts: readonly ZoomPart<NestBox>[], paint: ZoomPaint): readonly PaintShape[];
+export declare function zoomShapes(parts: readonly ZoomPart<NestBox>[], paint: ZoomPaint): readonly PaintShape[];
 
 ### ./zoom#zoomSize
-declare function zoomSize(box: Pick<NestBox, "w" | "d">, view: Pick<PictureView, "k">): number;
+export declare function zoomSize(box: Pick<NestBox, "w" | "d">, view: Pick<PictureView, "k">): number;
 
 ### ./zoom-stage#createZoomNest
 export declare function createZoomNest(roots: readonly NestBox[], options: ZoomOptions): StageContent<ZoomPick, CapacityTheme>;
