@@ -8,7 +8,12 @@ export interface Move {
   readonly start: number;
   /** The time that the move takes, in milliseconds. */
   readonly duration: number;
+  /** The way of the camera: the place at a part of the move, from 0 to 1. The default is `placeBetween`. */
+  readonly path?: MovePath | undefined;
 }
+
+/** A way of a camera between two places. `part` goes from 0 to 1. */
+export type MovePath = (from: Place, to: Place, part: number) => Place;
 
 /** The place of a camera at one time of a move. */
 export interface MoveStep {
@@ -49,7 +54,8 @@ export function partAt(start: number, duration: number, now: number): number {
 export function moveAt(move: Move, now: number, surface: number = 0): MoveStep {
   const part = partAt(move.start, move.duration, now);
   if (part >= 1) return { place: move.to, done: true };
-  return { place: placeBetween(move.from, move.to, easeInOut(part), surface), done: false };
+  const eased = easeInOut(part);
+  return { place: move.path?.(move.from, move.to, eased) ?? placeBetween(move.from, move.to, eased, surface), done: false };
 }
 
 /**

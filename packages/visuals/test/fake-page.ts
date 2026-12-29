@@ -22,7 +22,7 @@ export class FakeElement extends EventTarget {
       this.setAttribute("class", [...names, ...(on ? [name] : [])].join(" "));
     },
   };
-  readonly clientWidth: number;
+  clientWidth: number;
   readonly clientHeight = 320;
   readonly ownerDocument: object;
   constructor(page: object, width: number) {

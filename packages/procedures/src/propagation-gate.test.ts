@@ -1,5 +1,5 @@
 /**
- * The propagation gate of rigor-testkit on each transport of the procedures `charts.dots`, `charts.fan`, `charts.lanes`, `charts.workLanes`, `charts.queue`, `charts.rhythm`, `charts.terrain`, `charts.waves`, `charts.workGraph`, `charts.edgeTower`, `charts.held`, `camera.move`, `capacity.text`, `colors.sheet`, `colors.mix`, `graph.rhythm`, `lens.coverage`, `tokens.place`, `tour.check` and `zoom.boxes`.
+ * The propagation gate of rigor-testkit on each transport of the procedures `charts.dots`, `charts.fan`, `charts.lanes`, `charts.workLanes`, `charts.queue`, `charts.rhythm`, `charts.terrain`, `charts.waves`, `charts.workGraph`, `charts.edgeTower`, `charts.held`, `bubble.trail`, `camera.move`, `capacity.text`, `colors.sheet`, `colors.mix`, `graph.rhythm`, `lens.coverage`, `marks.cubes`, `tokens.place`, `tour.check` and `zoom.boxes`.
  * One context id goes from the caller to the spans, the log records and the metrics. The context is the one of otel-ts, as in a service.
  * The gate also sends a call on a broken copy of each transport, and that call must fail.
  *
@@ -46,6 +46,7 @@ const CALLS: readonly GateCall[] = [
   ...["dots", "fan", "lanes", "workLanes", "queue", "rhythm", "terrain", "waves", "workGraph"].map((name): GateCall => ({ path: ["charts", name], input: inputOf(name), answer: { faults: [] } })),
   { path: ["charts", "edgeTower"], input: inputOf("edgeTower"), answer: { head: ["Edge", "From", "To", "Run", "Floor", "Window"] } },
   { path: ["charts", "held"], input: { bars: [] }, answer: { faults: 0 } },
+  { path: ["bubble", "trail"], input: { root: { kind: "graph", id: "a" }, scenes: [{ kind: "graph", id: "a" }] }, answer: { path: "", fault: null } },
   { path: ["camera", "move"], input: { steps: [{ kind: "pan", dx: 1, dy: 2 }] }, answer: { transform: "translate(1px, 2px) scale(1)" } },
   { path: ["capacity", "text"], input: { marks: [] }, answer: { faults: [] } },
   { path: ["colors", "sheet"], input: { css: ":root{--a:red}", values: ["var(--a)"] }, answer: { missing: [] } },
@@ -54,6 +55,7 @@ const CALLS: readonly GateCall[] = [
   { path: ["zoom", "boxes"], input: { root: { record: "a", size: 1 }, place: { x: 0, z: 0, w: 1, d: 1, h: 1 }, zoom: 1 }, answer: { boxes: [{ record: "a", open: false }] } },
   { path: ["lens", "coverage"], input: { catalog: { levels: [], parts: [] }, lenses: [] }, answer: { faults: [] } },
   { path: ["tour", "check"], input: { stops: [{ id: "a", title: "A", text: "One." }] }, answer: { faults: [] } },
+  { path: ["marks", "cubes"], input: { marks: [] }, answer: { forms: [] } },
   { path: ["tokens", "place"], input: { tokens: [], time: 0 }, answer: { faults: [] } },
 ];
 const nameOf = ({ path }: GateCall): string => path.join(".");

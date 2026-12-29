@@ -1,9 +1,12 @@
+import type { BubbleTheme } from "@mark1russell7/visuals/bubble-stage";
 import type { CapacityTheme } from "@mark1russell7/visuals/capacity-stage";
 import type { PictureTheme } from "@mark1russell7/visuals/graph";
 import type { GlobeTheme } from "@mark1russell7/visuals/globe";
-import type { ArcsTheme, MarkersTheme } from "@mark1russell7/visuals/markers";
+import type { ArcsTheme, CubesTheme, MarkersTheme } from "@mark1russell7/visuals/markers";
+import type { WorkGraphTheme } from "@mark1russell7/visuals/three";
 import type { ZoomColors } from "@mark1russell7/visuals/zoom";
 import { watchTheme } from "@mark1russell7/visuals/dom";
+import type { ParcelTheme } from "./parcel.ts";
 import type { RoomTheme } from "./room-solids.ts";
 import type { ThreadTheme } from "./thread/looks.ts";
 
@@ -89,6 +92,29 @@ export interface ZoomDemoTheme extends CapacityTheme, ZoomColors {}
 /** This function makes the theme of the zoom demo from the colors of the page. The two pictures use the same record. */
 export function zoomTheme(): ZoomDemoTheme {
   return { ...capacityTheme(), ink: color("--ink"), surface: color("--page") };
+}
+
+/** The theme of the bubble demo: the glass, the cubes of the shop, the tasks of the order and the parcel. */
+export interface BubbleDemoTheme extends BubbleTheme, CubesTheme, WorkGraphTheme, ParcelTheme {}
+
+/** This function makes the theme of the bubble demo from the colors of the page. */
+export function bubbleTheme(): BubbleDemoTheme {
+  const { sky, ground, levels, halo, accent } = capacityTheme();
+  return {
+    sky,
+    ground,
+    levels,
+    halo,
+    accent,
+    bubble: { glass: color("--link"), floor: color("--room-floor"), accent },
+    block: levels.ok,
+    route: color("--quiet"),
+    text: color("--page"),
+    waiting: levels.near,
+    hover: color("--highlight"),
+    pick: accent,
+    parcel: { box: color("--parcel"), tape: color("--parcel-tape"), paper: color("--parcel-paper") },
+  };
 }
 
 /**

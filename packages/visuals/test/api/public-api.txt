@@ -20,6 +20,7 @@ type KeyOptions: .#KeyOptions
 LIGHT_TUBE_COLORS: .#LIGHT_TUBE_COLORS
 type Lifetime: .#Lifetime
 type Move: .#Move
+type MovePath: .#MovePath
 type MoveStep: .#MoveStep
 NO_HIGHLIGHTS: .#NO_HIGHLIGHTS
 type Place: .#Place
@@ -106,6 +107,7 @@ type BudgetChange: ./three#BudgetChange
 type ComparedContent: ./three#ComparedContent
 type ComparedSide: ./three#ComparedSide
 FIELD_OF_VIEW: .#FIELD_OF_VIEW
+type FlyingStage: ./three#FlyingStage
 type FrameBudget: ./three#FrameBudget
 GHOST: ./three#GHOST
 LONG_FRAME: ./three#LONG_FRAME
@@ -122,6 +124,7 @@ type Stage: ./three#Stage
 type StageBudget: ./three#StageBudget
 type StageCamera: ./three#StageCamera
 type StageContent: ./three#StageContent
+type StageFlight: ./three#StageFlight
 type StageFrame: ./three#StageFrame
 type StageLights: ./three#StageLights
 type StageLogger: ./three#StageLogger
@@ -206,6 +209,10 @@ type ArcBeam: ./marks#ArcBeam
 type ArcOptions: ./marks#ArcOptions
 type ArcShape: ./marks#ArcShape
 type ArcStyle: ./marks#ArcStyle
+CUBES_MOST: ./marks#CUBES_MOST
+type Cube: ./marks#Cube
+type CubeForm: ./marks#CubeForm
+type CubeOptions: ./marks#CubeOptions
 DIRECTION_TOLERANCE: ./marks#DIRECTION_TOLERANCE
 type FieldMark: ./marks#FieldMark
 type FieldScale: ./marks#FieldScale
@@ -249,6 +256,8 @@ arcPoints: ./marks#arcPoints
 checkMarks: ./marks#checkMarks
 checkParts: ./marks#checkParts
 checkTokens: ./marks#checkTokens
+cubeForms: ./marks#cubeForms
+cubesAlong: ./marks#cubesAlong
 fieldCellCenter: ./marks#fieldCellCenter
 fieldRowStep: ./marks#fieldRowStep
 fieldValue: ./marks#fieldValue
@@ -271,6 +280,8 @@ transformMarks: ./marks#transformMarks
 type ArcsContent: ./markers#ArcsContent
 type ArcsContentOptions: ./markers#ArcsContentOptions
 type ArcsTheme: ./markers#ArcsTheme
+type CubesContent: ./markers#CubesContent
+type CubesTheme: ./markers#CubesTheme
 type MarkersContent: ./markers#MarkersContent
 type MarkersOptions: ./markers#MarkersOptions
 type MarkersTheme: ./markers#MarkersTheme
@@ -279,9 +290,69 @@ type TokensContent: ./markers#TokensContent
 type TokensOptions: ./markers#TokensOptions
 type TokensTheme: ./markers#TokensTheme
 createArcs: ./markers#createArcs
+createCubes: ./markers#createCubes
 createMarkers: ./markers#createMarkers
 createTokens: ./markers#createTokens
 signReach: ./markers#signReach
+
+## ./bubble (build/bubble.d.ts): names
+
+BUBBLE_FAULT_CODES: ./bubble#BUBBLE_FAULT_CODES
+BUBBLE_FILL: ./bubble#BUBBLE_FILL
+BUBBLE_FLOOR: ./bubble#BUBBLE_FLOOR
+BUBBLE_LEAST: ./bubble#BUBBLE_LEAST
+BUBBLE_MOST: ./bubble#BUBBLE_MOST
+BUBBLE_THRESHOLDS: ./bubble#BUBBLE_THRESHOLDS
+type BubbleFault: ./bubble#BubbleFault
+type BubbleFaultCode: ./bubble#BubbleFaultCode
+type BubbleFound: ./bubble#BubbleFound
+type BubbleRef: ./bubble#BubbleRef
+type BubbleSource: ./bubble#BubbleSource
+type BubbleSources: ./bubble#BubbleSources
+type BubbleSpace: ./bubble#BubbleSpace
+type BubbleTrail: ./bubble#BubbleTrail
+FLIGHT_TIME: ./bubble#FLIGHT_TIME
+type LiveLimits: ./bubble#LiveLimits
+NO_TRAIL: ./bubble#NO_TRAIL
+type ResolvedTrail: ./bubble#ResolvedTrail
+type SceneBubble: ./bubble#SceneBubble
+type TrailStep: ./bubble#TrailStep
+backBubble: ./bubble#backBubble
+bubbleAbove: ./bubble#bubbleAbove
+bubbleAlong: ./bubble#bubbleAlong
+bubbleSize: ./bubble#bubbleSize
+bubbleSpace: ./bubble#bubbleSpace
+findScene: ./bubble#findScene
+flightPlace: ./bubble#flightPlace
+innerPoint: ./bubble#innerPoint
+liveBubbles: ./bubble#liveBubbles
+openBubble: ./bubble#openBubble
+outerPlace: ./bubble#outerPlace
+outerPoint: ./bubble#outerPoint
+readTrail: ./bubble#readTrail
+resolveTrail: ./bubble#resolveTrail
+sameTrail: ./bubble#sameTrail
+trailText: ./bubble#trailText
+
+## ./bubble-stage (build/bubble-stage.d.ts): names
+
+BUBBLE_ATTRIBUTES: ./bubble-stage#BUBBLE_ATTRIBUTES
+BUBBLE_FAULT_MESSAGE: ./bubble-stage#BUBBLE_FAULT_MESSAGE
+BUBBLE_HOME: ./bubble-stage#BUBBLE_HOME
+BUBBLE_METRICS: ./bubble-stage#BUBBLE_METRICS
+BUBBLE_SPAN: ./bubble-stage#BUBBLE_SPAN
+type BubbleColors: ./bubble-stage#BubbleColors
+type BubbleContent: ./bubble-stage#BubbleContent
+type BubbleContentOptions: ./bubble-stage#BubbleContentOptions
+type BubblePick: ./bubble-stage#BubblePick
+type BubbleScene: ./bubble-stage#BubbleScene
+type BubbleStage: ./bubble-stage#BubbleStage
+type BubbleStageOptions: ./bubble-stage#BubbleStageOptions
+type BubbleTheme: ./bubble-stage#BubbleTheme
+type InnerScene: ./bubble-stage#InnerScene
+bubbleExtent: ./bubble-stage#bubbleExtent
+createBubbleStage: ./bubble-stage#createBubbleStage
+createBubbles: ./bubble-stage#createBubbles
 
 ## ./capacity (build/capacity.d.ts): names
 
@@ -3401,15 +3472,19 @@ export interface Lifetime {
 }
 
 ### .#Move
-interface Move {
+export interface Move {
   readonly from: Place;
   readonly to: Place;
   readonly start: number;
   readonly duration: number;
+  readonly path?: MovePath | undefined;
 }
 
+### .#MovePath
+export type MovePath = (from: Place, to: Place, part: number) => Place;
+
 ### .#MoveStep
-interface MoveStep {
+export interface MoveStep {
   readonly place: Place;
   readonly done: boolean;
 }
@@ -3728,6 +3803,265 @@ export declare function viewAxes(view: ViewAngles): ViewAxes;
 export declare function viewOf(camera: Point3, target: Point3): ViewAngles & {
   readonly distance: number;
 };
+
+### ./bubble#BUBBLE_FAULT_CODES
+export declare const BUBBLE_FAULT_CODES: readonly ["unknown-kind", "no-scene", "failed", "unknown-bubble"];
+
+### ./bubble#BUBBLE_FILL
+export declare const BUBBLE_FILL = .92;
+
+### ./bubble#BUBBLE_FLOOR
+export declare const BUBBLE_FLOOR = .45;
+
+### ./bubble#BUBBLE_LEAST
+export declare const BUBBLE_LEAST = 24;
+
+### ./bubble#BUBBLE_MOST
+export declare const BUBBLE_MOST = 8;
+
+### ./bubble#BUBBLE_THRESHOLDS
+export declare const BUBBLE_THRESHOLDS: ZoomThresholds;
+
+### ./bubble#BubbleFault
+export interface BubbleFault {
+  readonly code: BubbleFaultCode;
+  readonly message: string;
+  readonly error?: unknown;
+}
+
+### ./bubble#BubbleFaultCode
+export type BubbleFaultCode = (typeof BUBBLE_FAULT_CODES)[number];
+
+### ./bubble#BubbleFound
+export type BubbleFound<S> = {
+  readonly scene: S;
+  readonly fault?: undefined;
+} | {
+  readonly scene?: undefined;
+  readonly fault: BubbleFault;
+};
+
+### ./bubble#BubbleRef
+export interface BubbleRef {
+  readonly kind: string;
+  readonly id: string;
+}
+
+### ./bubble#BubbleSource
+export interface BubbleSource<S> {
+  scene(id: string): S | undefined;
+  watch?(id: string, changed: () => void): () => void;
+}
+
+### ./bubble#BubbleSources
+export type BubbleSources<S> = Readonly<Record<string, BubbleSource<S>>>;
+
+### ./bubble#BubbleSpace
+export interface BubbleSpace {
+  readonly scale: number;
+  readonly inner: Point3;
+  readonly outer: Point3;
+  readonly radius: number;
+  readonly floor: number;
+}
+
+### ./bubble#BubbleTrail
+export type BubbleTrail = readonly string[];
+
+### ./bubble#FLIGHT_TIME
+export declare const FLIGHT_TIME = 700;
+
+### ./bubble#LiveLimits
+export interface LiveLimits {
+  readonly thresholds?: ZoomThresholds | undefined;
+  readonly most?: number | undefined;
+}
+
+### ./bubble#NO_TRAIL
+export declare const NO_TRAIL: BubbleTrail;
+
+### ./bubble#ResolvedTrail
+export interface ResolvedTrail<S> {
+  readonly trail: BubbleTrail;
+  readonly steps: readonly TrailStep<S>[];
+  readonly fault?: BubbleFault | undefined;
+}
+
+### ./bubble#SceneBubble
+export interface SceneBubble {
+  readonly record: string;
+  readonly label: string;
+  readonly center: Point3;
+  readonly radius: number;
+  readonly content: BubbleRef;
+}
+
+### ./bubble#TrailStep
+export interface TrailStep<S> {
+  readonly bubble: SceneBubble;
+  readonly scene: S;
+}
+
+### ./bubble#backBubble
+export declare function backBubble(trail: BubbleTrail, levels?: number): BubbleTrail;
+
+### ./bubble#bubbleAbove
+export declare function bubbleAbove(at: Point3, radius: number, gap?: number): Point3;
+
+### ./bubble#bubbleAlong
+export declare function bubbleAlong(path: readonly Point3[]): Point3 | undefined;
+
+### ./bubble#bubbleSize
+export declare function bubbleSize(center: Point3, radius: number, eye: Point3, pixel: number): number;
+
+### ./bubble#bubbleSpace
+export declare function bubbleSpace(extent: StageExtent, ball: {
+  readonly center: Point3;
+  readonly radius: number;
+}): BubbleSpace;
+
+### ./bubble#findScene
+export declare function findScene<S>(sources: BubbleSources<S>, ref: BubbleRef): BubbleFound<S>;
+
+### ./bubble#flightPlace
+export declare function flightPlace(from: Place, to: Place, part: number): Place;
+
+### ./bubble#innerPoint
+export declare function innerPoint({ scale, inner, outer }: BubbleSpace, point: Point3): Point3;
+
+### ./bubble#liveBubbles
+export declare function liveBubbles(sizes: ReadonlyMap<string, number>, was?: ReadonlySet<string>, limits?: LiveLimits): ReadonlySet<string>;
+
+### ./bubble#openBubble
+export declare function openBubble(trail: BubbleTrail, record: string): BubbleTrail;
+
+### ./bubble#outerPlace
+export declare function outerPlace(space: BubbleSpace, place: Place): Place;
+
+### ./bubble#outerPoint
+export declare function outerPoint({ scale, inner, outer }: BubbleSpace, point: Point3): Point3;
+
+### ./bubble#readTrail
+export declare function readTrail(text: string): BubbleTrail | undefined;
+
+### ./bubble#resolveTrail
+export declare function resolveTrail<S>(root: S, trail: BubbleTrail, sources: BubbleSources<S>, bubblesOf: (scene: S) => readonly SceneBubble[]): ResolvedTrail<S>;
+
+### ./bubble#sameTrail
+export declare function sameTrail(a: BubbleTrail, b: BubbleTrail): boolean;
+
+### ./bubble#trailText
+export declare function trailText(trail: BubbleTrail): string;
+
+### ./bubble-stage#BUBBLE_ATTRIBUTES
+export declare const BUBBLE_ATTRIBUTES: {
+  readonly kind: "visuals.stage.kind";
+  readonly way: "visuals.bubble.way";
+  readonly end: "visuals.bubble.end";
+  readonly depth: "visuals.bubble.depth";
+  readonly fault: "visuals.bubble.fault";
+  readonly error: "error.type";
+};
+
+### ./bubble-stage#BUBBLE_FAULT_MESSAGE
+export declare const BUBBLE_FAULT_MESSAGE = "The bubble has no scene.";
+
+### ./bubble-stage#BUBBLE_HOME
+export declare const BUBBLE_HOME: StageView;
+
+### ./bubble-stage#BUBBLE_METRICS
+export declare const BUBBLE_METRICS: {
+  readonly flights: "visuals.bubble.flights";
+  readonly faults: "visuals.bubble.faults";
+};
+
+### ./bubble-stage#BUBBLE_SPAN
+export declare const BUBBLE_SPAN = "visuals.bubble.flight";
+
+### ./bubble-stage#BubbleColors
+interface BubbleColors {
+  readonly glass: string;
+  readonly floor: string;
+  readonly accent: string;
+}
+
+### ./bubble-stage#BubbleContent
+interface BubbleContent<P, T extends BubbleTheme = BubbleTheme> extends StageContent<BubblePick<P>, T> {
+  readonly scene: BubbleScene<P, T>;
+  inner(record: string): InnerScene<P, T> | undefined;
+  refresh(ref?: BubbleRef): void;
+  middle(): string | undefined;
+}
+
+### ./bubble-stage#BubbleContentOptions
+interface BubbleContentOptions<P, T extends BubbleTheme = BubbleTheme> extends LiveLimits {
+  readonly sources: BubbleSources<BubbleScene<P, T>>;
+  readonly onFault?: ((fault: BubbleFault, bubble: SceneBubble) => void) | undefined;
+  readonly onChange?: ((ref: BubbleRef) => void) | undefined;
+}
+
+### ./bubble-stage#BubblePick
+type BubblePick<P> = {
+  readonly type: "record";
+  readonly value: P;
+  readonly trail: BubbleTrail;
+} | {
+  readonly type: "bubble";
+  readonly bubble: SceneBubble;
+  readonly trail: BubbleTrail;
+};
+
+### ./bubble-stage#BubbleScene
+interface BubbleScene<P, T extends BubbleTheme = BubbleTheme> {
+  readonly content: StageContent<P, T>;
+  readonly bubbles?: readonly SceneBubble[] | undefined;
+  readonly home?: StageView | undefined;
+}
+
+### ./bubble-stage#BubbleStage
+interface BubbleStage<P, T extends BubbleTheme = BubbleTheme> {
+  readonly stage: Omit<FlyingStage<BubblePick<P>, T>, "setContent" | "dispose">;
+  trail(): BubbleTrail;
+  open(record: string): boolean;
+  back(levels?: number): void;
+  go(trail: BubbleTrail): boolean;
+  refresh(ref?: BubbleRef): void;
+  dispose(): void;
+}
+
+### ./bubble-stage#BubbleStageOptions
+interface BubbleStageOptions<P, T extends BubbleTheme = BubbleTheme> extends Omit<StageOptions<P, T>, "content" | "views" | "home" | "onHover" | "onSelect">, LiveLimits {
+  readonly sources: BubbleSources<BubbleScene<P, T>>;
+  readonly root: BubbleRef;
+  readonly rootLabel: string;
+  readonly trail?: BubbleTrail | undefined;
+  readonly views?: Readonly<Record<string, StageView>> | undefined;
+  readonly nav?: HTMLElement | undefined;
+  readonly onHover?: ((pick: P | undefined, trail: BubbleTrail) => void) | undefined;
+  readonly onSelect?: ((pick: P | undefined, trail: BubbleTrail) => void) | undefined;
+  readonly onTrail?: ((trail: BubbleTrail) => void) | undefined;
+  readonly onFault?: ((fault: BubbleFault, bubble: SceneBubble | undefined) => void) | undefined;
+}
+
+### ./bubble-stage#BubbleTheme
+interface BubbleTheme extends StageTheme {
+  readonly bubble: BubbleColors;
+}
+
+### ./bubble-stage#InnerScene
+interface InnerScene<P, T extends BubbleTheme = BubbleTheme> {
+  readonly content: BubbleContent<P, T>;
+  readonly space: BubbleSpace;
+}
+
+### ./bubble-stage#bubbleExtent
+export declare function bubbleExtent(extent: StageExtent, bubbles: readonly SceneBubble[]): StageExtent;
+
+### ./bubble-stage#createBubbleStage
+export declare function createBubbleStage<P, T extends BubbleTheme = BubbleTheme>(container: HTMLElement, options: BubbleStageOptions<P, T>): BubbleStage<P, T> | undefined;
+
+### ./bubble-stage#createBubbles
+export declare function createBubbles<P, T extends BubbleTheme = BubbleTheme>(scene: BubbleScene<P, T>, options: BubbleContentOptions<P, T>, before?: BubbleContent<P, T>): BubbleContent<P, T>;
 
 ### ./capacity#BLOCK_GAP
 export declare const BLOCK_GAP = 2;
@@ -19107,6 +19441,14 @@ export interface ArcsTheme extends StageTheme {
   readonly kinds?: Readonly<Record<string, string>> | undefined;
 }
 
+### ./markers#CubesContent
+interface CubesContent extends StageContent<Mark, CubesTheme> {
+  readonly forms: readonly CubeForm[];
+}
+
+### ./markers#CubesTheme
+type CubesTheme = Pick<MarkersTheme, "sky" | "ground" | "levels" | "halo" | "accent">;
+
 ### ./markers#MarkersContent
 export interface MarkersContent extends StageContent<Mark, MarkersTheme> {
   show(test: (mark: Mark) => boolean): void;
@@ -19151,6 +19493,9 @@ type TokensTheme = ArcsTheme;
 ### ./markers#createArcs
 export declare function createArcs(links: readonly LinkMark[], options?: ArcsContentOptions): ArcsContent;
 
+### ./markers#createCubes
+export declare function createCubes(marks: readonly Mark[], options?: CubeOptions): CubesContent;
+
 ### ./markers#createMarkers
 export declare function createMarkers(marks: readonly Mark[], options?: MarkersOptions): MarkersContent;
 
@@ -19189,6 +19534,32 @@ export interface ArcShape {
 
 ### ./marks#ArcStyle
 export type ArcStyle = (typeof ARC_STYLES)[number];
+
+### ./marks#CUBES_MOST
+export declare const CUBES_MOST = 48;
+
+### ./marks#Cube
+export interface Cube {
+  readonly center: Point3;
+  readonly side: number;
+  readonly up: Point3;
+  readonly along: Point3;
+}
+
+### ./marks#CubeForm
+export interface CubeForm {
+  readonly mark: PointMark | RunMark | LinkMark;
+  readonly cubes: readonly Cube[];
+  readonly anchor: Point3;
+}
+
+### ./marks#CubeOptions
+export interface CubeOptions {
+  readonly size?: number | undefined;
+  readonly edge?: number | undefined;
+  readonly gap?: number | undefined;
+  readonly most?: number | undefined;
+}
 
 ### ./marks#DIRECTION_TOLERANCE
 export declare const DIRECTION_TOLERANCE = 1e-6;
@@ -19422,6 +19793,14 @@ export declare function checkParts(parts: readonly PartMark[]): readonly PartFau
 
 ### ./marks#checkTokens
 export declare function checkTokens(tokens: readonly TokenMark[]): readonly TokenFault[];
+
+### ./marks#cubeForms
+export declare function cubeForms(marks: readonly Mark[], options?: CubeOptions): readonly CubeForm[];
+
+### ./marks#cubesAlong
+export declare function cubesAlong(path: readonly Point3[], side: number, options?: Pick<CubeOptions, "gap" | "most"> & {
+  readonly ups?: readonly Point3[] | undefined;
+}): readonly Cube[];
 
 ### ./marks#fieldCellCenter
 export declare function fieldCellCenter(field: FieldMark, column: number, row: number): Point3;
@@ -20160,6 +20539,11 @@ interface ComparedContent<P, T extends StageTheme = StageTheme> extends StageCon
 ### ./three#ComparedSide
 type ComparedSide = "before" | "after" | "both";
 
+### ./three#FlyingStage
+export interface FlyingStage<P, T extends StageTheme = StageTheme> extends Stage<P, T> {
+  flyTo(view: StageView, flight?: StageFlight): void;
+}
+
 ### ./three#FrameBudget
 export interface FrameBudget {
   ratio(): number;
@@ -20267,6 +20651,14 @@ export interface StageContent<P, T extends StageTheme = StageTheme> {
   paint(theme: T, highlight: (record: string) => Highlight): void;
   step?(frame: StageFrame): boolean;
   dispose(): void;
+}
+
+### ./three#StageFlight
+export interface StageFlight {
+  readonly time?: number | undefined;
+  readonly path?: MovePath | undefined;
+  readonly onEnd?: (() => void) | undefined;
+  readonly onStop?: (() => void) | undefined;
 }
 
 ### ./three#StageFrame
@@ -20409,7 +20801,7 @@ interface WorkGraphTheme extends StageTheme, WorkGraphColors {
 export declare function compareContents<P, T extends StageTheme = StageTheme>(before: StageContent<P, T>, after: StageContent<P, T>, first?: ComparedSide): ComparedContent<P, T>;
 
 ### ./three#createStage
-export declare function createStage<P, T extends StageTheme = StageTheme>(container: HTMLElement, options: StageOptions<P, T>): Stage<P, T> | undefined;
+export declare function createStage<P, T extends StageTheme = StageTheme>(container: HTMLElement, options: StageOptions<P, T>): FlyingStage<P, T> | undefined;
 
 ### ./three#createTowerNumbers
 export declare function createTowerNumbers(container: HTMLElement, options: TowerNumbersOptions): TowerNumbersContent;
