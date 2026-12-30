@@ -73,6 +73,9 @@
           "src/charts/words.ts"
         ]
       },
+      "notRead": {
+        "src/charts/bars-mount.types.test.ts": "it checks types only, so it imports no mutated file at run time. The type check of the tests reads it."
+      },
       "computedImports": {
         "src/charts/log.ts": "it loads the logger of otel-ts by its package name, only in Node, so a page bundler does not resolve it. No test reaches a mutated file through it."
       }
