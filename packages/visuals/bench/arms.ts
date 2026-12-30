@@ -5,8 +5,8 @@
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { gateLine, gateRecord, gateRunPlace, jobModels, writeGateLine, writeGateRecord, writeGateVerdict, type JobModel, type PairedTime } from "@mark1russell7/rigor-bench";
-import { checkoutArm, freshRun, repoCommit } from "@mark1russell7/rigor-bench/fresh";
+import { gateLine, gateRecord, gateRunPlace, jobModels, readTwice, writeGateLine, writeGateRecord, writeGateVerdict, type JobModel, type PairedTime } from "@mark1russell7/rigor-bench";
+import { checkoutArm, freshRun, repoCommit, type BenchEnv } from "@mark1russell7/rigor-bench/fresh";
 import { createPrinter } from "@mark1russell7/text/print";
 import { BASE_ARM, FLIP_ARM, FLIP_SLOW, HEAD_ARM, recordCases, type DrawRead } from "./bars-draw-gate.ts";
 
@@ -42,10 +42,37 @@ export function writeRead(gate: Pick<GateRun, "gate" | "title">, read: DrawRead,
   writeGateRecord(gateRecord({ gate: gate.gate, title: gate.title, enforced: true, at: new Date(), ...gateRunPlace(process.env), cases: recordCases(read) }));
 }
 
+/** One run of the arms: its pairs, and the facts of its computer. */
+export interface ArmsRun {
+  readonly pairs: Readonly<Record<string, readonly PairedTime[]>>;
+  readonly env: BenchEnv;
+}
+
+/**
+ * This function reads a gate, and gives the run and the read that decide. It gives `line` one JSON text for each pair, and one for each verdict.
+ *
+ * A no read starts one second read with two times the rounds (`readTwice`). A pass or a block of the first read is final.
+ *
+ * @param start - This function runs the arms with a count of rounds.
+ */
+export async function readGate(gate: Pick<GateRun, "read">, rounds: number, start: (rounds: number) => Promise<ArmsRun>, line: (text: string) => void): Promise<{ run: ArmsRun; read: DrawRead }> {
+  const readOnce = async (count: number, first?: { readonly read: DrawRead }): Promise<{ run: ArmsRun; read: DrawRead }> => {
+    if (first !== undefined) line(`The first read gave no outcome: ${first.read.gate.reason}. The second read has ${String(count)} rounds.`);
+    const run = await start(count);
+    for (const [pair, records] of Object.entries(run.pairs)) line(JSON.stringify({ record: "pair", rounds: count, pair, records }));
+    const read = gate.read(run.pairs);
+    line(JSON.stringify({ record: "verdict", rounds: count, outcome: read.gate.outcome, head: read.head.reason, flip: read.flip.reason, cases: read.head.cases }));
+    return { run, read };
+  };
+  return (await readTwice(readOnce, { rounds, outcomeOf: (one) => one.read.gate.outcome })).read;
+}
+
 /**
  * This function runs a gate with the arguments of the process: `--base <commit> --dir <new folder> [--rounds 8]`.
  * It makes a git worktree of the base commit in `--dir` and installs it. It prints one JSON line for each pair, and writes
- * the gate line, the verdict and the gate record. The exit code is 1 when the gate does not pass. A no read is not a pass.
+ * the gate line, the verdict and the gate record. The exit code is 1 when the gate does not pass.
+ *
+ * A no read starts one second read (`readGate`). A second no read is not a pass.
  */
 export async function runGate(gate: GateRun): Promise<void> {
   const out = createPrinter({ out: process.stdout, err: process.stderr });
@@ -63,10 +90,8 @@ export async function runGate(gate: GateRun): Promise<void> {
     const commit = await repoCommit("HEAD", { repo });
     const head = { id: HEAD_ARM, command, cwd: repo, commit };
     const flip = { id: FLIP_ARM, command: [...command, "--slow", String(FLIP_SLOW)], cwd: repo, commit };
-    const run = await freshRun({ base, candidates: [head, flip], cases: [...gate.cases], rounds, aa: true, warmUp: 1, timeoutMs: CHILD_TIMEOUT_MS });
-    for (const [pair, records] of Object.entries(run.pairs)) out.line(JSON.stringify({ record: "pair", pair, records }));
-    const read = gate.read(run.pairs);
-    out.line(JSON.stringify({ record: "verdict", outcome: read.gate.outcome, head: read.head.reason, flip: read.flip.reason, cases: read.head.cases }));
+    const start = (count: number): Promise<ArmsRun> => freshRun({ base, candidates: [head, flip], cases: [...gate.cases], rounds: count, aa: true, warmUp: 1, timeoutMs: CHILD_TIMEOUT_MS });
+    const { run, read } = await readGate(gate, rounds, start, (text) => { out.line(text); });
     writeRead(gate, read, jobModels([run.env]));
     out.line(`${read.gate.outcome}: ${read.gate.reason}`);
     if (read.gate.outcome !== "pass") process.exitCode = 1;

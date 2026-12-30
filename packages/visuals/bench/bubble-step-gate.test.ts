@@ -2,6 +2,7 @@ import { firstArm, type PairedTime } from "@mark1russell7/rigor-bench";
 import { mulberry32, seedOf } from "@mark1russell7/rigor-generators";
 import { describe, expect, it } from "vitest";
 import { STAGE_BUDGET } from "../src/stage/frame-budget.ts";
+import { readGate } from "./arms.ts";
 import { AA_PAIR, FLIP_ARM, HEAD_ARM, flipCase, recordCases } from "./bars-draw-gate.ts";
 import { BUBBLE_CASES, SMALL_MARKS, bubbleCase, bubbleRead, frameCase } from "./bubble-step-gate.ts";
 
@@ -37,6 +38,22 @@ describe("the speed gate of the bubbles", () => {
     expect([read.gate.outcome, read.cases.map((one) => one.case)]).toEqual(["no read", BUBBLE_CASES.flatMap((id) => [id, flipCase(id), frameCase(id)])]);
     expect(bubbleRead({}).gate.outcome).toBe("no read");
     expect(recordCases(bubbleRead({})).map(({ case: name }) => name)).toContain(frameCase("marks-1000"));
+  });
+
+  it("gives a second read with two times the rounds only to a no read, and the second read is the verdict", async () => {
+    const [pass, block, none] = [run(() => 1), run(() => 2), run(() => 1, 1)];
+    const env = { cpu: "a", cores: 1, os: "linux", arch: "x64", node: "24" };
+    /** This function reads the gate over some runs, one for each start. It gives the rounds of each start and the outcome. */
+    const readOf = async (...runs: Record<string, PairedTime[]>[]): Promise<[number[], string]> => {
+      const starts: number[] = [];
+      const { read } = await readGate({ read: bubbleRead }, ROUNDS, async (rounds) => ({ env, pairs: runs[starts.push(rounds) - 1] ?? {} }), () => {});
+      return [starts, read.gate.outcome];
+    };
+    expect(await readOf(pass)).toEqual([[ROUNDS], "pass"]);
+    expect(await readOf(block, pass)).toEqual([[ROUNDS], "block"]);
+    expect(await readOf(none, pass)).toEqual([[ROUNDS, 2 * ROUNDS], "pass"]);
+    expect(await readOf(none, block)).toEqual([[ROUNDS, 2 * ROUNDS], "block"]);
+    expect(await readOf(none, none)).toEqual([[ROUNDS, 2 * ROUNDS], "no read"]);
   });
 
   it("has 1, 10 and 100 bubbles, and one bubble with 1000 marks", () => {
