@@ -1,5 +1,5 @@
-/** The theme of a page: its present value, a watch of its changes and the button that changes it. */
-import { h } from "./build.ts";
+/** The button that changes the theme of a page. The present theme and the watch of its changes come from the entry `/dom` of splay. */
+import { h, isDarkPage } from "@mark1russell7/splay/dom";
 
 /** The two themes of a page. */
 export type PageTheme = "light" | "dark";
@@ -20,30 +20,6 @@ export interface ThemeButtonOptions {
   readonly words?: Readonly<Record<PageTheme, string>> | undefined;
   /** This function runs after each change of the theme, for a page that draws again. */
   readonly onChange?: ((theme: PageTheme) => void) | undefined;
-}
-
-/**
- * This function tells if a page is dark. The choice of the reader on the root of the document wins, then the setting of the system.
- * With no `page`, it reads the document of the code. Give the document of a frame to read the theme of the frame.
- */
-export function isDarkPage(page: Document = document): boolean {
-  const { theme } = page.documentElement.dataset;
-  return theme === "dark" || (!theme && (page.defaultView ?? globalThis).matchMedia("(prefers-color-scheme: dark)").matches);
-}
-
-/**
- * This function calls `run` each time that the colors of a page change: with the setting of the system, or with `data-theme` of the root.
- * The answer ends the watch. The query of the system only tells about a change, and `isDarkPage` gives the theme.
- */
-export function watchTheme(page: Document, run: () => void): () => void {
-  const media = page.defaultView?.matchMedia("(prefers-color-scheme: light)");
-  const watch = new MutationObserver(run);
-  watch.observe(page.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  media?.addEventListener("change", run);
-  return () => {
-    watch.disconnect();
-    media?.removeEventListener("change", run);
-  };
 }
 
 /**

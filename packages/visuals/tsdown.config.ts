@@ -250,6 +250,9 @@ const BUNDLED = "@mark1russell7/optional/read";
 /** The package of the two escape functions of the flat pictures. The build copies only their code, so a user does not install the package. */
 const BUNDLED_TEXT = "@mark1russell7/text";
 
+/** The entry of the DOM helpers of splay. `./dom` gives them, so the build copies their code. A page with no bundler then loads `./dom` with no package. */
+const BUNDLED_DOM = "@mark1russell7/splay/dom";
+
 /** The entry of the graph functions of collections. `./charts/flow` finds the loops of a flow with its strongly connected components, so the build copies their code. */
 const BUNDLED_GRAPH = "@mark1russell7/collections/graph";
 
@@ -351,8 +354,8 @@ const SHARED = {
   // The style sheet of the scrubber comes into `SCRUBBER_STYLE` as text, so the file `styles/scrubber.css` is its one source.
   plugins: [rawText()],
   deps: {
-    alwaysBundle: [BUNDLED, BUNDLED_TEXT, BUNDLED_GRAPH, BUNDLED_STATISTICS, BUNDLED_LAYOUT, BUNDLED_FRACTIONS, "@mark1russell7/integer"],
-    onlyBundle: ["@mark1russell7/optional", BUNDLED_TEXT, "@mark1russell7/collections", BUNDLED_STATISTICS, BUNDLED_LAYOUT, BUNDLED_FRACTIONS, "@mark1russell7/integer"],
+    alwaysBundle: [BUNDLED, BUNDLED_TEXT, BUNDLED_DOM, BUNDLED_GRAPH, BUNDLED_STATISTICS, BUNDLED_LAYOUT, BUNDLED_FRACTIONS, "@mark1russell7/integer"],
+    onlyBundle: ["@mark1russell7/optional", BUNDLED_TEXT, "@mark1russell7/splay", "@mark1russell7/collections", BUNDLED_STATISTICS, BUNDLED_LAYOUT, BUNDLED_FRACTIONS, "@mark1russell7/integer"],
   },
   outputOptions: { comments: JS_COMMENTS },
   // An entry can also be the shared chunk of its own code. So a scene that reads the code of a chart does not split the files of that chart.
