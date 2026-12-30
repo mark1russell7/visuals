@@ -141,7 +141,12 @@ export function startCapacity(elements: CapacityElements): void {
     for (const { card, button } of items) {
       if (!all && !card.moves) continue;
       button.replaceChildren(document.importNode(parser.parseFromString(card.draw(theme, time), "image/svg+xml").documentElement, true));
-      button.setAttribute("aria-label", card.line(time));
+      // The name has the texts of the picture in their sequence, so a voice command can use them (WCAG 2.5.3)
+      const texts = [...button.querySelectorAll("text")];
+      for (const text of texts.slice(0, -1)) text.after(" ");
+      const [first, ...rest] = texts.map((text) => (text.textContent ?? "").trim()).filter((text) => text !== "");
+      const line = card.line(time);
+      button.setAttribute("aria-label", first === undefined ? line : `${first}: ${rest.length > 0 ? `${rest.join(" ")}.` : line}`);
     }
   }
 

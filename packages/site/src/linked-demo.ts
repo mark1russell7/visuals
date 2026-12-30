@@ -36,7 +36,7 @@ export function startLinked(elements: LinkedElements): void {
     cell.className = "linked-step";
     button.type = "button";
     button.textContent = "Select all";
-    button.setAttribute("aria-label", `Select each job of the step ${String(value)}`);
+    button.setAttribute("aria-label", `Select all jobs of the step ${String(value)}`);
     button.addEventListener("click", () => model.set(keysOfStep(String(row.cells[0]))));
     cell.append(String(value), button);
     return cell;
