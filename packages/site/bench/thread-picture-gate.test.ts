@@ -1,14 +1,14 @@
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { firstArm, readGateRecord, type PairedTime } from "@mark1russell7/rigor-bench";
+import { firstArm, readGateRecord, secondRounds, type PairedTime } from "@mark1russell7/rigor-bench";
 import { mulberry32, seedOf } from "@mark1russell7/rigor-generators";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fakeAdvance } from "../src/thread/advance.test-util.ts";
 import { denseSample } from "../src/thread/dense.test-util.ts";
 import { withPanels } from "../src/thread/panel.test-util.ts";
 import { threadPicture } from "../src/thread/picture.ts";
-import { AA_PAIR, CASES, caseOf, FLIP_ARM, flipCase, HEAD_ARM, nestedLines, nestedReads, pictureRead, PUSH_BOXES, PUSH_OF, recordCases, secondRounds, TOPICS, writeRead, type PictureCase } from "./thread-picture-gate.ts";
+import { AA_PAIR, CASES, caseOf, FLIP_ARM, flipCase, HEAD_ARM, nestedLines, nestedReads, pictureRead, PUSH_BOXES, PUSH_OF, recordCases, TOPICS, writeRead, type PictureCase } from "./thread-picture-gate.ts";
 
 const ROUNDS = 8;
 
