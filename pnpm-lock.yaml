@@ -341,8 +341,8 @@ importers:
         specifier: ^0.14.2
         version: 0.14.2
       '@mark1russell7/splay':
-        specifier: ^0.2.10
-        version: 0.2.22
+        specifier: ^0.2.25
+        version: 0.2.25
       '@mark1russell7/text':
         specifier: ^0.0.52
         version: 0.0.52
@@ -423,8 +423,8 @@ importers:
         specifier: ^0.2.16
         version: 0.2.23(@opentelemetry/api-logs@0.223.0)(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-metrics@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace@3.2.0(@opentelemetry/api@1.10.0))(fast-check@4.11.1)(vitest@5.1.2)
       '@mark1russell7/splay':
-        specifier: ^0.2.8
-        version: 0.2.22
+        specifier: ^0.2.25
+        version: 0.2.25
       '@mark1russell7/text':
         specifier: ^0.0.52
         version: 0.0.52
@@ -1433,8 +1433,8 @@ packages:
       react:
         optional: true
 
-  '@mark1russell7/splay@0.2.22':
-    resolution: {integrity: sha512-Dgv0l82CerJsg8wcoAI1uVOq3OcfBn4NGQ1HTm9WNMOTX6gMFzMw4GJm8ydK2Z2CHvTdp5oRGm/vOVd+EbTYaQ==}
+  '@mark1russell7/splay@0.2.25':
+    resolution: {integrity: sha512-JRtW1NNgwZ25oCdddnLjIITC1/W2NV3rURdjYlCknhBI1mAPCA+6hEZIHZ1qtzU5Ymb4RYWPrSXBystc4qVrRA==}
     engines: {node: '>=22'}
     peerDependencies:
       '@mark1russell7/coeval': ^0.39.3 || ^0.40.0
@@ -4268,9 +4268,10 @@ snapshots:
       '@mark1russell7/text': 0.0.40
       yaml: 2.9.1
 
-  '@mark1russell7/splay@0.2.22':
+  '@mark1russell7/splay@0.2.25':
     dependencies:
       '@mark1russell7/optional': 1.11.0
+      '@mark1russell7/rigor-generators': 0.2.14
 
   '@mark1russell7/ste-lint@0.12.5':
     dependencies:

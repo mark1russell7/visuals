@@ -1,5 +1,5 @@
 /** The wave of one signal as data. The view makes the elements of a page from it, and `treeMarkup` of the entry `/dom` makes HTML text from it. */
-import type { DomTree } from "../dom/build.ts";
+import type { DomTree } from "@mark1russell7/splay/dom";
 import type { ChartElements } from "./dom.ts";
 import { pixel } from "./frame.ts";
 import { WAVES_WORDS, wavePicture, waveText, wavesTexts, type WaveBox, type WaveFormat, type WavePicture, type WaveSignal, type WaveSpan, type WavesWords } from "./waves-model.ts";

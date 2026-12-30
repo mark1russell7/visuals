@@ -2,7 +2,7 @@
  * The parts of the picture of a dot plot as data. The view makes the elements of a page from them.
  * `dotsStill` gives them as HTML text, so a server or a build gives a page the chart before a script starts.
  */
-import type { DomTree } from "../dom/build.ts";
+import type { DomTree } from "@mark1russell7/splay/dom";
 import { treeMarkup } from "../dom/markup.ts";
 import { KEY_BOX } from "./dom.ts";
 import {

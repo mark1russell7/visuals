@@ -2,8 +2,8 @@
  * The HTML text of a tree of elements. A server gives a page its first picture with it, before a script starts.
  * This module uses no API of a browser.
  */
+import type { DomTree } from "@mark1russell7/splay/dom";
 import { escapeAttribute, escapeHtml } from "@mark1russell7/text";
-import type { DomTree } from "./build.ts";
 
 /** The tags of HTML with no end tag and no child. */
 const VOID_TAGS: ReadonlySet<string> = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);

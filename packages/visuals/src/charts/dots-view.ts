@@ -1,4 +1,4 @@
-import type { DomTree } from "../dom/build.ts";
+import type { DomTree } from "@mark1russell7/splay/dom";
 import { chartElements, followChoice, followSize, setAttribute as set, textBox, thinTexts, TEXT_GAP } from "./dom.ts";
 import { dotMark, dotsLegend, dotsParts } from "./dots-draw.ts";
 import {
