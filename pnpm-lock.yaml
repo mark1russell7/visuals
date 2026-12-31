@@ -214,8 +214,8 @@ importers:
         specifier: ^0.1.8
         version: 0.1.18
       '@mark1russell7/text':
-        specifier: ^0.0.52
-        version: 0.0.52
+        specifier: ^0.2.0
+        version: 0.2.0
       '@stryker-mutator/core':
         specifier: ^10.2.0
         version: 10.3.0(@types/node@26.6.12)
@@ -344,8 +344,8 @@ importers:
         specifier: ^0.2.25
         version: 0.2.25
       '@mark1russell7/text':
-        specifier: ^0.0.52
-        version: 0.0.52
+        specifier: ^0.2.0
+        version: 0.2.0
       '@mark1russell7/visuals':
         specifier: workspace:*
         version: link:../visuals
@@ -426,8 +426,8 @@ importers:
         specifier: ^0.2.25
         version: 0.2.25
       '@mark1russell7/text':
-        specifier: ^0.0.52
-        version: 0.0.52
+        specifier: ^0.2.0
+        version: 0.2.0
       '@opentelemetry/api-logs':
         specifier: ^0.223.0
         version: 0.223.0
