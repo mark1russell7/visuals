@@ -9,6 +9,8 @@
 @import "@mark1russell7/visuals/tour.css";
 @import "@mark1russell7/site-pages/scroll-cue.css";
 
+/* This site has a look of its own, so it does not import `shell.css` or `base.css` of site-pages. Their colors and type would replace it. */
+
 /* The colors of the page, then the colors of the chart. The globe reads the colors of the chart from here. */
 :root {
   --page: #fbfbfa;

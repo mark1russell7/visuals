@@ -1452,4 +1452,16 @@ named?.removeAttribute("aria-label");
 check("the check of the names finds a button that lost its name", itsName !== "" && nameless().length === 1, nameless());
 named?.setAttribute("aria-label", itsName);
 
+/** The boxes of the tables of the demos. The title of each table is above its chart, so the table has it as its name. */
+const TABLES = ["fan", "lanes", "line", "bars", "queue", "ranges"].map((name) => `#${name}-table table`);
+const namelessTables = (): string[] => TABLES.filter((selector) => !$(selector)?.getAttribute("aria-label"));
+check("each table of the demos has a name", namelessTables().length === 0, namelessTables());
+
+// The check above must find a table with no name.
+const firstTable = $(TABLES[0] ?? "");
+const tableName = firstTable?.getAttribute("aria-label") ?? "";
+firstTable?.removeAttribute("aria-label");
+check("the check of the tables finds a table that lost its name", tableName !== "" && namelessTables().length === 1, namelessTables());
+firstTable?.setAttribute("aria-label", tableName);
+
 export {};
