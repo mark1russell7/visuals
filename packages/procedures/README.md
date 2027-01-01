@@ -36,6 +36,7 @@ The data of the charts of `@mark1russell7/visuals` as procedures of `@procedures
 | `lens.coverage` | `{ catalog, lenses }` | The count of the parts with a lens for each level, each part with no lens, and the faults of the catalog. | `lensCoverage` of `/lens` |
 | `lens.states` | `{ lanes, time }` | The state, the level and the text of each lane of a story at a time. | `laneAt` and `laneText` of `/lens` |
 | `marks.cubes` | `{ marks, size?, edge?, gap?, most? }` | The cube of each node, the row of cubes of each edge, and the place of each label. | `cubeForms` of `/marks` |
+| `scene.compare` | `{ before, after, tolerance? }` | One difference for each record of two scenes: its change, the distance of a move and the count of its parts. Also the count of the records for each change. | `compareScenes` of `@mark1russell7/visuals` |
 | `tokens.check` | `{ tokens }` | The faults of a list of tokens that move along links. | `checkTokens` of `/marks` |
 | `tokens.place` | `{ tokens, time }` | The place and one line of text of each token at a time, and the faults. | `tokenPlace` of `/marks` and `tokenLine` of `/capacity` |
 | `tour.check` | `{ stops }` | The faults of the stops of a guided tour, each with its part. | `checkTour` of `/tour` |
@@ -70,12 +71,14 @@ const table = outputValue(await invokePath(path, { shape: "graph", data }, { reg
 - `charts.window` knows the fields of the time of the shapes `time-series` and `lanes`. For a different shape, give the fields in `times`.
 - `capacity.text` and `capacity.picture` leave out a mark with a fault. The index of each value is the index of its mark in the input.
 - `capacity.picture` refuses a color with a character that ends a rule of CSS, and more than `CAPACITY_MAX_PICTURES` marks (500).
+- `scene.compare` takes at most `SCENE_MAX_PARTS` parts (10,000) for each scene, and `SCENE_MAX_POINTS` points (1000) for each part. A coordinate is at most `SCENE_MAX_COORDINATE` (1e12).
+- For `scene.compare`, a part has `{ record, points, look? }`, and its points have the unit of the scene.
 - `colors.sheet` takes at most `COLORS_MAX` values (1000), and a sheet of at most `COLORS_MAX_SHEET` characters (1,000,000).
 - The import of the package registers nothing. A host gives `chartsModule` to its registry. The import of `./register` registers the procedures in the global registry.
 
 ## Telemetry
 
-- Each call gets the span `charts.<name> model`, `bubble.<name> model`, `camera.<name> model`, `capacity.<name> model`, `colors.<name> model`, `graph.<name> model`, `lens.<name> model`, `marks.<name> model`, `tokens.<name> model`, `tour.<name> model` or `zoom.<name> model`, inside the span of the call. It has the counts of the input and of the output.
+- Each call gets the span `charts.<name> model`, `bubble.<name> model`, `camera.<name> model`, `capacity.<name> model`, `colors.<name> model`, `graph.<name> model`, `lens.<name> model`, `marks.<name> model`, `scene.<name> model`, `tokens.<name> model`, `tour.<name> model` or `zoom.<name> model`, inside the span of the call. It has the counts of the input and of the output.
 - Each call gets a point of `visuals.charts.calls` and of `visuals.charts.call.duration`, in seconds. A failed call has the attribute `error.type`.
 - Each call gets a log record of otel-ts in the trace of the span.
 - No signal has a text of the data of a chart.
