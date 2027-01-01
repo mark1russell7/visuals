@@ -8,6 +8,9 @@ export const SCENE_MAX_PARTS = 10_000;
 /** The largest number of the points of one part. */
 export const SCENE_MAX_POINTS = 1000;
 
+/** The largest size of a coordinate. With this limit, the distance between two points is always a finite number. */
+export const SCENE_MAX_COORDINATE = 1e12;
+
 /** A point of a scene, in the unit of the scene. */
 export interface ScenePoint {
   readonly x: number;
@@ -53,10 +56,11 @@ export interface SceneCompareOutput {
   readonly counts: Readonly<Record<SceneChange, number>>;
 }
 
+const coordinate = z.number().min(-SCENE_MAX_COORDINATE).max(SCENE_MAX_COORDINATE);
 const partSchema = z
   .object({
     record: z.string(),
-    points: z.array(z.object({ x: z.number(), y: z.number(), z: z.number() }).strict()).max(SCENE_MAX_POINTS),
+    points: z.array(z.object({ x: coordinate, y: coordinate, z: coordinate }).strict()).max(SCENE_MAX_POINTS),
     look: z.string().optional(),
   })
   .strict();

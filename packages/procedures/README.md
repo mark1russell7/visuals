@@ -71,7 +71,8 @@ const table = outputValue(await invokePath(path, { shape: "graph", data }, { reg
 - `charts.window` knows the fields of the time of the shapes `time-series` and `lanes`. For a different shape, give the fields in `times`.
 - `capacity.text` and `capacity.picture` leave out a mark with a fault. The index of each value is the index of its mark in the input.
 - `capacity.picture` refuses a color with a character that ends a rule of CSS, and more than `CAPACITY_MAX_PICTURES` marks (500).
-- `scene.compare` takes at most `SCENE_MAX_PARTS` parts (10,000) for each scene. A part has `{ record, points, look? }`, and its points have the unit of the scene.
+- `scene.compare` takes at most `SCENE_MAX_PARTS` parts (10,000) for each scene, and `SCENE_MAX_POINTS` points (1000) for each part. A coordinate is at most `SCENE_MAX_COORDINATE` (1e12).
+- For `scene.compare`, a part has `{ record, points, look? }`, and its points have the unit of the scene.
 - `colors.sheet` takes at most `COLORS_MAX` values (1000), and a sheet of at most `COLORS_MAX_SHEET` characters (1,000,000).
 - The import of the package registers nothing. A host gives `chartsModule` to its registry. The import of `./register` registers the procedures in the global registry.
 

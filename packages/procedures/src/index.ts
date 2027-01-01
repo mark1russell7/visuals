@@ -47,7 +47,7 @@ export { LENS_MAX, type LensCoverageInput, type LensState, type LensStatesInput,
 export { marksCubes, marksProcedures } from "./marks.ts";
 export { CUBES_MAX, MARKS_MAX, type CubeMark, type MarkCubes, type MarksCubesInput, type MarksCubesOutput } from "./marks-schemas.ts";
 export { sceneCompare, sceneProcedures } from "./scene.ts";
-export { SCENE_MAX_PARTS, SCENE_MAX_POINTS, type SceneCompareInput, type SceneCompareOutput, type ScenePart, type ScenePoint, type SceneRecordDifference } from "./scene-schemas.ts";
+export { SCENE_MAX_COORDINATE, SCENE_MAX_PARTS, SCENE_MAX_POINTS, type SceneCompareInput, type SceneCompareOutput, type ScenePart, type ScenePoint, type SceneRecordDifference } from "./scene-schemas.ts";
 export { tokensCheck, tokensPlace, tokensProcedures } from "./tokens.ts";
 export { TOKENS_MAX, type TokensCheckInput, type TokensCheckOutput, type TokensPlaceInput, type TokensPlaceOutput, type TokenState } from "./tokens-schemas.ts";
 export { CHARTS_METRICS, CHARTS_SCOPE, PROCEDURE_ATTRIBUTE } from "./telemetry.ts";

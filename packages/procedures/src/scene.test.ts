@@ -5,7 +5,7 @@ import { compareScenes } from "@mark1russell7/visuals";
 import { Client, createRegistry, LocalTransport, pathToMethod } from "@procedures/client";
 import fc from "fast-check";
 import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
-import { chartsModule, CHARTS_METRICS, CHARTS_SCOPE, type SceneCompareOutput, type ScenePart } from "./index.ts";
+import { chartsModule, CHARTS_METRICS, CHARTS_SCOPE, SCENE_MAX_COORDINATE, SCENE_MAX_PARTS, SCENE_MAX_POINTS, type SceneCompareOutput, type ScenePart } from "./index.ts";
 
 const capture = captureTelemetry();
 const client = new Client({ transport: new LocalTransport({ registry: createRegistry(chartsModule) }) });
@@ -68,6 +68,17 @@ it.each([
   { before: [], after: [], unit: "m" },
 ])("refuses an input of a wrong form", async (input) => {
   await expect(call(input)).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
+});
+
+it("takes a scene at each limit, and refuses a scene above it", async () => {
+  const at = (x: number): ScenePart["points"][number] => ({ x, y: 0, z: 0 });
+  const many = (count: number): object => ({ before: [], after: Array.from({ length: count }, () => ({ record: "desk", points: [] })) });
+  const long = (count: number): object => ({ before: [], after: [{ record: "desk", points: Array.from({ length: count }, () => at(0)) }] });
+  const far = (x: number): object => ({ before: [{ record: "desk", points: [at(-x)] }], after: [{ record: "desk", points: [at(x)] }] });
+  expect((await call(many(SCENE_MAX_PARTS))).differences).toMatchObject([{ record: "desk", after: SCENE_MAX_PARTS }]);
+  expect((await call(long(SCENE_MAX_POINTS))).counts.added).toBe(1);
+  expect((await call(far(SCENE_MAX_COORDINATE))).differences).toMatchObject([{ change: "moved", distance: 2 * SCENE_MAX_COORDINATE }]);
+  for (const input of [many(SCENE_MAX_PARTS + 1), long(SCENE_MAX_POINTS + 1), far(1e308)]) await expect(call(input)).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
 });
 
 it("gives one span, the metrics and one log record, with counts and with no name of a record", async () => {
