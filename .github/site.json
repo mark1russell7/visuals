@@ -9,5 +9,8 @@
   "site-check": true,
   "site-check-pages": "/,/catalog/,/charts/,/releases/,/status/",
   "site-check-widths": "360,390,400,1280",
-  "site-check-probe": "packages/site/src/site.probe.ts"
+  "site-check-probe": "packages/site/src/site.probe.ts",
+  "site-bar": true,
+  "site-bar-pages": "Catalog=catalog/,Charts=charts/",
+  "site-bar-npm": "@mark1russell7/visuals"
 }

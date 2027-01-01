@@ -9,7 +9,7 @@ interface SampleTexts {
   readonly title: string;
   /** The sentences that tell what the option does. */
   readonly read: string;
-  /** The quantity of the chart. It is the name of the chart for a screen reader, and the caption of its table. */
+  /** The quantity of the chart. It is the name of the chart and of its table for a screen reader. */
   readonly label: string;
 }
 

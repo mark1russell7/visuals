@@ -22,7 +22,7 @@ function tableOf(sample: RangesSample): { readonly table: HTMLTableElement; read
   const cells = (row: readonly string[]): readonly HTMLElement[] => row.map((text, at) => (at === 0 ? h("th", { scope: "row" }, text) : h("td", {}, text)));
   const lines = rows.map((row) => h("tr", {}, cells(row)));
   const names = head.map((name) => h("th", { scope: "col" }, name));
-  const table = h("table", {}, h("caption", {}, sample.title), h("thead", {}, h("tr", {}, names)), h("tbody", {}, lines));
+  const table = h("table", { "aria-label": sample.title }, h("thead", {}, h("tr", {}, names)), h("tbody", {}, lines));
   return { table, rows: lines };
 }
 
