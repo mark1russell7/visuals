@@ -1,4 +1,4 @@
-import { byId, copyText, setupTheme } from "@mark1russell7/site-pages/chrome";
+import { byId, copyText, h, setupTheme } from "@mark1russell7/site-pages/chrome";
 import { createHeldBar } from "@mark1russell7/visuals/charts/held";
 import visuals from "@mark1russell7/visuals/package.json" with { type: "json" };
 import { loadMount } from "./catalog-loaders.ts";
@@ -9,13 +9,6 @@ setupTheme(byId<HTMLButtonElement>("theme"), "theme");
 const entries = catalogEntries(Object.keys(visuals.exports));
 /** The records with an example that did not start. */
 const stopped = new Set<string>();
-
-const make = <K extends keyof HTMLElementTagNameMap>(tag: K, name = "", text = ""): HTMLElementTagNameMap[K] => {
-  const element = document.createElement(tag);
-  if (name !== "") element.className = name;
-  element.textContent = text;
-  return element;
-};
 
 // The gauge: the entries with a live example, as a part of all entries.
 const gaugeOf = (): { readonly held: number; readonly need: number } => {
@@ -51,28 +44,16 @@ async function start(record: CatalogRecord, box: HTMLElement): Promise<void> {
 
 /** This function makes the card of a record: its name, its example and its source text. */
 function cardOf(record: CatalogRecord): { readonly card: HTMLElement; readonly box: HTMLElement } {
-  const card = make("article", "catalog-card");
-  card.id = record.id;
-  const title = make("h2", "", record.title);
-  title.id = `${record.id}-title`;
-  card.setAttribute("aria-labelledby", title.id);
-  const box = make("div", "catalog-example");
-  const more = make("details", "catalog-source");
-  more.append(make("summary", "", "Source"));
-  const code = make("pre", "scroll-cue");
-  code.tabIndex = 0;
-  code.setAttribute("role", "region");
-  code.setAttribute("aria-label", `The source of ${record.title}`);
-  code.append(make("code", "", sourceOf(record)));
-  const copy = make("button", "", "Copy");
-  copy.type = "button";
+  const title = h("h2", { id: `${record.id}-title` }, record.title);
+  const box = h("div", { class: "catalog-example" });
+  const code = h("pre", { class: "scroll-cue", tabindex: "0", role: "region", "aria-label": `The source of ${record.title}` }, h("code", {}, sourceOf(record)));
+  const copy = h("button", { type: "button" }, "Copy");
   copy.addEventListener("click", () => {
     void copyText(copy, sourceOf(record));
   });
-  more.append(code, copy);
-  const name = make("p", "catalog-name");
-  name.append(make("code", "", nameOf(entryOf(record))));
-  card.append(title, make("p", "catalog-hint", record.hint), box, name, more);
+  const more = h("details", { class: "catalog-source" }, h("summary", {}, "Source"), code, copy);
+  const name = h("p", { class: "catalog-name" }, h("code", {}, nameOf(entryOf(record))));
+  const card = h("article", { id: record.id, class: "catalog-card", "aria-labelledby": title.id }, title, h("p", { class: "catalog-hint" }, record.hint), box, name, more);
   return { card, box };
 }
 
@@ -96,9 +77,8 @@ for (const { box } of cards) near.observe(box);
 const notes = byId("catalog-notes");
 const noted = entries.flatMap(({ name, note }) => {
   if (note === undefined) return [];
-  const term = make("dt");
-  term.append(make("code", "", name));
-  return [{ text: `${name} ${note}`, parts: [term, make("dd", "", `${note.charAt(0).toUpperCase()}${note.slice(1)}.`)] }];
+  const term = h("dt", {}, h("code", {}, name));
+  return [{ text: `${name} ${note}`, parts: [term, h("dd", {}, `${note.charAt(0).toUpperCase()}${note.slice(1)}.`)] }];
 });
 notes.append(...noted.flatMap(({ parts }) => parts));
 

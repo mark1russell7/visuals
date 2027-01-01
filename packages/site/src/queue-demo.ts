@@ -1,6 +1,7 @@
 import { h } from "@mark1russell7/site-pages/chrome";
 import { createQueue, queueTable, type Queue } from "@mark1russell7/visuals/charts/queue";
 import { QUEUE_CLOCK, QUEUE_SAMPLES, laterText, queueAt, type QueueSample } from "./queue-sample.ts";
+import { valuesTable, type ValuesTable } from "./values-table.ts";
 
 /** The elements of the page that the queue demo uses. */
 export interface QueueElements {
@@ -21,13 +22,8 @@ export interface QueueElements {
 }
 
 /** This function makes the table of a queue: one row for each job. The first cell of a row is its head. */
-function tableOf(sample: QueueSample, queue: Queue): { readonly table: HTMLTableElement; readonly rows: readonly HTMLTableRowElement[] } {
-  const { head, rows } = queueTable(queue, sample.format);
-  const cells = (row: readonly string[]): readonly HTMLElement[] => row.map((text, at) => (at === 0 ? h("th", { scope: "row" }, text) : h("td", {}, text)));
-  const lines = rows.map((row) => h("tr", {}, cells(row)));
-  const names = head.map((name) => h("th", { scope: "col" }, name));
-  const table = h("table", { "aria-label": sample.title }, h("thead", {}, h("tr", {}, names)), h("tbody", {}, lines));
-  return { table, rows: lines };
+function tableOf(sample: QueueSample, queue: Queue): ValuesTable {
+  return valuesTable(queueTable(queue, sample.format), sample.title);
 }
 
 /**

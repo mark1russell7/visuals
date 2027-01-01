@@ -2,6 +2,7 @@ import type { Point } from "@mark1russell7/layout-contract";
 import { h } from "@mark1russell7/site-pages/chrome";
 import { FAN_WORDS, createFan, fanTable, type Fan, type FanLook, type FanWords } from "@mark1russell7/visuals/charts";
 import { FAN_SAMPLES, type FanSample } from "./fan-sample.ts";
+import { valuesTable, type ValuesTable } from "./values-table.ts";
 
 /** The elements of the page that the fan demo uses. */
 export interface FanElements {
@@ -33,13 +34,8 @@ const lookOf = (sample: FanSample): FanLook => ({ label: sample.title, format: s
 const pathOf = (sample: FanSample): readonly Point[] => [...(sample.fan.lines?.[0]?.points ?? []), ...sample.later];
 
 /** This function makes the table of a fan of a sample: one row for each step. The first cell of a row is its head. */
-function tableOf(sample: FanSample, fan: Fan): { readonly table: HTMLTableElement; readonly rows: readonly HTMLTableRowElement[] } {
-  const { head, rows } = fanTable(fan, sample.format, WORDS);
-  const cells = (row: readonly string[]): readonly HTMLElement[] => row.map((text, at) => (at === 0 ? h("th", { scope: "row" }, text) : h("td", {}, text)));
-  const lines = rows.map((row) => h("tr", {}, cells(row)));
-  const names = head.map((name) => h("th", { scope: "col" }, name));
-  const table = h("table", { "aria-label": sample.title }, h("thead", {}, h("tr", {}, names)), h("tbody", {}, lines));
-  return { table, rows: lines };
+function tableOf(sample: FanSample, fan: Fan): ValuesTable {
+  return valuesTable(fanTable(fan, sample.format, WORDS), sample.title);
 }
 
 /**

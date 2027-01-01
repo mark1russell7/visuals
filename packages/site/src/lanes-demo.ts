@@ -1,6 +1,7 @@
 import { h } from "@mark1russell7/site-pages/chrome";
 import { createLanes, lanesTable } from "@mark1russell7/visuals/charts/lanes";
 import { LANES_CLOCK, LANES_SAMPLES, clockText, lanesAt, type LanesSample } from "./lanes-sample.ts";
+import { valuesTable, type ValuesTable } from "./values-table.ts";
 
 /** The elements of the page that the lanes demo uses. */
 export interface LanesElements {
@@ -21,13 +22,8 @@ export interface LanesElements {
 }
 
 /** This function makes the table of a sample at a present: one row for each bar. The first cell of a row is its head. */
-function tableOf(sample: LanesSample, now: number): { readonly table: HTMLTableElement; readonly rows: readonly HTMLTableRowElement[] } {
-  const { head, rows } = lanesTable(lanesAt(sample, now), sample.format);
-  const cells = (row: readonly string[]): readonly HTMLElement[] => row.map((text, at) => (at === 0 ? h("th", { scope: "row" }, text) : h("td", {}, text)));
-  const lines = rows.map((row) => h("tr", {}, cells(row)));
-  const names = head.map((name) => h("th", { scope: "col" }, name));
-  const table = h("table", { "aria-label": sample.title }, h("thead", {}, h("tr", {}, names)), h("tbody", {}, lines));
-  return { table, rows: lines };
+function tableOf(sample: LanesSample, now: number): ValuesTable {
+  return valuesTable(lanesTable(lanesAt(sample, now), sample.format), sample.title);
 }
 
 /**
