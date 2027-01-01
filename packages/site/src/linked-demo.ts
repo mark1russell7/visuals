@@ -1,3 +1,4 @@
+import { h } from "@mark1russell7/site-pages/chrome";
 import { createBars } from "@mark1russell7/visuals/charts/bars";
 import { createSelection } from "@mark1russell7/visuals/charts/core";
 import { mountForms } from "@mark1russell7/visuals/charts/forms";
@@ -31,15 +32,9 @@ export function startLinked(elements: LinkedElements): void {
   // The page makes the content of the cells of the steps: the name, and a button that selects each job of the step. The button does not select its row.
   const stepCell = ({ value, column, row }: ShapeTableCell): Node | undefined => {
     if (column.field !== "Step") return undefined;
-    const cell = document.createElement("span");
-    const button = document.createElement("button");
-    cell.className = "linked-step";
-    button.type = "button";
-    button.textContent = "Select all";
-    button.setAttribute("aria-label", `Select all jobs of the step ${String(value)}`);
+    const button = h("button", { type: "button", "aria-label": `Select all jobs of the step ${String(value)}` }, "Select all");
     button.addEventListener("click", () => model.set(keysOfStep(String(row.cells[0]))));
-    cell.append(String(value), button);
-    return cell;
+    return h("span", { class: "linked-step" }, String(value), button);
   };
   createShapeTable(elements.jobs, { label: "Jobs of the morning", shape: "table", data: LINKED_ROWS, sortable: true, content: stepCell, selection: { model, keys: keysOfRow } });
   const show = (): void => {

@@ -1,6 +1,7 @@
 import { h } from "@mark1russell7/site-pages/chrome";
 import { createRangeCards, rangeTable } from "@mark1russell7/visuals/charts/ranges";
 import { RANGES_SAMPLES, type RangesSample } from "./ranges-sample.ts";
+import { valuesTable, type ValuesTable } from "./values-table.ts";
 
 /** The elements of the page that the demo of the range cards uses. */
 export interface RangesElements {
@@ -17,13 +18,8 @@ export interface RangesElements {
 }
 
 /** This function makes the table of a sample: one row for each card. The first cell of a row is its head. */
-function tableOf(sample: RangesSample): { readonly table: HTMLTableElement; readonly rows: readonly HTMLTableRowElement[] } {
-  const { head, rows } = rangeTable(sample.data, sample.format);
-  const cells = (row: readonly string[]): readonly HTMLElement[] => row.map((text, at) => (at === 0 ? h("th", { scope: "row" }, text) : h("td", {}, text)));
-  const lines = rows.map((row) => h("tr", {}, cells(row)));
-  const names = head.map((name) => h("th", { scope: "col" }, name));
-  const table = h("table", { "aria-label": sample.title }, h("thead", {}, h("tr", {}, names)), h("tbody", {}, lines));
-  return { table, rows: lines };
+function tableOf(sample: RangesSample): ValuesTable {
+  return valuesTable(rangeTable(sample.data, sample.format), sample.title);
 }
 
 /**
