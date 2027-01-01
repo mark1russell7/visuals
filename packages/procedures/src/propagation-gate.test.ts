@@ -1,5 +1,5 @@
 /**
- * The propagation gate of rigor-testkit on each transport of the procedures `charts.dots`, `charts.fan`, `charts.lanes`, `charts.workLanes`, `charts.queue`, `charts.rhythm`, `charts.terrain`, `charts.waves`, `charts.workGraph`, `charts.edgeTower`, `charts.held`, `bubble.trail`, `camera.move`, `capacity.text`, `colors.sheet`, `colors.mix`, `graph.rhythm`, `lens.coverage`, `marks.cubes`, `tokens.place`, `tour.check` and `zoom.boxes`.
+ * The propagation gate of rigor-testkit on each transport of the procedures `charts.dots`, `charts.fan`, `charts.lanes`, `charts.workLanes`, `charts.queue`, `charts.rhythm`, `charts.terrain`, `charts.waves`, `charts.workGraph`, `charts.edgeTower`, `charts.held`, `bubble.trail`, `camera.move`, `capacity.text`, `colors.sheet`, `colors.mix`, `graph.rhythm`, `lens.coverage`, `marks.cubes`, `scene.compare`, `tokens.place`, `tour.check` and `zoom.boxes`.
  * One context id goes from the caller to the spans, the log records and the metrics. The context is the one of otel-ts, as in a service.
  * The gate also sends a call on a broken copy of each transport, and that call must fail.
  *
@@ -56,6 +56,7 @@ const CALLS: readonly GateCall[] = [
   { path: ["lens", "coverage"], input: { catalog: { levels: [], parts: [] }, lenses: [] }, answer: { faults: [] } },
   { path: ["tour", "check"], input: { stops: [{ id: "a", title: "A", text: "One." }] }, answer: { faults: [] } },
   { path: ["marks", "cubes"], input: { marks: [] }, answer: { forms: [] } },
+  { path: ["scene", "compare"], input: { before: [], after: [] }, answer: { differences: [] } },
   { path: ["tokens", "place"], input: { tokens: [], time: 0 }, answer: { faults: [] } },
 ];
 const nameOf = ({ path }: GateCall): string => path.join(".");
