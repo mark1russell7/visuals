@@ -172,28 +172,23 @@ a {
   display: none !important;
 }
 
+/* The header holds only the theme button. The build moves the button into the shared site bar, so the empty header goes away. */
 .top {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
+  justify-content: flex-end;
   max-width: 74rem;
   margin: 0 auto;
   padding: 1rem;
 }
 
-.brand {
-  color: var(--ink);
-  font-weight: 650;
-  text-decoration: none;
+.top:empty {
+  display: none;
 }
 
-nav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem 1rem;
+/* The shared site bar takes the colors of this page. */
+.spb {
+  --site-bar-bg: var(--page);
+  --site-bar-rule: var(--line);
 }
 
 main {
@@ -1169,21 +1164,6 @@ button {
   border-collapse: collapse;
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
-}
-
-/* The title of the chart is above the chart. The caption gives it to a screen reader only. */
-.bars-table caption,
-.fan-table caption,
-.lanes-table caption,
-.line-table caption,
-.queue-table caption,
-.ranges-table caption {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 .bars-table th,

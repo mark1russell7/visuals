@@ -4,16 +4,41 @@ import { describe, expect, it } from "vitest";
 const page = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const entry = readFileSync(new URL("./index.ts", import.meta.url), "utf8");
 
+/** This function reads a file from its path in the repository. */
+const file = (path: string): string => readFileSync(new URL(`../../../${path}`, import.meta.url), "utf8");
+
+describe("the shared site bar", () => {
+  const site = JSON.parse(file(".github/site.json")) as Record<string, unknown>;
+
+  it.each(["index.html", "catalog/index.html", "charts/index.html"])("is the one bar of %s: the header holds only the theme button, and the build moves it into the bar", (name) => {
+    const header = /<header\b[^>]*>([\s\S]*?)<\/header>/.exec(file(`packages/site/${name}`))?.[1] ?? "";
+    expect(header).toMatch(/^<button id="theme" [^>]*\bdata-site-bar-tool\b[^>]*><span [^>]*>[^<]*<\/span><\/button>$/);
+  });
+
+  it("is on, has a link to each page of the site, and a second bar fails the check of the site", () => {
+    expect(site["site-bar"]).toBe(true);
+    // The bar always has Releases and Status.
+    const linked = String(site["site-bar-pages"]).split(",").map((entry) => `/${String(entry.split("=")[1])}`);
+    expect(["/", ...linked, "/releases/", "/status/"]).toEqual(String(site["site-check-pages"]).split(","));
+    expect(JSON.parse(file("package.json"))).toMatchObject({ sitePages: { oneBar: "fail" } });
+  });
+
+  it("leaves no style of its own for header links, and the name of a table needs no hidden caption", () => {
+    const style = file("packages/site/src/style.css");
+    expect(style).not.toMatch(/^\.brand\b|^nav\b|caption \{/m);
+    expect(style).toMatch(/\.top:empty \{\s*display: none;/);
+  });
+});
+
 describe("the home page", () => {
   it("names the package and gives the install command", () => {
     expect(page).toContain("<title>visuals</title>");
     expect(page).toContain("npm install @mark1russell7/visuals three");
   });
 
-  it("links to the pages of site-pages and to the repository", () => {
+  it("links to the pages of site-pages", () => {
     expect(page).toContain('href="./releases/"');
     expect(page).toContain('href="./status/"');
-    expect(page).toContain('href="https://github.com/mark1russell7/visuals"');
   });
 
   it("has each element that the entry of the page uses", () => {
