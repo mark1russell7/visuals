@@ -1,5 +1,11 @@
 # @mark1russell7/visuals
 
+## 0.8.5
+
+### Patch Changes
+
+- 19c61b6: The entry `/graph` has the new function `fillArea` and its aim `aimFill`. They calculate the view that keeps one card whole and fills the screen with cards from edge to edge, also when the card is next to a gap. The new function `filledPart` measures how full a view is.
+
 ## 0.8.4
 
 ### Patch Changes
