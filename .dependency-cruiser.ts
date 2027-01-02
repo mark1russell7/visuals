@@ -1,6 +1,7 @@
 // The import boundaries of the workspace (@mark1russell7/boundaries): another package is imported only
 // through an entry of its package.json. Start the check with `pnpm check:boundaries`.
 import { boundaries, defaultOptions, type Config } from "@mark1russell7/boundaries";
+import spaces from "./spaces.json" with { type: "json" };
 
 const root = import.meta.dirname;
 
@@ -10,6 +11,7 @@ const defaults = defaultOptions(root)["exclude"] as { readonly path: readonly st
 const exclude = defaults.path.filter((path) => !path.includes("node_modules"));
 
 const config: Config = boundaries(root, {
+  spaces,
   options: { exclude: { path: exclude } },
   forbidden: [
     {

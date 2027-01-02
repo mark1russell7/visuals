@@ -26,7 +26,7 @@ defaults:
 
 jobs:
   ci:
-    uses: mark1russell7/template/.github/workflows/reusable-ci.yml@c39190558568e998a39f3c38c80bad4f1e1cf086 # main
+    uses: mark1russell7/template/.github/workflows/reusable-ci.yml@7a8e9470b1db32c76773fb594dd023c3927456cf # main
     secrets:
       CONVENTIONS_PRIVATE_NAMES: ${{ secrets.CONVENTIONS_PRIVATE_NAMES }}
 
@@ -53,12 +53,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@c39190558568e998a39f3c38c80bad4f1e1cf086 # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@7a8e9470b1db32c76773fb594dd023c3927456cf # main
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: pnpm
-      - uses: mark1russell7/template/.github/actions/pnpm-install@c39190558568e998a39f3c38c80bad4f1e1cf086 # main
+      - uses: mark1russell7/template/.github/actions/pnpm-install@7a8e9470b1db32c76773fb594dd023c3927456cf # main
       # Just after a release of a package of the template, the registry can give 404 for its tarball for some minutes.
       # Then the step resets the tree and tries again. Each other fault fails the step at once.
       - name: pnpm package add (again after a registry lag)
@@ -73,7 +73,7 @@ jobs:
           done
           exit 1
       # The new package changes the lockfile
-      - uses: mark1russell7/template/.github/actions/pnpm-install@c39190558568e998a39f3c38c80bad4f1e1cf086 # main
+      - uses: mark1russell7/template/.github/actions/pnpm-install@7a8e9470b1db32c76773fb594dd023c3927456cf # main
         with:
           args: --no-frozen-lockfile
       - run: pnpm --filter "@template/$PACKAGE" typecheck
@@ -123,17 +123,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@c39190558568e998a39f3c38c80bad4f1e1cf086 # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@7a8e9470b1db32c76773fb594dd023c3927456cf # main
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: pnpm
-      - uses: mark1russell7/template/.github/actions/pnpm-install@c39190558568e998a39f3c38c80bad4f1e1cf086 # main
+      - uses: mark1russell7/template/.github/actions/pnpm-install@7a8e9470b1db32c76773fb594dd023c3927456cf # main
       # --link: the packages of the template come from this commit, not from npm. A change of a rule and of
       # the files that the stamp writes thus passes in one pull request, before the release of the rule.
       - run: node scripts/stamp/main.ts stamp-demo --description "A repository of the stamp test." --ref HEAD --out "$DEMO" --link
       - name: The new repository installs
-        uses: mark1russell7/template/.github/actions/pnpm-install@c39190558568e998a39f3c38c80bad4f1e1cf086 # main
+        uses: mark1russell7/template/.github/actions/pnpm-install@7a8e9470b1db32c76773fb594dd023c3927456cf # main
         with:
           working-directory: ${{ env.DEMO }}
           args: --no-frozen-lockfile
@@ -161,7 +161,7 @@ jobs:
       # The same browser and the same check as reusable-pages.yml
       - name: Install the browser of the site check
         run: npm install --prefix "$RUNNER_TEMP/site-check-playwright" --no-save --no-package-lock --no-audit --no-fund playwright-core@1.64.1
-      - uses: mark1russell7/template/.github/actions/setup-playwright@c39190558568e998a39f3c38c80bad4f1e1cf086 # main
+      - uses: mark1russell7/template/.github/actions/setup-playwright@7a8e9470b1db32c76773fb594dd023c3927456cf # main
         with:
           command: ${{ runner.temp }}/site-check-playwright/node_modules/.bin/playwright-core
           browsers: chromium
@@ -171,7 +171,7 @@ jobs:
   # The site of .github/site.json: the build, the site check and the probe, with no deploy (CI.md, "The site config").
   # pages.yml deploys the same site from main. The template calls the check workflow of its own commit.
   site:
-    uses: mark1russell7/template/.github/workflows/reusable-pages-check.yml@c39190558568e998a39f3c38c80bad4f1e1cf086 # main
+    uses: mark1russell7/template/.github/workflows/reusable-pages-check.yml@7a8e9470b1db32c76773fb594dd023c3927456cf # main
     permissions:
       contents: read
 
@@ -192,7 +192,7 @@ jobs:
       match: ${{ steps.changes.outputs.match }}
     steps:
       - id: changes
-        uses: mark1russell7/template/.github/actions/changes@c39190558568e998a39f3c38c80bad4f1e1cf086 # main
+        uses: mark1russell7/template/.github/actions/changes@7a8e9470b1db32c76773fb594dd023c3927456cf # main
         with:
           paths: |
             mutation.json
@@ -209,7 +209,7 @@ jobs:
     if: ${{ !cancelled() }}
     permissions:
       contents: read
-    uses: mark1russell7/template/.github/workflows/reusable-mutation.yml@c39190558568e998a39f3c38c80bad4f1e1cf086 # main
+    uses: mark1russell7/template/.github/workflows/reusable-mutation.yml@7a8e9470b1db32c76773fb594dd023c3927456cf # main
     with:
       dry-run: ${{ github.event_name == 'pull_request' && needs.mutation-changes.outputs.match == 'true' }}
       plan-only: ${{ github.event_name != 'pull_request' || needs.mutation-changes.outputs.match != 'true' }}
@@ -227,7 +227,7 @@ jobs:
       match: ${{ steps.changes.outputs.match }}
     steps:
       - id: changes
-        uses: mark1russell7/template/.github/actions/changes@c39190558568e998a39f3c38c80bad4f1e1cf086 # main
+        uses: mark1russell7/template/.github/actions/changes@7a8e9470b1db32c76773fb594dd023c3927456cf # main
         with:
           paths: |
             packages/visuals/src/bubble/**
@@ -257,12 +257,12 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@c39190558568e998a39f3c38c80bad4f1e1cf086 # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@7a8e9470b1db32c76773fb594dd023c3927456cf # main
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: pnpm
-      - uses: mark1russell7/template/.github/actions/pnpm-install@c39190558568e998a39f3c38c80bad4f1e1cf086 # main
+      - uses: mark1russell7/template/.github/actions/pnpm-install@7a8e9470b1db32c76773fb594dd023c3927456cf # main
       - name: The speed gate of a draw of 1000 bars
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
@@ -283,12 +283,12 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@c39190558568e998a39f3c38c80bad4f1e1cf086 # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@7a8e9470b1db32c76773fb594dd023c3927456cf # main
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: pnpm
-      - uses: mark1russell7/template/.github/actions/pnpm-install@c39190558568e998a39f3c38c80bad4f1e1cf086 # main
+      - uses: mark1russell7/template/.github/actions/pnpm-install@7a8e9470b1db32c76773fb594dd023c3927456cf # main
       - name: The speed gate of a picture of the capacity marks
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
@@ -309,12 +309,12 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@c39190558568e998a39f3c38c80bad4f1e1cf086 # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@7a8e9470b1db32c76773fb594dd023c3927456cf # main
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: pnpm
-      - uses: mark1russell7/template/.github/actions/pnpm-install@c39190558568e998a39f3c38c80bad4f1e1cf086 # main
+      - uses: mark1russell7/template/.github/actions/pnpm-install@7a8e9470b1db32c76773fb594dd023c3927456cf # main
       - name: The speed gate of a picture of 1, 10 and 100 bubbles
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
@@ -333,7 +333,7 @@ jobs:
       match: ${{ steps.changes.outputs.match }}
     steps:
       - id: changes
-        uses: mark1russell7/template/.github/actions/changes@c39190558568e998a39f3c38c80bad4f1e1cf086 # main
+        uses: mark1russell7/template/.github/actions/changes@7a8e9470b1db32c76773fb594dd023c3927456cf # main
         with:
           paths: |
             packages/site/src/thread/**
@@ -356,12 +356,12 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@c39190558568e998a39f3c38c80bad4f1e1cf086 # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@7a8e9470b1db32c76773fb594dd023c3927456cf # main
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: pnpm
-      - uses: mark1russell7/template/.github/actions/pnpm-install@c39190558568e998a39f3c38c80bad4f1e1cf086 # main
+      - uses: mark1russell7/template/.github/actions/pnpm-install@7a8e9470b1db32c76773fb594dd023c3927456cf # main
       - name: The speed gate of the thread picture
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
@@ -379,7 +379,7 @@ jobs:
     permissions: {}
     steps:
       - name: The speed gates of the charts, the capacity marks and the bubbles
-        uses: mark1russell7/template/.github/actions/gate-summary@c39190558568e998a39f3c38c80bad4f1e1cf086 # main
+        uses: mark1russell7/template/.github/actions/gate-summary@7a8e9470b1db32c76773fb594dd023c3927456cf # main
         with:
           needs: ${{ toJSON(needs) }}
           changes: speed-changes
@@ -387,7 +387,7 @@ jobs:
           gate: speed
       - name: The speed gate of the thread picture
         if: ${{ !cancelled() }}
-        uses: mark1russell7/template/.github/actions/gate-summary@c39190558568e998a39f3c38c80bad4f1e1cf086 # main
+        uses: mark1russell7/template/.github/actions/gate-summary@7a8e9470b1db32c76773fb594dd023c3927456cf # main
         with:
           needs: ${{ toJSON(needs) }}
           changes: thread-speed-changes
