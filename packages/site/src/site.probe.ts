@@ -105,6 +105,12 @@ const pressKeeps = async (name: string, plot: HTMLElement, slider: HTMLElement |
 };
 /** The names of the places that are in the picture. */
 const names = (): HTMLElement[] => $$("#globe .visuals-label").filter((name) => !name.classList.contains("visuals-label-off"));
+/** The names of the earthquakes that are in the picture. */
+const quakeNames = (): HTMLElement[] => names().filter((name) => name.dataset["kind"] === "quake");
+/** The names of the warning areas that are in the picture. */
+const areaNames = (): HTMLElement[] => names().filter((name) => name.dataset["kind"] !== "quake");
+/** The warning areas that the first view of the globe shows at the present. */
+const HOME_AREAS = ["Bay of Biscay", "Lower Mississippi", "North Sea", "Gulf of Mexico", "Iberian Peninsula", "Western Sahel"];
 
 // The globe needs WebGL 2. A browser with no WebGL 2 gets a flat map.
 const picture = await until(() => $("#globe canvas") ?? $("#globe svg.flat"), 15000);
@@ -117,7 +123,7 @@ check("the list has each sample record of the present", rows() === 16, rows());
 // The names of the places are HTML elements above the 3D picture. The flat map has no names.
 const globe = $("#globe canvas") === null ? null : $("#globe");
 if (globe !== null) {
-  check("the globe names the place of an earthquake", await until(() => names().length > 0, 8000), $$("#globe .visuals-label").length);
+  check("the globe names the place of an earthquake", await until(() => quakeNames().length > 0, 8000), $$("#globe .visuals-label").length);
   const frame = globe.getBoundingClientRect();
   const boxes = names().map((name) => name.getBoundingClientRect());
   const out = boxes.filter((box) => box.left < frame.left - 1 || box.top < frame.top - 1 || box.right > frame.right + 1 || box.bottom > frame.bottom + 1);
@@ -126,6 +132,24 @@ if (globe !== null) {
   check("no name is on a different name", crossed.length === 0, crossed.length);
   const texts = names().map((name) => name.textContent);
   check("a name is the place of its record", texts.every((name) => $$(".record-place").some((place) => place.textContent === name)), texts);
+  // Each warning area has its name in one view or more. The buttons of the views show each side of the Earth.
+  const areas = $$("#records li")
+    .filter((item) => !item.hidden && item.querySelector('.record[data-kind="quake"]') === null)
+    .map((item) => item.querySelector(".record-place")?.textContent ?? "");
+  const missing = new Set(areas);
+  const readNames = (): boolean => {
+    for (const name of areaNames()) missing.delete(name.textContent);
+    return missing.size === 0;
+  };
+  for (const view of ["indian", "pacific", "atlantic"]) {
+    click(`#views button[data-view="${view}"]`);
+    await wait(MOVE_WAIT);
+    await frames(2);
+    readNames();
+  }
+  check("the globe names each warning area", areas.length === 10 && readNames(), [areas.length, ...missing]);
+  const home = areaNames().map((name) => name.textContent);
+  check("the first view names each warning area of its side of the Earth", HOME_AREAS.every((name) => home.includes(name)), home);
 }
 check("the legend has a button for each kind, and each kind is on", $$('#legend .kind[aria-pressed="true"]').length === 4, $$("#legend .kind").length);
 check("the line of the name is empty before a selection", text("#readout") === "", text("#readout"));
@@ -142,10 +166,10 @@ check("the text of the first record is not in view", !shown(`${GALE} .record-mor
 click(QUAKES);
 check("the legend hides the records of a kind", await until(() => rows() === 10 && pressed(QUAKES) === "false"), rows());
 check("a hidden record is not selected", $$(SELECTED).length === 0 && text("#readout") === "", text("#readout"));
-if (globe !== null) check("the legend also hides the names of the kind", await until(() => names().length === 0), names().length);
+if (globe !== null) check("the legend also hides the names of the kind, and the names of the areas stay", await until(() => quakeNames().length === 0 && areaNames().length > 0), [quakeNames().length, areaNames().length]);
 click(QUAKES);
 check("the legend shows the records of the kind again", await until(() => rows() === 16 && pressed(QUAKES) === "true"), rows());
-if (globe !== null) check("the legend shows the names of the kind again", await until(() => names().length > 0), names().length);
+if (globe !== null) check("the legend shows the names of the kind again", await until(() => quakeNames().length > 0), quakeNames().length);
 
 // The time of the picture. The sample has 72 hours, so the middle of the slider is 36 hours before the present.
 const slider = $("#time input[type=range]") as HTMLInputElement | null;

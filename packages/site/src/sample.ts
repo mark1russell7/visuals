@@ -1,5 +1,6 @@
 import type { LatLon, MultiPolygon, Polygon, Position } from "@mark1russell7/geo";
 import { changeTimes, isLive, type Lifetime, type TimeSpan } from "@mark1russell7/visuals";
+import type { LabelSide } from "@mark1russell7/visuals/labels";
 import type { ScrubberLabel } from "@mark1russell7/visuals/scrubber";
 import { LAND_RINGS } from "./land.ts";
 
@@ -49,6 +50,8 @@ export interface QuakeRecord {
   readonly at: LatLon;
   /** The time of the earthquake. */
   readonly time: number;
+  /** The sides that its name can have on the globe, in the sequence of the tries. The default is each side, from the right. */
+  readonly sides?: readonly LabelSide[] | undefined;
 }
 
 /** A record of the demo. */
@@ -248,7 +251,7 @@ export const QUAKES: readonly QuakeRecord[] = [
   { record: "quake-fiji", type: "quake", place: "South of Fiji", magnitude: 6, depth: 550, at: { lat: -20.5, lon: 178.3 }, time: -61 },
   { record: "quake-chile", type: "quake", place: "Coast of central Chile", magnitude: 5.8, depth: 28, at: { lat: -33.2, lon: -72.3 }, time: -70 },
   { record: "quake-oaxaca", type: "quake", place: "Coast of Oaxaca", magnitude: 5.4, depth: 18, at: { lat: 15.8, lon: -96.4 }, time: -49 },
-  { record: "quake-reykjanes", type: "quake", place: "Reykjanes Ridge", magnitude: 4.9, depth: 10, at: { lat: 61.5, lon: -27.8 }, time: -18 },
+  { record: "quake-reykjanes", type: "quake", place: "Reykjanes Ridge", magnitude: 4.9, depth: 10, at: { lat: 61.5, lon: -27.8 }, time: -18, sides: ["left", "above", "below", "right"] },
 ];
 
 /** This function gives the place of the level of the last state of an area in `LEVELS`. */
