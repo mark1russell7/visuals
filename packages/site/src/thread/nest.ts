@@ -14,6 +14,7 @@ import { edgeKind, edgeState, isLandmark, isMessageBox, panelOf, relationOf, typ
  * - `legend-host`: the option `legendHost` puts the legend into a host element of the page, so it covers no part of the picture.
  * - `no-topic`: the card of an entry with `data.topics: false` shows no topics.
  * - `frame-still`: the function `frame` takes `animate`. With `false`, the camera goes to the group at once.
+ * - `fill`: the function `fill` calculates the camera of a first view that keeps a group whole and fills the free area.
  * - `linked`: an edge with the state `linked` has its own line, and the card names it as a link.
  * - `author`: the card of an entry, a message and a group shows its author. The legend names the kinds of authors with `authors`.
  * - `roles`: a box with `data.role: "landmark"` has the look of a topic, also when its kind is not `topic`.
@@ -22,7 +23,7 @@ import { edgeKind, edgeState, isLandmark, isMessageBox, panelOf, relationOf, typ
  * - `lines`: the function `setLines` changes the router and the curve of the lines, and `lines` measures them.
  * - `glow`: the part `tube` of a theme gives the lines and the titles the tube look, and an edge with `data.live: true` has a current.
  */
-export const THREAD_FEATURES: readonly string[] = ["nests", "covered", "images", "legend-open", "hosts", "no-topic", "wheel", "frame", "frame-still", "card-more", "shape", "force-start", "linked", "author", "covered-rects", "roles", "lines", "legend-host", "packers", "glow"];
+export const THREAD_FEATURES: readonly string[] = ["nests", "covered", "images", "legend-open", "hosts", "no-topic", "wheel", "frame", "frame-still", "card-more", "shape", "force-start", "linked", "author", "covered-rects", "roles", "lines", "legend-host", "packers", "glow", "fill"];
 
 /** How a view shows the containers of a document. */
 export interface NestState {

@@ -1,5 +1,5 @@
 /**
- * The propagation gate of rigor-testkit on each transport of the procedures `charts.dots`, `charts.fan`, `charts.lanes`, `charts.workLanes`, `charts.queue`, `charts.rhythm`, `charts.terrain`, `charts.waves`, `charts.workGraph`, `charts.edgeTower`, `charts.held`, `bubble.trail`, `camera.move`, `capacity.text`, `colors.sheet`, `colors.mix`, `graph.rhythm`, `lens.coverage`, `marks.cubes`, `scene.compare`, `tokens.place`, `tour.check` and `zoom.boxes`.
+ * The propagation gate of rigor-testkit on each transport of the procedures `charts.dots`, `charts.fan`, `charts.lanes`, `charts.workLanes`, `charts.queue`, `charts.rhythm`, `charts.terrain`, `charts.waves`, `charts.workGraph`, `charts.edgeTower`, `charts.held`, `bubble.trail`, `camera.fill`, `camera.move`, `capacity.text`, `colors.sheet`, `colors.mix`, `graph.rhythm`, `lens.coverage`, `marks.cubes`, `scene.compare`, `tokens.place`, `tour.check` and `zoom.boxes`.
  * One context id goes from the caller to the spans, the log records and the metrics. The context is the one of otel-ts, as in a service.
  * The gate also sends a call on a broken copy of each transport, and that call must fail.
  *
@@ -47,6 +47,7 @@ const CALLS: readonly GateCall[] = [
   { path: ["charts", "edgeTower"], input: inputOf("edgeTower"), answer: { head: ["Edge", "From", "To", "Run", "Floor", "Window"] } },
   { path: ["charts", "held"], input: { bars: [] }, answer: { faults: 0 } },
   { path: ["bubble", "trail"], input: { root: { kind: "graph", id: "a" }, scenes: [{ kind: "graph", id: "a" }] }, answer: { path: "", fault: null } },
+  { path: ["camera", "fill"], input: { keep: { x: 0, y: 0, w: 10, h: 10 }, cards: [], area: { x: 0, y: 0, w: 58, h: 58 }, least: 1, most: 1 }, answer: { transform: "translate(24px, 24px) scale(1)" } },
   { path: ["camera", "move"], input: { steps: [{ kind: "pan", dx: 1, dy: 2 }] }, answer: { transform: "translate(1px, 2px) scale(1)" } },
   { path: ["capacity", "text"], input: { marks: [] }, answer: { faults: [] } },
   { path: ["colors", "sheet"], input: { css: ":root{--a:red}", values: ["var(--a)"] }, answer: { missing: [] } },

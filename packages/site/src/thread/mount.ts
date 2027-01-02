@@ -11,6 +11,7 @@ import { cardOf, relationNames, type CardChoice, type CardModel, type CardName, 
 import { edgeKind, isChosen, isLinked, isProposal, labelOf, waitsOf, type ThreadBox, type ThreadDocument, type ThreadLegend } from "./document.ts";
 import { readLines, type LineStrategy } from "./lines.ts";
 import { measureLines, type LineRead } from "./race.ts";
+import { cardPlaces, fillGroup, MOST_ZOOM } from "./first-view.ts";
 import { boundsOf, focusRects, focusStep } from "./focus.ts";
 import { TEXT_ZOOM, threadLooks, type ThreadLookState, type ThreadTheme } from "./looks.ts";
 import { ancestorsOf, closedOf, containersOf, flatHides, hasGroups, openFor } from "./nest.ts";
@@ -141,6 +142,16 @@ export interface ThreadView {
    */
   frame(groups: readonly (readonly string[])[], animate?: boolean): boolean;
   /**
+   * This function moves the camera to a calculated place for the first view of a page.
+   * The boxes of `group` are whole, and boxes fill the free area.
+   *
+   * The boxes that fill the area are `among`. With no `among`, they are the boxes with no box in them. The view reads their places one time.
+   * The zoom shows the text of the boxes. The camera keeps the group and the full area after a change of the size or of the picture.
+   * The result is false when no box of the group has a place. With `animate` true, the camera moves in steps. The default is false.
+   * A build has this function when `THREAD_FEATURES` has `fill`.
+   */
+  fill(group: readonly string[], among?: readonly string[], animate?: boolean): boolean;
+  /**
    * This function moves the camera until the free area shows a box. The camera stays when it shows the box.
    * `covered` has more parts of the view that the page covers at this time, for example a form at the bottom.
    * For a panel, the view measures the content of the panel first, so the camera shows the full panel.
@@ -196,9 +207,6 @@ const NARROW = 700;
  * A narrow view shows the parts of a topic only at a small zoom. Below this zoom, the camera shows the topic alone.
  */
 const TOPIC_ZOOM = 0.06;
-
-/** The largest zoom of the camera for a selection. */
-const MOST_ZOOM = 1.25;
 
 /** The factor of one step of a zoom button. */
 const ZOOM_STEP = 1.4;
@@ -1202,15 +1210,19 @@ export function mountThreadView(element: HTMLElement, options: ThreadViewOptions
         const rects = groups.map((group) => boundsOf(thread, group)).filter((rect): rect is Rect => rect !== undefined);
         if (rects.length === 0) return undefined;
         // The cards are the boxes with no box in it. A group at the end of a column then shows the cards next to it, not empty screen.
-        const cover = [...thread.sizes.keys()].filter((id) => thread.kinds.get(id) !== "panel").flatMap((id): Rect[] => {
-          const place = thread.places.get(id);
-          return place === undefined ? [] : [place];
-        });
+        const cover = cardPlaces(thread);
         return aimRects(rects, { least: TEXT_ZOOM, most: MOST_ZOOM, cover });
       };
       if (stage === undefined || aimNow() === undefined) return false;
       revealed = undefined;
       stage.setView(aimLive(aimNow), animate);
+      return true;
+    },
+    fill(group, among, animate = false) {
+      if (stage === undefined || boundsOf(thread, group) === undefined) return false;
+      revealed = undefined;
+      // The aim reads the places again after a new picture, so the group stays whole.
+      stage.setView(aimLive(() => fillGroup(thread, group, among)), animate);
       return true;
     },
     reveal(id, covered) {
