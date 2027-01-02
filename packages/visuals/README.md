@@ -1509,7 +1509,7 @@ The stage fills its container, so give the container a size. `createPictureStage
 - A click selects the record below the pointer, and `onSelect` gets its value. `onHover` gets the record below a mouse or a pen.
 - The wheel moves the page until a person uses the picture. Set `wheel` to `always` for a picture that fills the page.
 - A view is an aim: a function that gives the view for a picture and a screen.
-- `aimFill` is the aim of a first view. It keeps one card whole, and it fills the free area with cards. No part of the screen stays empty across a gap.
+- `aimFill` is the aim of a first view. It keeps one card whole, and it fills the free area with cards. The cards go to each edge of the area, also when the card is next to a gap.
 - `aimAll` shows all of the picture, and `aimRects` shows a group of boxes. `aimReveal` moves the camera only for a selection that is out of view.
 - The stage asks the aim again after a change of the size, until a person moves the picture.
 - A part of the picture stays in view: `keepRect` keeps 64 pixels of it in the free area.

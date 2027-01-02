@@ -61,7 +61,7 @@ export function aimRects(rects: readonly Rect[], options: AimRectsOptions): Pict
 
 /**
  * This function makes the aim that keeps the rectangle `keep` whole and fills the free area with the rectangles `cards`, with `fillArea`.
- * Use it for the first view of a picture that is larger than the screen. Then no part of the screen stays empty.
+ * Use it for the first view of a picture that is larger than the screen. Then cards go to each edge of the screen.
  */
 export function aimFill(keep: Rect, cards: readonly Rect[], options: FillOptions): PictureAim {
   return (frame) => fillArea(keep, cards, frame.area, { ...options, limits: options.limits ?? frame.limits });

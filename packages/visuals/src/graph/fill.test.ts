@@ -88,6 +88,15 @@ describe("fillArea", () => {
     );
   });
 
+  it.each([
+    ["the smallest zoom of the stage is larger than the least zoom", { least: LEAST, limits: { min: 1, max: 4 } }],
+    ["the least zoom is the smallest zoom of the stage", { least: 0.01 }],
+  ])("keeps the rectangle whole when %s", (_, more) => {
+    const cards = Array.from({ length: 3000 }, (__, i) => ({ x: i * 308, y: 0, w: 294, h: 500 }));
+    const view = fillArea(cards[0]!, cards, phone(390), more);
+    expect(showsRect(view, cards[0]!, phone(390), FIT_PADDING - 1e-6)).toBe(true);
+  });
+
   it("shows all cards when they fit at the least zoom, as `fitRect` does", () => {
     const cards = [{ x: 0, y: 0, w: 200, h: 100 }, { x: 0, y: 120, w: 200, h: 100 }];
     expect(fillArea(cards[0]!, cards, phone(390), options)).toEqual(fitRect({ x: 0, y: 0, w: 200, h: 220 }, phone(390), options));
@@ -118,7 +127,8 @@ describe("fillArea", () => {
     expect(view.k).toBe(LEAST);
   });
 
-  it.each([
+  // The time of a shared computer is not a measure, so the gate of the time is for CI only.
+  it.runIf(process.env["CI"] !== undefined).each([
     ["2000 cards", 294, 180],
     ["2000 very small cards", 60, 20],
   ])("takes less than 20 ms for %s", (_, w, h) => {

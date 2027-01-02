@@ -1,9 +1,9 @@
 import type { AdvanceFn } from "@mark1russell7/layout-contract/text";
-import { filledPart, showsRect, ZOOM_LIMITS, type AimFrame, type PictureAim, type PictureView } from "@mark1russell7/visuals/graph";
+import { filledPart, fitRect, showsRect, ZOOM_LIMITS, type AimFrame, type PictureAim, type PictureView } from "@mark1russell7/visuals/graph";
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
 import { denseSample } from "./dense.test-util.ts";
-import { cardPlaces, FILL_PADDING, fillGroup } from "./first-view.ts";
+import { cardPlaces, FILL_PADDING, fillGroup, MOST_ZOOM } from "./first-view.ts";
 import { boundsOf } from "./focus.ts";
 import { TEXT_ZOOM } from "./looks.ts";
 import { THREAD_FEATURES } from "./nest.ts";
@@ -13,11 +13,11 @@ import { threadPicture, type ThreadPicture } from "./picture.ts";
 /** The width of a text for a font of a system: each character has one part of the size of the font. */
 const fontOf = (part: number): AdvanceFn => (text, font) => text.length * part * Number.parseFloat(/(\d+(?:\.\d+)?)px/.exec(font)?.[1] ?? "13");
 
-/** Three sets of fonts. A wider font gives more lines in each card, so the columns have other lengths. */
+/** Three models of a font, not real fonts: a wider letter gives more lines in each card, so the columns have other lengths. */
 const FONTS: readonly (readonly [name: string, part: number])[] = [
-  ["Liberation Sans", 0.5],
-  ["Noto Sans", 0.54],
-  ["DejaVu Sans", 0.59],
+  ["narrow letters", 0.5],
+  ["medium letters", 0.54],
+  ["wide letters", 0.59],
 ];
 
 /** The free area of a canvas at each width of the check: a phone and a desktop. */
@@ -42,7 +42,8 @@ describe("the first view of a thread picture", () => {
     }
   });
 
-  it.each(pictures)("takes less than 20 ms at each width with $name", ({ thread }) => {
+  // The time of a shared computer is not a measure, so the gate of the time is for CI only.
+  it.runIf(process.env["CI"] !== undefined).each(pictures)("takes less than 20 ms at each width with $name", ({ thread }) => {
     const id = [...thread.kinds].filter(([, kind]) => kind === "entry")[150]![0];
     for (const area of AREAS) {
       const times = Array.from({ length: 9 }, () => {
@@ -57,11 +58,11 @@ describe("the first view of a thread picture", () => {
   it("fills the canvas with the boxes of the list, and gives no aim for a group with no place", () => {
     const { thread } = pictures[0]!;
     const [id] = [...thread.kinds].find(([, kind]) => kind === "entry")!;
+    const box = thread.places.get(id)!;
     const alone = viewOf(thread, fillGroup(thread, [id], [id, "gone"])!, AREAS[0]!);
-    expect(filledPart(alone, cardPlaces(thread).slice(0, 0), AREAS[0]!)).toBe(0);
-    // The one box of the list fits, so the view is as large as the area permits.
-    expect(alone.k).toBeGreaterThan(TEXT_ZOOM);
-    expect(showsRect(alone, thread.places.get(id)!, AREAS[0]!)).toBe(true);
+    // The one box of the list fits, so the view is the frame of this box. The other cards of the picture do not change it.
+    expect(alone).toEqual(fitRect(box, AREAS[0]!, { most: MOST_ZOOM, padding: FILL_PADDING }));
+    expect(alone).not.toEqual(viewOf(thread, fillGroup(thread, [id])!, AREAS[0]!));
     expect(fillGroup(thread, ["gone"])).toBeUndefined();
     expect(fillGroup(thread, [])).toBeUndefined();
   });

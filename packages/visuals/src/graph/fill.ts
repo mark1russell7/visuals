@@ -102,6 +102,7 @@ function bestPlace(keep: Rect, cards: readonly Rect[], w: number, h: number, see
  * This function calculates the view that keeps the rectangle `keep` whole and fills an area of the screen with cards. It reads the cards one time.
  *
  * The cards fill the area when they use the part `full` of its width and of its height. The function measures from the first card to the last card.
+ * An empty band between two cards counts as filled, so the view can show a gap of the picture between its cards.
  * The smallest zoom that fills the area wins, because it shows the most cards. At this zoom, the view with the most whole cards wins.
  * If no view fills the area, the result is the fullest view. If all cards fit at the zoom `least` or more, the result shows all of them.
  *
@@ -116,9 +117,11 @@ export function fillArea(keep: Rect, cards: readonly Rect[], area: Rect, options
   const x = Math.min(...all.map((card) => card.x));
   const y = Math.min(...all.map((card) => card.y));
   const bounds = { x, y, w: Math.max(...all.map((card) => card.x + card.w)) - x, h: Math.max(...all.map((card) => card.y + card.h)) - y };
-  const whole = fitRect(bounds, area, options);
-  if (whole.k >= least) return whole;
   const inner = { x: area.x + padding, y: area.y + padding, w: Math.max(area.w - 2 * padding, 1), h: Math.max(area.h - 2 * padding, 1) };
+  const whole = fitRect(bounds, area, options);
+  // The limits can make the zoom of `fitRect` larger than the zoom that shows all cards. So the size of the cards on the screen decides.
+  const fits = bounds.w * whole.k <= inner.w * (1 + NONE) && bounds.h * whole.k <= inner.h * (1 + NONE);
+  if (fits && whole.k >= least) return whole;
   const most = Math.max(least, fitRect(keep, area, options).k);
   let best: (FillPlace & { readonly k: number }) | undefined;
   for (let k = least; ; k = Math.min(most, k * ZOOM_STEP)) {
@@ -131,7 +134,8 @@ export function fillArea(keep: Rect, cards: readonly Rect[], area: Rect, options
 
 /**
  * This function gives the part of an area that cards fill in a view, from 0 to 1. It is the smaller one of the width and the height.
- * Each length goes from the first card on the screen to the last card on the screen. A test of a first view reads it.
+ * Each length goes from the first card on the screen to the last card on the screen. So an empty band between two cards counts as filled.
+ * A test of a first view reads it.
  */
 export function filledPart(view: PictureView, cards: readonly Rect[], area: Rect): number {
   let x0 = Number.POSITIVE_INFINITY;
