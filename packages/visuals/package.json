@@ -149,7 +149,7 @@
     }
   },
   "devDependencies": {
-    "@mark1russell7/cue": "^9.0.0",
+    "@mark1russell7/cue": "^10.0.0",
     "@mark1russell7/highways": "^0.20.0",
     "@mark1russell7/rational": "^0.1.5",
     "@mark1russell7/rigor-bench": "^0.5.9",
