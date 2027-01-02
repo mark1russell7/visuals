@@ -1,4 +1,4 @@
-export { aimAll, aimLive, aimRects, aimReveal, type AimFrame, type AimRectsOptions, type PictureAim } from "./graph/aim.ts";
+export { aimAll, aimFill, aimLive, aimRects, aimReveal, type AimFrame, type AimRectsOptions, type PictureAim } from "./graph/aim.ts";
 export {
   COVER_GAIN,
   FIT_PADDING,
@@ -39,6 +39,7 @@ export {
   type RevealOptions,
   type ZoomLimits,
 } from "./graph/camera.ts";
+export { FULL_AREA, SEEN_CARD, fillArea, filledPart, type FillOptions } from "./graph/fill.ts";
 export { CURRENT_STEP, FOCUS_FADE, createPictureContent, type LayoutPictureContent, type PictureContentOptions, type SetPictureOptions } from "./graph/content.ts";
 export { drawShapes, imageRect } from "./graph/draw.ts";
 export { createDrags, dragElement, type DragElementOptions, type DragFrame, type PictureDrag, type PictureDrags } from "./graph/drags.ts";

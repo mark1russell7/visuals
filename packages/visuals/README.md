@@ -1509,6 +1509,7 @@ The stage fills its container, so give the container a size. `createPictureStage
 - A click selects the record below the pointer, and `onSelect` gets its value. `onHover` gets the record below a mouse or a pen.
 - The wheel moves the page until a person uses the picture. Set `wheel` to `always` for a picture that fills the page.
 - A view is an aim: a function that gives the view for a picture and a screen.
+- `aimFill` is the aim of a first view. It keeps one card whole, and it fills the free area with cards. The cards go to each edge of the area, also when the card is next to a gap.
 - `aimAll` shows all of the picture, and `aimRects` shows a group of boxes. `aimReveal` moves the camera only for a selection that is out of view.
 - The stage asks the aim again after a change of the size, until a person moves the picture.
 - A part of the picture stays in view: `keepRect` keeps 64 pixels of it in the free area.
@@ -1560,6 +1561,8 @@ A view has the zoom `k` and the screen position of the origin of the picture. A 
 | `fitRect` | The view that shows a rectangle in an area, as large as the area permits. |
 | `zoomLimitsFor` | The limits of the zoom for a picture, with a least zoom that shows all of it. |
 | `keepRect` | The view that keeps a part of a rectangle in an area, so a person cannot lose the picture. |
+| `fillArea`, `aimFill` | The calculated view that keeps one rectangle whole and fills an area with cards, and its aim. |
+| `filledPart` | The part of an area that the cards of a view fill, for a test of a first view. |
 | `aimAll`, `aimRects`, `aimReveal` | The aims of a stage: all of the picture, a group of boxes, and a selection. |
 | `stackPictureContents` | One content from a list of contents. The last content is on top. |
 | `frameRects` | The view for the first rectangle of a list that the area shows at a least zoom or more. |

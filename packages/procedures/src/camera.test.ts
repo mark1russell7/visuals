@@ -1,11 +1,11 @@
-/** The tests of the procedure of the camera: the values of the plain functions, the refusals and the telemetry of a call. */
+/** The tests of the procedures of the camera: the values of the plain functions, the refusals and the telemetry of a call. */
 import { seedOf } from "@mark1russell7/rigor-generators";
 import { captureTelemetry } from "@mark1russell7/rigor-testkit/otel";
-import { panView, pinchView, UNIT_VIEW, viewTransform, zoomView, type PictureView } from "@mark1russell7/visuals/graph";
+import { fillArea, filledPart, panView, pinchView, UNIT_VIEW, viewTransform, zoomView, type PictureView } from "@mark1russell7/visuals/graph";
 import { Client, createRegistry, LocalTransport, pathToMethod } from "@procedures/client";
 import fc from "fast-check";
 import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
-import { chartsModule, CHARTS_METRICS, CHARTS_SCOPE, type CameraMoveOutput, type CameraStep } from "./index.ts";
+import { chartsModule, CHARTS_METRICS, CHARTS_SCOPE, type CameraFillInput, type CameraFillOutput, type CameraMoveOutput, type CameraStep } from "./index.ts";
 
 const capture = captureTelemetry();
 const client = new Client({ transport: new LocalTransport({ registry: createRegistry(chartsModule) }) });
@@ -72,4 +72,39 @@ it("gives one span, the metrics and one log record, with the counts of the steps
   expect(records.map((record) => [record.body, record.attributes])).toEqual([["camera.move is complete", attributes]]);
   const points = await capture.metricPoints();
   for (const metric of Object.values(CHARTS_METRICS)) expect(points.some((each) => each.name === metric)).toBe(true);
+});
+
+const fill = (input: object): Promise<CameraFillOutput> => client.call(pathToMethod(["camera", "fill"]), input) as Promise<CameraFillOutput>;
+const AREA = { x: 0, y: 40, w: 360, h: 600 };
+const card = fc.record({ x: fc.integer({ min: -900, max: 900 }), y: fc.integer({ min: -900, max: 900 }), w: fc.integer({ min: 40, max: 400 }), h: fc.integer({ min: 40, max: 400 }) });
+
+it("gives the calculated view of the plain function, and the part of the area that it fills", async () => {
+  await fc.assert(
+    fc.asyncProperty(card, fc.array(card, { maxLength: 20 }), async (keep, others) => {
+      const cards = [keep, ...others];
+      const input: CameraFillInput = { keep, cards, area: AREA, least: 0.7, most: 1.25, padding: 12 };
+      const view = fillArea(keep, cards, AREA, { least: 0.7, most: 1.25, padding: 12 });
+      const result = await fill(input);
+      expect(result).toMatchObject({ view, transform: viewTransform(view), filled: filledPart(view, cards, AREA) });
+      expect(result.whole).toBeGreaterThanOrEqual(keep.w * 0.7 <= 336 ? 1 : 0);
+    }),
+    { seed: seedOf("procedures/camera/fill"), numRuns: 100 },
+  );
+});
+
+it.each([{}, { keep: { x: 0, y: 0, w: -1, h: 1 }, cards: [], area: AREA, least: 1 }, { keep: AREA, cards: [], area: { ...AREA, w: 0 }, least: 1 }, { keep: AREA, cards: [], area: AREA, least: 1, full: 2 }])(
+  "refuses an input of a wrong form for a calculated view",
+  async (input) => {
+    await expect(fill(input)).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
+  },
+);
+
+it("gives one span and one log record of a calculated view, with its measures", async () => {
+  const keep = { x: 0, y: 0, w: 360, h: 600 };
+  await fill({ keep, cards: [keep], area: AREA, least: 0.5, most: 1, padding: 0 });
+  const attributes = { "visuals.charts.procedure": "camera.fill", "visuals.camera.cards": 1, "visuals.camera.filled_part": 1, "visuals.camera.whole_cards": 1 };
+  const own = (await capture.spans()).filter((span) => span.instrumentationScope.name === CHARTS_SCOPE);
+  expect(own.map((span) => [span.name, span.attributes])).toEqual([["camera.fill model", attributes]]);
+  const records = (await capture.logRecords()).filter((record) => record.instrumentationScope.name === CHARTS_SCOPE);
+  expect(records.map((record) => [record.body, record.attributes])).toEqual([["camera.fill is complete", attributes]]);
 });

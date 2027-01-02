@@ -290,6 +290,13 @@ button {
   aspect-ratio: 1;
 }
 
+/* On a phone, the globe is small. Smaller names keep a name for each area. */
+@media (max-width: 30rem) {
+  .globe {
+    --labels-size: 0.8125rem;
+  }
+}
+
 /* A name on the globe has the lettering of the place of a record in the list. */
 .globe .visuals-labels {
   font-family: var(--lettering);

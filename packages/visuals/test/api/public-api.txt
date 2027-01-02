@@ -593,6 +593,8 @@ FIT_PADDING: ./graph#FIT_PADDING
 FOCUS_FADE: ./graph#FOCUS_FADE
 FOCUS_OPACITY: ./graph#FOCUS_OPACITY
 FREE_LABELS: ./graph#FREE_LABELS
+FULL_AREA: ./graph#FULL_AREA
+type FillOptions: ./graph#FillOptions
 type FitOptions: ./graph#FitOptions
 type FocusLevel: ./graph#FocusLevel
 type FocusOptions: ./graph#FocusOptions
@@ -654,6 +656,7 @@ type RouteEnd: ./graph#RouteEnd
 type RouteLine: ./graph#RouteLine
 type RouteLook: ./graph#RouteLook
 type RouteTube: ./graph#RouteTube
+SEEN_CARD: ./graph#SEEN_CARD
 SMALLEST_AREA: ./graph#SMALLEST_AREA
 SMALLEST_BAR_LINE: ./graph#SMALLEST_BAR_LINE
 SMALLEST_GLOW_LINE: ./graph#SMALLEST_GLOW_LINE
@@ -670,6 +673,7 @@ WHEEL_SPEED: ./graph#WHEEL_SPEED
 ZOOM_LIMITS: ./graph#ZOOM_LIMITS
 type ZoomLimits: ./graph#ZoomLimits
 aimAll: ./graph#aimAll
+aimFill: ./graph#aimFill
 aimLive: ./graph#aimLive
 aimRects: ./graph#aimRects
 aimReveal: ./graph#aimReveal
@@ -684,6 +688,8 @@ createPictureContent: ./graph#createPictureContent
 createPictureStage: ./graph#createPictureStage
 dragElement: ./graph#dragElement
 drawShapes: ./graph#drawShapes
+fillArea: ./graph#fillArea
+filledPart: ./graph#filledPart
 fitRect: ./graph#fitRect
 focusOf: ./graph#focusOf
 frameRects: ./graph#frameRects
@@ -18101,6 +18107,14 @@ export declare const FOCUS_OPACITY: Readonly<Record<FocusLevel, number>>;
 ### ./graph#FREE_LABELS
 export declare const FREE_LABELS = "labels";
 
+### ./graph#FULL_AREA
+export declare const FULL_AREA = .9;
+
+### ./graph#FillOptions
+export interface FillOptions extends FrameOptions {
+  readonly full?: number | undefined;
+}
+
 ### ./graph#FitOptions
 export interface FitOptions {
   readonly padding?: number | undefined;
@@ -18566,6 +18580,9 @@ export interface RouteTube {
   readonly halos?: number | undefined;
 }
 
+### ./graph#SEEN_CARD
+export declare const SEEN_CARD = 24;
+
 ### ./graph#SMALLEST_AREA
 export declare const SMALLEST_AREA = 80;
 
@@ -18619,6 +18636,9 @@ export interface ZoomLimits {
 ### ./graph#aimAll
 export declare function aimAll(options?: FitOptions): PictureAim;
 
+### ./graph#aimFill
+export declare function aimFill(keep: Rect, cards: readonly Rect[], options: FillOptions): PictureAim;
+
 ### ./graph#aimLive
 export declare function aimLive(make: () => PictureAim | undefined): PictureAim;
 
@@ -18660,6 +18680,12 @@ export declare function dragElement(element: HTMLElement, options: DragElementOp
 
 ### ./graph#drawShapes
 export declare function drawShapes(context: CanvasRenderingContext2D, shapes: readonly PaintShape[], view: PictureView, images?: ImageSource): void;
+
+### ./graph#fillArea
+export declare function fillArea(keep: Rect, cards: readonly Rect[], area: Rect, options: FillOptions): PictureView;
+
+### ./graph#filledPart
+export declare function filledPart(view: PictureView, cards: readonly Rect[], area: Rect): number;
 
 ### ./graph#fitRect
 export declare function fitRect(rect: Rect, area: Rect, options?: FitOptions): PictureView;

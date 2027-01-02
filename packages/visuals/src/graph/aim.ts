@@ -1,5 +1,6 @@
 import type { Rect } from "@mark1russell7/layout-contract";
 import { FIT_PADDING, coverArea, fitRect, frameRects, revealRects, type FitOptions, type FrameOptions, type PictureView, type RevealOptions, type ZoomLimits } from "./camera.ts";
+import { fillArea, type FillOptions } from "./fill.ts";
 
 /** What an aim gets: the picture and the screen at the time of the aim. */
 export interface AimFrame {
@@ -56,6 +57,14 @@ export function aimRects(rects: readonly Rect[], options: AimRectsOptions): Pict
     if (options.cover === undefined || kept === undefined) return view;
     return coverArea(view, kept, options.cover, frame.area, options.padding ?? FIT_PADDING);
   };
+}
+
+/**
+ * This function makes the aim that keeps the rectangle `keep` whole and fills the free area with the rectangles `cards`, with `fillArea`.
+ * Use it for the first view of a picture that is larger than the screen. Then cards go to each edge of the screen.
+ */
+export function aimFill(keep: Rect, cards: readonly Rect[], options: FillOptions): PictureAim {
+  return (frame) => fillArea(keep, cards, frame.area, { ...options, limits: options.limits ?? frame.limits });
 }
 
 /**
